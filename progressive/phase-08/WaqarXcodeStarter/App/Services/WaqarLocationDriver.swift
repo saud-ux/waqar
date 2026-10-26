@@ -5,8 +5,12 @@ import CoreLocation
 import UIKit
 import WaqarPrayerCore
 
+// CLLocationManager calls its delegate on the run loop of the thread that created it. This
+// driver creates its manager on the main actor, so callbacks arrive on the main thread;
+// `@preconcurrency` lets the main-actor methods satisfy the delegate protocol and adds a
+// runtime main-actor check instead of silently racing.
 @MainActor
-public final class WaqarLocationDriver: NSObject, CLLocationManagerDelegate {
+public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     public var onLocation: ((CLLocation, WaqarLocationEvent) -> Void)?
     public var onAuthorization: ((CLAuthorizationStatus) -> Void)?

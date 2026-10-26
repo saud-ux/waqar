@@ -1,0 +1,196 @@
+# WAQAR iOS CI — no Apple secrets, no signing, no archive, no upload.
+#
+# Cost control (GitHub Free plan):
+#   * The cheap Linux `static` job runs first. The macOS job starts only if it passes.
+#   * Docs-only changes (docs/**, README.md) do not trigger CI.
+#   * Superseded runs on the same PR/branch are cancelled.
+name: iOS CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md']
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Static checks (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Protected assets, notification copy, secrets, identifiers
+        run: python3 scripts/check_repo_hygiene.py
+
+      - name: Package preflights
+        run: |
+          python3 progressive/phase_01_preflight.py
+          python3 progressive/phase_03_preflight.py
+          python3 progressive/phase-04/tools/check_adhkar_data.py
+          python3 progressive/phase-05/tools/check_no_quran_db.py
+          python3 progressive/phase-05/tools/test_import.py
+          python3 research/tools/waqar_preflight.py
+
+      - name: Phase 08 static validator (PyYAML + swiftc parse)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pyyaml==6.0.3
+          swiftc --version
+          "$RUNNER_TEMP/venv/bin/python" progressive/phase-08/tools/validate_phase_08.py
+
+  ios:
+    name: Swift packages, simulator tests, Debug + Release builds (macOS)
+    needs: static
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      XCODE_APP: /Applications/Xcode_26.6.app
+      PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcrun swift --version
+          sw_vers
+          mkdir -p build/logs
+
+      - name: Swift package tests (7 packages, macOS host)
+        run: |
+          set -o pipefail
+          failed=""
+          total=0
+          echo "| Package | XCTest result |" > build/logs/package-tests.md
+          echo "|---|---|" >> build/logs/package-tests.md
+          for pkg in progressive/phase-02 progressive/phase-03 progressive/phase-04 progressive/phase-05 \
+                     progressive/phase-06 progressive/phase-07 progressive/phase-08/WaqarPresentationCore; do
+            name=$(basename "$pkg")
+            log="build/logs/swift-test-$name.log"
+            echo "::group::swift test $pkg"
+            (cd "$pkg" && swift test --scratch-path "$GITHUB_WORKSPACE/build/spm/$name") 2>&1 | tee "$log" || failed="$failed $pkg"
+            echo "::endgroup::"
+            line=$(grep -E 'Executed [0-9]+ tests?, with [0-9]+ failures?' "$log" | tail -1 | sed -E 's/^ +//' || true)
+            count=$(echo "$line" | sed -E 's/^Executed ([0-9]+) .*/\1/')
+            total=$((total + ${count:-0}))
+            echo "| \`$pkg\` | ${line:-no XCTest summary} |" >> build/logs/package-tests.md
+          done
+          echo "| **Total executed** | **$total** |" >> build/logs/package-tests.md
+          cat build/logs/package-tests.md
+          [ -z "$failed" ] || { echo "::error::swift test failed in:$failed"; exit 1; }
+
+      - name: Generate Xcode project
+        run: bash scripts/ci_generate_project.sh
+
+      - name: Choose an iPhone simulator
+        run: |
+          xcrun simctl list devices available -j > build/logs/simulators.json
+          read -r udid name runtime < <(/usr/bin/python3 - <<'PY'
+          import json, re
+          devices = json.load(open("build/logs/simulators.json"))["devices"]
+          def version(runtime):
+              return [int(x) for x in re.findall(r"\d+", runtime.split("iOS")[-1])]
+          for runtime in sorted((r for r in devices if ".iOS-" in r), key=version, reverse=True):
+              for device in devices[runtime]:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"], device["name"].replace(" ", "_"), runtime.rsplit(".", 1)[-1])
+                      raise SystemExit
+          raise SystemExit("no available iPhone simulator")
+          PY
+          )
+          [ -n "$udid" ] || { echo "::error::no available iPhone simulator"; exit 1; }
+          echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          echo "SIM_DESC=${name//_/ } ($runtime)" >> "$GITHUB_ENV"
+          echo "Using ${name//_/ } on $runtime ($udid)"
+
+      - name: Debug build + unit and UI tests on the iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project "$PROJECT" -scheme Waqar -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -resultBundlePath build/Waqar-Debug.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/xcodebuild-test-debug.log
+
+      - name: Unsigned Release build (generic iOS device)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project "$PROJECT" -scheme Waqar -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/xcodebuild-release.log
+
+      - name: No compiler warnings in WAQAR sources
+        run: |
+          warnings=$(cat build/logs/xcodebuild-test-debug.log build/logs/xcodebuild-release.log \
+            | grep -E '/progressive/[^ ]+\.swift:[0-9]+:[0-9]+: warning:' | sort -u || true)
+          if [ -n "$warnings" ]; then echo "$warnings"; echo "::error::compiler warnings in WAQAR sources"; exit 1; fi
+          echo "0 compiler warnings in WAQAR sources (Debug + Release)"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## WAQAR iOS CI"
+            echo "- Runner: ${ImageOS:-} ${ImageVersion:-} · $(xcodebuild -version | tr '\n' ' ')"
+            echo "- Simulator: ${SIM_DESC:-not selected}"
+            echo
+            echo "### Swift package tests (macOS)"
+            cat build/logs/package-tests.md 2>/dev/null || echo "not run"
+            echo
+            echo "### iOS Simulator tests (Debug)"
+            if [ -d build/Waqar-Debug.xcresult ]; then
+              xcrun xcresulttool get test-results summary --path build/Waqar-Debug.xcresult --compact > build/logs/test-summary.json || true
+              /usr/bin/python3 -c 'import json; d=json.load(open("build/logs/test-summary.json")); print("- Result: {result} · total {totalTestCount} · passed {passedTests} · failed {failedTests} · skipped {skippedTests}".format(**d))' || true
+            else
+              echo "- no result bundle"
+            fi
+            echo
+            echo "### Builds"
+            for f in xcodebuild-test-debug xcodebuild-release; do
+              if [ -f "build/logs/$f.log" ]; then
+                echo "- $f: $(grep -E '\*\* (BUILD|TEST) (SUCCEEDED|FAILED) \*\*' "build/logs/$f.log" | tail -1 || true)"
+              else
+                echo "- $f: not run"
+              fi
+            done
+            echo '```'
+            cat build/logs/*.log 2>/dev/null | grep -E '\.swift:[0-9]+:[0-9]+: error:' | sed -E "s#${GITHUB_WORKSPACE}/##" | sort -u | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload logs and test results (failure only)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-ci-diagnostics
+          path: |
+            build/logs/
+            build/Waqar-Debug.xcresult
+          retention-days: 5
+          if-no-files-found: ignore

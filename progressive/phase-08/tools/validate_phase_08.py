@@ -37,10 +37,11 @@ check(w.get('NSExtension',{}).get('NSExtensionPointIdentifier')=='com.apple.widg
 try:
  import yaml
  spec=yaml.safe_load((STARTER/'project.yml').read_text(encoding='utf-8'))
- check(set(spec['targets'])=={'Waqar','WaqarWidgets'},'wrong target list')
+ check(set(spec['targets'])=={'Waqar','WaqarWidgets','WaqarTests','WaqarUITests'},'wrong target list')
  check('Adhan' in spec['packages'],'missing Adhan dependency')
- check(spec['targets']['Waqar']['info']['properties'].get('NSLocationWhenInUseUsageDescription'),'generated app location plist missing property')
- check(spec['targets']['WaqarWidgets']['info']['properties'].get('NSExtension',{}).get('NSExtensionPointIdentifier')=='com.apple.widgetkit-extension','generated widget plist missing required NSExtension')
+ # Since Phase 02 the Info.plists are hand-maintained files (checked above), referenced by build setting.
+ check(spec['targets']['Waqar']['settings']['base'].get('INFOPLIST_FILE')=='App/Info.plist','app target must use App/Info.plist')
+ check(spec['targets']['WaqarWidgets']['settings']['base'].get('INFOPLIST_FILE')=='Widgets/Info.plist','widget target must use Widgets/Info.plist')
 except Exception as ex:
  errors.append('project YAML invalid or PyYAML missing: '+str(ex))
 

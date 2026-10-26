@@ -1,6 +1,6 @@
 # Historical snapshot — not compiled
 
-The three adapters in this folder (`WaqarAdhanSwiftAdapter.swift`, `WaqarLocalNotificationAdapter.swift`, `WaqarLocationDriver.swift`) were delivered with Phase 07. They are byte-identical to the copies the app compiles.
+The three adapters in this folder (`WaqarAdhanSwiftAdapter.swift`, `WaqarLocalNotificationAdapter.swift`, `WaqarLocationDriver.swift`) were delivered with Phase 07. At Phase 02 they were byte-identical to the copies the app compiles. Since Phase 03 the compiled `WaqarLocationDriver.swift` differs: it has the `@preconcurrency` delegate conformance fix.
 
 **Canonical, compiled location:** `progressive/phase-08/WaqarXcodeStarter/App/Services/`
 

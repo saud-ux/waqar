@@ -70,13 +70,7 @@ struct WaqarRootView: View {
             .environment(\.layoutDirection, .rightToLeft)
         }
         .onOpenURL { url in
-            guard url.scheme == "waqar" else { return }
-            switch url.host {
-            case "quran": tab = .quran
-            case "adhkar": tab = .adhkar
-            case "prayer", "qibla": tab = .prayer
-            default: tab = .home
-            }
+            if let target = WaqarTab.forDeepLink(url) { tab = target }
         }
     }
 }
