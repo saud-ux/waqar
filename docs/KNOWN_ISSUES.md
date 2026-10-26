@@ -29,27 +29,27 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 
 | # | Issue | Fix in | Status |
 |---|---|---|---|
-| F1 | `notificationPermissionGranted` resets to `false` each launch, so notifications are not rescheduled after relaunch until the user taps again | P06 | Open |
-| F2 | Approved default "after consent, adhan category only" is not applied (enabled kinds start empty) | P06 | Open |
-| F3 | No manual city selection; the first-launch sheet lacks "اختيار المدينة يدويًا". The requirement is now D10 (KSA + GCC + major international cities, offline search, worldwide GPS) | P06 | Open |
+| F1 | `notificationPermissionGranted` reset to `false` each launch, so notifications were not rescheduled after relaunch | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the real `UNUserNotificationCenter` status is read at launch and on every activation |
+| F2 | Approved default "after consent, adhan category only" was not applied | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the first grant enables adhan only; saved choices are kept |
+| F3 | No manual city selection | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): offline city picker (GeoNames, 1666 places, KSA + GCC + international) and a manual-city choice on first launch |
 | F4 | Khatma confirmation could not be undone | P04 | **Fixed** (P04): `undoKhatmaPage` + Quran-tab undo with confirmation dialog; UI test confirms, relaunches, then undoes |
-| F5 | No iqama settings UI, so iqama never schedules (planner supports it) | P06 | Open |
-| F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed for the UI and widgets** (P04, `WaqarArabic`). **Notification bodies still use Western digits** (`{page_num}`, `{time_remaining}`): Phase 06, without changing the approved wording |
-| F7 | Unknown-city fallback texts approved (D5) but not yet in config or tests | P06 | Open |
+| F5 | No iqama settings UI | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): per-prayer user-entered iqama (offset or fixed time), off until configured |
+| F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed** (P04 UI and widgets; P06 notification dynamic values, implemented in P06; **macOS CI pending (Actions quota exhausted)**) |
+| F7 | Unknown-city fallback texts (D5) not yet in tests | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): planner tests for named and unknown city, adhan and iftar |
 | F8 | Packages 03/04/05/06 (audio catalog, adhkar, Qur'an store, playback) are not linked into the app | P05 | **Fixed** (P05): all four linked into the app and tests; the Phase 06 iOS player sketch is superseded by `App/Services/WaqarRecitationPlayer.swift` |
 | F9 | Dark mode forced off (`.preferredColorScheme(.light)`). Accepted for the first beta (D8) | later | Accepted |
 | F10 | Qibla compass/map, Hijri calendar, Ramadan guide, nearby mosques are not implemented | P04–P07 / later | Open |
 | F11 | Home composition vs `references/02_HOME_LAYOUT_*` | P04 | **Improved** (P04): approved order, overlapping next-prayer card, 6-entry strip with sunrise, ring, settings button, approved palette. Remaining deliberate differences: rounded inset header instead of a full-bleed photo; no photographic Quran/landscape art (no licensed assets, so none were invented) |
 | F12 | Fixed small font sizes and heights broke Dynamic Type | P04 | **Fixed** (P04): text styles only; strip, shortcuts and progress cards reflow at accessibility sizes; header grows; verified with an AccessibilityXXXL UI test + screenshots |
-| F13 | Umm al-Qura results not yet compared with published official Saudi timetables | P06 | Open |
+| F13 | Umm al-Qura results not compared with official Saudi timetables | P06 | **Compared** with 976 official KACST days; the official tables round entries up and sunrise down, adopted; Python port 5851/5856 within ±1 min. The iOS comparison test is pending macOS CI |
 | F14 | No reader UI sets the last position or adds bookmarks | P05 | **Fixed** (P05): the reader saves a verse anchor on open and on page change, offers long-press save/bookmark plus a toolbar bookmark; resume and bookmarks reopen the exact verse. UI test across relaunch |
 | F15 | Home bug: the Qibla shortcut opened More instead of the Prayer section | P04 | **Fixed** (P04) |
 | F16 | Adhkar daily counters + history exist in the store (tested) but no counter UI is shown | P05 | **Built, gated** (P05): approved-only dhikr card with persistent morning/evening counter; renders nothing until an item passes `mayPublish` (0 today) |
 | F17 | Hijri date (Home, Prayer, More) uses iOS's Umm al-Qura calendar with no user day offset | Hijri calendar feature (later) | Open; the offset and month-start verification belong to the Hijri calendar feature |
 | F19 | Khatma ring percentage rounds to whole percent, so 1 of 604 pages shows "٠٪" while the count reads "١ من ٦٠٤" (seen in a P04 screenshot) | P05 | **Fixed** (P05): `progressPercent`: "أقل من ١٪" below 1%, floor otherwise, never 100% before completion |
-| F20 | Scrolled tab content shows under the status bar (no material behind it) | P12 polish | Open (low, cosmetic; P05 screenshot 06) |
-| F21 | In the reader an ayah's end-mark glyph (U+06DD + number, one grapheme) can wrap onto its own line | later | Open (low; P05 screenshot 11) |
-| F22 | Search field: typed Arabic sits on the left with the English simulator keyboard | P12 polish | Open (low, unverified on device; P05 screenshot 13) |
+| F20 | Scrolled tab content showed under the status bar | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): ivory top safe-area inset in `WaqarPage` |
+| F21 | An ayah's end mark (U+06DD + number) could wrap onto its own line | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): display-only U+2060 word joiner; every official scalar kept (test over 6236 verses) |
+| F22 | Search field: typed Arabic sat on the left with an English keyboard | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): UIKit field, right-aligned and forced RTL |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
@@ -60,13 +60,13 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | G2 | Hisn al-Muslim adhkar: 34 candidates / 18 categories, 0 released; scholar review and rights pending | Gated |
 | G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog); playback and download disabled by owner decision until written permission | Gated |
 | G4 | Adhan recordings (القطامي، الدوسري): no audio bundled; system sound only | Gated |
-| G5 | City dataset licence and attribution (D10) | Open (P06) |
+| G5 | City dataset licence and attribution (D10) | **Cleared** (P06): GeoNames CC BY 4.0, attribution shown in the app; Wikidata CC0; checksum pinned. Arabic-name review recommended (298 English-only) |
 
 ## D. Windows environment limitations
 
 | # | Limitation | Consequence | Mitigation |
 |---|---|---|---|
-| W1 | No Swift toolchain on the owner PC | The 152 XCTest cases across 7 packages cannot run locally; they are **not** claimed as passing | Run on GitHub runner (P03) |
+| W1 | No Swift toolchain on the owner PC | XCTest suites cannot run locally; they are **not** claimed as passing | Run on GitHub macOS runner. **P06: the runner is unavailable (Actions quota exhausted), so all P06 Swift code is uncompiled** |
 | W2 | No Xcode/XcodeGen on Windows (impossible) | No app/widget build, simulator or archive locally | macOS runner. Since P02: `.github/workflows/macos-validate.yml` |
 | W8 | A `workflow_dispatch` workflow can only be started by hand once its file is on `main` | Phase-branch pushes don't trigger CI; opening or updating the PR does | **Resolved** (P03): `ios-ci.yml` runs on pull requests and on `main`; `macos-validate.yml` removed |
 | W3 | Python's default encoding is cp1252 | Two package tools crashed on Arabic text | **Fixed** in Phase 01 (explicit UTF-8) |

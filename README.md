@@ -6,8 +6,12 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 > - Five Arabic RTL screens follow the approved layouts and use real local state: prayer tracker, khatma confirm/undo, reading position and bookmarks.
 > - Qur'an: the official KFGQPC Hafs v15.0 text and font (validated, owner-approved for the internal beta) with a reader, surah/juz' index, offline search, bookmarks and resume.
 > - Adhkar texts stay **gated** until reviewed and licensed (0 released). Recitation playback stays **off** until written permission exists.
-> - CI (Xcode 26.6) runs 171 package tests, 38 iOS Simulator unit/UI tests (including relaunch persistence and largest accessibility text) and Debug + unsigned Release builds.
-> - Not yet done: prayer location and notifications (Phase 06), widgets, signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
+> - Prayer times (Phase 06, **implemented, macOS CI pending: the Actions quota is exhausted**):
+>   - Umm al-Qura in Saudi Arabia, checked against 976 days of official KACST tables; elsewhere the user chooses the method.
+>   - Offline city list (GeoNames, 1666 places) and worldwide GPS, always in the location's own time zone.
+>   - Iqama reminders and the ten approved notifications, with the real iOS permission.
+> - CI (Xcode 26.6) requires 203 package tests and 59 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
+> - Not yet done: a green macOS run of Phase 06, widgets, signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 

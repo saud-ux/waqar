@@ -17,9 +17,9 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | Swift package tests green on runner | Actions run URL + counts | required | required | ✅ P05: 171/171 across 7 packages on macOS ([run 40406057388](https://github.com/saud-ux/waqar/actions/runs/40406057388); P04: 163) |
 | iOS simulator unit + UI tests | xcresult counts | required | required | ✅ P05: 38/38 (25 unit, 13 UI) on iPhone 17 Pro / iOS 26.5; CI enforces ≥171 / ≥38 and 0 failed or skipped |
 | 5 tabs, persistence, Arabic RTL tests | simulator tests | required | required | ✅ P04: launch, 5 tabs, gates, deep links, khatma confirm/undo + prayer tracker **across real relaunch**, Arabic-Indic digits, AccessibilityXXXL reachability; 10 real simulator screenshots ([run 40380821966](https://github.com/saud-ux/waqar/actions/runs/40380821966)). Full VoiceOver audit on a device ⏳ P12 |
-| Prayer times vs official Saudi tables | comparison table, several cities/dates | required | required | ⏳ P06 |
-| Manual city (KSA + GCC + international, offline search) + worldwide GPS | tests + dataset licence record | required | required | ⏳ P06 |
-| Notification scheduling (limit, dedupe, TZ change) | unit + simulator tests | required | required | ⏳ P06 |
+| Prayer times vs official Saudi tables | comparison table, several cities/dates | required | required | ⏳ P06: 976 official KACST days (8 cities, 4 seasons, Ramadan); Python port 5851/5856 within ±1 min ([report](content/PRAYER_TIMETABLE_COMPARISON.md)); **iOS test pending macOS CI** |
+| Manual city (KSA + GCC + international, offline search) + worldwide GPS | tests + dataset licence record | required | required | ⏳ P06 implemented (1666 places, GeoNames CC BY 4.0; GPS zone from geocoder or nearest city, never the device's); **CI pending** |
+| Notification scheduling (limit, dedupe, TZ change) | unit + simulator tests | required | required | ⏳ P06 implemented + tests written (real permission, adhan-only default, iqama, last third, iftar); **CI pending**; delivery needs a device |
 | 10 widgets build, App Group data sharing | simulator + signing check | required | required | ⏳ P07 |
 | Distribution cert + 2 profiles, `ASC_PRIVATE_KEY` | secret names present (values never shown) | required | required | ⏳ P08 |
 | Privacy manifest + export compliance answer | files + ASC fields | required | required | ⏳ P08–P10 |
@@ -30,6 +30,6 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | Adhkar texts reviewed and licensed | reviewer signoff, rights | 🔒 hidden in beta | required | 🔒 G2: review workflow + gate + counter UI built; 0 of 34 released; no written permission, no reviewer |
 | Recitation audio rights per operation | rights records | 🔒 hidden in beta | required if offered | 🔒 G3: 5 reciters listed from MP3Quran metadata; grant-gated player built; registry empty (owner decision) |
 | Adhan recordings rights | rights records | 🔒 system sound in beta | required if offered | 🔒 G4 |
-| City dataset licence/attribution | source record | required | required | ⏳ G5 / P06 |
+| City dataset licence/attribution | source record | required | required | ✅ P06: GeoNames CC BY 4.0 (attribution in app) + Wikidata CC0 ([report](content/CITY_DATASET_REPORT.md)) |
 | Privacy policy, App Privacy labels, screenshots, review notes | ASC | — | required | ⏳ P12 checklist |
 | Name/trademark check for "وقار" | owner/legal | — | required | ⏳ owner |
