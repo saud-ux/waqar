@@ -11,6 +11,8 @@ struct WaqarApp: App {
             WaqarRootView()
                 .environmentObject(session)
                 .environment(\.layoutDirection, .rightToLeft)
+                // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
+                .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
                 .preferredColorScheme(.light) // Approved light design; dark mode follows later QA.
                 .task { await session.loadPersistedData() }
@@ -44,6 +46,7 @@ struct WaqarRootView: View {
             if !didShowLocationChoice { showLocationChoice = true }
         }
         .sheet(isPresented: $showLocationChoice) {
+            ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("مواقيت الصلاة في مدينتك").font(.title2.weight(.bold))
                 Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من الإعدادات.")
@@ -66,7 +69,9 @@ struct WaqarRootView: View {
             }
             .tint(WaqarPalette.forest)
             .padding(25)
-            .presentationDetents([.medium])
+            }
+            // .large keeps all three choices reachable at accessibility text sizes.
+            .presentationDetents([.medium, .large])
             .environment(\.layoutDirection, .rightToLeft)
         }
         .onOpenURL { url in

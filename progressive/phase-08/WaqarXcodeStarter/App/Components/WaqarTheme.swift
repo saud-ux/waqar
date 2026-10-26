@@ -40,7 +40,37 @@ struct WaqarPage<Content: View>: View {
                     .padding(.bottom, 28)
             }
             .background(WaqarPalette.ivory.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
         }
+    }
+}
+
+/// Scenic screen title used by the Quran, Adhkar, Prayer and More tabs (approved reference 03/04).
+struct WaqarHeaderBanner: View {
+    let title: String
+    var subtitle: String? = nil
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            WaqarSkyline()
+            LinearGradient(colors: [WaqarPalette.forestDeep.opacity(0.55), .clear],
+                           startPoint: .top, endPoint: .center)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.title.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle).font(.subheadline)
+                }
+            }
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.3), radius: 4)
+            .padding(18)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .frame(minHeight: 132)
+        .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
     }
 }
 
@@ -51,6 +81,7 @@ struct WaqarSectionTitle: View {
             .font(.title3.weight(.bold))
             .foregroundStyle(WaqarPalette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -62,9 +93,43 @@ struct WaqarEmptyState: View {
         WaqarSurface {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: symbol).font(.title2).foregroundStyle(WaqarPalette.forest)
+                    .accessibilityHidden(true)
                 Text(title).font(.headline).foregroundStyle(WaqarPalette.ink)
                 Text(explanation).font(.subheadline).foregroundStyle(WaqarPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// Small text badge for states such as "قريبًا" or "بانتظار الاعتماد" (text, not color alone).
+struct WaqarStatusBadge: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(WaqarPalette.forest)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(WaqarPalette.sageSoft, in: Capsule())
+    }
+}
+
+/// Circular progress for confirmed-only khatma pages (approved Home reference).
+struct WaqarProgressRing<Center: View>: View {
+    let fraction: Double
+    var lineWidth: CGFloat = 7
+    @ViewBuilder var center: Center
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(WaqarPalette.sageSoft, lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: min(max(fraction, 0), 1))
+                .stroke(WaqarPalette.forest, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            center
+        }
+        .accessibilityHidden(true)
     }
 }

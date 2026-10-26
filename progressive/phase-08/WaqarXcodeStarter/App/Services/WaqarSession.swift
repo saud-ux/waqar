@@ -99,22 +99,56 @@ final class WaqarSession: ObservableObject {
         return days.first { $0.localDay == key }
     }
 
-    var upcomingPrayer: (name: String, time: Date)? {
+    /// Next prayer from computed days only; nil when no verified schedule exists.
+    var upcoming: (prayer: WaqarPrayer, time: Date)? {
         for day in days {
             for prayer in WaqarPrayer.allCases {
-                if let t = day.times[prayer], t > Date() { return (prayer.arabicName, t) }
+                if let t = day.times[prayer], t > Date() { return (prayer, t) }
             }
         }
         return nil
     }
 
+    var upcomingPrayer: (name: String, time: Date)? {
+        upcoming.map { ($0.prayer.arabicName, $0.time) }
+    }
+
     var currentTimeZone: TimeZone { prayerTimeZone ?? .current }
     var todayKey: String { WaqarDayKey.make(Date(), timeZone: currentTimeZone) }
     var confirmedPages: Int { savedState.khatma.count }
+    var khatmaFraction: Double { savedState.khatma.fraction }
     var lastReadPage: Int? { savedState.readingPosition?.pageNumber }
+    var readingPosition: WaqarQuranReadingPosition? { savedState.readingPosition }
+    var bookmarks: [WaqarQuranBookmark] { savedState.bookmarks }
+    var performedTodayCount: Int { savedState.prayers.performedCount(day: todayKey) }
 
     func prayerPerformed(_ prayer: WaqarPrayer) -> Bool {
         savedState.prayers.wasPerformed(prayer: prayer.rawValue, day: todayKey)
+    }
+
+    func dayTimeEntries() -> [WaqarDayTimeEntry] {
+        var performed = Set<WaqarPrayer>()
+        for prayer in WaqarPrayer.allCases where prayerPerformed(prayer) { performed.insert(prayer) }
+        return WaqarDayTimeEntry.entries(day: today, next: upcoming?.prayer, performed: { performed.contains($0) })
+    }
+
+    func isKhatmaConfirmed(page: Int) -> Bool { savedState.khatma.isConfirmed(page: page) }
+
+    func undoKhatma(page: Int) async {
+        guard let store else { return }
+        do {
+            _ = try await store.undoKhatmaPage(page)
+            savedState = await store.snapshot()
+            publishWidgetSnapshot()
+        } catch { errorMessage = "تعذّر حفظ تقدم الختمة." }
+    }
+
+    func removeBookmark(_ id: UUID) async {
+        guard let store else { return }
+        do {
+            try await store.removeBookmark(id: id)
+            savedState = await store.snapshot()
+        } catch { errorMessage = "تعذّر حذف العلامة المرجعية." }
     }
     func setPrayerPerformed(_ yes: Bool, prayer: WaqarPrayer) async {
         guard let store, let id = WaqarPrayerID(rawValue: prayer.rawValue) else { return }

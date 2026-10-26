@@ -60,6 +60,9 @@ jobs:
     env:
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
+      # Minimum executed-test counts. A drop (removed/skipped suite) fails CI; raise them as tests are added.
+      PACKAGE_TESTS_MIN: 163
+      IOS_TESTS_MIN: 20
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,6 +108,7 @@ jobs:
           cat build/logs/package-tests.md
           [ -z "$failed" ] || { echo "::error::swift test failed in:$failed"; exit 1; }
           [ "$reported" -eq "${#packages[@]}" ] || { echo "::error::only $reported of ${#packages[@]} packages reported results"; exit 1; }
+          [ "$total" -ge "$PACKAGE_TESTS_MIN" ] || { echo "::error::$total package tests executed, expected at least $PACKAGE_TESTS_MIN"; exit 1; }
 
       - name: Generate Xcode project
         run: bash scripts/ci_generate_project.sh
@@ -142,6 +146,48 @@ jobs:
             -resultBundlePath build/Waqar-Debug.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/xcodebuild-test-debug.log
+
+      - name: Verify simulator test results and export screenshots
+        run: |
+          xcrun xcresulttool get test-results summary --path build/Waqar-Debug.xcresult --compact > build/logs/test-summary.json
+          /usr/bin/python3 - <<'PY'
+          import json, os, sys
+          d = json.load(open("build/logs/test-summary.json"))
+          minimum = int(os.environ["IOS_TESTS_MIN"])
+          print("result={result} total={totalTestCount} passed={passedTests} failed={failedTests} skipped={skippedTests}".format(**d))
+          problems = []
+          if d.get("result") != "Passed": problems.append("result is %s" % d.get("result"))
+          if d.get("failedTests", 0) != 0: problems.append("%s failed" % d["failedTests"])
+          if d.get("skippedTests", 0) != 0: problems.append("%s skipped" % d["skippedTests"])
+          if d.get("totalTestCount", 0) < minimum: problems.append("only %s tests, expected at least %s" % (d.get("totalTestCount"), minimum))
+          if problems:
+              print("::error::" + "; ".join(problems)); sys.exit(1)
+          PY
+          mkdir -p build/screenshots
+          xcrun xcresulttool export attachments --path build/Waqar-Debug.xcresult --output-path build/screenshots
+          /usr/bin/python3 - <<'PY'
+          import json, os
+          folder = "build/screenshots"
+          manifest = json.load(open(os.path.join(folder, "manifest.json")))
+          renamed = 0
+          for test in manifest:
+              for item in test.get("attachments", []):
+                  source = os.path.join(folder, item["exportedFileName"])
+                  name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
+                  if os.path.exists(source):
+                      os.rename(source, os.path.join(folder, name.replace("/", "-")))
+                      renamed += 1
+          print("exported %d simulator screenshots" % renamed)
+          PY
+          ls -la build/screenshots
+
+      - name: Upload simulator screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simulator-screenshots
+          path: build/screenshots/
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Unsigned Release build (generic iOS device)
         run: |

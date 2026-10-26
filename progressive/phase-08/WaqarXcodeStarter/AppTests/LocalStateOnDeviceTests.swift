@@ -54,6 +54,27 @@ final class LocalStateOnDeviceTests: XCTestCase {
         XCTAssertNil(WaqarWidgetStorage.load(from: UserDefaults(suiteName: suite + ".empty")), "missing data stays unknown")
     }
 
+    func testKhatmaUndoOnDeviceKeepsOtherPagesAndPersists() async throws {
+        let store = try WaqarLocalStateStore(directory: directory)
+        _ = try await store.confirmKhatmaPage(1)
+        _ = try await store.confirmKhatmaPage(2)
+        let undone = try await store.undoKhatmaPage(1)
+        XCTAssertTrue(undone)
+        let reopened = try WaqarLocalStateStore(directory: directory)
+        let state = await reopened.snapshot()
+        XCTAssertEqual(state.khatma.confirmedPages, [2])
+    }
+
+    func testArabicIndicDigitsAndTimesOnDevice() {
+        XCTAssertEqual(WaqarArabic.digits(604), "٦٠٤")
+        XCTAssertEqual(WaqarArabic.pages(3), "٣ صفحات")
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = riyadh
+        formatter.dateFormat = "HH:mm"
+        XCTAssertEqual(formatter.string(from: date("2026-11-10T09:10:00Z")), "١٢:١٠")
+    }
+
     func testDeepLinkRoutingOnDevice() {
         XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .prayer)
         XCTAssertNil(WaqarTab.forDeepLink(URL(string: "https://example.org")!))
