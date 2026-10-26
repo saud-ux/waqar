@@ -269,7 +269,7 @@ def main() -> int:
     waqar, over = compare(rows, "precautionary")
     library, _ = compare(rows, "nearest")
     JSON_OUT.write_text(json.dumps({"waqar_precautionary": waqar, "adhan_default_nearest": library,
-                                    "over_tolerance": over}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                                    "over_tolerance": over}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     write_markdown(rows, waqar, over, library)
     print(json.dumps({"waqar": {k: waqar[k] for k in ("exact", "within_tolerance", "over_tolerance")},
                       "nearest": {k: library[k] for k in ("exact", "within_tolerance", "over_tolerance")},
@@ -340,7 +340,7 @@ def write_markdown(rows, s, over, nearest):
           "- **Ramadan Isha:** the official tables use Maghrib + 120 min in Ramadan (verified above). The app applies the",
           "  +30 min only when Umm al-Qura is the method AND iOS's Umm al-Qura calendar dates the day in Ramadan. The iOS",
           "  test checks that calendar against the official table's Hijri dates.", ""]
-    MD_OUT.write_text("\n".join(L), encoding="utf-8")
+    MD_OUT.write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

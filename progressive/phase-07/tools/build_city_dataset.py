@@ -127,7 +127,7 @@ def fetch_wikidata(ids):
         "endpoint": WIKIDATA_ENDPOINT,
         "retrieved_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "labels": dict(sorted(labels.items(), key=lambda kv: int(kv[0])))}, ensure_ascii=False, indent=0) + "\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
 
 def main() -> int:
@@ -262,7 +262,7 @@ def main() -> int:
         "countries": {cc: [arabic_name(countries[cc]["geonameid"], place=False)[0], countries[cc]["en"]] for cc in used},
         "regions": regions, "cities": cities}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
     by_country = Counter(c[3] for c in cities)
     names = Counter((c[1] or c[2], c[3]) for c in cities)
@@ -319,7 +319,7 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
           "  Arabic list could fill them; no names were invented:",
           "  " + ", ".join(c[2] for c in payload["cities"] if c[3] == "SA" and not c[1]) + ".",
           "- Searching never changes displayed names: normalization applies only to search keys.", ""]
-    REPORT.write_text("\n".join(L), encoding="utf-8")
+    REPORT.write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

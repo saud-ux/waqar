@@ -62,7 +62,7 @@ def fetch() -> None:
             (RAW / name).write_bytes(body)
             manifest["files"].append({"path": f"raw/{name}", "url": url, "bytes": len(body), "sha256": sha256(body)})
             print(f"{name}: {len(body)} bytes")
-    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def derive() -> int:
