@@ -1,0 +1,15 @@
+# Normalise ordinary text files to LF inside the repository.
+* text=auto
+
+# Shell scripts must keep LF endings to run on the macOS/Linux runners.
+*.sh text eol=lf
+
+# Approved data files are stored byte-for-byte (CRLF + BOM) so their SHA-256
+# matches docs/ASSET_BASELINE_SHA256.json on every operating system.
+*.csv -text
+
+# Binary assets: never diff or convert.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

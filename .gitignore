@@ -1,0 +1,68 @@
+# --- Apple signing material and credentials (never commit) ---
+*.p8
+*.p12
+*.pfx
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+AuthKey_*.p8
+.env
+.env.*
+*.pem
+*.key
+secrets/
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots
+**/fastlane/test_output
+
+# --- Build outputs, archives and uploads ---
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.app
+ExportOptions.local.plist
+
+# --- Generated Xcode project (XcodeGen regenerates it on the runner) ---
+progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+*.xcuserstate
+
+# --- Swift Package Manager ---
+.build/
+.swiftpm/
+Packages/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Release snapshots: keep large ZIP packages out of source control ---
+*.zip
+
+# --- Local Quran databases (importer output; gated by rights review) ---
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Editors / OS / user state ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+.dropbox
+.dropbox.attr
+*.log
+logs/
+location-logs/
