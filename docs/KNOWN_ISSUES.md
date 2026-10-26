@@ -20,9 +20,10 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
 | X13 | Widget extension had no valid WidgetKit entry point (`WaqarWidget` lacked `init()`), the first macOS compiler error | [run 40364748745](https://github.com/saud-ux/waqar/actions/runs/40364748745) | P02 | **Fixed** (P02): one `Widget` type per approved configuration, same kinds/families/views |
 | X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03 | **Fixed** (P03): `@preconcurrency CLLocationManagerDelegate`. The manager is created on the main actor, so callbacks arrive on the main thread, now checked at runtime. CI fails on any compiler warning in WAQAR sources |
-| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs and Phase 04 screenshots are portrait | Info.plist | Owner decision (unchanged in P04, as instructed) | Open: **owner decision needed** |
+| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs and Phase 04 screenshots are portrait | Info.plist | Owner decision (unchanged in P04 and P05, as instructed) | Open: **owner decision needed** |
 | X16 | Only the Debug simulator configuration was validated | workflow | P03/P09 | **Fixed for unsigned builds** (P03): CI builds Release for a generic iOS device with signing disabled. Signed Release/archive remains P09 |
 | X17 | The first Phase 03 CI run reported a false green for Swift package tests (a tab-prefixed XCTest summary broke the count parse and only phase-02 ran) | [run 40368407242](https://github.com/saud-ux/waqar/actions/runs/40368407242) | P03 | **Fixed** (P03): the step fails without a numeric 0-failure summary from every one of the 7 packages |
+| X18 | WaqarQuranCore's pkg-config SQLite resolved to Homebrew's macOS dylib, so the iOS test bundle failed to link ([run 40393311698](https://github.com/saud-ux/waqar/actions/runs/40393311698)) | P05 | **Fixed** (P05): Apple platforms use the SDK `SQLite3` module; `CSQLite` is Linux-only |
 
 ## B. App behavior gaps (code reading; to be confirmed by tests)
 
@@ -35,26 +36,29 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | F5 | No iqama settings UI, so iqama never schedules (planner supports it) | P06 | Open |
 | F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed for the UI and widgets** (P04, `WaqarArabic`). **Notification bodies still use Western digits** (`{page_num}`, `{time_remaining}`): Phase 06, without changing the approved wording |
 | F7 | Unknown-city fallback texts approved (D5) but not yet in config or tests | P06 | Open |
-| F8 | Packages 03/04/05/06 (audio catalog, adhkar, Qur'an store, playback) are not linked into the app | P05 | Open |
+| F8 | Packages 03/04/05/06 (audio catalog, adhkar, Qur'an store, playback) are not linked into the app | P05 | **Fixed** (P05): all four linked into the app and tests; the Phase 06 iOS player sketch is superseded by `App/Services/WaqarRecitationPlayer.swift` |
 | F9 | Dark mode forced off (`.preferredColorScheme(.light)`). Accepted for the first beta (D8) | later | Accepted |
 | F10 | Qibla compass/map, Hijri calendar, Ramadan guide, nearby mosques are not implemented | P04–P07 / later | Open |
 | F11 | Home composition vs `references/02_HOME_LAYOUT_*` | P04 | **Improved** (P04): approved order, overlapping next-prayer card, 6-entry strip with sunrise, ring, settings button, approved palette. Remaining deliberate differences: rounded inset header instead of a full-bleed photo; no photographic Quran/landscape art (no licensed assets, so none were invented) |
 | F12 | Fixed small font sizes and heights broke Dynamic Type | P04 | **Fixed** (P04): text styles only; strip, shortcuts and progress cards reflow at accessibility sizes; header grows; verified with an AccessibilityXXXL UI test + screenshots |
 | F13 | Umm al-Qura results not yet compared with published official Saudi timetables | P06 | Open |
-| F14 | No reader UI sets the last position or adds bookmarks | P05 | Open: needs the official Quran text. P04 shows the saved position and lists/deletes bookmarks from the real store |
+| F14 | No reader UI sets the last position or adds bookmarks | P05 | **Fixed** (P05): the reader saves a verse anchor on open and on page change, offers long-press save/bookmark plus a toolbar bookmark; resume and bookmarks reopen the exact verse. UI test across relaunch |
 | F15 | Home bug: the Qibla shortcut opened More instead of the Prayer section | P04 | **Fixed** (P04) |
-| F16 | Adhkar daily counters + history exist in the store (tested) but no counter UI is shown | P05 | By design: counters appear only with approved adhkar texts |
+| F16 | Adhkar daily counters + history exist in the store (tested) but no counter UI is shown | P05 | **Built, gated** (P05): approved-only dhikr card with persistent morning/evening counter; renders nothing until an item passes `mayPublish` (0 today) |
 | F17 | Hijri date (Home, Prayer, More) uses iOS's Umm al-Qura calendar with no user day offset | Hijri calendar feature (later) | Open; the offset and month-start verification belong to the Hijri calendar feature |
-| F19 | Khatma ring percentage rounds to whole percent, so 1 of 604 pages shows "٠٪" while the count reads "١ من ٦٠٤" (seen in a P04 screenshot) | P05/P06 polish | Open (low) |
+| F19 | Khatma ring percentage rounds to whole percent, so 1 of 604 pages shows "٠٪" while the count reads "١ من ٦٠٤" (seen in a P04 screenshot) | P05 | **Fixed** (P05): `progressPercent`: "أقل من ١٪" below 1%, floor otherwise, never 100% before completion |
+| F20 | Scrolled tab content shows under the status bar (no material behind it) | P12 polish | Open (low, cosmetic; P05 screenshot 06) |
+| F21 | In the reader an ayah's end-mark glyph (U+06DD + number, one grapheme) can wrap onto its own line | later | Open (low; P05 screenshot 11) |
+| F22 | Search field: typed Arabic sits on the left with the English simulator keyboard | P12 polish | Open (low, unverified on device; P05 screenshot 13) |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
 
 | # | Gate | Status |
 |---|---|---|
-| G1 | Official KFGQPC Hafs dataset (114 surahs / 6,236 ayahs / 604 pages / 30 juz), checksum and permission | Gated (importer ready; 0 verses bundled) |
+| G1 | Official KFGQPC Hafs dataset (114 surahs / 6,236 ayahs / 604 pages / 30 juz), checksum and permission | **Cleared for internal beta by owner approval** (P05): v15.0 bundled, provider checksum matched, validator 18/18. Not a written KFGQPC grant; no verse-by-verse proofreading. See `docs/content/CONTENT_SOURCES_REPORT.md` |
 | G2 | Hisn al-Muslim adhkar: 34 candidates / 18 categories, 0 released; scholar review and rights pending | Gated |
-| G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle); API IDs intentionally unset | Gated |
+| G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog); playback and download disabled by owner decision until written permission | Gated |
 | G4 | Adhan recordings (القطامي، الدوسري): no audio bundled; system sound only | Gated |
 | G5 | City dataset licence and attribution (D10) | Open (P06) |
 
