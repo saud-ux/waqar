@@ -2,6 +2,23 @@ import XCTest
 @testable import WaqarPresentationCore
 
 final class PresentationTests: XCTestCase {
+    func testWidgetDeepLinksOpenTheirTabs() {
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://quran")!), .quran)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://adhkar")!), .adhkar)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://prayer")!), .prayer)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .prayer)
+    }
+    func testUnknownWaqarHostFallsBackToHome() {
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://unknown")!), .home)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar:")!), .home)
+    }
+    func testForeignSchemesAreIgnored() {
+        XCTAssertNil(WaqarTab.forDeepLink(URL(string: "https://quran")!))
+        XCTAssertNil(WaqarTab.forDeepLink(URL(string: "mailto:quran@example.org")!))
+    }
+    func testApprovedAppGroupIdentifier() {
+        XCTAssertEqual(WaqarWidgetStorage.appGroup, "group.com.saudux.waqar")
+    }
     func testFiveTabsAndLabels() {
         XCTAssertEqual(WaqarTab.allCases.map(\.arabicTitle), ["الرئيسية", "القرآن", "الأذكار", "الصلاة", "المزيد"])
         XCTAssertEqual(Set(WaqarTab.allCases.map(\.id)).count, 5)

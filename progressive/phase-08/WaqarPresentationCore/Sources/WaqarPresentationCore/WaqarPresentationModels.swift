@@ -23,6 +23,21 @@ public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
+public extension WaqarTab {
+    /// Tab opened by a `waqar://` deep link (used by the widgets): `quran`, `adhkar`,
+    /// `prayer` and `qibla` (qibla lives on the prayer tab). Any other host opens Home.
+    /// Returns nil for URLs that are not `waqar://`, which leaves the current tab unchanged.
+    static func forDeepLink(_ url: URL) -> WaqarTab? {
+        guard url.scheme == "waqar" else { return nil }
+        switch url.host {
+        case "quran": return .quran
+        case "adhkar": return .adhkar
+        case "prayer", "qibla": return .prayer
+        default: return .home
+        }
+    }
+}
+
 /// Codable snapshot passed from the app to WidgetKit only when an App Group is provisioned.
 /// Missing prayer/Quran fields mean UNKNOWN, not a license to show made-up values.
 public struct WaqarPrayerWidgetTime: Codable, Equatable, Sendable {

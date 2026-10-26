@@ -19,9 +19,10 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X11 | Three iOS adapters duplicated in `phase-07/iOS/` and `App/Services/` | `cmp` | P02 | **Resolved** (P02): `App/Services/` is canonical and compiled; `phase-07/iOS/` is a non-compiled snapshot (`CANONICAL_SOURCE.md`). Nothing compiles twice |
 | X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
 | X13 | Widget extension had no valid WidgetKit entry point (`WaqarWidget` lacked `init()`), the first macOS compiler error | [run 40364748745](https://github.com/saud-ux/waqar/actions/runs/40364748745) | P02 | **Fixed** (P02): one `Widget` type per approved configuration, same kinds/families/views |
-| X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03/P06 | Open (warning only in Swift 5 mode) |
+| X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03 | **Fixed** (P03): `@preconcurrency CLLocationManagerDelegate`. The manager is created on the main actor, so callbacks arrive on the main thread, now checked at runtime. CI fails on any compiler warning in WAQAR sources |
 | X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs are portrait | Info.plist | P04 (owner decision) | Open |
-| X16 | Only the Debug simulator configuration is validated; Release configuration and signing are not | workflow | P03/P09 | Open |
+| X16 | Only the Debug simulator configuration was validated | workflow | P03/P09 | **Fixed for unsigned builds** (P03): CI builds Release for a generic iOS device with signing disabled. Signed Release/archive remains P09 |
+| X17 | The first Phase 03 CI run reported a false green for Swift package tests (a tab-prefixed XCTest summary broke the count parse and only phase-02 ran) | [run 40368407242](https://github.com/saud-ux/waqar/actions/runs/40368407242) | P03 | **Fixed** (P03): the step fails without a numeric 0-failure summary from every one of the 7 packages |
 
 ## B. App behavior gaps (code reading; to be confirmed by tests)
 
@@ -58,9 +59,9 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 |---|---|---|---|
 | W1 | No Swift toolchain on the owner PC | The 152 XCTest cases across 7 packages cannot run locally; they are **not** claimed as passing | Run on GitHub runner (P03) |
 | W2 | No Xcode/XcodeGen on Windows (impossible) | No app/widget build, simulator or archive locally | macOS runner. Since P02: `.github/workflows/macos-validate.yml` |
-| W8 | A `workflow_dispatch` workflow can only be started by hand once its file is on `main` | Before the Phase 02 merge, validation runs come from pushes to `phase-02` (path-filtered) | Accepted; Phase 03 CI replaces it |
+| W8 | A `workflow_dispatch` workflow can only be started by hand once its file is on `main` | Phase-branch pushes don't trigger CI; opening or updating the PR does | **Resolved** (P03): `ios-ci.yml` runs on pull requests and on `main`; `macos-validate.yml` removed |
 | W3 | Python's default encoding is cp1252 | Two package tools crashed on Arabic text | **Fixed** in Phase 01 (explicit UTF-8) |
-| W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows; not yet run on the runner either | Decide in P03 (its checks are now covered by the hygiene gate + real Xcode build) |
+| W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows | **Resolved** (P03): runs in the Linux `static` CI job (PyYAML 6.0.3 in a venv, Swift on ubuntu-24.04). The old-ZIP hash step is skipped there; the hygiene gate covers it |
 | W5 | Git `core.autocrlf=true` rewrote CRLF CSVs to LF in the initial commit, so the approved notification CSV no longer matched its baseline | **Fixed** in Phase 01 (`.gitattributes` `*.csv -text`; bytes restored) |
 | W6 | The repository lives inside a Dropbox folder; syncing `.git` while git runs can corrupt it | Avoid editing from two machines at once; consider moving the clone outside Dropbox later | Owner choice |
 | W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS | `fetch_live_catalog.py` may fail on TLS locally | Use `curl` or run it on CI later |

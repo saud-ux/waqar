@@ -58,7 +58,10 @@ targets:
     - package: Adhan
     - target: WaqarWidgets
       embed: true
-    scheme: {}
+    scheme:
+      testTargets:
+      - WaqarTests
+      - WaqarUITests
   WaqarWidgets:
     type: app-extension
     platform: iOS
@@ -76,3 +79,38 @@ targets:
     dependencies:
     - package: WaqarPresentationCore
     scheme: {}
+  # Unit tests run on the iOS Simulator WITHOUT a host app: the bundle links the packages
+  # itself (a hosted bundle would link a second copy of the app's static package code).
+  # The app's Adhan adapter is compiled in so the iOS-only integration is exercised.
+  WaqarTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - path: AppTests
+    - path: App/Services/WaqarAdhanSwiftAdapter.swift
+    - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
+      buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar.tests
+        GENERATE_INFOPLIST_FILE: 'YES'
+    dependencies:
+    - package: WaqarLocalStateCore
+    - package: WaqarPrayerCore
+    - package: WaqarPresentationCore
+    - package: Adhan
+  # UI tests launch the real app; they never grant location or notification permission.
+  WaqarUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - path: AppUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar.uitests
+        GENERATE_INFOPLIST_FILE: 'YES'
+        TEST_TARGET_NAME: Waqar
+    dependencies:
+    - target: Waqar

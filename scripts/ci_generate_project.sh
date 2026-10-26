@@ -45,6 +45,9 @@ required=(
   "$PROJECT_DIR/Widgets/WaqarWidgets.swift"
   "$PROJECT_DIR/Widgets/Info.plist"
   "$PROJECT_DIR/Widgets/WaqarWidgets.entitlements"
+  "$PROJECT_DIR/AppTests"
+  "$PROJECT_DIR/AppUITests"
+  "$ROOT/config/WAQAR_NOTIFICATION_COPY_AR.json"
   "$ROOT/progressive/phase-02/Package.swift"
   "$ROOT/progressive/phase-07/Package.swift"
   "$ROOT/progressive/phase-08/WaqarPresentationCore/Package.swift"
@@ -101,7 +104,7 @@ fi
 section "Targets and schemes"
 list="$(xcodebuild -list -project "$PROJECT")"
 echo "$list"
-for target in Waqar WaqarWidgets; do
+for target in Waqar WaqarWidgets WaqarTests WaqarUITests; do
   echo "$list" | awk '/Targets:/{f=1;next} /^$/{f=0} f' | grep -qx "[[:space:]]*$target" || fail "Target '$target' missing from generated project."
 done
 echo "$list" | awk '/Schemes:/{f=1;next} f' | grep -qx "[[:space:]]*Waqar" || fail "Scheme 'Waqar' missing from generated project."
