@@ -47,7 +47,10 @@ final class WaqarQuranLibrary: ObservableObject {
             let juz = try opened.juzStarts()
             let first = try opened.verse(surah: 1, ayah: 1)?.uthmaniText
             guard index.count == 114, juz.count == 30, let first else { throw WaqarQuranError.incompatibleSchema }
-            let heading = first.components(separatedBy: "\u{06DD}").first?.trimmingCharacters(in: .whitespaces)
+            // Cut at the U+06DD scalar: it fuses with the verse number into one Character,
+            // so Character-based splitting (components(separatedBy:) included) never finds it.
+            let heading = String(String.UnicodeScalarView(first.unicodeScalars.prefix { $0 != "\u{06DD}" }))
+                .trimmingCharacters(in: .whitespaces)
             (availability, store, surahs, juzStarts, basmalaHeading) = (.available, opened, index, juz, heading)
         } catch {
             (availability, store, surahs, juzStarts, basmalaHeading) = (.blocked, nil, [], [], nil)
