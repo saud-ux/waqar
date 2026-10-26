@@ -26,31 +26,33 @@ struct HomeScreen: View {
         }
     }
 
+    /// The skyline is a background, so the header grows with Dynamic Type instead of letting the
+    /// city and date overflow (seen at accessibility sizes in a CI screenshot). The bottom padding
+    /// leaves room for the next-prayer card that overlaps the header.
     private var skylineHeader: some View {
-        ZStack(alignment: .topLeading) {
-            WaqarSkyline()
-                .frame(height: typeSize.isAccessibilitySize ? 250 : 196)
-                .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(session.city ?? "حدّد موقعك", systemImage: "location.fill")
-                        .font(.headline)
-                    Label(WaqarDates.hijriToday(timeZone: session.currentTimeZone), systemImage: "calendar")
-                        .font(.footnote)
-                }
-                Spacer(minLength: 8)
-                Button { tab = .more } label: {
-                    Image(systemName: "line.3.horizontal")
-                        .font(.title3.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                        .background(.white.opacity(0.22), in: Circle())
-                }
-                .accessibilityLabel("الإعدادات والمزيد")
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(session.city ?? "حدّد موقعك", systemImage: "location.fill")
+                    .font(.headline)
+                Label(WaqarDates.hijriToday(timeZone: session.currentTimeZone), systemImage: "calendar")
+                    .font(.footnote)
             }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.28), radius: 5)
-            .padding(16)
+            Spacer(minLength: 8)
+            Button { tab = .more } label: {
+                Image(systemName: "line.3.horizontal")
+                    .font(.title3.weight(.semibold))
+                    .frame(width: 44, height: 44)
+                    .background(.white.opacity(0.22), in: Circle())
+            }
+            .accessibilityLabel("الإعدادات والمزيد")
         }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.28), radius: 5)
+        .padding(16)
+        .padding(.bottom, 72)
+        .frame(maxWidth: .infinity, minHeight: 196, alignment: .topLeading)
+        .background { WaqarSkyline() }
+        .clipShape(RoundedRectangle(cornerRadius: 23, style: .continuous))
     }
 
     private var quickActions: some View {

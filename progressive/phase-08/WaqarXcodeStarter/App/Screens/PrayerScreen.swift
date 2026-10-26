@@ -99,7 +99,8 @@ struct PrayerScreen: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("أُدّيت صلاة \(prayer.arabicName)")
+        // A plain String (not an interpolated LocalizedStringKey) so no bidi-isolation marks are added.
+        .accessibilityLabel("أُدّيت صلاة " + prayer.arabicName)
         .accessibilityValue(performed ? "مسجّلة" : "غير مسجّلة")
         .accessibilityAddTraits(performed ? .isSelected : [])
         .accessibilityHint(performed ? "اضغط لإلغاء التسجيل" : "اضغط لتسجيل أداء الصلاة")

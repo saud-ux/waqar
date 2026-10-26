@@ -20,6 +20,12 @@ final class WaqarUITests: XCTestCase {
 
     private func text(_ label: String) -> XCUIElement { app.staticTexts[label] }
 
+    /// SwiftUI wraps interpolated values in Unicode bidi-isolation marks (U+2066–U+2069);
+    /// strip them before comparing visible labels.
+    private func plain(_ label: String) -> String {
+        String(String.UnicodeScalarView(label.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }))
+    }
+
     private func openTab(_ title: String) {
         let button = app.tabBars.buttons[title]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
@@ -149,7 +155,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: false, timeout: 5))
         fajr.tap()
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: true, timeout: 5))
-        XCTAssertTrue(app.staticTexts["prayer.performedSummary"].label.contains("١"), "summary uses Arabic-Indic digits")
+        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("١"), "summary uses Arabic-Indic digits")
 
         app.terminate()
         launch()
@@ -174,28 +180,28 @@ final class WaqarUITests: XCTestCase {
             app.buttons["نعم، تراجع عن التأكيد"].tap()
         }
         reveal(confirm)
-        XCTAssertTrue(summary.label.hasPrefix("٠ "), "starts at zero: \(summary.label)")
-        XCTAssertTrue(summary.label.contains("٦٠٤"), "Arabic-Indic digits")
+        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "starts at zero: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).contains("٦٠٤"), "Arabic-Indic digits")
         confirm.tap()
         let yes = app.buttons["نعم، أتممت قراءتها"]
         XCTAssertTrue(yes.waitForExistence(timeout: 5))
         yes.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
-        XCTAssertTrue(summary.label.hasPrefix("١ "), "one confirmed page: \(summary.label)")
+        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "one confirmed page: \(plain(summary.label))")
         snapshot("06-quran-khatma-confirmed")
 
         app.terminate()
         launch()
         openTab("القرآن")
         XCTAssertTrue(summary.waitForExistence(timeout: 10))
-        XCTAssertTrue(summary.label.hasPrefix("١ "), "confirmation survived relaunch: \(summary.label)")
+        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "confirmation survived relaunch: \(plain(summary.label))")
         reveal(undo)
         undo.tap()
         let yesUndo = app.buttons["نعم، تراجع عن التأكيد"]
         XCTAssertTrue(yesUndo.waitForExistence(timeout: 5))
         yesUndo.tap()
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        XCTAssertTrue(summary.label.hasPrefix("٠ "), "undo removed it: \(summary.label)")
+        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "undo removed it: \(plain(summary.label))")
     }
 
     /// Accessibility text size: essential navigation and actions stay reachable.

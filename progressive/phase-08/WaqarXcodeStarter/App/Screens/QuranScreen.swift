@@ -80,7 +80,7 @@ struct QuranScreen: View {
                             Button { bookmarkToDelete = bookmark } label: {
                                 Image(systemName: "trash").frame(minWidth: 44, minHeight: 44)
                             }
-                            .accessibilityLabel("حذف العلامة \(bookmark.label)")
+                            .accessibilityLabel("حذف العلامة " + bookmark.label)
                         }
                     }
                 }
@@ -123,9 +123,13 @@ struct QuranScreen: View {
                             .buttonStyle(.bordered)
                             .tint(WaqarPalette.forest)
                     } else {
-                        Button("تأكيد إتمام قراءة الصفحة") { confirmingPage = true }
-                            .buttonStyle(.borderedProminent)
-                            .tint(WaqarPalette.forest)
+                        Button { confirmingPage = true } label: {
+                            // Explicit white: the card's ink foreground style would otherwise
+                            // override the prominent button's label (found in a CI screenshot).
+                            Text("تأكيد إتمام قراءة الصفحة").foregroundStyle(.white)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(WaqarPalette.forest)
                     }
                 }
                 .foregroundStyle(WaqarPalette.ink)
