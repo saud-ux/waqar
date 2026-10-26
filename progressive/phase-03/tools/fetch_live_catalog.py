@@ -24,8 +24,7 @@ try:
    item['matches'].append({'id':r.get('id'),'source_name':r.get('name'),'moshaf':[{'id':m.get('id'),'name':m.get('name'),'surah_list':m.get('surah_list'),'surah_total':m.get('surah_total'),'server':m.get('server')} for m in (r.get('moshaf') or []) if isinstance(m,dict)]})
   report['reciters'].append(item)
  dest=Path(__file__).resolve().parents[1]/'LIVE_CATALOG_CANDIDATES_REVIEW_REQUIRED.json'
- dest.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'
-',encoding='utf8')
+ dest.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
  print('Metadata retrieved. Review and verify before use:',dest)
 except Exception as ex:
  print('Live API unavailable; no guessed IDs will be used:',type(ex).__name__,str(ex),file=sys.stderr)

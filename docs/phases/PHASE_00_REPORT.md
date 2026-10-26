@@ -1,10 +1,25 @@
 # WAQAR — PHASE 00 REPORT
 
-Status: BLOCKED (inventory complete; GitHub secrets/variables/environment and owner decisions not yet verifiable — see §8)
-Git commit: NOT COMMITTED (folder is not a git repository; Phase 00 makes no repo mutations)
-Branch: n/a
-GitHub repo: https://github.com/saud-ux/waqar. Reachable with the stored git credential, and `git ls-remote` returned **zero refs**, so the repo is empty. Secrets, variables and the `testflight` environment are NOT VERIFIED (no `gh` CLI, no API token available).
-CI run: NOT RUN (no workflows exist yet; Xcode work starts in Phase 02/03)
+Status: PASS (inventory, asset lock, live GitHub verification and owner decisions complete; see "Owner decisions captured in Phase 00")
+Git commit: Phase 00 made no commits. Remote `main` HEAD = `16af64f0f37db3a1280c2cf65d8cf4fe20b80faf` "Initial upload of Waqar project files" (saud-ux, 2026-10-26 19:02:40 +0300). It was pushed from this folder **during** Phase 00, outside Claude, and it already contains the first draft of the Phase 00 docs.
+Branch: `main` (local tracks `origin/main`; working tree clean at time of check, before this report revision)
+GitHub repo: https://github.com/saud-ux/waqar, verified via API with the existing stored credential (OAuth token, scopes `repo, workflow, gist`; never printed).
+CI run: NOT RUN (0 workflows in the repo; Xcode work starts in Phase 02/03)
+
+## 0. Live GitHub verification (read-only API, 2026-10-26)
+
+| Item | Owner-confirmed | Live result |
+|---|---|---|
+| Repo `saud-ux/waqar` private | yes | ✅ `private: true`, `visibility: private`, default branch `main`, caller has admin |
+| Contents | "may be empty" | ⚠️ **Not empty.** 1 commit, 208 files. All 208 blobs are identical (git blob SHA) to this folder. No `.gitignore` committed. Secret scan of these files was clean. |
+| Secret `ASC_KEY_ID` | yes | ✅ exists (repo-level, updated 2026-10-26T10:26Z), value not read |
+| Secret `ASC_ISSUER_ID` | yes | ✅ exists (repo-level, updated 2026-10-26T10:27Z), value not read |
+| Secret `ASC_PRIVATE_KEY` | pending | ✅ correctly absent |
+| Variable `APP_BUNDLE_ID` | `com.saudux.waqar` | ✅ exact match |
+| Variable `APPLE_TEAM_ID` | yes | ✅ exists; matches the 10-character uppercase alphanumeric format (value not printed) |
+| Environment `testflight` | branch pattern `main` | ✅ exists; `custom_branch_policies` = [`main` (branch)]. Now applies to 1 branch, since `main` exists. No environment-level secrets or variables. |
+| Workflows | none | ✅ 0 |
+| Branch protection on `main` | not stated | not configured (decision for Phase 01) |
 Date: 2026-10-26 · Executor: Claude Code on Windows 11 (MSYS2 bash, Python 3.12.7, Git 2.56.0)
 
 ---
@@ -142,11 +157,14 @@ States: **Implemented** (code exists and is wired, not yet Xcode-compiled) · **
 
 | Prerequisite | Status | Needed by |
 |---|---|---|
-| GitHub repo `saud-ux/waqar` | ✅ exists, reachable, **empty** (0 refs) | Phase 01 |
-| GitHub auth for API (`gh` CLI) | ❌ `gh` not installed. Git uses a stored credential (`credential.helper=store`) | Phase 01, to verify secrets/vars/env and push |
-| Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` | owner-confirmed · NOT VERIFIED | Phase 08 |
-| Variables `APPLE_TEAM_ID`, `APP_BUNDLE_ID=com.saudux.waqar` | owner-confirmed · NOT VERIFIED | Phase 02 (bundle ID), Phase 08 |
-| Environment `testflight` (branch `main`) | owner-confirmed · NOT VERIFIED; will show "0 branches" until `main` exists | Phase 09 |
+| GitHub repo `saud-ux/waqar` | ✅ verified private, admin access, `main` with 1 commit (`16af64f`) | Phase 01 |
+| GitHub API auth | ✅ works via the existing stored OAuth credential (`credential.helper=store`, plaintext file). `gh` CLI not installed | Phase 01 |
+| Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` | ✅ verified present (names only) | Phase 08 |
+| Variables `APPLE_TEAM_ID`, `APP_BUNDLE_ID=com.saudux.waqar` | ✅ verified; bundle ID exact | Phase 02 (bundle ID), Phase 08 |
+| Environment `testflight` (branch `main`) | ✅ verified | Phase 09 |
+| Widget bundle ID | owner chose **`com.saudux.waqar.widgets`** (not yet registered with Apple) | Phase 07/08 |
+| App Group | owner chose **`group.com.saudux.waqar`** (not yet registered) | Phase 07 |
+| GitHub plan | owner: **Free**. macOS minutes are scarce, so CI must be manual/path-filtered and frugal | Phase 02+ |
 | App ID `com.saudux.waqar` + ASC record `وقار` / `WAQAR-IOS-001` | owner-confirmed | Phase 08/10 |
 | Widget bundle ID (proposal `com.saudux.waqar.widgets`) | not registered | Phase 07/08 |
 | App Group (proposal `group.com.saudux.waqar`) | not registered | Phase 07 |
@@ -194,14 +212,33 @@ States: **Implemented** (code exists and is wired, not yet Xcode-compiled) · **
 4. **P04–P07**: UI fidelity and state, content gates, prayer/notification fixes (§2 items), widgets + App Group.
 5. **P08–P10**: Signing, privacy manifest, export compliance, archive, first manual TestFlight upload.
 
+## Owner decisions captured in Phase 00 (2026-10-26, direct owner answers in chat)
+
+| # | Decision | Applies in |
+|---|---|---|
+| D1 | Widget bundle ID **`com.saudux.waqar.widgets`** (register with Apple before signing) | P02, P07, P08 |
+| D2 | App Group **`group.com.saudux.waqar`** (register before use) | P07 |
+| D3 | GitHub plan **Free**. Keep macOS CI frugal: manual dispatch, path filters, concurrency cancel, no duplicate runs | P02–P11 |
+| D4 | Initial commit `16af64f` was pushed by the owner. Keep it as history | P01 |
+| D5 | Unknown-city fallbacks **approved verbatim**: adhan body `دخل وقت صلاة {prayer_name}. تقبّل الله طاعتك.`; iftar body `دخل وقت المغرب. تقبّل الله صيامك.` To be added to the notification config and tests as approved variants (an owner-approved change to a protected file) | P06 |
+| D6 | **Arabic-Indic digits (١٢٣)** in notifications and UI (ar-SA formatting); current notification code prints Western digits | P04, P06 |
+| D7 | Phase changes land as **one PR per phase** into `main`; the owner merges; never force-push | P01+ |
+| D8 | First beta is **light-mode only**; dark mode needs a separate design approval later | P04 |
+| D9 | **Honest gated beta** accepted: Quran/adhkar/audio stay "pending approval" until source and rights clearance | P05, P10 |
+| D10 | ~~Manual city: bundled offline Saudi city list with search, Asia/Riyadh~~. **Superseded by the owner in Phase 01:** Saudi Arabia + GCC + major international cities, offline search, worldwide GPS support. See `docs/DECISIONS.md` D10 | P06 |
+
 ## Remaining blockers and owner actions
-See the questions asked in chat (GitHub CLI login, widget/App Group IDs, fallback wording, digits, GitHub plan). No secrets are requested.
+- None for Phase 00.
+- Phase 01 must treat the repo as **non-empty**: preserve `16af64f`, add `.gitignore` and the other fixes on a `phase-01` branch and open a PR (D7), never force-push.
+- The Phase 00 report/status edits made after `16af64f` are uncommitted local changes. They will be committed in the Phase 01 PR.
 
 ## Cost / security changes
-- None. No network writes, no account changes, no secrets read or printed. Read-only network calls: `git ls-remote` (Adhan tags; the target repo) and raw GitHub file reads of the public Adhan repo.
+- None. No pushes, no account or settings changes, no secret values read or printed. Read-only network calls: `git ls-remote` (Adhan tags; the target repo), raw reads of the public Adhan repo, and GitHub REST GETs for repo, branches, commits, tree, secret/variable **names**, environments and branch policies.
+- Security note (R10): the GitHub OAuth token sits in plaintext in `~/.git-credentials` (`credential.helper=store`). Consider switching to Git Credential Manager or `gh auth login` later.
 
 ## Phase exit gate
-- **BLOCKED.** The inventory, asset lock, honest feature matrix and risk register are complete, with no destructive changes. Two items remain open: (a) the owner-confirmed GitHub secrets/variables/environment could not be verified without `gh`/API auth; (b) owner answers to the open questions in chat are pending. Once both are resolved this phase can be marked PASS.
+- **PASS.** Everything is inventoried (204-file manifest). Approved content is locked (38-file SHA-256 baseline, all matching, notifications 20/20 verbatim). Code status is kept separate from production readiness (feature matrix: nothing compiled for iOS yet). Live GitHub state is verified and owner decisions D1–D10 are recorded. Nothing was destroyed or modified; only new docs files were added.
+- Caveat stated plainly: the 152 Swift XCTest cases and every Xcode step **could not run on this Windows PC** (no Swift toolchain). They are deferred to the macOS runner (Phases 02–03), not claimed as passing.
 
 ## Next recommended owner message
 `Proceed to PHASE 01` (after answering the Phase 00 questions)

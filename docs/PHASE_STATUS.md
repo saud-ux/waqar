@@ -1,12 +1,12 @@
 # WAQAR — Phase status dashboard
 
-Single authoritative status table for the GitHub → Actions → TestFlight plan. Older `docs/PROGRESS.md` covers the earlier package-building phases and is retained unchanged.
+The single authoritative status table for the GitHub → Actions → TestFlight plan. The older `docs/PROGRESS.md` covers the earlier package-building phases and stays unchanged.
 
 | Phase | Name | Status | Report | Updated |
 |---|---|---|---|---|
-| 00 | Forensic inventory & requirements freeze | BLOCKED: inventory done; GitHub secret/var/env verification + owner answers pending | [PHASE_00_REPORT](phases/PHASE_00_REPORT.md) | 2026-10-26 |
-| 01 | Private GitHub repo & structure | NOT STARTED | — | — |
-| 02 | Deterministic XcodeGen project | NOT STARTED | — | — |
+| 00 | Forensic inventory & requirements freeze | PASS: inventory, asset baseline, live GitHub verification, owner decisions D1–D10 | [PHASE_00_REPORT](phases/PHASE_00_REPORT.md) | 2026-10-26 |
+| 01 | Private GitHub repo & structure | PASS: repo hygiene, GCM-only auth, byte-exact protected files, docs foundation; PR open for owner merge | [PHASE_01_REPORT](phases/PHASE_01_REPORT.md) | 2026-10-26 |
+| 02 | Deterministic XcodeGen project | NOT STARTED (awaiting owner approval) | — | — |
 | 03 | GitHub Actions iOS CI | NOT STARTED | — | — |
 | 04 | Five screens & local state | NOT STARTED | — | — |
 | 05 | Religious content & audio | NOT STARTED | — | — |
@@ -18,4 +18,5 @@ Single authoritative status table for the GitHub → Actions → TestFlight plan
 | 11 | Auto-deploy on main | NOT STARTED | — | — |
 | 12 | Beta hardening & handoff | NOT STARTED | — | — |
 
-Protected-asset baseline: `docs/ASSET_BASELINE_SHA256.json` (38 files, verified 2026-10-26).
+- Protected-asset baseline: `docs/ASSET_BASELINE_SHA256.json` (38 files). Verify with `python -X utf8 scripts/check_repo_hygiene.py`.
+- Open defects and gaps: [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Release gates: [RELEASE_GATE_MATRIX.md](RELEASE_GATE_MATRIX.md).
