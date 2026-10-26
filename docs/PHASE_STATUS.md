@@ -7,9 +7,9 @@ The single authoritative status table for the GitHub → Actions → TestFlight 
 | 00 | Forensic inventory & requirements freeze | PASS: inventory, asset baseline, live GitHub verification, owner decisions D1–D10 | [PHASE_00_REPORT](phases/PHASE_00_REPORT.md) | 2026-10-26 |
 | 01 | Private GitHub repo & structure | PASS: repo hygiene, GCM-only auth, byte-exact protected files, docs foundation; merged (PR #1) | [PHASE_01_REPORT](phases/PHASE_01_REPORT.md) | 2026-10-26 |
 | 02 | Deterministic XcodeGen project | PASS: XcodeGen generation + unsigned simulator build succeeded on macos-26 / Xcode 26.6; merged (PR #2) | [PHASE_02_REPORT](phases/PHASE_02_REPORT.md) | 2026-10-26 |
-| 03 | GitHub Actions iOS CI | PASS: `ios-ci.yml`; 156/156 package tests, 14/14 simulator tests, Debug + unsigned Release builds, 0 warnings; PR #3 open for owner merge | [PHASE_03_REPORT](phases/PHASE_03_REPORT.md) | 2026-10-26 |
-| 04 | Five screens & local state | NOT STARTED (awaiting owner approval) | — | — |
-| 05 | Religious content & audio | NOT STARTED | — | — |
+| 03 | GitHub Actions iOS CI | PASS: `ios-ci.yml`; 156/156 package tests, 14/14 simulator tests, Debug + unsigned Release builds, 0 warnings; merged (PR #3) | [PHASE_03_REPORT](phases/PHASE_03_REPORT.md) | 2026-10-26 |
+| 04 | Five screens & local state | PASS: approved-layout screens, khatma undo, Arabic-Indic digits, accessibility; 163/163 package + 20/20 simulator tests incl. relaunch persistence; PR #4 open for owner merge | [PHASE_04_REPORT](phases/PHASE_04_REPORT.md) | 2026-10-26 |
+| 05 | Religious content & audio | NOT STARTED (awaiting owner approval) | — | — |
 | 06 | Prayer, location, reminders | NOT STARTED | — | — |
 | 07 | Widgets, App Groups, deep links | NOT STARTED | — | — |
 | 08 | Apple provisioning prerequisites | NOT STARTED | — | — |

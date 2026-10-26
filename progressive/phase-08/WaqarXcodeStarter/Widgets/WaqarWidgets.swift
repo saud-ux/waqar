@@ -90,6 +90,7 @@ struct WaqarWidgetView: View {
             }
         }
         .containerBackground(for: .widget) { WidgetColors.ivory }
+        .environment(\.locale, WaqarArabic.locale)
         .widgetURL(type.deeplink)
     }
 
@@ -102,13 +103,13 @@ struct WaqarWidgetView: View {
         }
         case .resumeQuran: VStack(alignment: .leading, spacing: 10) {
             Label("متابعة القرآن", systemImage: "book.closed")
-            Text(entry.snapshot?.quranPage.map { "الصفحة \($0)" } ?? "لا يوجد موضع محفوظ")
+            Text(entry.snapshot?.quranPage.map { "الصفحة \(WaqarArabic.digits($0))" } ?? "لا يوجد موضع محفوظ")
                 .font(.headline)
         }
         case .adhkar: VStack(alignment: .leading, spacing: 10) {
             Label("أذكار اليوم", systemImage: "hands.sparkles")
-            Text("الصباح: \(entry.snapshot?.morningDhikrCompleted ?? 0)")
-            Text("المساء: \(entry.snapshot?.eveningDhikrCompleted ?? 0)")
+            Text("الصباح: \(WaqarArabic.digits(entry.snapshot?.morningDhikrCompleted ?? 0))")
+            Text("المساء: \(WaqarArabic.digits(entry.snapshot?.eveningDhikrCompleted ?? 0))")
         }
         case .qibla: VStack(alignment: .leading, spacing: 10) {
             Label("القبلة", systemImage: "location.north.circle")
@@ -130,15 +131,15 @@ struct WaqarWidgetView: View {
         }
         case .dailyWird: VStack(alignment: .leading, spacing: 10) {
             Text("ورد اليوم").font(.headline)
-            Text(entry.snapshot?.quranPage.map { "تابع من الصفحة \($0)" } ?? "افتح القرآن لبدء وردك")
-            Text("أذكار الصباح: \(entry.snapshot?.morningDhikrCompleted ?? 0)")
+            Text(entry.snapshot?.quranPage.map { "تابع من الصفحة \(WaqarArabic.digits($0))" } ?? "افتح القرآن لبدء وردك")
+            Text("أذكار الصباح: \(WaqarArabic.digits(entry.snapshot?.morningDhikrCompleted ?? 0))")
         }
         case .dailySummary: VStack(alignment: .leading, spacing: 13) {
             Text("وقار • ملخص اليوم").font(.title3.weight(.bold))
             prayerDetails
             Divider()
-            Text(entry.snapshot?.quranPage.map { "آخر قراءة: صفحة \($0)" } ?? "لا يوجد موضع قراءة محفوظ")
-            Text("الختمة: \(entry.snapshot?.khatmaPagesConfirmed ?? 0) / 604")
+            Text(entry.snapshot?.quranPage.map { "آخر قراءة: صفحة \(WaqarArabic.digits($0))" } ?? "لا يوجد موضع قراءة محفوظ")
+            Text("الختمة: \(WaqarArabic.digits(entry.snapshot?.khatmaPagesConfirmed ?? 0)) / ٦٠٤")
             Text("الأذكار متاحة بعد اعتماد النصوص")
         }
         default: EmptyView()
@@ -168,13 +169,13 @@ struct WaqarWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("الصلاة القادمة").font(.caption2)
                 if let s = entry.snapshot, s.hasValidFuturePrayer(relativeTo: entry.date), let date = s.nextPrayerDate {
-                    Text("\(s.nextPrayerArabicName ?? "") • \(date.formatted(date: .omitted, time: .shortened))").font(.footnote.bold())
+                    Text("\(s.nextPrayerArabicName ?? "") • \(WaqarArabic.digits(date.formatted(date: .omitted, time: .shortened)))").font(.footnote.bold())
                 } else { Text("افتح وقار لتحديث الصلاة").font(.caption) }
             }
         case .lockQuran:
             VStack(spacing: 0) {
                 Image(systemName: "book.closed")
-                Text(entry.snapshot?.quranPage.map { String($0) } ?? "—").font(.caption)
+                Text(entry.snapshot?.quranPage.map { WaqarArabic.digits($0) } ?? "—").font(.caption)
             }
         case .lockQibla:
             Label("افتح القبلة في وقار", systemImage: "location.north.circle")

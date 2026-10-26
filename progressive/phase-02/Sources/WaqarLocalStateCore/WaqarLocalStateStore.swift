@@ -162,6 +162,19 @@ public actor WaqarLocalStateStore {
         return true
     }
 
+    /// Explicit user correction ONLY: removes one confirmed page. Reading position, bookmarks
+    /// and other progress are untouched. Returns false when the page was not confirmed.
+    @discardableResult
+    public func undoKhatmaPage(_ page: Int) throws -> Bool {
+        guard (1...604).contains(page), state.khatma.confirmedPages.contains(page) else { return false }
+        try update { _ = $0.khatma.undoConfirmation(page: page) }
+        return true
+    }
+
+    public func performedPrayerCount(at date: Date, timeZone: TimeZone) -> Int {
+        state.prayers.performedCount(day: WaqarDayKey.make(date, timeZone: timeZone))
+    }
+
     public func setPrayerPerformed(_ performed: Bool, prayer: WaqarPrayerID,
                                    at date: Date, timeZone: TimeZone) throws {
         let day = WaqarDayKey.make(date, timeZone: timeZone)

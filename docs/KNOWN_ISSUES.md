@@ -20,7 +20,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
 | X13 | Widget extension had no valid WidgetKit entry point (`WaqarWidget` lacked `init()`), the first macOS compiler error | [run 40364748745](https://github.com/saud-ux/waqar/actions/runs/40364748745) | P02 | **Fixed** (P02): one `Widget` type per approved configuration, same kinds/families/views |
 | X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03 | **Fixed** (P03): `@preconcurrency CLLocationManagerDelegate`. The manager is created on the main actor, so callbacks arrive on the main thread, now checked at runtime. CI fails on any compiler warning in WAQAR sources |
-| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs are portrait | Info.plist | P04 (owner decision) | Open |
+| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs and Phase 04 screenshots are portrait | Info.plist | Owner decision (unchanged in P04, as instructed) | Open: **owner decision needed** |
 | X16 | Only the Debug simulator configuration was validated | workflow | P03/P09 | **Fixed for unsigned builds** (P03): CI builds Release for a generic iOS device with signing disabled. Signed Release/archive remains P09 |
 | X17 | The first Phase 03 CI run reported a false green for Swift package tests (a tab-prefixed XCTest summary broke the count parse and only phase-02 ran) | [run 40368407242](https://github.com/saud-ux/waqar/actions/runs/40368407242) | P03 | **Fixed** (P03): the step fails without a numeric 0-failure summary from every one of the 7 packages |
 
@@ -31,17 +31,22 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | F1 | `notificationPermissionGranted` resets to `false` each launch, so notifications are not rescheduled after relaunch until the user taps again | P06 | Open |
 | F2 | Approved default "after consent, adhan category only" is not applied (enabled kinds start empty) | P06 | Open |
 | F3 | No manual city selection; the first-launch sheet lacks "اختيار المدينة يدويًا". The requirement is now D10 (KSA + GCC + major international cities, offline search, worldwide GPS) | P06 | Open |
-| F4 | Khatma confirmation cannot be undone (store has confirm only) | P04 | Open |
+| F4 | Khatma confirmation could not be undone | P04 | **Fixed** (P04): `undoKhatmaPage` + Quran-tab undo with confirmation dialog; UI test confirms, relaunches, then undoes |
 | F5 | No iqama settings UI, so iqama never schedules (planner supports it) | P06 | Open |
-| F6 | Notification numbers print Western digits; owner chose Arabic-Indic (D6) | P04/P06 | Open |
+| F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed for the UI and widgets** (P04, `WaqarArabic`). **Notification bodies still use Western digits** (`{page_num}`, `{time_remaining}`): Phase 06, without changing the approved wording |
 | F7 | Unknown-city fallback texts approved (D5) but not yet in config or tests | P06 | Open |
 | F8 | Packages 03/04/05/06 (audio catalog, adhkar, Qur'an store, playback) are not linked into the app | P05 | Open |
 | F9 | Dark mode forced off (`.preferredColorScheme(.light)`). Accepted for the first beta (D8) | later | Accepted |
 | F10 | Qibla compass/map, Hijri calendar, Ramadan guide, nearby mosques are not implemented | P04–P07 / later | Open |
-| F11 | Home skyline is a procedural placeholder; compare against `references/02_HOME_LAYOUT_*` | P04 | Open |
-| F12 | Some fixed small font sizes in the Home prayer strip (Dynamic Type) | P04 | Open |
+| F11 | Home composition vs `references/02_HOME_LAYOUT_*` | P04 | **Improved** (P04): approved order, overlapping next-prayer card, 6-entry strip with sunrise, ring, settings button, approved palette. Remaining deliberate differences: rounded inset header instead of a full-bleed photo; no photographic Quran/landscape art (no licensed assets, so none were invented) |
+| F12 | Fixed small font sizes and heights broke Dynamic Type | P04 | **Fixed** (P04): text styles only; strip, shortcuts and progress cards reflow at accessibility sizes; header grows; verified with an AccessibilityXXXL UI test + screenshots |
 | F13 | Umm al-Qura results not yet compared with published official Saudi timetables | P06 | Open |
-| F14 | No reader UI yet sets last position or bookmarks (state layer exists) | P04/P05 | Open |
+| F14 | No reader UI sets the last position or adds bookmarks | P05 | Open: needs the official Quran text. P04 shows the saved position and lists/deletes bookmarks from the real store |
+| F15 | Home bug: the Qibla shortcut opened More instead of the Prayer section | P04 | **Fixed** (P04) |
+| F16 | Adhkar daily counters + history exist in the store (tested) but no counter UI is shown | P05 | By design: counters appear only with approved adhkar texts |
+| F17 | Hijri date (Home, Prayer, More) uses iOS's Umm al-Qura calendar with no user day offset | Hijri calendar feature (later) | Open; the offset and month-start verification belong to the Hijri calendar feature |
+| F19 | Khatma ring percentage rounds to whole percent, so 1 of 604 pages shows "٠٪" while the count reads "١ من ٦٠٤" (seen in a P04 screenshot) | P05/P06 polish | Open (low) |
+| F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
 

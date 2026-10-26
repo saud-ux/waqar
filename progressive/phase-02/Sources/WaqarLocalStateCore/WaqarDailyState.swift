@@ -67,6 +67,12 @@ public struct WaqarKhatmaProgress: Codable, Equatable {
         let (inserted, _) = confirmedPages.insert(page)
         return inserted
     }
+    /// Undo of an accidental confirmation, again ONLY from a deliberate user action.
+    @discardableResult
+    public mutating func undoConfirmation(page: Int) -> Bool {
+        confirmedPages.remove(page) != nil
+    }
+    public func isConfirmed(page: Int) -> Bool { confirmedPages.contains(page) }
     public var count: Int { confirmedPages.count }
     public var fraction: Double { Double(count) / 604.0 }
 }
@@ -83,5 +89,9 @@ public struct WaqarPrayerPerformedLog: Codable, Equatable {
     }
     public func wasPerformed(prayer: String, day: String) -> Bool {
         performedByDay[day]?.contains(prayer) == true
+    }
+    /// Number of the five prayers recorded as performed on a local day (0...5).
+    public func performedCount(day: String) -> Int {
+        performedByDay[day]?.count ?? 0
     }
 }

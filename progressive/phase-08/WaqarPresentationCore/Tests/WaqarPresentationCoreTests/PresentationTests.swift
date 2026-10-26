@@ -16,6 +16,39 @@ final class PresentationTests: XCTestCase {
         XCTAssertNil(WaqarTab.forDeepLink(URL(string: "https://quran")!))
         XCTAssertNil(WaqarTab.forDeepLink(URL(string: "mailto:quran@example.org")!))
     }
+    func testArabicIndicDigits() {
+        XCTAssertEqual(WaqarArabic.digits(0), "٠")
+        XCTAssertEqual(WaqarArabic.digits(604), "٦٠٤")
+        XCTAssertEqual(WaqarArabic.digits(1234567890), "١٢٣٤٥٦٧٨٩٠")
+        XCTAssertEqual(WaqarArabic.digits("الصفحة 12 من 604"), "الصفحة ١٢ من ٦٠٤")
+        XCTAssertEqual(WaqarArabic.digits("waqar://quran"), "waqar://quran", "non-digits unchanged")
+    }
+    func testArabicPercent() {
+        XCTAssertEqual(WaqarArabic.percent(0.28), "٢٨٪")
+        XCTAssertEqual(WaqarArabic.percent(0), "٠٪")
+        XCTAssertEqual(WaqarArabic.percent(1.7), "١٠٠٪")
+        XCTAssertEqual(WaqarArabic.percent(.nan), "٠٪")
+    }
+    func testArabicCountedNounAgreement() {
+        XCTAssertEqual(WaqarArabic.pages(1), "صفحة واحدة")
+        XCTAssertEqual(WaqarArabic.pages(2), "صفحتان")
+        XCTAssertEqual(WaqarArabic.pages(3), "٣ صفحات")
+        XCTAssertEqual(WaqarArabic.pages(10), "١٠ صفحات")
+        XCTAssertEqual(WaqarArabic.pages(11), "١١ صفحة")
+        XCTAssertEqual(WaqarArabic.pages(100), "١٠٠ صفحة")
+        XCTAssertEqual(WaqarArabic.pages(604), "٦٠٤ صفحات")
+        XCTAssertEqual(WaqarArabic.pages(0), "٠ صفحة")
+    }
+    func testArabicLocaleUsesArabicIndicDigitsForTimes() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 12, minute: 10))!
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "HH:mm"
+        XCTAssertEqual(formatter.string(from: date), "١٢:١٠")
+    }
     func testApprovedAppGroupIdentifier() {
         XCTAssertEqual(WaqarWidgetStorage.appGroup, "group.com.saudux.waqar")
     }
