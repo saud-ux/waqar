@@ -32,6 +32,15 @@ packages:
     path: ../../phase-07
   WaqarPresentationCore:
     path: ../WaqarPresentationCore
+  # Phase 05 content packages (Quran store, adhkar review gate, reciter catalog, audio policies).
+  WaqarQuranCore:
+    path: ../../phase-05
+  WaqarAdhkarCore:
+    path: ../../phase-04
+  WaqarAudioCatalogCore:
+    path: ../../phase-03
+  WaqarAudioPlaybackCore:
+    path: ../../phase-06
   Adhan:
     url: https://github.com/batoulapps/adhan-swift.git
     exactVersion: 1.5.0
@@ -56,6 +65,10 @@ targets:
     - package: WaqarPrayerCore
     - package: WaqarPresentationCore
     - package: Adhan
+    - package: WaqarQuranCore
+    - package: WaqarAdhkarCore
+    - package: WaqarAudioCatalogCore
+    - package: WaqarAudioPlaybackCore
     - target: WaqarWidgets
       embed: true
     scheme:
@@ -89,7 +102,14 @@ targets:
     sources:
     - path: AppTests
     - path: App/Services/WaqarAdhanSwiftAdapter.swift
+    - path: App/Services/WaqarQuranLibrary.swift
+    - path: App/Services/WaqarContentCatalogs.swift
+    - path: App/Services/WaqarRecitationPlayer.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
+      buildPhase: resources
+    - path: App/Resources/Quran/waqar_hafs.sqlite
+      buildPhase: resources
+    - path: App/Resources/Audio/mp3quran_approved_reciters_snapshot.json
       buildPhase: resources
     settings:
       base:
@@ -100,6 +120,10 @@ targets:
     - package: WaqarPrayerCore
     - package: WaqarPresentationCore
     - package: Adhan
+    - package: WaqarQuranCore
+    - package: WaqarAdhkarCore
+    - package: WaqarAudioCatalogCore
+    - package: WaqarAudioPlaybackCore
   # UI tests launch the real app; they never grant location or notification permission.
   WaqarUITests:
     type: bundle.ui-testing

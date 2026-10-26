@@ -61,8 +61,8 @@ jobs:
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
       # Minimum executed-test counts. A drop (removed/skipped suite) fails CI; raise them as tests are added.
-      PACKAGE_TESTS_MIN: 163
-      IOS_TESTS_MIN: 20
+      PACKAGE_TESTS_MIN: 171
+      IOS_TESTS_MIN: 38
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -131,6 +131,10 @@ jobs:
           )
           [ -n "$udid" ] || { echo "::error::no available iPhone simulator"; exit 1; }
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+          # Clean, deterministic screenshots: fixed status bar, no carrier/battery noise.
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active             --wifiBars 3 --cellularMode notSupported --batteryState charged --batteryLevel 100
           echo "SIM_DESC=${name//_/ } ($runtime)" >> "$GITHUB_ENV"
           echo "Using ${name//_/ } on $runtime ($udid)"
 

@@ -3,10 +3,11 @@
 Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer times, Qur'an, adhkar and daily worship tracking, with WidgetKit widgets. It is free, with no ads, no login and no backend.
 
 > **Status: pre-beta source.**
-> - Five Arabic RTL screens follow the approved layouts and use real local state: prayer tracker, khatma confirm/undo, saved position and bookmarks.
-> - CI (Xcode 26.6) runs 163 package tests, 20 iOS Simulator unit/UI tests (including relaunch persistence and largest accessibility text) and Debug + unsigned Release builds.
-> - Quran text, adhkar texts and audio stay **gated** until verified.
-> - Not yet done: signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) and the real screenshots in `docs/phases/phase-04-screenshots/`.
+> - Five Arabic RTL screens follow the approved layouts and use real local state: prayer tracker, khatma confirm/undo, reading position and bookmarks.
+> - Qur'an: the official KFGQPC Hafs v15.0 text and font (validated, owner-approved for the internal beta) with a reader, surah/juz' index, offline search, bookmarks and resume.
+> - Adhkar texts stay **gated** until reviewed and licensed (0 released). Recitation playback stays **off** until written permission exists.
+> - CI (Xcode 26.6) runs 171 package tests, 38 iOS Simulator unit/UI tests (including relaunch persistence and largest accessibility text) and Debug + unsigned Release builds.
+> - Not yet done: prayer location and notifications (Phase 06), widgets, signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 
@@ -56,6 +57,7 @@ ready-for-xcode/               approved AppIcon asset catalog (PROTECTED)
 research/                      source and rights research, legacy starter code
 progressive/phase-02 … 07      Swift packages: local state, audio catalog, adhkar, Qur'an store, audio playback, prayer/notifications
 progressive/phase-08/          WaqarPresentationCore package + WaqarXcodeStarter (XcodeGen spec, app, widgets)
+config/WAQAR_CONTENT_SOURCES.json  content sources, rights gates and pinned checksums of bundled content
 scripts/check_repo_hygiene.py  asset/notification/secret/identifier gate (runs on Windows/macOS/Linux)
 scripts/ci_generate_project.sh XcodeGen project generation + validation (macOS)
 .github/workflows/             ios-ci.yml (static gates + macOS tests and builds; no signing)
@@ -63,7 +65,7 @@ progressive/phase-08/WaqarXcodeStarter/AppTests, AppUITests   iOS simulator unit
 docs/                          status dashboard, phase reports, decisions, gates, known issues
 ```
 
-Do not move `progressive/` folders. `project.yml` references `../../phase-02`, `../../phase-07` and `../WaqarPresentationCore` by relative path.
+Do not move `progressive/` folders. `project.yml` references `../../phase-02` … `../../phase-07` and `../WaqarPresentationCore` by relative path.
 
 ## Protected content
 

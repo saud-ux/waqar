@@ -53,6 +53,8 @@ venv/
 *.sqlite
 *.sqlite3
 *.db
+# The one owner-approved, checksum-pinned Quran database (config/WAQAR_CONTENT_SOURCES.json).
+!progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite
 
 # --- Editors / OS / user state ---
 .DS_Store

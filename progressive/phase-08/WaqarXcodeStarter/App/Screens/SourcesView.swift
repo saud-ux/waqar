@@ -1,0 +1,39 @@
+import SwiftUI
+
+/// Attribution and license notices for bundled or referenced content (config/WAQAR_CONTENT_SOURCES.json).
+struct SourcesView: View {
+    private var fontLicense: String {
+        guard let url = Bundle.main.url(forResource: "KFGQPC_FONT_LICENSE", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return text
+    }
+
+    var body: some View {
+        List {
+            Section("القرآن الكريم") {
+                Text("نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة.")
+                Text("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار ١٥٫٠، بلا أي تعديل على النص.")
+                    .font(.subheadline).foregroundStyle(WaqarPalette.muted)
+                Link("منصة مطوري برمجيات القرآن الكريم", destination: URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)
+            }
+            Section("ترخيص خط المجمع (النص الأصلي)") {
+                Text(fontLicense)
+                    .font(.caption2)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .multilineTextAlignment(.leading)
+            }
+            Section("التلاوات") {
+                Text("أسماء القرّاء وتوفّر السور مأخوذة من فهرس MP3Quran.net (بيانات وصفية فقط). لا يتضمن التطبيق تسجيلات صوتية، والتشغيل غير مفعّل حتى الحصول على إذن مكتوب.")
+                    .font(.subheadline)
+            }
+            Section("الأذكار") {
+                Text("المرجع المرشّح: حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني. لا يُعرض أي ذكر قبل المراجعة الشرعية والتحقق من إذن إعادة النشر.")
+                    .font(.subheadline)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .navigationTitle("المصادر والتراخيص")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

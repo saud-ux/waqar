@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(SQLite3)
+import SQLite3
+#else
 import CSQLite
+#endif
 
 public struct WaqarVerse: Equatable, Sendable {
     public let surah: Int
@@ -8,6 +12,24 @@ public struct WaqarVerse: Equatable, Sendable {
     public let juz: Int
     public let uthmaniText: String
     public let imlaeiText: String
+}
+
+/// One surah as described by the official dataset (name string is the Complex's own).
+public struct WaqarSurahInfo: Equatable, Sendable, Identifiable {
+    public let number: Int
+    public let nameArabic: String
+    public let firstPage: Int
+    public let ayahCount: Int
+    public var id: Int { number }
+}
+
+/// Where a juz' begins in the official Madinah Mushaf metadata.
+public struct WaqarJuzStart: Equatable, Sendable, Identifiable {
+    public let juz: Int
+    public let page: Int
+    public let surah: Int
+    public let ayah: Int
+    public var id: Int { juz }
 }
 
 public enum WaqarQuranError: Error, Equatable {
@@ -90,6 +112,47 @@ public final class WaqarQuranStore {
         return result
     }
 
+    private func integerRows(_ sql: String, columns: Int32) throws -> [[Int]] {
+        lock.lock(); defer { lock.unlock() }
+        guard let db else { throw WaqarQuranError.cannotOpenDatabase }
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { throw WaqarQuranError.queryError }
+        defer { sqlite3_finalize(stmt) }
+        var result: [[Int]] = []
+        while true {
+            let code = sqlite3_step(stmt)
+            if code == SQLITE_DONE { break }
+            guard code == SQLITE_ROW else { throw WaqarQuranError.queryError }
+            result.append((0..<columns).map { Int(sqlite3_column_int(stmt, $0)) })
+        }
+        return result
+    }
+
+    /// The 114 surahs with the official Arabic name, first page and ayah count (one indexed query).
+    public func surahIndex() throws -> [WaqarSurahInfo] {
+        lock.lock(); defer { lock.unlock() }
+        guard let db else { throw WaqarQuranError.cannotOpenDatabase }
+        var stmt: OpaquePointer?
+        let sql = "SELECT sura, MIN(sura_name_ar), MIN(page), COUNT(*) FROM verse GROUP BY sura ORDER BY sura"
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { throw WaqarQuranError.queryError }
+        defer { sqlite3_finalize(stmt) }
+        var result: [WaqarSurahInfo] = []
+        while true {
+            let code = sqlite3_step(stmt)
+            if code == SQLITE_DONE { break }
+            guard code == SQLITE_ROW, let name = sqlite3_column_text(stmt, 1) else { throw WaqarQuranError.queryError }
+            result.append(WaqarSurahInfo(number: Int(sqlite3_column_int(stmt, 0)), nameArabic: String(cString: name),
+                                         firstPage: Int(sqlite3_column_int(stmt, 2)), ayahCount: Int(sqlite3_column_int(stmt, 3))))
+        }
+        return result
+    }
+
+    /// First verse of each juz' as published (Madinah Mushaf boundaries, not a recomputed list).
+    public func juzStarts() throws -> [WaqarJuzStart] {
+        let sql = "SELECT v.juz, v.page, v.sura, v.aya FROM verse v JOIN (SELECT juz, MIN(sura * 1000 + aya) AS k FROM verse GROUP BY juz) f ON v.juz = f.juz AND v.sura * 1000 + v.aya = f.k ORDER BY v.juz"
+        return try integerRows(sql, columns: 4).map { WaqarJuzStart(juz: $0[0], page: $0[1], surah: $0[2], ayah: $0[3]) }
+    }
+
     /// Exact preserved verse text, no normalization.
     public func verse(surah:Int,ayah:Int) throws -> WaqarVerse? {
         try rows("SELECT sura,aya,page,juz,uthmani,imlaei FROM verse WHERE sura=? AND aya=?",integerArgs:[Int32(surah),Int32(ayah)]).first
@@ -127,7 +190,7 @@ public final class WaqarQuranStore {
         return result
     }
     public static func normalizedSearch(_ text:String)->String {
-        let stripped=text.decomposedStringWithCompatibilityMapping.unicodeScalars.filter{!CharacterSet.nonBaseCharacters.contains($0) && $0.value != 0x640 && !(0x6D6...0x6ED).contains(Int($0.value))}
+        let stripped=text.decomposedStringWithCompatibilityMapping.unicodeScalars.filter{!CharacterSet.nonBaseCharacters.contains($0) && $0.value != 0x640 && ![0x200E, 0x200F, 0x061C].contains($0.value) && !(0x6D6...0x6ED).contains(Int($0.value))}
         let intermediate=String(String.UnicodeScalarView(stripped))
         let mapping:[Character:Character]=["أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ؤ":"و","ئ":"ي"]
         return intermediate.map{mapping[$0] ?? $0}.reduce(into:""){$0.append($1)}.split(whereSeparator:{$0.isWhitespace}).joined(separator:" ")

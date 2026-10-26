@@ -25,6 +25,15 @@ public enum WaqarArabic {
         return digits(value) + "٪"
     }
 
+    /// Truthful progress percentage that never exaggerates: "٠٪" only for no progress,
+    /// "أقل من ١٪" for positive progress below 1%, otherwise rounded DOWN, "١٠٠٪" only when complete.
+    public static func progressPercent(_ fraction: Double) -> String {
+        guard fraction.isFinite, fraction > 0 else { return "٠٪" }
+        if fraction >= 1 { return "١٠٠٪" }
+        if fraction < 0.01 { return "أقل من ١٪" }
+        return digits(min(99, Int((fraction * 100).rounded(.down)))) + "٪"
+    }
+
     /// Counted noun following Arabic number agreement:
     /// 1 → singular + "واحدة/واحد", 2 → dual, 3–10 → plural, 11–99 → singular;
     /// above 100 the last two digits decide (e.g. 604 → plural, 611 → singular).
@@ -43,5 +52,10 @@ public enum WaqarArabic {
     /// "صفحة" with correct agreement: 1 → "صفحة واحدة", 2 → "صفحتان", 3 → "٣ صفحات", 604 → "٦٠٤ صفحات".
     public static func pages(_ value: Int) -> String {
         count(value, singular: "صفحة", dual: "صفحتان", plural: "صفحات")
+    }
+
+    /// "آية" with correct agreement: 1 → "آية واحدة", 2 → "آيتان", 7 → "٧ آيات", 286 → "٢٨٦ آية".
+    public static func ayahs(_ value: Int) -> String {
+        count(value, singular: "آية", dual: "آيتان", plural: "آيات")
     }
 }

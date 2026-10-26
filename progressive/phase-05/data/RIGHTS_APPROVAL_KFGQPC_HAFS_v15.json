@@ -1,0 +1,19 @@
+{
+  "approved": true,
+  "reviewer": "saud-ux (WAQAR app owner)",
+  "review_date": "2026-10-26",
+  "evidence_url": "https://qurancomplex.gov.sa/quran-dev/",
+  "source_sha256": "d7adf8aeeef5a7b6798060706a55735dffbcdb542b290a3907bd9f70c498f4d3",
+  "archive_sha256": "227e6b1564d980f2bd09c2c35ebfb0330ac268c79a7c247cd1ab665bc635f245",
+  "exact_text_reviewed": true,
+  "exact_text_review_method": "Byte-identical official KFGQPC export: archive SHA-256 equals the value published on the official page; 18/18 automated structural/Unicode checks (docs/content/QURAN_HAFS_VALIDATION_REPORT.md). No text was edited. No human verse-by-verse proofreading was performed.",
+  "approval_scope": "Owner approved in chat on 2026-10-26: bundle this exact, unmodified Hafs v15.0 text and the kfgqpc_hafs_v30.ttf font inside the free WAQAR app with attribution, and accepted the font's embedded EULA (free Use/Copy/Distribute; no selling, modification, reverse engineering).",
+  "dataset": {
+    "name": "الخط الحاسوبي يونيكود (رواية حفص) — Unicode Uthmanic Font (Hafs Narration)",
+    "version": "15.0",
+    "last_modified_on_portal": "2026-09-30",
+    "download_url": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "archive_bytes": 10155774,
+    "downloaded_utc": "2026-10-26T19:29:59Z"
+  }
+}

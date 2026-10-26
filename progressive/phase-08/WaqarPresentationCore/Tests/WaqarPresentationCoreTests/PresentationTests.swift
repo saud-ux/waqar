@@ -29,6 +29,16 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.percent(1.7), "١٠٠٪")
         XCTAssertEqual(WaqarArabic.percent(.nan), "٠٪")
     }
+    func testKhatmaProgressPercentIsTruthfulAtEveryStage() {
+        XCTAssertEqual(WaqarArabic.progressPercent(0), "٠٪", "start: nothing confirmed")
+        XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من ١٪", "one page is not shown as zero")
+        XCTAssertEqual(WaqarArabic.progressPercent(6.0 / 604), "أقل من ١٪")
+        XCTAssertEqual(WaqarArabic.progressPercent(7.0 / 604), "١٪")
+        XCTAssertEqual(WaqarArabic.progressPercent(302.0 / 604), "٥٠٪", "middle")
+        XCTAssertEqual(WaqarArabic.progressPercent(603.0 / 604), "٩٩٪", "never rounds up to complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(1), "١٠٠٪", "complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(.nan), "٠٪")
+    }
     func testArabicCountedNounAgreement() {
         XCTAssertEqual(WaqarArabic.pages(1), "صفحة واحدة")
         XCTAssertEqual(WaqarArabic.pages(2), "صفحتان")
@@ -38,6 +48,15 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.pages(100), "١٠٠ صفحة")
         XCTAssertEqual(WaqarArabic.pages(604), "٦٠٤ صفحات")
         XCTAssertEqual(WaqarArabic.pages(0), "٠ صفحة")
+    }
+    func testAyahCountAgreementForSurahIndex() {
+        XCTAssertEqual(WaqarArabic.ayahs(7), "٧ آيات", "al-Fatihah")
+        XCTAssertEqual(WaqarArabic.ayahs(3), "٣ آيات", "the shortest surahs")
+        XCTAssertEqual(WaqarArabic.ayahs(110), "١١٠ آيات", "al-Kahf: last two digits decide")
+        XCTAssertEqual(WaqarArabic.ayahs(286), "٢٨٦ آية", "al-Baqarah")
+        XCTAssertEqual(WaqarArabic.ayahs(6236), "٦٢٣٦ آية")
+        XCTAssertEqual(WaqarArabic.ayahs(1), "آية واحدة")
+        XCTAssertEqual(WaqarArabic.ayahs(2), "آيتان")
     }
     func testArabicLocaleUsesArabicIndicDigitsForTimes() {
         var calendar = Calendar(identifier: .gregorian)
