@@ -19,6 +19,9 @@ public struct WaqarReminderPreferences: Sendable {
     public var afterAdhanMinutes: Int = 10
     /// Manual offset after adhan, NOT an official mosque iqama time.
     public var iqamaOffsetsMinutes: [WaqarPrayer: Int] = [:]
+    /// Per-prayer user-entered iqama rule (offset or fixed local time). Takes precedence over
+    /// `iqamaOffsetsMinutes` for the same prayer.
+    public var iqamaRules: [WaqarPrayer: WaqarIqamaRule] = [:]
     public var morningAdhkarMinutesAfterFajr: Int = 15
     public var eveningAdhkarMinutesAfterAsr: Int = 15
     public var dailyQuranHour: Int? = nil
@@ -66,8 +69,9 @@ public struct WaqarNoticePlanner: Sendable {
                 if (1...60).contains(preferences.preAdhanMinutes) {
                     push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(preferences.preAdhanMinutes) * 60), prayer: prayer)
                 }
-                if let m = preferences.iqamaOffsetsMinutes[prayer], (1...180).contains(m) {
-                    push(.iqama, day: day, when: time.addingTimeInterval(Double(m) * 60), prayer: prayer)
+                if let rule = preferences.iqamaRules[prayer] ?? preferences.iqamaOffsetsMinutes[prayer].map(WaqarIqamaRule.minutesAfterAdhan),
+                   let zone = TimeZone(identifier: day.timeZoneIdentifier) {
+                    push(.iqama, day: day, when: rule.time(adhan: time, timeZone: zone), prayer: prayer)
                 }
                 if (1...90).contains(preferences.afterAdhanMinutes) {
                     push(.afterPrayer, day: day, when: time.addingTimeInterval(Double(preferences.afterAdhanMinutes) * 60), prayer: prayer)
@@ -92,9 +96,9 @@ public struct WaqarNoticePlanner: Sendable {
         // Last third = Maghrib to next day's Fajr, never from Isha to sunrise.
         for i in 0..<(max(0, days.count - 1)) {
             let current = days[i], following = days[i + 1]
-            guard let sunset = current.times[.maghrib], let nextFajr = following.times[.fajr],
-                  nextFajr > sunset, (6 * 3600...18 * 3600).contains(nextFajr.timeIntervalSince(sunset)) else { continue }
-            let start = sunset.addingTimeInterval(nextFajr.timeIntervalSince(sunset) * 2 / 3)
+            guard current.timeZoneIdentifier == following.timeZoneIdentifier,
+                  let sunset = current.times[.maghrib], let nextFajr = following.times[.fajr],
+                  let start = WaqarNight.lastThirdStart(maghrib: sunset, nextFajr: nextFajr) else { continue }
             push(.lastThird, day: following, when: start)
         }
         // Unique and chronologically earliest events win. No stale city events should coexist after replace.
@@ -131,7 +135,7 @@ public struct WaqarNoticePlanner: Sendable {
             return ("أذكار المساء", "خصّص وقتًا لذكر الله هذا المساء.")
         case .dailyQuran:
             if let r = preferences.quranResume, (1...604).contains(r.page), !r.surah.isEmpty {
-                return ("وردك اليومي من القرآن", "تابع القراءة من سورة \(r.surah)، صفحة \(r.page).")
+                return ("وردك اليومي من القرآن", "تابع القراءة من سورة \(r.surah)، صفحة \(arabicDigits(r.page)).")
             }
             return ("وردك اليومي من القرآن", "حان وقت وردك اليومي من القرآن.")
         case .lastThird:
@@ -146,7 +150,13 @@ public struct WaqarNoticePlanner: Sendable {
     private static func durationArabic(_ m: Int) -> String {
         if m == 1 { return "دقيقة واحدة" }
         if m == 2 { return "دقيقتان" }
-        if (3...10).contains(m) { return "\(m) دقائق" }
-        return "\(m) دقيقة"
+        if (3...10).contains(m) { return "\(arabicDigits(m)) دقائق" }
+        return "\(arabicDigits(m)) دقيقة"
+    }
+
+    /// Decision D6: Arabic-Indic digits in dynamic values only (never in identifiers or keys).
+    public static func arabicDigits(_ value: Int) -> String {
+        let digits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+        return String(String(value).map { c in c.wholeNumberValue.map { digits[$0] } ?? c })
     }
 }

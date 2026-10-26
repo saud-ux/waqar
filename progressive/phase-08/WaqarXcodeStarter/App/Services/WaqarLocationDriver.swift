@@ -1,5 +1,5 @@
-// iOS CoreLocation adapter. Call only after presenting the home UI and an explicit user choice.
-// NEVER log exact coordinates; honor manual city override and denial.
+// iOS CoreLocation adapter. Called only after the user's explicit choice (Home is shown first).
+// NEVER logs coordinates. City-level accuracy only; no continuous GPS.
 import Foundation
 import CoreLocation
 import UIKit
@@ -13,50 +13,97 @@ import WaqarPrayerCore
 public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     public var onLocation: ((CLLocation, WaqarLocationEvent) -> Void)?
-    public var onAuthorization: ((CLAuthorizationStatus) -> Void)?
+    public var onAuthorization: ((WaqarLocationAuthorization) -> Void)?
+    /// A transient failure. The caller keeps its last valid place (never clears it).
+    public var onError: (() -> Void)?
     private var userSelectedAlways = false
     private var escalationRequested = false
+    /// false while a manual city is selected: no fixes are requested and travel monitoring stops.
+    public var automaticMode = true {
+        didSet { automaticMode ? resumeTravelUpdatesIfAllowed() : stopTravelUpdates() }
+    }
 
     public override init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer // city-level suffices for prayer calculation
+        manager.pausesLocationUpdatesAutomatically = true
     }
 
+    public var authorization: WaqarLocationAuthorization { Self.map(manager.authorizationStatus) }
+
+    public nonisolated static func map(_ status: CLAuthorizationStatus) -> WaqarLocationAuthorization {
+        switch status {
+        case .notDetermined: return .notDetermined
+        case .authorizedWhenInUse: return .whenInUse
+        case .authorizedAlways: return .always
+        case .restricted: return .restricted
+        case .denied: return .denied
+        @unknown default: return .denied
+        }
+    }
+
+    /// "تحديد الموقع أثناء الاستخدام". Prompts only when iOS has never asked; after a denial the UI
+    /// offers iOS Settings instead of prompting again.
     public func selectedWhenInUse() {
         userSelectedAlways = false
-        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
-        else if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
-            refreshOnAppOpen()
+        switch manager.authorizationStatus {
+        case .notDetermined: manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse, .authorizedAlways: refreshOnAppOpen()
+        default: break
         }
     }
 
+    /// "السماح بالتحديثات أثناء السفر". iOS grants Always in stages (While Using first) and may
+    /// decline the upgrade; the app never promises immediate background updates.
     public func selectedAlways() {
         userSelectedAlways = true
-        // iOS may show a two-step prompt and can decline escalation.
-        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
-        else if manager.authorizationStatus == .authorizedWhenInUse && !escalationRequested {
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .authorizedWhenInUse where !escalationRequested:
             escalationRequested = true
             manager.requestAlwaysAuthorization()
+        case .authorizedWhenInUse:
+            refreshOnAppOpen()
+        case .authorizedAlways:
+            resumeTravelUpdatesIfAllowed()
+            refreshOnAppOpen()
+        default:
+            break
         }
-        else if manager.authorizationStatus == .authorizedAlways { manager.startMonitoringSignificantLocationChanges() }
     }
 
+    /// One city-level fix (no continuous updates). Ignored without permission.
     public func refreshOnAppOpen() {
-        guard manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse else { return }
+        guard automaticMode, manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse else { return }
         manager.requestLocation()
     }
 
+    /// Manual city selected: stop background monitoring until the user returns to automatic.
+    public func stopTravelUpdates() {
+        manager.stopMonitoringSignificantLocationChanges()
+    }
+
+    public func resumeTravelUpdatesIfAllowed() {
+        if automaticMode, manager.authorizationStatus == .authorizedAlways { manager.startMonitoringSignificantLocationChanges() }
+    }
+
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        onAuthorization?(manager.authorizationStatus)
-        if manager.authorizationStatus == .authorizedAlways {
-            manager.startMonitoringSignificantLocationChanges()
-        } else {
+        onAuthorization?(Self.map(manager.authorizationStatus))
+        switch manager.authorizationStatus {
+        case .authorizedAlways:
+            resumeTravelUpdatesIfAllowed()
+            refreshOnAppOpen()
+        case .authorizedWhenInUse:
             manager.stopMonitoringSignificantLocationChanges()
-            if manager.authorizationStatus == .authorizedWhenInUse && userSelectedAlways && !escalationRequested {
+            if userSelectedAlways && !escalationRequested {
                 escalationRequested = true
                 manager.requestAlwaysAuthorization()
             }
+            refreshOnAppOpen()
+        default:
+            manager.stopMonitoringSignificantLocationChanges()
         }
     }
 
@@ -67,6 +114,7 @@ public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationMana
     }
 
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Do not clear the user's last known valid city; offer manual city selection.
+        // Keep the user's last valid city; the UI offers manual selection.
+        onError?()
     }
 }

@@ -1,0 +1,163 @@
+import Foundation
+
+/// One entry of the bundled offline city list (GeoNames, CC BY 4.0; some Arabic labels from
+/// Wikidata, CC0). See docs/content/CITY_DATASET_REPORT.md. Prayer days for a city are always
+/// computed in `timeZoneIdentifier`, never in the device's time zone.
+public struct WaqarCity: Identifiable, Hashable, Sendable {
+    public let id: Int                  // GeoNames ID, stable across dataset refreshes
+    public let nameArabic: String       // empty when no verified Arabic name exists
+    public let nameEnglish: String
+    public let countryCode: String      // ISO 3166-1 alpha-2
+    public let countryArabic: String
+    public let countryEnglish: String
+    public let regionArabic: String
+    public let regionEnglish: String
+    public let latitude: Double
+    public let longitude: Double
+    public let timeZoneIdentifier: String
+    public let population: Int
+
+    public var displayName: String { nameArabic.isEmpty ? nameEnglish : nameArabic }
+    public var countryDisplayName: String { countryArabic.isEmpty ? countryEnglish : countryArabic }
+    public var regionDisplayName: String { regionArabic.isEmpty ? regionEnglish : regionArabic }
+    public var coordinates: WaqarCoordinates? { WaqarCoordinates(latitude: latitude, longitude: longitude) }
+}
+
+/// Search folding for city names. Applies ONLY to search keys; displayed names are never changed.
+/// أ/إ/آ/ٱ → ا, ى → ي, ة → ه, ؤ → و, ئ → ي; harakat, tatweel, Latin accents and invisible bidi
+/// controls are dropped; Latin letters are lower-cased; punctuation becomes a space.
+public enum WaqarSearchNormalizer {
+    public static func key(_ text: String) -> String {
+        var out = String.UnicodeScalarView()
+        for scalar in text.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if CharacterSet.nonBaseCharacters.contains(scalar) { continue }
+            switch scalar.value {
+            case 0x0640, 0x061C, 0x200B...0x200F, 0x202A...0x202E, 0x2066...0x2069, 0xFEFF:
+                continue
+            case 0x0622, 0x0623, 0x0625, 0x0671: out.append("ا")
+            case 0x0649, 0x0626: out.append("ي")
+            case 0x0629: out.append("ه")
+            case 0x0624: out.append("و")
+            case 0x002D, 0x0027, 0x2018, 0x2019, 0x002E, 0x002C, 0x060C, 0x0028, 0x0029: out.append(" ")
+            default: out.append(scalar)
+            }
+        }
+        return String(out).lowercased()
+            .split(whereSeparator: { $0.isWhitespace })
+            .joined(separator: " ")
+    }
+}
+
+public enum WaqarCityCatalogError: Error, Equatable {
+    case unreadable
+    case empty
+}
+
+/// The offline city list with an in-memory search index (built once at load).
+public struct WaqarCityCatalog: Sendable {
+    public let cities: [WaqarCity]
+    public let attribution: String
+    /// Rows dropped at load because their time zone or coordinates were invalid.
+    public let rejectedCount: Int
+    private let searchKeys: [[String]]
+    private let indexByID: [Int: Int]
+
+    private struct File: Decodable {
+        let attribution: String
+        let zones: [String]
+        let countries: [String: [String]]
+        let regions: [String: [String]]
+        let cities: [Row]
+    }
+
+    /// [geonameid, name_ar, name_en, country, region, lat, lon, zone, population, name_ar_source]
+    private struct Row: Decodable {
+        let id: Int, nameArabic: String, nameEnglish: String, country: String, region: String
+        let latitude: Double, longitude: Double, zone: Int, population: Int
+        init(from decoder: Decoder) throws {
+            var c = try decoder.unkeyedContainer()
+            id = try c.decode(Int.self)
+            nameArabic = try c.decode(String.self)
+            nameEnglish = try c.decode(String.self)
+            country = try c.decode(String.self)
+            region = try c.decode(String.self)
+            latitude = try c.decode(Double.self)
+            longitude = try c.decode(Double.self)
+            zone = try c.decode(Int.self)
+            population = try c.decode(Int.self)
+        }
+    }
+
+    public init(data: Data) throws {
+        guard let file = try? JSONDecoder().decode(File.self, from: data) else { throw WaqarCityCatalogError.unreadable }
+        var cities: [WaqarCity] = []
+        var rejected = 0
+        for row in file.cities {
+            guard file.zones.indices.contains(row.zone),
+                  TimeZone(identifier: file.zones[row.zone]) != nil,
+                  WaqarCoordinates(latitude: row.latitude, longitude: row.longitude) != nil,
+                  !row.nameEnglish.isEmpty else { rejected += 1; continue }
+            let country = file.countries[row.country] ?? ["", row.country]
+            let region = file.regions[row.region] ?? ["", ""]
+            cities.append(WaqarCity(id: row.id, nameArabic: row.nameArabic, nameEnglish: row.nameEnglish,
+                                    countryCode: row.country,
+                                    countryArabic: country.first ?? "", countryEnglish: country.last ?? row.country,
+                                    regionArabic: region.first ?? "", regionEnglish: region.last ?? "",
+                                    latitude: row.latitude, longitude: row.longitude,
+                                    timeZoneIdentifier: file.zones[row.zone], population: row.population))
+        }
+        guard !cities.isEmpty else { throw WaqarCityCatalogError.empty }
+        self.init(cities: cities, attribution: file.attribution, rejectedCount: rejected)
+    }
+
+    public init(cities: [WaqarCity], attribution: String = "", rejectedCount: Int = 0) {
+        self.cities = cities
+        self.attribution = attribution
+        self.rejectedCount = rejectedCount
+        self.searchKeys = cities.map { city in
+            var keys = [WaqarSearchNormalizer.key(city.nameArabic), WaqarSearchNormalizer.key(city.nameEnglish)]
+            // "رياض" should rank like a prefix match of "الرياض": also index the name without the article.
+            if let arabic = keys.first, arabic.hasPrefix("ال"), arabic.count > 3 { keys.append(String(arabic.dropFirst(2))) }
+            return keys.filter { !$0.isEmpty }
+        }
+        var index: [Int: Int] = [:]
+        for (i, city) in cities.enumerated() where index[city.id] == nil { index[city.id] = i }
+        self.indexByID = index
+    }
+
+    public func city(id: Int) -> WaqarCity? { indexByID[id].map { cities[$0] } }
+
+    /// Nearest listed place (great-circle distance), used for the offline time-zone fallback.
+    public func nearest(to point: WaqarCoordinates) -> (city: WaqarCity, distanceKm: Double)? {
+        var best: (city: WaqarCity, distanceKm: Double)?
+        for city in cities {
+            guard let c = city.coordinates else { continue }
+            let km = point.distanceMeters(to: c) / 1000
+            if best == nil || km < best!.distanceKm { best = (city, km) }
+        }
+        return best
+    }
+
+    /// Exact name, then prefix, then word prefix, then substring; ties by population, then ID.
+    public func search(_ query: String, limit: Int = 50) -> [WaqarCity] {
+        let q = WaqarSearchNormalizer.key(query)
+        guard !q.isEmpty, limit > 0 else { return [] }
+        var scored: [(rank: Int, index: Int)] = []
+        for (i, keys) in searchKeys.enumerated() {
+            var rank = Int.max
+            for key in keys {
+                if key == q { rank = min(rank, 0) }
+                else if key.hasPrefix(q) { rank = min(rank, 1) }
+                else if key.contains(" " + q) { rank = min(rank, 2) }
+                else if key.contains(q) { rank = min(rank, 3) }
+            }
+            if rank != Int.max { scored.append((rank, i)) }
+        }
+        scored.sort { a, b in
+            if a.rank != b.rank { return a.rank < b.rank }
+            let pa = cities[a.index].population, pb = cities[b.index].population
+            return pa != pb ? pa > pb : cities[a.index].id < cities[b.index].id
+        }
+        return scored.prefix(limit).map { cities[$0.index] }
+    }
+}
