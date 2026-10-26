@@ -35,3 +35,6 @@ progressive/phase-08/WaqarXcodeStarter/App/Assets.xcassets/** -text
 progressive/phase-08/WaqarXcodeStarter/App/Resources/** -text
 *.sqlite binary
 *.ttf binary
+
+# Official reference responses (SHA-256 in their manifest): store byte-for-byte.
+progressive/phase-07/reference/** -text

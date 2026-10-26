@@ -1,0 +1,206 @@
+{
+  "source": "Official Umm al-Qura calendar (KACST)",
+  "site": "https://www.ummulqura.org.sa",
+  "api": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth",
+  "retrieved_utc": "2026-10-26T22:24:44Z",
+  "files": [
+    {
+      "path": "raw/cities.json",
+      "url": "https://www.ummulqura.org.sa/assets/data/cities.json",
+      "bytes": 43671,
+      "sha256": "b7add512f095b85f2d38c20272df1fb11638f44551c75a2a20969bae2e433773"
+    },
+    {
+      "path": "raw/riyadh_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=24.67&lon=46.69&zone=3",
+      "bytes": 22042,
+      "sha256": "3320ba68a949db8123cd8b84fe906ba57fc71e27bf058bf2fe1f7a4758ef474e"
+    },
+    {
+      "path": "raw/riyadh_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=24.67&lon=46.69&zone=3",
+      "bytes": 21985,
+      "sha256": "3f13ff90d5b3beb60fd89d45c95012ef184bdbf02e6e9b0ba6fa09b3990e585f"
+    },
+    {
+      "path": "raw/riyadh_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=24.67&lon=46.69&zone=3",
+      "bytes": 21447,
+      "sha256": "15fbc05639c998ec0695ef9c87555c36212972a5ea3bd8ff573808681164293c"
+    },
+    {
+      "path": "raw/riyadh_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=24.67&lon=46.69&zone=3",
+      "bytes": 22127,
+      "sha256": "953f0fdb65fed4edfa21afa1980ad934f8a46624e9e6d12f21395c08ea4d0842"
+    },
+    {
+      "path": "raw/makkah_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=21.426666&lon=39.831666&zone=3",
+      "bytes": 22042,
+      "sha256": "105eb182a479a51af537c0212378c7383d4b20ab8c0044dc6f8cbcd52f5a6b65"
+    },
+    {
+      "path": "raw/makkah_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=21.426666&lon=39.831666&zone=3",
+      "bytes": 21985,
+      "sha256": "90bcd2b4dc9f8963972ef915ca0b49591f30d399385c6a6ff96953d7a50e4f41"
+    },
+    {
+      "path": "raw/makkah_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=21.426666&lon=39.831666&zone=3",
+      "bytes": 21447,
+      "sha256": "7488c8ad6b49fd8434a0b378c18dbd1acb10a9f2865f642a4e3bc22c5a017480"
+    },
+    {
+      "path": "raw/makkah_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=21.426666&lon=39.831666&zone=3",
+      "bytes": 22127,
+      "sha256": "9f31b565a3b8e7c0a0b00162a7efc273674debe2d94c2d5d22aa4ca59f43ce4d"
+    },
+    {
+      "path": "raw/madinah_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=24.54&lon=39.63&zone=3",
+      "bytes": 22042,
+      "sha256": "1f62089c0fbf3fb9b2ebbf45e5c6cccdafaa86a9dd8b20452d604a10229d3000"
+    },
+    {
+      "path": "raw/madinah_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=24.54&lon=39.63&zone=3",
+      "bytes": 21985,
+      "sha256": "9375b0ee2d4e43ce3b6ee18c763b7ce396ea05135a4424d326958849f4624f5b"
+    },
+    {
+      "path": "raw/madinah_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=24.54&lon=39.63&zone=3",
+      "bytes": 21447,
+      "sha256": "427a14641088878e5fdab9971cefbe1776f98552b5c902f1250701b9ce63196a"
+    },
+    {
+      "path": "raw/madinah_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=24.54&lon=39.63&zone=3",
+      "bytes": 22127,
+      "sha256": "7ec8717fa8c8715726275dfdc41676bee678fb93a4f452bc17024171a3907e04"
+    },
+    {
+      "path": "raw/jeddah_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=21.5&lon=39.17&zone=3",
+      "bytes": 22042,
+      "sha256": "5feb40db530e335d005147c21da67bd92ffb8a4c3f9fd34062d790c9dc1829b3"
+    },
+    {
+      "path": "raw/jeddah_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=21.5&lon=39.17&zone=3",
+      "bytes": 21985,
+      "sha256": "2c03a79cdc657fb45d28f9f7a80e1110760afcdd1c619643b5bb74323533f9f5"
+    },
+    {
+      "path": "raw/jeddah_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=21.5&lon=39.17&zone=3",
+      "bytes": 21447,
+      "sha256": "43754b843f9fd979252fa7058fdc5bccacc05520a86bbaec7922670b74dbf002"
+    },
+    {
+      "path": "raw/jeddah_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=21.5&lon=39.17&zone=3",
+      "bytes": 22127,
+      "sha256": "e48fb66fd72d86d9ed369c84e8cf585e646280dcc6099f04013b8d87cc09b3f7"
+    },
+    {
+      "path": "raw/dammam_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=26.44&lon=50.1&zone=3",
+      "bytes": 22042,
+      "sha256": "7e3813c2cc611058769fccb1ccb6182291132047bd65d3a9ddcb8377b290503c"
+    },
+    {
+      "path": "raw/dammam_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=26.44&lon=50.1&zone=3",
+      "bytes": 21985,
+      "sha256": "f6e2af36013df138cd8638e9d218ba7db4625ab3da84a7ca45c99fcab66981a0"
+    },
+    {
+      "path": "raw/dammam_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=26.44&lon=50.1&zone=3",
+      "bytes": 21447,
+      "sha256": "c9b081b32f0588c57d00008f3ee83e1df248b27a737878ef47a8a84e6e852b91"
+    },
+    {
+      "path": "raw/dammam_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=26.44&lon=50.1&zone=3",
+      "bytes": 22127,
+      "sha256": "ccfa04a03f9025677f82e02d33dca0b87731ce91ff5f473a9645b88c0ba3a831"
+    },
+    {
+      "path": "raw/tabuk_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=28.4&lon=36.58&zone=3",
+      "bytes": 22042,
+      "sha256": "ff20a7e78dba416e5713504ccb6a13f7c481e4fdd4377cc64a71cb2d5f444caf"
+    },
+    {
+      "path": "raw/tabuk_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=28.4&lon=36.58&zone=3",
+      "bytes": 21985,
+      "sha256": "ba9bb6129e2144e6e7c24acb063978a66cf3fc95798a3fd7bb2e033a4966230d"
+    },
+    {
+      "path": "raw/tabuk_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=28.4&lon=36.58&zone=3",
+      "bytes": 21447,
+      "sha256": "a8e77f59565b3c52b6690186d5dabbf1b07f996c787e8e7f06626aa7272dbf2d"
+    },
+    {
+      "path": "raw/tabuk_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=28.4&lon=36.58&zone=3",
+      "bytes": 22127,
+      "sha256": "c1a5b7038bb3c6638c8389d2f3bd3f4dbb6cb9a5fa7c02ae7a58b3832a9f58a4"
+    },
+    {
+      "path": "raw/abha_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=18.22&lon=42.51&zone=3",
+      "bytes": 22042,
+      "sha256": "5ffca97686fa7ca5e9f91a173505bd9396d5741014e999436f1307ef48b1054d"
+    },
+    {
+      "path": "raw/abha_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=18.22&lon=42.51&zone=3",
+      "bytes": 21985,
+      "sha256": "b530733a1c47b74c7c6f53f3f19eddca07a17bc187665a29d8a099673ba8d38f"
+    },
+    {
+      "path": "raw/abha_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=18.22&lon=42.51&zone=3",
+      "bytes": 21447,
+      "sha256": "9e17670735784a7c115cfa0893d083194b6034614f3ca331f689df2b29f52bbf"
+    },
+    {
+      "path": "raw/abha_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=18.22&lon=42.51&zone=3",
+      "bytes": 22127,
+      "sha256": "17fb8c09823b71d2a8aa19b94537b874a7d3d366cb29a4c81f1c044848b678d9"
+    },
+    {
+      "path": "raw/hail_2026-01.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=1&lat=27.52&lon=41.7&zone=3",
+      "bytes": 22042,
+      "sha256": "d525e328269ab1427094d0a93e5ecefa2fe65c16f53ddf6b1824da27a104bd6b"
+    },
+    {
+      "path": "raw/hail_2026-03.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=3&lat=27.52&lon=41.7&zone=3",
+      "bytes": 21985,
+      "sha256": "37b4f2d30a59543f51bb096061d944f1f7121956f10b9f8d5160472479397651"
+    },
+    {
+      "path": "raw/hail_2026-06.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=6&lat=27.52&lon=41.7&zone=3",
+      "bytes": 21447,
+      "sha256": "7a7b4bf7e723559780eb3486e7ac90ece93290bbf14fe7d73f03744a34fd1b19"
+    },
+    {
+      "path": "raw/hail_2026-09.json",
+      "url": "https://umqserv.kacst.gov.sa/api/v1/Prayer/GetPrayerByMonth?lang=en&format=24&yg=2026&mg=9&lat=27.52&lon=41.7&zone=3",
+      "bytes": 22127,
+      "sha256": "a49a27cd193eb64fabe1ff8a265200725b703f5519896e2fccfa60f20760666c"
+    }
+  ]
+}
