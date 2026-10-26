@@ -8,6 +8,23 @@
 # matches docs/ASSET_BASELINE_SHA256.json on every operating system.
 *.csv -text
 
+# Protected approved content (docs/ASSET_BASELINE_SHA256.json): never convert
+# line endings on checkout, on any OS, so the locked hashes always match.
+branding/** -text
+config/** -text
+editable/** -text
+notifications/** -text
+ready-for-xcode/** -text
+references/** -text
+ui-references/** -text
+01_PRODUCT_SPEC_AR.md -text
+05_DESIGN_TOKENS.json -text
+13_OWNER_APPROVED_DECISIONS_AR.md -text
+14_APPROVED_NOTIFICATIONS_AR.md -text
+WAQAR_VISUAL_REFERENCE_SHEET.jpg -text
+progressive/phase-03/WAQAR_APPROVED_AUDIO_ROSTER.json -text
+progressive/phase-08/WaqarXcodeStarter/App/Assets.xcassets/** -text
+
 # Binary assets: never diff or convert.
 *.png binary
 *.jpg binary
