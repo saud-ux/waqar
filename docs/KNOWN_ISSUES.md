@@ -6,18 +6,22 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 
 | # | Issue | Evidence | Fix in | Status |
 |---|---|---|---|---|
-| X1 | Both targets list source path `Shared`, which does not exist, so XcodeGen spec validation is expected to fail | `ls Shared` → not found | P02 | Open |
-| X2 | `SWIFT_VERSION: 5.9` is not a value Xcode accepts (valid: 4, 4.2, 5, 6) | static reading | P02 | Open (verify on runner) |
-| X3 | Placeholder bundle IDs: `bundleIdPrefix: com.example`, `com.example.waqar`, `com.example.waqar.widgets` | `scripts/check_repo_hygiene.py` INFO | P02 → `com.saudux.waqar`, `com.saudux.waqar.widgets` | Open |
-| X4 | `DEVELOPMENT_TEAM: ''` (empty) | same | P02 (from `vars.APPLE_TEAM_ID` in CI) | Open |
-| X5 | App Group placeholder `group.com.example.waqar` (`WaqarPresentationModels.swift:67`); no `.entitlements` files for app or widget | same | P07 → `group.com.saudux.waqar` | Open |
-| X6 | XcodeGen `info:` regenerates `App/Info.plist`; `CFBundleDevelopmentRegion=ar` exists only in the checked-in plist and would be lost | static reading | P02 (move into `project.yml`) | Open |
-| X7 | No `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` | static reading | P02 / P09 (monotonic build number) | Open |
+| X1 | Both targets listed source path `Shared`, which does not exist | `ls Shared` → not found | P02 | **Fixed** (P02): removed; shared code is the `WaqarPresentationCore` package, already linked by both targets |
+| X2 | `SWIFT_VERSION: 5.9` is not a value Xcode accepts | static reading | P02 | **Fixed** (P02): `'5.0'` (Swift 5 language mode) under Swift 6.3.3 / Xcode 26.6 |
+| X3 | Placeholder bundle IDs `com.example.*` | hygiene script | P02 | **Fixed** (P02): `com.saudux.waqar`, `com.saudux.waqar.widgets`; the hygiene gate now fails on any `com.example` |
+| X4 | `DEVELOPMENT_TEAM: ''` | — | P02 | **Fixed** (P02): `${WAQAR_DEVELOPMENT_TEAM}`, filled from `vars.APPLE_TEAM_ID` by `scripts/ci_generate_project.sh` (verified "set" on the runner) |
+| X5 | App Group placeholder; no entitlements files | — | P02/P07 | **Fixed in config** (P02): both entitlements files + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open:** register the group and the widget App ID with Apple and verify sharing on device (P07/P08) |
+| X6 | XcodeGen `info:` would overwrite `App/Info.plist` and drop `CFBundleDevelopmentRegion=ar` | static reading | P02 | **Fixed** (P02): complete hand-maintained plists via `INFOPLIST_FILE`; the generator verifies they are unchanged after generation |
+| X7 | No `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` | — | P02 / P09 | **Fixed** (P02): `1.0.0` / `1` at project level (app and widget match). Per-upload monotonic build number remains P09 |
 | X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | Open |
 | X9 | `ITSAppUsesNonExemptEncryption` not declared | Info.plist keys | P08 (decide from actual crypto use) | Open |
-| X10 | The project has never been generated or compiled. All SwiftUI/WidgetKit code has only been syntax-parsed (on Linux, by the package author) | Phase 08 package notes | P02/P03 | Open |
-| X11 | Three iOS adapters are duplicated byte-for-byte in `phase-07/iOS/` and `WaqarXcodeStarter/App/Services/` | `cmp` | P02 (choose one canonical copy) | Open |
-| X12 | Remote package `Adhan` `from: 1.5.0` requires swift-tools 6.0 (Xcode 16+); fine with the planned Xcode 26 | tag + manifest checked | P02 (pin via Package.resolved) | Info |
+| X10 | Project never generated or compiled | — | P02/P03 | **Fixed** (P02): generated with XcodeGen 2.46.0 and an unsigned Debug iOS Simulator build **succeeded** on `macos-26` / Xcode 26.6 ([run 40365283229](https://github.com/saud-ux/waqar/actions/runs/40365283229)). Release config, tests and simulator launch remain P03+ |
+| X11 | Three iOS adapters duplicated in `phase-07/iOS/` and `App/Services/` | `cmp` | P02 | **Resolved** (P02): `App/Services/` is canonical and compiled; `phase-07/iOS/` is a non-compiled snapshot (`CANONICAL_SOURCE.md`). Nothing compiles twice |
+| X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
+| X13 | Widget extension had no valid WidgetKit entry point (`WaqarWidget` lacked `init()`), the first macOS compiler error | [run 40364748745](https://github.com/saud-ux/waqar/actions/runs/40364748745) | P02 | **Fixed** (P02): one `Widget` type per approved configuration, same kinds/families/views |
+| X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03/P06 | Open (warning only in Swift 5 mode) |
+| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs are portrait | Info.plist | P04 (owner decision) | Open |
+| X16 | Only the Debug simulator configuration is validated; Release configuration and signing are not | workflow | P03/P09 | Open |
 
 ## B. App behavior gaps (code reading; to be confirmed by tests)
 
@@ -53,9 +57,10 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | # | Limitation | Consequence | Mitigation |
 |---|---|---|---|
 | W1 | No Swift toolchain on the owner PC | The 152 XCTest cases across 7 packages cannot run locally; they are **not** claimed as passing | Run on GitHub runner (P03) |
-| W2 | No Xcode/XcodeGen on Windows (impossible) | No app/widget build, simulator or archive locally | macOS runner (P02+) |
+| W2 | No Xcode/XcodeGen on Windows (impossible) | No app/widget build, simulator or archive locally | macOS runner. Since P02: `.github/workflows/macos-validate.yml` |
+| W8 | A `workflow_dispatch` workflow can only be started by hand once its file is on `main` | Before the Phase 02 merge, validation runs come from pushes to `phase-02` (path-filtered) | Accepted; Phase 03 CI replaces it |
 | W3 | Python's default encoding is cp1252 | Two package tools crashed on Arabic text | **Fixed** in Phase 01 (explicit UTF-8) |
-| W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows | Run on runner (P02/P03); asset hashing replaced by `scripts/check_repo_hygiene.py` |
+| W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows; not yet run on the runner either | Decide in P03 (its checks are now covered by the hygiene gate + real Xcode build) |
 | W5 | Git `core.autocrlf=true` rewrote CRLF CSVs to LF in the initial commit, so the approved notification CSV no longer matched its baseline | **Fixed** in Phase 01 (`.gitattributes` `*.csv -text`; bytes restored) |
 | W6 | The repository lives inside a Dropbox folder; syncing `.git` while git runs can corrupt it | Avoid editing from two machines at once; consider moving the clone outside Dropbox later | Owner choice |
 | W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS | `fetch_live_catalog.py` may fail on TLS locally | Use `curl` or run it on CI later |

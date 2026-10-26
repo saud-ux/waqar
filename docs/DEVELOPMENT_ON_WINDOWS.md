@@ -35,6 +35,13 @@ python -X utf8 research/tools/waqar_preflight.py
 
 `progressive/phase-08/tools/validate_phase_08.py` and the `progressive/run_phase_0X_checks.sh` scripts call `swift test` / `swiftc`, so they run only where Swift exists (the runner).
 
+## Building the Xcode project without a Mac
+
+- **Source of truth:** `progressive/phase-08/WaqarXcodeStarter/project.yml`. Edit it on Windows; never commit a generated `.xcodeproj`, which is git-ignored.
+- **Generation:** `scripts/ci_generate_project.sh` runs on macOS only. It installs pinned XcodeGen (checksum-verified), generates the project and checks targets, schemes and IDs.
+- **Validation:** GitHub → Actions → **macOS validate (Phase 02)** → *Run workflow*. Starting it by hand requires the workflow file to be on `main`. Until Phase 02 is merged, it starts automatically on pushes to `phase-02` that change project/source files.
+- **Cost:** each run uses roughly 5–15 macOS minutes. On the Free plan, macOS minutes count against the quota at a higher multiplier, so start runs deliberately. Documentation-only pushes don't start a run.
+
 ## Line endings and file bytes
 
 - `.gitattributes` keeps shell scripts LF and stores `*.csv` byte-for-byte. The approved notification CSV is CRLF with a BOM, and its SHA-256 is locked.

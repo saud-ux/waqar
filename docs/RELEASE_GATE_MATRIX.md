@@ -11,9 +11,9 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | Protected assets unchanged | `scripts/check_repo_hygiene.py` 38/38 disk + index | required | required | ✅ |
 | 10 notification texts verbatim | hygiene script 20/20 + Swift tests | required | required | ✅ (static); Swift tests pending P03 |
 | No secrets in repo | hygiene secret scan | required | required | ✅ |
-| Real bundle/team/App Group IDs | `project.yml`, entitlements | required | required | ⏳ P02/P07 |
-| XcodeGen generation on macOS runner | Actions run URL | required | required | ⏳ P02 |
-| App + widget simulator build green | Actions run URL, Xcode version | required | required | ⏳ P03 |
+| Real bundle/team/App Group IDs in project | `project.yml`, entitlements, hygiene gate | required | required | ✅ P02 (Apple registration of widget ID + App Group still ⏳ P07/P08) |
+| XcodeGen generation on macOS runner | Actions run URL | required | required | ✅ P02: [run 40365283229](https://github.com/saud-ux/waqar/actions/runs/40365283229) (XcodeGen 2.46.0) |
+| App + widget simulator build green | Actions run URL, Xcode version | required | required | ✅ unsigned Debug, Xcode 26.6, 0 errors (P02 run). Release config + CI on every PR ⏳ P03 |
 | Swift package tests (152) green on runner | Actions run URL + counts | required | required | ⏳ P03 |
 | 5 tabs, persistence, Arabic RTL tests | simulator tests | required | required | ⏳ P04 |
 | Prayer times vs official Saudi tables | comparison table, several cities/dates | required | required | ⏳ P06 |

@@ -1,1 +1,53 @@
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleDevelopmentRegion</key><string>ar</string><key>CFBundleDisplayName</key><string>وقار</string><key>NSLocationWhenInUseUsageDescription</key><string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.</string><key>NSLocationAlwaysAndWhenInUseUsageDescription</key><string>السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.</string><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>waqar</string><key>CFBundleURLSchemes</key><array><string>waqar</string></array></dict></array><key>UILaunchScreen</key><dict/></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ar</string>
+	<key>CFBundleDisplayName</key>
+	<string>وقار</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>waqar</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>waqar</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.</string>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

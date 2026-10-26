@@ -1,13 +1,30 @@
+# WAQAR — XcodeGen project specification.
+# Generate on macOS with:  bash scripts/ci_generate_project.sh   (from the repository root)
+#
+# - Info.plist and .entitlements files are hand-maintained and referenced through build
+#   settings, so XcodeGen never rewrites approved metadata.
+# - Code shared by the app and the widget extension lives in the WaqarPresentationCore
+#   Swift package (linked by both targets), not in a shared source folder.
+# - DEVELOPMENT_TEAM comes from the WAQAR_DEVELOPMENT_TEAM environment variable, which
+#   scripts/ci_generate_project.sh fills from the APPLE_TEAM_ID repository variable.
+#   It may be empty: simulator builds run with CODE_SIGNING_ALLOWED=NO.
 name: Waqar
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.saudux
+  developmentLanguage: ar
   createIntermediateGroups: true
+  deploymentTarget:
+    iOS: '17.0'
 settings:
   base:
-    SWIFT_VERSION: 5.9
+    SWIFT_VERSION: '5.0'
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     TARGETED_DEVICE_FAMILY: '1'
-    DEVELOPMENT_TEAM: ''
+    MARKETING_VERSION: '1.0.0'
+    # Starting build number. Release CI (Phase 09+) overrides it per upload attempt.
+    CURRENT_PROJECT_VERSION: '1'
+    DEVELOPMENT_TEAM: ${WAQAR_DEVELOPMENT_TEAM}
+    CODE_SIGN_STYLE: Automatic
 packages:
   WaqarLocalStateCore:
     path: ../../phase-02
@@ -17,7 +34,7 @@ packages:
     path: ../WaqarPresentationCore
   Adhan:
     url: https://github.com/batoulapps/adhan-swift.git
-    from: 1.5.0
+    exactVersion: 1.5.0
 targets:
   Waqar:
     type: application
@@ -25,24 +42,15 @@ targets:
     deploymentTarget: '17.0'
     sources:
     - path: App
-    - path: Shared
-    info:
-      path: App/Info.plist
-      properties:
-        CFBundleDisplayName: وقار
-        NSLocationWhenInUseUsageDescription: يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.
-        NSLocationAlwaysAndWhenInUseUsageDescription: السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.
-        CFBundleURLTypes:
-        - CFBundleURLName: waqar
-          CFBundleURLSchemes:
-          - waqar
-        UILaunchScreen: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.waqar
-        GENERATE_INFOPLIST_FILE: false
+        PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar
+        PRODUCT_NAME: Waqar
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: 'NO'
+        CODE_SIGN_ENTITLEMENTS: App/Waqar.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        SWIFT_EMIT_LOC_STRINGS: true
+        SWIFT_EMIT_LOC_STRINGS: 'YES'
     dependencies:
     - package: WaqarLocalStateCore
     - package: WaqarPrayerCore
@@ -50,23 +58,21 @@ targets:
     - package: Adhan
     - target: WaqarWidgets
       embed: true
+    scheme: {}
   WaqarWidgets:
     type: app-extension
     platform: iOS
     deploymentTarget: '17.0'
     sources:
     - path: Widgets
-    - path: Shared
-    info:
-      path: Widgets/Info.plist
-      properties:
-        CFBundleDisplayName: ودجات وقار
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.waqar.widgets
-        GENERATE_INFOPLIST_FILE: false
-        SKIP_INSTALL: true
+        PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar.widgets
+        PRODUCT_NAME: WaqarWidgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: 'NO'
+        CODE_SIGN_ENTITLEMENTS: Widgets/WaqarWidgets.entitlements
+        SKIP_INSTALL: 'YES'
     dependencies:
     - package: WaqarPresentationCore
+    scheme: {}

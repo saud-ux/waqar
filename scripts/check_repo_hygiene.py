@@ -7,7 +7,7 @@ Checks, failing with a non-zero exit code on any violation:
   2. All 10 approved notification templates (config JSON) appear verbatim in the
      CSV copy and in the Swift notification planner; forbidden iqama wording absent.
   3. No tracked secrets / signing material / forbidden file types / oversized files.
-Informational only: remaining placeholder identifiers (fixed in Phase 02/07).
+  4. No placeholder identifiers; app, widget and App Group IDs match the approved values.
 
 Usage:  python -X utf8 scripts/check_repo_hygiene.py
 """
@@ -17,6 +17,7 @@ import csv
 import hashlib
 import io
 import json
+import plistlib
 import re
 import subprocess
 import sys
@@ -35,6 +36,9 @@ SECRET_PATTERNS = [re.compile(p) for p in (
     r'(?i)(?:p12|certificate|keychain)_?password\s*[:=]\s*["\'][^"\'\s]{6,}',
 )]
 PLACEHOLDERS = ('com.example', "DEVELOPMENT_TEAM: ''")
+APP_ID = 'com.saudux.waqar'
+WIDGET_ID = 'com.saudux.waqar.widgets'
+APP_GROUP = 'group.com.saudux.waqar'
 
 failures: list[str] = []
 passes = 0
@@ -125,16 +129,27 @@ def check_tracked_content(files: list[str]) -> None:
     check(not hits, f'secret-pattern scan clean across {len(files)} tracked files' + (f' — hits: {hits}' if hits else ''))
 
 
-def report_placeholders(files: list[str]) -> None:
+def check_placeholders(files: list[str]) -> None:
     found = []
     for p in files:
-        if p.endswith(('.swift', '.yml', '.plist')) and (ROOT / p).is_file():
+        if p.endswith(('.swift', '.yml', '.plist', '.entitlements')) and (ROOT / p).is_file():
             for n, line in enumerate((ROOT / p).read_text(encoding='utf-8', errors='replace').splitlines(), 1):
                 if any(ph in line for ph in PLACEHOLDERS):
                     found.append(f'{p}:{n}: {line.strip()}')
-    print(f'INFO {len(found)} placeholder identifier line(s) remain (scheduled for Phase 02/07):')
-    for item in found:
-        print('     ', item)
+    check(not found, 'no placeholder identifiers in Swift/project/plist/entitlements files' + (f' — found: {found}' if found else ''))
+
+
+def check_identifiers() -> None:
+    starter = ROOT / 'progressive/phase-08/WaqarXcodeStarter'
+    spec = (starter / 'project.yml').read_text(encoding='utf-8')
+    check(f'PRODUCT_BUNDLE_IDENTIFIER: {APP_ID}\n' in spec and f'PRODUCT_BUNDLE_IDENTIFIER: {WIDGET_ID}\n' in spec,
+          f'project.yml uses {APP_ID} and {WIDGET_ID}')
+    groups = []
+    for rel in ('App/Waqar.entitlements', 'Widgets/WaqarWidgets.entitlements'):
+        groups.append(plistlib.loads((starter / rel).read_bytes()).get('com.apple.security.application-groups'))
+    models = (ROOT / 'progressive/phase-08/WaqarPresentationCore/Sources/WaqarPresentationCore/WaqarPresentationModels.swift').read_text(encoding='utf-8')
+    check(groups == [[APP_GROUP], [APP_GROUP]] and f'appGroup = "{APP_GROUP}"' in models,
+          f'app + widget entitlements and WaqarWidgetStorage.appGroup all use {APP_GROUP}')
 
 
 def main() -> int:
@@ -142,7 +157,8 @@ def main() -> int:
     check_assets()
     check_notifications()
     check_tracked_content(files)
-    report_placeholders(files)
+    check_placeholders(files)
+    check_identifiers()
     print(f'RESULT: {passes}/{passes + len(failures)} checks passed')
     return 1 if failures else 0
 

@@ -21,7 +21,7 @@ for name in ('الرئيسية','القرآن','الأذكار','الصلاة','
     check(name in ui,'missing main tab '+name)
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
-check(widgets.count('WaqarWidget(type: .')==10,'expected 10 approved widget configs')
+check(widgets.count('{ waqarWidgetConfiguration(.')==10 and widgets.count('Widget()\n')==10,'expected 10 approved widget configs')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 check('Text(when, style: .timer)' in widgets,'missing system countdown style')
 notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')

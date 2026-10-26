@@ -61,6 +61,7 @@ Date: 2026-10-26 · Executor: Claude Code on Windows 11
 | `bash -n` all tracked `.sh` | LF clone | ✅ 9/9 | all LF, all mode 100755 |
 | JSON / plist parse, all tracked | LF clone | ✅ 29/29 JSON, 2/2 plist | |
 | Delivered-file integrity vs Phase 00 manifest | `git show phase-01:<path>` | ✅ 201/204 identical | only the 3 intended tooling fixes differ |
+| Remote verification after push (GitHub API + `ls-remote`) | GitHub | ✅ | remote `phase-01` head = local head; 217/217 files identical (blob SHAs); shell scripts `100755` on GitHub; `main` still at `16af64f` (unchanged); repo private |
 | `swift test` (7 packages, 152 cases) | — | ⛔ NOT RUN | no Swift toolchain on Windows. **Not claimed.** Runner, Phase 03 |
 | XcodeGen / `xcodebuild` / simulator | — | ⛔ NOT RUN | **No Xcode build has ever been performed.** Phases 02–03 on macOS |
 
@@ -81,7 +82,8 @@ Date: 2026-10-26 · Executor: Claude Code on Windows 11
    2. On this PC, open Windows **Credential Manager** → Windows Credentials → remove `git:https://github.com`.
    3. Run any `git fetch` in the repo. GCM opens a browser sign-in; approve it. The new token is stored encrypted by GCM.
    4. Optional: at github.com → Settings → Developer settings → Fine-grained tokens, delete any old expired token (the dead `x-token` PAT).
-3. Everything else in `docs/KNOWN_ISSUES.md` is scheduled for later phases; none blocks Phase 01.
+3. Everything else in `docs/KNOWN_ISSUES.md` is scheduled for later phases; none blocks Phase 01. The first Phase 02 item is X1: `project.yml` references a `Shared/` folder that does not exist, which will stop XcodeGen.
+4. Minor: the Claude desktop app could not attach PR #1 to its PR bar because the GitHub CLI (`gh`) is not installed. The PR itself is unaffected.
 
 ## Cost / security changes
 - **Cost:** none. No workflows, no runner minutes, no paid features, no new services.

@@ -183,30 +183,40 @@ struct WaqarWidgetView: View {
     }
 }
 
-struct WaqarWidget: Widget {
-    let type: WaqarWidgetType
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: type.rawValue, provider: WaqarWidgetProvider()) { entry in
-            WaqarWidgetView(entry: entry, type: type)
-        }
-        .configurationDisplayName(type.arabicTitle)
-        .description("ويدجت وقار — معلومات من تطبيقك فقط")
-        .supportedFamilies(type.families)
+/// Builds the configuration shared by all ten widgets. WidgetKit requires every `Widget`
+/// to have a no-argument `init()`, so each approved configuration is its own small type below.
+func waqarWidgetConfiguration(_ type: WaqarWidgetType) -> some WidgetConfiguration {
+    StaticConfiguration(kind: type.rawValue, provider: WaqarWidgetProvider()) { entry in
+        WaqarWidgetView(entry: entry, type: type)
     }
+    .configurationDisplayName(type.arabicTitle)
+    .description("ويدجت وقار — معلومات من تطبيقك فقط")
+    .supportedFamilies(type.families)
 }
+
+struct NextPrayerWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.nextPrayer) } }
+struct ResumeQuranWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.resumeQuran) } }
+struct AdhkarWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.adhkar) } }
+struct QiblaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.qibla) } }
+struct PrayerTimesWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.prayerTimes) } }
+struct DailyWirdWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.dailyWird) } }
+struct DailySummaryWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.dailySummary) } }
+struct LockPrayerWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockPrayer) } }
+struct LockQuranWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockQuran) } }
+struct LockQiblaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockQibla) } }
 
 @main
 struct WaqarWidgetBundle: WidgetBundle {
     var body: some Widget {
-        WaqarWidget(type: .nextPrayer)
-        WaqarWidget(type: .resumeQuran)
-        WaqarWidget(type: .adhkar)
-        WaqarWidget(type: .qibla)
-        WaqarWidget(type: .prayerTimes)
-        WaqarWidget(type: .dailyWird)
-        WaqarWidget(type: .dailySummary)
-        WaqarWidget(type: .lockPrayer)
-        WaqarWidget(type: .lockQuran)
-        WaqarWidget(type: .lockQibla)
+        NextPrayerWidget()
+        ResumeQuranWidget()
+        AdhkarWidget()
+        QiblaWidget()
+        PrayerTimesWidget()
+        DailyWirdWidget()
+        DailySummaryWidget()
+        LockPrayerWidget()
+        LockQuranWidget()
+        LockQiblaWidget()
     }
 }

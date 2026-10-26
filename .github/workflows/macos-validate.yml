@@ -1,0 +1,97 @@
+# Phase 02 — minimal macOS validation (NOT the Phase 03 CI system).
+# Generates the Xcode project with XcodeGen and starts an UNSIGNED iOS Simulator build
+# to surface real compiler errors. Uses no Apple secrets; never archives or uploads.
+#
+# Cost control (GitHub Free plan): runs only when started manually, or when a push to
+# the phase-02 branch changes project/source files. Documentation pushes do not trigger it.
+name: macOS validate (Phase 02)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-02]
+    paths:
+      - 'progressive/phase-02/**'
+      - 'progressive/phase-07/**'
+      - 'progressive/phase-08/**'
+      - 'scripts/ci_generate_project.sh'
+      - '.github/workflows/macos-validate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: XcodeGen + unsigned simulator build
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      XCODE_APP: /Applications/Xcode_26.6.app
+      PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          sw_vers
+
+      - name: Generate Xcode project
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: bash scripts/ci_generate_project.sh
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme Waqar \
+            -clonedSourcePackagesDirPath build/SourcePackages
+          cat "$PROJECT/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+
+      - name: Unsigned iOS Simulator build (app + embedded widget)
+        run: |
+          set -o pipefail
+          mkdir -p build/logs
+          xcodebuild build \
+            -project "$PROJECT" -scheme Waqar -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/xcodebuild.log
+
+      - name: Summarize compiler diagnostics
+        if: always()
+        run: |
+          log=build/logs/xcodebuild.log
+          {
+            echo "## macOS validation"
+            echo "- Runner image: ${ImageOS:-unknown} ${ImageVersion:-}"
+            echo "- Xcode: $(xcodebuild -version | tr '\n' ' ')"
+            if [ -f "$log" ]; then
+              echo "- Build result line: $(grep -E '\*\* BUILD (SUCCEEDED|FAILED) \*\*' "$log" | tail -1)"
+              echo "- Errors: $(grep -c ' error: ' "$log" || true) · Warnings: $(grep -c ' warning: ' "$log" || true)"
+              echo '```'
+              grep -E ' error: ' "$log" | sed -E "s#${GITHUB_WORKSPACE}/##" | sort -u | head -80
+              echo '```'
+            else
+              echo "- Build did not start (see earlier step)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xcodebuild-log
+          path: build/logs/xcodebuild.log
+          retention-days: 3
+          if-no-files-found: ignore
