@@ -2,7 +2,11 @@
 
 Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer times, Qur'an, adhkar and daily worship tracking, with WidgetKit widgets. It is free, with no ads, no login and no backend.
 
-> **Status: pre-beta source. Never built with Xcode yet.** The SwiftUI app and widget targets have not been compiled. Real builds run on GitHub-hosted macOS runners from Phase 02/03 onwards. See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
+> **Status: pre-beta source.**
+> - The app and widget compile in an **unsigned Debug iOS Simulator build** on GitHub's macOS runner (Xcode 26.6, Phase 02).
+> - Not yet done: launched in a simulator, unit/simulator tests, signing, or a TestFlight build. Several features are incomplete or gated (see [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)).
+>
+> See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 
 ## Identifiers (owner-approved, do not change)
 
@@ -14,7 +18,25 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 | App Store Connect record | `وقار`, SKU `WAQAR-IOS-001` (exists; never recreate) |
 | GitHub repo | `saud-ux/waqar` (private) |
 
-The source code still contains `com.example.*` placeholders. Phase 02 (bundle IDs) and Phase 07 (App Group) replace them. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+Since Phase 02 these identifiers are set in `project.yml`, both entitlements files and `WaqarWidgetStorage.appGroup`. `scripts/check_repo_hygiene.py` fails if a `com.example` placeholder returns. The widget ID and App Group still have to be **registered with Apple** before signed builds (Phase 07/08). See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+
+## Xcode project (generated, not committed)
+
+`progressive/phase-08/WaqarXcodeStarter/project.yml` is the source of truth. The `.xcodeproj` is generated on macOS and git-ignored:
+
+```bash
+bash scripts/ci_generate_project.sh   # macOS only: pinned XcodeGen 2.46.0, validates paths/targets/IDs
+```
+
+Targets:
+- `Waqar` (application, `com.saudux.waqar`) embeds `WaqarWidgets` (WidgetKit extension, `com.saudux.waqar.widgets`).
+- Code shared between them lives in the `WaqarPresentationCore` package.
+
+Settings:
+- Swift 5 language mode, iOS 17.0, iPhone only, version `1.0.0` (build `1`).
+- `Info.plist` and `.entitlements` files are hand-maintained; generation never rewrites them.
+
+Validation on GitHub: `.github/workflows/macos-validate.yml` (manual, plus Phase 02 source pushes) generates the project and starts an unsigned iOS Simulator build. It uses no Apple secrets.
 
 ## Repository layout
 
@@ -30,7 +52,9 @@ ready-for-xcode/               approved AppIcon asset catalog (PROTECTED)
 research/                      source and rights research, legacy starter code
 progressive/phase-02 … 07      Swift packages: local state, audio catalog, adhkar, Qur'an store, audio playback, prayer/notifications
 progressive/phase-08/          WaqarPresentationCore package + WaqarXcodeStarter (XcodeGen spec, app, widgets)
-scripts/check_repo_hygiene.py  asset/notification/secret gate (runs on Windows/macOS/Linux)
+scripts/check_repo_hygiene.py  asset/notification/secret/identifier gate (runs on Windows/macOS/Linux)
+scripts/ci_generate_project.sh XcodeGen project generation + validation (macOS)
+.github/workflows/             macos-validate.yml (Phase 02 minimal macOS validation)
 docs/                          status dashboard, phase reports, decisions, gates, known issues
 ```
 

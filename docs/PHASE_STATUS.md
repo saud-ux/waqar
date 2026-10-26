@@ -5,9 +5,9 @@ The single authoritative status table for the GitHub → Actions → TestFlight 
 | Phase | Name | Status | Report | Updated |
 |---|---|---|---|---|
 | 00 | Forensic inventory & requirements freeze | PASS: inventory, asset baseline, live GitHub verification, owner decisions D1–D10 | [PHASE_00_REPORT](phases/PHASE_00_REPORT.md) | 2026-10-26 |
-| 01 | Private GitHub repo & structure | PASS: repo hygiene, GCM-only auth, byte-exact protected files, docs foundation; PR open for owner merge | [PHASE_01_REPORT](phases/PHASE_01_REPORT.md) | 2026-10-26 |
-| 02 | Deterministic XcodeGen project | NOT STARTED (awaiting owner approval) | — | — |
-| 03 | GitHub Actions iOS CI | NOT STARTED | — | — |
+| 01 | Private GitHub repo & structure | PASS: repo hygiene, GCM-only auth, byte-exact protected files, docs foundation; merged (PR #1) | [PHASE_01_REPORT](phases/PHASE_01_REPORT.md) | 2026-10-26 |
+| 02 | Deterministic XcodeGen project | PASS: XcodeGen generation + unsigned simulator build succeeded on macos-26 / Xcode 26.6; PR open for owner merge | [PHASE_02_REPORT](phases/PHASE_02_REPORT.md) | 2026-10-26 |
+| 03 | GitHub Actions iOS CI | NOT STARTED (awaiting owner approval) | — | — |
 | 04 | Five screens & local state | NOT STARTED | — | — |
 | 05 | Religious content & audio | NOT STARTED | — | — |
 | 06 | Prayer, location, reminders | NOT STARTED | — | — |
