@@ -3,7 +3,7 @@
 Status: PASS
 Branch: `phase-02` (from `main@a5e9ab3`, the PR #1 merge) → PR into `main` (not merged; the owner merges)
 GitHub repo: https://github.com/saud-ux/waqar (private)
-Pull Request: PR_URL_PLACEHOLDER
+Pull Request: https://github.com/saud-ux/waqar/pull/2 (open, not merged)
 macOS validation (final): https://github.com/saud-ux/waqar/actions/runs/40365283229, success
 macOS validation (first, exposed 1 compiler error): https://github.com/saud-ux/waqar/actions/runs/40364748745, failure
 Date: 2026-10-26
