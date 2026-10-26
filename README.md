@@ -3,8 +3,10 @@
 Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer times, Qur'an, adhkar and daily worship tracking, with WidgetKit widgets. It is free, with no ads, no login and no backend.
 
 > **Status: pre-beta source.**
-> - The app and widget compile in an **unsigned Debug iOS Simulator build** on GitHub's macOS runner (Xcode 26.6, Phase 02).
-> - Not yet done: launched in a simulator, unit/simulator tests, signing, or a TestFlight build. Several features are incomplete or gated (see [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)).
+> - Five Arabic RTL screens follow the approved layouts and use real local state: prayer tracker, khatma confirm/undo, saved position and bookmarks.
+> - CI (Xcode 26.6) runs 163 package tests, 20 iOS Simulator unit/UI tests (including relaunch persistence and largest accessibility text) and Debug + unsigned Release builds.
+> - Quran text, adhkar texts and audio stay **gated** until verified.
+> - Not yet done: signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) and the real screenshots in `docs/phases/phase-04-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 
