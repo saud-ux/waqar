@@ -1,0 +1,35 @@
+﻿id,category,hisn_chapter,title,repetitions_candidate,source_url,text_verified,repetitions_verified,religious_reviewer,review_date,republication_rights_proof,review_notes
+WAKE_ALHAMD,wake,1,عند الاستيقاظ,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+WC_ENTER,restroom_entry,6,دخول الخلاء,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع إضافة البسملة في النسخة الرسمية.
+WC_EXIT,restroom_exit,7,الخروج من الخلاء,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+WUDU_BEFORE,wudu_before,8,التسمية,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+WUDU_AFTER,wudu_after,9,دعاء بعد الوضوء,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع النص الكامل والاختلاف بين الروايات.
+HOME_EXIT,home_exit,10,عند الخروج,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+HOME_ENTER,home_entry,11,دخول المنزل,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع الجملة التالية المتعلقة بالسلام على أهل البيت.
+MASJID_ENTER,mosque_entry,13,عند دخول المسجد,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,الذكر جزء من الصياغة الواردة في الفصل 13؛ راجع طريقة عرض الصيغة الكاملة.
+MASJID_EXIT,mosque_exit,14,عند الخروج من المسجد,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,الذكر جزء من الصياغة الواردة في الفصل 14؛ راجع طريقة عرض الصيغة الكاملة.
+POST_ISTIGHFAR,after_prayer,25,الاستغفار,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+POST_SALAM,after_prayer,25,اللهم أنت السلام,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+POST_TASBIH,after_prayer,25,التسبيح,33,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.
+POST_TAHMID,after_prayer,25,التحميد,33,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.
+POST_TAKBIR,after_prayer,25,التكبير,33,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.
+MORNING_KURSI,morning,27,آية الكرسي,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يتطلب ربط نص الآية بالمصحف المعتمد بعد المرحلة الخامسة.
+MORNING_112,morning,27,سورة الإخلاص,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+MORNING_113,morning,27,سورة الفلق,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+MORNING_114,morning,27,سورة الناس,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+MORNING_PROTECTION,morning,27,بسم الله الذي لا يضر,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+MORNING_RADEET,morning,27,رضيت بالله ربًا,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع المطابقة الدقيقة لصيغة النسخة الحكومية.
+EVENING_KURSI,evening,27,آية الكرسي,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يتطلب ربط نص الآية بالمصحف المعتمد بعد المرحلة الخامسة.
+EVENING_112,evening,27,سورة الإخلاص,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+EVENING_113,evening,27,سورة الفلق,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+EVENING_114,evening,27,سورة الناس,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.
+EVENING_PROTECTION,evening,27,بسم الله الذي لا يضر,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+EVENING_RADEET,evening,27,رضيت بالله ربًا,3,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع المطابقة الدقيقة لصيغة النسخة الحكومية.
+SLEEP_BISMIKA,sleep,28,ذكر النوم,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+SLEEP_TASBIH,sleep,28,التسبيح,33,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.
+SLEEP_TAHMID,sleep,28,التحميد,33,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.
+SLEEP_TAKBIR,sleep,28,التكبير,34,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.
+DISTRESS_YUNUS,distress,35,دعاء ذي النون,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,مرجع إلى آية قرآنية دون افتراض عدد تعبدي مخصص للتكرار؛ يُراجع سياق الدعاء.
+RAIN_MATARA,rain,64,عند نزول المطر,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+FOOD_BISMILLAH,food,69,قبل الطعام,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,
+IFTAR_DHAMA,iftar,68,عند الإفطار,1,https://risala.prh.gov.sa/ar/content/51,NO,NO,,,,راجع درجة الحديث والصيغة.

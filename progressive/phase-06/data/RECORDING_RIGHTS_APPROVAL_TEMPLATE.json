@@ -1,0 +1,15 @@
+{
+  "status": "NOT_APPROVED_FOR_RELEASE",
+  "instruction": "Any grant must identify an exact track URL, evidence, reviewer, allowed scope and approval. DO NOT ship this template as a license.",
+  "sample": {
+    "trackID": "",
+    "exactSourceURL": "",
+    "grantEvidenceURL": "",
+    "reviewedBy": "",
+    "reviewedAt": "2026-10-26T00:00:00Z",
+    "expiresAt": null,
+    "scopes": [],
+    "approvedForRelease": false
+  },
+  "note": "EMPTY placeholders; populate only from official, directly-verified metadata and signed-off permission. No audio is bundled."
+}

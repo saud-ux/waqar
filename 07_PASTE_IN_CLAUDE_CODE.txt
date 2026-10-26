@@ -1,0 +1,47 @@
+# WAQAR — Owner-approved incremental build. Start by reading progressive/00_START_AR.md.
+# Phases 01–04 have passed local unit tests and gate checks; Adhkar data are UNREVIEWED AND NOT FOR PUBLIC DISPLAY.
+# Run `bash progressive/run_phase_04_checks.sh` and preserve all already accepted design and notification copy.
+# Follow `progressive/CLAUDE_CODE_PHASE_05.txt` for the NEXT development phase; do not independently skip required rights and scholarly approvals.
+
+PROGRESSIVE DELIVERY MODE — Phases 01–03 are COMPLETED AND TESTED (Foundation Swift only). First run `bash progressive/run_phase_03_checks.sh`. Review `progressive/phase-03/README_AR.md` and `progressive/phase-03/RIGHTS_AND_LIVE_STATUS_AR.md`. NEXT task ONLY: `progressive/CLAUDE_CODE_PHASE_04.txt`. Stop when Phase 04 passes. Keep original owner-approved icons, screens, notification copy, and reciter order unchanged. Live API mapping is NOT yet verified, no audio files are included and no Quran/adhkar text should be fabricated.
+
+You are implementing WAQAR (وقار), a REAL native SwiftUI iPhone app. This folder is the owner-approved source-of-truth.
+
+Read, in order — the following FINAL owner decisions override generic older wording:
+13_OWNER_APPROVED_DECISIONS_AR.md
+14_APPROVED_NOTIFICATIONS_AR.md
+15_IMPLEMENTATION_UPDATE_EN.md
+config/WAQAR_APPROVED_DECISIONS.json
+config/WAQAR_NOTIFICATION_COPY_AR.json
+00_OPEN_FIRST_VISUAL_GUIDE.md
+START_HERE.md
+branding/00_WAQAR_BRAND_DECISIONS_AR.md
+05_DESIGN_TOKENS.json
+10_VISUAL_BUILD_MAP_AR.md
+11_ASSETS_USAGE_EN.md
+01_PRODUCT_SPEC_AR.md
+02_CLAUDE_CODE_MASTER_PROMPT_EN.md
+03_SOURCE_AND_RIGHTS.md
+04_QA_RELEASE_CHECKLIST.md
+06_IMPLEMENTATION_MILESTONES_AR.md
+
+Inspect ALL PNG/JPEG/SVG assets in references/, ui-references/, and branding/ before implementing views. The approved App Store icon is **C Light ONLY**; import ready-for-xcode/Assets.xcassets/AppIcon.appiconset into the Xcode asset catalog.
+
+Carry out the master prompt; don't stop at planning or aesthetic mockups. Implement real files and tests; never invent religious content or operational data. Prioritize iPhone and Widgets. Work on one explicitly scoped milestone at a time; stop after its acceptance tests. Write completed/blocked status and real build/test evidence to docs/PROGRESS.md.
+
+All original PNG/JPEG/SVG images are physically included in the same project folder. Open 00_OPEN_FIRST_VISUAL_GUIDE.md and inspect referenced image files, rather than guessing their contents.
+
+IMPORTANT latest owner decisions: initial Home shown immediately; two-stage permission path While Using/Always + manual city; five named Quran reciters and two named adhan voices; per-day adhkar reset with retained history; user-confirmed khatma only; one performed-only prayer tracking field; offline core and optional audio downloads; exact ten notification copies with Iqama body “حان موعد الإقامة، الصلاة الصلاة.” Read both config JSON files, implement and test them. Do not alter the approved C Light icon/colors/screens.
+
+
+NEW VERIFIED SOURCE RESEARCH (2026-10-26): Before any Quran/adhan/adhkar/prayer-data implementation read research/WAQAR_RESEARCH_SOURCES_AR.md, research/CLAUDE_CODE_SOURCE_INTEGRATION_EN.md, research/WAQAR_AUDIO_SOURCE_CATALOG.json and research/CONTENT_CLEARANCE_TEMPLATE.csv. Treat missing license clearance as blocking media inclusion. Do not assume an available website download permits app redistribution. No MP3 assets are included.
+
+NEW SOURCE-READY HANDOFF: Read research/WAQAR_SOURCE_READINESS_MATRIX_AR.md, research/APPLE_LOCATION_AND_AUDIO_GATES_EN.md, research/starter-code/README.md and research/RIGHTS_REQUEST_DRAFT_AR.md. Integrate and extend research/starter-code/MP3QuranCatalogModels.swift rather than re-inventing the JSON schema. Run the fixture tests and `python3 research/tools/waqar_preflight.py`. Source rights and exact file URLs must be validated; fixture is synthetic. Never copy restricted Islamweb audio or streaming-platform sound into WAQAR.
+
+CODE STARTER ADDENDUM: Read 16_COMPILED_SWIFT_STARTER_AR.md and research/implementation-starter/README.md. Reuse and extend these Swift files, run their tests, integrate approved notification JSON into Bundle resources, and implement the missing SwiftUI/network/audio/license gates. Do not mistake standalone logic for a built app.
+
+ADDITIONAL ENGINEERING HANDOFF: Read 17_ENGINEERING_HANDOFF_AND_GATES_AR.md, research/implementation-starter/CONTENT_INTEGRATION_REQUIREMENTS_AR.md, and run research/implementation-starter/run_swift_checks.sh before building. Reuse WaqarAudioRightsGate.swift so every audio file is rights-checked separately for streaming/downloading/bundling/notification use. Never ship uncleared adhan recordings or pretend this pack is a complete Xcode app.
+
+
+
+PHASE 03 DELIVERY: The catalog module and 28 tests exist at progressive/phase-03, with an official documentation fixture and local-cache behavior. API was not accessible via DNS here, so do not assume live IDs or replayed recording licenses. The protected branding and screens must remain unchanged.

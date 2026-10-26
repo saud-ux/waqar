@@ -1,0 +1,5 @@
+PASS: 10 templates, approved iqama, location fallback, Quran fallback, daily reset, explicit khatma, binary prayer log
+PASS: catalog decoding, Hafs filtering, 1...114 range, missing surah, secure URL checks
+PASS: denied media blocked, use-specific rights, missing evidence, foreground/background location policy
+PASS: WAQAR owner choices, notification text, core assets, JSON and zero bundled media
+NOTE: live API availability, jurisprudential review, sound permissions and iPhone tests remain pending

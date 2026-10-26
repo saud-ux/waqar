@@ -1,0 +1,12 @@
+{
+  "source_name": "مجمع الملك فهد لطباعة المصحف الشريف — خط الحاسوب يونيكود (حفص)",
+  "source_url": "https://qurancomplex.gov.sa/quran-dev/",
+  "source_version_as_listed_2026_10_26": "15.0",
+  "last_modified_as_listed": "2026-09-30",
+  "published_archive_sha256_listed_on_source_page": "227E6B1564D980F2BD09C2C35EBFB0330AC268C79A7C247CD1AB665BC635F245",
+  "actual_downloaded_archive_sha256": null,
+  "archive_downloaded_in_preparation_environment": false,
+  "validated_offline_database_bundled": false,
+  "rights_verification": "PENDING_PER_EXACT_DATASET",
+  "mushaf_layout_note": "Page metadata permits page navigation but does not itself guarantee exact printed 15-line Mushaf typography."
+}

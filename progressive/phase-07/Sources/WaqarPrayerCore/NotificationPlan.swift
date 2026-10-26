@@ -1,0 +1,152 @@
+import Foundation
+
+public enum WaqarNoticeKind: String, CaseIterable, Codable, Hashable, Sendable {
+    case adhan, beforePrayer = "before_prayer", iqama, afterPrayer = "after_prayer"
+    case morningAdhkar = "morning_adhkar", eveningAdhkar = "evening_adhkar"
+    case dailyQuran = "daily_quran", lastThird = "last_third", friday, iftar
+}
+
+public struct WaqarQuranResume: Sendable {
+    public let surah: String
+    public let page: Int
+    public init(surah: String, page: Int) { self.surah = surah; self.page = page }
+}
+
+public struct WaqarReminderPreferences: Sendable {
+    /// Explicit opt-in per category. OS-level notification permission is checked separately.
+    public var enabledKinds: Set<WaqarNoticeKind> = []
+    public var preAdhanMinutes: Int = 10
+    public var afterAdhanMinutes: Int = 10
+    /// Manual offset after adhan, NOT an official mosque iqama time.
+    public var iqamaOffsetsMinutes: [WaqarPrayer: Int] = [:]
+    public var morningAdhkarMinutesAfterFajr: Int = 15
+    public var eveningAdhkarMinutesAfterAsr: Int = 15
+    public var dailyQuranHour: Int? = nil
+    public var dailyQuranMinute: Int? = nil
+    public var fridayHour: Int? = nil
+    public var fridayMinute: Int? = nil
+    /// Only externally VERIFIED local Ramadan/fasting dates, never guessed.
+    public var iftarEligibleLocalDays: Set<String> = []
+    public var quranResume: WaqarQuranResume? = nil
+    public init() {}
+}
+
+public struct WaqarPlannedNotice: Equatable, Sendable {
+    public let id: String
+    public let kind: WaqarNoticeKind
+    public let date: Date
+    public let title: String
+    public let body: String
+    public let prayer: WaqarPrayer?
+}
+
+public struct WaqarNoticePlanner: Sendable {
+    public static let ownedPrefix = "waqar.phase07."
+    public static let maximumPending = 48 // Conservatively below Apple's pending-notification limit.
+    public init() {}
+
+    public func plan(days: [WaqarPrayerDay], preferences: WaqarReminderPreferences,
+                     notificationsAuthorized: Bool, now: Date) -> [WaqarPlannedNotice] {
+        guard notificationsAuthorized else { return [] }
+        let days = days.sorted { $0.localDay < $1.localDay }
+        guard !days.isEmpty else { return [] }
+        var notices: [WaqarPlannedNotice] = []
+        func push(_ kind: WaqarNoticeKind, day: WaqarPrayerDay, when: Date?, prayer: WaqarPrayer? = nil) {
+            guard preferences.enabledKinds.contains(kind), let date = when, date > now else { return }
+            let rendered = Self.render(kind: kind, day: day, prayer: prayer, preferences: preferences)
+            let suffix = prayer?.rawValue ?? "daily"
+            let identifier = Self.ownedPrefix + "\(day.localDay).\(kind.rawValue).\(suffix)"
+            notices.append(.init(id: identifier, kind: kind, date: date,
+                                 title: rendered.title, body: rendered.body, prayer: prayer))
+        }
+        for day in days {
+            for prayer in WaqarPrayer.allCases {
+                guard let time = day.times[prayer] else { continue }
+                push(.adhan, day: day, when: time, prayer: prayer)
+                if (1...60).contains(preferences.preAdhanMinutes) {
+                    push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(preferences.preAdhanMinutes) * 60), prayer: prayer)
+                }
+                if let m = preferences.iqamaOffsetsMinutes[prayer], (1...180).contains(m) {
+                    push(.iqama, day: day, when: time.addingTimeInterval(Double(m) * 60), prayer: prayer)
+                }
+                if (1...90).contains(preferences.afterAdhanMinutes) {
+                    push(.afterPrayer, day: day, when: time.addingTimeInterval(Double(preferences.afterAdhanMinutes) * 60), prayer: prayer)
+                }
+            }
+            if let fajr = day.times[.fajr], (0...180).contains(preferences.morningAdhkarMinutesAfterFajr) {
+                push(.morningAdhkar, day: day, when: fajr.addingTimeInterval(Double(preferences.morningAdhkarMinutesAfterFajr) * 60))
+            }
+            if let asr = day.times[.asr], (0...180).contains(preferences.eveningAdhkarMinutesAfterAsr) {
+                push(.eveningAdhkar, day: day, when: asr.addingTimeInterval(Double(preferences.eveningAdhkarMinutesAfterAsr) * 60))
+            }
+            if let h = preferences.dailyQuranHour, let m = preferences.dailyQuranMinute {
+                push(.dailyQuran, day: day, when: Self.localClock(day: day, hour: h, minute: m))
+            }
+            if day.isFriday, let h = preferences.fridayHour, let m = preferences.fridayMinute {
+                push(.friday, day: day, when: Self.localClock(day: day, hour: h, minute: m))
+            }
+            if preferences.iftarEligibleLocalDays.contains(day.localDay) {
+                push(.iftar, day: day, when: day.times[.maghrib])
+            }
+        }
+        // Last third = Maghrib to next day's Fajr, never from Isha to sunrise.
+        for i in 0..<(max(0, days.count - 1)) {
+            let current = days[i], following = days[i + 1]
+            guard let sunset = current.times[.maghrib], let nextFajr = following.times[.fajr],
+                  nextFajr > sunset, (6 * 3600...18 * 3600).contains(nextFajr.timeIntervalSince(sunset)) else { continue }
+            let start = sunset.addingTimeInterval(nextFajr.timeIntervalSince(sunset) * 2 / 3)
+            push(.lastThird, day: following, when: start)
+        }
+        // Unique and chronologically earliest events win. No stale city events should coexist after replace.
+        let ordered = notices.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
+        var ids = Set<String>()
+        return Array(ordered.filter { ids.insert($0.id).inserted }.prefix(Self.maximumPending))
+    }
+
+    private static func localClock(day: WaqarPrayerDay, hour: Int, minute: Int) -> Date? {
+        guard (0...23).contains(hour), (0...59).contains(minute),
+              let zone = TimeZone(identifier: day.timeZoneIdentifier), let reference = day.times[.dhuhr] else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = zone
+        let local = cal.dateComponents([.year, .month, .day], from: reference)
+        return cal.date(from: DateComponents(timeZone: zone, year: local.year, month: local.month, day: local.day,
+                                             hour: hour, minute: minute, second: 0))
+    }
+
+    private static func render(kind: WaqarNoticeKind, day: WaqarPrayerDay, prayer: WaqarPrayer?, preferences: WaqarReminderPreferences) -> (title: String, body: String) {
+        let p = prayer?.arabicName ?? ""
+        let city = day.cityName
+        switch kind {
+        case .adhan:
+            return ("حان وقت صلاة \(p)", city.map { "دخل وقت الصلاة في \($0). تقبّل الله طاعتك." } ?? "دخل وقت صلاة \(p). تقبّل الله طاعتك.")
+        case .beforePrayer:
+            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.preAdhanMinutes)) على الأذان.")
+        case .iqama:
+            return ("إقامة صلاة \(p)", "حان موعد الإقامة، الصلاة الصلاة.")
+        case .afterPrayer:
+            return ("أذكار بعد الصلاة", "تذكير بأذكار ما بعد صلاة \(p).")
+        case .morningAdhkar:
+            return ("أذكار الصباح", "ابدأ يومك بذكر الله وقراءة أذكار الصباح.")
+        case .eveningAdhkar:
+            return ("أذكار المساء", "خصّص وقتًا لذكر الله هذا المساء.")
+        case .dailyQuran:
+            if let r = preferences.quranResume, (1...604).contains(r.page), !r.surah.isEmpty {
+                return ("وردك اليومي من القرآن", "تابع القراءة من سورة \(r.surah)، صفحة \(r.page).")
+            }
+            return ("وردك اليومي من القرآن", "حان وقت وردك اليومي من القرآن.")
+        case .lastThird:
+            return ("الثلث الأخير من الليل", "وقت للدعاء والاستغفار.")
+        case .friday:
+            return ("يوم الجمعة", "اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.")
+        case .iftar:
+            return ("حان وقت الإفطار", city.map { "دخل وقت المغرب في \($0). تقبّل الله صيامك." } ?? "دخل وقت المغرب. تقبّل الله صيامك.")
+        }
+    }
+
+    private static func durationArabic(_ m: Int) -> String {
+        if m == 1 { return "دقيقة واحدة" }
+        if m == 2 { return "دقيقتان" }
+        if (3...10).contains(m) { return "\(m) دقائق" }
+        return "\(m) دقيقة"
+    }
+}

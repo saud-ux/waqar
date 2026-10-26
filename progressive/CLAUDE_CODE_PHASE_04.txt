@@ -1,0 +1,1 @@
+WAQAR Phase 04 has a government-source Hisn al-Muslim candidate catalogue and compiled Swift package. Read `progressive/phase-04/README_AR.md`, run `bash progressive/run_phase_04_checks.sh`, and keep all entries out of production until independent religious/rights review. Continue only to the Phase 05 Quran corpus once source and data integrity tests pass.

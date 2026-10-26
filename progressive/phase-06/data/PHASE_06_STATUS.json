@@ -1,0 +1,14 @@
+{
+  "phase": 6,
+  "status": "tested_core_not_ios_release",
+  "audio_files_bundled": 0,
+  "rights_confirmed_records": 0,
+  "real_reciter_urls_verified_here": 0,
+  "ios_device_tested": false,
+  "background_download_implemented": false,
+  "last_updated": "2026-10-26",
+  "swift_package_local_tests": 43,
+  "offline_playback_rights_scope": "offlineDownload",
+  "release_ready": false,
+  "foreground_download_implemented": true
+}

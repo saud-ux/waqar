@@ -1,0 +1,11 @@
+{
+  "_warning": "SYNTHETIC TEST FIXTURE; NOT LIVE MP3QURAN CATALOG; ids/surah counts are examples only",
+  "reciters": [
+    {"id": 231, "name": "هزاع البلوشي", "moshaf": [
+      {"id": 231, "name": "رواية حفص عن عاصم - مرتل", "server": "https://example.org/fictional-test/", "surah_total": 3, "surah_list": "1, 18, 114"}
+    ]},
+    {"id": 99999, "name": "قارئ اختبار", "moshaf": [
+      {"id": 88888, "name": "رواية ورش - اختبار", "server": "http://example.org/fictional-test/", "surah_total": 1, "surah_list": "1, 999, -1"}
+    ]}
+  ]
+}

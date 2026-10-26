@@ -1,0 +1,38 @@
+WAQAR Phase 01 preflight
+PASS: Exactly five owner-approved Quran reciters, in order
+PASS: Exactly two approved adhan voice preferences
+PASS: Daily adhkar reset is selected
+PASS: Adhkar history retained
+PASS: Khatma requires user confirmation
+PASS: Home first, no mandatory onboarding
+PASS: Prayer log is performed only
+PASS: Offline audio downloads optional
+PASS: Exactly 10 distinct approved notification categories
+PASS: Notification IDs and sequence stable
+PASS: Approved iqama copy exact
+PASS: No technical configuration language in Iqama message
+PASS: Template token declarations agree: adhan
+PASS: Template token declarations agree: before_prayer
+PASS: Template token declarations agree: iqama
+PASS: Template token declarations agree: after_prayer
+PASS: Template token declarations agree: morning_adhkar
+PASS: Template token declarations agree: evening_adhkar
+PASS: Template token declarations agree: daily_quran
+PASS: Template token declarations agree: last_third
+PASS: Template token declarations agree: friday
+PASS: Template token declarations agree: iftar
+PASS: Reciter source research matches owner selection
+PASS: Two adhan voice research records
+PASS: No preapproved adhan file falsely included
+PASS: Eight phases in progressive order
+PASS: Critical file exists: START_HERE.md
+PASS: Critical file exists: 07_PASTE_IN_CLAUDE_CODE.txt
+PASS: Critical file exists: 05_DESIGN_TOKENS.json
+PASS: Critical file exists: WAQAR_VISUAL_REFERENCE_SHEET.jpg
+PASS: Critical file exists: branding/Waqar_C_Light_APPROVED_1024.png
+PASS: Critical file exists: ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Contents.json
+PASS: Critical file exists: research/implementation-starter/run_swift_checks.sh
+PASS: Approved AppIcon PNG is 1024x1024
+PASS: Existing design and reference images retained
+PASS: No unapproved audio media bundled: 
+RESULT: 36/36 checks passed

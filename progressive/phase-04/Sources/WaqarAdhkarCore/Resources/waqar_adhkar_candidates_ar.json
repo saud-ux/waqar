@@ -1,0 +1,1076 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "waqar-hisn-official-editorial-v1",
+  "generatedOn": "2026-10-26",
+  "language": "ar",
+  "publicationStatus": "DRAFT_REQUIRES_TEXT_AND_RIGHTS_APPROVAL",
+  "primaryGovernmentSource": "https://risala.prh.gov.sa/ar/content/51",
+  "secondaryGovernmentSource": "https://ebook.moia.gov.sa/lib/book/77",
+  "limitations": "Short candidate excerpt list, not a complete digitization of Hisn al-Muslim. No permission to republish the edition has yet been documented.",
+  "categories": [
+    {
+      "id": "wake",
+      "titleAr": "أذكار الاستيقاظ",
+      "hisnChapterNumber": 1,
+      "resetBucket": "other"
+    },
+    {
+      "id": "restroom_entry",
+      "titleAr": "دخول الخلاء",
+      "hisnChapterNumber": 6,
+      "resetBucket": "other"
+    },
+    {
+      "id": "restroom_exit",
+      "titleAr": "الخروج من الخلاء",
+      "hisnChapterNumber": 7,
+      "resetBucket": "other"
+    },
+    {
+      "id": "wudu_before",
+      "titleAr": "قبل الوضوء",
+      "hisnChapterNumber": 8,
+      "resetBucket": "other"
+    },
+    {
+      "id": "wudu_after",
+      "titleAr": "بعد الوضوء",
+      "hisnChapterNumber": 9,
+      "resetBucket": "other"
+    },
+    {
+      "id": "home_exit",
+      "titleAr": "الخروج من المنزل",
+      "hisnChapterNumber": 10,
+      "resetBucket": "other"
+    },
+    {
+      "id": "home_entry",
+      "titleAr": "دخول المنزل",
+      "hisnChapterNumber": 11,
+      "resetBucket": "other"
+    },
+    {
+      "id": "mosque_entry",
+      "titleAr": "دخول المسجد",
+      "hisnChapterNumber": 13,
+      "resetBucket": "other"
+    },
+    {
+      "id": "mosque_exit",
+      "titleAr": "الخروج من المسجد",
+      "hisnChapterNumber": 14,
+      "resetBucket": "other"
+    },
+    {
+      "id": "after_prayer",
+      "titleAr": "أذكار بعد الصلاة",
+      "hisnChapterNumber": 25,
+      "resetBucket": "after_prayer"
+    },
+    {
+      "id": "morning",
+      "titleAr": "أذكار الصباح",
+      "hisnChapterNumber": 27,
+      "resetBucket": "morning"
+    },
+    {
+      "id": "evening",
+      "titleAr": "أذكار المساء",
+      "hisnChapterNumber": 27,
+      "resetBucket": "evening"
+    },
+    {
+      "id": "sleep",
+      "titleAr": "أذكار النوم",
+      "hisnChapterNumber": 28,
+      "resetBucket": "sleep"
+    },
+    {
+      "id": "distress",
+      "titleAr": "دعاء الكرب",
+      "hisnChapterNumber": 35,
+      "resetBucket": "other"
+    },
+    {
+      "id": "travel",
+      "titleAr": "دعاء السفر",
+      "hisnChapterNumber": 96,
+      "resetBucket": "other"
+    },
+    {
+      "id": "iftar",
+      "titleAr": "دعاء الإفطار",
+      "hisnChapterNumber": 68,
+      "resetBucket": "other"
+    },
+    {
+      "id": "rain",
+      "titleAr": "دعاء نزول المطر",
+      "hisnChapterNumber": 64,
+      "resetBucket": "other"
+    },
+    {
+      "id": "food",
+      "titleAr": "قبل الطعام",
+      "hisnChapterNumber": 69,
+      "resetBucket": "other"
+    }
+  ],
+  "entries": [
+    {
+      "id": "WAKE_ALHAMD",
+      "categoryId": "wake",
+      "titleAr": "عند الاستيقاظ",
+      "bodyAr": "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 1,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "WC_ENTER",
+      "categoryId": "restroom_entry",
+      "titleAr": "دخول الخلاء",
+      "bodyAr": "اللهم إني أعوذ بك من الخبث والخبائث",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 6,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع إضافة البسملة في النسخة الرسمية.",
+      "publishApproved": false
+    },
+    {
+      "id": "WC_EXIT",
+      "categoryId": "restroom_exit",
+      "titleAr": "الخروج من الخلاء",
+      "bodyAr": "غفرانك",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 7,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "WUDU_BEFORE",
+      "categoryId": "wudu_before",
+      "titleAr": "التسمية",
+      "bodyAr": "بسم الله",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 8,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "WUDU_AFTER",
+      "categoryId": "wudu_after",
+      "titleAr": "دعاء بعد الوضوء",
+      "bodyAr": "اللهم اجعلني من التوابين واجعلني من المتطهرين",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 9,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع النص الكامل والاختلاف بين الروايات.",
+      "publishApproved": false
+    },
+    {
+      "id": "HOME_EXIT",
+      "categoryId": "home_exit",
+      "titleAr": "عند الخروج",
+      "bodyAr": "بسم الله، توكلت على الله، ولا حول ولا قوة إلا بالله",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 10,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "HOME_ENTER",
+      "categoryId": "home_entry",
+      "titleAr": "دخول المنزل",
+      "bodyAr": "بسم الله ولجنا، وبسم الله خرجنا، وعلى الله ربنا توكلنا",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 11,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع الجملة التالية المتعلقة بالسلام على أهل البيت.",
+      "publishApproved": false
+    },
+    {
+      "id": "MASJID_ENTER",
+      "categoryId": "mosque_entry",
+      "titleAr": "عند دخول المسجد",
+      "bodyAr": "اللهم افتح لي أبواب رحمتك",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 13,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "الذكر جزء من الصياغة الواردة في الفصل 13؛ راجع طريقة عرض الصيغة الكاملة.",
+      "publishApproved": false
+    },
+    {
+      "id": "MASJID_EXIT",
+      "categoryId": "mosque_exit",
+      "titleAr": "عند الخروج من المسجد",
+      "bodyAr": "اللهم إني أسألك من فضلك",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 14,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "الذكر جزء من الصياغة الواردة في الفصل 14؛ راجع طريقة عرض الصيغة الكاملة.",
+      "publishApproved": false
+    },
+    {
+      "id": "POST_ISTIGHFAR",
+      "categoryId": "after_prayer",
+      "titleAr": "الاستغفار",
+      "bodyAr": "أستغفر الله",
+      "quranRef": null,
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 25,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "POST_SALAM",
+      "categoryId": "after_prayer",
+      "titleAr": "اللهم أنت السلام",
+      "bodyAr": "اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 25,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "POST_TASBIH",
+      "categoryId": "after_prayer",
+      "titleAr": "التسبيح",
+      "bodyAr": "سبحان الله",
+      "quranRef": null,
+      "repeatCount": 33,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 25,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.",
+      "publishApproved": false
+    },
+    {
+      "id": "POST_TAHMID",
+      "categoryId": "after_prayer",
+      "titleAr": "التحميد",
+      "bodyAr": "الحمد لله",
+      "quranRef": null,
+      "repeatCount": 33,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 25,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.",
+      "publishApproved": false
+    },
+    {
+      "id": "POST_TAKBIR",
+      "categoryId": "after_prayer",
+      "titleAr": "التكبير",
+      "bodyAr": "الله أكبر",
+      "quranRef": null,
+      "repeatCount": 33,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 25,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "إحدى صيغ الذكر بعد الصلاة؛ تحقق من ختم الصيغة والبدائل، ولا تفرض جمع جميع الروايات.",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_KURSI",
+      "categoryId": "morning",
+      "titleAr": "آية الكرسي",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 2,
+        "fromAyah": 255,
+        "toAyah": 255
+      },
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يتطلب ربط نص الآية بالمصحف المعتمد بعد المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_112",
+      "categoryId": "morning",
+      "titleAr": "سورة الإخلاص",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 112,
+        "fromAyah": 1,
+        "toAyah": 4
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_113",
+      "categoryId": "morning",
+      "titleAr": "سورة الفلق",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 113,
+        "fromAyah": 1,
+        "toAyah": 5
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_114",
+      "categoryId": "morning",
+      "titleAr": "سورة الناس",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 114,
+        "fromAyah": 1,
+        "toAyah": 6
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_PROTECTION",
+      "categoryId": "morning",
+      "titleAr": "بسم الله الذي لا يضر",
+      "bodyAr": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+      "quranRef": null,
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "MORNING_RADEET",
+      "categoryId": "morning",
+      "titleAr": "رضيت بالله ربًا",
+      "bodyAr": "رضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا",
+      "quranRef": null,
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع المطابقة الدقيقة لصيغة النسخة الحكومية.",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_KURSI",
+      "categoryId": "evening",
+      "titleAr": "آية الكرسي",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 2,
+        "fromAyah": 255,
+        "toAyah": 255
+      },
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يتطلب ربط نص الآية بالمصحف المعتمد بعد المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_112",
+      "categoryId": "evening",
+      "titleAr": "سورة الإخلاص",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 112,
+        "fromAyah": 1,
+        "toAyah": 4
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_113",
+      "categoryId": "evening",
+      "titleAr": "سورة الفلق",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 113,
+        "fromAyah": 1,
+        "toAyah": 5
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_114",
+      "categoryId": "evening",
+      "titleAr": "سورة الناس",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 114,
+        "fromAyah": 1,
+        "toAyah": 6
+      },
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "يُقرأ نص السورة من مصدر القرآن الموثق في المرحلة الخامسة.",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_PROTECTION",
+      "categoryId": "evening",
+      "titleAr": "بسم الله الذي لا يضر",
+      "bodyAr": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+      "quranRef": null,
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "EVENING_RADEET",
+      "categoryId": "evening",
+      "titleAr": "رضيت بالله ربًا",
+      "bodyAr": "رضيت بالله ربًا وبالإسلام دينًا وبمحمد ﷺ نبيًا",
+      "quranRef": null,
+      "repeatCount": 3,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 27,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع المطابقة الدقيقة لصيغة النسخة الحكومية.",
+      "publishApproved": false
+    },
+    {
+      "id": "SLEEP_BISMIKA",
+      "categoryId": "sleep",
+      "titleAr": "ذكر النوم",
+      "bodyAr": "باسمك اللهم أموت وأحيا",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 28,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "SLEEP_TASBIH",
+      "categoryId": "sleep",
+      "titleAr": "التسبيح",
+      "bodyAr": "سبحان الله",
+      "quranRef": null,
+      "repeatCount": 33,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 28,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.",
+      "publishApproved": false
+    },
+    {
+      "id": "SLEEP_TAHMID",
+      "categoryId": "sleep",
+      "titleAr": "التحميد",
+      "bodyAr": "الحمد لله",
+      "quranRef": null,
+      "repeatCount": 33,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 28,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.",
+      "publishApproved": false
+    },
+    {
+      "id": "SLEEP_TAKBIR",
+      "categoryId": "sleep",
+      "titleAr": "التكبير",
+      "bodyAr": "الله أكبر",
+      "quranRef": null,
+      "repeatCount": 34,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 28,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "صيغة 33/33/34 قبل النوم؛ لا تخلطها بأذكار بعد الصلاة.",
+      "publishApproved": false
+    },
+    {
+      "id": "DISTRESS_YUNUS",
+      "categoryId": "distress",
+      "titleAr": "دعاء ذي النون",
+      "bodyAr": null,
+      "quranRef": {
+        "surah": 21,
+        "fromAyah": 87,
+        "toAyah": 87
+      },
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 35,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "مرجع إلى آية قرآنية دون افتراض عدد تعبدي مخصص للتكرار؛ يُراجع سياق الدعاء.",
+      "publishApproved": false
+    },
+    {
+      "id": "RAIN_MATARA",
+      "categoryId": "rain",
+      "titleAr": "عند نزول المطر",
+      "bodyAr": "اللهم صيبًا نافعًا",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 64,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "FOOD_BISMILLAH",
+      "categoryId": "food",
+      "titleAr": "قبل الطعام",
+      "bodyAr": "بسم الله",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 69,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "",
+      "publishApproved": false
+    },
+    {
+      "id": "IFTAR_DHAMA",
+      "categoryId": "iftar",
+      "titleAr": "عند الإفطار",
+      "bodyAr": "ذهب الظمأ وابتلت العروق وثبت الأجر إن شاء الله",
+      "quranRef": null,
+      "repeatCount": 1,
+      "source": {
+        "work": "حصن المسلم من أذكار الكتاب والسنة",
+        "author": "سعيد بن علي بن وهف القحطاني",
+        "chapterNumber": 68,
+        "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+        "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77"
+      },
+      "review": {
+        "textStatus": "pending",
+        "repeatStatus": "pending",
+        "reviewer": null,
+        "reviewDate": null
+      },
+      "rights": {
+        "status": "pending_written_permission",
+        "evidenceUrl": null
+      },
+      "notes": "راجع درجة الحديث والصيغة.",
+      "publishApproved": false
+    }
+  ]
+}

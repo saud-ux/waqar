@@ -1,0 +1,7 @@
+WAQAR PHASE 08 — XCODE BUILD HANDOFF
+
+1. Read progressive/phase-08/WaqarXcodeStarter/README_AR.md and CLAUDE_CODE_PHASE_08_HANDOFF_EN.md.
+2. Open `progressive/phase-08/WaqarXcodeStarter` on macOS, run `./generate_project.sh`, compile the resulting Xcode project and resolve errors. Do NOT claim ready for iPhone until Xcode reports success.
+3. Preserve the user-approved C Light icon, RTL home layout, 5 tabs, 10 Widgets, exact notification copy, reciter names, no fake Quran text and no uncleared audio.
+4. Use the existing pure Swift packages from Phase 02/03/04/05/06/07; integrate rather than rewriting. Keep religious/rights/release gates closed until verified.
+5. On success, report real Simulator and iPhone test logs and remaining blockers, then improve feature completeness one release gate at a time.

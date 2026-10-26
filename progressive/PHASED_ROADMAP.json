@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "date": "2026-10-26",
+  "product": "وقار | WAQAR",
+  "rule": "Proceed one phase at a time; preserve approved designs, reciters, icon, notifications. Do not silently introduce external services or uncited religious data.",
+  "phases": [
+    {
+      "id": 1,
+      "difficulty": 1,
+      "name_ar": "القرارات والثوابت والملفات",
+      "objective": "Validate owner-approved files, assets, schemas, copy and rights gates",
+      "deliverable": "Reproducible preflight report",
+      "gate": "python3 progressive/phase_01_preflight.py",
+      "status": "completed_and_tested"
+    },
+    {
+      "id": 2,
+      "difficulty": 2,
+      "name_ar": "حفظ البيانات المحلية",
+      "objective": "Persist Quran reading position and bookmarks, adhkar daily counters + history, user-confirmed khatma and performed-only prayer log",
+      "deliverable": "Storage models, unit tests, migrations",
+      "gate": "bash progressive/run_phase_02_checks.sh — 14 XCTest tests + baseline checks",
+      "status": "completed_and_tested"
+    },
+    {
+      "id": 3,
+      "difficulty": 3,
+      "name_ar": "قائمة القراء وفهرس التلاوات",
+      "objective": "Map chosen reciters through provider API, validate surah availability and lawful-use evidence; handle incomplete collections",
+      "deliverable": "Swift Package for catalog parsing, exact owner roster, local metadata cache, rights gate, synthetic/offline official-documentation fixture, 28 XCTest tests",
+      "gate": "bash progressive/run_phase_03_checks.sh — 28 XCTest tests + earlier phase regressions + asset verification; live API and audio rights remain separately pending",
+      "status": "completed_and_tested"
+    },
+    {
+      "id": 4,
+      "difficulty": 4,
+      "name_ar": "الأذكار والأدعية",
+      "objective": "Prepare trusted, fully referenced, human-reviewed texts and repetition counts",
+      "deliverable": "31 candidate entries / 9 categories; MIT attribution & editorial review queue; Swift safety gates; 13 tests",
+      "gate": "bash progressive/run_phase_04_checks.sh (automated PASSED); independent scholar signoff and rights clearance required for public release",
+      "status": "candidate_dataset_and_swift_gates_tested__human_religious_review_pending"
+    },
+    {
+      "id": 5,
+      "difficulty": 5,
+      "name_ar": "القرآن والتفسير دون إنترنت",
+      "objective": "Prepare verified Hafs text, ayah/surah/page mapping, search metadata, tafsir if license permits",
+      "deliverable": "Python official Hafs importer + SQLite/FTS + CSQLite Swift store and tests; actual official dataset not bundled",
+      "gate": "bash progressive/run_phase_05_checks.sh; release gate remains closed until official source verified and rights approved",
+      "status": "importer_and_swift_store_tested__official_data_download_and_rights_pending"
+    },
+    {
+      "id": 6,
+      "difficulty": 6,
+      "name_ar": "مشغل التلاوات والأذان",
+      "objective": "Build licensed streaming, offline downloads, storage controls, short iOS notification sounds only when authorized",
+      "deliverable": "Swift audio rights gate + foreground MP3 downloader + local library + optional AVPlayer iOS adapter; 43 mocked XCTest tests, no audio bundled",
+      "gate": "cd progressive/phase-06 && swift test (43/43 passed on Linux); audio rights, background downloads, iOS device tests still pending",
+      "status": "core_tested__rights_ios_background_download_pending"
+    },
+    {
+      "id": 7,
+      "difficulty": 7,
+      "name_ar": "الموقع ومواقيت الصلاة والإشعارات",
+      "objective": "Use verified Saudi calculation, city change, manual city, foreground/background permissions and rescheduling",
+      "deliverable": "Pure Swift notification and travel planning core (37 unit tests), Adhan Swift/CoreLocation/UserNotifications iOS integration scaffolds; actual prayer calculation not yet Xcode/device tested",
+      "gate": "bash progressive/run_phase_07_checks.sh; human QA of official regional times and on-device permissions/notifications still required",
+      "status": "core_tested__ios_integration_accuracy_validation_pending"
+    },
+    {
+      "id": 8,
+      "difficulty": 8,
+      "name_ar": "واجهات SwiftUI وWidgets والنشر",
+      "objective": "Integrate all modules in approved design, iPhone + Widgets, then TestFlight and App Store QA",
+      "deliverable": "SwiftUI app source + XcodeGen spec, 5 tabs, 10 WidgetKit configurations, new UI presentation core (9 Linux tests), preserves approved references",
+      "gate": "bash progressive/run_phase_08_checks.sh; MAC Xcode build + iPhone runtime/device QA NOT YET PERFORMED; religious and audio rights gates pending",
+      "status": "source_scaffold_syntax_checked_and_presentation_tests_passed__xcode_device_qa_pending"
+    }
+  ]
+}

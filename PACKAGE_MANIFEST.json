@@ -1,0 +1,57 @@
+{
+  "project": "WAQAR",
+  "phase": 8,
+  "date": "2026-10-26",
+  "outcome": "swiftui_xcodegen_starter_and_widgetkit_sources_syntax_checked__mac_xcode_and_device_qa_pending",
+  "tests": {
+    "phase7_swift": "37/37",
+    "phase1_preflight": "36/36",
+    "phase2_regression": "14/14",
+    "phase3_regression": "28/28",
+    "phase4_regression": "15/15",
+    "phase5_regression": "6/6 Swift + Python importer",
+    "phase6_regression": "43/43"
+  },
+  "assets_preserved": true,
+  "published_quran_text_included": false,
+  "remaining_dependency": "Actual official KFGQPC Hafs export and rights review",
+  "files_sha256": {
+    "13_OWNER_APPROVED_DECISIONS_AR.md": "9e6efbdc8c5f9cf954f95f688d3ddaf80a7b9333d0776106f1add82ae94413aa",
+    "14_APPROVED_NOTIFICATIONS_AR.md": "a18e28b78489ad6cc8f8f31c6328bdc56afff9a7867569ab9b5cfd75f40f51e7",
+    "branding/Waqar_C_Light_APPROVED_1024.png": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83",
+    "progressive/phase-06/Sources/WaqarAudioPlaybackCore/AudioPolicies.swift": "dc1949edca5cbc97f807a912f98584941517a52efb20fba39864c5b897e920be",
+    "progressive/phase-06/Sources/WaqarAudioPlaybackCore/OfflineLibrary.swift": "7f5ef1728873dda74b9c571de74aada7d92f46e669769b366e10674b6cce4ce5",
+    "progressive/phase-06/iOS/WaqarAVPlayerAdapter.swift": "51fe551d7c7e48d316cd3b173a8c02f11a0d15ac6545d592db825e21414a37d8"
+  },
+  "audio_files_included": 0,
+  "approved_audio_recordings": 0,
+  "iphone_avfoundation_tested": false,
+  "background_download_implemented": false,
+  "next_phase": "Xcode compile, actual iPhone/WidgetKit QA and content/license gates",
+  "release_ready": false,
+  "phase7_ios_adapters_compiled": false,
+  "live_astronomical_times_checked": false,
+  "live_location_on_iphone_tested": false,
+  "approved_notification_copy_preserved": true,
+  "protected_files_checked": 26,
+  "phase7_files_sha256": {
+    "progressive/phase-07/Sources/WaqarPrayerCore/PrayerModels.swift": "d76f5770cdbc2fb4241063c81c2a46d332bd0d58a872d2f73d2c0b7a77cb9d7a",
+    "progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift": "9402653ac9b755935ab5a186d6c092dd770924d5f116663493d8b6df7b6e6426",
+    "progressive/phase-07/Sources/WaqarPrayerCore/TravelPolicy.swift": "1d8b9e7b1c1f43dfd7deb8d33da64107704b6369409fcbc98680e0eddefcbcd1"
+  },
+  "phase8_ios_adapters_compiled": false,
+  "phase8_xcode_project_generated": false,
+  "phase8_swiftui_syntax_files": 13,
+  "phase8_widgets_configurations": 10,
+  "phase8_tabs": 5,
+  "phase8_presentation_tests": "9/9",
+  "phase8_all_swift_tests": "152/152 across phases 02–08",
+  "phase8_protected_assets_verified": 26,
+  "phase8_mac_handoff": "progressive/phase-08/WaqarXcodeStarter/README_AR.md",
+  "phase8_files_sha256": {
+    "progressive/phase-08/WaqarXcodeStarter/project.yml": "941767dbd06130d45e75df2794660295b7dc49ae07029fe67a9c5a17a0f0b5cf",
+    "progressive/phase-08/WaqarXcodeStarter/App/WaqarApp.swift": "e36b7a2048f7e251b9a6ab52b00cc166b1ee76d94b2ed530986f71c674c86245",
+    "progressive/phase-08/WaqarXcodeStarter/Widgets/WaqarWidgets.swift": "ac133f2cad68e518b07eadf7c5c9c08806a2a81435df8b587dcd9ca413230335",
+    "progressive/phase-08/WaqarPresentationCore/Sources/WaqarPresentationCore/WaqarPresentationModels.swift": "1847f77a65a1bf225988f37e2e19aeff8e1f0dfad19a7867111325d0ba066fad"
+  }
+}

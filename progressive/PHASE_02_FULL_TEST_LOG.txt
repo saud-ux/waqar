@@ -1,0 +1,92 @@
+== Phase 01 invariants ==
+WAQAR Phase 01 preflight
+PASS: Exactly five owner-approved Quran reciters, in order
+PASS: Exactly two approved adhan voice preferences
+PASS: Daily adhkar reset is selected
+PASS: Adhkar history retained
+PASS: Khatma requires user confirmation
+PASS: Home first, no mandatory onboarding
+PASS: Prayer log is performed only
+PASS: Offline audio downloads optional
+PASS: Exactly 10 distinct approved notification categories
+PASS: Notification IDs and sequence stable
+PASS: Approved iqama copy exact
+PASS: No technical configuration language in Iqama message
+PASS: Template token declarations agree: adhan
+PASS: Template token declarations agree: before_prayer
+PASS: Template token declarations agree: iqama
+PASS: Template token declarations agree: after_prayer
+PASS: Template token declarations agree: morning_adhkar
+PASS: Template token declarations agree: evening_adhkar
+PASS: Template token declarations agree: daily_quran
+PASS: Template token declarations agree: last_third
+PASS: Template token declarations agree: friday
+PASS: Template token declarations agree: iftar
+PASS: Reciter source research matches owner selection
+PASS: Two adhan voice research records
+PASS: No preapproved adhan file falsely included
+PASS: Eight phases in progressive order
+PASS: Critical file exists: START_HERE.md
+PASS: Critical file exists: 07_PASTE_IN_CLAUDE_CODE.txt
+PASS: Critical file exists: 05_DESIGN_TOKENS.json
+PASS: Critical file exists: WAQAR_VISUAL_REFERENCE_SHEET.jpg
+PASS: Critical file exists: branding/Waqar_C_Light_APPROVED_1024.png
+PASS: Critical file exists: ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Contents.json
+PASS: Critical file exists: research/implementation-starter/run_swift_checks.sh
+PASS: Approved AppIcon PNG is 1024x1024
+PASS: Existing design and reference images retained
+PASS: No unapproved audio media bundled: 
+RESULT: 36/36 checks passed
+== Legacy Swift foundation smoke checks ==
+PASS: 10 templates, approved iqama, location fallback, Quran fallback, daily reset, explicit khatma, binary prayer log
+PASS: catalog decoding, Hafs filtering, 1...114 range, missing surah, secure URL checks
+PASS: denied media blocked, use-specific rights, missing evidence, foreground/background location policy
+PASS: WAQAR owner choices, notification text, core assets, JSON and zero bundled media
+NOTE: live API availability, jurisprudential review, sound permissions and iPhone tests remain pending
+== Phase 02 Swift Package and XCTest ==
+[0/1] Planning build
+Building for debugging...
+[0/2] Write swift-version--1BA0962812E73E12.txt
+Build complete! (0.13s)
+Test Suite 'All tests' started at 2026-10-26 08:03:38.104
+Test Suite 'debug.xctest' started at 2026-10-26 08:03:38.105
+Test Suite 'WaqarLocalStateTests' started at 2026-10-26 08:03:38.105
+Test Case 'WaqarLocalStateTests.testCorruptJSONQuarantinedWithAllOriginalBytesAndRecoveryNotice' started at 2026-10-26 08:03:38.105
+Test Case 'WaqarLocalStateTests.testCorruptJSONQuarantinedWithAllOriginalBytesAndRecoveryNotice' passed (0.008 seconds)
+Test Case 'WaqarLocalStateTests.testDailyDhikrAutomaticallyStartsAtZeroAfterLocalMidnightAndKeepsHistory' started at 2026-10-26 08:03:38.113
+Test Case 'WaqarLocalStateTests.testDailyDhikrAutomaticallyStartsAtZeroAfterLocalMidnightAndKeepsHistory' passed (0.003 seconds)
+Test Case 'WaqarLocalStateTests.testDayKeyRespectsDaylightSavingBoundaries' started at 2026-10-26 08:03:38.116
+Test Case 'WaqarLocalStateTests.testDayKeyRespectsDaylightSavingBoundaries' passed (0.001 seconds)
+Test Case 'WaqarLocalStateTests.testDhikrCapsRepetitionsSeparatesMorningEveningAndPersists' started at 2026-10-26 08:03:38.116
+Test Case 'WaqarLocalStateTests.testDhikrCapsRepetitionsSeparatesMorningEveningAndPersists' passed (0.007 seconds)
+Test Case 'WaqarLocalStateTests.testInvalidAdhkarRequestDoesNotCreateState' started at 2026-10-26 08:03:38.123
+Test Case 'WaqarLocalStateTests.testInvalidAdhkarRequestDoesNotCreateState' passed (0.0 seconds)
+Test Case 'WaqarLocalStateTests.testInvalidPersistedReadingPositionIsQuarantinedRatherThanLoaded' started at 2026-10-26 08:03:38.124
+Test Case 'WaqarLocalStateTests.testInvalidPersistedReadingPositionIsQuarantinedRatherThanLoaded' passed (0.003 seconds)
+Test Case 'WaqarLocalStateTests.testInvalidReadingPositionCannotOverwriteSavedPosition' started at 2026-10-26 08:03:38.126
+Test Case 'WaqarLocalStateTests.testInvalidReadingPositionCannotOverwriteSavedPosition' passed (0.002 seconds)
+Test Case 'WaqarLocalStateTests.testKhatmaDoesNotCountScrollingRequiresExplicitConfirmationAndIsIdempotent' started at 2026-10-26 08:03:38.129
+Test Case 'WaqarLocalStateTests.testKhatmaDoesNotCountScrollingRequiresExplicitConfirmationAndIsIdempotent' passed (0.005 seconds)
+Test Case 'WaqarLocalStateTests.testPrayerPerformedOnlyAndDoesNotLeakAcrossDays' started at 2026-10-26 08:03:38.134
+Test Case 'WaqarLocalStateTests.testPrayerPerformedOnlyAndDoesNotLeakAcrossDays' passed (0.003 seconds)
+Test Case 'WaqarLocalStateTests.testReadingPositionSurvivesAppRestartAndBookmarksAreMultiple' started at 2026-10-26 08:03:38.137
+Test Case 'WaqarLocalStateTests.testReadingPositionSurvivesAppRestartAndBookmarksAreMultiple' passed (0.006 seconds)
+Test Case 'WaqarLocalStateTests.testTravelDifferentLocalDateRetainsSeparateDayEntries' started at 2026-10-26 08:03:38.142
+Test Case 'WaqarLocalStateTests.testTravelDifferentLocalDateRetainsSeparateDayEntries' passed (0.003 seconds)
+Test Case 'WaqarLocalStateTests.testTravelSameLocalDatePreservesCounter' started at 2026-10-26 08:03:38.145
+Test Case 'WaqarLocalStateTests.testTravelSameLocalDatePreservesCounter' passed (0.002 seconds)
+Test Case 'WaqarLocalStateTests.testUnsupportedFutureSchemaDoesNotDestroyFile' started at 2026-10-26 08:03:38.147
+Test Case 'WaqarLocalStateTests.testUnsupportedFutureSchemaDoesNotDestroyFile' passed (0.001 seconds)
+Test Case 'WaqarLocalStateTests.testV1CompatibilityMigrationToV2' started at 2026-10-26 08:03:38.149
+Test Case 'WaqarLocalStateTests.testV1CompatibilityMigrationToV2' passed (0.002 seconds)
+Test Suite 'WaqarLocalStateTests' passed at 2026-10-26 08:03:38.151
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.046 (0.046) seconds
+Test Suite 'debug.xctest' passed at 2026-10-26 08:03:38.151
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.046 (0.046) seconds
+Test Suite 'All tests' passed at 2026-10-26 08:03:38.151
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.046 (0.046) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.1 (c9d57c83568b06d)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+== All WAQAR Phase 01 + Phase 02 checks passed ==

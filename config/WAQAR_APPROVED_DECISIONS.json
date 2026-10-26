@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "approved_on": "2026-10-26",
+  "brand": "وقار | WAQAR",
+  "visual_identity": {
+    "icon": "C Light",
+    "color": "forest/sage/ivory/sand",
+    "screens": "preserve currently approved",
+    "primary_platform": "iPhone and widgets"
+  },
+  "recitation": {
+    "narration": "Hafs an Asim",
+    "approved_reciters_ar": [
+      "ياسر الدوسري",
+      "عمر بن ضياء",
+      "هزاع البلوشي",
+      "ماهر المعيقلي",
+      "عبدالله البعيجان"
+    ],
+    "audio_source_status": "Licensing and recorded identity/source unverified; integrate only verified lawful audio",
+    "download_audio_opt_in": true,
+    "bundled_offline": "Core verified text and verified adhkar and prayer logic"
+  },
+  "adhan": {
+    "preferred_muezzins_ar": [
+      "ناصر القطامي",
+      "ياسر الدوسري"
+    ],
+    "full_adhan_in_app_only_if_licensed": true,
+    "ios_local_notification_custom_sound_under_30_seconds": true,
+    "must_verify_adhaan_recording_rights": true
+  },
+  "quran_resume": {
+    "save_last_surah_ayah_page_scroll_anchor": true,
+    "multiple_bookmarks": true,
+    "no_reading_state_fallback": true,
+    "scroll_offset_reflow": "Re-anchor to verse if typography/layout changes"
+  },
+  "adhkar": {
+    "morning_evening_counters_daily_auto_reset": true,
+    "retain_historical_daily_logs": true,
+    "timezone_and_date_change_safe": true
+  },
+  "khatma": {
+    "page_completion": "explicit_user_confirmation",
+    "do_not_mark_complete_from_scroll_alone": true
+  },
+  "location": {
+    "first_launch": "show Home immediately; then small nonblocking choice for manual city/While Using/request path to Always",
+    "while_using": "refresh on each foreground launch/return to app and travel within active app",
+    "always": "After correct progressive iOS authorization, use energy-efficient significant changes and reschedule in background when system allows; never guarantee immediate updates",
+    "manual_city": "always available",
+    "privacy": "No continuous high accuracy GPS just for prayer time; no server tracking"
+  },
+  "prayer_tracking": {
+    "field": "performed yes/no only",
+    "no_jamaah_or_timeliness_ranking": true
+  },
+  "initial_experience": {
+    "home_first": true,
+    "no_mandatory_onboarding": true,
+    "no_required_account": true
+  },
+  "audio_downloads": {
+    "optional": true,
+    "allow_remove": true,
+    "storage_usage_and_licenses": true
+  },
+  "apple_developer": {
+    "user_reports_having": "Apple Developer certificate/account",
+    "membership_and_team_verification_before_release": "required"
+  },
+  "notifications_file": "config/WAQAR_NOTIFICATION_COPY_AR.json",
+  "rights_status": "All voices/content require verifiable source/license before shipment"
+}

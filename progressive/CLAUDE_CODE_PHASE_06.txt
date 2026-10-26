@@ -1,0 +1,6 @@
+WAQAR PHASE 06 READY TO HAND OFF.
+Read `progressive/phase-06/README_AR.md` and `progressive/phase-06/CLAUDE_HANDOFF_EN.md` first.
+Run `cd progressive/phase-06 && swift test`.
+Integrate with Phase 03 verified catalog using per-track explicit URLs and publisher-reviewed grants only.
+Do not unlock audio without explicit rights approval. Preserve all prior features, assets and design.
+Next: Phase 07 (prayer locations/travel/notifications), NOT STARTED.

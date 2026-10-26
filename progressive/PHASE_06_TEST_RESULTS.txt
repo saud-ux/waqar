@@ -1,0 +1,4 @@
+Phase 06 Swift Package on Linux Swift 6.2.1:
+	 Executed 43 tests, with 0 failures (0 unexpected) in 0.363 (0.363) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 0.363 (0.363) seconds
+No live media download, licensing assertion, iOS device test or background URLSession test.

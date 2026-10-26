@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "audited_files": [
+    {
+      "file": "config/WAQAR_APPROVED_DECISIONS.json",
+      "sha256": "bf4d70a750faa37daca9301dbf08939780212e047f6ffaa74e03f0b791e785fc"
+    },
+    {
+      "file": "config/WAQAR_NOTIFICATION_COPY_AR.json",
+      "sha256": "5eb43feda03994c4ca2a8fd305e9c09c46b1d1e5f4c8bc065420e87079790e16"
+    },
+    {
+      "file": "branding/Waqar_C_Light_APPROVED_1024.png",
+      "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83"
+    },
+    {
+      "file": "research/WAQAR_AUDIO_SOURCE_CATALOG.json",
+      "sha256": "2d6f05463ca2bd0f3c488c3537bfb406b72e4076cbe29f8781cc369e64cfd337"
+    },
+    {
+      "file": "progressive/PHASED_ROADMAP.json",
+      "sha256": "2944140d23a5356f4ddb3b3287cd51b0945d9df9bfc336cb4b658cd7ba8ede47"
+    }
+  ],
+  "test_files": [
+    "PHASE_01_PREFLIGHT_RESULTS.txt",
+    "PHASE_01_SWIFT_TEST_RESULTS.txt"
+  ]
+}

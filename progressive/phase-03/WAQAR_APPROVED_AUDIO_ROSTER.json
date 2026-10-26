@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "snapshot_type": "approved_roster_not_live_api_response",
+  "created_at": "2026-10-26",
+  "provider": "MP3Quran",
+  "api": "https://www.mp3quran.net/api/v3/reciters?language=ar",
+  "id_policy": "never_guess_api_ids",
+  "reciters": [
+    {
+      "key": "yasser_aldossary",
+      "name_ar": "ياسر الدوسري",
+      "api_id": null,
+      "status": "resolve_from_verified_live_catalog_at_runtime",
+      "audio_rights": "pending_track_review"
+    },
+    {
+      "key": "omar_bin_diya",
+      "name_ar": "عمر بن ضياء",
+      "api_id": null,
+      "status": "resolve_from_verified_live_catalog_at_runtime",
+      "audio_rights": "pending_track_review"
+    },
+    {
+      "key": "hazza_albalushi",
+      "name_ar": "هزاع البلوشي",
+      "api_id": null,
+      "status": "resolve_from_verified_live_catalog_at_runtime",
+      "audio_rights": "pending_track_review"
+    },
+    {
+      "key": "maher_almuaiqly",
+      "name_ar": "ماهر المعيقلي",
+      "api_id": null,
+      "status": "resolve_from_verified_live_catalog_at_runtime",
+      "audio_rights": "pending_track_review"
+    },
+    {
+      "key": "abdullah_albuayjan",
+      "name_ar": "عبدالله البعيجان",
+      "api_id": null,
+      "status": "resolve_from_verified_live_catalog_at_runtime",
+      "audio_rights": "pending_track_review"
+    }
+  ],
+  "adhan_voices": [
+    {
+      "name_ar": "ناصر القطامي",
+      "status": "rights_pending_no_embedded_audio"
+    },
+    {
+      "name_ar": "ياسر الدوسري",
+      "status": "rights_pending_no_embedded_audio"
+    }
+  ],
+  "fixture_note": "Official API documentation example (id 231, 83 surahs) for Hazza is not a current catalog scrape; may change."
+}

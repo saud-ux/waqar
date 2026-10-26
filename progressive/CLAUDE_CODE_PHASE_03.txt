@@ -1,0 +1,14 @@
+WAQAR — Phase 03 ONLY: five-reciters catalog metadata and lawful-use verification.
+
+Read progressive/00_START_AR.md, progressive/phase-02/README_AR.md, config/WAQAR_APPROVED_DECISIONS.json, research/WAQAR_AUDIO_SOURCE_CATALOG.json and research/WAQAR_SOURCE_READINESS_MATRIX_AR.md first. Preserve all prior owner-approved choices, C Light branding and Arabic notifications.
+
+First run: bash progressive/run_phase_02_checks.sh — do not regress Phase 01 or Phase 02.
+
+Scope (no app UI yet, no unlicensed audio):
+1. Create canonical catalog mapping for exactly the approved Quran reciters, in exact order: ياسر الدوسري، عمر بن ضياء، هزاع البلوشي، ماهر المعيقلي، عبدالله البعيجان. Do not guess IDs; if source validation fails, keep the entry unavailable with reason.
+2. Decode the MP3Quran API data via research/starter-code/MP3QuranCatalogModels.swift and implementation-starter/MP3QuranCatalogRepository.swift. Record exact mushaf/riwayah and available surah IDs per recording, never assume full 114 chapters.
+3. Include offline metadata cache and synthetic fixtures only. Record source timestamps and differentiate API/catalog link validity from explicit permission to stream, download or bundle media.
+4. Keep ناصر القطامي and ياسر الدوسري as adhan preferences in separate records. Do not publish or copy an adhan MP3 without a suitable license for this use.
+5. Add tests for exact five names and their order, missing/partial surahs, null links, unexpected response schemas, Hafs selection, and safe failure when rights are uncleared.
+
+Stop after Phase 03 tests pass. Update docs/PROGRESS.md and the roadmap, report any rights blockers, and do NOT begin Arabic text ingestion, actual audio distribution, UI, or iOS location permission flows in the same phase.

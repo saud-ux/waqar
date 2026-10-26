@@ -1,0 +1,20 @@
+Implement ONLY WAQAR Phase 02: local state persistence, starting from the attached tested Foundation-only Swift starter. Before coding, run `python3 progressive/phase_01_preflight.py` and `bash research/implementation-starter/run_swift_checks.sh`. Read owner decisions/config, preserve all approved visual assets and notification copy.
+
+Scope:
+1. Define Codable/SwiftData-or-SQLite persistence for last Quran surah/ayah/page/scroll anchor and multiple bookmarks, re-anchoring to ayah when text layout changes.
+2. Store morning/evening adhkar repetitions per LOCAL calendar day; reset new-day UI counters without erasing prior-day history. Handle travel, time zone changes, device date changes carefully; do not silently discard progress.
+3. Store khatma completed pages ONLY after an explicit positive user confirmation; never infer completion from scrolling.
+4. Store prayer completion as performed/not-performed ONLY, separately per prayer and local date. Do not implement punctuality or congregation grading.
+5. Keep everything private and offline-first; no new auth, server, analytics or paid services.
+
+Tests required:
+- app restart retains bookmarks and exact reading anchor
+- crossing midnight resets counters and keeps prior day logs
+- time zone changes do not double-count or silently erase prior day
+- scrolling alone does not mark khatma completion
+- only explicit confirmation records khatma page
+- duplicate confirmations are idempotent
+- prayer daily completion does not leak to another date
+- migration/versioned decoding and corrupted-store safe fallback
+
+Deliver code with runnable tests and docs/PROGRESS.md. Stop after Phase 02, summarize remaining blockers and do NOT start phases 03–08. This is not approval to ship religious content or audio without review.

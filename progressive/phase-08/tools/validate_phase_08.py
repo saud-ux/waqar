@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Offline static/asset and syntax audit; DOES NOT compile UIKit/SwiftUI/WidgetKit."""
+from __future__ import annotations
+import hashlib, json, plistlib, subprocess, sys, zipfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[3]
+STARTER=ROOT/'progressive/phase-08/WaqarXcodeStarter'
+OLD=Path('/mnt/data/WAQAR_PROGRESSIVE_BUILD_PHASE_07_2026-10-26.zip')
+errors=[]
+def check(predicate,message):
+    if not predicate: errors.append(message)
+
+def sha(data): return hashlib.sha256(data).hexdigest()
+
+check(STARTER.exists(),'missing Xcode starter')
+check((STARTER/'project.yml').exists(),'missing project.yml')
+check((STARTER/'App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png').exists(),'missing approved C Light AppIcon')
+check((STARTER/'generate_project.sh').exists(),'missing generation script')
+ui=(STARTER/'App/WaqarApp.swift').read_text()
+for name in ('الرئيسية','القرآن','الأذكار','الصلاة','المزيد'):
+    check(name in ui,'missing main tab '+name)
+check(ui.count('.tabItem')==5,'expected 5 tab items')
+widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text()
+check(widgets.count('WaqarWidget(type: .')==10,'expected 10 approved widget configs')
+check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
+check('Text(when, style: .timer)' in widgets,'missing system countdown style')
+notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text()
+check('حان موعد الإقامة، الصلاة الصلاة.' in notices,'approved iqama copy overwritten')
+check('حسب إعداداتك' not in notices,'disallowed iqama copy appears')
+check('readiness' not in ui.lower(),'stub text present')
+check((ROOT/'progressive/phase-05/data/PROVENANCE_STATUS.json').exists(),'missing official Quran provenance gate')
+with open(STARTER/'App/Info.plist','rb') as f: app=plistlib.load(f)
+with open(STARTER/'Widgets/Info.plist','rb') as f: w=plistlib.load(f)
+check('NSLocationAlwaysAndWhenInUseUsageDescription' in app,'Always location privacy explanation missing')
+check('NSLocationWhenInUseUsageDescription' in app,'When In Use privacy explanation missing')
+check(w.get('NSExtension',{}).get('NSExtensionPointIdentifier')=='com.apple.widgetkit-extension','invalid widget identifier')
+try:
+ import yaml
+ spec=yaml.safe_load((STARTER/'project.yml').read_text())
+ check(set(spec['targets'])=={'Waqar','WaqarWidgets'},'wrong target list')
+ check('Adhan' in spec['packages'],'missing Adhan dependency')
+ check(spec['targets']['Waqar']['info']['properties'].get('NSLocationWhenInUseUsageDescription'),'generated app location plist missing property')
+ check(spec['targets']['WaqarWidgets']['info']['properties'].get('NSExtension',{}).get('NSExtensionPointIdentifier')=='com.apple.widgetkit-extension','generated widget plist missing required NSExtension')
+except Exception as ex:
+ errors.append('project YAML invalid or PyYAML missing: '+str(ex))
+
+# Guard exact bytes of old references, original brand and copies, independently of new code.
+if OLD.exists():
+ with zipfile.ZipFile(OLD) as z:
+  protected=[n for n in z.namelist() if n.startswith(('references/','ui-references/','branding/','ready-for-xcode/','notifications/'))]
+  for rel in protected:
+   check((ROOT/rel).exists(),'old protected asset missing: '+rel)
+   if (ROOT/rel).is_file(): check(sha(z.read(rel))==sha((ROOT/rel).read_bytes()),'modified protected asset: '+rel)
+  check(len(protected)>=25,'too few protected assets')
+  check(sha(z.read('ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png')) == sha((STARTER/'App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png').read_bytes()),'copied AppIcon differs from approved original')
+  print('Preserved protected assets:',len(protected))
+else:
+ print('Warning: previous Phase-07 ZIP missing; cannot hash-compare old assets',file=sys.stderr)
+
+files=list((STARTER/'App').rglob('*.swift'))+list((STARTER/'Widgets').rglob('*.swift'))
+for file in files:
+ result=subprocess.run(['swiftc','-frontend','-parse',str(file)],capture_output=True,text=True)
+ check(result.returncode==0,'syntax parse failed: '+str(file)+' '+result.stderr[:400])
+print('Syntax-only parsed iOS Swift files:',len(files))
+check(len(files)>=10,'too few SwiftUI/WidgetKit sources')
+if errors:
+ print('PHASE08_STATIC_VALIDATION_FAILED:')
+ for issue in errors: print(' -',issue)
+ sys.exit(1)
+print('PHASE08_STATIC_VALIDATION_PASS (NOT an Xcode/iPhone build)')

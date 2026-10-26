@@ -1,0 +1,12 @@
+# WAQAR Phase 06 — Local test report (2026-10-26)
+- `cd progressive/phase-06 && swift test --jobs 2`: **43 XCTest cases passed** (Swift 6.2.1 / Linux).
+- `bash progressive/run_phase_06_checks.sh`: **36/36** baseline preflight checks passed, no incomplete Quran database included.
+- `bash progressive/run_phase_02_checks.sh`: 14 XCTest cases passed.
+- `bash progressive/run_phase_03_checks.sh`: baseline + Phase 03 checks passed.
+- `bash progressive/run_phase_04_checks.sh`: adhkar model tests and checks passed (human verification pending).
+- `bash progressive/run_phase_05_checks.sh`: Quran import validation and Swift tests passed (full official text not included).
+- Image/design/icon files and notification CSV were compared SHA-256 against Phase 05: identical.
+- No MP3/MP4/M4A/WAV sounds bundled and zero per-track rights grants approved.
+- AVFoundation iOS file was **not** compiled or tested in Xcode; no real network transfer was performed.
+- Foreground URLSession file download is implemented; background sessions, resume delegates, and iPhone testing remain to be done.
+- MP3 signature check is a basic screening step, not a full decodability/security guarantee.

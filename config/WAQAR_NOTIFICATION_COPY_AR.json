@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "locale": "ar-SA",
+  "approved_on": "2026-10-26",
+  "brand": "وقار | WAQAR",
+  "authority": "OWNER_APPROVED — supersedes older ruhani-wa-latif and alternative draft notifications",
+  "dynamic_tokens": {
+    "prayer_name": "Localized full Arabic prayer name",
+    "city_name": "Current location or manually selected city name; omit locative phrase if unknown",
+    "time_remaining": "Complete localized duration with Arabic unit and grammar, e.g. 10 دقائق or دقيقتان; do not append fixed دقائق",
+    "surah_name": "Approved authentic Arabic surah name",
+    "page_num": "Actual canonical numbered page formatted for ar-SA"
+  },
+  "handling": {
+    "no_quran_reading_history": {
+      "title": "وردك اليومي من القرآن",
+      "body": "حان وقت وردك اليومي من القرآن."
+    },
+    "location_unknown": "Do not send false location data; omit city from message with grammatically valid fallback.",
+    "user_opt_in": "Do not schedule notification category without separate category consent and OS authorization.",
+    "iqama": "Manual per-prayer time only; no wording about settings, no assumed mosque official schedule.",
+    "after_prayer": "Do not claim the user performed prayer.",
+    "iftar": "Only when Ramadan/fasting reminder opted in and verified local Maghrib event; do not assume fasting."
+  },
+  "notifications": [
+    {
+      "id": "adhan",
+      "category_ar": "الأذان",
+      "title": "حان وقت صلاة {prayer_name}",
+      "body": "دخل وقت الصلاة في {city_name}. تقبّل الله طاعتك.",
+      "trigger": "event:prayer_entry",
+      "variables": [
+        "prayer_name",
+        "city_name"
+      ]
+    },
+    {
+      "id": "before_prayer",
+      "category_ar": "قبل الصلاة",
+      "title": "اقترب وقت صلاة {prayer_name}",
+      "body": "تبقّى {time_remaining} على الأذان.",
+      "trigger": "offset_before_prayer",
+      "variables": [
+        "prayer_name",
+        "time_remaining"
+      ]
+    },
+    {
+      "id": "iqama",
+      "category_ar": "الإقامة",
+      "title": "إقامة صلاة {prayer_name}",
+      "body": "حان موعد الإقامة، الصلاة الصلاة.",
+      "trigger": "user_configured_iqama",
+      "variables": [
+        "prayer_name"
+      ]
+    },
+    {
+      "id": "after_prayer",
+      "category_ar": "بعد الصلاة",
+      "title": "أذكار بعد الصلاة",
+      "body": "تذكير بأذكار ما بعد صلاة {prayer_name}.",
+      "trigger": "offset_after_prayer_entry",
+      "variables": [
+        "prayer_name"
+      ]
+    },
+    {
+      "id": "morning_adhkar",
+      "category_ar": "أذكار الصباح",
+      "title": "أذكار الصباح",
+      "body": "ابدأ يومك بذكر الله وقراءة أذكار الصباح.",
+      "trigger": "preferred_morning_window",
+      "variables": []
+    },
+    {
+      "id": "evening_adhkar",
+      "category_ar": "أذكار المساء",
+      "title": "أذكار المساء",
+      "body": "خصّص وقتًا لذكر الله هذا المساء.",
+      "trigger": "preferred_evening_window",
+      "variables": []
+    },
+    {
+      "id": "daily_quran",
+      "category_ar": "ورد القرآن الكريم",
+      "title": "وردك اليومي من القرآن",
+      "body": "تابع القراءة من سورة {surah_name}، صفحة {page_num}.",
+      "trigger": "user_daily_reminder",
+      "variables": [
+        "surah_name",
+        "page_num"
+      ]
+    },
+    {
+      "id": "last_third",
+      "category_ar": "الثلث الأخير من الليل",
+      "title": "الثلث الأخير من الليل",
+      "body": "وقت للدعاء والاستغفار.",
+      "trigger": "night_third_start",
+      "variables": []
+    },
+    {
+      "id": "friday",
+      "category_ar": "يوم الجمعة",
+      "title": "يوم الجمعة",
+      "body": "اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.",
+      "trigger": "friday_local",
+      "variables": []
+    },
+    {
+      "id": "iftar",
+      "category_ar": "الإفطار",
+      "title": "حان وقت الإفطار",
+      "body": "دخل وقت المغرب في {city_name}. تقبّل الله صيامك.",
+      "trigger": "ramadan_or_user_fasting_opt_in",
+      "variables": [
+        "city_name"
+      ]
+    }
+  ]
+}

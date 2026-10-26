@@ -1,0 +1,94 @@
+{
+  "product": "وقار | WAQAR",
+  "status": "approved design reference (approximate numeric tokens)",
+  "authority": {
+    "colors": "references/01_COLOR_REFERENCE_original_user_image.jpeg",
+    "home_layout": "references/02_HOME_LAYOUT_REFERENCE_original_user_image.jpeg",
+    "quran_adhkar": "references/03_QURAN_ADHKAR_APPROVED_OPTION_1.png",
+    "prayer_qibla": "references/04_PRAYER_QIBLA_APPROVED_DIRECTION.png",
+    "brandName": "branding/00_WAQAR_BRAND_DECISIONS_AR.md",
+    "widgets": "ui-references/05_WIDGETS_VISUAL_IMPLEMENTATION.png",
+    "additionalSections": "ui-references/06_MORE_FEATURES_IMPLEMENTATION.png"
+  },
+  "color": {
+    "forestPrimary": "#294936",
+    "forestDeep": "#234F40",
+    "sage": "#799481",
+    "sageSoft": "#E4EDE5",
+    "ivory": "#F8F6EF",
+    "creamSurface": "#FFFDF8",
+    "sand": "#D9C9AA",
+    "borderSubtle": "#E4E8DE",
+    "ink": "#243F31",
+    "textSecondary": "#718573",
+    "white": "#FFFFFF"
+  },
+  "darkMode": {
+    "forestBackground": "#203A2D",
+    "forestSurface": "#2D4938",
+    "textOnDark": "#F7F5EC",
+    "secondaryOnDark": "#D0DDD1"
+  },
+  "components": {
+    "cornerRadiiPt": [
+      12,
+      16,
+      22,
+      28
+    ],
+    "spacingBasePt": 4,
+    "touchTargetMinPt": 44,
+    "tabsRtl": [
+      "الرئيسية",
+      "القرآن",
+      "الأذكار",
+      "الصلاة",
+      "المزيد"
+    ]
+  },
+  "font": {
+    "ui": "Use licensed/system Arabic supporting Dynamic Type; no redistributed font without terms",
+    "quran": "Use verified authorized Quran dataset and text rendering; fixed-page and flexible-view modes independent"
+  },
+  "widgets": {
+    "small": [
+      "nextPrayer",
+      "resumeQuran",
+      "adhkarProgress",
+      "qiblaShortcut"
+    ],
+    "medium": [
+      "prayerTimes",
+      "dailyWird"
+    ],
+    "large": [
+      "dailySummary"
+    ],
+    "lockScreen": [
+      "nextPrayer",
+      "quranResume",
+      "qiblaShortcut"
+    ]
+  },
+  "notes": [
+    "Numeric HEX values are approximations; original COLOR reference is definitive.",
+    "Do not copy religious text or prayer times from generated UI images.",
+    "Dynamic countdown in Widgets must use system-supported time presentation/timelines, not an always-running timer.",
+    "Old visual reference mockups may show former brand name سكينة; replace those labels with وقار; preserve their approved layout/palette.",
+    "Approved icon is C LIGHT; no other concepts are authorized for v1. iOS applies rounded corner mask to full-square opaque 1024 artwork."
+  ],
+  "brand": {
+    "arabicDisplayName": "وقار",
+    "latinName": "WAQAR",
+    "nameStatus": "owner-approved working name; commercial/trademark check needed",
+    "iconConcepts": [
+      "C_layered_arch_light_APPROVED"
+    ],
+    "finalIconApproved": true,
+    "iconDefaultForPrototype": "C_layered_arch_light_APPROVED",
+    "iconAssetPath": "ready-for-xcode/Assets.xcassets/AppIcon.appiconset",
+    "iconSvgSource": "branding/Waqar_C_Light_APPROVED.svg",
+    "iconBackground": "#F8F6EF",
+    "iconDesign": "dark forest outer arch, sage inner arch, centered diamond, thin sand arc; ivory background"
+  }
+}

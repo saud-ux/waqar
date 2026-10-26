@@ -1,0 +1,1 @@
+WAQAR PHASE 05 ONLY. Open `progressive/phase-05/README_AR.md` and `progressive/phase-05/CLAUDE_HANDOFF_EN.md` first. Tooling and Swift read-only offline reader are implemented and tested; the official Quran data IS NOT bundled. Verify source and rights before approving publication. Run `bash progressive/run_phase_05_checks.sh`. Preserve phases 1–4, icon and all approved visuals.

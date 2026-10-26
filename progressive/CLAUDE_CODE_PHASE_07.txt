@@ -1,0 +1,7 @@
+WAQAR PHASE 07 — IMPLEMENTATION CORE COMPLETE, iOS INTEGRATION PENDING
+
+Read progressive/phase-07/CLAUDE_HANDOFF_EN.md and progressive/phase-07/README_AR.md.
+Run: bash progressive/run_phase_07_checks.sh
+37 local Swift XCTest tests passed. Adhan Swift astronomical adapter, CoreLocation and local-notification adapters are iOS scaffolding, NOT compiled/tested on iPhone.
+Preserve 10 owner-approved notification copies exactly. No actual prayer tables, location live data, or permissions were tested here.
+Proceed to Phase 08 full SwiftUI/Xcode integration only after validating real prayer times and location permission flows on device.

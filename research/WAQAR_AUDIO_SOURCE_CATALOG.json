@@ -1,0 +1,93 @@
+{
+  "research_date": "2026-10-26",
+  "status": "source research, no audio media files included",
+  "quran_audio_provider": {
+    "name": "MP3Quran",
+    "api_catalog": "https://www.mp3quran.net/api/v3/reciters?language=ar",
+    "api_docs": "https://www.mp3quran.net/ar/api",
+    "published_reuse_notice": "https://www.mp3quran.net/eng/contact-us",
+    "published_reuse_notice_summary": "Website states copying material and using links is allowed; capture and verify per actual media before shipping",
+    "surah_availability_field": "reciters[].moshaf[].surah_list",
+    "per_ayah_timing_availability": "https://mp3quran.net/api/v3/ayat_timing/reads"
+  },
+  "reciters": [
+    {
+      "owner_name_ar": "ياسر الدوسري",
+      "page": "https://www.mp3quran.net/ar/YASSER",
+      "availability": "surah_audio_listed",
+      "id_status": "resolve_via_api",
+      "rights_status": "provider_permission_published_verify_recording"
+    },
+    {
+      "owner_name_ar": "عمر بن ضياء",
+      "identity_candidate": "عمر بن ضياء الدين",
+      "page": "https://play.anghami.com/artist/18720154",
+      "availability": "individual_recitations_only_found",
+      "id_status": "not_found_in_this_research_do_not_assume_exhaustive",
+      "rights_status": "not_authorized_for_app",
+      "do_not_download_from_streaming_platforms": true,
+      "identity_candidate_status": "unconfirmed_by_owner"
+    },
+    {
+      "owner_name_ar": "هزاع البلوشي",
+      "page": "https://www.mp3quran.net/ar/hazza",
+      "availability": "partial_surahs",
+      "id_status": "resolve_via_api",
+      "rights_status": "provider_permission_published_verify_recording"
+    },
+    {
+      "owner_name_ar": "ماهر المعيقلي",
+      "page": "https://www.mp3quran.net/ar/maher/downloads",
+      "availability": "surah_audio_listed",
+      "id_status": "resolve_via_api",
+      "rights_status": "provider_permission_published_verify_recording"
+    },
+    {
+      "owner_name_ar": "عبدالله البعيجان",
+      "page": "https://www.mp3quran.net/ar/buajan",
+      "availability": "surah_audio_listed",
+      "id_status": "resolve_via_api",
+      "rights_status": "provider_permission_published_verify_recording"
+    }
+  ],
+  "adhan_voices": [
+    {
+      "name_ar": "ناصر القطامي",
+      "reference_page": "https://audio.islamweb.net/audio/index.php?audioid=317311&page=audioinfo",
+      "reuse_status": "written_permission_required_for_public_redistribution",
+      "audio_file_included": false
+    },
+    {
+      "name_ar": "ياسر الدوسري",
+      "reference_page": "https://audio.islamweb.net/audio/index.php?audioid=319070&page=audioinfo",
+      "reuse_status": "written_permission_required_for_public_redistribution",
+      "audio_file_included": false
+    }
+  ],
+  "islamweb_terms": "https://islamweb.net/ar/article/226933/",
+  "ios_notification_audio": {
+    "apple_docs": "https://developer.apple.com/documentation/usernotifications/unnotificationsound",
+    "max_sound_duration_seconds_exclusive": 30,
+    "authorized_audio_required": true,
+    "fallback": "ios_default_sound",
+    "full_adhan_auto_on_locked_device_guaranteed": false
+  },
+  "quran_text": [
+    {
+      "name": "King Fahd Quran Complex",
+      "url": "https://qurancomplex.gov.sa/quran-dev/",
+      "usage": "Hafs Quran ayah text metadata Muyassar tafsir; separate Medina pages resource"
+    },
+    {
+      "name": "Tanzil",
+      "url": "https://tanzil.net/docs/Text_License",
+      "license": "CC BY 3.0 verbatim only with required notices and link"
+    }
+  ],
+  "prayer_times": {
+    "library": "adhan-swift",
+    "url": "https://github.com/batoulapps/adhan-swift",
+    "license": "MIT",
+    "validate_against_saudi_reference": true
+  }
+}

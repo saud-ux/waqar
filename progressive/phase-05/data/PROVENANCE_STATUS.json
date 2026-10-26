@@ -1,0 +1,12 @@
+{
+  "stage": 5,
+  "actual_quran_source_downloaded": false,
+  "bundled_complete_hafs_text": false,
+  "kfgqpc_website_metadata_checked": true,
+  "verified_quran_verse_count_bundled": 0,
+  "importer_tests": 13,
+  "swift_tests": 6,
+  "publication_ready": false,
+  "reason": "Official Quran dataset archive could not be fetched through this environment; awaiting source checksum and rights review",
+  "no_synthetic_quran_data_in_release_package": true
+}

@@ -1,0 +1,72 @@
+name: Waqar
+options:
+  bundleIdPrefix: com.example
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: 5.9
+    IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    DEVELOPMENT_TEAM: ''
+packages:
+  WaqarLocalStateCore:
+    path: ../../phase-02
+  WaqarPrayerCore:
+    path: ../../phase-07
+  WaqarPresentationCore:
+    path: ../WaqarPresentationCore
+  Adhan:
+    url: https://github.com/batoulapps/adhan-swift.git
+    from: 1.5.0
+targets:
+  Waqar:
+    type: application
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - path: App
+    - path: Shared
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: وقار
+        NSLocationWhenInUseUsageDescription: يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.
+        NSLocationAlwaysAndWhenInUseUsageDescription: السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.
+        CFBundleURLTypes:
+        - CFBundleURLName: waqar
+          CFBundleURLSchemes:
+          - waqar
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.waqar
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: true
+    dependencies:
+    - package: WaqarLocalStateCore
+    - package: WaqarPrayerCore
+    - package: WaqarPresentationCore
+    - package: Adhan
+    - target: WaqarWidgets
+      embed: true
+  WaqarWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - path: Widgets
+    - path: Shared
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: ودجات وقار
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.waqar.widgets
+        GENERATE_INFOPLIST_FILE: false
+        SKIP_INSTALL: true
+    dependencies:
+    - package: WaqarPresentationCore

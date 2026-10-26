@@ -1,0 +1,824 @@
+{
+ "generated": "2026-10-26",
+ "phase": "00",
+ "source_zip": "WAQAR_PHASE_08_WITH_CLAUDE_PROMPT_READY.zip (204/204 entries byte-identical to this folder)",
+ "file_count": 204,
+ "files": {
+  "00_OPEN_FIRST_VISUAL_GUIDE.md": {
+   "sha256": "0dea67ae950539d5ef111e3383f5de3c4a1c2671806b8823db81b879d938d678",
+   "bytes": 6613
+  },
+  "01_PRODUCT_SPEC_AR.md": {
+   "sha256": "f38edc349f13db66ca5d3f5d69de5207077d5a9e932386b8dfac6b2860f54500",
+   "bytes": 14859
+  },
+  "02_CLAUDE_CODE_MASTER_PROMPT_EN.md": {
+   "sha256": "332d5a4e9d9d7d6f225237d9970486d3f4a911e8a4595ea33da7428c3db83fe5",
+   "bytes": 30218
+  },
+  "03_SOURCE_AND_RIGHTS.md": {
+   "sha256": "39b04d91e5cdfb9f6cdd0e8a0a0947ace75750ccdc63c54a897b1916e29d7192",
+   "bytes": 6438
+  },
+  "04_QA_RELEASE_CHECKLIST.md": {
+   "sha256": "c9a07f681ce594696fac655a2305f584f765c7d33c7dfdfb49deaa0d5d668802",
+   "bytes": 6893
+  },
+  "05_DESIGN_TOKENS.json": {
+   "sha256": "652eeaa6edf9bf27021f90742103a7f5f5bc1d805c75009b37d20d76173cf0ce",
+   "bytes": 3140
+  },
+  "06_IMPLEMENTATION_MILESTONES_AR.md": {
+   "sha256": "f5d7cc1707989b73f79c44dccb5d16781e3ccc446af2321e5ff2de0262164b52",
+   "bytes": 7566
+  },
+  "07_PASTE_IN_CLAUDE_CODE.txt": {
+   "sha256": "8e6d23ad3d14bc5e73590afe2d77f87de5c03fe4a550a0a52160e9182cc7dd8c",
+   "bytes": 5096
+  },
+  "08_APPROVED_VISUAL_REFERENCES_AR.md": {
+   "sha256": "1f9e3a3198b7eb7fe505263584678e6071d8a1de4126ef52d9f1dced15ab2a86",
+   "bytes": 2660
+  },
+  "09_OWNER_START_GUIDE_AR.md": {
+   "sha256": "162af92d21b3686434654f8fc842a19885b669c445db7139608ded9dde3f1552",
+   "bytes": 2142
+  },
+  "10_VISUAL_BUILD_MAP_AR.md": {
+   "sha256": "4d64197803c569487e3dc3ddc041c08f992a93decbe5b2074c045f11204dec41",
+   "bytes": 6074
+  },
+  "11_ASSETS_USAGE_EN.md": {
+   "sha256": "f30bc770533fafcee79d0a8b13708c994ef12e9ce60d9151538fbbfef948634e",
+   "bytes": 2606
+  },
+  "12_DELIVERY_VERIFICATION.md": {
+   "sha256": "3c1805f8a515efdf569a23e243493571cd2778735d2798f7758d56be9c419966",
+   "bytes": 1224
+  },
+  "13_OWNER_APPROVED_DECISIONS_AR.md": {
+   "sha256": "9e6efbdc8c5f9cf954f95f688d3ddaf80a7b9333d0776106f1add82ae94413aa",
+   "bytes": 4864
+  },
+  "14_APPROVED_NOTIFICATIONS_AR.md": {
+   "sha256": "a18e28b78489ad6cc8f8f31c6328bdc56afff9a7867569ab9b5cfd75f40f51e7",
+   "bytes": 3740
+  },
+  "15_IMPLEMENTATION_UPDATE_EN.md": {
+   "sha256": "c60d8040a5428d1e6bcd86b1781d438d5273999eb0d60866f3c33ed746dd18c1",
+   "bytes": 5323
+  },
+  "16_COMPILED_SWIFT_STARTER_AR.md": {
+   "sha256": "52dedeadc3dbcd96cf4198ace7bd8c7e330c2fbeba721cfa1e2d57a4f5e5f197",
+   "bytes": 2634
+  },
+  "17_ENGINEERING_HANDOFF_AND_GATES_AR.md": {
+   "sha256": "5763d48d76c8c51a8b2af3ee03af5a02f079c069840994ece368fb112105eaff",
+   "bytes": 2526
+  },
+  "18_PHASE_05_OFFLINE_QURAN_AR.md": {
+   "sha256": "0e3c7c5b4d489e88ba39dacdb5f1d039619c81821cd26cb948e60d7a802f0052",
+   "bytes": 894
+  },
+  "19_CLAUDE_CODE_PHASE_05_COPY_PASTE.txt": {
+   "sha256": "8bf6a8802b031ff3f270d535a262df0eb9a6486826d16b71de0a3d5e5d726d01",
+   "bytes": 915
+  },
+  "20_PHASE_06_AUDIO_PLAYBACK_AR.md": {
+   "sha256": "6218eb3cd9bfc09dd91b81086389422cd650cf1d7558f56d07e075855e0ad1d6",
+   "bytes": 1535
+  },
+  "21_PHASE_07_PRAYER_LOCATION_NOTIFICATIONS_AR.md": {
+   "sha256": "e1edae9f0249924550200012838cf9a5763e7a5a9ff4214199e7887873868103",
+   "bytes": 2127
+  },
+  "22_PHASE_08_SWIFTUI_WIDGETS_AR.md": {
+   "sha256": "809a8d1e2957bcd0afbc2c9beccf751dc9273d2041463d3072b8ea7850259be3",
+   "bytes": 1785
+  },
+  "branding/00_WAQAR_BRAND_DECISIONS_AR.md": {
+   "sha256": "909ec219b740f66f72911c6c668f26c48595541220c6bf50634161a938372aec",
+   "bytes": 1361
+  },
+  "branding/Waqar_C_Light_APPROVED.svg": {
+   "sha256": "91bed11bfd500394ec995fab37d7a3cbca21a0c1ea86a6e59611713bee4c4b42",
+   "bytes": 860
+  },
+  "branding/Waqar_C_Light_APPROVED_1024.png": {
+   "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83",
+   "bytes": 36296
+  },
+  "branding/WAQAR_FINAL_ICON_PREVIEW.png": {
+   "sha256": "715e4f1551dd1bb7fd7bbb7f2f53416666d1119d4c16afad292166909fe83023",
+   "bytes": 55553
+  },
+  "CLAUDE_START_HERE_AR.md": {
+   "sha256": "c15a424a6f43a427429ea2e14ab3520d9875aad13c3e77a7b850a3f63eaeb199",
+   "bytes": 945
+  },
+  "config/WAQAR_APPROVED_DECISIONS.json": {
+   "sha256": "bf4d70a750faa37daca9301dbf08939780212e047f6ffaa74e03f0b791e785fc",
+   "bytes": 2786
+  },
+  "config/WAQAR_NOTIFICATION_COPY_AR.json": {
+   "sha256": "5eb43feda03994c4ca2a8fd305e9c09c46b1d1e5f4c8bc065420e87079790e16",
+   "bytes": 4468
+  },
+  "docs/PROGRESS.md": {
+   "sha256": "be3aff0f77cf95d11f4ccf8b310ddbb74bfa2c2497d4ab8b3095297c2d80e972",
+   "bytes": 4675
+  },
+  "editable/Waqar_C_Light_APPROVED.svg": {
+   "sha256": "91bed11bfd500394ec995fab37d7a3cbca21a0c1ea86a6e59611713bee4c4b42",
+   "bytes": 860
+  },
+  "editable/WaqarPalette.swift": {
+   "sha256": "eb7063e0356e8ed280d6cef3febbec4ac27cdec0c9ede52e602324fbcf4825aa",
+   "bytes": 1261
+  },
+  "IMPLEMENTATION_MANIFEST.json": {
+   "sha256": "08ad887aac3f371fc04f47785c2d710869fdade1a0678a94939d9d51989d8f22",
+   "bytes": 2322
+  },
+  "notifications/WAQAR_NOTIFICATION_COPY_AR.csv": {
+   "sha256": "514a8a43a2609d142bd1be005bedb5a769507458dd20ca3be9ea39d9a2ef0eb6",
+   "bytes": 1598
+  },
+  "OPEN_VISUAL_GALLERY.html": {
+   "sha256": "498acc717c2bb7d0f98c27748b439369a9d7056bb744a3e0e23f910d1ad6bbfa",
+   "bytes": 6979
+  },
+  "PACKAGE_MANIFEST.json": {
+   "sha256": "30e3f32fe8fd4679ed7314294c6d5832cf65da345000ddd55c0d8e90f2c15915",
+   "bytes": 3304
+  },
+  "progressive/00_START_AR.md": {
+   "sha256": "8d9746121adb29cd63c72fec183c97a6f267d4be739b98f85c1b551c52716a78",
+   "bytes": 1489
+  },
+  "progressive/CLAUDE_CODE_PHASE_02.txt": {
+   "sha256": "085b86014260d996c209b722090f3a475cfa8bf4aca96ce946103a5fa61afa35",
+   "bytes": 1782
+  },
+  "progressive/CLAUDE_CODE_PHASE_03.txt": {
+   "sha256": "6302c3abbd577de7e2a3d7d28812d51d777fd2d493b8dc3433acf65b902e3e40",
+   "bytes": 1847
+  },
+  "progressive/CLAUDE_CODE_PHASE_04.txt": {
+   "sha256": "aecf973c677aeaf74c324f5acf60b7e5d644b8e18252ebddb803bcd856378849",
+   "bytes": 359
+  },
+  "progressive/CLAUDE_CODE_PHASE_05.txt": {
+   "sha256": "33657964186f0c1c8593fa474556efa5cf8a2eaee23f8ac6e30560629f32e636",
+   "bytes": 384
+  },
+  "progressive/CLAUDE_CODE_PHASE_06.txt": {
+   "sha256": "873d13c05c33d7685166b973676965e3e0bc0bb062db6900fac51d7292c48a34",
+   "bytes": 453
+  },
+  "progressive/CLAUDE_CODE_PHASE_07.txt": {
+   "sha256": "0c2c41c01f35c44b097503deb50769e6aae23df11766cf4300d9ecbe2025df7f",
+   "bytes": 638
+  },
+  "progressive/CLAUDE_CODE_PHASE_08.txt": {
+   "sha256": "184f7dad541518ba8140e128d3239c7093ad9212128ea9d9747a2f71a81d80ac",
+   "bytes": 813
+  },
+  "progressive/phase-02/Package.swift": {
+   "sha256": "508efb2cfddd2438e10698bc2b345920c8e1d883fee5385b15866c366069f478",
+   "bytes": 401
+  },
+  "progressive/phase-02/README_AR.md": {
+   "sha256": "00e90b15b142ed8285361a1c42deb1fa6bcc4b4e3af0b1da517aadabbd2eb588",
+   "bytes": 5225
+  },
+  "progressive/phase-02/Sources/WaqarLocalStateCore/WaqarDailyState.swift": {
+   "sha256": "d2d2fcb179e6e365eff79fe74094bf8f8e73995ea6f4801a3dd9e48ab9f1d346",
+   "bytes": 3743
+  },
+  "progressive/phase-02/Sources/WaqarLocalStateCore/WaqarLocalStateStore.swift": {
+   "sha256": "1135142869627e87f66dfe0fc59b8ae4697760ac5b4b89eabe912356b7abbf05",
+   "bytes": 10824
+  },
+  "progressive/phase-02/Tests/WaqarLocalStateCoreTests/WaqarLocalStateTests.swift": {
+   "sha256": "75399e5c4f6a2b00d8e22aa964c252e6a89c377e5523adef68456b80c35dc49d",
+   "bytes": 12480
+  },
+  "progressive/phase-03/Fixtures/OFFICIAL_DOC_EXAMPLE_HAZZA_NOT_LIVE.json": {
+   "sha256": "0eceeb2e7f2ffdd0ccdb85bcae42004be6693db9f5a9f5d5e8ffb89ac300cae9",
+   "bytes": 631
+  },
+  "progressive/phase-03/Package.swift": {
+   "sha256": "358d6e74fbaef1c5886196bfadc0a2c83c7ee280c6876d7e61b9809af0bae644",
+   "bytes": 412
+  },
+  "progressive/phase-03/README_AR.md": {
+   "sha256": "9e63669be6d45fba335dad95b98453cbf1d009f85d7918f330155bc13b26bd99",
+   "bytes": 2475
+  },
+  "progressive/phase-03/RIGHTS_AND_LIVE_STATUS_AR.md": {
+   "sha256": "1c558425d2e08c69b93d0898ba7f6381f4383ce488fb5fafaf89293c777f334e",
+   "bytes": 2520
+  },
+  "progressive/phase-03/Sources/WaqarAudioCatalogCore/Models.swift": {
+   "sha256": "2681b8b9a5d2d8ec0ed39cede219ff18443eb6e566c317b586de1fa1e302727b",
+   "bytes": 6908
+  },
+  "progressive/phase-03/Sources/WaqarAudioCatalogCore/Repository.swift": {
+   "sha256": "10bc1f4b023f6a4c972a45a4430d7060400ba3d2e2c94090f754c6a582222a71",
+   "bytes": 4597
+  },
+  "progressive/phase-03/Sources/WaqarAudioCatalogCore/WaqarAudioRightsGate.swift": {
+   "sha256": "7afcc64c3781ec8951d7b0634ff33a8947d53d550314e44081fadcdfc7ac77b5",
+   "bytes": 2898
+  },
+  "progressive/phase-03/Tests/WaqarAudioCatalogCoreTests/WaqarAudioCatalogTests.swift": {
+   "sha256": "010db0b7dd299ff80f40e5db28be352d81e1e76f3c5a9b5f125aae39db085b78",
+   "bytes": 12432
+  },
+  "progressive/phase-03/tools/fetch_live_catalog.py": {
+   "sha256": "cd9db6adececaaa10e87ca0d30f97874eaabcc6ec9fbefd11ad3ed9741db38e9",
+   "bytes": 2251
+  },
+  "progressive/phase-03/WAQAR_APPROVED_AUDIO_ROSTER.json": {
+   "sha256": "07def8262dc83674de91d9e84f56c47d1b698f72457118ce3e7d8bcb688d8aa1",
+   "bytes": 1750
+  },
+  "progressive/phase-04/CLAUDE_HANDOFF_EN.md": {
+   "sha256": "e92e36eb736600c650dad86725481b5208a80d7454e4de040dac623e724c47d0",
+   "bytes": 982
+  },
+  "progressive/phase-04/data/editorial_review_queue.csv": {
+   "sha256": "248f8f86729102135c63921deb468ca812a9ac3ad557a2b7405bcbdab134da1a",
+   "bytes": 5996
+  },
+  "progressive/phase-04/data/public_release.json": {
+   "sha256": "0294f129eb188f2198a1fa5ba206f9b466c5e6d827caf76a85495bc8e057a317",
+   "bytes": 117
+  },
+  "progressive/phase-04/data/waqar_adhkar_candidates_ar.json": {
+   "sha256": "6bf63dc454a135246d8f097e492614b4edeed79eb68d90bfce16e9fe15a11870",
+   "bytes": 36323
+  },
+  "progressive/phase-04/Package.swift": {
+   "sha256": "b9c5cf8409da5d194d16b541fe97aaebea15830a9304d9222afe5f83ba56d1d0",
+   "bytes": 403
+  },
+  "progressive/phase-04/README_AR.md": {
+   "sha256": "eeb3847e440f52b18ebdcaed4ee43fdc1e6100cfcf8411ae4b83a8ea29fbf810",
+   "bytes": 2299
+  },
+  "progressive/phase-04/RIGHTS_REQUEST_AR.md": {
+   "sha256": "558060c8732d1eefb7b2672cb416d49006f8585d882e01269074a245c633c5c1",
+   "bytes": 1339
+  },
+  "progressive/phase-04/Sources/WaqarAdhkarCore/Resources/waqar_adhkar_candidates_ar.json": {
+   "sha256": "6bf63dc454a135246d8f097e492614b4edeed79eb68d90bfce16e9fe15a11870",
+   "bytes": 36323
+  },
+  "progressive/phase-04/Sources/WaqarAdhkarCore/WaqarAdhkarCatalog.swift": {
+   "sha256": "1e6edfe6554454046cacc2749699081e380a5e74a6786a09a1d856f32e9a4dd1",
+   "bytes": 3875
+  },
+  "progressive/phase-04/Tests/WaqarAdhkarCoreTests/AdhkarCatalogTests.swift": {
+   "sha256": "bf547dd38612e636c06d6173faa6219cb508784df0513412d3a352ddce242403",
+   "bytes": 4032
+  },
+  "progressive/phase-04/tools/check_adhkar_data.py": {
+   "sha256": "e5ff6c0aba614fc96c5f103cd1c5b1f6f588a6a16ac387e2ec0a1b5c0e796ebb",
+   "bytes": 1142
+  },
+  "progressive/phase-05/CLAUDE_HANDOFF_EN.md": {
+   "sha256": "678e3410faf11cbfa721bb21dd72312dd3b0d516f1d780a158d64119aa1a765f",
+   "bytes": 2075
+  },
+  "progressive/phase-05/data/APPROVAL_TEMPLATE.json": {
+   "sha256": "fafd79bc580e6eb62ece4b0ff8e9df2a4c5f7ac45b403011f9dfed55d1a7c084",
+   "bytes": 164
+  },
+  "progressive/phase-05/data/OFFICIAL_SOURCE_LOCK.json": {
+   "sha256": "c53c2bc02b7804a11089cd83c33dba13aa372892bd32a5f8f40bfa3f0a79ee2b",
+   "bytes": 746
+  },
+  "progressive/phase-05/data/PROVENANCE_STATUS.json": {
+   "sha256": "49c9a9fbf42a7870858eeea06c119cbc44fa407dd34a27c5ea165a0925cae7d2",
+   "bytes": 449
+  },
+  "progressive/phase-05/Package.swift": {
+   "sha256": "2fc26643d927122b4a37882ccfc2e28cb847d70b805fceee858f6df4e0562292",
+   "bytes": 495
+  },
+  "progressive/phase-05/README_AR.md": {
+   "sha256": "6330ca9a552b5d20004905064f142b128669d30432b0d5db82e2be033c61dab6",
+   "bytes": 4567
+  },
+  "progressive/phase-05/Sources/CSQLite/module.modulemap": {
+   "sha256": "bbfe59a972a3e8e09e347c04bc22c0eacd2544881af8a4b6068bfc30b38466e8",
+   "bytes": 80
+  },
+  "progressive/phase-05/Sources/CSQLite/shim.h": {
+   "sha256": "b052d8e561e942f97b503033ecd2eaa2b35213bdbf374983efe9e68eabdfc024",
+   "bytes": 21
+  },
+  "progressive/phase-05/Sources/WaqarQuranCore/WaqarQuranStore.swift": {
+   "sha256": "a6975bdd36fb340a35c7aa041c383deebc9df5690ca6016333c0a216c3a19758",
+   "bytes": 7212
+  },
+  "progressive/phase-05/Tests/WaqarQuranCoreTests/QuranStoreTests.swift": {
+   "sha256": "dc1088e976c810cde8f3701d3df2bd6fa6e934f55bd57b83fffaa9a3851826d9",
+   "bytes": 3429
+  },
+  "progressive/phase-05/tools/check_no_quran_db.py": {
+   "sha256": "614e65c72e84961553df4b6b6b70b3d745301b5a7dda1f89947622316f3222da",
+   "bytes": 300
+  },
+  "progressive/phase-05/tools/import_official_hafs.py": {
+   "sha256": "17d33bf0d039aef17a268adab9eade39e60c4d2670b23945aecb23f63de852a7",
+   "bytes": 10300
+  },
+  "progressive/phase-05/tools/test_import.py": {
+   "sha256": "1dda92f4c31ca8994557121fa36f365932e3435f99172a4f15ea42d74f43ea1c",
+   "bytes": 4232
+  },
+  "progressive/phase-06/CLAUDE_HANDOFF_EN.md": {
+   "sha256": "96e4ac317028968cb19857e636dd6e197d9a6fcb35ea8c8d0b296dd09cd9ef24",
+   "bytes": 1260
+  },
+  "progressive/phase-06/data/PHASE_06_STATUS.json": {
+   "sha256": "5c81b56d7d2a33b139434f37e82cce7e8fa56dfdd0ce8a4e5bf3479093242d4b",
+   "bytes": 425
+  },
+  "progressive/phase-06/data/RECORDING_RIGHTS_APPROVAL_TEMPLATE.json": {
+   "sha256": "2118bd3f58970150553774b6e188a2a38e9e5605b7078b489d8a716401e1696e",
+   "bytes": 561
+  },
+  "progressive/phase-06/iOS/WaqarAVPlayerAdapter.swift": {
+   "sha256": "51fe551d7c7e48d316cd3b173a8c02f11a0d15ac6545d592db825e21414a37d8",
+   "bytes": 2085
+  },
+  "progressive/phase-06/Package.swift": {
+   "sha256": "3d7c8d671e5d60647396f745073d59cfc6bc0f3d97a81585dea66512e4bb24d3",
+   "bytes": 397
+  },
+  "progressive/phase-06/README_AR.md": {
+   "sha256": "946b88259a6df5c5b33adfe2ee67a6abea60e5d959b27000ee9d9d15334540fd",
+   "bytes": 4364
+  },
+  "progressive/phase-06/Sources/WaqarAudioPlaybackCore/AudioPolicies.swift": {
+   "sha256": "dc1949edca5cbc97f807a912f98584941517a52efb20fba39864c5b897e920be",
+   "bytes": 3881
+  },
+  "progressive/phase-06/Sources/WaqarAudioPlaybackCore/OfflineLibrary.swift": {
+   "sha256": "7f5ef1728873dda74b9c571de74aada7d92f46e669769b366e10674b6cce4ce5",
+   "bytes": 8788
+  },
+  "progressive/phase-06/Tests/WaqarAudioPlaybackCoreTests/AudioPlaybackCoreTests.swift": {
+   "sha256": "e31adced57f0155b77b8769f4ffb08f73211b71564afff4f3e030d9c0b3f8b47",
+   "bytes": 12454
+  },
+  "progressive/phase-06/Tests/WaqarAudioPlaybackCoreTests/WaqarAudioPlaybackCoreTests.swift": {
+   "sha256": "3ebb71d4c8469c13fde6547f1e03d5df980483f427f01d31ce0bc41c06c9220e",
+   "bytes": 10720
+  },
+  "progressive/phase-07/CLAUDE_HANDOFF_EN.md": {
+   "sha256": "9a73961745232b92755a12ca632604d1c248eedd9ff795cbfd39c2bbcb055bb2",
+   "bytes": 2926
+  },
+  "progressive/phase-07/iOS/WaqarAdhanSwiftAdapter.swift": {
+   "sha256": "d5fc8c7eab9258bd18f8f8219fe71655dd263443ee48e244e9326a96723a40dd",
+   "bytes": 2020
+  },
+  "progressive/phase-07/iOS/WaqarLocalNotificationAdapter.swift": {
+   "sha256": "a479d8189028779e3ed765adf858826f0275af4d1804676bb19d8526685ad4a4",
+   "bytes": 2289
+  },
+  "progressive/phase-07/iOS/WaqarLocationDriver.swift": {
+   "sha256": "8c7a8005bac9f28d625cedfe76b223c6e0bd578bdeeb6238b09fd5816e06da5f",
+   "bytes": 3037
+  },
+  "progressive/phase-07/Package.swift": {
+   "sha256": "c6880dfd72d9a44837d7c05783a2d91c4215d10fb8304574041476fc4f81af71",
+   "bytes": 380
+  },
+  "progressive/phase-07/README_AR.md": {
+   "sha256": "cbd902f75ecac22124b90080e4e8f9689547e7d51a31b64373c8fc4ff964e9c7",
+   "bytes": 4810
+  },
+  "progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift": {
+   "sha256": "9402653ac9b755935ab5a186d6c092dd770924d5f116663493d8b6df7b6e6426",
+   "bytes": 8829
+  },
+  "progressive/phase-07/Sources/WaqarPrayerCore/PrayerModels.swift": {
+   "sha256": "d76f5770cdbc2fb4241063c81c2a46d332bd0d58a872d2f73d2c0b7a77cb9d7a",
+   "bytes": 3880
+  },
+  "progressive/phase-07/Sources/WaqarPrayerCore/TravelPolicy.swift": {
+   "sha256": "1d8b9e7b1c1f43dfd7deb8d33da64107704b6369409fcbc98680e0eddefcbcd1",
+   "bytes": 2737
+  },
+  "progressive/phase-07/Tests/WaqarPrayerCoreTests/WaqarPrayerCoreTests.swift": {
+   "sha256": "6d74d8ff1a788ac834adda9a0b4eb4cb860a16f5e69e1419d1be0074d8293db6",
+   "bytes": 10801
+  },
+  "progressive/phase-08/tools/validate_phase_08.py": {
+   "sha256": "96ecbe37b3a2125b487aa10397c4bc913316fe8244f54200be3594b84540217a",
+   "bytes": 4585
+  },
+  "progressive/phase-08/WaqarPresentationCore/Package.swift": {
+   "sha256": "2e9732d1ebb570b840c44a34d43cf8336d2cc9ff41cb58c8111104e208a2786b",
+   "bytes": 376
+  },
+  "progressive/phase-08/WaqarPresentationCore/Sources/WaqarPresentationCore/WaqarPresentationModels.swift": {
+   "sha256": "1847f77a65a1bf225988f37e2e19aeff8e1f0dfad19a7867111325d0ba066fad",
+   "bytes": 3513
+  },
+  "progressive/phase-08/WaqarPresentationCore/Tests/WaqarPresentationCoreTests/PresentationTests.swift": {
+   "sha256": "cd3a369fab16190643426b9d5c62412afa31d923572f6e4b48d3815498f02c45",
+   "bytes": 2691
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+   "sha256": "75ccad35016ece41a5d9673d636cadd55081ad4824209104c005cee188d842f5",
+   "bytes": 213
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png": {
+   "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83",
+   "bytes": 36296
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Components/WaqarSkyline.swift": {
+   "sha256": "69db7b9e67bcd2cfe42058e6fa3548b5f2018b2537bbb3b17c6978840116dad2",
+   "bytes": 2250
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Components/WaqarTheme.swift": {
+   "sha256": "04009df92010e78d8f6b747a533fbb790b4b44dafd46642f2a270ff1a04d53fe",
+   "bytes": 2658
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Info.plist": {
+   "sha256": "3986d93b2a2db0d1c9ef68e6ed648c298b4ea60815346bd718974a655fbe175c",
+   "bytes": 900
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Screens/AdhkarScreen.swift": {
+   "sha256": "1436c26d78eb0a7f997bcadce2635885a5fc888bd4db42b196dc75780d9ff2e8",
+   "bytes": 1695
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Screens/HomeScreen.swift": {
+   "sha256": "2087d36f09be6afe380d087c06daaba23cd83c82ebe66090da0ac85fb888088e",
+   "bytes": 7798
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Screens/MoreScreen.swift": {
+   "sha256": "56a54af19a016ba07bb0ad62aa09d7969540c34f0ca1635756a05f473c489d9d",
+   "bytes": 3387
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Screens/PrayerScreen.swift": {
+   "sha256": "36554c5df007877284d4ff7454197220bc371ced8da67f38505c6eb904affe41",
+   "bytes": 2985
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Screens/QuranScreen.swift": {
+   "sha256": "b4e0b15705f7bde0a533f043e57cce76748d2eddbf9a4cf49bb469f41187e7d8",
+   "bytes": 2774
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarAdhanSwiftAdapter.swift": {
+   "sha256": "d5fc8c7eab9258bd18f8f8219fe71655dd263443ee48e244e9326a96723a40dd",
+   "bytes": 2020
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarLocalNotificationAdapter.swift": {
+   "sha256": "a479d8189028779e3ed765adf858826f0275af4d1804676bb19d8526685ad4a4",
+   "bytes": 2289
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarLocationDriver.swift": {
+   "sha256": "8c7a8005bac9f28d625cedfe76b223c6e0bd578bdeeb6238b09fd5816e06da5f",
+   "bytes": 3037
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarSession.swift": {
+   "sha256": "a3fed818715132f841a9b7dbc045838c41d9c7c5fcac5b98305387c3e439f63d",
+   "bytes": 8212
+  },
+  "progressive/phase-08/WaqarXcodeStarter/App/WaqarApp.swift": {
+   "sha256": "e36b7a2048f7e251b9a6ab52b00cc166b1ee76d94b2ed530986f71c674c86245",
+   "bytes": 3497
+  },
+  "progressive/phase-08/WaqarXcodeStarter/CLAUDE_CODE_PHASE_08_HANDOFF_EN.md": {
+   "sha256": "32f1013879d843f6b882f1a85cddc7ca5c19dc2bbcfbb55e4eb124985552cf31",
+   "bytes": 2730
+  },
+  "progressive/phase-08/WaqarXcodeStarter/generate_project.sh": {
+   "sha256": "2cd9cf1765da9914cc927cd602d1e8c6e06a097dd06f3f8804bdf168fa347325",
+   "bytes": 347
+  },
+  "progressive/phase-08/WaqarXcodeStarter/project.yml": {
+   "sha256": "941767dbd06130d45e75df2794660295b7dc49ae07029fe67a9c5a17a0f0b5cf",
+   "bytes": 2136
+  },
+  "progressive/phase-08/WaqarXcodeStarter/README_AR.md": {
+   "sha256": "444806fa792d9558fbe614c9c476ac31fb7f8a5f6f8791263b5e544f190bd791",
+   "bytes": 5111
+  },
+  "progressive/phase-08/WaqarXcodeStarter/Widgets/Info.plist": {
+   "sha256": "0e2106366aeed884169f2f045de9b84a6b391d3d1ef6ae27dbfa5d91bb915a90",
+   "bytes": 366
+  },
+  "progressive/phase-08/WaqarXcodeStarter/Widgets/WaqarWidgets.swift": {
+   "sha256": "ac133f2cad68e518b07eadf7c5c9c08806a2a81435df8b587dcd9ca413230335",
+   "bytes": 9181
+  },
+  "progressive/phase_01_preflight.py": {
+   "sha256": "c7bad59c0a85ce8146c5ec066dc3e2f2a5020584d0b27816bfd86fc2b02dd9be",
+   "bytes": 4621
+  },
+  "progressive/PHASE_01_PREFLIGHT_RESULTS.txt": {
+   "sha256": "a490304e2a679a7e4d111a9e30bc9c041db39b95654564f084bb159f7f85c017",
+   "bytes": 1861
+  },
+  "progressive/PHASE_01_SNAPSHOT_HASHES.json": {
+   "sha256": "dd919086745e4513deba68d05316b8b71127b73d15017d75cc4ca5500f891ef9",
+   "bytes": 904
+  },
+  "progressive/PHASE_01_SWIFT_TEST_RESULTS.txt": {
+   "sha256": "39ebc3b4af893d4576e4809695b6d009739183a6802081f8c7361c6e95da32fc",
+   "bytes": 502
+  },
+  "progressive/PHASE_02_FULL_TEST_LOG.txt": {
+   "sha256": "3607656e8e436a7660acb52cf8c9fb423c131d257ff1806afd05e546224a0878",
+   "bytes": 6684
+  },
+  "progressive/phase_03_preflight.py": {
+   "sha256": "4d6b35c6c0e87649893d1db4d7e4304c8ef59803ac77520c1f1d08b7e36f407c",
+   "bytes": 1622
+  },
+  "progressive/PHASE_03_PRESERVED_ASSET_SHA256.json": {
+   "sha256": "7ee4a8c0cf3b5ebbce7ae0b8b819ccb6abd81afb13f5e06a05e44f3673761282",
+   "bytes": 3075
+  },
+  "progressive/PHASE_03_PRESERVED_VISUAL_HASHES.json": {
+   "sha256": "55a5c138bc6426d94e8cf9830fecd91d05a27feadf28d42febb8df7e2d20cc91",
+   "bytes": 3659
+  },
+  "progressive/PHASE_03_SWIFT_TEST_RESULTS.txt": {
+   "sha256": "34281dadacba17e9b6c5d9e5df75a9a2580e8783190fd28aa96f42458bfa9e89",
+   "bytes": 836
+  },
+  "progressive/PHASE_04_MANIFEST.json": {
+   "sha256": "ac895763283d47a5ed27fda8cb8ac5476d9c89ecc32dfd0d5bee743754e960ff",
+   "bytes": 241
+  },
+  "progressive/PHASE_04_PRESERVED_ASSET_SHA256.json": {
+   "sha256": "5c02c465822050b3f6f4ca6728177b788013de7e59c15d21512d007bca6476f5",
+   "bytes": 3945
+  },
+  "progressive/PHASE_04_SUMMARY_AR.md": {
+   "sha256": "dff395ef98485a93ca2c60110e9806f2c9917332578b0c950946d5c052fbe93e",
+   "bytes": 948
+  },
+  "progressive/PHASE_04_TEST_RESULTS.txt": {
+   "sha256": "91d6b411b71f572ac0ae649ce714366dfd408444618654f51090867aa4043eae",
+   "bytes": 555
+  },
+  "progressive/PHASE_05_PRESERVED_ASSET_SHA256.json": {
+   "sha256": "bc33b0871c8cd143b0f1284c8a37198267075ed8efec7c783fa1efbaa6709596",
+   "bytes": 3039
+  },
+  "progressive/PHASE_05_TEST_RESULTS.txt": {
+   "sha256": "a55f7bd226a857cc443ebab82a3b9e1262c28309d23ba544f29bfb2b0238a708",
+   "bytes": 445
+  },
+  "progressive/PHASE_06_PRESERVED_ASSET_SHA256.json": {
+   "sha256": "f2a856cf438503857d4bee68ff1e95f90b4ebef408cc5295c1a4da06b2500b69",
+   "bytes": 3075
+  },
+  "progressive/PHASE_06_TEST_REPORT.md": {
+   "sha256": "755d0412c3d89702480874ac5de9638fe8570aa4d67c733a4fad1f6c5eae8ef7",
+   "bytes": 1176
+  },
+  "progressive/PHASE_06_TEST_RESULTS.txt": {
+   "sha256": "5594d689a94a60855f8dea2bf94ce4fa2c98c74df0e3566dd45790bda3e96ffe",
+   "bytes": 291
+  },
+  "progressive/PHASE_07_TEST_REPORT.md": {
+   "sha256": "a1bf405c0cc15cf2e82058e3011c859c96ba17a2f5a4b5c53d54df8d6c4adfd9",
+   "bytes": 1159
+  },
+  "progressive/PHASE_08_TEST_REPORT.md": {
+   "sha256": "3055dc276dc200fecfeaa0372182d306a6c322fc1f51fb0118139af9aa9945db",
+   "bytes": 1670
+  },
+  "progressive/PHASED_ROADMAP.json": {
+   "sha256": "8a60a33446d6cc991bf564e7b797515a5da38cddde43db84fe5003e166367ad9",
+   "bytes": 4941
+  },
+  "progressive/run_phase_02_checks.sh": {
+   "sha256": "d0883d413f4d52b2c514214fb4e3873b8e424cfcc89b2105087eb58d1a4f14e5",
+   "bytes": 432
+  },
+  "progressive/run_phase_03_checks.sh": {
+   "sha256": "b09441a2f0d10b442016964acc33e28d486f04c2ed4fdf06d773e88541ef9c25",
+   "bytes": 414
+  },
+  "progressive/run_phase_04_checks.sh": {
+   "sha256": "096e9d6ee071b835f73f43af7ea08e827a799eec0145e2b99ab360350073d37e",
+   "bytes": 182
+  },
+  "progressive/run_phase_05_checks.sh": {
+   "sha256": "a2e7818ae0f6d580bad6d62d6a22927f3bac8651402c87073bc749c6e968f06e",
+   "bytes": 259
+  },
+  "progressive/run_phase_06_checks.sh": {
+   "sha256": "c3d24ae2d8d3d43a6c83c95e12ac4af9acbe270ec4c136a265d2f335d0054964",
+   "bytes": 209
+  },
+  "progressive/run_phase_07_checks.sh": {
+   "sha256": "00b88e143877d01faed0dab16f9d8f5c318f24019d0576769eb8ba55a56e4cec",
+   "bytes": 209
+  },
+  "progressive/run_phase_08_checks.sh": {
+   "sha256": "8491bdb51adb2df74cc53d4a0cab870abcc47d535585e30ae6905328ca69ab6b",
+   "bytes": 431
+  },
+  "ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+   "sha256": "75ccad35016ece41a5d9673d636cadd55081ad4824209104c005cee188d842f5",
+   "bytes": 213
+  },
+  "ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png": {
+   "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83",
+   "bytes": 36296
+  },
+  "references/01_COLOR_REFERENCE_original_user_image.jpeg": {
+   "sha256": "a60c51691d071750dfc3beeda031e678efb9d1e705017dd02cf55303f0c32347",
+   "bytes": 132466
+  },
+  "references/01_COLOR_REFERENCE_READABLE_CROP.png": {
+   "sha256": "1f02f5499fd3c89c765cc0262c4210d32319ce877a5b779c3c6866c53feaf805",
+   "bytes": 349493
+  },
+  "references/02_HOME_LAYOUT_REFERENCE_original_user_image.jpeg": {
+   "sha256": "4fa6e8d0beaf81381dfb11f3ca80270617cbb923b1a834d2bc64fb0c5fcca56c",
+   "bytes": 206494
+  },
+  "references/02_HOME_LAYOUT_REFERENCE_READABLE_CROP.png": {
+   "sha256": "7dad531ee2b023f06b7b6a73303c1035dd425c85661fed7a507f5c548ef94e15",
+   "bytes": 611313
+  },
+  "references/03_QURAN_ADHKAR_APPROVED_OPTION_1.png": {
+   "sha256": "7dae3f747107de9bf9fadc8b73d7d7d34b051c7bf4a802e09bd173580be12e58",
+   "bytes": 1814727
+  },
+  "references/04_PRAYER_QIBLA_APPROVED_DIRECTION.png": {
+   "sha256": "4c76f463834f010ed93b1167fa95b5a54e94745a6ca4b60d45a2566bf55972b9",
+   "bytes": 1783229
+  },
+  "research/APPLE_LOCATION_AND_AUDIO_GATES_EN.md": {
+   "sha256": "81c9a649578fcdedefe5e1a2d51e915979f07edd029f08ac89ea60d004e87d85",
+   "bytes": 3052
+  },
+  "research/CLAUDE_CODE_SOURCE_INTEGRATION_EN.md": {
+   "sha256": "746968feaa7876e2de2c827aae0c4ed058a3c8cea32671c9c73b7b402cd80235",
+   "bytes": 2833
+  },
+  "research/CONTENT_CLEARANCE_TEMPLATE.csv": {
+   "sha256": "9c8d808ac9c0263e1b64ac802ee2a4c89639a2d4b35378fee18b637a59faae6e",
+   "bytes": 1243
+  },
+  "research/implementation-starter/CONTENT_INTEGRATION_REQUIREMENTS_AR.md": {
+   "sha256": "f104bb82b0676a97fc7fd085cd0bf47e1255efd6c587dc99cd1864e19ed37093",
+   "bytes": 3928
+  },
+  "research/implementation-starter/MP3QuranCatalogRepository.swift": {
+   "sha256": "19baa04a8cdb34d95dc602685485250018a456cd33f9dc0d432c69ab9623942f",
+   "bytes": 3008
+  },
+  "research/implementation-starter/README.md": {
+   "sha256": "8e9dac16651dc1b22976de412a9ab11b338b91b0cbb3c7b3b75b3e32db651109",
+   "bytes": 2947
+  },
+  "research/implementation-starter/run_swift_checks.sh": {
+   "sha256": "edbbfdae3dec3d160895daefdc045eac4822188a93610f3f8ca5112717064d23",
+   "bytes": 752
+  },
+  "research/implementation-starter/WaqarAudioAndLocationTests.swift": {
+   "sha256": "9daaa2afd944773228f7ab556acc2fac116705ce0071a04aea71c6d92c80037e",
+   "bytes": 2975
+  },
+  "research/implementation-starter/WaqarAudioRightsGate.swift": {
+   "sha256": "7afcc64c3781ec8951d7b0634ff33a8947d53d550314e44081fadcdfc7ac77b5",
+   "bytes": 2898
+  },
+  "research/implementation-starter/WaqarDailyState.swift": {
+   "sha256": "54c1994334320e7b2f723f9a7b15a41d6f64791c3d04912b7d84be62192b2986",
+   "bytes": 3272
+  },
+  "research/implementation-starter/WaqarImplementationTests.swift": {
+   "sha256": "3f7034343e8248683a0d77d813317e6d9d1aea4e4c3c182ae22cc7293b61c4b4",
+   "bytes": 3733
+  },
+  "research/implementation-starter/WaqarLocationDecision.swift": {
+   "sha256": "50a7ec78a5a592bce419f06b8f287560f03649e62bae4df28b4b9b04d3d154f3",
+   "bytes": 2198
+  },
+  "research/implementation-starter/WaqarNotificationRenderer.swift": {
+   "sha256": "aff82cd569820ef08ae64f26b90df5d4640aaba9ef402284feb8f628a0101774",
+   "bytes": 3801
+  },
+  "research/README_FIRST.md": {
+   "sha256": "04f7d6b66f00cf1f1cc599ff688e536aca819aedd2bf42cc47f9b56358b0cfb6",
+   "bytes": 1007
+  },
+  "research/RIGHTS_REQUEST_DRAFT_AR.md": {
+   "sha256": "4fc20cdfa15f7633db77351ee1c4a2d863607fd308d9e5ee090609514986a9f5",
+   "bytes": 2143
+  },
+  "research/starter-code/catalog_fixture.json": {
+   "sha256": "e51b972e750975c1a7301f11f1efc6cbbd9b461acfbbe088eee8d94595d55d7a",
+   "bytes": 593
+  },
+  "research/starter-code/MP3QuranCatalogModels.swift": {
+   "sha256": "2433051c4f97739158d449b2a8bd851ba076961d358b13da7e05479b29428d69",
+   "bytes": 1941
+  },
+  "research/starter-code/MP3QuranCatalogModelTests.swift": {
+   "sha256": "2de35daaf5b7f741b28de10d7aabedc2f811e87816a009294ad92929e0c46558",
+   "bytes": 1410
+  },
+  "research/starter-code/README.md": {
+   "sha256": "f343a11410c9b10e955d944f17eabc5899dcb058cded0d6aa4d59e2e01ddcadd",
+   "bytes": 1763
+  },
+  "research/tools/waqar_preflight.py": {
+   "sha256": "1b8ba15229ac27edb8faa31b93269cec4ada0068ad6f86c9e764d239960057ef",
+   "bytes": 3297
+  },
+  "research/WAQAR_AUDIO_SOURCE_CATALOG.json": {
+   "sha256": "2d6f05463ca2bd0f3c488c3537bfb406b72e4076cbe29f8781cc369e64cfd337",
+   "bytes": 3758
+  },
+  "research/WAQAR_RESEARCH_SOURCES_AR.md": {
+   "sha256": "b90fe77a4324c03027a13c778624c87d2f34064ba354eb8074462955ef3272c9",
+   "bytes": 11292
+  },
+  "research/WAQAR_SOURCE_READINESS_MATRIX_AR.md": {
+   "sha256": "824934221aea5159bef58921b978a57c13c633c1b9c3cdd77ca60eb8066de833",
+   "bytes": 5577
+  },
+  "START_HERE.md": {
+   "sha256": "fecf92fca6b151287b06743b4e2d261e49cdbcfdf49a952feb9fab1fa6d756ac",
+   "bytes": 10045
+  },
+  "ui-references/03_QURAN_APPROVED_SCREEN.png": {
+   "sha256": "30425f69a76ddc69f4e4a7c3f05f1deca76a5e3329e7cf4ca33bbe2da4df2bde",
+   "bytes": 524853
+  },
+  "ui-references/04_ADHKAR_APPROVED_SCREEN.png": {
+   "sha256": "7ebf194308fbe8ee42e4e732413b47fd28010d96d2f6b805ffec42a7ec04df1e",
+   "bytes": 493887
+  },
+  "ui-references/05_WIDGETS_VISUAL_IMPLEMENTATION.png": {
+   "sha256": "f770638d13f82684fa4e28527dad55d38fd8edadd2045f870efa7de23892100d",
+   "bytes": 139140
+  },
+  "ui-references/06_MORE_FEATURES_IMPLEMENTATION.png": {
+   "sha256": "a92eeffedc025b1dd184b3961ffe1f7ffbe3252dfe8d347a227c2d04a4097448",
+   "bytes": 121497
+  },
+  "ui-references/07_PRAYER_OVERVIEW.png": {
+   "sha256": "0cef0c5447a815808e64b24def17963986ca3aa5d78b9059b0a2596dd01e9c90",
+   "bytes": 158697
+  },
+  "ui-references/08_PRAYER_DETAILS.png": {
+   "sha256": "fe51b63281ce23c4eeddaad2d30b0f1f7c6b3b1d13eca0422edebc9756b56243",
+   "bytes": 138779
+  },
+  "ui-references/09_NOTIFICATIONS.png": {
+   "sha256": "56bb2767d0156c5a1f05d6309302ae3c673f97a4abca2a32e8ae43e33680442b",
+   "bytes": 143871
+  },
+  "ui-references/10_QIBLA_COMPASS.png": {
+   "sha256": "ab410308228baafb37378a0ffe2e83e0092542bac6e05171f28160d1af1c8b0c",
+   "bytes": 154844
+  },
+  "ui-references/11_QIBLA_MAP.png": {
+   "sha256": "1b2e8d64f237427819374b9227141a281c01d99c229763e00ef2864ca1080372",
+   "bytes": 158775
+  },
+  "ui-references/12_PRAYER_SETTINGS.png": {
+   "sha256": "219f04ebeab3bc975181f1545fb12de319e6afe5d4e4c470925b0b16efcbb41b",
+   "bytes": 132709
+  },
+  "ui-references/13_HIJRI_CALENDAR_GUIDE.png": {
+   "sha256": "599047b937cb208314bb22b406c0c467850034769c957eb5dc9a4c0256cec326",
+   "bytes": 40383
+  },
+  "ui-references/14_RAMADAN_GUIDE.png": {
+   "sha256": "5ca89b6bc645b22f5d2fd0b7c77657baf3ff6ecab53dfc3645b8ddf435beb377",
+   "bytes": 32307
+  },
+  "ui-references/15_NEARBY_MOSQUES_GUIDE.png": {
+   "sha256": "479b1885cc4f370c6e0634a3e2e0094989afbd2262f0237ff50cb6a1e6045575",
+   "bytes": 34493
+  },
+  "WAQAR_CLAUDE_CODE_GITHUB_TESTFLIGHT_PHASED_MASTER_PROMPT.md": {
+   "sha256": "f3509d601c176bfbf937cd9f8100a6e8ec7bbfe2f9b4d724f0372de3e4417bd8",
+   "bytes": 46026
+  },
+  "WAQAR_VISUAL_REFERENCE_SHEET.jpg": {
+   "sha256": "efb4a68918193fce78263dbe5b44098ccf0a3bd5c994bc8ac0b7e4f6a5ccc3c5",
+   "bytes": 454392
+  }
+ }
+}
