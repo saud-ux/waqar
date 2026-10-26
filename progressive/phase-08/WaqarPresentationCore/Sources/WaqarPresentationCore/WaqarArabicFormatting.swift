@@ -1,0 +1,47 @@
+import Foundation
+
+/// Owner decision D6: visible numbers use Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩).
+/// Use only for text shown to people, never for identifiers, storage keys or URLs.
+public enum WaqarArabic {
+    /// Locale for system-formatted dates and times: Saudi Arabic with Arabic-Indic digits.
+    public static let locale = Locale(identifier: "ar_SA@numbers=arab")
+
+    private static let arabicIndic: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+
+    /// Converts the ASCII digits of `value` to Arabic-Indic digits ("604" → "٦٠٤").
+    public static func digits(_ value: Int) -> String { digits(String(value)) }
+
+    /// Converts every ASCII digit in `text`; other characters are unchanged.
+    public static func digits(_ text: String) -> String {
+        String(text.map { character in
+            guard let ascii = character.asciiValue, (48...57).contains(ascii) else { return character }
+            return arabicIndic[Int(ascii - 48)]
+        })
+    }
+
+    /// Whole-number percentage with the Arabic percent sign: 0.28 → "٢٨٪". Clamped to 0...100.
+    public static func percent(_ fraction: Double) -> String {
+        let value = fraction.isFinite ? Int((min(max(fraction, 0), 1) * 100).rounded()) : 0
+        return digits(value) + "٪"
+    }
+
+    /// Counted noun following Arabic number agreement:
+    /// 1 → singular + "واحدة/واحد", 2 → dual, 3–10 → plural, 11–99 → singular;
+    /// above 100 the last two digits decide (e.g. 604 → plural, 611 → singular).
+    public static func count(_ value: Int, singular: String, dual: String, plural: String,
+                             one: String? = nil) -> String {
+        switch value {
+        case 1: return one ?? "\(singular) واحدة"
+        case 2: return dual
+        default:
+            let lastTwo = abs(value) % 100
+            let noun = (3...10).contains(lastTwo) ? plural : singular
+            return "\(digits(value)) \(noun)"
+        }
+    }
+
+    /// "صفحة" with correct agreement: 1 → "صفحة واحدة", 2 → "صفحتان", 3 → "٣ صفحات", 604 → "٦٠٤ صفحات".
+    public static func pages(_ value: Int) -> String {
+        count(value, singular: "صفحة", dual: "صفحتان", plural: "صفحات")
+    }
+}

@@ -145,6 +145,58 @@ final class WaqarLocalStateTests: XCTestCase {
         XCTAssertEqual(after.khatma.fraction, 1.0/604.0, accuracy: 1e-12)
     }
 
+    func testKhatmaUndoRemovesOnlyThatPageAndPersists() async throws {
+        let dir = try tempDirectory()
+        let store = try WaqarLocalStateStore(directory: dir)
+        try await store.saveReadingPosition(pos(page: 12))
+        _ = try await store.addBookmark(label: "علامة", position: pos(page: 12))
+        _ = try await store.confirmKhatmaPage(11)
+        _ = try await store.confirmKhatmaPage(12)
+        let undone = try await store.undoKhatmaPage(12)
+        let undoAgain = try await store.undoKhatmaPage(12)
+        let neverConfirmed = try await store.undoKhatmaPage(300)
+        let outOfRange = try await store.undoKhatmaPage(0)
+        XCTAssertTrue(undone)
+        XCTAssertFalse(undoAgain, "undo is idempotent")
+        XCTAssertFalse(neverConfirmed)
+        XCTAssertFalse(outOfRange)
+
+        let reopened = try WaqarLocalStateStore(directory: dir)
+        let state = await reopened.snapshot()
+        XCTAssertEqual(state.khatma.confirmedPages, [11])
+        XCTAssertTrue(state.khatma.isConfirmed(page: 11))
+        XCTAssertFalse(state.khatma.isConfirmed(page: 12))
+        XCTAssertEqual(state.readingPosition, pos(page: 12), "khatma changes never touch the reading position")
+        XCTAssertEqual(state.bookmarks.count, 1, "khatma changes never touch bookmarks")
+    }
+
+    func testKhatmaNeverExceedsTheMushafPageRange() async throws {
+        let store = try WaqarLocalStateStore(directory: tempDirectory())
+        for page in [0, -1, 605, Int.max] {
+            let accepted = try await store.confirmKhatmaPage(page)
+            XCTAssertFalse(accepted, "page \(page) must be rejected")
+        }
+        for page in 1...604 { _ = try await store.confirmKhatmaPage(page) }
+        let duplicate = try await store.confirmKhatmaPage(604)
+        XCTAssertFalse(duplicate)
+        let state = await store.snapshot()
+        XCTAssertEqual(state.khatma.count, 604)
+        XCTAssertEqual(state.khatma.fraction, 1.0, accuracy: 1e-12)
+    }
+
+    func testPerformedPrayerCountIsPerLocalDay() async throws {
+        let store = try WaqarLocalStateStore(directory: tempDirectory())
+        let lateEvening = date("2026-10-26T20:59:00Z") // 23:59 in Riyadh
+        let nextMorning = date("2026-10-26T21:01:00Z") // 00:01 the next day in Riyadh
+        try await store.setPrayerPerformed(true, prayer: .fajr, at: lateEvening, timeZone: riyadh)
+        try await store.setPrayerPerformed(true, prayer: .isha, at: lateEvening, timeZone: riyadh)
+        try await store.setPrayerPerformed(true, prayer: .isha, at: lateEvening, timeZone: riyadh)
+        let today = await store.performedPrayerCount(at: lateEvening, timeZone: riyadh)
+        let tomorrow = await store.performedPrayerCount(at: nextMorning, timeZone: riyadh)
+        XCTAssertEqual(today, 2, "re-recording the same prayer does not double count")
+        XCTAssertEqual(tomorrow, 0)
+    }
+
     func testPrayerPerformedOnlyAndDoesNotLeakAcrossDays() async throws {
         let dir = try tempDirectory()
         let store = try WaqarLocalStateStore(directory: dir)
