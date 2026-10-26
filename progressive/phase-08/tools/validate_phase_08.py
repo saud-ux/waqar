@@ -16,15 +16,15 @@ check(STARTER.exists(),'missing Xcode starter')
 check((STARTER/'project.yml').exists(),'missing project.yml')
 check((STARTER/'App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png').exists(),'missing approved C Light AppIcon')
 check((STARTER/'generate_project.sh').exists(),'missing generation script')
-ui=(STARTER/'App/WaqarApp.swift').read_text()
+ui=(STARTER/'App/WaqarApp.swift').read_text(encoding='utf-8')
 for name in ('الرئيسية','القرآن','الأذكار','الصلاة','المزيد'):
     check(name in ui,'missing main tab '+name)
 check(ui.count('.tabItem')==5,'expected 5 tab items')
-widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text()
+widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 check(widgets.count('WaqarWidget(type: .')==10,'expected 10 approved widget configs')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 check('Text(when, style: .timer)' in widgets,'missing system countdown style')
-notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text()
+notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')
 check('حان موعد الإقامة، الصلاة الصلاة.' in notices,'approved iqama copy overwritten')
 check('حسب إعداداتك' not in notices,'disallowed iqama copy appears')
 check('readiness' not in ui.lower(),'stub text present')
@@ -36,7 +36,7 @@ check('NSLocationWhenInUseUsageDescription' in app,'When In Use privacy explanat
 check(w.get('NSExtension',{}).get('NSExtensionPointIdentifier')=='com.apple.widgetkit-extension','invalid widget identifier')
 try:
  import yaml
- spec=yaml.safe_load((STARTER/'project.yml').read_text())
+ spec=yaml.safe_load((STARTER/'project.yml').read_text(encoding='utf-8'))
  check(set(spec['targets'])=={'Waqar','WaqarWidgets'},'wrong target list')
  check('Adhan' in spec['packages'],'missing Adhan dependency')
  check(spec['targets']['Waqar']['info']['properties'].get('NSLocationWhenInUseUsageDescription'),'generated app location plist missing property')
@@ -59,7 +59,11 @@ else:
 
 files=list((STARTER/'App').rglob('*.swift'))+list((STARTER/'Widgets').rglob('*.swift'))
 for file in files:
- result=subprocess.run(['swiftc','-frontend','-parse',str(file)],capture_output=True,text=True)
+ try:
+  result=subprocess.run(['swiftc','-frontend','-parse',str(file)],capture_output=True,text=True)
+ except FileNotFoundError:
+  errors.append('swiftc not found: install a Swift toolchain (macOS/Linux) to run the syntax-parse step')
+  break
  check(result.returncode==0,'syntax parse failed: '+str(file)+' '+result.stderr[:400])
 print('Syntax-only parsed iOS Swift files:',len(files))
 check(len(files)>=10,'too few SwiftUI/WidgetKit sources')
