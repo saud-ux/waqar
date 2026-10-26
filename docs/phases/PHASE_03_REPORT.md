@@ -4,6 +4,7 @@ Status: PASS
 Branch: `phase-03` (from `main@b5f272e`, the PR #2 merge, verified) → PR into `main` (not merged; the owner merges)
 Pull Request: https://github.com/saud-ux/waqar/pull/3
 CI evidence run (authoritative): https://github.com/saud-ux/waqar/actions/runs/40371711884, commit `6e1b7bb`, success
+PR-head re-verification: https://github.com/saud-ux/waqar/actions/runs/40373844836, commit `df94110` (docs added on top of `6e1b7bb`), success. Results identical: 156/156 package tests (7/7 packages), WaqarTests and WaqarUITests passed, TEST and BUILD SUCCEEDED, 0 warnings.
 Earlier run (not counted as package-test evidence): https://github.com/saud-ux/waqar/actions/runs/40368407242, commit `ae7520b` (see "False green found and fixed")
 Date: 2026-10-26
 
@@ -107,9 +108,10 @@ Windows checks before the push: hygiene 12/12, `bash -n` on all scripts, workflo
 | Low | No relaunch-persistence UI test, RTL layout snapshots or accessibility audit yet | P04 |
 | Low | `ITSAppUsesNonExemptEncryption` undecided | P08 |
 | Info | A `push` to `main` after merging re-runs the full macOS job (about 11–12 min). Kept because the master plan requires CI on `main`; can be limited later if minutes run short | — |
+| Info | For `pull_request` events GitHub evaluates `paths-ignore` against the **whole PR diff**, so a docs-only commit pushed to a PR that also changes code still runs CI (seen with `df94110`). Report-only follow-up commits use `[skip ci]`. This commit does; its code was verified by run 40373844836 | ongoing |
 
 ## Cost / security
-- **macOS usage this phase:** 2 macOS jobs (≈14 + ≈11.5 min). Queue waits (about 5 min for run 1) aren't billed. Free-plan macOS minutes count at a higher multiplier.
+- **macOS usage this phase:** 3 macOS jobs (≈14 + ≈11.5 + ≈11 min). Queue waits (about 5 min for run 1) aren't billed. Free-plan macOS minutes count at a higher multiplier.
 - **No paid services**, plan changes or caches.
 - **Secrets:** none read or used. CI uses no Apple variables at all.
 - **Sign-in:** GitHub sign-in was renewed through Git Credential Manager after the owner's token rotation. There is still no plaintext credential file, and `credential.helper` is `manager` only.
