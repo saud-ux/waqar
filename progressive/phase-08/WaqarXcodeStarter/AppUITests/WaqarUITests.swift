@@ -234,6 +234,17 @@ final class WaqarUITests: XCTestCase {
 
     private func pageLabel() -> String { plain(app.staticTexts["reader.pageLabel"].label) }
 
+    /// The page label's digits sit inside bidi isolation marks, so an NSPredicate on the raw label
+    /// never matches; poll the stripped label instead.
+    private func waitForPage(_ digits: String, timeout: TimeInterval = 10) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if app.staticTexts["reader.pageLabel"].exists, pageLabel().hasPrefix("الصفحة \(digits) ") { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        } while Date() < deadline
+        return false
+    }
+
     /// Opens a surah from the index, pages forward, and checks the saved position survives relaunch.
     func testQuranReaderNavigatesAndRestoresPositionAfterRelaunch() {
         launch()
@@ -250,9 +261,7 @@ final class WaqarUITests: XCTestCase {
         let next = app.buttons["reader.next"]
         reveal(next)
         next.tap()
-        let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "الصفحة ٣"),
-                                              object: app.staticTexts["reader.pageLabel"])
-        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed)
+        XCTAssertTrue(waitForPage("٣"), "next page shown: \(pageLabel())")
         back(); back()
         let resume = app.staticTexts["quran.resumeLine"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))

@@ -32,8 +32,17 @@ final class QuranLibraryOnDeviceTests: XCTestCase {
         let fatiha2 = try XCTUnwrap(library.verse(WaqarVerseKey(surah: 1, ayah: 2)))
         XCTAssertTrue(fatiha2.uthmaniText.hasSuffix("\u{06DD}\u{0662}"), "official end-of-ayah mark and number kept")
         XCTAssertEqual(fatiha2.imlaeiText, "الحمد لله رب العالمين")
+        // U+06DD is a grapheme "Prepend" mark that fuses with the following digit into one Character,
+        // so Character-level String.contains cannot see it alone. Check Unicode scalars instead.
         let basmala = try XCTUnwrap(library.basmalaHeading)
-        XCTAssertFalse(basmala.contains("\u{06DD}"), "heading omits 1:1's verse-end mark")
+        let fatiha1 = try XCTUnwrap(library.verse(WaqarVerseKey(surah: 1, ayah: 1)))
+        XCTAssertFalse(basmala.unicodeScalars.contains("\u{06DD}"), "heading omits 1:1's verse-end mark")
+        XCTAssertTrue(fatiha1.uthmaniText.unicodeScalars.contains("\u{06DD}"))
+        XCTAssertTrue(fatiha1.uthmaniText.hasPrefix(basmala), "heading is the official 1:1 text, unmodified")
+        XCTAssertEqual(fatiha1.imlaeiText, "بسم الله الرحمن الرحيم")
+        // 19 letters: 16 in U+0621–064A plus three alef wasla (U+0671) in the Uthmani script.
+        XCTAssertEqual(basmala.unicodeScalars.filter { (0x0621...0x064A).contains($0.value) || $0.value == 0x0671 }.count, 19,
+                       "the Basmala's 19 letters")
         XCTAssertTrue(library.shouldShowBasmalaHeading(beforeSurah: 2))
         XCTAssertFalse(library.shouldShowBasmalaHeading(beforeSurah: 9))
         XCTAssertFalse(library.shouldShowBasmalaHeading(beforeSurah: 1))
@@ -42,7 +51,7 @@ final class QuranLibraryOnDeviceTests: XCTestCase {
     func testOfflineSearchReturnsOriginalText() {
         let results = library.search("الحمد لله رب العالمين")
         XCTAssertTrue(results.contains { $0.surah == 1 && $0.ayah == 2 })
-        XCTAssertTrue(results.allSatisfy { $0.uthmaniText.contains("\u{06DD}") }, "display text is not the normalized index")
+        XCTAssertTrue(results.allSatisfy { $0.uthmaniText.unicodeScalars.contains("\u{06DD}") }, "display text is not the normalized index")
         XCTAssertTrue(library.search("x").isEmpty)
     }
 
