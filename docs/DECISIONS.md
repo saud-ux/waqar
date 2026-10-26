@@ -1,0 +1,58 @@
+# WAQAR — Owner decisions log
+
+Precedence when sources conflict: **latest direct owner approval > `config/WAQAR_APPROVED_DECISIONS.json` > approved decision documents (`13_OWNER_APPROVED_DECISIONS_AR.md`, `01_PRODUCT_SPEC_AR.md`, `14_APPROVED_NOTIFICATIONS_AR.md`) > older generic prompts.**
+
+The protected files (`config/`, `13_*`, `14_*`) are not edited to record new decisions. New owner decisions are logged here. A protected file changes only when the owner explicitly approves that specific edit.
+
+## Standing product contract (from approved documents)
+
+- Native SwiftUI iPhone app, Arabic-only, RTL, iOS 17+. No React Native, Flutter or web wrapper.
+- C Light icon; forest/sage/ivory/sand palette; approved Home composition; 5 tabs: الرئيسية، القرآن، الأذكار، الصلاة، المزيد.
+- 10 widget configurations: 4 small, 2 medium, 1 large, 3 Lock Screen.
+- 10 notification templates used verbatim (`config/WAQAR_NOTIFICATION_COPY_AR.json`).
+- Reciters: ياسر الدوسري، عمر بن ضياء، هزاع البلوشي، ماهر المعيقلي، عبدالله البعيجان. Adhan voices: ناصر القطامي، ياسر الدوسري.
+- Home opens first; location choice is non-blocking; iOS staged authorization is honored; prayer tracker records "performed" only; khatma pages count only after explicit confirmation (and can be undone).
+- Free; no ads, subscriptions, required login or unnecessary backend.
+- Qur'an, adhkar and audio ship only from verified sources with documented rights.
+
+## Decisions recorded during this delivery plan
+
+| ID | Date | Decision | Source | Applies in |
+|---|---|---|---|---|
+| D1 | 2026-10-26 | Widget extension bundle ID **`com.saudux.waqar.widgets`** (register with Apple before signing) | owner, Phase 00 | P02, P07, P08 |
+| D2 | 2026-10-26 | App Group **`group.com.saudux.waqar`** (register before use) | owner, Phase 00 | P07 |
+| D3 | 2026-10-26 | GitHub plan is **Free**, so keep macOS CI minimal: manual dispatch, path filters, concurrency cancel, no paid services | owner, Phase 00/01 | P02–P11 |
+| D4 | 2026-10-26 | Initial commit `16af64f` was pushed by the owner and is kept as history | owner, Phase 00 | P01 |
+| D5 | 2026-10-26 | Unknown-city fallback bodies approved verbatim: adhan `دخل وقت صلاة {prayer_name}. تقبّل الله طاعتك.`; iftar `دخل وقت المغرب. تقبّل الله صيامك.` | owner, Phase 00 | P06 |
+| D6 | 2026-10-26 | **Arabic-Indic digits (١٢٣)** in notifications and UI (ar-SA formatting) | owner, Phase 00 | P04, P06 |
+| D7 | 2026-10-26 | Each phase lands as **one branch + PR into `main`**; the owner merges; never force-push or auto-merge | owner, Phase 00/01 | P01+ |
+| D8 | 2026-10-26 | First beta is **light-mode only**; dark mode needs a separate design approval | owner, Phase 00 | P04 |
+| D9 | 2026-10-26 | **Honest gated beta** accepted: Qur'an, adhkar and audio stay "pending approval" until cleared | owner, Phase 00 | P05, P10 |
+| D10 | 2026-10-26 | **City selection (supersedes the Phase 00 "Saudi-only" wording):** see below | owner, Phase 01 | P06 |
+| D11 | 2026-10-26 | Git authentication uses **Git Credential Manager only**; the plaintext `~/.git-credentials` was removed after GCM-only auth was verified. The owner rotates the token after the Phase 01 PR opens | owner, Phase 01 | P01 |
+
+### D10 — City selection and location coverage
+
+1. **Manual city list, bundled offline, with search:**
+   - **Saudi Arabia:** comprehensive coverage of cities and governorates.
+   - **GCC countries:** UAE, Kuwait, Qatar, Bahrain, Oman, with major cities in each.
+   - **Major international cities:** capitals and large cities worldwide, including common travel destinations.
+2. **Offline search:** works with no network.
+   - Matches Arabic and English names.
+   - Arabic normalization: أ/إ/آ → ا, ة/ه, ى/ي, diacritics and tatweel ignored.
+   - Prefix and contains matching; results show the country name.
+3. **Data per entry:** Arabic name, English name, ISO country code, latitude/longitude and IANA time zone. Prayer days are computed in **that city's** time zone, never the device's.
+4. **Worldwide GPS support:** with location permission, prayer times are computed for the user's actual coordinates anywhere in the world (offline Adhan calculation), with the time zone taken from the location. Travel updates follow the approved While Using / Always rules.
+5. **Data source and rights:** the city list comes from a documented, redistributable dataset (e.g. GeoNames, CC BY 4.0, attribution required) with a recorded version and checksum. Arabic names get reviewed. Coordinates, names and time zones are never invented.
+6. **Open item for Phase 06 (owner decision needed then):** the default calculation method outside Saudi Arabia. Umm al-Qura stays the default inside KSA, and the user can always override it.
+
+## Identifiers (fixed)
+
+| Item | Value |
+|---|---|
+| App | `com.saudux.waqar` |
+| Widgets | `com.saudux.waqar.widgets` |
+| App Group | `group.com.saudux.waqar` |
+| GitHub | `saud-ux/waqar` (private), environment `testflight` limited to `main` |
+| Existing Actions secrets | `ASC_KEY_ID`, `ASC_ISSUER_ID` (`ASC_PRIVATE_KEY` pending) |
+| Existing Actions variables | `APPLE_TEAM_ID`, `APP_BUNDLE_ID` (= `com.saudux.waqar`) |
