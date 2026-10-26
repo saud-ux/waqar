@@ -114,8 +114,40 @@ def check_notifications() -> None:
     check(not any(w in planner for w in ('حسب إعداداتك', 'وفق إعداداتك')), 'forbidden iqama wording absent from planner')
 
 
+def content_manifest() -> dict:
+    path = ROOT / 'config/WAQAR_CONTENT_SOURCES.json'
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'bundled_files': {}}
+
+
+def check_bundled_content() -> None:
+    """Owner-approved bundled content must match its pinned checksum; the Quran DB must carry the
+    approved provenance and the canonical counts, and come from the pinned official source file."""
+    manifest = content_manifest()
+    pinned = manifest.get('bundled_files', {})
+    bad = [p for p, h in pinned.items() if not (ROOT / p).is_file() or sha256((ROOT / p).read_bytes()) != h]
+    check(not bad, f'{len(pinned)} bundled content files match config/WAQAR_CONTENT_SOURCES.json' + (f' — differ: {bad}' if bad else ''))
+    db_paths = [p for p in pinned if p.endswith('.sqlite')]
+    if not db_paths:
+        return
+    import sqlite3
+    source = next(s for s in manifest['sources'] if s['id'] == 'quran_text_hafs_kfgqpc_v15')
+    con = sqlite3.connect(f'file:{ROOT / db_paths[0]}?mode=ro', uri=True)
+    try:
+        counts = con.execute('SELECT COUNT(*), COUNT(DISTINCT sura), COUNT(DISTINCT page), COUNT(DISTINCT juz) FROM verse').fetchone()
+        prov = dict(con.execute('SELECT key, value FROM provenance').fetchall())
+        integrity = con.execute('PRAGMA integrity_check').fetchone()[0]
+    finally:
+        con.close()
+    check(counts == (6236, 114, 604, 30) and integrity == 'ok', f'bundled Quran DB: {counts}, integrity {integrity}')
+    check(prov.get('state') == 'VERIFIED_IMPORT_RIGHTS_REVIEWED'
+          and prov.get('source_file_sha256') == source['imported_member_sha256']
+          and prov.get('source_container_sha256') == source['archive_sha256'],
+          'bundled Quran DB provenance: approved state and official source checksums')
+
+
 def check_tracked_content(files: list[str]) -> None:
-    bad_types = [p for p in files if p.lower().endswith(FORBIDDEN_SUFFIXES) or Path(p).name.startswith('.env')]
+    allowed = set(content_manifest().get('bundled_files', {}))
+    bad_types = [p for p in files if (p.lower().endswith(FORBIDDEN_SUFFIXES) and p not in allowed) or Path(p).name.startswith('.env')]
     check(not bad_types, 'no signing material / archives / databases / .env tracked' + (f' — found: {bad_types}' if bad_types else ''))
     large = [p for p in files if (ROOT / p).is_file() and (ROOT / p).stat().st_size > MAX_BYTES]
     check(not large, f'no tracked file larger than {MAX_BYTES // (1024 * 1024)} MB' + (f' — found: {large}' if large else ''))
@@ -157,6 +189,7 @@ def main() -> int:
     check_assets()
     check_notifications()
     check_tracked_content(files)
+    check_bundled_content()
     check_placeholders(files)
     check_identifiers()
     print(f'RESULT: {passes}/{passes + len(failures)} checks passed')

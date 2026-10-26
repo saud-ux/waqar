@@ -143,6 +143,52 @@ final class WaqarSession: ObservableObject {
         } catch { errorMessage = "تعذّر حفظ تقدم الختمة." }
     }
 
+    /// Saves the reading anchor as a verse (surah, ayah, page). Layout changes re-anchor at the
+    /// verse, so `scrollAnchor` stays 0 (no pixel offsets are stored). Never touches khatma.
+    func saveReadingPosition(surah: Int, ayah: Int, page: Int) async {
+        guard let store else { return }
+        if let current = savedState.readingPosition,
+           current.surahNumber == surah, current.ayahNumber == ayah, current.pageNumber == page { return }
+        do {
+            try await store.saveReadingPosition(WaqarQuranReadingPosition(surahNumber: surah, ayahNumber: ayah,
+                                                                          pageNumber: page, scrollAnchor: 0,
+                                                                          updatedAt: .now))
+            savedState = await store.snapshot()
+            publishWidgetSnapshot()
+        } catch { errorMessage = "تعذّر حفظ موضع القراءة." }
+    }
+
+    func addBookmark(label: String, surah: Int, ayah: Int, page: Int) async {
+        guard let store else { return }
+        if savedState.bookmarks.contains(where: { $0.position.surahNumber == surah && $0.position.ayahNumber == ayah }) { return }
+        do {
+            _ = try await store.addBookmark(label: label,
+                                            position: WaqarQuranReadingPosition(surahNumber: surah, ayahNumber: ayah,
+                                                                                pageNumber: page, scrollAnchor: 0,
+                                                                                updatedAt: .now))
+            savedState = await store.snapshot()
+        } catch { errorMessage = "تعذّر حفظ العلامة المرجعية." }
+    }
+
+    func isBookmarked(surah: Int, ayah: Int) -> Bool {
+        savedState.bookmarks.contains { $0.position.surahNumber == surah && $0.position.ayahNumber == ayah }
+    }
+
+    /// Today's count for an approved dhikr (morning/evening buckets reset at local midnight).
+    func adhkarCount(id: String, period: WaqarAdhkarPeriod) -> Int {
+        savedState.adhkar.value(for: id, period: period, day: todayKey)
+    }
+
+    /// One deliberate tap = one increment, capped at the approved repetition count.
+    func incrementAdhkar(id: String, period: WaqarAdhkarPeriod, target: Int) async {
+        guard let store, adhkarCount(id: id, period: period) < target else { return }
+        do {
+            try await store.incrementAdhkar(id: id, period: period, targetRepetitions: target,
+                                            at: .now, timeZone: currentTimeZone)
+            savedState = await store.snapshot()
+        } catch { errorMessage = "تعذّر حفظ عدّاد الذكر." }
+    }
+
     func removeBookmark(_ id: UUID) async {
         guard let store else { return }
         do {

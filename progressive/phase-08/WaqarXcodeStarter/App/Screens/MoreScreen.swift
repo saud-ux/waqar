@@ -54,6 +54,20 @@ struct MoreScreen: View {
                         detail: "الإمساك والإفطار وخطة الختمة تُبنى على مواقيت مدينتك بعد اكتمال حساب الصلاة.")
             featureCard(title: "المساجد القريبة", symbol: "building.columns",
                         detail: "بحث حقيقي بالموقع أو المدينة؛ لن تُعرض أسماء أو مواقيت إقامة غير حقيقية.")
+            NavigationLink {
+                SourcesView()
+            } label: {
+                WaqarSurface {
+                    HStack {
+                        Label("المصادر والتراخيص", systemImage: "doc.text.magnifyingglass").font(.headline)
+                        Spacer()
+                        Image(systemName: "chevron.left").foregroundStyle(WaqarPalette.muted).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(WaqarPalette.ink)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("more.sources")
             WaqarEmptyState(symbol: "checkmark.seal", title: "خصوصية البيانات",
                             explanation: "تُخزّن متابعة القرآن والختمة والصلاة على جهازك فقط. لا حساب ولا إعلانات ولا تتبّع.")
             if let message = session.errorMessage {
@@ -62,6 +76,7 @@ struct MoreScreen: View {
             Text("الإصدار \(appVersion)")
                 .font(.footnote).foregroundStyle(WaqarPalette.muted)
                 .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("more.version")
         }
     }
 

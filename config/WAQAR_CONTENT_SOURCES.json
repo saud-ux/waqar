@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "updated": "2026-10-26",
+  "rule": "Each gate is independent. A passing importer or compiled build never implies rights, human review or release readiness. No license or review is recorded here unless evidence exists.",
+  "sources": [
+    {
+      "id": "quran_text_hafs_kfgqpc_v15",
+      "content_type": "quran_text",
+      "provider": "King Fahd Glorious Quran Printing Complex (مجمع الملك فهد لطباعة المصحف الشريف)",
+      "dataset": "الخط الحاسوبي يونيكود (رواية حفص) — Unicode Uthmanic Font (Hafs Narration)",
+      "narration": "حفص عن عاصم",
+      "version": "15.0",
+      "source_url": "https://qurancomplex.gov.sa/quran-dev/",
+      "download_url": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+      "retrieved_utc": "2026-10-26T19:29:59Z",
+      "archive_bytes": 10155774,
+      "archive_sha256": "227e6b1564d980f2bd09c2c35ebfb0330ac268c79a7c247cd1ab665bc635f245",
+      "archive_sha256_published_by_provider": "227E6B1564D980F2BD09C2C35EBFB0330AC268C79A7C247CD1AB665BC635F245",
+      "imported_member": "kfgqpc_hafs_v30-data/kfgqpc_hafs_v30.json",
+      "imported_member_sha256": "d7adf8aeeef5a7b6798060706a55735dffbcdb542b290a3907bd9f70c498f4d3",
+      "attribution": "نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة",
+      "license_evidence": "Portal states the font/data 'يمكن استخدامه في تطوير التطبيقات والبرمجيات'. Font EULA embedded in kfgqpc_hafs_v30.ttf (free Use/Copy/Distribute; no selling, modifying or reverse engineering); verbatim copy in App/Resources/Quran/KFGQPC_FONT_LICENSE.txt.",
+      "rights_decision": "Owner approved bundling the exact, unmodified text and font in the free app and accepted the font EULA on 2026-10-26 (progressive/phase-05/data/RIGHTS_APPROVAL_KFGQPC_HAFS_v15.json). Not a separate written grant from KFGQPC.",
+      "gates": {
+        "source_verified": true,
+        "content_integrity_verified": true,
+        "rights_verified": "owner_approved",
+        "human_review_approved": "owner_approved_exact_official_text__no_verse_by_verse_proofreading",
+        "ready_for_release": "internal_beta"
+      },
+      "evidence": ["docs/content/QURAN_HAFS_VALIDATION_REPORT.md", "docs/content/CONTENT_SOURCES_REPORT.md"]
+    },
+    {
+      "id": "quran_font_kfgqpc_hafs_v30",
+      "content_type": "font",
+      "provider": "King Fahd Glorious Quran Printing Complex",
+      "version": "Version 3.0 (font inside dataset v15.0)",
+      "license_evidence": "Embedded EULA (name table IDs 0 and 13), copied verbatim to App/Resources/Quran/KFGQPC_FONT_LICENSE.txt",
+      "gates": {"source_verified": true, "content_integrity_verified": true, "rights_verified": "owner_accepted_eula", "human_review_approved": "not_applicable", "ready_for_release": "internal_beta"}
+    },
+    {
+      "id": "adhkar_hisn_almuslim_candidates",
+      "content_type": "adhkar",
+      "provider": "حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني",
+      "source_url": "https://risala.prh.gov.sa/ar/content/51",
+      "secondary_source_url": "https://ebook.moia.gov.sa/lib/book/77",
+      "retrieved_utc": "2026-10-26",
+      "candidates": 34,
+      "source_categories": 18,
+      "license_evidence": null,
+      "rights_decision": "No written reproduction permission found. Risala al-Haramayn page reachable; the MOIA e-book page timed out from the build environment.",
+      "gates": {"source_verified": "partial_reference_links_only", "content_integrity_verified": false, "rights_verified": false, "human_review_approved": false, "ready_for_release": false},
+      "evidence": ["docs/content/ADHKAR_REVIEW_REPORT.md"]
+    },
+    {
+      "id": "recitations_mp3quran_metadata",
+      "content_type": "audio_catalog_metadata",
+      "provider": "MP3Quran.net",
+      "source_url": "https://www.mp3quran.net/api/v3/reciters?language=ar",
+      "retrieved_utc": "2026-10-26T19:40:00Z",
+      "snapshot": "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/mp3quran_approved_reciters_snapshot.json",
+      "permissions": {
+        "browse_metadata": "public developer API (no written terms)",
+        "stream": false,
+        "download_offline": false,
+        "bundle_redistribute": false
+      },
+      "rights_decision": "Owner decision 2026-10-26: keep streaming and downloads disabled until written permission is obtained. No audio is bundled.",
+      "gates": {"source_verified": true, "content_integrity_verified": "metadata_only", "rights_verified": false, "human_review_approved": "not_applicable", "ready_for_release": "metadata_only"}
+    },
+    {
+      "id": "adhan_voices",
+      "content_type": "adhan_audio",
+      "preferred_voices": ["ناصر القطامي", "ياسر الدوسري"],
+      "license_evidence": null,
+      "gates": {"source_verified": false, "content_integrity_verified": false, "rights_verified": false, "human_review_approved": "not_applicable", "ready_for_release": false},
+      "note": "Separate from Quran reciters. No adhan audio bundled; notifications use the system sound (Phase 06)."
+    }
+  ],
+  "bundled_files": {
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite": "0a1c9bbe075e913a033948d069b751a12f6f8e31b7d0b015ecedbd4d77399d34",
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/kfgqpc_hafs_v30.ttf": "9ccd82324319bfe9e57efd34c830770ce86655f01661ca06b50e3b0c20073c57",
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/KFGQPC_FONT_LICENSE.txt": "c8ef88fcc58f0f04be40fd3036eeef7e2a9881f07eff5b64af5e16aee76f1d0a"
+  }
+}

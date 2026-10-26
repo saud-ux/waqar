@@ -30,3 +30,8 @@ progressive/phase-08/WaqarXcodeStarter/App/Assets.xcassets/** -text
 *.jpg binary
 *.jpeg binary
 *.pdf binary
+
+# Checksum-pinned bundled content (config/WAQAR_CONTENT_SOURCES.json): store byte-for-byte.
+progressive/phase-08/WaqarXcodeStarter/App/Resources/** -text
+*.sqlite binary
+*.ttf binary

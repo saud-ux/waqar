@@ -4,12 +4,15 @@ import WaqarPresentationCore
 @main
 struct WaqarApp: App {
     @StateObject private var session = WaqarSession()
+    /// Bundled official Quran text (read-only, opened once).
+    @StateObject private var quran = WaqarQuranLibrary()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             WaqarRootView()
                 .environmentObject(session)
+                .environmentObject(quran)
                 .environment(\.layoutDirection, .rightToLeft)
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)

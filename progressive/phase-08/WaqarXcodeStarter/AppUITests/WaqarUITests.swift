@@ -81,7 +81,7 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
-        XCTAssertTrue(text("المصحف برواية حفص").exists, "Quran stays gated until the official text is imported")
+        XCTAssertTrue(text("المصحف برواية حفص").exists, "official-source card is shown")
         XCTAssertTrue(text("تقدم الختمة").exists)
         snapshot("02-quran")
 
@@ -221,5 +221,138 @@ final class WaqarUITests: XCTestCase {
         openTab("الصلاة")
         reveal(app.buttons["أُدّيت صلاة العشاء"])
         snapshot("09-prayer-accessibility-xxxl")
+    }
+
+    // MARK: - Phase 05: official Quran reader, reciters, safe area
+
+    private func back() {
+        // The system back button: any navigation-bar button that is not the reader's own toolbar item.
+        let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier != %@", "reader.bookmarkPage")).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+    }
+
+    private func pageLabel() -> String { plain(app.staticTexts["reader.pageLabel"].label) }
+
+    /// Opens a surah from the index, pages forward, and checks the saved position survives relaunch.
+    func testQuranReaderNavigatesAndRestoresPositionAfterRelaunch() {
+        launch()
+        openTab("القرآن")
+        let index = app.buttons["quran.index"]
+        reveal(index)
+        index.tap()
+        XCTAssertTrue(app.buttons["surah.2"].waitForExistence(timeout: 10))
+        snapshot("10-quran-index")
+        app.buttons["surah.2"].tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٢ "), "al-Baqarah starts on page 2: \(pageLabel())")
+        snapshot("11-quran-reader-page-2")
+        let next = app.buttons["reader.next"]
+        reveal(next)
+        next.tap()
+        let moved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "الصفحة ٣"),
+                                              object: app.staticTexts["reader.pageLabel"])
+        XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 10), .completed)
+        back(); back()
+        let resume = app.staticTexts["quran.resumeLine"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(resume.label).contains("الصفحة ٣"), "position saved: \(plain(resume.label))")
+
+        app.terminate()
+        launch()
+        openTab("القرآن")
+        XCTAssertTrue(app.staticTexts["quran.resumeLine"].waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(app.staticTexts["quran.resumeLine"].label).contains("الصفحة ٣"), "restored after relaunch")
+        app.buttons["quran.resume"].tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٣ "), "resume opens the saved page: \(pageLabel())")
+    }
+
+    /// Adds a bookmark from the reader, sees it on the Quran tab, deletes it.
+    func testBookmarkCanBeAddedAndDeleted() {
+        launch()
+        openTab("القرآن")
+        // Normalize: remove bookmarks left by an earlier run.
+        while app.buttons["bookmark.delete"].firstMatch.exists {
+            reveal(app.buttons["bookmark.delete"].firstMatch)
+            app.buttons["bookmark.delete"].firstMatch.tap()
+            app.buttons["حذف"].tap()
+        }
+        reveal(app.buttons["quran.index"])
+        app.buttons["quran.index"].tap()
+        XCTAssertTrue(app.buttons["surah.1"].waitForExistence(timeout: 10))
+        app.buttons["surah.1"].tap()
+        let add = app.buttons["reader.bookmarkPage"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        back(); back()
+        let open = app.buttons["bookmark.open"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "bookmark listed on the Quran tab")
+        snapshot("12-quran-bookmark")
+        let delete = app.buttons["bookmark.delete"].firstMatch
+        reveal(delete)
+        delete.tap()
+        app.buttons["حذف"].tap()
+        XCTAssertFalse(app.buttons["bookmark.open"].firstMatch.waitForExistence(timeout: 3), "bookmark deleted")
+    }
+
+    /// Offline search over the official text opens the matching page.
+    func testOfflineSearchFindsTheOfficialVerse() {
+        launch()
+        openTab("القرآن")
+        reveal(app.buttons["quran.search"])
+        app.buttons["quran.search"].tap()
+        let field = app.textFields["search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("الحمد لله رب العالمين")
+        let result = app.buttons["search.result"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10), "official verse found offline")
+        snapshot("13-quran-search")
+        result.tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+    }
+
+    /// The five approved reciters stay listed in order; nothing is playable without a written grant.
+    func testRecitersListFiveApprovedNamesAndNoPlayableAudio() {
+        launch()
+        openTab("القرآن")
+        let link = app.buttons["quran.recitations"]
+        reveal(link)
+        link.tap()
+        for key in ["yasser_aldossary", "omar_bin_diya", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
+            XCTAssertTrue(app.buttons["reciter.\(key)"].waitForExistence(timeout: 10), "reciter \(key) listed")
+        }
+        XCTAssertTrue(plain(app.buttons["reciter.omar_bin_diya"].label).contains("غير متوفر في المصدر"))
+        app.buttons["reciter.yasser_aldossary"].tap()
+        let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "تشغيل")).firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        XCTAssertFalse(play.isEnabled, "playback disabled until written permission")
+        snapshot("14-reciters")
+    }
+
+    /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
+    /// control near the bottom stays reachable.
+    func testBottomContentScrollsClearOfTheTabBar() {
+        launch()
+        let tabBar = app.tabBars.firstMatch
+        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
+        let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
+            ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
+            ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
+            ("الأذكار", app.staticTexts["مراجعة حصن المسلم"], app.buttons["أذكار الصباح"]),
+            ("الصلاة", app.staticTexts["القبلة"], app.buttons["أُدّيت صلاة العشاء"]),
+            ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
+        ]
+        for item in cases {
+            openTab(item.tab)
+            XCTAssertTrue(item.control.waitForExistence(timeout: 10), "\(item.tab) control exists")
+            reveal(item.control)
+            for _ in 0..<6 { app.swipeUp() }
+            XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
+            XCTAssertLessThanOrEqual(item.last.frame.maxY, tabBar.frame.minY + 1,
+                                     "\(item.tab): last content ends above the tab bar")
+            XCTAssertTrue(item.last.isHittable, "\(item.tab): last content visible")
+        }
     }
 }

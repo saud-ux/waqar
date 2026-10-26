@@ -6,6 +6,7 @@ import WaqarPrayerCore
 /// next prayer → day strip → four shortcuts → continue reading → adhkar + khatma → verse of the day.
 struct HomeScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var tab: WaqarTab
 
@@ -48,6 +49,9 @@ struct HomeScreen: View {
         }
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.28), radius: 5)
+        // The header still follows Dynamic Type but stops growing at accessibility1, so at the
+        // largest sizes it no longer pushes the next-prayer card off screen (P04 screenshot 07).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(16)
         .padding(.bottom, 72)
         .frame(maxWidth: .infinity, minHeight: 196, alignment: .topLeading)
@@ -61,7 +65,7 @@ struct HomeScreen: View {
         return LazyVGrid(columns: columns, spacing: 10) {
             quickAction("القرآن", symbol: "book.fill", target: .quran)
             quickAction("الأذكار", symbol: "hands.sparkles.fill", target: .adhkar)
-            quickAction("مواقيت الصلاة", symbol: "building.columns.fill", target: .prayer)
+            quickAction("مواقيت الصلاة", symbol: "clock.fill", target: .prayer)
             // Qibla lives in the Prayer section (spec §28; widget deep link waqar://qibla → prayer).
             quickAction("القبلة", symbol: "location.north.circle.fill", target: .prayer)
         }
@@ -102,14 +106,14 @@ struct HomeScreen: View {
                         Text("متابعة القراءة").font(.caption.weight(.semibold)).foregroundStyle(WaqarPalette.muted)
                         if let position = session.readingPosition {
                             Text("الصفحة \(WaqarArabic.digits(position.pageNumber))").font(.headline)
-                            Text("السورة \(WaqarArabic.digits(position.surahNumber)) · الآية \(WaqarArabic.digits(position.ayahNumber))")
+                            Text("\(library.surahTitle(position.surahNumber)) · الآية \(WaqarArabic.digits(position.ayahNumber))")
                                 .font(.caption)
                             ProgressView(value: Double(position.pageNumber), total: 604)
                                 .tint(WaqarPalette.forest)
                                 .accessibilityHidden(true)
                         } else {
                             Text("لم تبدأ القراءة بعد").font(.headline)
-                            Text("تُتاح القراءة بعد استيراد المصحف الرسمي.")
+                            Text(library.isAvailable ? "ابدأ القراءة من سورة الفاتحة." : "تُتاح القراءة بعد استيراد المصحف الرسمي.")
                                 .font(.caption).foregroundStyle(WaqarPalette.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -150,6 +154,7 @@ struct HomeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("يفتح الأذكار")
+        .accessibilityIdentifier("home.adhkarCard")
     }
 
     private var khatmaCard: some View {
@@ -159,8 +164,11 @@ struct HomeScreen: View {
                     .font(.subheadline.weight(.bold))
                 HStack(spacing: 10) {
                     WaqarProgressRing(fraction: session.khatmaFraction) {
-                        Text(WaqarArabic.percent(session.khatmaFraction))
+                        Text(WaqarArabic.progressPercent(session.khatmaFraction))
                             .font(.caption2.weight(.bold))
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.6)
+                            .padding(4)
                     }
                     .frame(width: 52, height: 52)
                     Text("\(WaqarArabic.digits(session.confirmedPages)) من ٦٠٤ صفحات مؤكدة")
@@ -171,6 +179,6 @@ struct HomeScreen: View {
             .foregroundStyle(WaqarPalette.ink)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(WaqarArabic.percent(session.khatmaFraction))
+        .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
     }
 }
