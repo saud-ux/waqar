@@ -63,8 +63,9 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
 }
 
 public enum WaqarWidgetStorage {
-    /// Change this identifier along with App Group entitlements in both targets.
-    public static let appGroup = "group.com.example.waqar"
+    /// Must equal the App Group in App/Waqar.entitlements and Widgets/WaqarWidgets.entitlements.
+    /// Data sharing works only after the group is registered with Apple and both targets are signed.
+    public static let appGroup = "group.com.saudux.waqar"
     public static let snapshotKey = "waqar.widget.snapshot.v1"
 
     public static func load(from defaults: UserDefaults?) -> WaqarWidgetSnapshot? {
