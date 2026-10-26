@@ -54,7 +54,7 @@ final class WaqarSession: ObservableObject {
 
     private(set) var cityCatalog: WaqarCityCatalog?
     /// Supplies the official surah name for the daily-Quran reminder (set by the app root).
-    var surahName: (Int) -> String? = { _ in nil }
+    var surahName: @MainActor (Int) -> String? = { _ in nil }
 
     private var store: WaqarLocalStateStore?
     private let driver = WaqarLocationDriver()

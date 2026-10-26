@@ -101,15 +101,26 @@ targets:
     deploymentTarget: '17.0'
     sources:
     - path: AppTests
+      excludes:
+      - Fixtures/**
     - path: App/Services/WaqarAdhanSwiftAdapter.swift
     - path: App/Services/WaqarQuranLibrary.swift
     - path: App/Services/WaqarContentCatalogs.swift
     - path: App/Services/WaqarRecitationPlayer.swift
+    # Phase 06: permission mappings and the RTL search field are tested on the Simulator.
+    - path: App/Services/WaqarLocalNotificationAdapter.swift
+    - path: App/Services/WaqarLocationDriver.swift
+    - path: App/Components/WaqarRTLTextField.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite
       buildPhase: resources
     - path: App/Resources/Audio/mp3quran_approved_reciters_snapshot.json
+      buildPhase: resources
+    - path: App/Resources/Cities/waqar_cities.json
+      buildPhase: resources
+    # Official KACST Umm al-Qura reference (progressive/phase-07/tools/fetch_umq_reference.py).
+    - path: AppTests/Fixtures/umq_kacst_reference_2026.csv
       buildPhase: resources
     settings:
       base:

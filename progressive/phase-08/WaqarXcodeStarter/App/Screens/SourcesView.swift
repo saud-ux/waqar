@@ -22,6 +22,14 @@ struct SourcesView: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .multilineTextAlignment(.leading)
             }
+            Section("مواقيت الصلاة والمدن") {
+                Text("تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية).")
+                    .font(.subheadline)
+                Text("بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0).")
+                    .font(.subheadline)
+                Link("ترخيص CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                Link("GeoNames", destination: URL(string: "https://www.geonames.org/")!)
+            }
             Section("التلاوات") {
                 Text("أسماء القرّاء وتوفّر السور مأخوذة من فهرس MP3Quran.net (بيانات وصفية فقط). لا يتضمن التطبيق تسجيلات صوتية، والتشغيل غير مفعّل حتى الحصول على إذن مكتوب.")
                     .font(.subheadline)

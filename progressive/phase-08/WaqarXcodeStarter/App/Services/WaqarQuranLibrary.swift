@@ -85,6 +85,17 @@ final class WaqarQuranLibrary: ObservableObject {
         juzStarts.last(where: { $0.page <= page })?.juz ?? 1
     }
 
+    /// Display-only line-breaking aid (Phase 05 screenshot 11): a WORD JOINER (U+2060) after the
+    /// space that precedes the end-of-ayah mark, so "۝ + number" never wraps onto a line of its own
+    /// (UAX #14 rule LB11 forbids a break on either side of U+2060). Every official scalar is kept,
+    /// in order; removing U+2060 returns the stored text exactly. The data and font are untouched.
+    nonisolated static func displayText(_ uthmani: String) -> String {
+        var scalars = Array(uthmani.unicodeScalars)
+        guard let mark = scalars.lastIndex(of: "\u{06DD}"), mark > 0, scalars[mark - 1] == " " else { return uthmani }
+        scalars.insert("\u{2060}", at: mark)
+        return String(String.UnicodeScalarView(scalars))
+    }
+
     func shouldShowBasmalaHeading(beforeSurah surah: Int) -> Bool {
         surah != 1 && surah != 9 && basmalaHeading != nil
     }

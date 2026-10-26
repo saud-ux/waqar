@@ -13,8 +13,11 @@ final class WaqarUITests: XCTestCase {
 
     /// `showLocationChoice` overrides the app's `waqar.didShowLocationChoice` flag through
     /// the launch-argument defaults domain, so each test starts in a known state.
-    private func launch(showLocationChoice: Bool = false, extraArguments: [String] = []) {
-        app.launchArguments = ["-waqar.didShowLocationChoice", showLocationChoice ? "NO" : "YES"] + extraArguments
+    /// `resetPrayerSettings` clears the saved city, calculation, iqama and reminder choices
+    /// (WaqarSession honours it only when passed as a launch argument); relaunch checks pass false.
+    private func launch(showLocationChoice: Bool = false, resetPrayerSettings: Bool = true, extraArguments: [String] = []) {
+        app.launchArguments = ["-waqar.didShowLocationChoice", showLocationChoice ? "NO" : "YES",
+                               "-waqar.uitest.resetPrayerSettings", resetPrayerSettings ? "YES" : "NO"] + extraArguments
         app.launch()
     }
 
@@ -67,8 +70,9 @@ final class WaqarUITests: XCTestCase {
         let notNow = app.buttons["ليس الآن"]
         XCTAssertTrue(notNow.waitForExistence(timeout: 30))
         XCTAssertTrue(text("مواقيت الصلاة في مدينتك").exists)
-        XCTAssertTrue(app.buttons["السماح أثناء الاستخدام"].exists)
-        XCTAssertTrue(app.buttons["السماح دائمًا"].exists)
+        XCTAssertTrue(app.buttons["تحديد الموقع أثناء الاستخدام"].exists)
+        XCTAssertTrue(app.buttons["السماح بالتحديثات أثناء السفر (دائمًا)"].exists)
+        XCTAssertTrue(app.buttons["اختيار المدينة يدويًا"].exists, "manual city is always offered (D10)")
         snapshot("00-location-choice")
         notNow.tap()
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10))
@@ -111,7 +115,8 @@ final class WaqarUITests: XCTestCase {
 
         openTab("المزيد")
         XCTAssertTrue(text("الإشعارات").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["طلب إذن الإشعارات"].exists)
+        XCTAssertTrue(app.buttons["more.notifications"].exists)
+        XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
         XCTAssertGreaterThanOrEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "قريبًا")).count, 1,
                                     "unbuilt features are marked as coming later")
         snapshot("05-more")
@@ -363,5 +368,145 @@ final class WaqarUITests: XCTestCase {
                                      "\(item.tab): last content ends above the tab bar")
             XCTAssertTrue(item.last.isHittable, "\(item.tab): last content visible")
         }
+    }
+
+    // MARK: - Phase 06: city, prayer times, iqama, notifications, permissions
+
+    private func element(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+    /// Picks a city from the bundled list with an offline search (ة/ه folding), sees real times and a
+    /// live countdown, and finds the city again after relaunch.
+    func testManualCityOfflineSearchShowsTimesAndSurvivesRelaunch() {
+        launch()
+        openTab("الصلاة")
+        XCTAssertGreaterThan(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0)
+        let choose = app.buttons["prayer.chooseCity"]
+        reveal(choose)
+        choose.tap()
+        let field = app.textFields["city.search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("zzqx")
+        XCTAssertTrue(element("city.noResults").waitForExistence(timeout: 5), "clear empty state")
+        field.buttons.firstMatch.tap()   // clear
+        field.typeText("جده")
+        let result = app.buttons.matching(identifier: "city.result").firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(result.label).hasPrefix("جدة"), "Arabic folding found جدة: \(plain(result.label))")
+        XCTAssertTrue(plain(result.label).contains("السعودية"), "country shown with each city")
+        snapshot("15-city-picker")
+        result.tap()
+        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"))
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0,
+                       "times are computed for the chosen city")
+        XCTAssertTrue(plain(element("prayer.methodLine").label).contains("أم القرى"), "Saudi default method disclosed")
+        XCTAssertTrue(element("next.countdown").exists, "next prayer countdown")
+        snapshot("16-prayer-jeddah")
+        openTab("الرئيسية")
+        XCTAssertTrue(element("next.prayerName").waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(element("home.city").label).contains("جدة"))
+        snapshot("17-home-countdown")
+
+        app.terminate()
+        launch(resetPrayerSettings: false)
+        openTab("الصلاة")
+        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"), "manual city survives relaunch")
+    }
+
+    /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
+    func testIqamaSettingPersistsAcrossRelaunch() {
+        launch()
+        openTab("المزيد")
+        let settings = app.buttons["more.prayerSettings"]
+        reveal(settings)
+        settings.tap()
+        let iqama = app.buttons["settings.iqama"]
+        reveal(iqama)
+        iqama.tap()
+        let fajr = app.switches["iqama.toggle.fajr"]
+        XCTAssertTrue(fajr.waitForExistence(timeout: 10))
+        XCTAssertEqual(fajr.value as? String, "0", "off until the user configures it")
+        fajr.switches.firstMatch.tap()
+        XCTAssertTrue(app.steppers["iqama.minutes.fajr"].waitForExistence(timeout: 5))
+        snapshot("18-iqama-settings")
+
+        app.terminate()
+        launch(resetPrayerSettings: false)
+        openTab("المزيد")
+        reveal(app.buttons["more.prayerSettings"])
+        app.buttons["more.prayerSettings"].tap()
+        reveal(app.buttons["settings.iqama"])
+        app.buttons["settings.iqama"].tap()
+        let restored = app.switches["iqama.toggle.fajr"]
+        XCTAssertTrue(restored.waitForExistence(timeout: 10))
+        XCTAssertEqual(restored.value as? String, "1", "configured iqama survived relaunch")
+        restored.switches.firstMatch.tap()
+        XCTAssertEqual(restored.value as? String, "0", "and can be deleted")
+    }
+
+    /// The notification screen reports iOS's real permission (never granted in UI tests) and does
+    /// not pre-enable any category before permission is granted.
+    func testNotificationSettingsShowTheRealPermissionState() {
+        launch()
+        openTab("المزيد")
+        let link = app.buttons["more.notifications"]
+        reveal(link)
+        link.tap()
+        let status = element("notifications.status")
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(plain(status.label), "لم يُطلب الإذن بعد.")
+        let adhan = app.switches["notice.adhan"]
+        XCTAssertTrue(adhan.waitForExistence(timeout: 5))
+        XCTAssertEqual(adhan.value as? String, "0", "no category is enabled before permission")
+        snapshot("19-notification-settings")
+    }
+
+    /// Location permission is requested only after the user's tap; after a denial the app explains
+    /// it and offers iOS Settings instead of asking again.
+    func testLocationDenialOffersSettingsWithoutRepeatedPrompts() {
+        app.resetAuthorizationStatus(for: .location)
+        launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 2), "no prompt before a choice")
+        openTab("الصلاة")
+        let use = app.buttons["prayer.useLocation"]
+        reveal(use)
+        use.tap()
+        let alert = springboard.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "iOS asks only after the tap")
+        let deny = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Don", "عدم")).firstMatch
+        XCTAssertTrue(deny.exists)
+        deny.tap()
+        let settings = app.buttons["prayer.settings"]
+        reveal(settings)
+        settings.tap()
+        XCTAssertTrue(app.buttons["settings.openSystemSettings"].waitForExistence(timeout: 10), "iOS Settings path offered")
+        app.buttons["settings.locationWhenInUse"].tap()
+        XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 3), "no repeated prompt after denial")
+        snapshot("20-location-denied")
+        app.resetAuthorizationStatus(for: .location)
+    }
+
+    /// Reader at the largest text size: the page scrolls under the navigation bar, not the status bar,
+    /// and the search field still accepts Arabic.
+    func testQuranReaderAndSearchAtLargestTextSize() {
+        launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        openTab("القرآن")
+        reveal(app.buttons["quran.search"])
+        app.buttons["quran.search"].tap()
+        let field = app.textFields["search.field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("رب العالمين")
+        XCTAssertTrue(app.buttons["search.result"].firstMatch.waitForExistence(timeout: 10))
+        snapshot("21-quran-search-xxxl")
+        app.buttons["search.result"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(app.navigationBars.firstMatch.exists, "reader keeps its navigation bar while scrolling")
+        snapshot("22-reader-scrolled-xxxl")
     }
 }

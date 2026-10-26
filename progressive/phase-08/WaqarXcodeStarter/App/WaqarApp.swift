@@ -18,7 +18,11 @@ struct WaqarApp: App {
                 .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
                 .preferredColorScheme(.light) // Approved light design; dark mode follows later QA.
-                .task { await session.loadPersistedData() }
+                .task {
+                    // The daily-Quran reminder names the resume point with the official surah name.
+                    session.surahName = { [weak quran] number in quran?.surah(number)?.nameArabic }
+                    await session.loadPersistedData()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session.refreshWhenOpened() }
@@ -30,6 +34,8 @@ struct WaqarRootView: View {
     @State private var tab: WaqarTab = .home
     @AppStorage("waqar.didShowLocationChoice") private var didShowLocationChoice = false
     @State private var showLocationChoice = false
+    @State private var showCityPicker = false
+    @State private var cityPickerAfterChoice = false
     @EnvironmentObject private var session: WaqarSession
     var body: some View {
         TabView(selection: $tab) {
@@ -46,39 +52,70 @@ struct WaqarRootView: View {
         }
         .background(WaqarPalette.ivory)
         .onAppear {
+            // Home first, no mandatory onboarding: the choice is a small, dismissible sheet over Home.
             if !didShowLocationChoice { showLocationChoice = true }
         }
-        .sheet(isPresented: $showLocationChoice) {
-            ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text("مواقيت الصلاة في مدينتك").font(.title2.weight(.bold))
-                Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من الإعدادات.")
-                    .foregroundStyle(WaqarPalette.muted)
-                Button("السماح أثناء الاستخدام") {
-                    didShowLocationChoice = true
-                    showLocationChoice = false
-                    session.chooseLocation(allowAlways: false)
-                }.buttonStyle(.borderedProminent)
-                Button("السماح دائمًا") {
-                    didShowLocationChoice = true
-                    showLocationChoice = false
-                    session.chooseLocation(allowAlways: true)
-                }.buttonStyle(.bordered)
-                Button("ليس الآن") {
-                    didShowLocationChoice = true
-                    showLocationChoice = false
-                }
-                .foregroundStyle(WaqarPalette.muted)
+        .sheet(isPresented: $showLocationChoice, onDismiss: {
+            if cityPickerAfterChoice {
+                cityPickerAfterChoice = false
+                showCityPicker = true
             }
-            .tint(WaqarPalette.forest)
-            .padding(25)
-            }
-            // .large keeps all three choices reachable at accessibility text sizes.
-            .presentationDetents([.medium, .large])
-            .environment(\.layoutDirection, .rightToLeft)
+        }) {
+            locationChoice
+        }
+        .sheet(isPresented: $showCityPicker) {
+            NavigationStack { CityPickerView() }
+                .environment(\.layoutDirection, .rightToLeft)
         }
         .onOpenURL { url in
             if let target = WaqarTab.forDeepLink(url) { tab = target }
         }
+    }
+
+    /// No permission is requested until the user taps one of the first two choices.
+    private var locationChoice: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("مواقيت الصلاة في مدينتك").font(.title2.weight(.bold))
+                Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة.")
+                    .foregroundStyle(WaqarPalette.muted)
+                Button {
+                    finishChoice()
+                    session.chooseLocation(allowAlways: false)
+                } label: {
+                    Text("تحديد الموقع أثناء الاستخدام").foregroundStyle(.white).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                Button {
+                    finishChoice()
+                    session.chooseLocation(allowAlways: true)
+                } label: {
+                    Text("السماح بالتحديثات أثناء السفر (دائمًا)").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                Text("مع «دائمًا» قد يحدّث iOS مدينتك بعد السفر، دون ضمان تحديث فوري.")
+                    .font(.caption).foregroundStyle(WaqarPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    cityPickerAfterChoice = true
+                    finishChoice()
+                } label: {
+                    Text("اختيار المدينة يدويًا").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                Button("ليس الآن") { finishChoice() }
+                    .foregroundStyle(WaqarPalette.muted)
+            }
+            .tint(WaqarPalette.forest)
+            .padding(25)
+        }
+        // .large keeps every choice reachable at accessibility text sizes.
+        .presentationDetents([.medium, .large])
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private func finishChoice() {
+        didShowLocationChoice = true
+        showLocationChoice = false
     }
 }

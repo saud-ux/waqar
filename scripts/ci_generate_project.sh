@@ -48,6 +48,8 @@ required=(
   "$PROJECT_DIR/App/Resources/Quran/waqar_hafs.sqlite"
   "$PROJECT_DIR/App/Resources/Quran/kfgqpc_hafs_v30.ttf"
   "$PROJECT_DIR/App/Resources/Audio/mp3quran_approved_reciters_snapshot.json"
+  "$PROJECT_DIR/App/Resources/Cities/waqar_cities.json"
+  "$PROJECT_DIR/AppTests/Fixtures/umq_kacst_reference_2026.csv"
   "$PROJECT_DIR/AppTests"
   "$PROJECT_DIR/AppUITests"
   "$ROOT/config/WAQAR_NOTIFICATION_COPY_AR.json"
