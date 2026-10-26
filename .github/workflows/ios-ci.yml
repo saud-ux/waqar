@@ -77,25 +77,34 @@ jobs:
       - name: Swift package tests (7 packages, macOS host)
         run: |
           set -o pipefail
+          packages=(progressive/phase-02 progressive/phase-03 progressive/phase-04 progressive/phase-05
+                    progressive/phase-06 progressive/phase-07 progressive/phase-08/WaqarPresentationCore)
           failed=""
           total=0
+          reported=0
           echo "| Package | XCTest result |" > build/logs/package-tests.md
           echo "|---|---|" >> build/logs/package-tests.md
-          for pkg in progressive/phase-02 progressive/phase-03 progressive/phase-04 progressive/phase-05 \
-                     progressive/phase-06 progressive/phase-07 progressive/phase-08/WaqarPresentationCore; do
+          for pkg in "${packages[@]}"; do
             name=$(basename "$pkg")
             log="build/logs/swift-test-$name.log"
             echo "::group::swift test $pkg"
             (cd "$pkg" && swift test --scratch-path "$GITHUB_WORKSPACE/build/spm/$name") 2>&1 | tee "$log" || failed="$failed $pkg"
             echo "::endgroup::"
-            line=$(grep -E 'Executed [0-9]+ tests?, with [0-9]+ failures?' "$log" | tail -1 | sed -E 's/^ +//' || true)
-            count=$(echo "$line" | sed -E 's/^Executed ([0-9]+) .*/\1/')
-            total=$((total + ${count:-0}))
+            # XCTest's final summary line ("Executed N tests, with F failures ...") starts with a tab.
+            line=$(grep -E 'Executed [0-9]+ tests?, with [0-9]+ failures?' "$log" | tail -1 | sed -E 's/^[[:space:]]+//' || true)
+            count=$(printf '%s\n' "$line" | sed -nE 's/^Executed ([0-9]+) tests?, with 0 failures.*/\1/p')
+            if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -gt 0 ]; then
+              total=$((total + count))
+              reported=$((reported + 1))
+            else
+              failed="$failed $pkg(no passing XCTest summary)"
+            fi
             echo "| \`$pkg\` | ${line:-no XCTest summary} |" >> build/logs/package-tests.md
           done
-          echo "| **Total executed** | **$total** |" >> build/logs/package-tests.md
+          echo "| **Total executed ($reported of ${#packages[@]} packages)** | **$total** |" >> build/logs/package-tests.md
           cat build/logs/package-tests.md
           [ -z "$failed" ] || { echo "::error::swift test failed in:$failed"; exit 1; }
+          [ "$reported" -eq "${#packages[@]}" ] || { echo "::error::only $reported of ${#packages[@]} packages reported results"; exit 1; }
 
       - name: Generate Xcode project
         run: bash scripts/ci_generate_project.sh
