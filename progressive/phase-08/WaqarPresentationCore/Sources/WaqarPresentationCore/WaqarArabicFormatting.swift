@@ -53,4 +53,9 @@ public enum WaqarArabic {
     public static func pages(_ value: Int) -> String {
         count(value, singular: "صفحة", dual: "صفحتان", plural: "صفحات")
     }
+
+    /// "آية" with correct agreement: 1 → "آية واحدة", 2 → "آيتان", 7 → "٧ آيات", 286 → "٢٨٦ آية".
+    public static func ayahs(_ value: Int) -> String {
+        count(value, singular: "آية", dual: "آيتان", plural: "آيات")
+    }
 }

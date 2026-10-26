@@ -49,6 +49,15 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.pages(604), "٦٠٤ صفحات")
         XCTAssertEqual(WaqarArabic.pages(0), "٠ صفحة")
     }
+    func testAyahCountAgreementForSurahIndex() {
+        XCTAssertEqual(WaqarArabic.ayahs(7), "٧ آيات", "al-Fatihah")
+        XCTAssertEqual(WaqarArabic.ayahs(3), "٣ آيات", "the shortest surahs")
+        XCTAssertEqual(WaqarArabic.ayahs(110), "١١٠ آيات", "al-Kahf: last two digits decide")
+        XCTAssertEqual(WaqarArabic.ayahs(286), "٢٨٦ آية", "al-Baqarah")
+        XCTAssertEqual(WaqarArabic.ayahs(6236), "٦٢٣٦ آية")
+        XCTAssertEqual(WaqarArabic.ayahs(1), "آية واحدة")
+        XCTAssertEqual(WaqarArabic.ayahs(2), "آيتان")
+    }
     func testArabicLocaleUsesArabicIndicDigitsForTimes() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Asia/Riyadh")!

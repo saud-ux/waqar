@@ -32,7 +32,7 @@ struct QuranIndexView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(library.surahTitle(surah.number))
                                         .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .headline))
-                                    Text("\(WaqarArabic.digits(surah.ayahCount)) آية · الصفحة \(WaqarArabic.digits(surah.firstPage))")
+                                    Text("\(WaqarArabic.ayahs(surah.ayahCount)) · الصفحة \(WaqarArabic.digits(surah.firstPage))")
                                         .font(.caption).foregroundStyle(WaqarPalette.muted)
                                 }
                             }

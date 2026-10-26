@@ -61,7 +61,7 @@ jobs:
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
       # Minimum executed-test counts. A drop (removed/skipped suite) fails CI; raise them as tests are added.
-      PACKAGE_TESTS_MIN: 170
+      PACKAGE_TESTS_MIN: 171
       IOS_TESTS_MIN: 38
     steps:
       - name: Check out
