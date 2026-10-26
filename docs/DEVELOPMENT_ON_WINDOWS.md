@@ -39,8 +39,14 @@ python -X utf8 research/tools/waqar_preflight.py
 
 - **Source of truth:** `progressive/phase-08/WaqarXcodeStarter/project.yml`. Edit it on Windows; never commit a generated `.xcodeproj`, which is git-ignored.
 - **Generation:** `scripts/ci_generate_project.sh` runs on macOS only. It installs pinned XcodeGen (checksum-verified), generates the project and checks targets, schemes and IDs.
-- **Validation:** GitHub → Actions → **macOS validate (Phase 02)** → *Run workflow*. Starting it by hand requires the workflow file to be on `main`. Until Phase 02 is merged, it starts automatically on pushes to `phase-02` that change project/source files.
-- **Cost:** each run uses roughly 5–15 macOS minutes. On the Free plan, macOS minutes count against the quota at a higher multiplier, so start runs deliberately. Documentation-only pushes don't start a run.
+- **CI:** `.github/workflows/ios-ci.yml` (since Phase 03) runs automatically on every pull request into `main` and on pushes to `main`. You can also start it by hand: GitHub → Actions → **iOS CI** → *Run workflow*.
+  1. A Linux job runs the asset, notification, secret and ID gates plus the package preflights. It takes about 20 seconds.
+  2. Only if that passes, the macOS job runs the 7 Swift package test suites, a Debug build with iPhone-simulator unit and UI tests, an unsigned Release device build, and a zero-warnings gate.
+- **Cost:** a full macOS job takes about 14 minutes of runner time. Queueing for a free macOS runner can add several minutes, and queue time isn't billed. On the Free plan macOS minutes count at a higher multiplier, so:
+  - changes to `docs/**` and `README.md` don't trigger CI;
+  - a new push to the same PR cancels the older run;
+  - pushing a phase branch alone doesn't run CI; opening or updating its PR does.
+- **Reading results:** each run's page has a **Summary** with package test counts, simulator test totals, both build results and any compiler errors. Logs and the `.xcresult` are uploaded only when a run fails.
 
 ## Line endings and file bytes
 

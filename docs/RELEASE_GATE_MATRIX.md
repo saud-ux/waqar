@@ -13,9 +13,10 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | No secrets in repo | hygiene secret scan | required | required | ✅ |
 | Real bundle/team/App Group IDs in project | `project.yml`, entitlements, hygiene gate | required | required | ✅ P02 (Apple registration of widget ID + App Group still ⏳ P07/P08) |
 | XcodeGen generation on macOS runner | Actions run URL | required | required | ✅ P02: [run 40365283229](https://github.com/saud-ux/waqar/actions/runs/40365283229) (XcodeGen 2.46.0) |
-| App + widget simulator build green | Actions run URL, Xcode version | required | required | ✅ unsigned Debug, Xcode 26.6, 0 errors (P02 run). Release config + CI on every PR ⏳ P03 |
-| Swift package tests (152) green on runner | Actions run URL + counts | required | required | ⏳ P03 |
-| 5 tabs, persistence, Arabic RTL tests | simulator tests | required | required | ⏳ P04 |
+| App + widget simulator build green | Actions run URL, Xcode version | required | required | ✅ P03 CI: Debug simulator + unsigned Release device builds, 0 errors, 0 WAQAR warnings ([run 40371711884](https://github.com/saud-ux/waqar/actions/runs/40371711884)) |
+| Swift package tests green on runner | Actions run URL + counts | required | required | ✅ P03: 156/156 across 7 packages on macOS (same run) |
+| iOS simulator unit + UI tests | xcresult counts | required | required | ✅ P03: 14/14 (10 unit, 4 UI) on iPhone 17 Pro / iOS 26.5 |
+| 5 tabs, persistence, Arabic RTL tests | simulator tests | required | required | ◐ P03 covers launch, 5 tabs, gates, deep links, persistence and day boundaries; relaunch persistence through the UI, RTL layout and accessibility ⏳ P04 |
 | Prayer times vs official Saudi tables | comparison table, several cities/dates | required | required | ⏳ P06 |
 | Manual city (KSA + GCC + international, offline search) + worldwide GPS | tests + dataset licence record | required | required | ⏳ P06 |
 | Notification scheduling (limit, dedupe, TZ change) | unit + simulator tests | required | required | ⏳ P06 |

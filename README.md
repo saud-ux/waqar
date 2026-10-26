@@ -36,7 +36,9 @@ Settings:
 - Swift 5 language mode, iOS 17.0, iPhone only, version `1.0.0` (build `1`).
 - `Info.plist` and `.entitlements` files are hand-maintained; generation never rewrites them.
 
-Validation on GitHub: `.github/workflows/macos-validate.yml` (manual, plus Phase 02 source pushes) generates the project and starts an unsigned iOS Simulator build. It uses no Apple secrets.
+CI on GitHub: `.github/workflows/ios-ci.yml` runs on pull requests and on `main`. It uses no Apple secrets.
+- A Linux job runs the static gates.
+- A macOS job then runs the Swift package tests, a Debug build with iPhone-simulator unit and UI tests (`WaqarTests`, `WaqarUITests`), an unsigned Release build, and a zero-warnings gate.
 
 ## Repository layout
 
@@ -54,7 +56,8 @@ progressive/phase-02 … 07      Swift packages: local state, audio catalog, adh
 progressive/phase-08/          WaqarPresentationCore package + WaqarXcodeStarter (XcodeGen spec, app, widgets)
 scripts/check_repo_hygiene.py  asset/notification/secret/identifier gate (runs on Windows/macOS/Linux)
 scripts/ci_generate_project.sh XcodeGen project generation + validation (macOS)
-.github/workflows/             macos-validate.yml (Phase 02 minimal macOS validation)
+.github/workflows/             ios-ci.yml (static gates + macOS tests and builds; no signing)
+progressive/phase-08/WaqarXcodeStarter/AppTests, AppUITests   iOS simulator unit and UI tests
 docs/                          status dashboard, phase reports, decisions, gates, known issues
 ```
 
