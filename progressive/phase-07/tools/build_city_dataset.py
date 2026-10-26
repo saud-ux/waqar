@@ -199,9 +199,16 @@ def main() -> int:
             out += [(t, n, "u") for t, _, n in sorted(geonames_ar.get(gid, [])) if t == 3]
         return sorted(out, key=lambda c: c[0])
 
-    def arabic_name(gid):
+    def arabic_name(gid, place=True):
         c = candidates(gid)
-        return (c[0][1], c[0][2]) if c else ("", "")
+        if not c:
+            return ("", "")
+        name = c[0][1]
+        # A Wikidata label sometimes names the governorate item ("محافظة رابغ"); a populated place
+        # shows the town's own name, so that administrative prefix is dropped for places only.
+        if place and name.startswith("محافظة ") and len(name) > 7:
+            name = name[len("محافظة "):]
+        return (name, c[0][2])
 
     kacst_report = []
     if KACST.exists():
@@ -237,7 +244,7 @@ def main() -> int:
             zones.append(tz)
         region = f"{cc}.{r['admin1']}"
         if region in admin1 and region not in regions:
-            regions[region] = [arabic_name(admin1[region]["geonameid"])[0], admin1[region]["en"]]
+            regions[region] = [arabic_name(admin1[region]["geonameid"], place=False)[0], admin1[region]["en"]]
         name_ar, source = arabic_name(gid)
         sources[source or "none"] += 1
         cities.append([int(gid), name_ar, r["name"], cc, region if region in admin1 else "",
@@ -252,7 +259,7 @@ def main() -> int:
         "fields": ["geonameid", "name_ar", "name_en", "country", "region", "lat", "lon", "zone", "population",
                    "name_ar_source"],
         "zones": zones,
-        "countries": {cc: [arabic_name(countries[cc]["geonameid"])[0], countries[cc]["en"]] for cc in used},
+        "countries": {cc: [arabic_name(countries[cc]["geonameid"], place=False)[0], countries[cc]["en"]] for cc in used},
         "regions": regions, "cities": cities}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -308,6 +315,9 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
     L += ["", "## Owner review", "",
           "- The Arabic names come from GeoNames and Wikidata contributors; a native-speaker review is recommended before",
           "  public release.",
+          "- These Saudi places have no Arabic name in either source, so they show the English name. An owner-reviewed",
+          "  Arabic list could fill them; no names were invented:",
+          "  " + ", ".join(c[2] for c in payload["cities"] if c[3] == "SA" and not c[1]) + ".",
           "- Searching never changes displayed names: normalization applies only to search keys.", ""]
     REPORT.write_text("\n".join(L), encoding="utf-8")
 
