@@ -29,6 +29,16 @@ final class QuranStoreTests: XCTestCase {
         XCTAssertEqual(try store.verse(surah:1,ayah:1)?.uthmaniText,"نَصٌّ اِخْتِبَارِيٌّ")
         XCTAssertNil(try store.verse(surah:2,ayah:1))
     }
+    func testSurahIndexAndJuzStartsComeFromTheData() throws {
+        let url=try fixture();defer{try? FileManager.default.removeItem(at:url)}
+        let store=try WaqarQuranStore(url:url,requirePublicationApproval:false)
+        XCTAssertEqual(try store.surahIndex(), [WaqarSurahInfo(number:1,nameArabic:"اختبار",firstPage:1,ayahCount:2)])
+        XCTAssertEqual(try store.juzStarts(), [WaqarJuzStart(juz:1,page:1,surah:1,ayah:1)])
+    }
+    func testSearchNormalizationIgnoresBidiMarksOnly() {
+        XCTAssertEqual(WaqarQuranStore.normalizedSearch("رب\u{200E} العالمين"), "رب العالمين")
+        XCTAssertEqual(WaqarQuranStore.normalizedSearch("الْحَمْدُ"), "الحمد")
+    }
     func testPageAndSurah() throws {
         let url=try fixture();defer{try? FileManager.default.removeItem(at:url)}
         let store=try WaqarQuranStore(url:url,requirePublicationApproval:false)

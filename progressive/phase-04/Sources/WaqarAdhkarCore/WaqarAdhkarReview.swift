@@ -1,0 +1,82 @@
+import Foundation
+
+/// Auditable review stage of one candidate, derived ONLY from recorded fields
+/// (`review`, `rights`, `publishApproved`). An automated check can never advance it:
+/// `scholarReviewed` needs a named human reviewer and date on both text and repetition.
+public enum WaqarAdhkarReviewStatus: String, Codable, CaseIterable, Sendable {
+    case candidate = "candidate"
+    case sourceVerified = "source_verified"
+    case rightsCleared = "rights_cleared"
+    case scholarReviewed = "scholar_reviewed"
+    case approvedForRelease = "approved_for_release"
+    case rejected = "rejected"
+}
+
+public extension AdhkarItem {
+    var reviewStatus: WaqarAdhkarReviewStatus {
+        if review.textStatus == "rejected" || review.repeatStatus == "rejected" || rights.status == "rejected" {
+            return .rejected
+        }
+        if mayPublish(verifiedQuranCorpus: true) { return .approvedForRelease }
+        let humanReviewed = review.textStatus == "approved" && review.repeatStatus == "approved"
+            && !(review.reviewer ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !(review.reviewDate ?? "").isEmpty
+        if humanReviewed { return .scholarReviewed }
+        if rights.status == "cleared_for_app_distribution" { return .rightsCleared }
+        if review.textStatus == "source_verified" { return .sourceVerified }
+        return .candidate
+    }
+}
+
+/// The six owner-approved user-facing sections. Source chapters (18 in the candidate corpus)
+/// are mapped explicitly; an unmapped source category is reported, never guessed.
+public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
+    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas
+    public var id: String { rawValue }
+
+    public var titleArabic: String {
+        switch self {
+        case .morning: return "أذكار الصباح"
+        case .evening: return "أذكار المساء"
+        case .afterPrayer: return "أذكار بعد الصلاة"
+        case .sleepAndWaking: return "أذكار النوم والاستيقاظ"
+        case .mosque: return "أذكار المسجد"
+        case .variousDuas: return "أدعية متنوعة"
+        }
+    }
+
+    /// Source category ids (from `waqar_adhkar_candidates_ar.json`) shown in this section.
+    public var sourceCategoryIDs: Set<String> {
+        switch self {
+        case .morning: return ["morning"]
+        case .evening: return ["evening"]
+        case .afterPrayer: return ["after_prayer"]
+        case .sleepAndWaking: return ["sleep", "wake"]
+        case .mosque: return ["mosque_entry", "mosque_exit"]
+        case .variousDuas: return ["restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
+                                   "home_entry", "distress", "travel", "iftar", "rain", "food"]
+        }
+    }
+
+    public static func section(forSourceCategory id: String) -> WaqarAdhkarSection? {
+        allCases.first { $0.sourceCategoryIDs.contains(id) }
+    }
+}
+
+public extension AdhkarCatalog {
+    /// Source categories that no user-facing section claims (must be empty).
+    func unmappedCategoryIDs() -> [String] {
+        categories.map(\.id).filter { WaqarAdhkarSection.section(forSourceCategory: $0) == nil }
+    }
+
+    /// All candidates of a section, whatever their status (for counts and the reviewer report only).
+    func candidates(in section: WaqarAdhkarSection) -> [AdhkarItem] {
+        entries.filter { section.sourceCategoryIDs.contains($0.categoryId) }
+    }
+
+    /// The ONLY entries the app may display: approved for release by the full gate.
+    /// Quran-passage entries also require a verified Quran corpus to be available.
+    func releasedItems(in section: WaqarAdhkarSection, verifiedQuranCorpus: Bool) -> [AdhkarItem] {
+        candidates(in: section).filter { $0.mayPublish(verifiedQuranCorpus: verifiedQuranCorpus) }
+    }
+}

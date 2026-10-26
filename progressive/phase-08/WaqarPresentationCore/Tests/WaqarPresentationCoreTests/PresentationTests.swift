@@ -29,6 +29,16 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.percent(1.7), "١٠٠٪")
         XCTAssertEqual(WaqarArabic.percent(.nan), "٠٪")
     }
+    func testKhatmaProgressPercentIsTruthfulAtEveryStage() {
+        XCTAssertEqual(WaqarArabic.progressPercent(0), "٠٪", "start: nothing confirmed")
+        XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من ١٪", "one page is not shown as zero")
+        XCTAssertEqual(WaqarArabic.progressPercent(6.0 / 604), "أقل من ١٪")
+        XCTAssertEqual(WaqarArabic.progressPercent(7.0 / 604), "١٪")
+        XCTAssertEqual(WaqarArabic.progressPercent(302.0 / 604), "٥٠٪", "middle")
+        XCTAssertEqual(WaqarArabic.progressPercent(603.0 / 604), "٩٩٪", "never rounds up to complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(1), "١٠٠٪", "complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(.nan), "٠٪")
+    }
     func testArabicCountedNounAgreement() {
         XCTAssertEqual(WaqarArabic.pages(1), "صفحة واحدة")
         XCTAssertEqual(WaqarArabic.pages(2), "صفحتان")

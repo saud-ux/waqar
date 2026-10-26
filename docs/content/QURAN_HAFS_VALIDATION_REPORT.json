@@ -1,0 +1,208 @@
+{
+ "generated_utc": "2026-10-26T19:32:48+00:00",
+ "source": {
+  "publisher": "King Fahd Glorious Quran Printing Complex (مجمع الملك فهد لطباعة المصحف الشريف)",
+  "page": "https://qurancomplex.gov.sa/quran-dev/",
+  "archive": "kfgqpc_hafs_v30.zip",
+  "archive_bytes": 10155774,
+  "archive_sha256": "227e6b1564d980f2bd09c2c35ebfb0330ac268c79a7c247cd1ab665bc635f245",
+  "csv_member": "kfgqpc_hafs_v30-data/kfgqpc_hafs_v30.csv",
+  "csv_sha256": "643328c79405d5b888fc622dbbc9bf19a36770c7c8628f4ca4c1bf8ad54fafe9",
+  "json_member": "kfgqpc_hafs_v30-data/kfgqpc_hafs_v30.json",
+  "json_sha256": "d7adf8aeeef5a7b6798060706a55735dffbcdb542b290a3907bd9f70c498f4d3"
+ },
+ "totals": {
+  "ayahs": 6236,
+  "surahs": 114,
+  "pages": 604,
+  "juz": 30,
+  "distinct_code_points": 86
+ },
+ "text_modified_by_validator": false,
+ "result": "PASS",
+ "checks": [
+  {
+   "check": "archive SHA-256 equals the value published on the official page",
+   "result": "PASS",
+   "detail": "227e6b1564d980f2bd09c2c35ebfb0330ac268c79a7c247cd1ab665bc635f245"
+  },
+  {
+   "check": "6,236 ayahs, no missing or duplicate (surah, ayah) keys, canonical order",
+   "result": "PASS",
+   "detail": "6236 rows, 6236 unique keys"
+  },
+  {
+   "check": "114 surahs",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "every surah has the canonical ayah count",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "604 pages, each present, nondecreasing, first 1 and last 604",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "30 juz', each present and nondecreasing",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "each juz' is one contiguous block (30 starts)",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "line_start/line_end within 1…15 and ordered",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "one Arabic surah name per surah",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "each ayah ends with U+06DD followed by its own number (Arabic-Indic)",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "no replacement, control, private-use or unassigned characters",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "no Latin letters, ASCII digits or punctuation inside Quran text",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "end-of-ayah mark U+06DD occurs exactly once per ayah in the display text",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "display text contains no format characters other than U+06DD",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "1:1 is the Basmala and is the first ayah",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "Basmala is not stored inside the first ayah of any other surah (headings are presentational)",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "Surah 2 starts on page 2",
+   "result": "PASS",
+   "detail": ""
+  },
+  {
+   "check": "CSV and JSON exports are identical in every field used",
+   "result": "PASS",
+   "detail": ""
+  }
+ ],
+ "notes": [
+  "Official juz' starts (surah:ayah@page): 1:1@1, 2:142@22, 2:253@42, 3:92@62, 4:24@82, 4:148@102, 5:82@121, 6:111@142, 7:88@162, 8:41@182, 9:94@202, 11:6@222, 12:53@242, 15:1@262, 17:1@282, 18:75@302, 21:1@322, 23:1@342, 25:21@362, 27:60@382, 29:45@401, 33:31@422, 36:21@441, 39:32@462, 41:47@482, 46:1@502, 51:31@522, 58:1@542, 67:1@562, 78:1@582",
+  "Differences from the Tanzil-style list (official Madinah Mushaf metadata kept as authoritative): juz 4: official 3:92 vs Tanzil 3:93; juz 11: official 9:94 vs Tanzil 9:93; juz 20: official 27:60 vs Tanzil 27:56; juz 21: official 29:45 vs Tanzil 29:46; juz 23: official 36:21 vs Tanzil 36:28",
+  "U+200E (LEFT-TO-RIGHT MARK) occurs 5× in aya_text_emlaey only: 17:2, 19:31, 21:112, 69:27, 77:26. Stored unchanged; the search index strips bidi marks."
+ ],
+ "code_points": {
+  "U+0020": "SPACE",
+  "U+0621": "ARABIC LETTER HAMZA",
+  "U+0622": "ARABIC LETTER ALEF WITH MADDA ABOVE",
+  "U+0623": "ARABIC LETTER ALEF WITH HAMZA ABOVE",
+  "U+0624": "ARABIC LETTER WAW WITH HAMZA ABOVE",
+  "U+0625": "ARABIC LETTER ALEF WITH HAMZA BELOW",
+  "U+0626": "ARABIC LETTER YEH WITH HAMZA ABOVE",
+  "U+0627": "ARABIC LETTER ALEF",
+  "U+0628": "ARABIC LETTER BEH",
+  "U+0629": "ARABIC LETTER TEH MARBUTA",
+  "U+062A": "ARABIC LETTER TEH",
+  "U+062B": "ARABIC LETTER THEH",
+  "U+062C": "ARABIC LETTER JEEM",
+  "U+062D": "ARABIC LETTER HAH",
+  "U+062E": "ARABIC LETTER KHAH",
+  "U+062F": "ARABIC LETTER DAL",
+  "U+0630": "ARABIC LETTER THAL",
+  "U+0631": "ARABIC LETTER REH",
+  "U+0632": "ARABIC LETTER ZAIN",
+  "U+0633": "ARABIC LETTER SEEN",
+  "U+0634": "ARABIC LETTER SHEEN",
+  "U+0635": "ARABIC LETTER SAD",
+  "U+0636": "ARABIC LETTER DAD",
+  "U+0637": "ARABIC LETTER TAH",
+  "U+0638": "ARABIC LETTER ZAH",
+  "U+0639": "ARABIC LETTER AIN",
+  "U+063A": "ARABIC LETTER GHAIN",
+  "U+0640": "ARABIC TATWEEL",
+  "U+0641": "ARABIC LETTER FEH",
+  "U+0642": "ARABIC LETTER QAF",
+  "U+0643": "ARABIC LETTER KAF",
+  "U+0644": "ARABIC LETTER LAM",
+  "U+0645": "ARABIC LETTER MEEM",
+  "U+0646": "ARABIC LETTER NOON",
+  "U+0647": "ARABIC LETTER HEH",
+  "U+0648": "ARABIC LETTER WAW",
+  "U+0649": "ARABIC LETTER ALEF MAKSURA",
+  "U+064A": "ARABIC LETTER YEH",
+  "U+064B": "ARABIC FATHATAN",
+  "U+064C": "ARABIC DAMMATAN",
+  "U+064D": "ARABIC KASRATAN",
+  "U+064E": "ARABIC FATHA",
+  "U+064F": "ARABIC DAMMA",
+  "U+0650": "ARABIC KASRA",
+  "U+0651": "ARABIC SHADDA",
+  "U+0652": "ARABIC SUKUN",
+  "U+0653": "ARABIC MADDAH ABOVE",
+  "U+0654": "ARABIC HAMZA ABOVE",
+  "U+0655": "ARABIC HAMZA BELOW",
+  "U+065C": "ARABIC VOWEL SIGN DOT BELOW",
+  "U+0660": "ARABIC-INDIC DIGIT ZERO",
+  "U+0661": "ARABIC-INDIC DIGIT ONE",
+  "U+0662": "ARABIC-INDIC DIGIT TWO",
+  "U+0663": "ARABIC-INDIC DIGIT THREE",
+  "U+0664": "ARABIC-INDIC DIGIT FOUR",
+  "U+0665": "ARABIC-INDIC DIGIT FIVE",
+  "U+0666": "ARABIC-INDIC DIGIT SIX",
+  "U+0667": "ARABIC-INDIC DIGIT SEVEN",
+  "U+0668": "ARABIC-INDIC DIGIT EIGHT",
+  "U+0669": "ARABIC-INDIC DIGIT NINE",
+  "U+0670": "ARABIC LETTER SUPERSCRIPT ALEF",
+  "U+0671": "ARABIC LETTER ALEF WASLA",
+  "U+06D6": "ARABIC SMALL HIGH LIGATURE SAD WITH LAM WITH ALEF MAKSURA",
+  "U+06D7": "ARABIC SMALL HIGH LIGATURE QAF WITH LAM WITH ALEF MAKSURA",
+  "U+06D8": "ARABIC SMALL HIGH MEEM INITIAL FORM",
+  "U+06DA": "ARABIC SMALL HIGH JEEM",
+  "U+06DB": "ARABIC SMALL HIGH THREE DOTS",
+  "U+06DC": "ARABIC SMALL HIGH SEEN",
+  "U+06DD": "ARABIC END OF AYAH",
+  "U+06DE": "ARABIC START OF RUB EL HIZB",
+  "U+06E0": "ARABIC SMALL HIGH UPRIGHT RECTANGULAR ZERO",
+  "U+06E1": "ARABIC SMALL HIGH DOTLESS HEAD OF KHAH",
+  "U+06E2": "ARABIC SMALL HIGH MEEM ISOLATED FORM",
+  "U+06E3": "ARABIC SMALL LOW SEEN",
+  "U+06E4": "ARABIC SMALL HIGH MADDA",
+  "U+06E5": "ARABIC SMALL WAW",
+  "U+06E6": "ARABIC SMALL YEH",
+  "U+06E7": "ARABIC SMALL HIGH YEH",
+  "U+06E8": "ARABIC SMALL HIGH NOON",
+  "U+06E9": "ARABIC PLACE OF SAJDAH",
+  "U+06EC": "ARABIC ROUNDED HIGH STOP WITH FILLED CENTRE",
+  "U+06ED": "ARABIC SMALL LOW MEEM",
+  "U+08F0": "ARABIC OPEN FATHATAN",
+  "U+08F1": "ARABIC OPEN DAMMATAN",
+  "U+08F2": "ARABIC OPEN KASRATAN",
+  "U+200E": "LEFT-TO-RIGHT MARK"
+ }
+}

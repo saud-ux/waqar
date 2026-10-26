@@ -20,7 +20,8 @@ def digest(data):return hashlib.sha256(data).hexdigest()
 def safe_norm(value):
     # Search index ONLY. Quranic display text is NEVER modified or normalized.
     value=unicodedata.normalize('NFKD',value)
-    value=''.join(c for c in value if not unicodedata.combining(c) and c not in '\u0640\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06dd\u06de\u06df\u06e0\u06e1\u06e2\u06e3\u06e4\u06e5\u06e6\u06e7\u06e8\u06e9\u06ea\u06eb\u06ec\u06ed')
+    # Bidi marks (U+200E/U+200F/U+061C) occur in a few official imlaei strings; invisible, they only hurt matching.
+    value=''.join(c for c in value if not unicodedata.combining(c) and c not in '\u200e\u200f\u061c\u0640\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06dd\u06de\u06df\u06e0\u06e1\u06e2\u06e3\u06e4\u06e5\u06e6\u06e7\u06e8\u06e9\u06ea\u06eb\u06ec\u06ed')
     return re.sub(r'\s+',' ',value.translate(str.maketrans('أإآٱىؤئ','اااايوي'))).strip()
 def load_rows(input_path,archive_member=None):
     path=Path(input_path);raw=path.read_bytes();archive_hash=digest(raw)
