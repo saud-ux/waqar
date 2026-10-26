@@ -4,7 +4,7 @@ Status: PASS
 Git commit: branch `phase-01` on top of `main@16af64f`. The commits are listed below; the final head SHA is the PR head (this file is part of it).
 Branch: `phase-01` → PR into `main` (not merged; the owner merges)
 GitHub repo: https://github.com/saud-ux/waqar (private, verified)
-Pull Request: PR_URL_PLACEHOLDER
+Pull Request: https://github.com/saud-ux/waqar/pull/1 (open, not merged)
 CI run: NOT RUN. No workflows yet by design: CI starts in Phase 03, and the Free plan means no macOS minutes were spent
 Date: 2026-10-26 · Executor: Claude Code on Windows 11
 
