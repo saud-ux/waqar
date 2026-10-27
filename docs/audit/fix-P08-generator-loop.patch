@@ -1,0 +1,14 @@
+diff --git a/scripts/ci_generate_project.sh b/scripts/ci_generate_project.sh
+index 40cbc0e..c005b96 100755
+--- a/scripts/ci_generate_project.sh
++++ b/scripts/ci_generate_project.sh
+@@ -65,7 +65,8 @@ for path in "${required[@]}"; do
+   if [[ -e "$path" ]]; then echo "ok      ${path#"$ROOT"/}"; else echo "MISSING ${path#"$ROOT"/}"; missing=1; fi
+ done
+ [[ $missing -eq 0 ]] || fail "Required project paths are missing (see above)."
+-for plist in App/Info.plist Widgets/Info.plist App/Waqar.entitlements Widgets/WaqarWidgets.entitlements \n             App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy; do
++for plist in App/Info.plist Widgets/Info.plist App/Waqar.entitlements Widgets/WaqarWidgets.entitlements \
++             App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy; do
+   plutil -lint "$PROJECT_DIR/$plist" >/dev/null || fail "Invalid property list: $plist"
+ done
+ echo "property lists: valid"
