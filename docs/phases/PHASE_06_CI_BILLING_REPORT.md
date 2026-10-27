@@ -32,7 +32,7 @@ A push to `phase-06` matches none of these. **Opening the Phase 06 PR would trig
 | 40406057388 | 0.6 min | 25.6 min | pass |
 
 **What Phase 06 adds:**
-- 32 package tests (fast);
+- 37 package tests (fast);
 - 16 iOS unit tests, about 1 minute together (976 days × 4 Adhan calculations, and a pass over the 6,236 verses);
 - 5 UI tests, about 3–5 minutes (the previous 13 UI tests took 442 s).
 

@@ -8,9 +8,9 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 > - Adhkar texts stay **gated** until reviewed and licensed (0 released). Recitation playback stays **off** until written permission exists.
 > - Prayer times (Phase 06, **implemented, macOS CI pending: the Actions quota is exhausted**):
 >   - Umm al-Qura in Saudi Arabia, checked against 976 days of official KACST tables; elsewhere the user chooses the method.
->   - Offline city list (GeoNames, 1666 places) and worldwide GPS, always in the location's own time zone.
+>   - Offline city list (GeoNames, 1683 places) and worldwide GPS, always in the location's own time zone.
 >   - Iqama reminders and the ten approved notifications, with the real iOS permission.
-> - CI (Xcode 26.6) requires 203 package tests and 59 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
+> - CI (Xcode 26.6) requires 208 package tests and 59 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
 > - Not yet done: a green macOS run of Phase 06, widgets, signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).

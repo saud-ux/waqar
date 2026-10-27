@@ -53,6 +53,10 @@ SA_ZONE = "Asia/Riyadh"
 INTERNATIONAL_MIN_POPULATION = 500_000
 SEATS = {"PPLC", "PPLA", "PPLA2", "PPLA3"}
 SKIP_CODES = {"PPLX", "PPLH", "PPLQ", "PPLW"}  # sections, historical, abandoned, destroyed
+HISTORIC_CODES = {"PPLH", "PPLQ", "PPLW"}
+ARABIC = re.compile(r"[؀-ۿ]")
+NEARBY_CACHE = Path(__file__).resolve().parents[1] / "reference/wikidata_ar_nearby.json"
+NEARBY_RADIUS_KM = 5
 ARAB_LEAGUE = {"SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "JO", "LB", "SY", "PS", "EG", "SD", "LY",
                "TN", "DZ", "MA", "MR", "SO", "DJ", "KM"}
 INVISIBLE = re.compile(r"[‎‏‪-‮⁦-⁩؜﻿]")
@@ -104,28 +108,84 @@ def distance_km(a, b):
     return 2 * 6371 * math.asin(min(1, math.sqrt(h)))
 
 
-def fetch_wikidata(ids):
-    labels = {}
-    ids = sorted(ids, key=int)
+def sparql(query):
+    out = subprocess.run(["curl", "-sS", "--fail", "-m", "120", "-G", WIKIDATA_ENDPOINT,
+                          "--data-urlencode", f"query={query}",
+                          "-H", "Accept: application/sparql-results+json",
+                          "-A", "WAQAR-city-dataset-builder/1.0 (github.com/saud-ux/waqar)"],
+                         check=True, capture_output=True).stdout
+    return json.loads(out)["results"]["bindings"]
+
+
+def strip_qualifier(label: str) -> str:
+    """Wikidata labels sometimes add a bracketed nickname or qualifier ("عنيزة ( باريس نجد )"); keep the name."""
+    return re.sub(r"\s*[(\[].*$", "", label).strip()
+
+
+def latin_skeleton(text: str) -> str:
+    """Consonants only, doubled letters collapsed: "Tanomah" and "Tanumah" both give "tnmh"."""
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouy]", "", latin_key(text)))
+
+
+def fetch_wikidata_nearby(places):
+    """Caches, for Saudi places with no Arabic name, EVERY Wikidata item in Saudi Arabia (P17 = Q851)
+    within NEARBY_RADIUS_KM that has Arabic and English labels. Which candidate (if any) is accepted
+    is decided in `nearby_match`, so the rule can be reviewed and re-applied without refetching."""
+    cache = json.loads(NEARBY_CACHE.read_text(encoding="utf-8")) if NEARBY_CACHE.exists() else {"places": {}}
+    for r in places:
+        gid = r["geonameid"]
+        if isinstance(cache["places"].get(gid), list):
+            continue
+        query = ('SELECT ?item ?ar ?en ?dist WHERE { SERVICE wikibase:around { ?item wdt:P625 ?loc . '
+                 f'bd:serviceParam wikibase:center "Point({r["longitude"]} {r["latitude"]})"^^geo:wktLiteral . '
+                 f'bd:serviceParam wikibase:radius "{NEARBY_RADIUS_KM}" . bd:serviceParam wikibase:distance ?dist . }} '
+                 '?item wdt:P17 wd:Q851 . ?item rdfs:label ?ar FILTER(LANG(?ar) = "ar") '
+                 '?item rdfs:label ?en FILTER(LANG(?en) = "en") } ORDER BY ?dist')
+        cache["places"][gid] = [{"qid": b["item"]["value"].rsplit("/", 1)[-1], "ar": b["ar"]["value"],
+                                 "en": b["en"]["value"], "distance_km": round(float(b["dist"]["value"]), 2)}
+                                for b in sparql(query)]
+        print(f"nearby {r['name']}: {len(cache['places'][gid])} candidates")
+    cache.update({"source": f"Wikidata (CC0 1.0): items in Saudi Arabia within {NEARBY_RADIUS_KM} km of each place",
+                  "endpoint": WIKIDATA_ENDPOINT,
+                  "retrieved_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
+    cache["places"] = dict(sorted(cache["places"].items(), key=lambda kv: int(kv[0])))
+    NEARBY_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def nearby_match(candidates, names):
+    """The nearest candidate whose English label is the same transliteration (exactly, or with the
+    same consonant skeleton) as one of the GeoNames names, and whose Arabic label is a clean name.
+    Location (within the radius) AND name must both agree."""
+    keys = {latin_key(n) for n in names} - {""}
+    skeletons = {latin_skeleton(n) for n in names} - {""}
+    for c in sorted(candidates or [], key=lambda c: c["distance_km"]):
+        ar = clean_arabic(strip_qualifier(c["ar"]))
+        if ar and (latin_key(c["en"]) in keys or (len(latin_skeleton(c["en"])) >= 3 and latin_skeleton(c["en"]) in skeletons)):
+            return dict(c, ar=ar)
+    return None
+
+
+def fetch_wikidata(ids, merge=False):
+    existing = json.loads(WIKIDATA_CACHE.read_text(encoding="utf-8")) if merge and WIKIDATA_CACHE.exists() else {}
+    labels = dict(existing.get("labels", {}))
+    ids = sorted(set(ids) - set(labels), key=int)
     for i in range(0, len(ids), 250):
         values = " ".join(f'"{g}"' for g in ids[i:i + 250])
         query = (f'SELECT ?g ?item ?label WHERE {{ VALUES ?g {{ {values} }} ?item wdt:P1566 ?g . '
                  f'?item rdfs:label ?label FILTER(LANG(?label) = "ar") }}')
-        out = subprocess.run(["curl", "-sS", "--fail", "-m", "120", "-G", WIKIDATA_ENDPOINT,
-                              "--data-urlencode", f"query={query}",
-                              "-H", "Accept: application/sparql-results+json",
-                              "-A", "WAQAR-city-dataset-builder/1.0 (github.com/saud-ux/waqar)"],
-                             check=True, capture_output=True).stdout
-        for b in json.loads(out)["results"]["bindings"]:
+        for b in sparql(query):
             g, q = b["g"]["value"], b["item"]["value"].rsplit("/", 1)[-1]
             # One GeoNames ID can be claimed by several items: keep the lowest Q-number, deterministic.
             if g not in labels or int(q[1:]) < int(labels[g][0][1:]):
                 labels[g] = [q, b["label"]["value"]]
         print(f"wikidata {min(i + 250, len(ids))}/{len(ids)}")
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    history = existing.get("retrievals") or ([existing["retrieved_utc"]] if existing.get("retrieved_utc") else [])
     WIKIDATA_CACHE.write_text(json.dumps({
         "source": "Wikidata (CC0 1.0), Arabic labels of items linked by GeoNames ID (P1566)",
         "endpoint": WIKIDATA_ENDPOINT,
-        "retrieved_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "retrieved_utc": now,
+        "retrievals": history + [now],
         "labels": dict(sorted(labels.items(), key=lambda kv: int(kv[0])))}, ensure_ascii=False, indent=0) + "\n",
         encoding="utf-8", newline="\n")
 
@@ -165,18 +225,27 @@ def main() -> int:
             take(r, "international")
     for cc in ["SA", *GCC]:
         for r in read_dump(src / f"{cc}.zip", f"{cc}.txt"):
+            # Candidates for matching the official KACST list: populated places (including city
+            # districts, PPLX) and governorates (ADM2), but never historical or abandoned places.
+            if cc == "SA" and ((r["feature_class"] == "P" and r["feature_code"] not in HISTORIC_CODES)
+                               or r["feature_code"] == "ADM2"):
+                saudi_pool.append(r)
             if r["feature_class"] != "P" or r["feature_code"] in SKIP_CODES:
                 continue
             if int(r["population"] or 0) > 0 or r["feature_code"] in SEATS:
                 take(r, "saudi" if cc == "SA" else "gcc")
-            if cc == "SA":
-                saudi_pool.append(r)
 
     country_of = {r["geonameid"]: r["country_code"] for r in list(selected.values()) + saudi_pool}
     wanted = set(country_of) | {c["geonameid"] for c in countries.values()} | {a["geonameid"] for a in admin1.values()}
     if "--fetch-wikidata" in sys.argv:
         fetch_wikidata(wanted)
+    if "--fetch-wikidata-new" in sys.argv:   # only IDs never looked up before (districts, governorates)
+        fetch_wikidata({r["geonameid"] for r in saudi_pool if r["feature_code"] in ("ADM2", "PPLX")}, merge=True)
     wikidata = json.loads(WIKIDATA_CACHE.read_text(encoding="utf-8")) if WIKIDATA_CACHE.exists() else {"labels": {}}
+    nearby = {}
+
+    def latin_names_list(r):
+        return [r["name"], r["asciiname"]] + [n for n in r["alternatenames"].split(",") if n and not ARABIC.search(n)]
 
     geonames_ar = defaultdict(list)
     with zipfile.ZipFile(src / "alternateNamesV2.zip") as z, z.open("alternateNamesV2.txt") as raw:
@@ -193,8 +262,11 @@ def main() -> int:
         """[(tier, name, source)] in priority order: g = GeoNames ar, w = Wikidata, u = GeoNames untagged."""
         out = [(t, n, "g") for t, _, n in sorted(geonames_ar.get(gid, [])) if t < 3]
         label = wikidata["labels"].get(gid)
-        if label and clean_arabic(label[1]):
-            out.append((2, clean_arabic(label[1]), "w"))
+        if label and clean_arabic(strip_qualifier(label[1])):
+            out.append((2, clean_arabic(strip_qualifier(label[1])), "w"))
+        near = nearby.get(gid)
+        if near and clean_arabic(near["ar"]):
+            out.append((2.5, clean_arabic(near["ar"]), "n"))
         if gid not in country_of or country_of[gid] in ARAB_LEAGUE:
             out += [(t, n, "u") for t, _, n in sorted(geonames_ar.get(gid, [])) if t == 3]
         return sorted(out, key=lambda c: c[0])
@@ -214,17 +286,45 @@ def main() -> int:
     if KACST.exists():
         for o in json.loads(KACST.read_text(encoding="utf-8")):
             key, en, here = arabic_key(o["name_ar"]), latin_key(o.get("name_en") or ""), (o["latitude"], o["longitude"])
-            best = None
+            # Rules, in order: (1) a populated place with the same name within 25 km; (2) one within
+            # 50 km (official points for governorates are not always at the town); (3) a governorate
+            # (ADM2) with the same Arabic name whose GeoNames point lies within 25 km of the official
+            # point, i.e. two independent sources agree on where the governorate's seat is.
+            # Spelling variants of the same transliteration ("Al Khurma" / "Al Khurmah") are accepted for
+            # populated places within 25 km only: consonant skeleton equal, final ta-marbuta "h" ignored.
+            skeleton = latin_skeleton(o.get("name_en") or "").rstrip("h")
+            hits = []
             for r in saudi_pool:
+                d = distance_km(here, (float(r["latitude"]), float(r["longitude"])))
                 same_ar = any(arabic_key(n) == key for _, n, _ in candidates(r["geonameid"]))
                 same_en = bool(en) and en in (latin_key(r["name"]), latin_key(r["asciiname"]))
-                if same_ar or same_en:
-                    d = distance_km(here, (float(r["latitude"]), float(r["longitude"])))
-                    if d <= 25 and (best is None or d < best[0]):
-                        best = (d, r)
+                same_skeleton = (len(skeleton) >= 3 and d <= 25 and r["feature_class"] == "P"
+                                 and skeleton in (latin_skeleton(r["name"]).rstrip("h"), latin_skeleton(r["asciiname"]).rstrip("h")))
+                if same_ar or ((same_en or same_skeleton) and r["feature_class"] == "P"):
+                    hits.append((d, r))
+            places = sorted((h for h in hits if h[1]["feature_class"] == "P"), key=lambda h: h[0])
+            governorates = sorted((h for h in hits if h[1]["feature_code"] == "ADM2"), key=lambda h: h[0])
+            best, rule = None, None
+            if places and places[0][0] <= 25:
+                best, rule = places[0], "place_25km"
+            elif places and places[0][0] <= 50:
+                best, rule = places[0], "place_50km"
+            elif governorates and governorates[0][0] <= 25:
+                best, rule = governorates[0], "governorate_25km"
             if best:
-                take(best[1], "saudi_official_match")
-            kacst_report.append((o["name_ar"], o["type"], best[1]["geonameid"] if best else None))
+                take(best[1], "saudi_official_" + rule)
+            kacst_report.append((o["name_ar"], o["type"], best[1]["geonameid"] if best else None,
+                                 rule, round(best[0], 1) if best else None,
+                                 f'{best[1]["name"]} ({best[1]["feature_code"]})' if best else None))
+
+    if "--fetch-wikidata-nearby" in sys.argv:
+        fetch_wikidata_nearby([r for g, r in selected.items() if r["country_code"] == "SA" and not candidates(g)])
+    if NEARBY_CACHE.exists():
+        for g, found in json.loads(NEARBY_CACHE.read_text(encoding="utf-8"))["places"].items():
+            raw = selected.get(g)
+            match = nearby_match(found, latin_names_list(raw)) if raw and isinstance(found, list) else None
+            if match:
+                nearby[g] = match
 
     iana = zoneinfo.available_timezones()
     zones, cities, problems, regions, sources = [], [], [], {}, Counter()
@@ -284,7 +384,8 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
          "## Sources and licences", "",
          "| Data | Source | Licence | Version / retrieved |", "|---|---|---|---|",
          "| Places, coordinates, time zones, English names, most Arabic names | GeoNames, https://www.geonames.org | CC BY 4.0, attribution required (GeoNames `readme.txt`) | daily dump of 2026-10-26 |",
-         f"| Arabic labels missing from GeoNames | Wikidata, items linked by GeoNames ID (P1566) | CC0 1.0 | {wikidata.get('retrieved_utc')} (cached in `progressive/phase-07/reference/wikidata_ar_labels.json`) |",
+         f"| Arabic labels missing from GeoNames | Wikidata, items linked by GeoNames ID (P1566) | CC0 1.0 | {', '.join(wikidata.get('retrievals') or [str(wikidata.get('retrieved_utc'))])} (cached in `progressive/phase-07/reference/wikidata_ar_labels.json`) |",
+         f"| Arabic labels for Saudi places still without one | Wikidata items in Saudi Arabia within {NEARBY_RADIUS_KM} km whose English label equals the GeoNames transliteration (both required) | CC0 1.0 | cached in `progressive/phase-07/reference/wikidata_ar_nearby.json` |",
          "",
          "Attribution is shown in the app under المزيد ← المصادر والتراخيص, and is stored in the dataset.", "",
          "**GeoNames input checksums (SHA-256):**", "",
@@ -294,7 +395,7 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
           f"- **Size:** {n} places in {len(payload['countries'])} countries; {len(payload['zones'])} IANA time zones.",
           "- **Per country:** " + ", ".join(f"{cc} {by_country[cc]}" for cc in ["SA", "AE", "KW", "QA", "BH", "OM"]) + ".",
           f"- **Selection:** {dict(reasons)}.",
-          f"- **Arabic name source:** GeoNames `ar` {sources['g']}, Wikidata {sources['w']}, GeoNames untagged (Arab League) {sources['u']}.",
+          f"- **Arabic name source:** GeoNames `ar` {sources['g']}, Wikidata by GeoNames ID {sources['w']}, Wikidata by location + English name {sources['n']}, GeoNames untagged (Arab League) {sources['u']}.",
           f"- **No Arabic name:** {sources['none']} places show the English name.",
           f"- **Same name twice in one country:** {len(duplicates)}. The picker tells them apart by region. Examples: {', '.join(duplicates[:10]) or 'none'}.",
           "", "## Validation", "",
@@ -308,10 +409,22 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
           f"- **Excluded records:** {len(problems)}.", ""]
     L += [f"  - {p}" for p in problems[:40]]
     L += ["", "## Saudi coverage against the official KACST city and governorate list", "",
-          f"- **Matched:** {len(matched)} of {len(kacst)} official entries (same Arabic name or English transliteration within 25 km).",
+          f"- **Matched:** {len(matched)} of {len(kacst)} official entries. "
+          + ", ".join(f"{rule} {count}" for rule, count in sorted(Counter(k[3] for k in matched).items())) + ".",
+          "- **Rules, in order:**",
+          "  1. a populated place with the same Arabic name or English transliteration within 25 km;",
+          "  2. the same within 50 km;",
+          "  3. a governorate (GeoNames ADM2) with the same Arabic name whose GeoNames point is within 25 km of the official",
+          "     point, so two independent sources agree on the seat.",
           "- KACST's list was used only to choose and verify places. None of its data is bundled.", "",
-          "**Unmatched:** GeoNames has no place with that name nearby. Users can choose the nearest listed place, or use GPS.", ""]
-    L += [f"- {name} ({kind})" for name, kind, g in kacst if not g]
+          "**Governorate points:** prayer times use the governorate's GeoNames point, not a town. "
+          + ", ".join(f"{name} ({d} km)" for name, kind, g, rule, d, _ in kacst if rule == "governorate_25km") + ".", "",
+          "**Unmatched:** GeoNames has no place or governorate with that name near the official point. Users can choose the",
+          "nearest listed place, or use GPS.", ""]
+    L += [f"- {name} ({kind})" for name, kind, g, rule, d, _ in kacst if not g]
+    L += ["", "**Match audit** (official entry → GeoNames feature, distance, rule):", "",
+          "| Official | GeoNames | km | Rule |", "|---|---|---|---|"]
+    L += [f"| {name} | {feature} | {d} | {rule} |" for name, kind, g, rule, d, feature in kacst if g]
     L += ["", "## Owner review", "",
           "- The Arabic names come from GeoNames and Wikidata contributors; a native-speaker review is recommended before",
           "  public release.",

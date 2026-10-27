@@ -20,7 +20,8 @@ struct WaqarApp: App {
                 .preferredColorScheme(.light) // Approved light design; dark mode follows later QA.
                 .task {
                     // The daily-Quran reminder names the resume point with the official surah name.
-                    session.surahName = { [weak quran] number in quran?.surah(number)?.nameArabic }
+                    let library = quran
+                    session.surahName = { number in library.surah(number)?.nameArabic }
                     await session.loadPersistedData()
                 }
         }

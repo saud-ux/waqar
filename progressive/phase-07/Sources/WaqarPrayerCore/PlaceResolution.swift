@@ -58,6 +58,8 @@ public struct WaqarResolvedPlace: Codable, Equatable, Sendable {
 public enum WaqarPlaceUnavailableReason: String, Equatable, Sendable {
     /// No geocoder answer (offline) and no bundled city close enough to borrow its zone.
     case timeZoneUnknown
+    /// Offline near a time-zone border (or the device's zone disagrees): the zone is not guessed.
+    case timeZoneAmbiguous
     case invalidCoordinates
 }
 
@@ -68,20 +70,28 @@ public enum WaqarPlaceResolution: Equatable, Sendable {
 
 /// Decides the time zone for GPS coordinates WITHOUT ever substituting the device's zone.
 /// 1. Apple's reverse geocoder (accurate, needs network).
-/// 2. Offline: the nearest bundled city within `nearestCityMaximumKm` lends its IANA zone and
-///    country. Its name is used only within `nearestCityNameMaximumKm`; otherwise the name is
-///    unknown and notifications use the approved fallback (D5).
+/// 2. Offline: the nearest bundled city within `nearestCityMaximumKm` lends its IANA zone, but only
+///    when that cannot be a border mistake:
+///    - every bundled city up to `borderMarginKm` farther away keeps the same clock (same UTC
+///      offset now and the same next daylight-saving change), and
+///    - the device's own zone, when known, does not contradict it. The device zone can only VETO a
+///      guess; it is never used as the answer.
+///    Otherwise the result is `.timeZoneAmbiguous` and the app asks for a city (or a connection).
+///    The country is kept only when all those neighbours share it or the user is in the town itself;
+///    otherwise it is unknown, so no country's default method is applied by mistake.
+///    The city name is used only within `nearestCityNameMaximumKm` (else the approved D5 wording).
 /// 3. Otherwise unavailable: the app asks for a manual city instead of showing times.
-/// Known limit: near a time-zone border the nearest city can be across it (documented in
-/// docs/content/LOCATION_PRIVACY_REVIEW.md). The geocoder result replaces it when online.
 public enum WaqarTimeZoneResolver {
     public static let nearestCityMaximumKm = 75.0
     public static let nearestCityNameMaximumKm = 15.0
+    public static let borderMarginKm = 100.0
+    /// The radius the caller should search for `nearbyCities`.
+    public static var searchRadiusKm: Double { nearestCityMaximumKm + borderMarginKm }
 
     public static func resolve(latitude: Double, longitude: Double,
                                geocodedTimeZone: String?, geocodedCountry: String?, geocodedName: String?,
-                               nearestCity: (city: WaqarCity, distanceKm: Double)?,
-                               now: Date) -> WaqarPlaceResolution {
+                               nearbyCities: [(city: WaqarCity, distanceKm: Double)],
+                               deviceTimeZone: TimeZone?, now: Date) -> WaqarPlaceResolution {
         guard WaqarCoordinates(latitude: latitude, longitude: longitude) != nil else { return .unavailable(.invalidCoordinates) }
         if let zone = geocodedTimeZone, TimeZone(identifier: zone) != nil {
             let name = geocodedName?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -90,14 +100,29 @@ public enum WaqarTimeZoneResolver {
                                                 cityName: name?.isEmpty == false ? name : nil,
                                                 source: .geocoder, resolvedAt: now))
         }
-        if let near = nearestCity, near.distanceKm.isFinite, near.distanceKm <= nearestCityMaximumKm,
-           TimeZone(identifier: near.city.timeZoneIdentifier) != nil {
-            return .resolved(WaqarResolvedPlace(latitude: latitude, longitude: longitude,
-                                                timeZoneIdentifier: near.city.timeZoneIdentifier,
-                                                countryCode: near.city.countryCode,
-                                                cityName: near.distanceKm <= nearestCityNameMaximumKm ? near.city.displayName : nil,
-                                                source: .nearestCity, resolvedAt: now))
+        let sorted = nearbyCities.filter { $0.distanceKm.isFinite && $0.distanceKm >= 0 }.sorted { $0.distanceKm < $1.distanceKm }
+        guard let nearest = sorted.first, nearest.distanceKm <= nearestCityMaximumKm,
+              let zone = TimeZone(identifier: nearest.city.timeZoneIdentifier) else { return .unavailable(.timeZoneUnknown) }
+        let neighbours = sorted.filter { $0.distanceKm <= nearest.distanceKm + borderMarginKm }
+        for neighbour in neighbours {
+            guard let other = TimeZone(identifier: neighbour.city.timeZoneIdentifier),
+                  sameClock(zone, other, at: now) else { return .unavailable(.timeZoneAmbiguous) }
         }
-        return .unavailable(.timeZoneUnknown)
+        if let device = deviceTimeZone, !sameClock(zone, device, at: now) { return .unavailable(.timeZoneAmbiguous) }
+        let inTown = nearest.distanceKm <= nearestCityNameMaximumKm
+        let oneCountry = Set(neighbours.map { $0.city.countryCode }).count == 1
+        return .resolved(WaqarResolvedPlace(latitude: latitude, longitude: longitude,
+                                            timeZoneIdentifier: nearest.city.timeZoneIdentifier,
+                                            countryCode: oneCountry || inTown ? nearest.city.countryCode : nil,
+                                            cityName: inTown ? nearest.city.displayName : nil,
+                                            source: .nearestCity, resolvedAt: now))
+    }
+
+    /// Two zones give the same local clock for the next days: same identifier, or the same UTC
+    /// offset now and the same next daylight-saving transition.
+    public static func sameClock(_ a: TimeZone, _ b: TimeZone, at now: Date) -> Bool {
+        a.identifier == b.identifier
+            || (a.secondsFromGMT(for: now) == b.secondsFromGMT(for: now)
+                && a.nextDaylightSavingTimeTransition(after: now) == b.nextDaylightSavingTimeTransition(after: now))
     }
 }

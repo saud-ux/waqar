@@ -31,7 +31,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 |---|---|---|---|
 | F1 | `notificationPermissionGranted` reset to `false` each launch, so notifications were not rescheduled after relaunch | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the real `UNUserNotificationCenter` status is read at launch and on every activation |
 | F2 | Approved default "after consent, adhan category only" was not applied | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the first grant enables adhan only; saved choices are kept |
-| F3 | No manual city selection | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): offline city picker (GeoNames, 1666 places, KSA + GCC + international) and a manual-city choice on first launch |
+| F3 | No manual city selection | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): offline city picker (GeoNames, 1683 places, KSA + GCC + international) and a manual-city choice on first launch |
 | F4 | Khatma confirmation could not be undone | P04 | **Fixed** (P04): `undoKhatmaPage` + Quran-tab undo with confirmation dialog; UI test confirms, relaunches, then undoes |
 | F5 | No iqama settings UI | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): per-prayer user-entered iqama (offset or fixed time), off until configured |
 | F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed** (P04 UI and widgets; P06 notification dynamic values, implemented in P06; **macOS CI pending (Actions quota exhausted)**) |
@@ -60,7 +60,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | G2 | Hisn al-Muslim adhkar: 34 candidates / 18 categories, 0 released; scholar review and rights pending | Gated |
 | G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog); playback and download disabled by owner decision until written permission | Gated |
 | G4 | Adhan recordings (القطامي، الدوسري): no audio bundled; system sound only | Gated |
-| G5 | City dataset licence and attribution (D10) | **Cleared** (P06): GeoNames CC BY 4.0, attribution shown in the app; Wikidata CC0; checksum pinned. Arabic-name review recommended (298 English-only) |
+| G5 | City dataset licence and attribution (D10) | **Cleared** (P06): GeoNames CC BY 4.0, attribution shown in the app; Wikidata CC0; checksum pinned. Arabic-name review recommended (290 English-only, 28 of them Saudi) |
 
 ## D. Windows environment limitations
 

@@ -240,7 +240,11 @@ final class WaqarSession: ObservableObject {
     /// lends its zone. The device's own time zone is never substituted.
     private func resolvePlace(for location: CLLocation) {
         let lat = location.coordinate.latitude, lon = location.coordinate.longitude
-        let nearest = WaqarCoordinates(latitude: lat, longitude: lon).flatMap { cityCatalog?.nearest(to: $0) }
+        let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map {
+            cityCatalog?.nearby(to: $0, withinKm: WaqarTimeZoneResolver.searchRadiusKm) ?? []
+        } ?? []
+        // Only a veto against an offline guess near a border, never used as the answer.
+        let deviceZone = TimeZone.current
         CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "ar")) { [weak self] places, _ in
             let mark = places?.first
             let zone = mark?.timeZone?.identifier
@@ -250,13 +254,15 @@ final class WaqarSession: ObservableObject {
                 guard let self, self.locationMode == .automatic else { return }
                 let result = WaqarTimeZoneResolver.resolve(latitude: lat, longitude: lon, geocodedTimeZone: zone,
                                                            geocodedCountry: country, geocodedName: name,
-                                                           nearestCity: nearest, now: Date())
+                                                           nearbyCities: nearby, deviceTimeZone: deviceZone, now: Date())
                 switch result {
                 case .resolved(let resolved):
                     self.setPlace(resolved, status: .resolved)
-                case .unavailable:
+                case .unavailable(let reason):
                     if self.place == nil {
-                        self.placeStatus = .unavailable("تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا.")
+                        self.placeStatus = .unavailable(reason == .timeZoneAmbiguous
+                            ? "موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها دون اتصال. اختر مدينتك يدويًا أو حاول عند توفر الإنترنت."
+                            : "تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا.")
                     } else {
                         self.placeStatus = .lastKnown
                     }

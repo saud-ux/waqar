@@ -9,7 +9,7 @@ All Phase 06 features are implemented and every applicable Windows check passes.
 compiled or tested yet:** this machine has no Swift toolchain, and GitHub-hosted macOS runs are blocked by the
 exhausted Actions quota.
 
-Phase 06 is **not** PASS. That requires a green macOS run: 7 package suites (≥ 203 tests), ≥ 59 iOS unit/UI tests,
+Phase 06 is **not** PASS. That requires a green macOS run: 7 package suites (≥ 208 tests), ≥ 59 iOS unit/UI tests,
 Debug + unsigned Release builds, and 0 warnings.
 
 ## B. GitHub
@@ -93,7 +93,10 @@ Debug + unsigned Release builds, and 0 warnings.
 
 **Time zone:**
 - Reverse geocoder first.
-- Offline: the nearest bundled city within 75 km (its name used only within 15 km).
+- Offline: the nearest bundled city within 75 km, **only if** every listed city within a further 100 km keeps the
+  same clock and the phone's own zone does not contradict it (the phone's zone can only veto). Otherwise
+  "ambiguous": the user is asked for a city or a connection. The country is left unknown when neighbours span
+  several countries, so no country default method is applied by mistake. The name is used only within 15 km.
 - Otherwise unavailable. **Never the device's zone.**
 
 **Privacy:**
@@ -103,16 +106,19 @@ See [LOCATION_PRIVACY_REVIEW.md](../content/LOCATION_PRIVACY_REVIEW.md).
 
 ## E. Cities
 
-- **Size:** 1,666 places, 242 countries, 299 IANA zones, 180 KB compact JSON. Indexed in memory at load.
+- **Size:** 1,683 places, 242 countries, 299 IANA zones, 182 KB compact JSON. Indexed in memory at load.
 - **Coverage:**
-  - Saudi Arabia: 208 places, matching 132 of KACST's 173 official cities/governorates.
+  - Saudi Arabia: 225 places, matching **153** of KACST's 173 official cities/governorates (rules: same-name place
+    within 25 km, or within 50 km, or a same-name GeoNames governorate whose point is within 25 km of the official
+    point). The 20 unmatched have no such GeoNames feature and are listed in the dataset report.
   - GCC: UAE, Kuwait, Qatar, Bahrain, Oman, with every place that has a recorded population, plus seats.
   - International: all capitals and cities of 500,000+.
 - **Licence:**
   - Places: GeoNames, CC BY 4.0, with attribution in the app.
   - 362 Arabic labels: Wikidata, CC0.
   - KACST data was used only to check coverage; none of it is bundled.
-- **Arabic names:** 1,368 places have one; 298 show English only (e.g. Unaizah, Al Khafji). No names were invented;
+- **Arabic names:** 1,393 places have one; 290 show English only, 28 of them Saudi. 8 Saudi names (عنيزة، الخفجي، بارق،
+  طريف…) come from Wikidata items that agree on location (≤ 5 km) **and** transliteration. No names were invented;
   owner review is recommended.
 - **Search:** offline; Arabic and English; أ/إ/آ/ٱ→ا, ى→ي, ة→ه, harakat, tatweel and bidi marks folded in search keys
   only. Exact > prefix > word > substring. Duplicate names are kept and shown with region, country and coordinates.
@@ -204,16 +210,16 @@ See [NOTIFICATION_SCHEDULING_TEST_MATRIX.md](../content/NOTIFICATION_SCHEDULING_
 | `validate_phase_08.py` with PyYAML 6.0.3 | project YAML valid. **The swiftc parse step was NOT RUN (no swiftc)** |
 | Official reference checksums (33 files) and CSV re-derivation | PASS (976 days) |
 | Timetable comparison (Python port) | 5,851/5,856 within ±1 min |
-| City dataset build: IANA zone validation, GCC zones, coordinates | 1,666 places, 1 excluded (Omani exclave in `Asia/Dubai`) |
+| City dataset build: IANA zone validation, GCC zones, coordinates | 1,683 places, 1 excluded (Omani exclave in `Asia/Dubai`) |
 | JSON validity, `py_compile` of the tools, `bash -n` of the scripts | PASS |
 | Bracket/string balance of the 30 changed Swift files | PASS (a typo guard only, **not a compile**) |
 
 **Not run (need macOS):**
-- Swift packages: 171 → **203** (+32, `Phase06CoreTests`).
+- Swift packages: 171 → **208** (+37, `Phase06CoreTests`).
 - iOS unit tests: 25 → **41** (+16).
 - UI tests: 13 → **18** (+5).
 - Debug and unsigned Release builds; the 0-warning gate.
-- CI minimums raised to 203 / 59.
+- CI minimums raised to 208 / 59.
 
 Python validation does **not** substitute for an iOS build.
 
@@ -250,10 +256,10 @@ Details: [PHASE_06_CI_BILLING_REPORT.md](PHASE_06_CI_BILLING_REPORT.md).
 | Severity | Issue | Affects | Resolution |
 |---|---|---|---|
 | **High** | Swift code not compiled or tested | Everything in Phase 06 | One macOS CI run after the quota reset or a capped budget; fix rounds expected |
-| Medium | 298 places (35 Saudi) have no Arabic name in GeoNames or Wikidata | City picker shows English | Owner-reviewed Arabic list; no names invented |
+| Medium | 290 places (28 Saudi) have no Arabic name in GeoNames or Wikidata | City picker shows English | Owner-reviewed Arabic list; no names invented |
 | Medium | 41 of 173 official Saudi governorates have no GeoNames match within 25 km | Manual list coverage | GPS works everywhere; extend with another licensed source if wanted |
 | Medium | Worldwide default method not approved (D10-6) | Users outside KSA must pick a method | Owner decision; the proposed mapping is in section C |
-| Low | Offline time-zone fallback near international borders | Wrong zone possible within 75 km of a border while offline | Geocoder replaces it online; disclosed |
+| Low | Offline time-zone fallback near international borders | Now refused ("ambiguous") when a different clock is within reach, or the phone's zone disagrees; a residual risk remains only where no listed city exists on the other side within 175 km | Geocoder replaces it online; disclosed |
 | Low | ±1-minute Fajr/Asr residual vs official tables | Display | Documented; precautionary rounding applied |
 | Low | Background wake-ups and notification delivery are iOS-controlled | Travel, reminders | Device testing |
 
@@ -269,3 +275,15 @@ build on the prayer snapshot implemented here, which is still unverified.
 2. **Worldwide calculation method:** approve a default or the regional mapping, or keep "user must choose".
 3. **Optional:** review the Arabic city names, including the 35 English-only Saudi places.
 4. **Still open from earlier phases:** X15 orientation, adhkar rights/reviewer, audio permission.
+
+## N. Hardening round before macOS CI (owner request, quota still exhausted)
+
+| Item | Result |
+|---|---|
+| Unmatched official Saudi entries | 41 → **20**. Added GeoNames governorates (ADM2) only where their point agrees with the official point within 25 km; same-name places within 50 km; spelling variants within 25 km. Every match is listed in the dataset report's audit table. Nothing invented |
+| English-only Saudi names | 35 → **28** of 225. 8 Saudi names were verified from Wikidata items that agree on location (≤ 5 km) **and** transliteration (عنيزة، بارق، طريف، الخفجي، المجاردة، الشملي، الكامل، حقل الشيبة). Raw candidates are cached so the rule can be re-audited |
+| Offline time zone near borders | No longer silent. Refused ("ambiguous") when a city keeping another clock is within reach, or when the phone's zone disagrees. The country is left unknown when neighbours span countries. 5 new package tests (Saudi–UAE, Saudi–Kuwait, device veto, Phoenix vs Denver DST) |
+| Worldwide method | Unchanged: user-selectable outside KSA; regional suggestions are hints only (tests `testOutsideSaudiArabia…`, `testUserChoiceWins…`) |
+| Static review | All changed Swift files read in full. Constructs that can't be confirmed without a compiler were made unambiguous: tuple-element key paths, `try` inside a dictionary literal, a capture list on `@StateObject`, a ternary used as a statement. API use checked against the pinned Adhan 1.5.0 source; search test expectations checked against the real dataset with a Python mirror of the Swift search (10/10) |
+| Local checks | All pass. The `swiftc` parse, Swift package tests, iOS tests and builds remain **NOT RUN** (no toolchain; quota exhausted) |
+| Counts | Packages 208, iOS 41 unit + 18 UI; CI minimums 208 / 59 |

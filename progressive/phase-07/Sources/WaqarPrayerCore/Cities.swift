@@ -138,6 +138,17 @@ public struct WaqarCityCatalog: Sendable {
         return best
     }
 
+    /// Every listed place within `radiusKm`, nearest first (used to detect time-zone borders).
+    public func nearby(to point: WaqarCoordinates, withinKm radiusKm: Double) -> [(city: WaqarCity, distanceKm: Double)] {
+        var found: [(city: WaqarCity, distanceKm: Double)] = []
+        for city in cities {
+            guard let c = city.coordinates else { continue }
+            let km = point.distanceMeters(to: c) / 1000
+            if km <= radiusKm { found.append((city, km)) }
+        }
+        return found.sorted { $0.distanceKm < $1.distanceKm }
+    }
+
     /// Exact name, then prefix, then word prefix, then substring; ties by population, then ID.
     public func search(_ query: String, limit: Int = 50) -> [WaqarCity] {
         let q = WaqarSearchNormalizer.key(query)

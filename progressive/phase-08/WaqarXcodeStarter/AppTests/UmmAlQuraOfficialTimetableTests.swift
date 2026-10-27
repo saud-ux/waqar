@@ -61,7 +61,8 @@ final class UmmAlQuraOfficialTimetableTests: XCTestCase {
             XCTAssertEqual(result.day.localDay, row.date)
             XCTAssertFalse(result.highLatitudeApproximation)
             XCTAssertEqual(result.ramadanIshaRule, row.hijriMonth == 9, "\(row.city) \(row.date) Ramadan rule")
-            let times: [String: Date] = ["fajr": result.day.times[.fajr]!, "sunrise": try XCTUnwrap(result.day.sunrise),
+            let sunrise = try XCTUnwrap(result.day.sunrise)
+            let times: [String: Date] = ["fajr": result.day.times[.fajr]!, "sunrise": sunrise,
                                          "dhuhr": result.day.times[.dhuhr]!, "asr": result.day.times[.asr]!,
                                          "maghrib": result.day.times[.maghrib]!, "isha": result.day.times[.isha]!]
             for name in names {

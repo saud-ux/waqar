@@ -20,7 +20,9 @@ public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationMana
     private var escalationRequested = false
     /// false while a manual city is selected: no fixes are requested and travel monitoring stops.
     public var automaticMode = true {
-        didSet { automaticMode ? resumeTravelUpdatesIfAllowed() : stopTravelUpdates() }
+        didSet {
+            if automaticMode { resumeTravelUpdatesIfAllowed() } else { stopTravelUpdates() }
+        }
     }
 
     public override init() {

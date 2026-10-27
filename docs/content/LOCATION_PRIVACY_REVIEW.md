@@ -29,11 +29,15 @@ exhausted). Real background and travel behaviour needs **device testing**.
 `WaqarTimeZoneResolver`:
 
 1. **Apple reverse geocoder:** `CLPlacemark.timeZone`, `isoCountryCode`, `locality`. Needs a network.
-2. **Offline fallback:** the nearest bundled city within **75 km** lends its IANA zone and country. Its name is used
+2. **Offline fallback:** the nearest bundled city within **75 km** lends its IANA zone, but only if every listed city
+   within a further **100 km** keeps the same clock (same UTC offset and next DST change) and the phone's own zone
+   does not contradict it (the phone's zone can only veto, never answer). Otherwise the result is "ambiguous".
+   The country is kept only if those neighbours share it or the user is within 15 km of the town. Its name is used
    only within **15 km**; otherwise the name is unknown and notifications use the approved fallback (decision D5).
 3. **Otherwise unavailable:** no times are shown and the user is asked to choose a city.
 
-**Known limit:** within 75 km of a time-zone border, the nearest bundled city can be on the other side. Saudi Arabia
+**Known limit (reduced in the hardening round):** a wrong zone is now possible only if no listed city of the other
+clock lies within 175 km and the phone's own zone agrees with the guess. Saudi Arabia
 and each GCC state use a single zone, so the fallback can only go wrong at an international border. It applies only
 offline, and the geocoder result replaces it on the next online fix. The settings screen discloses the source
 ("المنطقة الزمنية من أقرب مدينة").

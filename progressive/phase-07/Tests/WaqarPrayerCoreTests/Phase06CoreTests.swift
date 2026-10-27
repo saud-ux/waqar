@@ -177,11 +177,19 @@ final class Phase06CoreTests: XCTestCase {
 
     // MARK: Time-zone resolution (never the device's zone)
 
+    private func resolve(_ lat: Double, _ lon: Double, zone: String? = nil, nearby: [(city: WaqarCity, distanceKm: Double)],
+                         device: String? = nil, now: Date = Date()) -> WaqarPlaceResolution {
+        WaqarTimeZoneResolver.resolve(latitude: lat, longitude: lon, geocodedTimeZone: zone, geocodedCountry: nil,
+                                      geocodedName: nil, nearbyCities: nearby,
+                                      deviceTimeZone: device.flatMap { TimeZone(identifier: $0) }, now: now)
+    }
+
     func testGeocoderTimeZoneWins() {
         let result = WaqarTimeZoneResolver.resolve(latitude: 51.5, longitude: -0.12, geocodedTimeZone: "Europe/London",
-                                                   geocodedCountry: "gb", geocodedName: "لندن", nearestCity: nil, now: Date())
+                                                   geocodedCountry: "gb", geocodedName: "لندن", nearbyCities: [],
+                                                   deviceTimeZone: TimeZone(identifier: "Asia/Riyadh"), now: Date())
         guard case .resolved(let place) = result else { return XCTFail("expected a place") }
-        XCTAssertEqual(place.timeZoneIdentifier, "Europe/London")
+        XCTAssertEqual(place.timeZoneIdentifier, "Europe/London", "online, the geocoder is authoritative")
         XCTAssertEqual(place.countryCode, "GB")
         XCTAssertEqual(place.cityName, "لندن")
         XCTAssertEqual(place.source, .geocoder)
@@ -189,23 +197,66 @@ final class Phase06CoreTests: XCTestCase {
 
     func testOfflineNearestCityLendsItsZoneAndNameOnlyWhenClose() {
         let dubai = city(6, "دبي", "Dubai", cc: "AE", lat: 25.07, lon: 55.30, tz: "Asia/Dubai")
-        let close = WaqarTimeZoneResolver.resolve(latitude: 25.1, longitude: 55.3, geocodedTimeZone: nil, geocodedCountry: nil,
-                                                  geocodedName: nil, nearestCity: (dubai, 4), now: Date())
-        guard case .resolved(let p1) = close else { return XCTFail("close") }
+        guard case .resolved(let p1) = resolve(25.1, 55.3, nearby: [(dubai, 4)]) else { return XCTFail("close") }
         XCTAssertEqual(p1.timeZoneIdentifier, "Asia/Dubai")
         XCTAssertEqual(p1.countryCode, "AE")
         XCTAssertEqual(p1.cityName, "دبي")
         XCTAssertEqual(p1.source, .nearestCity)
-        let farther = WaqarTimeZoneResolver.resolve(latitude: 25.4, longitude: 55.6, geocodedTimeZone: "Not/AZone", geocodedCountry: nil,
-                                                    geocodedName: "x", nearestCity: (dubai, 50), now: Date())
-        guard case .resolved(let p2) = farther else { return XCTFail("farther") }
+        guard case .resolved(let p2) = resolve(25.4, 55.6, zone: "Not/AZone", nearby: [(dubai, 50)]) else { return XCTFail("farther") }
         XCTAssertEqual(p2.timeZoneIdentifier, "Asia/Dubai", "an invalid geocoder zone is ignored")
         XCTAssertNil(p2.cityName, "50 km away: name unknown, notifications use the approved fallback")
-        let tooFar = WaqarTimeZoneResolver.resolve(latitude: 30, longitude: 60, geocodedTimeZone: nil, geocodedCountry: nil,
-                                                   geocodedName: nil, nearestCity: (dubai, 600), now: Date())
-        XCTAssertEqual(tooFar, .unavailable(.timeZoneUnknown), "never the device's time zone")
+        XCTAssertEqual(resolve(30, 60, nearby: [(dubai, 600)]), .unavailable(.timeZoneUnknown), "never the device's time zone")
+        XCTAssertEqual(resolve(30, 60, nearby: [], device: "Asia/Dubai"), .unavailable(.timeZoneUnknown))
         XCTAssertEqual(WaqarTimeZoneResolver.resolve(latitude: 99, longitude: 0, geocodedTimeZone: "Asia/Riyadh", geocodedCountry: nil,
-                                                     geocodedName: nil, nearestCity: nil, now: Date()), .unavailable(.invalidCoordinates))
+                                                     geocodedName: nil, nearbyCities: [], deviceTimeZone: nil, now: Date()),
+                       .unavailable(.invalidCoordinates))
+    }
+
+    func testOfflineNearATimeZoneBorderTheZoneIsNotGuessed() {
+        // Saudi (UTC+3) town 60 km away, an Emirati (UTC+4) one 120 km away: either could be right.
+        let saudi = city(1, "شيبة", "Shaybah", lat: 22.51, lon: 54.0)
+        let emirati = city(2, "مدينة زايد", "Madinat Zayed", cc: "AE", lat: 23.69, lon: 53.70, tz: "Asia/Dubai")
+        XCTAssertEqual(resolve(22.9, 54.3, nearby: [(saudi, 60), (emirati, 120)]), .unavailable(.timeZoneAmbiguous))
+        // Far enough from the other clock (beyond the margin): accepted.
+        guard case .resolved(let place) = resolve(22.6, 54.0, nearby: [(saudi, 10), (emirati, 140)]) else { return XCTFail("inside") }
+        XCTAssertEqual(place.timeZoneIdentifier, "Asia/Riyadh")
+    }
+
+    func testSameClockAcrossAGCCBorderIsAcceptedButTheCountryIsLeftUnknown() {
+        let saudi = city(1, "الخفجي", "Al Khafji", lat: 28.44, lon: 48.49)
+        let kuwaiti = city(2, "الوفرة", "Al Wafrah", cc: "KW", lat: 28.64, lon: 48.0, tz: "Asia/Kuwait")
+        guard case .resolved(let between) = resolve(28.6, 48.3, nearby: [(saudi, 25), (kuwaiti, 40)]) else { return XCTFail("between") }
+        XCTAssertEqual(between.timeZoneIdentifier, "Asia/Riyadh", "Asia/Riyadh and Asia/Kuwait keep the same clock")
+        XCTAssertNil(between.countryCode, "not sure which country, so no country default method is applied")
+        guard case .resolved(let inTown) = resolve(28.45, 48.49, nearby: [(saudi, 2), (kuwaiti, 50)]) else { return XCTFail("in town") }
+        XCTAssertEqual(inTown.countryCode, "SA", "within the town itself the country is known")
+        XCTAssertEqual(inTown.cityName, "الخفجي")
+    }
+
+    func testTheDeviceZoneCanOnlyVetoAnOfflineGuess() {
+        let riyadh = city(1, "الرياض", "Riyadh", lat: 24.69, lon: 46.72)
+        XCTAssertEqual(resolve(24.7, 46.7, nearby: [(riyadh, 3)], device: "Asia/Dubai"), .unavailable(.timeZoneAmbiguous))
+        guard case .resolved(let place) = resolve(24.7, 46.7, nearby: [(riyadh, 3)], device: "Asia/Kuwait") else { return XCTFail("same clock") }
+        XCTAssertEqual(place.timeZoneIdentifier, "Asia/Riyadh", "the answer is the city's zone, not the device's")
+    }
+
+    func testZonesWithTheSameOffsetButDifferentDaylightSavingAreNotTheSameClock() {
+        // 15 January: Phoenix and Denver are both UTC-7, but Denver changes in March and Phoenix never does.
+        let winter = date("2026-01-15T12:00:00Z")
+        let phoenix = TimeZone(identifier: "America/Phoenix")!, denver = TimeZone(identifier: "America/Denver")!
+        XCTAssertFalse(WaqarTimeZoneResolver.sameClock(phoenix, denver, at: winter))
+        XCTAssertTrue(WaqarTimeZoneResolver.sameClock(zone("Asia/Riyadh"), zone("Asia/Kuwait"), at: winter))
+        let a = city(1, "", "Phoenix", cc: "US", lat: 33.45, lon: -112.07, tz: "America/Phoenix")
+        let b = city(2, "", "Flagstaff area", cc: "US", lat: 35.2, lon: -111.65, tz: "America/Denver")
+        XCTAssertEqual(resolve(34.0, -111.9, nearby: [(a, 70), (b, 130)], now: winter), .unavailable(.timeZoneAmbiguous))
+    }
+
+    func testCatalogNearbyIsSortedAndBounded() throws {
+        let found = syntheticCatalog.nearby(to: try XCTUnwrap(WaqarCoordinates(latitude: 24.7, longitude: 46.7)), withinKm: 400)
+        XCTAssertEqual(found.first?.city.id, 1)
+        XCTAssertEqual(found.map { $0.distanceKm }, found.map { $0.distanceKm }.sorted())
+        XCTAssertTrue(found.allSatisfy { $0.distanceKm <= 400 })
+        XCTAssertFalse(found.contains { $0.city.id == 6 }, "Dubai is ~850 km away")
     }
 
     func testStoredGPSPlaceIsRoundedButManualCityIsExact() {
