@@ -509,4 +509,23 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars.firstMatch.exists, "reader keeps its navigation bar while scrolling")
         snapshot("22-reader-scrolled-xxxl")
     }
+
+    // MARK: - Phase 07: widget deep links
+
+    /// Widget links open the exact reader page; malformed or hostile links never guess a page.
+    func testWidgetDeepLinksOpenReaderPagesAndRejectMalformedRoutes() {
+        launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        app.open(URL(string: "waqar://quran/page/50")!)
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "reader opened by the link")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "exact page: \(pageLabel())")
+        snapshot("23-deeplink-quran-page-50")
+        app.open(URL(string: "waqar://quran/page/9999")!)
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 5))
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "an out-of-range page is not guessed: \(pageLabel())")
+        app.open(URL(string: "waqar://evil.example.com/quran/page/5")!)
+        XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10), "an unknown host opens Home")
+        app.open(URL(string: "waqar://qibla")!)
+        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10), "qibla opens the Prayer section")
+    }
 }

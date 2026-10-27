@@ -63,6 +63,7 @@ final class WaqarSession: ObservableObject {
     private let policy = WaqarLocationPolicy()
     private let defaults = UserDefaults.standard
     private var lastFix: WaqarLocationFix?
+    private var lastWidgetSnapshot: WaqarWidgetSnapshot?
     private var lastLocationRequest: Date?
     private var computedDayKey: String?
     private var boundaryTask: Task<Void, Never>?
@@ -604,17 +605,18 @@ final class WaqarSession: ObservableObject {
 
     // MARK: - Widgets and persistence helpers
 
+    /// Writes the App Group snapshot for the ten widgets (Phase 07) and reloads their timelines,
+    /// but only when the content changed, to stay inside WidgetKit's refresh budget.
     private func publishWidgetSnapshot() {
-        let next = upcomingPrayer
-        let snapshot = WaqarWidgetSnapshot(savedAt: .now, city: city,
-                                           nextPrayerArabicName: next?.name,
-                                           nextPrayerDate: next?.time,
-                                           prayerTimes: WaqarPrayer.allCases.compactMap { p in
-                                               today?.times[p].map { WaqarPrayerWidgetTime(name: p.arabicName, time: $0) }
-                                           },
-                                           quranPage: lastReadPage,
-                                           khatmaPagesConfirmed: confirmedPages)
+        let performed = Set(WaqarPrayer.allCases.filter { prayerPerformed($0) })
+        let snapshot = WaqarWidgetSnapshotBuilder.build(now: Date(), days: days, timeZone: currentTimeZone, city: city,
+                                                        performedToday: performed, readingPosition: readingPosition,
+                                                        surahName: readingPosition.flatMap { surahName($0.surahNumber) },
+                                                        khatmaPagesConfirmed: confirmedPages,
+                                                        adhkarReleased: false)   // 0 adhkar released (review + rights gate)
+        guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+            lastWidgetSnapshot = snapshot
             WidgetCenter.shared.reloadAllTimelines()
         }
     }

@@ -6,6 +6,8 @@ struct WaqarApp: App {
     @StateObject private var session = WaqarSession()
     /// Bundled official Quran text (read-only, opened once).
     @StateObject private var quran = WaqarQuranLibrary()
+    /// Tab selection and widget deep links (Phase 07).
+    @StateObject private var router = WaqarRouter()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -13,6 +15,7 @@ struct WaqarApp: App {
             WaqarRootView()
                 .environmentObject(session)
                 .environmentObject(quran)
+                .environmentObject(router)
                 .environment(\.layoutDirection, .rightToLeft)
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)
@@ -32,15 +35,15 @@ struct WaqarApp: App {
 }
 
 struct WaqarRootView: View {
-    @State private var tab: WaqarTab = .home
     @AppStorage("waqar.didShowLocationChoice") private var didShowLocationChoice = false
     @State private var showLocationChoice = false
     @State private var showCityPicker = false
     @State private var cityPickerAfterChoice = false
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var router: WaqarRouter
     var body: some View {
-        TabView(selection: $tab) {
-            HomeScreen(tab: $tab)
+        TabView(selection: $router.tab) {
+            HomeScreen(tab: $router.tab)
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)
             QuranScreen()
                 .tabItem { Label("القرآن", systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
@@ -69,7 +72,7 @@ struct WaqarRootView: View {
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .onOpenURL { url in
-            if let target = WaqarTab.forDeepLink(url) { tab = target }
+            router.open(url, readingPosition: session.readingPosition)
         }
     }
 

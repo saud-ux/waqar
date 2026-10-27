@@ -43,6 +43,7 @@ required=(
   "$PROJECT_DIR/App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png"
   "$PROJECT_DIR/Widgets"
   "$PROJECT_DIR/Widgets/WaqarWidgets.swift"
+  "$PROJECT_DIR/Widgets/WaqarWidgetViews.swift"
   "$PROJECT_DIR/Widgets/Info.plist"
   "$PROJECT_DIR/Widgets/WaqarWidgets.entitlements"
   "$PROJECT_DIR/App/Resources/Quran/waqar_hafs.sqlite"

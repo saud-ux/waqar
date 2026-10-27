@@ -111,6 +111,8 @@ targets:
     - path: App/Services/WaqarLocalNotificationAdapter.swift
     - path: App/Services/WaqarLocationDriver.swift
     - path: App/Components/WaqarRTLTextField.swift
+    # Phase 07: the widget snapshot the app writes (shared data contract with the extension).
+    - path: App/Services/WaqarWidgetSnapshotBuilder.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite
