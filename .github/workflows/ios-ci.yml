@@ -4,13 +4,13 @@
 #   * The cheap Linux `static` job runs first. The macOS job starts only if it passes.
 #   * Docs-only changes (docs/**, README.md) do not trigger CI.
 #   * Superseded runs on the same PR/branch are cancelled.
+#   * No run on push to `main`: the pull-request run already tested the merge result, and macOS minutes
+#     count 10x on private repositories (owner decision, 2026-10-27). Merge only an up-to-date PR;
+#     run main by hand (workflow_dispatch) if it ever needs re-checking.
 name: iOS CI
 
 on:
   pull_request:
-    branches: [main]
-    paths-ignore: ['docs/**', 'README.md']
-  push:
     branches: [main]
     paths-ignore: ['docs/**', 'README.md']
   workflow_dispatch:

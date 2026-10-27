@@ -85,12 +85,19 @@ public struct WaqarAdhanSwiftAdapter {
     private func dependsOnHighLatitudeRule(coordinates: WaqarCoordinates, date: Date, destinationTimeZone: TimeZone,
                                            method: WaqarCalculationMethod, settings: WaqarCalculationSettings) -> Bool {
         let noon = Self.localNoon(date, timeZone: destinationTimeZone)
-        let results = [WaqarHighLatitudeRule.middleOfTheNight, .seventhOfTheNight, .twilightAngle].compactMap {
+        func times(_ rule: WaqarHighLatitudeRule) -> PrayerTimes? {
             prayerTimes(coordinates: coordinates, noon: noon, timeZone: destinationTimeZone, method: method,
-                        settings: settings, highLatitudeRule: $0, ramadanIsha: false)
+                        settings: settings, highLatitudeRule: rule, ramadanIsha: false)
         }
-        guard let first = results.first, results.count == 3 else { return true }
-        return results.contains { $0.fajr != first.fajr || $0.isha != first.isha }
+        guard let active = times(settings.highLatitude), let middle = times(.middleOfTheNight),
+              let seventh = times(.seventhOfTheNight), let angle = times(.twilightAngle) else { return true }
+        // Middle of the night is the loosest limit, so it keeps the twilight-angle time whenever one exists.
+        // The other rules can bind even in Saudi summers (seventh of the night ≈ 88 min < Fajr ≈ 90 min before
+        // sunrise), so only the ACTIVE rule may count. With no angle time at all, all three rules disagree.
+        let movedByActiveRule = active.fajr != middle.fajr || active.isha != middle.isha
+        let noTwilightTime = (middle.fajr != seventh.fajr && middle.fajr != angle.fajr)
+            || (middle.isha != seventh.isha && middle.isha != angle.isha)
+        return movedByActiveRule || noTwilightTime
     }
 
     static func localNoon(_ date: Date, timeZone: TimeZone) -> Date {
