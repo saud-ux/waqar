@@ -26,13 +26,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PRIVACY = HERE.parent
 SOURCE = PRIVACY / "PRIVACY_POLICY_AR.md"
-OUTPUTS = [PRIVACY / "privacy-policy-ar.html", PRIVACY / "site" / "index.html"]
+# Both public pages share one theme. `site/` is exactly what the public waqar-privacy repository serves.
+PAGES = [
+    {"source": SOURCE, "outputs": [PRIVACY / "privacy-policy-ar.html", PRIVACY / "site" / "index.html"],
+     "title": "سياسة الخصوصية", "meta": "تاريخ السريان", "toc": "محتويات السياسة", "rows_section": "٢.",
+     "description": "سياسة الخصوصية لتطبيق وقار: البيانات التي يعالجها التطبيق، وأين تُحفظ، ومتى يغادر شيء منها جهازك.",
+     "other": ("support.html", "الدعم والتواصل")},
+    {"source": PRIVACY / "SUPPORT_AR.md", "outputs": [PRIVACY / "site" / "support.html"],
+     "title": "الدعم والتواصل", "meta": "آخر تحديث", "toc": "محتويات الصفحة", "rows_section": None,
+     "description": "الدعم والتواصل لتطبيق وقار: أسئلة شائعة وطريقة التواصل مع المطوّر.",
+     "other": ("./", "سياسة الخصوصية")},
+]
 PLACEHOLDERS = {
     "developer_name": "[[اسم_المطوّر]]",
     "email": "[[بريد_التواصل]]",
     "effective_date": "[[تاريخ_السريان]]",
 }
-ALLOWED_LINK_PREFIXES = ("https://www.apple.com/", "mailto:", "#s")
+ALLOWED_LINK_PREFIXES = ("https://www.apple.com/", "mailto:", "#s", "./", "support.html")
 
 CSS = """
   :root {
@@ -118,6 +128,8 @@ CSS = """
   footer .icon { width: 28px; height: 28px; border-radius: 7px; overflow: hidden; flex: none; }
   footer .icon svg { display: block; width: 100%; height: 100%; }
   footer p { margin: 0; }
+  footer p + p { margin-top: 4px; }
+  footer a { font-weight: 700; }
   @media (min-width: 720px) {
     body { font-size: 1.125rem; }
     .banner { min-height: 190px; }
@@ -199,7 +211,7 @@ def inline(text: str) -> str:
     """Escape, then apply the small Markdown subset used by the policy."""
     out = html.escape(text, quote=False)
     out = re.sub(r"\[\[([^\]]+)\]\]", lambda m: f'<span class="pending">[[{m.group(1)}]]</span>', out)
-    out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)",
+    out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+|\./|support\.html)\)",
                  lambda m: f'<a href="{html.escape(m.group(2))}" rel="noopener noreferrer">{m.group(1)}</a>', out)
     # An e-mail address becomes a tappable mailto link, isolated so it keeps its left-to-right order in Arabic text.
     out = re.sub(r"(?<![\w.@/:])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![\w@])",
@@ -208,10 +220,11 @@ def inline(text: str) -> str:
     return out
 
 
-def parse(markdown: str):
+def parse(markdown: str, meta_label: str = "تاريخ السريان"):
     body = markdown.split("\n---\n", 1)
     if len(body) != 2:
-        raise SystemExit("PRIVACY_POLICY_AR.md: missing the '---' line that separates the owner note from the policy")
+        raise SystemExit("missing the '---' line that separates the owner note from the page text")
+    meta_prefix = f"**{meta_label}:**"
     lines = body[1].strip("\n").splitlines()
     effective = None
     blocks = []          # (kind, payload) in document order
@@ -221,8 +234,8 @@ def parse(markdown: str):
         line = raw.rstrip()
         if not line:
             continue
-        if line.startswith("**تاريخ السريان:**"):
-            effective = line.split("**تاريخ السريان:**", 1)[1].strip()
+        if line.startswith(meta_prefix):
+            effective = line.split(meta_prefix, 1)[1].strip()
             continue
         if line.startswith("## "):
             section = {"title": line[3:].strip(), "items": []}
@@ -240,7 +253,7 @@ def parse(markdown: str):
         else:
             target.append(("p", line.strip()))
     if effective is None:
-        raise SystemExit("PRIVACY_POLICY_AR.md: missing the '**تاريخ السريان:**' line")
+        raise SystemExit(f"missing the '{meta_prefix}' line")
     return effective, summary, blocks
 
 
@@ -271,13 +284,14 @@ def render_items(items, rows=False) -> str:
     return "\n".join(parts)
 
 
-def build(markdown: str) -> str:
-    effective, summary, sections = parse(markdown)
+def build(markdown: str, page: dict = PAGES[0]) -> str:
+    effective, summary, sections = parse(markdown, page["meta"])
     toc = "\n".join(f'    <li><a href="#s{i}">{inline(re.sub(r"^[٠-٩]+\.\s*", "", s["title"]))}</a></li>'
                     for i, s in enumerate(sections, start=1))
+    other_href, other_label = page["other"]
     blocks = []
     for index, section in enumerate(sections, start=1):
-        rows = section["title"].startswith("٢.")
+        rows = bool(page["rows_section"]) and section["title"].startswith(page["rows_section"])
         blocks.append(f'<section class="block" aria-labelledby="s{index}">\n<h2 id="s{index}">{inline(section["title"])}</h2>\n'
                       f'<div class="surface">\n{render_items(section["items"], rows)}\n</div>\n</section>')
     return f"""<!doctype html>
@@ -289,9 +303,9 @@ def build(markdown: str) -> str:
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F8F6EF">
-<meta name="description" content="سياسة الخصوصية لتطبيق وقار: البيانات التي يعالجها التطبيق، وأين تُحفظ، ومتى يغادر شيء منها جهازك.">
-<title>سياسة الخصوصية — وقار</title>
-<!-- Generated by docs/app-store/privacy/tools/build_privacy_page.py from PRIVACY_POLICY_AR.md. Do not edit by hand. -->
+<meta name="description" content="{page["description"]}">
+<title>{page["title"]} — وقار</title>
+<!-- Generated by docs/app-store/privacy/tools/build_privacy_page.py from {page["source"].name}. Do not edit by hand. -->
 <style>{CSS}</style>
 </head>
 <body>
@@ -304,8 +318,8 @@ def build(markdown: str) -> str:
   <div class="banner">
     {skyline_svg()}
     <div class="text">
-      <h1>سياسة الخصوصية</h1>
-      <p>تاريخ السريان: {inline(effective)}</p>
+      <h1>{page["title"]}</h1>
+      <p>{page["meta"]}: {inline(effective)}</p>
     </div>
   </div>
 </header>
@@ -316,7 +330,7 @@ def build(markdown: str) -> str:
 </section>
 
 <details class="toc">
-  <summary>محتويات السياسة</summary>
+  <summary>{page["toc"]}</summary>
   <ol>
 {toc}
   </ol>
@@ -327,7 +341,10 @@ def build(markdown: str) -> str:
 
 <footer>
   <div class="icon">{ICON_SVG}</div>
-  <p>وقار — سياسة الخصوصية. لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا نصوصًا برمجية.</p>
+  <div>
+    <p><a href="{other_href}">{other_label}</a></p>
+    <p>وقار — {page["title"]}. لا تستخدم هذه الصفحة ملفات تعريف الارتباط ولا أدوات تحليل ولا نصوصًا برمجية.</p>
+  </div>
 </footer>
 </div>
 </body>
@@ -379,13 +396,16 @@ def main() -> int:
         markdown = fill(markdown, given)
         SOURCE.write_text(markdown, encoding="utf-8", newline="\n")
         print("filled owner values into PRIVACY_POLICY_AR.md: " + ", ".join(sorted(given)))
-    page = build(markdown)
-    problems = validate(page, args.require_final)
-    for out in OUTPUTS:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(page, encoding="utf-8", newline="\n")
-        print(f"wrote {out.relative_to(PRIVACY.parents[2])}")
-    remaining = len(re.findall(r"\[\[[^\]]+\]\]", page))
+    problems, remaining = [], 0
+    for spec in PAGES:
+        text = markdown if spec["source"] == SOURCE else spec["source"].read_text(encoding="utf-8")
+        page = build(text, spec)
+        problems += [f"{spec['outputs'][0].name}: {p}" for p in validate(page, args.require_final)]
+        for out in spec["outputs"]:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(page, encoding="utf-8", newline="\n")
+            print(f"wrote {out.relative_to(PRIVACY.parents[2])}")
+        remaining += len(re.findall(r"\[\[[^\]]+\]\]", page))
     print(f"owner placeholders remaining: {remaining}")
     if problems:
         for p in problems:

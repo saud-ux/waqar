@@ -4,6 +4,7 @@
 > - المستودع `saud-ux/waqar-privacy` (عام، commit `5b4005a`)، أنشأه Claude بطلب المالك الصريح.
 > - الصفحة الحيّة مطابقة حرفيًا لـ`site/index.html`.
 > - مستودع `saud-ux/waqar` ما زال خاصًا.
+> - **صفحة الدعم** (2026-10-27، بموافقة المالك): `https://saud-ux.github.io/waqar-privacy/support.html`، من [SUPPORT_AR.md](SUPPORT_AR.md)، بنفس التصميم. يربط تذييل كل صفحة بالأخرى.
 > - ما يلي في هذا الملف سجلّ للخطة كما أُعدّت.
 
 **الحالة (قبل النشر):**

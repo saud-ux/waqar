@@ -62,6 +62,15 @@
 | 3 | **User Privacy Choices URL** اتركه فارغًا |
 | 4 | اضغط **Save**. حسب Apple، يُطبَّق الرابط مع الإصدار القادم |
 
+### رابط الدعم (Support URL، مطلوب في صفحة الإصدار)
+
+| # | افعل |
+|---|---|
+| 1 | App Store Connect ← وقار ← صفحة الإصدار (مثل **1.0 Prepare for Submission**) ← قسم **App Information** للإصدار |
+| 2 | في **Support URL** ألصق: `https://saud-ux.github.io/waqar-privacy/support.html` |
+| 3 | **Marketing URL** اختياري: اتركه فارغًا |
+| 4 | اضغط **Save** |
+
 ### المرحلة ج: النشر (بموافقتك الصريحة فقط)
 
 | # | افعل |
