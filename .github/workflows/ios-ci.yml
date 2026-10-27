@@ -36,6 +36,9 @@ jobs:
       - name: Protected assets, notification copy, secrets, identifiers
         run: python3 scripts/check_repo_hygiene.py
 
+      - name: Release configuration (identifiers, privacy manifests, no credentials)
+        run: python3 scripts/check_release_config.py
+
       - name: Package preflights
         run: |
           python3 progressive/phase_01_preflight.py
@@ -203,6 +206,14 @@ jobs:
             -clonedSourcePackagesDirPath build/SourcePackages \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/xcodebuild-release.log
+
+      - name: Privacy manifests inside the Release bundles
+        run: |
+          products=build/DerivedData/Build/Products/Release-iphoneos
+          for m in "$products/Waqar.app/PrivacyInfo.xcprivacy" "$products/Waqar.app/PlugIns/WaqarWidgets.appex/PrivacyInfo.xcprivacy"; do
+            [ -f "$m" ] || { echo "::error::missing ${m#"$products"/}"; exit 1; }
+            plutil -lint "$m"
+          done
 
       - name: No compiler warnings in WAQAR sources
         run: |

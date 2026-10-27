@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  WAQAR app privacy manifest (Phase 08).
+  - No tracking, no tracking domains, no data collected (nothing is sent to a WAQAR server; there is none).
+  - Required-reason APIs, reasons from Apple's NSPrivacyAccessedAPITypeReasons list:
+      UserDefaults  CA92.1  app-only settings (UserDefaults.standard, @AppStorage)
+                    1C8F.1  widget snapshot in the App Group group.com.saudux.waqar
+      FileTimestamp C617.1  size of a downloaded file inside the app container
+                            (WaqarAudioPlaybackCore OfflineLibrary; downloads stay gated off)
+  Re-check this file whenever a dependency or a new API is added (docs/content/APP_PRIVACY_ASSESSMENT.md).
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
