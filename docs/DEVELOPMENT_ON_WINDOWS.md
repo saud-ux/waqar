@@ -39,7 +39,7 @@ python -X utf8 research/tools/waqar_preflight.py
 
 - **Source of truth:** `progressive/phase-08/WaqarXcodeStarter/project.yml`. Edit it on Windows; never commit a generated `.xcodeproj`, which is git-ignored.
 - **Generation:** `scripts/ci_generate_project.sh` runs on macOS only. It installs pinned XcodeGen (checksum-verified), generates the project and checks targets, schemes and IDs.
-- **CI:** `.github/workflows/ios-ci.yml` (since Phase 03) runs automatically on every pull request into `main` and on pushes to `main`. You can also start it by hand: GitHub → Actions → **iOS CI** → *Run workflow*.
+- **CI:** `.github/workflows/ios-ci.yml` (since Phase 03) runs automatically on every pull request into `main` (not on pushes to `main` since 2026-10-27: the PR run already tested the merge, and macOS minutes count 10×). You can also start it by hand: GitHub → Actions → **iOS CI** → *Run workflow*.
   1. A Linux job runs the asset, notification, secret and ID gates plus the package preflights. It takes about 20 seconds.
   2. Only if that passes, the macOS job runs the 7 Swift package test suites, a Debug build with iPhone-simulator unit and UI tests, an unsigned Release device build, and a zero-warnings gate.
 - **Cost:** a full macOS job takes about 14 minutes of runner time. Queueing for a free macOS runner can add several minutes, and queue time isn't billed. On the Free plan macOS minutes count at a higher multiplier, so:
