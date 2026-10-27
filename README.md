@@ -10,9 +10,10 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 >   - Umm al-Qura in Saudi Arabia, checked against 976 days of official KACST tables; elsewhere the user chooses the method.
 >   - Offline city list (GeoNames, 1683 places) and worldwide GPS, always in the location's own time zone.
 >   - Iqama reminders and the ten approved notifications, with the real iOS permission.
-> - CI (Xcode 26.6) requires 208 package tests and 59 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
+> - CI (Xcode 26.6) requires 220 package tests and 64 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
 > - Widgets (Phase 07, branch `phase-07` stacked on `phase-06`, **CI pending**): the ten approved widgets on real shared data, with validated `waqar://` deep links.
-> - Not yet done: green macOS runs of Phases 06–07, Apple App Group registration and signing, TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
+> - Release prep (Phase 08, branch `phase-08` stacked on `phase-07`): privacy manifests for the app and the widget, a non-secret release-config check, and owner guides for signing ([English](docs/APPLE_SIGNING_AND_SECRETS.md), [Arabic, Windows](docs/TESTFLIGHT_SETUP_WINDOWS_AR.md)). **Owner action pending:** widget App ID, App Group, distribution certificate, two profiles, `ASC_PRIVATE_KEY`.
+> - Not yet done: green macOS runs of Phases 06–08, Apple registration and signing, TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 
@@ -26,7 +27,11 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 | App Store Connect record | `وقار`, SKU `WAQAR-IOS-001` (exists; never recreate) |
 | GitHub repo | `saud-ux/waqar` (private) |
 
-Since Phase 02 these identifiers are set in `project.yml`, both entitlements files and `WaqarWidgetStorage.appGroup`. `scripts/check_repo_hygiene.py` fails if a `com.example` placeholder returns. The widget ID and App Group still have to be **registered with Apple** before signed builds (Phase 07/08). See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+Since Phase 02 these identifiers are set in `project.yml`, both entitlements files and `WaqarWidgetStorage.appGroup`. `scripts/check_repo_hygiene.py` fails if a `com.example` placeholder returns. The widget ID and App Group still have to be **registered with Apple** before signed builds; the owner steps are in [docs/TESTFLIGHT_SETUP_WINDOWS_AR.md](docs/TESTFLIGHT_SETUP_WINDOWS_AR.md). Check the configuration (and, with `--github`, secret names only) with:
+
+```bash
+python -X utf8 scripts/check_release_config.py
+```
 
 ## Xcode project (generated, not committed)
 
@@ -43,6 +48,7 @@ Targets:
 Settings:
 - Swift 5 language mode, iOS 17.0, iPhone only, version `1.0.0` (build `1`).
 - `Info.plist` and `.entitlements` files are hand-maintained; generation never rewrites them.
+- Each bundle ships a `PrivacyInfo.xcprivacy` (no tracking, no collected data, declared required-reason APIs); see [docs/content/APP_PRIVACY_ASSESSMENT.md](docs/content/APP_PRIVACY_ASSESSMENT.md).
 
 CI on GitHub: `.github/workflows/ios-ci.yml` runs on pull requests and on `main`. It uses no Apple secrets.
 - A Linux job runs the static gates.
@@ -65,6 +71,8 @@ progressive/phase-08/          WaqarPresentationCore package + WaqarXcodeStarter
 config/WAQAR_CONTENT_SOURCES.json  content sources, rights gates and pinned checksums of bundled content
 scripts/check_repo_hygiene.py  asset/notification/secret/identifier gate (runs on Windows/macOS/Linux)
 scripts/ci_generate_project.sh XcodeGen project generation + validation (macOS)
+scripts/check_release_config.py  identifiers, privacy manifests, no credentials; --github: secret names only
+scripts/inspect_provisioning_profile.py  offline check of a downloaded App Store profile
 .github/workflows/             ios-ci.yml (static gates + macOS tests and builds; no signing)
 progressive/phase-08/WaqarXcodeStarter/AppTests, AppUITests   iOS simulator unit and UI tests
 docs/                          status dashboard, phase reports, decisions, gates, known issues
@@ -81,6 +89,20 @@ python -X utf8 scripts/check_repo_hygiene.py
 ```
 
 The 10 Arabic notification texts are used **verbatim**. For example, the iqama notification has title `إقامة صلاة {prayer_name}` and body `حان موعد الإقامة، الصلاة الصلاة.`
+
+## Branches in flight (stacked, not merged)
+
+The GitHub Actions quota ran out after Phase 05, so later phases wait for macOS CI on stacked branches:
+
+```
+main (Phase 05 merged)
+ └─ phase-06  prayer, location, reminders      (PR #6 opens after the quota resets)
+     └─ phase-07  widgets and deep links
+         └─ phase-08  privacy manifests and signing prep
+```
+
+- Pushing a phase branch starts no workflow; CI runs on pull requests into `main`.
+- After each PR merges, `main` is merged **into** the next branch with a normal merge commit (no rebase, no force-push).
 
 ## Working on Windows
 

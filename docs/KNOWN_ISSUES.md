@@ -10,11 +10,11 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X2 | `SWIFT_VERSION: 5.9` is not a value Xcode accepts | static reading | P02 | **Fixed** (P02): `'5.0'` (Swift 5 language mode) under Swift 6.3.3 / Xcode 26.6 |
 | X3 | Placeholder bundle IDs `com.example.*` | hygiene script | P02 | **Fixed** (P02): `com.saudux.waqar`, `com.saudux.waqar.widgets`; the hygiene gate now fails on any `com.example` |
 | X4 | `DEVELOPMENT_TEAM: ''` | — | P02 | **Fixed** (P02): `${WAQAR_DEVELOPMENT_TEAM}`, filled from `vars.APPLE_TEAM_ID` by `scripts/ci_generate_project.sh` (verified "set" on the runner) |
-| X5 | App Group placeholder; no entitlements files | — | P02/P07/P08 | **Fixed in config** (P02) and **used by the P07 widget data**: both entitlements + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open:** register the group and the widget App ID with Apple and sign both targets (P08); unsigned Simulator builds may not share the container, so widgets can show their empty state there |
+| X5 | App Group placeholder; no entitlements files | — | P02/P07/P08 | **Fixed in config** (P02) and **used by the P07 widget data**: both entitlements + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open (owner, P08 guide ready):** register the group and the widget App ID with Apple, enable App Groups on both App IDs, then sign both targets (P09). Unsigned Simulator builds may not share the container, so widgets can show their empty state there |
 | X6 | XcodeGen `info:` would overwrite `App/Info.plist` and drop `CFBundleDevelopmentRegion=ar` | static reading | P02 | **Fixed** (P02): complete hand-maintained plists via `INFOPLIST_FILE`; the generator verifies they are unchanged after generation |
 | X7 | No `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` | — | P02 / P09 | **Fixed** (P02): `1.0.0` / `1` at project level (app and widget match). Per-upload monotonic build number remains P09 |
-| X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | Open |
-| X9 | `ITSAppUsesNonExemptEncryption` not declared | Info.plist keys | P08 (decide from actual crypto use) | Open |
+| X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | **Fixed in config** (P08; **macOS CI pending**): app manifest UserDefaults `CA92.1` + `1C8F.1`, FileTimestamp `C617.1`; widget UserDefaults `1C8F.1`; no tracking, no collected data. Copied as resources by `project.yml`; CI will check both are inside the Release bundles. `scripts/check_release_config.py` re-scans the sources |
+| X9 | `ITSAppUsesNonExemptEncryption` not declared | Info.plist keys | P08 (decide from actual crypto use) | **Assessed** (P08): only Apple OS-provided TLS, no custom crypto, so the exempt answer (`NO`) is recommended. **Owner decision pending**; the key is deliberately not added until approved ([assessment](content/APP_PRIVACY_ASSESSMENT.md#4-export-compliance-encryption)) |
 | X10 | Project never generated or compiled | — | P02/P03 | **Fixed** (P02): generated with XcodeGen 2.46.0 and an unsigned Debug iOS Simulator build **succeeded** on `macos-26` / Xcode 26.6 ([run 40365283229](https://github.com/saud-ux/waqar/actions/runs/40365283229)). Release config, tests and simulator launch remain P03+ |
 | X11 | Three iOS adapters duplicated in `phase-07/iOS/` and `App/Services/` | `cmp` | P02 | **Resolved** (P02): `App/Services/` is canonical and compiled; `phase-07/iOS/` is a non-compiled snapshot (`CANONICAL_SOURCE.md`). Nothing compiles twice |
 | X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
@@ -24,6 +24,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X16 | Only the Debug simulator configuration was validated | workflow | P03/P09 | **Fixed for unsigned builds** (P03): CI builds Release for a generic iOS device with signing disabled. Signed Release/archive remains P09 |
 | X17 | The first Phase 03 CI run reported a false green for Swift package tests (a tab-prefixed XCTest summary broke the count parse and only phase-02 ran) | [run 40368407242](https://github.com/saud-ux/waqar/actions/runs/40368407242) | P03 | **Fixed** (P03): the step fails without a numeric 0-failure summary from every one of the 7 packages |
 | X18 | WaqarQuranCore's pkg-config SQLite resolved to Homebrew's macOS dylib, so the iOS test bundle failed to link ([run 40393311698](https://github.com/saud-ux/waqar/actions/runs/40393311698)) | P05 | **Fixed** (P05): Apple platforms use the SDK `SQLite3` module; `CSQLite` is Linux-only |
+| X19 | No signing assets yet: widget App ID and App Group registration not confirmed, no Apple Distribution certificate or App Store profiles provided, `ASC_PRIVATE_KEY` secret missing | `check_release_config.py --github` (names only) | P08 owner → P09 | **Owner action pending**: steps in `docs/TESTFLIGHT_SETUP_WINDOWS_AR.md`; method in `docs/APPLE_SIGNING_AND_SECRETS.md` |
 
 ## B. App behavior gaps (code reading; to be confirmed by tests)
 
@@ -51,7 +52,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | F21 | An ayah's end mark (U+06DD + number) could wrap onto its own line | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): display-only U+2060 word joiner; every official scalar kept (test over 6236 verses) |
 | F22 | Search field: typed Arabic sat on the left with an English keyboard | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): UIKit field, right-aligned and forced RTL |
 | F23 | Widget rendering on the Home Screen / Lock Screen cannot be driven by XCUITest | P07 | Open: logic is unit-tested; appearance needs Xcode previews or a device check (Phase 07 report, section H) |
-| F24 | Phase 07 is stacked on unmerged Phase 06 (`phase-07` from `phase-06`@70d81a2) | P07 | Open: merge `main` into `phase-07` after PR #6 lands; no history rewrite (Phase 07 report, section B) |
+| F24 | Phase 07 is stacked on unmerged Phase 06 (`phase-07` from `phase-06`@70d81a2), and Phase 08 on Phase 07 (`phase-08` from `phase-07`@b945442) | P07/P08 | Open: after each PR lands, merge `main` into the next branch; no history rewrite (Phase 07 report, section B) |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
@@ -75,7 +76,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows | **Resolved** (P03): runs in the Linux `static` CI job (PyYAML 6.0.3 in a venv, Swift on ubuntu-24.04). The old-ZIP hash step is skipped there; the hygiene gate covers it |
 | W5 | Git `core.autocrlf=true` rewrote CRLF CSVs to LF in the initial commit, so the approved notification CSV no longer matched its baseline | **Fixed** in Phase 01 (`.gitattributes` `*.csv -text`; bytes restored) |
 | W6 | The repository lives inside a Dropbox folder; syncing `.git` while git runs can corrupt it | Avoid editing from two machines at once; consider moving the clone outside Dropbox later | Owner choice |
-| W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS | `fetch_live_catalog.py` may fail on TLS locally | Use `curl` or run it on CI later |
+| W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS; the Windows Python also hit intermittent certificate errors on 2026-10-27 | `fetch_live_catalog.py` and `check_release_config.py --github` may fail on TLS locally | Use the Windows Python and re-run; the checker reports "could not read" instead of a false result |
 
 ## E. Documentation inconsistencies (historical files left unchanged)
 
