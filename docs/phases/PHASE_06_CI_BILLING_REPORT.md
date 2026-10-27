@@ -9,7 +9,7 @@ No workflow was triggered, re-run or dispatched in Phase 06. The GitHub API show
 `.github/workflows/ios-ci.yml` (the only workflow) triggers on:
 
 - `pull_request` into `main`, except docs-only changes;
-- `push` to `main`, except docs-only changes;
+- ~~`push` to `main`, except docs-only changes;~~ removed 2026-10-27 (owner decision): merging a tested PR no longer starts a second full run;
 - `workflow_dispatch` (manual).
 
 A push to `phase-06` matches none of these. **Opening the Phase 06 PR would trigger it**, so the PR has not been opened.

@@ -42,6 +42,16 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura)).highLatitudeApproximation)
     }
 
+    func testAChosenRuleThatMovesSaudiSummerFajrIsDisclosed() throws {
+        // Riyadh midsummer: Fajr at 18.5° is ~90 min before sunrise, later than the seventh-of-the-night limit allows.
+        let automatic = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura))
+        let seventh = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura,
+                                              settings: WaqarCalculationSettings(highLatitude: .seventhOfTheNight)))
+        XCTAssertFalse(automatic.highLatitudeApproximation)
+        XCTAssertGreaterThan(seventh.day.times[.fajr]!, automatic.day.times[.fajr]!)
+        XCTAssertTrue(seventh.highLatitudeApproximation)
+    }
+
     func testLondonInJuneIsFlaggedAsDependingOnTheHighLatitudeRule() throws {
         let result = try XCTUnwrap(calculate(51.5074, -0.1278, "2026-06-21", zone: "Europe/London", method: .muslimWorldLeague))
         XCTAssertTrue(result.highLatitudeApproximation, "18° twilight is not reached in London at midsummer")
