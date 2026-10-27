@@ -27,7 +27,7 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 | App Store Connect record | `وقار`, SKU `WAQAR-IOS-001` (exists; never recreate) |
 | GitHub repo | `saud-ux/waqar` (private) |
 
-Since Phase 02 these identifiers are set in `project.yml`, both entitlements files and `WaqarWidgetStorage.appGroup`. `scripts/check_repo_hygiene.py` fails if a `com.example` placeholder returns. The widget ID and App Group still have to be **registered with Apple** before signed builds; the owner steps are in [docs/TESTFLIGHT_SETUP_WINDOWS_AR.md](docs/TESTFLIGHT_SETUP_WINDOWS_AR.md). Check the configuration (and, with `--github`, secret names only) with:
+Since Phase 02 these identifiers are set in `project.yml`, both entitlements files and `WaqarWidgetStorage.appGroup`. `scripts/check_repo_hygiene.py` fails if a `com.example` placeholder returns. The owner reported on 2026-10-27 that the widget ID and App Group are **registered with Apple** and App Groups is enabled on both App IDs (not independently verified). The remaining signing steps are in [docs/TESTFLIGHT_SETUP_WINDOWS_AR.md](docs/TESTFLIGHT_SETUP_WINDOWS_AR.md). Check the configuration (and, with `--github`, secret names only) with:
 
 ```bash
 python -X utf8 scripts/check_release_config.py

@@ -34,10 +34,10 @@ Only a signed archive moves signing to PASS. A secret that exists may still hold
 |---|---|---|
 | Team ID | `N2KXQ7MVY3` | variable `APPLE_TEAM_ID`; `project.yml` reads it through `WAQAR_DEVELOPMENT_TEAM` |
 | App bundle ID | `com.saudux.waqar` | variable `APP_BUNDLE_ID`; `project.yml`; registered by the owner |
-| Widget bundle ID | `com.saudux.waqar.widgets` | `project.yml`; **to register** (owner) |
-| App Group | `group.com.saudux.waqar` | both `.entitlements` files; `WaqarWidgetStorage.appGroup`; **to register and enable on both App IDs** |
+| Widget bundle ID | `com.saudux.waqar.widgets` | `project.yml`; registered by the owner (**owner reported done**, 2026-10-27) |
+| App Group | `group.com.saudux.waqar` | both `.entitlements` files; `WaqarWidgetStorage.appGroup`; registered and enabled on both App IDs (**owner reported done**, 2026-10-27) |
 | App Store Connect app | وقار · iOS · Arabic · SKU `WAQAR-IOS-001` | exists; do not recreate |
-| API key | `Waqar-TestFlight`, role App Manager | secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` exist; `ASC_PRIVATE_KEY` pending |
+| API key | `Waqar-TestFlight`, role App Manager | secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` exist; `ASC_PRIVATE_KEY` added by the owner (**owner reported done**, 2026-10-27; name not yet re-checked) |
 
 Capabilities: **App Groups only**, on both App IDs. No Push Notifications (WAQAR uses local notifications only),
 no background modes, no other capability.
@@ -80,7 +80,7 @@ Use these exact names (no renames, no duplicates):
 |---|---|---|---|---|
 | `ASC_ISSUER_ID` | Secret | Repository | API issuer ID | ✅ exists |
 | `ASC_KEY_ID` | Secret | Repository | `Waqar-TestFlight` key ID | ✅ exists |
-| `ASC_PRIVATE_KEY` | Secret | Repository | full text of the `.p8`, including the BEGIN/END lines | ⏳ owner |
+| `ASC_PRIVATE_KEY` | Secret | Repository | full text of the `.p8`, including the BEGIN/END lines | owner reported added (2026-10-27); name check pending |
 | `APPLE_DISTRIBUTION_P12_BASE64` | Secret | `testflight` environment (recommended) | base64 of the `.p12` | ⏳ owner |
 | `APPLE_DISTRIBUTION_P12_PASSWORD` | Secret | `testflight` environment | the `.p12` export password | ⏳ owner |
 | `APP_PROVISIONING_PROFILE_BASE64` | Secret | `testflight` environment | base64 of the app's App Store profile | ⏳ owner |
@@ -108,6 +108,10 @@ python -X utf8 scripts/check_release_config.py --github
 ```
 
 ## 6. Distribution certificate on Windows (owner)
+
+**Owner report, 2026-10-27:** the account already has two Apple Distribution certificates (expiring 2027). Their
+private keys have not been found yet. Try [section 6a](#6a-reuse-an-existing-certificate-preferred) first, which changes
+nothing at Apple. Use this section (a new key and certificate) only if neither key can be recovered.
 
 Apple documents creating the CSR with Keychain Access on a Mac
 ([Create a certificate signing request](https://developer.apple.com/help/account/certificates/create-a-certificate-signing-request/)).
@@ -155,7 +159,72 @@ openssl pkcs12 -in waqar_distribution.p12 -nokeys -clcerts | openssl x509 -noout
 **Back up** `waqar_distribution.p12`, its password and the `.key` in a password manager or encrypted storage. Then delete
 the loose `.key` and `.pem` copies from the folder.
 
+## 6a. Reuse an existing certificate (preferred)
+
+A certificate downloaded from Apple (`.cer`) holds only the public part. It is usable only together with the private key
+created with its CSR. Nothing below changes the Apple account. Downloading a `.cer` is read-only.
+
+1. **Find candidates on Windows** (prints file names and certificate details only, never key material):
+
+   ```powershell
+   Get-ChildItem -Path $HOME -Recurse -Force -ErrorAction SilentlyContinue -Include *.p12,*.pfx,*.key,*.pem,*.certSigningRequest |
+     Select-Object FullName, LastWriteTime
+   Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -like '*Apple Distribution*' |
+     Select-Object Subject, NotAfter, Thumbprint, HasPrivateKey
+   ```
+
+   Also check the password manager, encrypted backups and any Mac used earlier (Keychain Access → My Certificates, a
+   certificate with a key under it). If the portal shows a certificate as created or managed by Xcode, its key may be held
+   by Xcode or Apple and not be exportable: treat it as not recoverable.
+2. **Download each existing Apple Distribution `.cer`** from the certificates list into the private folder and print
+   its fingerprint:
+
+   ```bash
+   openssl x509 -inform DER -in distribution.cer -noout -subject -enddate -fingerprint -sha1
+   ```
+
+   A Windows store `Thumbprint` is the same SHA-1 without colons.
+3. **Prove the match** before using anything. The two hashes must be identical:
+
+   ```bash
+   openssl x509 -inform DER -in distribution.cer -noout -pubkey | openssl sha256
+   openssl pkey -in candidate.key -pubout | openssl sha256
+   ```
+
+   For a `.p12`/`.pfx` candidate, its certificate SHA-1 must equal the Apple one (prompts for its password):
+
+   ```bash
+   openssl pkcs12 -in candidate.pfx -nokeys -clcerts | openssl x509 -noout -fingerprint -sha1
+   ```
+
+   If OpenSSL reports an unsupported algorithm for an old file, add `-legacy` to that `pkcs12` command.
+4. **Windows store only:** export the certificate from `certmgr.msc` → Personal → Certificates with **Yes, export the
+   private key**, format `.pfx`, encryption **TripleDES-SHA1**, a long password, into the private folder.
+5. **Re-pack into the WAQAR `.p12`** with the legacy-compatible flags (skip only if the file already reports
+   `pbeWithSHA1And3-KeyTripleDES-CBC` and a `sha1` MAC in `openssl pkcs12 -info -noout`). The extracted key stays
+   encrypted with a temporary passphrase:
+
+   ```bash
+   openssl pkcs12 -in candidate.pfx -nocerts -out waqar_distribution.key
+   openssl pkcs12 -in candidate.pfx -nokeys -clcerts -out distribution.pem
+   openssl pkcs12 -export -inkey waqar_distribution.key -in distribution.pem -out waqar_distribution.p12 -name "WAQAR Apple Distribution" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+   ```
+
+   With a matching loose `.key` instead of a `.pfx`, run only the section 6 `x509` and `pkcs12 -export` commands.
+6. Run the section 6 **Check it locally** command, back up the `.p12` and its password, then delete the loose `.key` and
+   `.pem` copies. Note which certificate (SHA-1) was used: both profiles must be created with that one.
+
+Commands in steps 3 and 5 were dry-run on 2026-10-27 (OpenSSL 3.0) with a throwaway self-signed key: the matching key
+gave the same public-key hash, a different key did not, and the re-packed `.p12` used SHA1-3DES with a SHA1 MAC.
+
+If no key matches either certificate, use section 6. Do not revoke an existing certificate without the owner's
+decision.
+
 ## 7. App IDs, App Group and profiles (owner)
+
+**Owner report, 2026-10-27:** steps 1–3 are done (widget App ID, App Group, App Groups enabled and linked on both App
+IDs). This is owner-reported and not independently verified. Steps 4–5 (profiles) are not started; do them after the
+certificate is settled (section 6a or 6).
 
 1. Register the widget App ID `com.saudux.waqar.widgets` (explicit, not wildcard)
    ([Register an App ID](https://developer.apple.com/help/account/identifiers/register-an-app-id/)).
@@ -233,6 +302,10 @@ Secrets are added under the repository's **Settings → Secrets and variables �
 - that a distribution certificate exists;
 - that the profiles are valid;
 - that `ASC_PRIVATE_KEY` holds the right key.
+
+**Owner-reported, 2026-10-27 (not independently verified):** widget App ID and App Group registered, App Groups
+enabled on both App IDs, two Apple Distribution certificates exist (2027), `ASC_PRIVATE_KEY` added. Still open: the
+private key / `.p12`, both profiles, the four `testflight` secrets, and a names check.
 
 Signing stays **PREPARATION COMPLETE — OWNER ACTION PENDING** until the owner's steps are done, then VERIFIED
 (metadata), then PASS after the Phase 09 signed archive.

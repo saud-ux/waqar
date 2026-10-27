@@ -9,8 +9,8 @@ Apple Developer setup, App Groups, code signing, privacy compliance and TestFlig
 | Part | Status |
 |---|---|
 | Repository configuration (privacy manifests, project wiring, CI checks) | **ENGINEERING IMPLEMENTED — CI PENDING** (Actions quota exhausted; nothing built on macOS) |
-| Secrets and variables | **PARTIAL**: 2 of 7 secrets exist, 5 pending (names checked, values never read) |
-| Apple registrations, certificate, profiles | **OWNER ACTION PENDING**: not verifiable from here |
+| Secrets and variables | **PARTIAL**: 2 of 7 secrets verified by name; `ASC_PRIVATE_KEY` **owner reported added** (2026-10-27, name not re-checked); 4 signing secrets pending |
+| Apple registrations, certificate, profiles | Registrations **OWNER REPORTED DONE** (2026-10-27, section M); private key / `.p12` and both profiles **OWNER ACTION PENDING**. Not verifiable from here |
 | Phase 08 PASS gate | **Not met.** It needs verified registrations, signing credentials and profiles |
 
 - No PR was opened, no workflow ran, nothing was merged, built, archived or uploaded.
@@ -223,3 +223,31 @@ Do these in order. Each Apple link is an official help page. The Arabic walkthro
 4. The owner's go-ahead to start Phase 09.
 
 Until then, signing remains **PREPARATION COMPLETE — OWNER ACTION PENDING**, not PASS.
+
+## M. Owner update, 2026-10-27
+
+The owner reported the following after checking the Apple Developer account and GitHub directly. **These are
+owner-reported. Claude did not verify them independently**: it has no Apple account access, and GitHub returned HTTP 403
+to the names-only check from the Claude session (`check_release_config.py --github`, secrets, variables and environment
+policy unreadable). On the status ladder they are **OWNER REPORTED DONE**, not VERIFIED.
+
+| Checklist step (section K) | Owner report |
+|---|---|
+| 3. App ID `com.saudux.waqar` | exists |
+| 4. Widget App ID `com.saudux.waqar.widgets` | registered |
+| 5. App Group `group.com.saudux.waqar` | registered |
+| 6. App Groups capability | enabled on both App IDs and linked to the group |
+| 7. `ASC_PRIVATE_KEY` | the existing `.p8` added as a repository secret (value never shared) |
+| 8. Certificate | two Apple Distribution certificates already exist, expiring in 2027. Their private keys are **not recovered yet** |
+| 9. `.p12` | **not done**; to be prepared on the owner's Windows PC |
+| 10. Profiles | **not created** |
+| 11. Signing secrets | **not added** |
+| 12. Names check and decisions | pending (names check, export compliance X9, App Privacy choice) |
+
+**Plan for the certificate:** reuse one of the existing certificates if its private key can be recovered
+([APPLE_SIGNING_AND_SECRETS.md section 6a](../APPLE_SIGNING_AND_SECRETS.md#6a-reuse-an-existing-certificate-preferred)).
+Only if neither key is found, create a new key and certificate (section 6). No existing certificate is revoked without
+the owner's decision.
+
+**Not done in this update:** no code, workflow, identifier, certificate, secret or setting changed; no CI run, PR or
+merge; Phase 09 not started. Docs only.
