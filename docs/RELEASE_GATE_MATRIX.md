@@ -20,7 +20,7 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | Prayer times vs official Saudi tables | comparison table, several cities/dates | required | required | ⏳ P06: 976 official KACST days (8 cities, 4 seasons, Ramadan); Python port 5851/5856 within ±1 min ([report](content/PRAYER_TIMETABLE_COMPARISON.md)); **iOS test pending macOS CI** |
 | Manual city (KSA + GCC + international, offline search) + worldwide GPS | tests + dataset licence record | required | required | ⏳ P06 implemented (1683 places, GeoNames CC BY 4.0; GPS zone from the geocoder, or offline from the nearest city only when no time-zone border is nearby; never the device's); **CI pending** |
 | Notification scheduling (limit, dedupe, TZ change) | unit + simulator tests | required | required | ⏳ P06 implemented + tests written (real permission, adhan-only default, iqama, last third, iftar); **CI pending**; delivery needs a device |
-| 10 widgets build, App Group data sharing | simulator + signing check | required | required | ⏳ P07 |
+| 10 widgets build, App Group data sharing | simulator + signing check | required | required | ⏳ P07 implemented (10 configurations, real shared snapshot, place-zone times, deep links); **macOS CI pending**; App Group / widget App ID registration and signing ⏳ P08; device check ⏳ |
 | Distribution cert + 2 profiles, `ASC_PRIVATE_KEY` | secret names present (values never shown) | required | required | ⏳ P08 |
 | Privacy manifest + export compliance answer | files + ASC fields | required | required | ⏳ P08–P10 |
 | Signed archive / IPA with embedded widget | Actions run + `codesign` verification | required | required | ⏳ P09 |

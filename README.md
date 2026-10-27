@@ -11,7 +11,8 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 >   - Offline city list (GeoNames, 1683 places) and worldwide GPS, always in the location's own time zone.
 >   - Iqama reminders and the ten approved notifications, with the real iOS permission.
 > - CI (Xcode 26.6) requires 208 package tests and 59 iOS Simulator unit/UI tests, plus Debug and unsigned Release builds. The last green run was Phase 05 (171 / 38).
-> - Not yet done: a green macOS run of Phase 06, widgets, signing and TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
+> - Widgets (Phase 07, branch `phase-07` stacked on `phase-06`, **CI pending**): the ten approved widgets on real shared data, with validated `waqar://` deep links.
+> - Not yet done: green macOS runs of Phases 06–07, Apple App Group registration and signing, TestFlight. See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md), [docs/content/CONTENT_SOURCES_REPORT.md](docs/content/CONTENT_SOURCES_REPORT.md) and the real screenshots in `docs/phases/phase-05-screenshots/`.
 >
 > See [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 

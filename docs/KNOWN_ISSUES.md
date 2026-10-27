@@ -10,7 +10,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X2 | `SWIFT_VERSION: 5.9` is not a value Xcode accepts | static reading | P02 | **Fixed** (P02): `'5.0'` (Swift 5 language mode) under Swift 6.3.3 / Xcode 26.6 |
 | X3 | Placeholder bundle IDs `com.example.*` | hygiene script | P02 | **Fixed** (P02): `com.saudux.waqar`, `com.saudux.waqar.widgets`; the hygiene gate now fails on any `com.example` |
 | X4 | `DEVELOPMENT_TEAM: ''` | — | P02 | **Fixed** (P02): `${WAQAR_DEVELOPMENT_TEAM}`, filled from `vars.APPLE_TEAM_ID` by `scripts/ci_generate_project.sh` (verified "set" on the runner) |
-| X5 | App Group placeholder; no entitlements files | — | P02/P07 | **Fixed in config** (P02): both entitlements files + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open:** register the group and the widget App ID with Apple and verify sharing on device (P07/P08) |
+| X5 | App Group placeholder; no entitlements files | — | P02/P07/P08 | **Fixed in config** (P02) and **used by the P07 widget data**: both entitlements + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open:** register the group and the widget App ID with Apple and sign both targets (P08); unsigned Simulator builds may not share the container, so widgets can show their empty state there |
 | X6 | XcodeGen `info:` would overwrite `App/Info.plist` and drop `CFBundleDevelopmentRegion=ar` | static reading | P02 | **Fixed** (P02): complete hand-maintained plists via `INFOPLIST_FILE`; the generator verifies they are unchanged after generation |
 | X7 | No `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` | — | P02 / P09 | **Fixed** (P02): `1.0.0` / `1` at project level (app and widget match). Per-upload monotonic build number remains P09 |
 | X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | Open |
@@ -50,6 +50,8 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | F20 | Scrolled tab content showed under the status bar | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): ivory top safe-area inset in `WaqarPage` |
 | F21 | An ayah's end mark (U+06DD + number) could wrap onto its own line | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): display-only U+2060 word joiner; every official scalar kept (test over 6236 verses) |
 | F22 | Search field: typed Arabic sat on the left with an English keyboard | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): UIKit field, right-aligned and forced RTL |
+| F23 | Widget rendering on the Home Screen / Lock Screen cannot be driven by XCUITest | P07 | Open: logic is unit-tested; appearance needs Xcode previews or a device check (Phase 07 report, section H) |
+| F24 | Phase 07 is stacked on unmerged Phase 06 (`phase-07` from `phase-06`@70d81a2) | P07 | Open: merge `main` into `phase-07` after PR #6 lands; no history rewrite (Phase 07 report, section B) |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
