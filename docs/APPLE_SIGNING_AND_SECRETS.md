@@ -80,11 +80,11 @@ Use these exact names (no renames, no duplicates):
 |---|---|---|---|---|
 | `ASC_ISSUER_ID` | Secret | Repository | API issuer ID | ✅ exists |
 | `ASC_KEY_ID` | Secret | Repository | `Waqar-TestFlight` key ID | ✅ exists |
-| `ASC_PRIVATE_KEY` | Secret | Repository | full text of the `.p8`, including the BEGIN/END lines | owner reported added (2026-10-27); name check pending |
-| `APPLE_DISTRIBUTION_P12_BASE64` | Secret | `testflight` environment (recommended) | base64 of the `.p12` | ⏳ owner |
-| `APPLE_DISTRIBUTION_P12_PASSWORD` | Secret | `testflight` environment | the `.p12` export password | ⏳ owner |
-| `APP_PROVISIONING_PROFILE_BASE64` | Secret | `testflight` environment | base64 of the app's App Store profile | ⏳ owner |
-| `WIDGET_PROVISIONING_PROFILE_BASE64` | Secret | `testflight` environment | base64 of the widget's App Store profile | ⏳ owner |
+| `ASC_PRIVATE_KEY` | Secret | Repository | full text of the `.p8`, including the BEGIN/END lines | ✅ name present (2026-10-27, owner screenshot) |
+| `APPLE_DISTRIBUTION_P12_BASE64` | Secret | `testflight` environment (recommended) | base64 of the `.p12` | ✅ name present (2026-10-27) |
+| `APPLE_DISTRIBUTION_P12_PASSWORD` | Secret | `testflight` environment | the `.p12` export password | ✅ name present (2026-10-27) |
+| `APP_PROVISIONING_PROFILE_BASE64` | Secret | `testflight` environment | base64 of the app's App Store profile | ✅ name present (2026-10-27) |
+| `WIDGET_PROVISIONING_PROFILE_BASE64` | Secret | `testflight` environment | base64 of the widget's App Store profile | ✅ name present (2026-10-27) |
 | `APPLE_TEAM_ID` | Variable | Repository | `N2KXQ7MVY3` | ✅ matches |
 | `APP_BUNDLE_ID` | Variable | Repository | `com.saudux.waqar` | ✅ matches |
 | `WAQAR_WIDGET_BUNDLE_ID` | Variable (optional) | Repository | `com.saudux.waqar.widgets` | not set (add after registering) |
@@ -306,6 +306,11 @@ Secrets are added under the repository's **Settings → Secrets and variables �
 **Owner-reported, 2026-10-27 (not independently verified):** widget App ID and App Group registered, App Groups
 enabled on both App IDs, two Apple Distribution certificates exist (2027), `ASC_PRIVATE_KEY` added. Still open: the
 private key / `.p12`, both profiles, the four `testflight` secrets, and a names check.
+
+**Update, 2026-10-27: VERIFIED (metadata).** The existing certificate expiring 2027-10-04 (SHA-1
+`D2:50:2B:43:73:19:49:B2:68:B2:3D:06:BC:45:35:76:C3:CB:DE:1B`) was reused through section 6a: its key matched, the `.p12` was built with the
+legacy flags, both App Store profiles pass `inspect_provisioning_profile.py` and trust that certificate, and all seven
+secret names are present. Details: [PHASE_08_REPORT.md section N](phases/PHASE_08_REPORT.md#n-signing-assets-completed-2026-10-27).
 
 Signing stays **PREPARATION COMPLETE — OWNER ACTION PENDING** until the owner's steps are done, then VERIFIED
 (metadata), then PASS after the Phase 09 signed archive.

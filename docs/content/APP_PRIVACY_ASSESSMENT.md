@@ -18,7 +18,10 @@ SDK or new data type is added.
 There are no accounts, no login, no analytics, no advertising, no crash-reporting SDK, no tracking and no
 third-party SDK that sends data. Third-party code: the Adhan Swift package only, which computes prayer times locally.
 
-## 2. App Privacy answer (draft): **Data Not Collected**
+## 2. App Privacy answer (owner decision): **Data Not Collected**
+
+**Owner decision, 2026-10-27:** "Data Not Collected" (the geocoder request is treated as an Apple platform service).
+The conservative alternative in caveat 1 was considered and not chosen.
 
 Apple's definition: "collect" means transmitting data off the device in a way that allows the developer or its
 third-party partners to access it for longer than needed to service the request in real time
@@ -85,6 +88,8 @@ Apple's guidance: an app that uses only the encryption built into Apple's operat
 and needs no export documentation
 ([Complying with encryption export regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations),
 [Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+
+**Owner decision X9, 2026-10-27: approved (exempt).** The key is added with the Phase 09 signing changes.
 
 **Recommendation (owner decision X9):**
 - Answer that WAQAR uses **no non-exempt encryption**. Once approved, Phase 09/10 can add
