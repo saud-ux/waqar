@@ -21,6 +21,10 @@ final class WaqarRouter: ObservableObject {
             quranRoute = readingPosition.map {
                 QuranRoute.reader(page: $0.pageNumber, focus: WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber))
             }
+        case .tab(.quran):
+            // waqar://quran and malformed Quran links (e.g. an out-of-range page) show the Quran tab
+            // itself: any open reader closes, so no page is guessed or kept from an earlier link.
+            quranRoute = nil
         case .tab, .qibla:
             break
         }

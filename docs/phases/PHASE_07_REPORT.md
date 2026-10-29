@@ -80,7 +80,7 @@ main (fcf9cd6, Phase 05 merged)
 |---|---|---|
 | WaqarPresentationCore `WidgetDataTests` | 12 | Deep-link routes and 16 hostile or malformed URLs; v1 snapshot decode; shared-store round trip; sanitising; next prayer across midnight and staleness; today in the place's zone; performed only on its day; entry dates (prayers, 30 min before, midnight, cap); relevance; formatting in Riyadh vs Tokyo with Arabic-Indic digits; labelled sample |
 | iOS `WidgetSnapshotOnDeviceTests` | 4 | Builder on Simulator: sorted days, sunrise, next prayer, prayer-order performed list, place zone, surah only with a position, nothing invented without data, reload only on change, shared-defaults round trip |
-| UI `testWidgetDeepLinksOpenReaderPagesAndRejectMalformedRoutes` | 1 | Opens reader page ٥٠ by link; page 9999 not guessed; unknown host opens Home; qibla opens Prayer |
+| UI `testWidgetDeepLinksOpenReaderPagesAndRejectMalformedRoutes` | 1 | Opens reader page ٥٠ by link; page 9999 not guessed (opens the Quran tab, reader closed); unknown host opens Home; qibla opens Prayer |
 
 **Totals and CI gates:** package **220**, iOS **45 unit + 19 UI = 64**; the CI minimums are raised to match.
 
