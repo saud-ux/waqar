@@ -2,8 +2,9 @@
 
 ## A. Status
 
-**ENGINEERING IMPLEMENTED — CI PENDING**
-`MACOS CI PENDING — ACTIONS QUOTA EXHAUSTED`
+**PASS** (2026-10-29): merged with Phases 07–08 in PR #6 (`3b354c4`, owner decision D12); macOS CI green on the PR (run 40853261574) and on `phase-08`@0ac6879 (run 40848348645).
+
+Earlier status: ENGINEERING IMPLEMENTED — CI PENDING (`MACOS CI PENDING — ACTIONS QUOTA EXHAUSTED`).
 
 All Phase 06 features are implemented and every applicable Windows check passes. **None of the Swift code has been
 compiled or tested yet:** this machine has no Swift toolchain, and GitHub-hosted macOS runs are blocked by the

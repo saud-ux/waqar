@@ -288,3 +288,7 @@ the metadata level, not only owner-reported.
 **Status:** signing is **VERIFIED (metadata)**. Phase 08 stays **not PASS** until a Phase 09 signed archive in GitHub
 Actions proves the certificate, both profiles and the entitlements together, and the Phase 06–08 macOS CI is green.
 Phase 09 was not started.
+
+**Update 2026-10-29:** the macOS CI is green and Phases 06–08 are merged (PR #6, `3b354c4`, run 40853261574): the
+privacy manifests are inside both Release bundles. Phase 08 is **ENGINEERING PASS**; signing PASS still needs the
+Phase 09 signed archive.

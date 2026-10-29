@@ -2,7 +2,9 @@
 
 ## A. Status
 
-**ENGINEERING IMPLEMENTED — CI PENDING** (`MACOS CI PENDING — ACTIONS QUOTA EXHAUSTED`).
+**PASS** (2026-10-29): merged with Phases 06 and 08 in PR #6 (`3b354c4`, owner decision D12); macOS CI green on the PR (run 40853261574). The first macOS run found one UI-test mismatch, fixed in `4319fe5` (an out-of-range Quran page link opens the Quran tab).
+
+Earlier status: ENGINEERING IMPLEMENTED — CI PENDING (`MACOS CI PENDING — ACTIONS QUOTA EXHAUSTED`).
 
 - The owner authorized Phase 07 engineering while Phase 06 validation is pending.
 - Nothing here is compiled or tested on macOS yet, and Phase 06 is **not** PASS.
