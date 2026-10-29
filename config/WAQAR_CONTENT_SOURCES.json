@@ -69,6 +69,18 @@
       "gates": {"source_verified": true, "content_integrity_verified": "metadata_only", "rights_verified": false, "human_review_approved": "not_applicable", "ready_for_release": "metadata_only"}
     },
     {
+      "id": "cities_geonames",
+      "content_type": "city_list",
+      "provider": "GeoNames (geonames.org); some Arabic labels from Wikidata",
+      "source_url": "https://download.geonames.org/export/dump/",
+      "retrieved_utc": "2026-10-26",
+      "license_evidence": "GeoNames readme.txt: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Wikidata labels: CC0 1.0.",
+      "attribution": "بيانات المدن من GeoNames (geonames.org) بترخيص CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0).",
+      "build_tool": "progressive/phase-07/tools/build_city_dataset.py",
+      "gates": {"source_verified": true, "content_integrity_verified": true, "rights_verified": "cc_by_4_0_attribution_shown_in_app", "human_review_approved": "arabic_names_pending_native_review", "ready_for_release": "internal_beta"},
+      "evidence": ["docs/content/CITY_DATASET_REPORT.md"]
+    },
+    {
       "id": "adhan_voices",
       "content_type": "adhan_audio",
       "preferred_voices": ["ناصر القطامي", "ياسر الدوسري"],
@@ -80,6 +92,7 @@
   "bundled_files": {
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite": "0a1c9bbe075e913a033948d069b751a12f6f8e31b7d0b015ecedbd4d77399d34",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/kfgqpc_hafs_v30.ttf": "9ccd82324319bfe9e57efd34c830770ce86655f01661ca06b50e3b0c20073c57",
-    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/KFGQPC_FONT_LICENSE.txt": "c8ef88fcc58f0f04be40fd3036eeef7e2a9881f07eff5b64af5e16aee76f1d0a"
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/KFGQPC_FONT_LICENSE.txt": "c8ef88fcc58f0f04be40fd3036eeef7e2a9881f07eff5b64af5e16aee76f1d0a",
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Cities/waqar_cities.json": "3984c7db7b121fe4acad17d467bb328a18c1dc522e77e2e521b8a8950e3f71f8"
   }
 }

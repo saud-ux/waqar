@@ -1,0 +1,174 @@
+{
+ "waqar_precautionary": {
+  "rounding": "precautionary",
+  "reference_days": 976,
+  "comparisons": 5856,
+  "exact": 5056,
+  "within_tolerance": 5851,
+  "tolerance_minutes": 1,
+  "over_tolerance": 5,
+  "ramadan_days": 152,
+  "distribution": {
+   "fajr": {
+    "-1": 152,
+    "0": 630,
+    "1": 194
+   },
+   "sunrise": {
+    "-1": 39,
+    "0": 932,
+    "1": 5
+   },
+   "dhuhr": {
+    "-1": 29,
+    "0": 943,
+    "1": 4
+   },
+   "asr": {
+    "-2": 1,
+    "-1": 139,
+    "0": 695,
+    "1": 141
+   },
+   "maghrib": {
+    "-2": 2,
+    "-1": 37,
+    "0": 928,
+    "1": 9
+   },
+   "isha": {
+    "-2": 2,
+    "-1": 37,
+    "0": 928,
+    "1": 9
+   }
+  },
+  "worst": {
+   "fajr": {
+    "minutes": 1,
+    "where": "riyadh 2026-01-14"
+   },
+   "sunrise": {
+    "minutes": -1,
+    "where": "riyadh 2026-03-01"
+   },
+   "dhuhr": {
+    "minutes": 1,
+    "where": "riyadh 2026-01-23"
+   },
+   "asr": {
+    "minutes": -2,
+    "where": "hail 2026-09-15"
+   },
+   "maghrib": {
+    "minutes": -2,
+    "where": "tabuk 2026-09-15"
+   },
+   "isha": {
+    "minutes": -2,
+    "where": "tabuk 2026-09-15"
+   }
+  }
+ },
+ "adhan_default_nearest": {
+  "rounding": "nearest",
+  "reference_days": 976,
+  "comparisons": 5856,
+  "exact": 2999,
+  "within_tolerance": 5796,
+  "tolerance_minutes": 1,
+  "over_tolerance": 60,
+  "ramadan_days": 152,
+  "distribution": {
+   "fajr": {
+    "-2": 22,
+    "-1": 425,
+    "0": 488,
+    "1": 41
+   },
+   "sunrise": {
+    "-1": 4,
+    "0": 503,
+    "1": 469
+   },
+   "dhuhr": {
+    "-1": 495,
+    "0": 481
+   },
+   "asr": {
+    "-2": 20,
+    "-1": 422,
+    "0": 529,
+    "1": 5
+   },
+   "maghrib": {
+    "-2": 9,
+    "-1": 468,
+    "0": 499
+   },
+   "isha": {
+    "-2": 9,
+    "-1": 468,
+    "0": 499
+   }
+  },
+  "worst": {
+   "fajr": {
+    "minutes": -2,
+    "where": "riyadh 2026-09-08"
+   },
+   "sunrise": {
+    "minutes": 1,
+    "where": "riyadh 2026-01-01"
+   },
+   "dhuhr": {
+    "minutes": -1,
+    "where": "riyadh 2026-01-02"
+   },
+   "asr": {
+    "minutes": -2,
+    "where": "riyadh 2026-09-15"
+   },
+   "maghrib": {
+    "minutes": -2,
+    "where": "riyadh 2026-09-15"
+   },
+   "isha": {
+    "minutes": -2,
+    "where": "riyadh 2026-09-15"
+   }
+  }
+ },
+ "over_tolerance": [
+  [
+   "tabuk",
+   "2026-09-15",
+   "maghrib",
+   -2
+  ],
+  [
+   "tabuk",
+   "2026-09-15",
+   "isha",
+   -2
+  ],
+  [
+   "hail",
+   "2026-09-15",
+   "asr",
+   -2
+  ],
+  [
+   "hail",
+   "2026-09-16",
+   "maghrib",
+   -2
+  ],
+  [
+   "hail",
+   "2026-09-16",
+   "isha",
+   -2
+  ]
+ ]
+}

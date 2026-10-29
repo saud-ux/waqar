@@ -10,41 +10,39 @@ struct MoreScreen: View {
     var body: some View {
         WaqarPage {
             WaqarHeaderBanner(title: "المزيد")
-            WaqarSectionTitle(title: "الموقع")
-            WaqarSurface {
-                VStack(alignment: .leading, spacing: 14) {
-                    Label("إعدادات الموقع", systemImage: "location")
-                        .font(.headline)
-                    Text("لا يطلب وقار صلاحية الموقع إلا بعد اختيارك. استخدم دائمًا لتحديثات السفر حيث يسمح iOS، أو أثناء الاستخدام لتحديث المدينة عند فتح التطبيق.")
-                        .font(.caption).foregroundStyle(WaqarPalette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ViewThatFits {
-                        HStack { locationButtons }
-                        VStack(alignment: .leading) { locationButtons }
+            WaqarSectionTitle(title: "الصلاة والموقع")
+            NavigationLink { PrayerSettingsView() } label: {
+                WaqarSurface {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("إعدادات الصلاة والموقع", systemImage: "location").font(.headline)
+                            Text(session.city ?? "لم يُحدّد الموقع بعد")
+                                .font(.caption).foregroundStyle(WaqarPalette.muted)
+                            Text("المدينة، طريقة الحساب، العصر، ومواعيد الإقامة.")
+                                .font(.caption).foregroundStyle(WaqarPalette.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.left").foregroundStyle(WaqarPalette.muted).accessibilityHidden(true)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(WaqarPalette.forest)
+                    .foregroundStyle(WaqarPalette.ink)
                 }
-                .foregroundStyle(WaqarPalette.ink)
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("more.prayerSettings")
             WaqarSectionTitle(title: "الإشعارات")
             WaqarSurface {
                 VStack(alignment: .leading, spacing: 12) {
-                    Button("طلب إذن الإشعارات") {
-                        Task { await session.requestNotificationPermission() }
+                    WaqarNotificationPermissionRow()
+                    NavigationLink { NotificationSettingsView() } label: {
+                        HStack {
+                            Label("أنواع التذكير وتوقيتها", systemImage: "bell.badge").font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Image(systemName: "chevron.left").foregroundStyle(WaqarPalette.muted).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(WaqarPalette.ink)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(WaqarPalette.forest)
-                    ForEach(WaqarNoticeKind.allCases, id: \.rawValue) { kind in
-                        Toggle(label(for: kind), isOn: Binding(get: {
-                            session.enabledNoticeKinds.contains(kind)
-                        }, set: { _ in session.toggleNotice(kind) }))
-                        .font(.subheadline)
-                        .tint(WaqarPalette.forest)
-                    }
-                    Text("الإقامة تحتاج وقتًا يدويًا، والإفطار يتطلب تحديد يوم صيام مؤكد. لن تُجدولا تلقائيًا دون ذلك.")
-                        .font(.caption).foregroundStyle(WaqarPalette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("more.notifications")
                 }
             }
             WaqarSectionTitle(title: "ميزات وقار")
@@ -80,11 +78,6 @@ struct MoreScreen: View {
         }
     }
 
-    @ViewBuilder private var locationButtons: some View {
-        Button("أثناء الاستخدام") { session.chooseLocation(allowAlways: false) }
-        Button("دائمًا") { session.chooseLocation(allowAlways: true) }
-    }
-
     private func featureCard(title: String, symbol: String, detail: String) -> some View {
         WaqarSurface {
             VStack(alignment: .leading, spacing: 8) {
@@ -107,20 +100,5 @@ struct MoreScreen: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return WaqarArabic.digits("\(version) (\(build))")
-    }
-
-    private func label(for kind: WaqarNoticeKind) -> String {
-        switch kind {
-        case .adhan: return "الأذان"
-        case .beforePrayer: return "قبل الصلاة"
-        case .iqama: return "الإقامة"
-        case .afterPrayer: return "أذكار بعد الصلاة"
-        case .morningAdhkar: return "أذكار الصباح"
-        case .eveningAdhkar: return "أذكار المساء"
-        case .dailyQuran: return "الورد اليومي"
-        case .lastThird: return "الثلث الأخير"
-        case .friday: return "يوم الجمعة"
-        case .iftar: return "الإفطار"
-        }
     }
 }

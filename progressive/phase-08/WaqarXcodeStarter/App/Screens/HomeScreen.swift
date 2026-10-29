@@ -14,7 +14,8 @@ struct HomeScreen: View {
         WaqarPage {
             VStack(spacing: 0) {
                 skylineHeader
-                WaqarNextPrayerCard(next: session.upcoming, timeZone: session.currentTimeZone)
+                WaqarNextPrayerCard(next: session.upcoming, timeZone: session.currentTimeZone,
+                                    emptyMessage: WaqarPrayerEmptyMessage.text(for: session))
                     .padding(.horizontal, 8)
                     .padding(.top, -56)
             }
@@ -35,6 +36,7 @@ struct HomeScreen: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label(session.city ?? "حدّد موقعك", systemImage: "location.fill")
                     .font(.headline)
+                    .accessibilityIdentifier("home.city")
                 Label(WaqarDates.hijriToday(timeZone: session.currentTimeZone), systemImage: "calendar")
                     .font(.footnote)
             }

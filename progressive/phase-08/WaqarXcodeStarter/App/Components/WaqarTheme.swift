@@ -40,6 +40,15 @@ struct WaqarPage<Content: View>: View {
                     .padding(.bottom, 28)
             }
             .background(WaqarPalette.ivory.ignoresSafeArea())
+            // Scrolled content used to show through the status bar (Phase 05 screenshot 06). A
+            // zero-height inset whose ShapeStyle background extends into the top safe area covers
+            // only the status-bar strip; layout and spacing are unchanged.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear
+                    .frame(height: 0)
+                    .background(WaqarPalette.ivory)
+                    .accessibilityHidden(true)
+            }
             .toolbar(.hidden, for: .navigationBar)
         }
     }

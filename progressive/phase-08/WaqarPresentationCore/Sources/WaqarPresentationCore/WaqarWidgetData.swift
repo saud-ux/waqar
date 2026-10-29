@@ -1,0 +1,175 @@
+import Foundation
+
+/// Routes of the `waqar://` URL scheme (widgets and external links).
+///
+///     waqar://home | quran | adhkar | prayer | more   → that tab
+///     waqar://qibla                                   → prayer tab (qibla lives there)
+///     waqar://quran/resume                            → reader at the saved reading position
+///     waqar://quran/page/<1…604>                      → reader at that Mushaf page
+///
+/// Parsing is strict and never crashes: foreign schemes return nil (the app ignores them); any
+/// malformed `waqar://` URL (unknown host, credentials, port, page out of range, non-ASCII digits,
+/// oversized input) degrades to a plain tab, never to a guessed page.
+public enum WaqarDeepLink: Equatable, Sendable {
+    case tab(WaqarTab)
+    case qibla
+    case quranResume
+    case quranPage(Int)
+
+    public static let maximumLength = 256
+
+    public static func parse(_ url: URL) -> WaqarDeepLink? {
+        guard url.scheme?.lowercased() == "waqar" else { return nil }
+        let text = url.absoluteString
+        guard text.count <= maximumLength,
+              url.user == nil, url.password == nil, url.port == nil else { return .tab(.home) }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        switch url.host?.lowercased() {
+        case "quran":
+            if parts == ["resume"] { return .quranResume }
+            if parts.count == 2, parts[0] == "page", let page = asciiNumber(parts[1]), (1...604).contains(page) {
+                return .quranPage(page)
+            }
+            return .tab(.quran)
+        case "adhkar": return .tab(.adhkar)
+        case "prayer": return .tab(.prayer)
+        case "qibla": return .qibla
+        case "more": return .tab(.more)
+        default: return .tab(.home)
+        }
+    }
+
+    /// Only "1"…"999" written with ASCII digits; anything else (signs, spaces, Arabic-Indic or
+    /// full-width digits, leading zeros, overflow) is rejected.
+    private static func asciiNumber(_ text: String) -> Int? {
+        guard (1...3).contains(text.count), text.first != "0",
+              text.unicodeScalars.allSatisfy({ (48...57).contains($0.value) }) else { return nil }
+        return Int(text)
+    }
+
+    public var tab: WaqarTab {
+        switch self {
+        case .tab(let tab): return tab
+        case .qibla: return .prayer
+        case .quranResume, .quranPage: return .quran
+        }
+    }
+
+    public var url: URL {
+        switch self {
+        case .tab(let tab): return URL(string: "waqar://\(tab.rawValue)")!
+        case .qibla: return URL(string: "waqar://qibla")!
+        case .quranResume: return URL(string: "waqar://quran/resume")!
+        case .quranPage(let page): return URL(string: "waqar://quran/page/\(page)")!
+        }
+    }
+}
+
+/// Pure timeline logic shared by every widget (tested in the package): which prayer is next at a
+/// given moment, today's list in the PRAYER LOCATION's zone, and when entries must change.
+public enum WaqarWidgetTimeline {
+    public static let maximumEntries = 24
+
+    public static func timeZone(of snapshot: WaqarWidgetSnapshot) -> TimeZone? {
+        snapshot.timeZoneIdentifier.flatMap { TimeZone(identifier: $0) }
+    }
+
+    public static func dayString(_ date: Date, timeZone: TimeZone) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// The earliest stored prayer strictly after `date`; nil when the stored schedule is exhausted
+    /// (the widget then asks the user to open WAQAR instead of showing a stale time).
+    public static func nextPrayer(in snapshot: WaqarWidgetSnapshot, at date: Date) -> WaqarPrayerWidgetTime? {
+        if let days = snapshot.days, !days.isEmpty {
+            return days.flatMap(\.prayers).filter { $0.time > date }.min { $0.time < $1.time }
+        }
+        // Snapshot written before Phase 07: only its single next prayer is known.
+        guard snapshot.hasValidFuturePrayer(relativeTo: date), let name = snapshot.nextPrayerArabicName,
+              let time = snapshot.nextPrayerDate else { return nil }
+        return WaqarPrayerWidgetTime(name: name, time: time)
+    }
+
+    /// Today's schedule at `date`, judged in the location's zone; nil after the stored days run out.
+    public static func today(in snapshot: WaqarWidgetSnapshot, at date: Date) -> WaqarWidgetPrayerDay? {
+        guard let zone = timeZone(of: snapshot), let days = snapshot.days else { return nil }
+        let key = dayString(date, timeZone: zone)
+        return days.first { $0.localDay == key }
+    }
+
+    /// Prayers recorded as performed today; nil when the record is from another local day.
+    public static func performedToday(in snapshot: WaqarWidgetSnapshot, at date: Date) -> [String]? {
+        guard let zone = timeZone(of: snapshot), let day = snapshot.performedLocalDay,
+              day == dayString(date, timeZone: zone) else { return nil }
+        return snapshot.performedPrayerNames ?? []
+    }
+
+    /// Entry dates: now, every stored prayer time after now (the "next prayer" changes exactly
+    /// then), 30 minutes before each (relevance), and each local midnight. Sorted, unique, capped.
+    public static func entryDates(for snapshot: WaqarWidgetSnapshot?, now: Date) -> [Date] {
+        var dates: Set<Date> = [now]
+        if let snapshot {
+            for prayer in (snapshot.days ?? []).flatMap(\.prayers) where prayer.time > now {
+                dates.insert(prayer.time)
+                let before = prayer.time.addingTimeInterval(-30 * 60)
+                if before > now { dates.insert(before) }
+            }
+            if let zone = timeZone(of: snapshot) {
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = zone
+                var cursor = now
+                for _ in 0..<3 {
+                    guard let midnight = calendar.nextDate(after: cursor, matching: DateComponents(hour: 0, minute: 0, second: 0),
+                                                           matchingPolicy: .nextTime) else { break }
+                    dates.insert(midnight)
+                    cursor = midnight
+                }
+            }
+        }
+        return Array(dates.sorted().prefix(maximumEntries))
+    }
+
+    /// Relevance for Smart Stacks: high during the 30 minutes before a prayer, low otherwise.
+    public static func relevance(for snapshot: WaqarWidgetSnapshot?, at date: Date) -> Float {
+        guard let snapshot, let next = nextPrayer(in: snapshot, at: date) else { return 0 }
+        return next.time.timeIntervalSince(date) <= 30 * 60 ? 80 : 5
+    }
+
+    /// When WidgetKit should ask again: soon after the last entry, and at least every 6 hours so a
+    /// newer snapshot from the app is picked up even if the app forgot to reload timelines.
+    public static func refreshDate(for entries: [Date], now: Date) -> Date {
+        min(max(entries.last ?? now, now).addingTimeInterval(60), now.addingTimeInterval(6 * 3600))
+    }
+
+    /// A clearly-labelled SAMPLE for the widget gallery and Xcode previews only, never shown as
+    /// the user's data. Every view displays a "معاينة" badge when `isSample` is set on the entry.
+    public static func sampleSnapshot(now: Date) -> WaqarWidgetSnapshot {
+        let zone = TimeZone(identifier: "Asia/Riyadh")!
+        let names = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"]
+        let offsets: [TimeInterval] = [-7 * 3600, -2 * 3600, 42 * 60, 3 * 3600, 4.5 * 3600]
+        let prayers = zip(names, offsets).map { WaqarPrayerWidgetTime(name: $0.0, time: now.addingTimeInterval($0.1)) }
+        let today = WaqarWidgetPrayerDay(localDay: dayString(now, timeZone: zone), prayers: prayers,
+                                         sunrise: now.addingTimeInterval(-6 * 3600))
+        return WaqarWidgetSnapshot(savedAt: now, city: "مثال", nextPrayerArabicName: "العصر",
+                                   nextPrayerDate: now.addingTimeInterval(42 * 60), prayerTimes: prayers,
+                                   quranPage: 50, khatmaPagesConfirmed: 49, timeZoneIdentifier: zone.identifier,
+                                   days: [today], performedLocalDay: today.localDay,
+                                   performedPrayerNames: ["الفجر", "الظهر"], quranSurahName: "آلِ عِمۡرَانَ",
+                                   quranAyah: 1, adhkarReleased: false)
+    }
+}
+
+public extension WaqarArabic {
+    /// Clock time in the PRAYER LOCATION's zone with Arabic-Indic digits, e.g. "٣:٢٥ م".
+    static func time(_ date: Date, timeZone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+}

@@ -1,0 +1,49 @@
+diff --git a/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarAdhanSwiftAdapter.swift b/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarAdhanSwiftAdapter.swift
+index d1a1040..e43ec1e 100644
+--- a/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarAdhanSwiftAdapter.swift
++++ b/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarAdhanSwiftAdapter.swift
+@@ -85,12 +85,19 @@ public struct WaqarAdhanSwiftAdapter {
+     private func dependsOnHighLatitudeRule(coordinates: WaqarCoordinates, date: Date, destinationTimeZone: TimeZone,
+                                            method: WaqarCalculationMethod, settings: WaqarCalculationSettings) -> Bool {
+         let noon = Self.localNoon(date, timeZone: destinationTimeZone)
+-        let results = [WaqarHighLatitudeRule.middleOfTheNight, .seventhOfTheNight, .twilightAngle].compactMap {
++        func times(_ rule: WaqarHighLatitudeRule) -> PrayerTimes? {
+             prayerTimes(coordinates: coordinates, noon: noon, timeZone: destinationTimeZone, method: method,
+-                        settings: settings, highLatitudeRule: $0, ramadanIsha: false)
++                        settings: settings, highLatitudeRule: rule, ramadanIsha: false)
+         }
+-        guard let first = results.first, results.count == 3 else { return true }
+-        return results.contains { $0.fajr != first.fajr || $0.isha != first.isha }
++        guard let active = times(settings.highLatitude), let middle = times(.middleOfTheNight),
++              let seventh = times(.seventhOfTheNight), let angle = times(.twilightAngle) else { return true }
++        // Middle of the night is the loosest limit, so it keeps the twilight-angle time whenever one exists.
++        // The other rules can bind even in Saudi summers (seventh of the night ≈ 88 min < Fajr ≈ 90 min before
++        // sunrise), so only the ACTIVE rule may count. With no angle time at all, all three rules disagree.
++        let movedByActiveRule = active.fajr != middle.fajr || active.isha != middle.isha
++        let noTwilightTime = (middle.fajr != seventh.fajr && middle.fajr != angle.fajr)
++            || (middle.isha != seventh.isha && middle.isha != angle.isha)
++        return movedByActiveRule || noTwilightTime
+     }
+ 
+     static func localNoon(_ date: Date, timeZone: TimeZone) -> Date {
+diff --git a/progressive/phase-08/WaqarXcodeStarter/AppTests/Phase06OnDeviceTests.swift b/progressive/phase-08/WaqarXcodeStarter/AppTests/Phase06OnDeviceTests.swift
+index befe1c4..2e4484d 100644
+--- a/progressive/phase-08/WaqarXcodeStarter/AppTests/Phase06OnDeviceTests.swift
++++ b/progressive/phase-08/WaqarXcodeStarter/AppTests/Phase06OnDeviceTests.swift
+@@ -42,6 +42,16 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
+         XCTAssertFalse(try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura)).highLatitudeApproximation)
+     }
+ 
++    func testAChosenRuleThatMovesSaudiSummerFajrIsDisclosed() throws {
++        // Riyadh midsummer: Fajr at 18.5° is ~90 min before sunrise, later than the seventh-of-the-night limit allows.
++        let automatic = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura))
++        let seventh = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-06-21", zone: "Asia/Riyadh", method: .ummAlQura,
++                                              settings: WaqarCalculationSettings(highLatitude: .seventhOfTheNight)))
++        XCTAssertFalse(automatic.highLatitudeApproximation)
++        XCTAssertGreaterThan(seventh.day.times[.fajr]!, automatic.day.times[.fajr]!)
++        XCTAssertTrue(seventh.highLatitudeApproximation)
++    }
++
+     func testLondonInJuneIsFlaggedAsDependingOnTheHighLatitudeRule() throws {
+         let result = try XCTUnwrap(calculate(51.5074, -0.1278, "2026-06-21", zone: "Europe/London", method: .muslimWorldLeague))
+         XCTAssertTrue(result.highLatitudeApproximation, "18° twilight is not reached in London at midsummer")

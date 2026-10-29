@@ -39,15 +39,20 @@ required=(
   "$PROJECT_DIR/App/WaqarApp.swift"
   "$PROJECT_DIR/App/Info.plist"
   "$PROJECT_DIR/App/Waqar.entitlements"
+  "$PROJECT_DIR/App/PrivacyInfo.xcprivacy"
   "$PROJECT_DIR/App/Assets.xcassets/AppIcon.appiconset/Contents.json"
   "$PROJECT_DIR/App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png"
   "$PROJECT_DIR/Widgets"
   "$PROJECT_DIR/Widgets/WaqarWidgets.swift"
+  "$PROJECT_DIR/Widgets/WaqarWidgetViews.swift"
   "$PROJECT_DIR/Widgets/Info.plist"
   "$PROJECT_DIR/Widgets/WaqarWidgets.entitlements"
+  "$PROJECT_DIR/Widgets/PrivacyInfo.xcprivacy"
   "$PROJECT_DIR/App/Resources/Quran/waqar_hafs.sqlite"
   "$PROJECT_DIR/App/Resources/Quran/kfgqpc_hafs_v30.ttf"
   "$PROJECT_DIR/App/Resources/Audio/mp3quran_approved_reciters_snapshot.json"
+  "$PROJECT_DIR/App/Resources/Cities/waqar_cities.json"
+  "$PROJECT_DIR/AppTests/Fixtures/umq_kacst_reference_2026.csv"
   "$PROJECT_DIR/AppTests"
   "$PROJECT_DIR/AppUITests"
   "$ROOT/config/WAQAR_NOTIFICATION_COPY_AR.json"
@@ -60,7 +65,8 @@ for path in "${required[@]}"; do
   if [[ -e "$path" ]]; then echo "ok      ${path#"$ROOT"/}"; else echo "MISSING ${path#"$ROOT"/}"; missing=1; fi
 done
 [[ $missing -eq 0 ]] || fail "Required project paths are missing (see above)."
-for plist in App/Info.plist Widgets/Info.plist App/Waqar.entitlements Widgets/WaqarWidgets.entitlements; do
+for plist in App/Info.plist Widgets/Info.plist App/Waqar.entitlements Widgets/WaqarWidgets.entitlements \
+             App/PrivacyInfo.xcprivacy Widgets/PrivacyInfo.xcprivacy; do
   plutil -lint "$PROJECT_DIR/$plist" >/dev/null || fail "Invalid property list: $plist"
 done
 echo "property lists: valid"

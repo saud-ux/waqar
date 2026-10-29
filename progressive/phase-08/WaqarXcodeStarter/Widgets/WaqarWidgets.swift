@@ -2,6 +2,8 @@ import SwiftUI
 import WidgetKit
 import WaqarPresentationCore
 
+/// The ten approved configurations: 4 small, 2 medium, 1 large, 3 Lock Screen. Kind identifiers
+/// and families are fixed (changing a kind would remove the user's placed widgets).
 enum WaqarWidgetType: String, CaseIterable {
     case nextPrayer = "waqar.widget.nextPrayer"
     case resumeQuran = "waqar.widget.resumeQuran"
@@ -28,6 +30,19 @@ enum WaqarWidgetType: String, CaseIterable {
         case .lockQibla: return "القبلة — شاشة القفل"
         }
     }
+
+    var arabicDescription: String {
+        switch self {
+        case .nextPrayer, .lockPrayer: return "الصلاة القادمة ووقتها والعدّ التنازلي، بمواقيت مدينتك المحسوبة في وقار."
+        case .resumeQuran, .lockQuran: return "موضع القراءة المحفوظ وتقدم الختمة."
+        case .adhkar: return "حالة الأذكار اليومية (تُعرض بعد اعتماد النصوص)."
+        case .qibla, .lockQibla: return "اختصار لفتح القبلة في وقار."
+        case .prayerTimes: return "مواقيت اليوم مع الشروق والصلاة القادمة."
+        case .dailyWird: return "ورد القرآن والأذكار لهذا اليوم."
+        case .dailySummary: return "الصلاة القادمة، ما أُدّي اليوم، والقرآن والأذكار."
+        }
+    }
+
     var families: [WidgetFamily] {
         switch self {
         case .nextPrayer, .resumeQuran, .adhkar, .qibla: return [.systemSmall]
@@ -38,148 +53,91 @@ enum WaqarWidgetType: String, CaseIterable {
         case .lockQibla: return [.accessoryInline]
         }
     }
-    var deeplink: URL? {
+
+    var deepLink: WaqarDeepLink {
         switch self {
-        case .resumeQuran, .lockQuran: return URL(string: "waqar://quran")
-        case .adhkar, .dailyWird: return URL(string: "waqar://adhkar")
-        case .qibla, .lockQibla: return URL(string: "waqar://qibla")
-        default: return URL(string: "waqar://prayer")
+        case .resumeQuran, .lockQuran: return .quranResume
+        case .adhkar: return .tab(.adhkar)
+        case .dailyWird: return .quranResume
+        case .qibla, .lockQibla: return .qibla
+        case .nextPrayer, .prayerTimes, .dailySummary, .lockPrayer: return .tab(.prayer)
         }
     }
+
+    var isAccessory: Bool { families.allSatisfy { [.accessoryCircular, .accessoryRectangular, .accessoryInline].contains($0) } }
 }
 
 struct WaqarWidgetEntry: TimelineEntry {
     var date: Date
     var snapshot: WaqarWidgetSnapshot?
+    /// Gallery and Xcode previews only, shown with a "معاينة" badge; never the user's data.
+    var isSample = false
+    var relevance: TimelineEntryRelevance?
 }
 
 struct WaqarWidgetProvider: TimelineProvider {
+    private func stored() -> WaqarWidgetSnapshot? {
+        WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+    }
+
     func placeholder(in context: Context) -> WaqarWidgetEntry {
-        WaqarWidgetEntry(date: .now, snapshot: nil)
+        // WidgetKit redacts placeholders; the sample only gives them a realistic shape.
+        WaqarWidgetEntry(date: .now, snapshot: WaqarWidgetTimeline.sampleSnapshot(now: .now), isSample: true)
     }
+
     func getSnapshot(in context: Context, completion: @escaping (WaqarWidgetEntry) -> Void) {
-        completion(WaqarWidgetEntry(date: .now,
-                                    snapshot: WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))))
+        let now = Date()
+        if let real = stored() {
+            completion(WaqarWidgetEntry(date: now, snapshot: real))
+        } else if context.isPreview {
+            completion(WaqarWidgetEntry(date: now, snapshot: WaqarWidgetTimeline.sampleSnapshot(now: now), isSample: true))
+        } else {
+            completion(WaqarWidgetEntry(date: now, snapshot: nil))
+        }
     }
+
+    /// Entries at each stored prayer time (the next prayer changes on its own), 30 minutes before
+    /// each (relevance), and at local midnight; countdowns are system-rendered. WidgetKit decides
+    /// the real refresh budget; the app also reloads timelines whenever its data changes.
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaqarWidgetEntry>) -> Void) {
         let now = Date()
-        let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
-        // WidgetKit controls real refresh frequency. Countdown uses Text(date, style: .timer).
-        completion(Timeline(entries: [WaqarWidgetEntry(date: now, snapshot: snapshot)],
-                            policy: .after(now.addingTimeInterval(15 * 60))))
+        let snapshot = stored()
+        let dates = WaqarWidgetTimeline.entryDates(for: snapshot, now: now)
+        let entries = dates.map { date in
+            WaqarWidgetEntry(date: date, snapshot: snapshot,
+                             relevance: TimelineEntryRelevance(score: WaqarWidgetTimeline.relevance(for: snapshot, at: date)))
+        }
+        completion(Timeline(entries: entries, policy: .after(WaqarWidgetTimeline.refreshDate(for: dates, now: now))))
     }
-}
-
-private enum WidgetColors {
-    static let forest = Color(red: 41.0/255.0, green: 73.0/255.0, blue: 54.0/255.0)
-    static let ivory = Color(red: 248.0/255.0, green: 246.0/255.0, blue: 239.0/255.0)
-    static let sage = Color(red: 121.0/255.0, green: 148.0/255.0, blue: 129.0/255.0)
 }
 
 struct WaqarWidgetView: View {
-    @Environment(\.widgetFamily) private var family
     let entry: WaqarWidgetEntry
     let type: WaqarWidgetType
 
     var body: some View {
-        Group {
-            if family == .accessoryCircular || family == .accessoryInline || family == .accessoryRectangular {
-                lockContent
-            } else {
-                mainContent
+        let facts = WaqarWidgetFacts(entry: entry)
+        content(facts)
+            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.locale, WaqarArabic.locale)
+            .widgetURL(type.deepLink.url)
+            .containerBackground(for: .widget) {
+                if type.isAccessory { Color.clear } else { WidgetColors.ivory }
             }
-        }
-        .containerBackground(for: .widget) { WidgetColors.ivory }
-        .environment(\.locale, WaqarArabic.locale)
-        .widgetURL(type.deeplink)
     }
 
-    private var mainContent: some View {
-        Group {
-            switch type {
-        case .nextPrayer: VStack(alignment: .leading, spacing: 9) {
-            Label("الصلاة القادمة", systemImage: "bell")
-            prayerDetails
-        }
-        case .resumeQuran: VStack(alignment: .leading, spacing: 10) {
-            Label("متابعة القرآن", systemImage: "book.closed")
-            Text(entry.snapshot?.quranPage.map { "الصفحة \(WaqarArabic.digits($0))" } ?? "لا يوجد موضع محفوظ")
-                .font(.headline)
-        }
-        case .adhkar: VStack(alignment: .leading, spacing: 10) {
-            Label("أذكار اليوم", systemImage: "hands.sparkles")
-            Text("الصباح: \(WaqarArabic.digits(entry.snapshot?.morningDhikrCompleted ?? 0))")
-            Text("المساء: \(WaqarArabic.digits(entry.snapshot?.eveningDhikrCompleted ?? 0))")
-        }
-        case .qibla: VStack(alignment: .leading, spacing: 10) {
-            Label("القبلة", systemImage: "location.north.circle")
-            Text("افتح التطبيق لمعرفة الاتجاه")
-                .font(.subheadline)
-        }
-        case .prayerTimes: VStack(alignment: .leading, spacing: 9) {
-            Text("مواقيت الصلاة").font(.headline)
-            if let rows = entry.snapshot?.prayerTimes, !rows.isEmpty {
-                HStack {
-                    ForEach(rows, id: \.name) { row in
-                        VStack(spacing: 4) {
-                            Text(row.name).font(.caption2)
-                            Text(row.time, format: .dateTime.hour().minute()).font(.caption2.monospacedDigit())
-                        }.frame(maxWidth: .infinity)
-                    }
-                }
-            } else { Text("افتح وقار لتحديث المواقيت") }
-        }
-        case .dailyWird: VStack(alignment: .leading, spacing: 10) {
-            Text("ورد اليوم").font(.headline)
-            Text(entry.snapshot?.quranPage.map { "تابع من الصفحة \(WaqarArabic.digits($0))" } ?? "افتح القرآن لبدء وردك")
-            Text("أذكار الصباح: \(WaqarArabic.digits(entry.snapshot?.morningDhikrCompleted ?? 0))")
-        }
-        case .dailySummary: VStack(alignment: .leading, spacing: 13) {
-            Text("وقار • ملخص اليوم").font(.title3.weight(.bold))
-            prayerDetails
-            Divider()
-            Text(entry.snapshot?.quranPage.map { "آخر قراءة: صفحة \(WaqarArabic.digits($0))" } ?? "لا يوجد موضع قراءة محفوظ")
-            Text("الختمة: \(WaqarArabic.digits(entry.snapshot?.khatmaPagesConfirmed ?? 0)) / ٦٠٤")
-            Text("الأذكار متاحة بعد اعتماد النصوص")
-        }
-        default: EmptyView()
-            }
-        }
-        .font(.subheadline)
-        .foregroundStyle(WidgetColors.forest)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    @ViewBuilder private var prayerDetails: some View {
-        if let s = entry.snapshot, s.hasValidFuturePrayer(relativeTo: entry.date),
-           let when = s.nextPrayerDate, let name = s.nextPrayerArabicName {
-            Text(name).font(.title3.weight(.bold))
-            Text(when, style: .timer).font(.headline.monospacedDigit())
-        } else {
-            Text("الموعد غير متاح")
-                .font(.subheadline)
-            Text("افتح وقار لتحديث المدينة")
-                .font(.caption2)
-        }
-    }
-
-    @ViewBuilder private var lockContent: some View {
+    @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         switch type {
-        case .lockPrayer:
-            VStack(alignment: .leading, spacing: 3) {
-                Text("الصلاة القادمة").font(.caption2)
-                if let s = entry.snapshot, s.hasValidFuturePrayer(relativeTo: entry.date), let date = s.nextPrayerDate {
-                    Text("\(s.nextPrayerArabicName ?? "") • \(WaqarArabic.digits(date.formatted(date: .omitted, time: .shortened)))").font(.footnote.bold())
-                } else { Text("افتح وقار لتحديث الصلاة").font(.caption) }
-            }
-        case .lockQuran:
-            VStack(spacing: 0) {
-                Image(systemName: "book.closed")
-                Text(entry.snapshot?.quranPage.map { WaqarArabic.digits($0) } ?? "—").font(.caption)
-            }
-        case .lockQibla:
-            Label("افتح القبلة في وقار", systemImage: "location.north.circle")
-        default: EmptyView()
+        case .nextPrayer: NextPrayerSmallView(facts: facts)
+        case .resumeQuran: ResumeQuranSmallView(facts: facts)
+        case .adhkar: AdhkarSmallView(facts: facts)
+        case .qibla: QiblaSmallView(facts: facts)
+        case .prayerTimes: PrayerTimesMediumView(facts: facts)
+        case .dailyWird: DailyWirdMediumView(facts: facts)
+        case .dailySummary: DailySummaryLargeView(facts: facts)
+        case .lockPrayer: LockPrayerRectangularView(facts: facts)
+        case .lockQuran: LockQuranCircularView(facts: facts)
+        case .lockQibla: LockQiblaInlineView()
         }
     }
 }
@@ -191,7 +149,7 @@ func waqarWidgetConfiguration(_ type: WaqarWidgetType) -> some WidgetConfigurati
         WaqarWidgetView(entry: entry, type: type)
     }
     .configurationDisplayName(type.arabicTitle)
-    .description("ويدجت وقار — معلومات من تطبيقك فقط")
+    .description(type.arabicDescription)
     .supportedFamilies(type.families)
 }
 
@@ -221,3 +179,20 @@ struct WaqarWidgetBundle: WidgetBundle {
         LockQiblaWidget()
     }
 }
+
+#if DEBUG
+// Xcode previews only (labelled sample data, never shipped as user data).
+private let previewEntry = WaqarWidgetEntry(date: .now, snapshot: WaqarWidgetTimeline.sampleSnapshot(now: .now), isSample: true)
+private let emptyEntry = WaqarWidgetEntry(date: .now, snapshot: nil)
+
+#Preview("الصلاة القادمة", as: .systemSmall) { NextPrayerWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("متابعة القرآن", as: .systemSmall) { ResumeQuranWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("أذكار اليوم", as: .systemSmall) { AdhkarWidget() } timeline: { previewEntry }
+#Preview("القبلة", as: .systemSmall) { QiblaWidget() } timeline: { previewEntry }
+#Preview("مواقيت الصلاة", as: .systemMedium) { PrayerTimesWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("ورد اليوم", as: .systemMedium) { DailyWirdWidget() } timeline: { previewEntry }
+#Preview("ملخص اليوم", as: .systemLarge) { DailySummaryWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("الصلاة — شاشة القفل", as: .accessoryRectangular) { LockPrayerWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("القرآن — شاشة القفل", as: .accessoryCircular) { LockQuranWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("القبلة — شاشة القفل", as: .accessoryInline) { LockQiblaWidget() } timeline: { previewEntry }
+#endif

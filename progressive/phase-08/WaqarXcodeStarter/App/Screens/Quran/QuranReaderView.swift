@@ -109,8 +109,9 @@ struct QuranReaderView: View {
     }
 
     private func verseRow(_ verse: WaqarVerse) -> some View {
-        // Official Uthmani text exactly as published (end-of-ayah mark and number included).
-        Text(verse.uthmaniText)
+        // Official Uthmani text exactly as published (end-of-ayah mark and number included), plus a
+        // display-only word joiner that keeps the mark on the line of the verse's last word.
+        Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
             .font(.custom(WaqarQuranLibrary.fontName, size: 28, relativeTo: .title2))
             .lineSpacing(14)
             .foregroundStyle(WaqarPalette.ink)

@@ -1,0 +1,55 @@
+diff --git a/progressive/phase-08/WaqarXcodeStarter/App/Screens/MoreScreen.swift b/progressive/phase-08/WaqarXcodeStarter/App/Screens/MoreScreen.swift
+index d741ee5..df72cf8 100644
+--- a/progressive/phase-08/WaqarXcodeStarter/App/Screens/MoreScreen.swift
++++ b/progressive/phase-08/WaqarXcodeStarter/App/Screens/MoreScreen.swift
+@@ -68,6 +68,19 @@ struct MoreScreen: View {
+             .accessibilityIdentifier("more.sources")
+             WaqarEmptyState(symbol: "checkmark.seal", title: "خصوصية البيانات",
+                             explanation: "تُخزّن متابعة القرآن والختمة والصلاة على جهازك فقط. لا حساب ولا إعلانات ولا تتبّع.")
++            Link(destination: WaqarLinks.privacyPolicy) {
++                WaqarSurface {
++                    HStack {
++                        Label("سياسة الخصوصية", systemImage: "hand.raised").font(.headline)
++                        Spacer()
++                        Image(systemName: "arrow.up.forward.square").foregroundStyle(WaqarPalette.muted).accessibilityHidden(true)
++                    }
++                    .foregroundStyle(WaqarPalette.ink)
++                }
++            }
++            .buttonStyle(.plain)
++            .accessibilityHint("تُفتح في Safari")
++            .accessibilityIdentifier("more.privacyPolicy")
+             if let message = session.errorMessage {
+                 WaqarEmptyState(symbol: "exclamationmark.triangle", title: "تنبيه", explanation: message)
+             }
+diff --git a/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarLinks.swift b/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarLinks.swift
+new file mode 100644
+index 0000000..ab69103
+--- /dev/null
++++ b/progressive/phase-08/WaqarXcodeStarter/App/Services/WaqarLinks.swift
+@@ -0,0 +1,7 @@
++import Foundation
++
++/// Public pages the app links to. Only verified, live HTTPS addresses belong here.
++enum WaqarLinks {
++    /// WAQAR's public Arabic privacy policy (App Review Guideline 5.1.1(i): reachable inside the app).
++    static let privacyPolicy = URL(string: "https://saud-ux.github.io/waqar-privacy/")!
++}
+diff --git a/progressive/phase-08/WaqarXcodeStarter/AppUITests/WaqarUITests.swift b/progressive/phase-08/WaqarXcodeStarter/AppUITests/WaqarUITests.swift
+index 6e65bb1..d5da97e 100644
+--- a/progressive/phase-08/WaqarXcodeStarter/AppUITests/WaqarUITests.swift
++++ b/progressive/phase-08/WaqarXcodeStarter/AppUITests/WaqarUITests.swift
+@@ -81,6 +81,13 @@ final class WaqarUITests: XCTestCase {
+         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 2), "no system permission prompt")
+     }
+ 
++    /// Guideline 5.1.1(i): the privacy policy is reachable from the More tab. Not tapped (it opens Safari).
++    func testPrivacyPolicyLinkIsReachableFromMore() {
++        launch()
++        openTab("المزيد")
++        reveal(app.buttons["more.privacyPolicy"])
++    }
++
+     func testEachTabShowsItsScreenAndHonestContentGates() {
+         launch()
+         openTab("القرآن")

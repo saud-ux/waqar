@@ -4,13 +4,13 @@
 #   * The cheap Linux `static` job runs first. The macOS job starts only if it passes.
 #   * Docs-only changes (docs/**, README.md) do not trigger CI.
 #   * Superseded runs on the same PR/branch are cancelled.
+#   * No run on push to `main`: the pull-request run already tested the merge result, and macOS minutes
+#     count 10x on private repositories (owner decision, 2026-10-27). Merge only an up-to-date PR;
+#     run main by hand (workflow_dispatch) if it ever needs re-checking.
 name: iOS CI
 
 on:
   pull_request:
-    branches: [main]
-    paths-ignore: ['docs/**', 'README.md']
-  push:
     branches: [main]
     paths-ignore: ['docs/**', 'README.md']
   workflow_dispatch:
@@ -35,6 +35,9 @@ jobs:
 
       - name: Protected assets, notification copy, secrets, identifiers
         run: python3 scripts/check_repo_hygiene.py
+
+      - name: Release configuration (identifiers, privacy manifests, no credentials)
+        run: python3 scripts/check_release_config.py
 
       - name: Package preflights
         run: |
@@ -61,8 +64,8 @@ jobs:
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
       # Minimum executed-test counts. A drop (removed/skipped suite) fails CI; raise them as tests are added.
-      PACKAGE_TESTS_MIN: 171
-      IOS_TESTS_MIN: 38
+      PACKAGE_TESTS_MIN: 220
+      IOS_TESTS_MIN: 64
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -203,6 +206,14 @@ jobs:
             -clonedSourcePackagesDirPath build/SourcePackages \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/xcodebuild-release.log
+
+      - name: Privacy manifests inside the Release bundles
+        run: |
+          products=build/DerivedData/Build/Products/Release-iphoneos
+          for m in "$products/Waqar.app/PrivacyInfo.xcprivacy" "$products/Waqar.app/PlugIns/WaqarWidgets.appex/PrivacyInfo.xcprivacy"; do
+            [ -f "$m" ] || { echo "::error::missing ${m#"$products"/}"; exit 1; }
+            plutil -lint "$m"
+          done
 
       - name: No compiler warnings in WAQAR sources
         run: |

@@ -10,46 +10,52 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | X2 | `SWIFT_VERSION: 5.9` is not a value Xcode accepts | static reading | P02 | **Fixed** (P02): `'5.0'` (Swift 5 language mode) under Swift 6.3.3 / Xcode 26.6 |
 | X3 | Placeholder bundle IDs `com.example.*` | hygiene script | P02 | **Fixed** (P02): `com.saudux.waqar`, `com.saudux.waqar.widgets`; the hygiene gate now fails on any `com.example` |
 | X4 | `DEVELOPMENT_TEAM: ''` | — | P02 | **Fixed** (P02): `${WAQAR_DEVELOPMENT_TEAM}`, filled from `vars.APPLE_TEAM_ID` by `scripts/ci_generate_project.sh` (verified "set" on the runner) |
-| X5 | App Group placeholder; no entitlements files | — | P02/P07 | **Fixed in config** (P02): both entitlements files + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Still open:** register the group and the widget App ID with Apple and verify sharing on device (P07/P08) |
+| X5 | App Group placeholder; no entitlements files | — | P02/P07/P08 | **Fixed in config** (P02) and **used by the P07 widget data**: both entitlements + `WaqarWidgetStorage.appGroup` = `group.com.saudux.waqar`. **Owner reported done (2026-10-27, not independently verified):** the group and the widget App ID are registered and App Groups is enabled on both App IDs. **Still open:** sign both targets (P09). Unsigned Simulator builds may not share the container, so widgets can show their empty state there |
 | X6 | XcodeGen `info:` would overwrite `App/Info.plist` and drop `CFBundleDevelopmentRegion=ar` | static reading | P02 | **Fixed** (P02): complete hand-maintained plists via `INFOPLIST_FILE`; the generator verifies they are unchanged after generation |
 | X7 | No `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` | — | P02 / P09 | **Fixed** (P02): `1.0.0` / `1` at project level (app and widget match). Per-upload monotonic build number remains P09 |
-| X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | Open |
-| X9 | `ITSAppUsesNonExemptEncryption` not declared | Info.plist keys | P08 (decide from actual crypto use) | Open |
+| X8 | No `PrivacyInfo.xcprivacy` for app or widget, though both use `UserDefaults` (a required-reason API) | file search | before P10 | **Fixed in config** (P08; **macOS CI pending**): app manifest UserDefaults `CA92.1` + `1C8F.1`, FileTimestamp `C617.1`; widget UserDefaults `1C8F.1`; no tracking, no collected data. Copied as resources by `project.yml`; CI will check both are inside the Release bundles. `scripts/check_release_config.py` re-scans the sources |
+| X9 | `ITSAppUsesNonExemptEncryption` not declared | Info.plist keys | P08 (decide from actual crypto use) | **Assessed** (P08): only Apple OS-provided TLS, no custom crypto, so the exempt answer (`NO`) is recommended. **Owner approved 2026-10-27** (exempt). `ITSAppUsesNonExemptEncryption = NO` is to be added with the Phase 09 signing changes; not added in P08 ([assessment](content/APP_PRIVACY_ASSESSMENT.md#4-export-compliance-encryption)) |
 | X10 | Project never generated or compiled | — | P02/P03 | **Fixed** (P02): generated with XcodeGen 2.46.0 and an unsigned Debug iOS Simulator build **succeeded** on `macos-26` / Xcode 26.6 ([run 40365283229](https://github.com/saud-ux/waqar/actions/runs/40365283229)). Release config, tests and simulator launch remain P03+ |
 | X11 | Three iOS adapters duplicated in `phase-07/iOS/` and `App/Services/` | `cmp` | P02 | **Resolved** (P02): `App/Services/` is canonical and compiled; `phase-07/iOS/` is a non-compiled snapshot (`CANONICAL_SOURCE.md`). Nothing compiles twice |
 | X12 | `Adhan` requires swift-tools 6.0 (Xcode 16+) | tag + manifest | P02 | **Fixed** (P02): pinned `exactVersion: 1.5.0`; resolved and compiled on Xcode 26.6 |
 | X13 | Widget extension had no valid WidgetKit entry point (`WaqarWidget` lacked `init()`), the first macOS compiler error | [run 40364748745](https://github.com/saud-ux/waqar/actions/runs/40364748745) | P02 | **Fixed** (P02): one `Widget` type per approved configuration, same kinds/families/views |
 | X14 | Swift 6 concurrency warning: `WaqarLocationDriver`'s conformance to `CLLocationManagerDelegate` crosses into main actor-isolated code (an error in Swift 6 mode) | run 40365283229 | P03 | **Fixed** (P03): `@preconcurrency CLLocationManagerDelegate`. The manager is created on the main actor, so callbacks arrive on the main thread, now checked at runtime. CI fails on any compiler warning in WAQAR sources |
-| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs and Phase 04 screenshots are portrait | Info.plist | Owner decision (unchanged in P04 and P05, as instructed) | Open: **owner decision needed** |
+| X15 | Supported orientations set to the Xcode iPhone default (portrait + landscape) because no approved decision exists; approved designs and Phase 04 screenshots are portrait | Info.plist | Owner decision (unchanged in P04 and P05, as instructed) | Open: **owner decision needed**. The 2026-10-29 Release build warns `All interface orientations must be supported unless the app requires full screen` (iPad multitasking); not a compiler warning, does not block the build |
 | X16 | Only the Debug simulator configuration was validated | workflow | P03/P09 | **Fixed for unsigned builds** (P03): CI builds Release for a generic iOS device with signing disabled. Signed Release/archive remains P09 |
 | X17 | The first Phase 03 CI run reported a false green for Swift package tests (a tab-prefixed XCTest summary broke the count parse and only phase-02 ran) | [run 40368407242](https://github.com/saud-ux/waqar/actions/runs/40368407242) | P03 | **Fixed** (P03): the step fails without a numeric 0-failure summary from every one of the 7 packages |
 | X18 | WaqarQuranCore's pkg-config SQLite resolved to Homebrew's macOS dylib, so the iOS test bundle failed to link ([run 40393311698](https://github.com/saud-ux/waqar/actions/runs/40393311698)) | P05 | **Fixed** (P05): Apple platforms use the SDK `SQLite3` module; `CSQLite` is Linux-only |
+| X19 | No signing assets yet: no usable Apple Distribution `.p12` or App Store profiles provided | `check_release_config.py --github` (names only) | P08 owner → P09 | **Owner steps done, VERIFIED (metadata) 2026-10-27** (Phase 08 report, section N): existing certificate reused (key matched), `.p12` built, both App Store profiles `RESULT: OK` with it, all 7 secret names present. **Still open:** the Phase 09 signed archive (PASS) and the scripted names check |
+| X20 | `dependsOnHighLatitudeRule` flagged Saudi summer days as high-latitude approximations (the seventh-of-the-night limit binds at ~90 min before sunrise although the active rule does not): 2 tests would fail, false notice in the UI | Pre-CI audit C1 (Python port of Adhan 1.5.0 vs the 976 KACST rows) | P06 | **Fixed** (`e990eda`): only the active rule counts, plus "no twilight time". **macOS CI pending** |
+| X21 | `scripts/ci_generate_project.sh` plist loop had a literal `\n`, so `plutil -lint …/n` stopped project generation | Pre-CI audit C2 (reproduced with bash) | P08 | **Fixed** (`13f70c0`). **macOS CI pending** |
+| X22 | `push: main` re-ran the full suite after every merge of an already-tested PR (macOS minutes count 10×) | Billing review | P06 | **Changed** (`e990eda`, owner decision): CI runs on pull requests into `main` and by hand only |
 
 ## B. App behavior gaps (code reading; to be confirmed by tests)
 
 | # | Issue | Fix in | Status |
 |---|---|---|---|
-| F1 | `notificationPermissionGranted` resets to `false` each launch, so notifications are not rescheduled after relaunch until the user taps again | P06 | Open |
-| F2 | Approved default "after consent, adhan category only" is not applied (enabled kinds start empty) | P06 | Open |
-| F3 | No manual city selection; the first-launch sheet lacks "اختيار المدينة يدويًا". The requirement is now D10 (KSA + GCC + major international cities, offline search, worldwide GPS) | P06 | Open |
+| F1 | `notificationPermissionGranted` reset to `false` each launch, so notifications were not rescheduled after relaunch | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the real `UNUserNotificationCenter` status is read at launch and on every activation |
+| F2 | Approved default "after consent, adhan category only" was not applied | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): the first grant enables adhan only; saved choices are kept |
+| F3 | No manual city selection | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): offline city picker (GeoNames, 1683 places, KSA + GCC + international) and a manual-city choice on first launch |
 | F4 | Khatma confirmation could not be undone | P04 | **Fixed** (P04): `undoKhatmaPage` + Quran-tab undo with confirmation dialog; UI test confirms, relaunches, then undoes |
-| F5 | No iqama settings UI, so iqama never schedules (planner supports it) | P06 | Open |
-| F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed for the UI and widgets** (P04, `WaqarArabic`). **Notification bodies still use Western digits** (`{page_num}`, `{time_remaining}`): Phase 06, without changing the approved wording |
-| F7 | Unknown-city fallback texts approved (D5) but not yet in config or tests | P06 | Open |
+| F5 | No iqama settings UI | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): per-prayer user-entered iqama (offset or fixed time), off until configured |
+| F6 | Western digits instead of Arabic-Indic (D6) | P04/P06 | **Fixed** (P04 UI and widgets; P06 notification dynamic values, implemented in P06; **macOS CI pending (Actions quota exhausted)**) |
+| F7 | Unknown-city fallback texts (D5) not yet in tests | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): planner tests for named and unknown city, adhan and iftar |
 | F8 | Packages 03/04/05/06 (audio catalog, adhkar, Qur'an store, playback) are not linked into the app | P05 | **Fixed** (P05): all four linked into the app and tests; the Phase 06 iOS player sketch is superseded by `App/Services/WaqarRecitationPlayer.swift` |
 | F9 | Dark mode forced off (`.preferredColorScheme(.light)`). Accepted for the first beta (D8) | later | Accepted |
 | F10 | Qibla compass/map, Hijri calendar, Ramadan guide, nearby mosques are not implemented | P04–P07 / later | Open |
 | F11 | Home composition vs `references/02_HOME_LAYOUT_*` | P04 | **Improved** (P04): approved order, overlapping next-prayer card, 6-entry strip with sunrise, ring, settings button, approved palette. Remaining deliberate differences: rounded inset header instead of a full-bleed photo; no photographic Quran/landscape art (no licensed assets, so none were invented) |
 | F12 | Fixed small font sizes and heights broke Dynamic Type | P04 | **Fixed** (P04): text styles only; strip, shortcuts and progress cards reflow at accessibility sizes; header grows; verified with an AccessibilityXXXL UI test + screenshots |
-| F13 | Umm al-Qura results not yet compared with published official Saudi timetables | P06 | Open |
+| F13 | Umm al-Qura results not compared with official Saudi timetables | P06 | **Compared** with 976 official KACST days; the official tables round entries up and sunrise down, adopted; Python port 5851/5856 within ±1 min. The iOS comparison test is pending macOS CI |
 | F14 | No reader UI sets the last position or adds bookmarks | P05 | **Fixed** (P05): the reader saves a verse anchor on open and on page change, offers long-press save/bookmark plus a toolbar bookmark; resume and bookmarks reopen the exact verse. UI test across relaunch |
 | F15 | Home bug: the Qibla shortcut opened More instead of the Prayer section | P04 | **Fixed** (P04) |
 | F16 | Adhkar daily counters + history exist in the store (tested) but no counter UI is shown | P05 | **Built, gated** (P05): approved-only dhikr card with persistent morning/evening counter; renders nothing until an item passes `mayPublish` (0 today) |
 | F17 | Hijri date (Home, Prayer, More) uses iOS's Umm al-Qura calendar with no user day offset | Hijri calendar feature (later) | Open; the offset and month-start verification belong to the Hijri calendar feature |
 | F19 | Khatma ring percentage rounds to whole percent, so 1 of 604 pages shows "٠٪" while the count reads "١ من ٦٠٤" (seen in a P04 screenshot) | P05 | **Fixed** (P05): `progressPercent`: "أقل من ١٪" below 1%, floor otherwise, never 100% before completion |
-| F20 | Scrolled tab content shows under the status bar (no material behind it) | P12 polish | Open (low, cosmetic; P05 screenshot 06) |
-| F21 | In the reader an ayah's end-mark glyph (U+06DD + number, one grapheme) can wrap onto its own line | later | Open (low; P05 screenshot 11) |
-| F22 | Search field: typed Arabic sits on the left with the English simulator keyboard | P12 polish | Open (low, unverified on device; P05 screenshot 13) |
+| F20 | Scrolled tab content showed under the status bar | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): ivory top safe-area inset in `WaqarPage` |
+| F21 | An ayah's end mark (U+06DD + number) could wrap onto its own line | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): display-only U+2060 word joiner; every official scalar kept (test over 6236 verses) |
+| F22 | Search field: typed Arabic sat on the left with an English keyboard | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): UIKit field, right-aligned and forced RTL |
+| F23 | Widget rendering on the Home Screen / Lock Screen cannot be driven by XCUITest | P07 | Open: logic is unit-tested; appearance needs Xcode previews or a device check (Phase 07 report, section H) |
+| F24 | Phase 07 is stacked on unmerged Phase 06 (`phase-07` from `phase-06`@70d81a2), and Phase 08 on Phase 07 (`phase-08` from `phase-07`@b945442) | P07/P08 | **Resolving** (D12, 2026-10-29): the three phases land together in one PR from `phase-08`; no history rewrite |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)
@@ -60,20 +66,20 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | G2 | Hisn al-Muslim adhkar: 34 candidates / 18 categories, 0 released; scholar review and rights pending | Gated |
 | G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog); playback and download disabled by owner decision until written permission | Gated |
 | G4 | Adhan recordings (القطامي، الدوسري): no audio bundled; system sound only | Gated |
-| G5 | City dataset licence and attribution (D10) | Open (P06) |
+| G5 | City dataset licence and attribution (D10) | **Cleared** (P06): GeoNames CC BY 4.0, attribution shown in the app; Wikidata CC0; checksum pinned. Arabic-name review recommended (290 English-only, 28 of them Saudi) |
 
 ## D. Windows environment limitations
 
 | # | Limitation | Consequence | Mitigation |
 |---|---|---|---|
-| W1 | No Swift toolchain on the owner PC | The 152 XCTest cases across 7 packages cannot run locally; they are **not** claimed as passing | Run on GitHub runner (P03) |
+| W1 | No Swift toolchain on the owner PC | XCTest suites cannot run locally; they are **not** claimed as passing | Run on GitHub macOS runner. **P06: the runner is unavailable (Actions quota exhausted), so all P06 Swift code is uncompiled** |
 | W2 | No Xcode/XcodeGen on Windows (impossible) | No app/widget build, simulator or archive locally | macOS runner. Since P02: `.github/workflows/macos-validate.yml` |
 | W8 | A `workflow_dispatch` workflow can only be started by hand once its file is on `main` | Phase-branch pushes don't trigger CI; opening or updating the PR does | **Resolved** (P03): `ios-ci.yml` runs on pull requests and on `main`; `macos-validate.yml` removed |
 | W3 | Python's default encoding is cp1252 | Two package tools crashed on Arabic text | **Fixed** in Phase 01 (explicit UTF-8) |
 | W4 | `validate_phase_08.py` needs PyYAML, `swiftc`, and a `/mnt/data/...` ZIP from the original Linux sandbox | Cannot pass on Windows | **Resolved** (P03): runs in the Linux `static` CI job (PyYAML 6.0.3 in a venv, Swift on ubuntu-24.04). The old-ZIP hash step is skipped there; the hygiene gate covers it |
 | W5 | Git `core.autocrlf=true` rewrote CRLF CSVs to LF in the initial commit, so the approved notification CSV no longer matched its baseline | **Fixed** in Phase 01 (`.gitattributes` `*.csv -text`; bytes restored) |
 | W6 | The repository lives inside a Dropbox folder; syncing `.git` while git runs can corrupt it | Avoid editing from two machines at once; consider moving the clone outside Dropbox later | Owner choice |
-| W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS | `fetch_live_catalog.py` may fail on TLS locally | Use `curl` or run it on CI later |
+| W7 | Python in this MSYS2 install has no CA bundle for `urllib` HTTPS; the Windows Python also hit intermittent certificate errors on 2026-10-27 | `fetch_live_catalog.py` and `check_release_config.py --github` may fail on TLS locally | Use the Windows Python and re-run; the checker reports "could not read" instead of a false result |
 
 ## E. Documentation inconsistencies (historical files left unchanged)
 

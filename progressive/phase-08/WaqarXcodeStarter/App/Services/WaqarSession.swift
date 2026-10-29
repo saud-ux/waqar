@@ -6,31 +6,104 @@ import WaqarLocalStateCore
 import WaqarPrayerCore
 import WaqarPresentationCore
 
+/// Reminder timing the user can change in the notification settings. Daily Quran and Friday
+/// reminders have no default hour: they stay unscheduled until the user picks one.
+struct WaqarReminderOptions: Codable, Equatable {
+    var minutesBeforeAdhan = 10
+    var minutesAfterAdhan = 10
+    var dailyQuranHour: Int?
+    var dailyQuranMinute: Int?
+    var fridayHour: Int?
+    var fridayMinute: Int?
+}
+
+/// Where the prayer location stands, for honest UI states.
+enum WaqarPlaceStatus: Equatable {
+    case notSet                 // nothing chosen yet
+    case locating               // waiting for a fix or the geocoder
+    case resolved
+    case lastKnown              // restored from the previous launch, not yet refreshed
+    case unavailable(String)    // Arabic explanation
+}
+
 @MainActor
 final class WaqarSession: ObservableObject {
     @Published private(set) var savedState = WaqarLocalState()
     @Published private(set) var days: [WaqarPrayerDay] = []
-    @Published private(set) var city: String?
     @Published private(set) var errorMessage: String?
-    @Published private(set) var locationPermission: CLAuthorizationStatus = .notDetermined
+
+    // Phase 06: location, calculation, notifications.
+    @Published private(set) var place: WaqarResolvedPlace?
+    @Published private(set) var placeStatus: WaqarPlaceStatus = .notSet
+    @Published private(set) var locationMode: WaqarLocationMode = .automatic
+    @Published private(set) var locationAuthorization: WaqarLocationAuthorization = .notDetermined
+    @Published private(set) var calculationSettings = WaqarCalculationSettings()
+    @Published private(set) var methodResolution: WaqarMethodResolution = .needsUserChoice(suggested: nil)
+    @Published private(set) var highLatitudeApproximation = false
+    @Published private(set) var ramadanIshaRule = false
+    /// The sun does not rise or set at this place today: no times can be computed.
+    @Published private(set) var calculationUnavailable = false
     @Published private(set) var enabledNoticeKinds: Set<WaqarNoticeKind> = []
-    @Published private(set) var notificationPermissionGranted = false
+    @Published private(set) var notificationAuthorization: WaqarNotificationAuthorization = .notDetermined
+    @Published private(set) var iqamaRules: [WaqarPrayer: WaqarIqamaRule] = [:]
+    @Published private(set) var reminderOptions = WaqarReminderOptions()
+    @Published private(set) var fastingDays: Set<String> = []
+    @Published private(set) var scheduledNoticeCount = 0
+    /// Bumped at each prayer time and local midnight so views re-read "today" and "next".
+    @Published private(set) var clock = Date()
+
+    private(set) var cityCatalog: WaqarCityCatalog?
+    /// Supplies the official surah name for the daily-Quran reminder (set by the app root).
+    var surahName: @MainActor (Int) -> String? = { _ in nil }
 
     private var store: WaqarLocalStateStore?
     private let driver = WaqarLocationDriver()
     private let calculator = WaqarAdhanSwiftAdapter()
     private let notifications = WaqarLocalNotificationAdapter()
-    private var currentCoordinate: WaqarCoordinates?
-    private var prayerTimeZone: TimeZone?
+    private let policy = WaqarLocationPolicy()
+    private let defaults = UserDefaults.standard
+    private var lastFix: WaqarLocationFix?
+    private var lastWidgetSnapshot: WaqarWidgetSnapshot?
+    private var lastLocationRequest: Date?
+    private var computedDayKey: String?
+    private var boundaryTask: Task<Void, Never>?
+    private var rescheduleTask: Task<Void, Never>?
+
+    private enum Key {
+        static let enabledKinds = "waqar.reminders.enabled"      // unchanged since Phase 04
+        static let locationMode = "waqar.location.mode"
+        static let lastPlace = "waqar.location.lastPlace"
+        static let calculation = "waqar.calculation.settings"
+        static let iqama = "waqar.iqama.rules"
+        static let options = "waqar.reminders.options"
+        static let fasting = "waqar.fasting.days"
+        /// UI tests pass `-waqar.uitest.resetPrayerSettings YES` to start from a clean state.
+        static let uiTestReset = "waqar.uitest.resetPrayerSettings"
+    }
 
     init() {
-        let raw = UserDefaults.standard.stringArray(forKey: "waqar.reminders.enabled") ?? []
-        enabledNoticeKinds = Set(raw.compactMap(WaqarNoticeKind.init(rawValue:)))
-        driver.onAuthorization = { [weak self] status in self?.locationPermission = status }
-        driver.onLocation = { [weak self] location, _ in
-            self?.handleLocation(location)
+        if defaults.bool(forKey: Key.uiTestReset) {
+            for key in [Key.enabledKinds, Key.locationMode, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting] {
+                defaults.removeObject(forKey: key)
+            }
         }
+        enabledNoticeKinds = Set((savedKinds() ?? []))
+        locationMode = decode(WaqarLocationMode.self, Key.locationMode) ?? .automatic
+        calculationSettings = decode(WaqarCalculationSettings.self, Key.calculation) ?? WaqarCalculationSettings()
+        reminderOptions = decode(WaqarReminderOptions.self, Key.options) ?? WaqarReminderOptions()
+        fastingDays = Set(defaults.stringArray(forKey: Key.fasting) ?? [])
+        let rules = decode([String: WaqarIqamaRule].self, Key.iqama) ?? [:]
+        iqamaRules = Dictionary(uniqueKeysWithValues: rules.compactMap { key, rule in
+            WaqarPrayer(rawValue: key).map { ($0, rule) }
+        })
+        locationAuthorization = driver.authorization
+        driver.automaticMode = locationMode == .automatic
+        driver.onAuthorization = { [weak self] status in self?.locationAuthorizationChanged(status) }
+        driver.onLocation = { [weak self] location, event in self?.handleLocation(location, event: event) }
+        driver.onError = { [weak self] in self?.locationFailed() }
     }
+
+    // MARK: - Launch and foreground
 
     func loadPersistedData() async {
         guard store == nil else { return }
@@ -42,78 +115,291 @@ final class WaqarSession: ObservableObject {
             if await newStore.recoveryNotice != nil {
                 errorMessage = "استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة."
             }
-            publishWidgetSnapshot()
         } catch {
             errorMessage = "تعذّر فتح بياناتك المحلية. لم تُحذف البيانات."
         }
+        if let url = Bundle.main.url(forResource: "waqar_cities", withExtension: "json"),
+           let data = try? Data(contentsOf: url) {
+            cityCatalog = try? WaqarCityCatalog(data: data)
+        }
+        restorePlace()
+        recalculate()
+        await refreshNotificationAuthorization()
     }
 
+    /// Scene became active: re-read OS permissions, refresh the day, and (automatic mode only) ask
+    /// for one city-level fix, at most every 5 minutes.
     func refreshWhenOpened() {
-        driver.refreshOnAppOpen() // No OS prompt without user's choice.
+        locationAuthorization = driver.authorization
+        clock = Date()
+        if computedDayKey != todayKeyForPlace() { recalculate() } else { scheduleBoundaryRefresh() }
+        if locationMode == .automatic, locationAuthorization == .whenInUse || locationAuthorization == .always,
+           lastLocationRequest.map({ Date().timeIntervalSince($0) > 300 }) ?? true {
+            lastLocationRequest = Date()
+            if place == nil { placeStatus = .locating }
+            driver.refreshOnAppOpen()
+        }
+        Task { await refreshNotificationAuthorization() }
     }
+
+    // MARK: - Location choices (only after the user's tap)
+
+    /// "تحديد الموقع أثناء الاستخدام" / "السماح بالتحديثات أثناء السفر".
     func chooseLocation(allowAlways: Bool) {
-        if allowAlways { driver.selectedAlways() }
-        else { driver.selectedWhenInUse() }
+        setLocationMode(.automatic)
+        if place == nil || place?.source == .manualCity { placeStatus = .locating }
+        lastLocationRequest = Date()
+        if allowAlways { driver.selectedAlways() } else { driver.selectedWhenInUse() }
+        if locationAuthorization == .denied || locationAuthorization == .restricted { placeStatus = deniedStatus }
     }
 
-    private func handleLocation(_ location: CLLocation) {
-        guard let coord = WaqarCoordinates(latitude: location.coordinate.latitude,
-                                           longitude: location.coordinate.longitude) else { return }
-        currentCoordinate = coord
-        CLGeocoder().reverseGeocodeLocation(location) { [weak self] places, _ in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                guard let zone = places?.first?.timeZone else {
-                    self.errorMessage = "تعذّر التحقق من المنطقة الزمنية. حدّد مدينة يدويًا عند استكمال إعدادات المدن."
-                    self.days = []
-                    self.publishWidgetSnapshot()
-                    return
-                }
-                self.prayerTimeZone = zone
-                self.city = places?.first?.locality ?? places?.first?.administrativeArea
-                self.updatePrayerDays()
-            }
-        }
+    /// Manual city: kept while travelling until the user switches back to automatic.
+    func selectCity(_ city: WaqarCity) {
+        setLocationMode(.manualCity(id: city.id))
+        setPlace(.manual(city, at: Date()), status: .resolved)
     }
 
-    private func updatePrayerDays() {
-        guard let coordinate = currentCoordinate, let zone = prayerTimeZone else { return }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = zone
-        let now = Date()
-        // Ramadan status has NOT been verified. Do not apply a guessed Ramadan adjustment.
-        let computed = (0...2).compactMap { increment -> WaqarPrayerDay? in
-            guard let day = calendar.date(byAdding: .day, value: increment, to: now) else { return nil }
-            return calculator.calculate(coordinates: coordinate, date: day,
-                                        destinationTimeZone: zone, cityName: city,
-                                        verifiedRamadanDay: false)
-        }
-        days = computed
-        publishWidgetSnapshot()
-        Task { await rescheduleNotifications() }
-    }
-
-    var today: WaqarPrayerDay? {
-        guard let tz = prayerTimeZone else { return nil }
-        let key = WaqarPrayerDay.dayString(for: Date(), timeZone: tz)
-        return days.first { $0.localDay == key }
-    }
-
-    /// Next prayer from computed days only; nil when no verified schedule exists.
-    var upcoming: (prayer: WaqarPrayer, time: Date)? {
-        for day in days {
-            for prayer in WaqarPrayer.allCases {
-                if let t = day.times[prayer], t > Date() { return (prayer, t) }
-            }
-        }
+    var manualCity: WaqarCity? {
+        if case .manualCity(let id) = locationMode { return cityCatalog?.city(id: id) }
         return nil
     }
+
+    private func setLocationMode(_ mode: WaqarLocationMode) {
+        locationMode = mode
+        encode(mode, Key.locationMode)
+        driver.automaticMode = mode == .automatic
+        if mode == .automatic, place?.source == .manualCity {
+            place = nil
+            defaults.removeObject(forKey: Key.lastPlace)
+            recalculate()
+        }
+    }
+
+    private func restorePlace() {
+        switch locationMode {
+        case .manualCity(let id):
+            if let city = cityCatalog?.city(id: id) {
+                place = .manual(city, at: Date())
+                placeStatus = .resolved
+            } else {
+                placeStatus = .unavailable("لم نعد نجد المدينة المختارة في القائمة. اختر مدينتك مجددًا.")
+            }
+        case .automatic:
+            if let stored = decode(WaqarResolvedPlace.self, Key.lastPlace), stored.source != .manualCity {
+                place = stored
+                placeStatus = .lastKnown
+            }
+        }
+    }
+
+    private func locationAuthorizationChanged(_ status: WaqarLocationAuthorization) {
+        locationAuthorization = status
+        guard locationMode == .automatic else { return }
+        switch status {
+        case .denied, .restricted:
+            placeStatus = place == nil ? deniedStatus : .lastKnown
+        case .whenInUse, .always:
+            if place == nil { placeStatus = .locating }
+        case .notDetermined:
+            break
+        }
+    }
+
+    private var deniedStatus: WaqarPlaceStatus {
+        .unavailable("صلاحية الموقع غير مفعّلة. فعّلها من إعدادات iOS أو اختر مدينتك يدويًا.")
+    }
+
+    private func locationFailed() {
+        guard locationMode == .automatic else { return }
+        if place == nil {
+            placeStatus = .unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
+        } else if placeStatus == .locating {
+            placeStatus = .lastKnown   // keep the last valid place on a transient error
+        }
+    }
+
+    private func handleLocation(_ location: CLLocation, event: WaqarLocationEvent) {
+        guard let coordinates = WaqarCoordinates(latitude: location.coordinate.latitude,
+                                                 longitude: location.coordinate.longitude) else { return }
+        let fix = WaqarLocationFix(coordinates: coordinates, timestamp: location.timestamp,
+                                   accuracyMeters: location.horizontalAccuracy)
+        let decision = policy.decide(authorization: locationAuthorization, event: event,
+                                     manualCitySelected: locationMode != .automatic,
+                                     previous: lastFix, candidate: fix, now: Date())
+        switch decision {
+        case .acceptAndRecalculate:
+            lastFix = fix
+            resolvePlace(for: location)
+        case .ignoreSmallChange:
+            if placeStatus == .lastKnown || placeStatus == .locating, place != nil { placeStatus = .resolved }
+        default:
+            if placeStatus == .locating { placeStatus = place == nil ? .notSet : .lastKnown }
+        }
+    }
+
+    /// Apple's geocoder gives the zone and name (needs network); offline, the nearest bundled city
+    /// lends its zone. The device's own time zone is never substituted.
+    private func resolvePlace(for location: CLLocation) {
+        let lat = location.coordinate.latitude, lon = location.coordinate.longitude
+        let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map {
+            cityCatalog?.nearby(to: $0, withinKm: WaqarTimeZoneResolver.searchRadiusKm) ?? []
+        } ?? []
+        // Only a veto against an offline guess near a border, never used as the answer.
+        let deviceZone = TimeZone.current
+        CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "ar")) { [weak self] places, _ in
+            let mark = places?.first
+            let zone = mark?.timeZone?.identifier
+            let country = mark?.isoCountryCode
+            let name = mark?.locality ?? mark?.subAdministrativeArea
+            Task { @MainActor [weak self] in
+                guard let self, self.locationMode == .automatic else { return }
+                let result = WaqarTimeZoneResolver.resolve(latitude: lat, longitude: lon, geocodedTimeZone: zone,
+                                                           geocodedCountry: country, geocodedName: name,
+                                                           nearbyCities: nearby, deviceTimeZone: deviceZone, now: Date())
+                switch result {
+                case .resolved(let resolved):
+                    self.setPlace(resolved, status: .resolved)
+                case .unavailable(let reason):
+                    if self.place == nil {
+                        self.placeStatus = .unavailable(reason == .timeZoneAmbiguous
+                            ? "موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها دون اتصال. اختر مدينتك يدويًا أو حاول عند توفر الإنترنت."
+                            : "تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا.")
+                    } else {
+                        self.placeStatus = .lastKnown
+                    }
+                }
+            }
+        }
+    }
+
+    private func setPlace(_ newPlace: WaqarResolvedPlace, status: WaqarPlaceStatus) {
+        place = newPlace
+        placeStatus = status
+        if newPlace.source == .manualCity {
+            defaults.removeObject(forKey: Key.lastPlace)
+        } else {
+            encode(newPlace.roundedForStorage(), Key.lastPlace)   // one record, ~1 km, no history
+        }
+        recalculate()
+    }
+
+    // MARK: - Prayer times
+
+    private func todayKeyForPlace(_ now: Date = Date()) -> String? {
+        guard let zone = place?.timeZone else { return nil }
+        return WaqarPrayerDay.dayString(for: now, timeZone: zone)
+    }
+
+    /// Recomputes today and the next two local days in the place's own time zone.
+    func recalculate(now: Date = Date()) {
+        clock = now
+        guard let place, let zone = place.timeZone, let coordinates = place.coordinates else {
+            methodResolution = .needsUserChoice(suggested: nil)
+            calculationUnavailable = false
+            applyDays([], now: now)
+            return
+        }
+        methodResolution = WaqarMethodPolicy.resolve(countryCode: place.countryCode, settings: calculationSettings)
+        guard case .resolved(let method, _) = methodResolution else {
+            calculationUnavailable = false
+            applyDays([], now: now)
+            return
+        }
+        let dates = WaqarPrayerTimeline.localDays(from: now, count: 3, timeZone: zone)
+        let results = dates.compactMap {
+            calculator.calculate(coordinates: coordinates, date: $0, destinationTimeZone: zone,
+                                 cityName: place.cityName, method: method, settings: calculationSettings)
+        }
+        calculationUnavailable = results.count < dates.count
+        highLatitudeApproximation = results.contains { $0.highLatitudeApproximation }
+        ramadanIshaRule = results.first?.ramadanIshaRule ?? false
+        applyDays(results.map(\.day), now: now)
+    }
+
+    private func applyDays(_ newDays: [WaqarPrayerDay], now: Date) {
+        if newDays.isEmpty {
+            highLatitudeApproximation = false
+            ramadanIshaRule = false
+        }
+        days = newDays
+        computedDayKey = todayKeyForPlace(now)
+        publishWidgetSnapshot()
+        scheduleBoundaryRefresh()
+        scheduleReschedule()
+    }
+
+    /// Wakes once at the next prayer time or local midnight (whichever comes first) instead of
+    /// polling, so countdowns never go stale and battery use stays minimal.
+    private func scheduleBoundaryRefresh() {
+        boundaryTask?.cancel()
+        let now = Date()
+        var target = WaqarPrayerTimeline.next(in: days, now: now)?.time
+        if let zone = place?.timeZone {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            if let midnight = calendar.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0, second: 0),
+                                                matchingPolicy: .nextTime) {
+                target = min(target ?? midnight, midnight)
+            }
+        }
+        guard let target else { return }
+        let delay = max(1, target.timeIntervalSince(now) + 1)
+        boundaryTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.boundaryReached()
+        }
+    }
+
+    private func boundaryReached() {
+        if computedDayKey != todayKeyForPlace() {
+            recalculate()
+        } else {
+            clock = Date()
+            publishWidgetSnapshot()
+            scheduleBoundaryRefresh()
+        }
+    }
+
+    var today: WaqarPrayerDay? { WaqarPrayerTimeline.today(in: days, now: Date()) }
+
+    /// Next prayer from computed days only; nil when no verified schedule exists.
+    var upcoming: (prayer: WaqarPrayer, time: Date)? { WaqarPrayerTimeline.next(in: days, now: Date()) }
 
     var upcomingPrayer: (name: String, time: Date)? {
         upcoming.map { ($0.prayer.arabicName, $0.time) }
     }
 
-    var currentTimeZone: TimeZone { prayerTimeZone ?? .current }
+    /// Display name of the prayer location ("موقعك الحالي" when the name is not reliable).
+    var city: String? {
+        guard let place else { return nil }
+        return place.cityName ?? "موقعك الحالي"
+    }
+
+    var currentTimeZone: TimeZone { place?.timeZone ?? .current }
+
+    func setCalculationMethod(_ method: WaqarCalculationMethod?) {
+        calculationSettings.method = method
+        saveCalculationSettings()
+    }
+
+    func setAsrMethod(_ asr: WaqarAsrMethod) {
+        calculationSettings.asr = asr
+        saveCalculationSettings()
+    }
+
+    func setHighLatitudeRule(_ rule: WaqarHighLatitudeRule) {
+        calculationSettings.highLatitude = rule
+        saveCalculationSettings()
+    }
+
+    private func saveCalculationSettings() {
+        encode(calculationSettings, Key.calculation)
+        recalculate()
+    }
+
+    // MARK: - Local state (Quran, khatma, tracker, adhkar)
+
     var todayKey: String { WaqarDayKey.make(Date(), timeZone: currentTimeZone) }
     var confirmedPages: Int { savedState.khatma.count }
     var khatmaFraction: Double { savedState.khatma.fraction }
@@ -155,6 +441,7 @@ final class WaqarSession: ObservableObject {
                                                                           updatedAt: .now))
             savedState = await store.snapshot()
             publishWidgetSnapshot()
+            scheduleReschedule()   // the daily-Quran reminder names the resume point
         } catch { errorMessage = "تعذّر حفظ موضع القراءة." }
     }
 
@@ -196,6 +483,8 @@ final class WaqarSession: ObservableObject {
             savedState = await store.snapshot()
         } catch { errorMessage = "تعذّر حذف العلامة المرجعية." }
     }
+
+    /// Performed only (أُدّيت); never for sunrise, which is not a prayer.
     func setPrayerPerformed(_ yes: Bool, prayer: WaqarPrayer) async {
         guard let store, let id = WaqarPrayerID(rawValue: prayer.rawValue) else { return }
         do {
@@ -204,6 +493,7 @@ final class WaqarSession: ObservableObject {
             publishWidgetSnapshot()
         } catch { errorMessage = "تعذّر حفظ حالة الصلاة." }
     }
+
     func confirmKhatma(page: Int) async {
         guard let store else { return }
         do {
@@ -212,42 +502,130 @@ final class WaqarSession: ObservableObject {
             publishWidgetSnapshot()
         } catch { errorMessage = "تعذّر حفظ تقدم الختمة." }
     }
-    func toggleNotice(_ kind: WaqarNoticeKind) {
-        if enabledNoticeKinds.contains(kind) { enabledNoticeKinds.remove(kind) }
-        else { enabledNoticeKinds.insert(kind) }
-        UserDefaults.standard.set(enabledNoticeKinds.map(\.rawValue).sorted(), forKey: "waqar.reminders.enabled")
-        Task { await rescheduleNotifications() }
+
+    // MARK: - Notifications
+
+    /// F1: the real OS permission, never a stored Boolean. F2: the first grant enables adhan only.
+    func refreshNotificationAuthorization() async {
+        let status = await notifications.currentAuthorization()
+        notificationAuthorization = status
+        if let kinds = WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: savedKinds(), authorization: status) {
+            saveKinds(kinds)
+        }
+        scheduleReschedule()
     }
+
+    /// Asks iOS only when it has never asked; afterwards the UI offers iOS Settings.
     func requestNotificationPermission() async {
-        do {
-            notificationPermissionGranted = try await notifications.requestOSPermissionFromUserAction()
-            await rescheduleNotifications()
-        } catch { errorMessage = "تعذّر طلب إذن الإشعارات." }
+        guard notificationAuthorization == .notDetermined else { return }
+        do { _ = try await notifications.requestOSPermissionFromUserAction() }
+        catch { errorMessage = "تعذّر طلب إذن الإشعارات." }
+        await refreshNotificationAuthorization()
     }
+
+    func toggleNotice(_ kind: WaqarNoticeKind) {
+        var kinds = enabledNoticeKinds
+        if kinds.contains(kind) { kinds.remove(kind) } else { kinds.insert(kind) }
+        saveKinds(kinds)
+        scheduleReschedule()
+    }
+
+    func setIqamaRule(_ rule: WaqarIqamaRule?, for prayer: WaqarPrayer) {
+        if let rule, rule.isValid { iqamaRules[prayer] = rule } else { iqamaRules[prayer] = nil }
+        encode(Dictionary(uniqueKeysWithValues: iqamaRules.map { ($0.key.rawValue, $0.value) }), Key.iqama)
+        scheduleReschedule()
+    }
+
+    func setReminderOptions(_ options: WaqarReminderOptions) {
+        reminderOptions = options
+        encode(options, Key.options)
+        scheduleReschedule()
+    }
+
+    /// Iftar reminders only on days the user marks as fasting days (never every day of the year).
+    func setFasting(_ fasting: Bool, onLocalDay key: String) {
+        if fasting { fastingDays.insert(key) } else { fastingDays.remove(key) }
+        let keep = fastingDays.filter { $0 >= (todayKeyForPlace() ?? todayKey) }   // drop past days
+        fastingDays = keep
+        defaults.set(keep.sorted(), forKey: Key.fasting)
+        scheduleReschedule()
+    }
+
+    /// The local day keys (prayer location's zone) for today and tomorrow.
+    var fastingCandidateDays: [String] {
+        WaqarPrayerTimeline.localDays(from: Date(), count: 2, timeZone: currentTimeZone)
+            .map { WaqarPrayerDay.dayString(for: $0, timeZone: currentTimeZone) }
+    }
+
+    private func savedKinds() -> Set<WaqarNoticeKind>? {
+        guard let raw = defaults.stringArray(forKey: Key.enabledKinds) else { return nil }
+        return Set(raw.compactMap(WaqarNoticeKind.init(rawValue:)))
+    }
+
+    private func saveKinds(_ kinds: Set<WaqarNoticeKind>) {
+        enabledNoticeKinds = kinds
+        defaults.set(kinds.map(\.rawValue).sorted(), forKey: Key.enabledKinds)
+    }
+
+    /// Coalesces bursts of changes into one replan.
+    private func scheduleReschedule() {
+        rescheduleTask?.cancel()
+        rescheduleTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled else { return }
+            await self?.rescheduleNotifications()
+        }
+    }
+
+    /// Replaces WAQAR's pending notifications with a plan built from verified, current days only.
+    /// Without permission or without a verified schedule, every pending WAQAR reminder is removed.
     func rescheduleNotifications() async {
-        guard let zone = prayerTimeZone, !days.isEmpty, notificationPermissionGranted else { return }
+        guard notificationAuthorization.allowsScheduling, let zone = place?.timeZone, !days.isEmpty else {
+            await notifications.removeWaqarPending()
+            scheduledNoticeCount = 0
+            return
+        }
         var prefs = WaqarReminderPreferences()
         prefs.enabledKinds = enabledNoticeKinds
-        // No default iqama offset, no assumed Ramadan dates, no default forced reminders.
-        // Other schedule settings must be explicitly configured in Settings first.
-        let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs,
-                                             notificationsAuthorized: true, now: .now)
-        do { try await notifications.replacePlan(plan, zone: zone) }
+        prefs.preAdhanMinutes = reminderOptions.minutesBeforeAdhan
+        prefs.afterAdhanMinutes = reminderOptions.minutesAfterAdhan
+        prefs.iqamaRules = iqamaRules
+        prefs.dailyQuranHour = reminderOptions.dailyQuranHour
+        prefs.dailyQuranMinute = reminderOptions.dailyQuranMinute
+        prefs.fridayHour = reminderOptions.fridayHour
+        prefs.fridayMinute = reminderOptions.fridayMinute
+        prefs.iftarEligibleLocalDays = fastingDays
+        if let position = readingPosition, let name = surahName(position.surahNumber) {
+            prefs.quranResume = WaqarQuranResume(surah: name, page: position.pageNumber)
+        }
+        let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true, now: Date())
+        do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone) }
         catch { errorMessage = "تعذّرت إعادة جدولة الإشعارات." }
     }
 
+    // MARK: - Widgets and persistence helpers
+
+    /// Writes the App Group snapshot for the ten widgets (Phase 07) and reloads their timelines,
+    /// but only when the content changed, to stay inside WidgetKit's refresh budget.
     private func publishWidgetSnapshot() {
-        let next = upcomingPrayer
-        let snapshot = WaqarWidgetSnapshot(savedAt: .now, city: city,
-                                           nextPrayerArabicName: next?.name,
-                                           nextPrayerDate: next?.time,
-                                           prayerTimes: WaqarPrayer.allCases.compactMap { p in
-                                               today?.times[p].map { WaqarPrayerWidgetTime(name: p.arabicName, time: $0) }
-                                           },
-                                           quranPage: lastReadPage,
-                                           khatmaPagesConfirmed: confirmedPages)
+        let performed = Set(WaqarPrayer.allCases.filter { prayerPerformed($0) })
+        let snapshot = WaqarWidgetSnapshotBuilder.build(now: Date(), days: days, timeZone: currentTimeZone, city: city,
+                                                        performedToday: performed, readingPosition: readingPosition,
+                                                        surahName: readingPosition.flatMap { surahName($0.surahNumber) },
+                                                        khatmaPagesConfirmed: confirmedPages,
+                                                        adhkarReleased: false)   // 0 adhkar released (review + rights gate)
+        guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+            lastWidgetSnapshot = snapshot
             WidgetCenter.shared.reloadAllTimelines()
         }
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(type, from: $0) }
+    }
+
+    private func encode<T: Encodable>(_ value: T, _ key: String) {
+        if let data = try? JSONEncoder().encode(value) { defaults.set(data, forKey: key) }
     }
 }

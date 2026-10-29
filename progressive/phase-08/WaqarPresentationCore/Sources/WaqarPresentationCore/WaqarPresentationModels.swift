@@ -28,13 +28,7 @@ public extension WaqarTab {
     /// `prayer` and `qibla` (qibla lives on the prayer tab). Any other host opens Home.
     /// Returns nil for URLs that are not `waqar://`, which leaves the current tab unchanged.
     static func forDeepLink(_ url: URL) -> WaqarTab? {
-        guard url.scheme == "waqar" else { return nil }
-        switch url.host {
-        case "quran": return .quran
-        case "adhkar": return .adhkar
-        case "prayer", "qibla": return .prayer
-        default: return .home
-        }
+        WaqarDeepLink.parse(url)?.tab
     }
 }
 
@@ -46,7 +40,24 @@ public struct WaqarPrayerWidgetTime: Codable, Equatable, Sendable {
     public init(name: String, time: Date) { self.name = name; self.time = time }
 }
 
+/// One computed local day of the five obligatory prayers (in order) plus sunrise, which is a time
+/// marker only. Phase 07: lets widgets move to the next prayer on their own between app launches.
+public struct WaqarWidgetPrayerDay: Codable, Equatable, Sendable {
+    public let localDay: String              // YYYY-MM-DD in the prayer location's time zone
+    public let prayers: [WaqarPrayerWidgetTime]
+    public let sunrise: Date?
+    public init(localDay: String, prayers: [WaqarPrayerWidgetTime], sunrise: Date?) {
+        self.localDay = localDay
+        self.prayers = prayers
+        self.sunrise = sunrise
+    }
+}
+
+/// Fields added in Phase 07 are optional and stored under the SAME key, so a snapshot written by an
+/// earlier build still decodes (missing fields mean "unknown", never invented values).
 public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
+    public static let currentSchemaVersion = 2
+
     public var savedAt: Date
     public var city: String?
     public var nextPrayerArabicName: String?
@@ -56,11 +67,26 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
     public var khatmaPagesConfirmed: Int
     public var morningDhikrCompleted: Int
     public var eveningDhikrCompleted: Int
+    // Phase 07 (schema 2)
+    public var schemaVersion: Int?
+    /// IANA zone of the prayer location; all widget times are shown in it, never the device's zone.
+    public var timeZoneIdentifier: String?
+    public var days: [WaqarWidgetPrayerDay]?
+    /// Arabic names of prayers recorded as performed (أُدّيت) on `performedLocalDay` only.
+    public var performedLocalDay: String?
+    public var performedPrayerNames: [String]?
+    public var quranSurahName: String?
+    public var quranAyah: Int?
+    /// false while no adhkar text has passed review and rights: widgets show the gate, not counters.
+    public var adhkarReleased: Bool?
 
     public init(savedAt: Date, city: String? = nil, nextPrayerArabicName: String? = nil,
                 nextPrayerDate: Date? = nil, prayerTimes: [WaqarPrayerWidgetTime] = [], quranPage: Int? = nil,
                 khatmaPagesConfirmed: Int = 0, morningDhikrCompleted: Int = 0,
-                eveningDhikrCompleted: Int = 0) {
+                eveningDhikrCompleted: Int = 0, timeZoneIdentifier: String? = nil,
+                days: [WaqarWidgetPrayerDay]? = nil, performedLocalDay: String? = nil,
+                performedPrayerNames: [String]? = nil, quranSurahName: String? = nil, quranAyah: Int? = nil,
+                adhkarReleased: Bool? = nil) {
         self.savedAt = savedAt
         self.city = city?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? city : nil
         self.nextPrayerArabicName = nextPrayerArabicName
@@ -70,6 +96,14 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
         self.khatmaPagesConfirmed = min(604, max(0, khatmaPagesConfirmed))
         self.morningDhikrCompleted = max(0, morningDhikrCompleted)
         self.eveningDhikrCompleted = max(0, eveningDhikrCompleted)
+        self.schemaVersion = Self.currentSchemaVersion
+        self.timeZoneIdentifier = timeZoneIdentifier.flatMap { TimeZone(identifier: $0) == nil ? nil : $0 }
+        self.days = days
+        self.performedLocalDay = performedLocalDay
+        self.performedPrayerNames = performedPrayerNames
+        self.quranSurahName = quranSurahName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? quranSurahName : nil
+        self.quranAyah = quranAyah.flatMap { (1...286).contains($0) ? $0 : nil }
+        self.adhkarReleased = adhkarReleased
     }
     public func hasValidFuturePrayer(relativeTo now: Date) -> Bool {
         nextPrayerArabicName?.isEmpty == false && (nextPrayerDate.map { $0 > now } ?? false)

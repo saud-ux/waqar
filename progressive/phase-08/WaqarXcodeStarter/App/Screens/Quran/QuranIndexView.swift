@@ -84,12 +84,9 @@ struct QuranSearchView: View {
     var body: some View {
         List {
             Section {
-                TextField("ابحث بكلمات من الآية", text: $query)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .accessibilityIdentifier("search.field")
-                    .onSubmit(run)
+                // Right-aligned and RTL whatever the keyboard language (Phase 05 screenshot 13).
+                WaqarRTLTextField(placeholder: "ابحث بكلمات من الآية", text: $query, identifier: "search.field", onSubmit: run)
+                    .frame(minHeight: 44)
                     .onChange(of: query) { _, _ in run() }
             } footer: {
                 Text("البحث يتجاهل التشكيل في فهرس منفصل، ويعرض النص الأصلي دون تعديل.")
@@ -102,7 +99,7 @@ struct QuranSearchView: View {
                     ForEach(results, id: \.key) { verse in
                         NavigationLink(value: QuranRoute.reader(page: verse.page, focus: verse.key)) {
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(verse.uthmaniText)
+                                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
                                     .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .body))
                                     .lineLimit(3)
                                 Text("\(library.surahTitle(verse.surah)) · الآية \(WaqarArabic.digits(verse.ayah)) · الصفحة \(WaqarArabic.digits(verse.page))")

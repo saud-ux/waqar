@@ -1,0 +1,164 @@
+import XCTest
+@testable import WaqarPresentationCore
+
+/// Phase 07: deep links, the shared widget snapshot (backward compatible), timeline logic and
+/// formatting. Prayer times here are SYNTHETIC fixtures, never a timetable.
+final class WidgetDataTests: XCTestCase {
+    private let riyadh = TimeZone(identifier: "Asia/Riyadh")!
+    private func date(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
+
+    private func day(_ key: String, _ times: [String], sunrise: String) -> WaqarWidgetPrayerDay {
+        let names = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"]
+        return WaqarWidgetPrayerDay(localDay: key,
+                                    prayers: zip(names, times).map { WaqarPrayerWidgetTime(name: $0.0, time: date($0.1)) },
+                                    sunrise: date(sunrise))
+    }
+
+    /// Riyadh (UTC+3): 26 Oct 2026 and 27 Oct 2026.
+    private var snapshot: WaqarWidgetSnapshot {
+        WaqarWidgetSnapshot(savedAt: date("2026-10-26T00:00:00Z"), city: "الرياض",
+                            khatmaPagesConfirmed: 10, timeZoneIdentifier: "Asia/Riyadh",
+                            days: [day("2026-10-26", ["2026-10-26T01:45:00Z", "2026-10-26T08:40:00Z", "2026-10-26T11:55:00Z",
+                                                      "2026-10-26T14:25:00Z", "2026-10-26T15:55:00Z"], sunrise: "2026-10-26T03:00:00Z"),
+                                   day("2026-10-27", ["2026-10-27T01:46:00Z", "2026-10-27T08:40:00Z", "2026-10-27T11:54:00Z",
+                                                      "2026-10-27T14:24:00Z", "2026-10-27T15:54:00Z"], sunrise: "2026-10-27T03:01:00Z")],
+                            performedLocalDay: "2026-10-26", performedPrayerNames: ["الفجر", "الظهر"],
+                            quranSurahName: "البقرة", quranAyah: 5, adhkarReleased: false)
+    }
+
+    // MARK: Deep links
+
+    func testDeepLinkRoutes() {
+        let parse = { (s: String) in WaqarDeepLink.parse(URL(string: s)!) }
+        XCTAssertEqual(parse("waqar://quran/page/50"), .quranPage(50))
+        XCTAssertEqual(parse("waqar://quran/page/1"), .quranPage(1))
+        XCTAssertEqual(parse("waqar://quran/page/604"), .quranPage(604))
+        XCTAssertEqual(parse("waqar://quran/resume"), .quranResume)
+        XCTAssertEqual(parse("waqar://qibla"), .qibla)
+        XCTAssertEqual(parse("waqar://qibla")?.tab, .prayer)
+        XCTAssertEqual(parse("WAQAR://Quran"), .tab(.quran), "scheme and host are case-insensitive")
+        XCTAssertEqual(parse("waqar://more"), .tab(.more))
+        for link in [WaqarDeepLink.quranPage(77), .quranResume, .qibla, .tab(.adhkar), .tab(.prayer)] {
+            XCTAssertEqual(WaqarDeepLink.parse(link.url), link, "round trip \(link)")
+        }
+    }
+
+    func testMalformedAndHostileLinksNeverGuessAPage() {
+        let parse = { (s: String) in WaqarDeepLink.parse(URL(string: s)!) }
+        for bad in ["waqar://quran/page/0", "waqar://quran/page/605", "waqar://quran/page/-1", "waqar://quran/page/abc",
+                    "waqar://quran/page/012", "waqar://quran/page/1e3", "waqar://quran/page/50/extra",
+                    "waqar://quran/page/%D9%A5%D9%A0", "waqar://quran/page/99999999999999999999", "waqar://quran/../../etc"] {
+            XCTAssertEqual(parse(bad), .tab(.quran), bad)
+        }
+        XCTAssertEqual(parse("waqar://user:pass@quran/page/5"), .tab(.home), "credentials are rejected")
+        XCTAssertEqual(parse("waqar://quran:8080/page/5"), .tab(.home), "ports are rejected")
+        XCTAssertEqual(parse("waqar://" + String(repeating: "a", count: 400)), .tab(.home), "oversized input")
+        XCTAssertEqual(parse("waqar://evil.example.com/quran/page/5"), .tab(.home))
+        XCTAssertNil(parse("https://waqar/quran/page/5"), "foreign schemes are ignored")
+        XCTAssertNil(parse("javascript:alert(1)"))
+    }
+
+    // MARK: Snapshot compatibility
+
+    func testSnapshotWrittenBeforePhase07StillDecodes() throws {
+        let v1 = #"{"savedAt":0,"city":"الرياض","nextPrayerArabicName":"العصر","nextPrayerDate":100,"prayerTimes":[],"quranPage":12,"khatmaPagesConfirmed":3,"morningDhikrCompleted":0,"eveningDhikrCompleted":0}"#
+        let decoded = try JSONDecoder().decode(WaqarWidgetSnapshot.self, from: Data(v1.utf8))
+        XCTAssertEqual(decoded.quranPage, 12)
+        XCTAssertEqual(decoded.khatmaPagesConfirmed, 3)
+        XCTAssertNil(decoded.schemaVersion)
+        XCTAssertNil(decoded.days)
+        XCTAssertNil(decoded.timeZoneIdentifier)
+        XCTAssertNil(decoded.adhkarReleased)
+        // Legacy next prayer still works; without a zone no clock time is shown (no device-zone guess).
+        XCTAssertEqual(WaqarWidgetTimeline.nextPrayer(in: decoded, at: Date(timeIntervalSinceReferenceDate: 50))?.name, "العصر")
+        XCTAssertNil(WaqarWidgetTimeline.today(in: decoded, at: Date(timeIntervalSinceReferenceDate: 50)))
+    }
+
+    func testSnapshotRoundTripsThroughTheSharedStore() throws {
+        let suite = "waqar.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertTrue(WaqarWidgetStorage.save(snapshot, to: defaults))
+        let loaded = try XCTUnwrap(WaqarWidgetStorage.load(from: defaults))
+        XCTAssertEqual(loaded, snapshot)
+        XCTAssertEqual(loaded.schemaVersion, WaqarWidgetSnapshot.currentSchemaVersion)
+        XCTAssertEqual(WaqarWidgetStorage.snapshotKey, "waqar.widget.snapshot.v1", "same key: existing data is kept")
+        XCTAssertNil(WaqarWidgetStorage.load(from: nil))
+    }
+
+    func testSnapshotSanitisesValues() {
+        let s = WaqarWidgetSnapshot(savedAt: Date(), quranPage: 700, khatmaPagesConfirmed: 900,
+                                    timeZoneIdentifier: "Mars/Olympus", quranSurahName: "  ", quranAyah: 0)
+        XCTAssertNil(s.quranPage)
+        XCTAssertEqual(s.khatmaPagesConfirmed, 604)
+        XCTAssertNil(s.timeZoneIdentifier, "an unknown zone is dropped, never guessed")
+        XCTAssertNil(s.quranSurahName)
+        XCTAssertNil(s.quranAyah)
+    }
+
+    // MARK: Timeline
+
+    func testNextPrayerAdvancesOnItsOwnAndStopsWhenTheScheduleRunsOut() {
+        let s = snapshot
+        XCTAssertEqual(WaqarWidgetTimeline.nextPrayer(in: s, at: date("2026-10-26T09:00:00Z"))?.name, "العصر")
+        XCTAssertEqual(WaqarWidgetTimeline.nextPrayer(in: s, at: date("2026-10-26T11:55:00Z"))?.name, "المغرب", "strictly after")
+        let afterIsha = WaqarWidgetTimeline.nextPrayer(in: s, at: date("2026-10-26T20:00:00Z"))
+        XCTAssertEqual(afterIsha?.name, "الفجر")
+        XCTAssertEqual(afterIsha?.time, date("2026-10-27T01:46:00Z"), "tomorrow's Fajr")
+        XCTAssertNil(WaqarWidgetTimeline.nextPrayer(in: s, at: date("2026-10-28T00:00:00Z")), "stale: nothing invented")
+    }
+
+    func testTodayFollowsThePrayerLocationsMidnightNotTheDevices() {
+        let s = snapshot
+        // 21:30 UTC on the 26th is 00:30 on the 27th in Riyadh.
+        XCTAssertEqual(WaqarWidgetTimeline.today(in: s, at: date("2026-10-26T21:30:00Z"))?.localDay, "2026-10-27")
+        XCTAssertEqual(WaqarWidgetTimeline.today(in: s, at: date("2026-10-26T20:59:00Z"))?.localDay, "2026-10-26")
+        XCTAssertNil(WaqarWidgetTimeline.today(in: s, at: date("2026-10-28T09:00:00Z")))
+    }
+
+    func testPerformedPrayersCountOnlyOnTheirOwnDay() {
+        let s = snapshot
+        XCTAssertEqual(WaqarWidgetTimeline.performedToday(in: s, at: date("2026-10-26T10:00:00Z")), ["الفجر", "الظهر"])
+        XCTAssertNil(WaqarWidgetTimeline.performedToday(in: s, at: date("2026-10-26T21:30:00Z")), "after local midnight")
+    }
+
+    func testEntryDatesChangeAtEachPrayerBeforeEachPrayerAndAtMidnight() {
+        let now = date("2026-10-26T09:00:00Z")
+        let dates = WaqarWidgetTimeline.entryDates(for: snapshot, now: now)
+        XCTAssertEqual(dates.first, now)
+        XCTAssertEqual(dates, dates.sorted())
+        XCTAssertEqual(Set(dates).count, dates.count)
+        XCTAssertTrue(dates.contains(date("2026-10-26T11:55:00Z")), "Asr")
+        XCTAssertTrue(dates.contains(date("2026-10-26T11:25:00Z")), "30 minutes before Asr")
+        XCTAssertTrue(dates.contains(date("2026-10-26T21:00:00Z")), "Riyadh midnight")
+        XCTAssertFalse(dates.contains(date("2026-10-26T08:40:00Z")), "past prayers are not entries")
+        XCTAssertLessThanOrEqual(dates.count, WaqarWidgetTimeline.maximumEntries)
+        XCTAssertEqual(WaqarWidgetTimeline.entryDates(for: nil, now: now), [now])
+        let refresh = WaqarWidgetTimeline.refreshDate(for: dates, now: now)
+        XCTAssertGreaterThan(refresh, now)
+        XCTAssertLessThanOrEqual(refresh, now.addingTimeInterval(6 * 3600))
+    }
+
+    func testRelevanceRisesBeforeAPrayer() {
+        XCTAssertGreaterThan(WaqarWidgetTimeline.relevance(for: snapshot, at: date("2026-10-26T11:40:00Z")),
+                             WaqarWidgetTimeline.relevance(for: snapshot, at: date("2026-10-26T09:00:00Z")))
+        XCTAssertEqual(WaqarWidgetTimeline.relevance(for: nil, at: Date()), 0)
+    }
+
+    func testTimesAreFormattedInTheLocationsZoneWithArabicIndicDigits() {
+        let instant = date("2026-10-26T11:55:00Z")
+        let riyadhTime = WaqarArabic.time(instant, timeZone: riyadh)
+        let tokyoTime = WaqarArabic.time(instant, timeZone: TimeZone(identifier: "Asia/Tokyo")!)
+        // 11:55 UTC is 2:55 pm in Riyadh and 8:55 pm in Tokyo (separators may carry direction marks).
+        XCTAssertTrue(riyadhTime.contains("٢") && riyadhTime.contains("٥٥") && !riyadhTime.contains("٨"), riyadhTime)
+        XCTAssertTrue(tokyoTime.contains("٨") && tokyoTime.contains("٥٥") && !tokyoTime.contains("٢"), tokyoTime)
+        XCTAssertFalse(riyadhTime.unicodeScalars.contains { (48...57).contains($0.value) }, "no Western digits")
+    }
+
+    func testGallerySampleIsMarkedAndNeverClaimsReleasedAdhkar() {
+        let sample = WaqarWidgetTimeline.sampleSnapshot(now: date("2026-10-26T09:00:00Z"))
+        XCTAssertEqual(sample.city, "مثال")
+        XCTAssertEqual(sample.adhkarReleased, false)
+        XCTAssertNotNil(WaqarWidgetTimeline.nextPrayer(in: sample, at: date("2026-10-26T09:00:00Z")))
+    }
+}

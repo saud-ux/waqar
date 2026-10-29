@@ -7,6 +7,7 @@ import WaqarPresentationCore
 struct QuranScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
+    @EnvironmentObject private var router: WaqarRouter
     @State private var requestedPage: Int = 1
     @State private var confirmingPage = false
     @State private var undoingPage = false
@@ -27,14 +28,9 @@ struct QuranScreen: View {
                 khatmaSection
                 recitationsLink
             }
-            .navigationDestination(for: QuranRoute.self) { route in
-                switch route {
-                case .reader(let page, let focus): QuranReaderView(page: page, focus: focus)
-                case .index: QuranIndexView()
-                case .search: QuranSearchView()
-                case .recitations: RecitationsView()
-                }
-            }
+            .navigationDestination(for: QuranRoute.self) { route in destination(route) }
+            // Widget deep links (waqar://quran/resume, waqar://quran/page/N) push the reader once.
+            .navigationDestination(item: $router.quranRoute) { route in destination(route) }
             .confirmationDialog("هل أتممت قراءة الصفحة \(WaqarArabic.digits(requestedPage)) بالفعل؟",
                                 isPresented: $confirmingPage, titleVisibility: .visible) {
                 Button("نعم، أتممت قراءتها") { Task { await session.confirmKhatma(page: requestedPage) } }
@@ -55,6 +51,15 @@ struct QuranScreen: View {
                 }
                 Button("إلغاء", role: .cancel) { }
             }
+        }
+    }
+
+    @ViewBuilder private func destination(_ route: QuranRoute) -> some View {
+        switch route {
+        case .reader(let page, let focus): QuranReaderView(page: page, focus: focus)
+        case .index: QuranIndexView()
+        case .search: QuranSearchView()
+        case .recitations: RecitationsView()
         }
     }
 
