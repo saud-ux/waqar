@@ -59,18 +59,27 @@ Rejected:
   certificates and profiles on the account, and it depends on the key's role.
 - **fastlane match**: needs another private repository or bucket, plus its own passphrase.
 
-Phase 09 will (not done now):
-1. Run only on `main`, through `workflow_dispatch`, in the `testflight` environment.
-2. Create a temporary keychain with a random password, import the `.p12`, and set the key partition list.
-3. Install both profiles; read each one's UUID and name with `security cms -D`.
-4. Sign each target manually (`CODE_SIGN_STYLE=Manual`, the Apple Distribution identity, and a per-target
-   `PROVISIONING_PROFILE_SPECIFIER`), archive, then export with an `ExportOptions.plist` that maps both bundle IDs to
-   their profiles.
-5. Verify `codesign`, the embedded profiles and the entitlements of both the app and the widget.
-6. Always delete the keychain, profiles and decoded files, even when a step fails.
+Phase 09 implements this in `.github/workflows/testflight.yml` (manual dispatch, `main` only):
+1. **Linux `verify` job:** hygiene and release-config checks, then `scripts/verify_ci_passed.py` proves that the commit
+   passed iOS CI (its PR run, or a manual run on that commit, with only docs changed since). No secret is used.
+2. **macOS `archive` job in the `testflight` environment:** a temporary keychain with a random password; Apple's WWDR
+   G3/G6 intermediates; the `.p12` imported and its decoded file deleted at once; the key partition list set.
+3. `scripts/ci_signing.py profiles`: both profiles must pass `inspect_provisioning_profile.py` and trust the one
+   identity in the keychain; they are installed by UUID; a generated `signing.xcconfig` signs each target manually
+   (`PROVISIONING_PROFILE_SPECIFIER` picked per bundle ID) and sets the build number; `ExportOptions.plist` maps both
+   bundle IDs to their profile UUIDs (`app-store-connect`, manual).
+4. `xcodebuild archive` with `-xcconfig`, then `-exportArchive`.
+5. `scripts/ci_signing.py verify-ipa`: `codesign --verify --strict --deep`, Apple Distribution authority and team,
+   entitlements (App Group, `get-task-allow` false, `beta-reports-active`, no push), embedded profile UUIDs, versions,
+   `ITSAppUsesNonExemptEncryption`, portrait only, icon, privacy manifests, all for the app and the widget.
+6. The `.ipa` is kept as a private artifact for 3 days; a final `if: always()` step deletes the keychain, the installed
+   profiles and every decoded file.
 
-`project.yml` keeps `CODE_SIGN_STYLE: Automatic` for now. Unsigned simulator CI is unaffected; Phase 09 adds the
-manual Release signing.
+**Build number:** `<workflow run number>.<attempt>` (for example `3.1`, then `3.2` on a rerun). It is unique and
+increasing for every attempt, so a rerun never reuses a number.
+
+`project.yml` keeps `CODE_SIGN_STYLE: Automatic`; only the signed archive overrides it through the generated
+`xcconfig`, so unsigned simulator CI is unaffected.
 
 ## 5. Secrets and variables
 

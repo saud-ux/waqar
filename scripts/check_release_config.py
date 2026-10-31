@@ -11,10 +11,13 @@ Checks, failing with a non-zero exit code on any violation:
      data, only allowed reason codes, and every required-reason API category found in the
      sources each target links (WAQAR code only; the remote Adhan package is not scanned).
   3. project.yml copies both manifests as resources.
-  4. Info.plist: location usage strings present, no UIBackgroundModes, no tracking prompt.
-     ITSAppUsesNonExemptEncryption is reported, not required (an owner decision).
+  4. Info.plist: location usage strings present, no UIBackgroundModes, no tracking prompt,
+     ITSAppUsesNonExemptEncryption = NO (owner decision X9), portrait only with
+     UIRequiresFullScreen (owner decision D13).
   5. No credential files tracked or anywhere in Git history; .gitignore covers them.
-  6. Workflows contain no archive, export, signing or upload step and reference no secrets.
+  6. Workflows contain no archive, export, signing or upload step and reference no secrets,
+     except `testflight.yml` (Phase 09): manual dispatch only, `main` only, the `testflight`
+     environment, only the four signing secrets, a cleanup step, and still no upload step.
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
 and variable names, using GITHUB_TOKEN / GH_TOKEN from the environment or `gh auth token`.
@@ -70,6 +73,11 @@ CREDENTIAL_SUFFIXES = ('.p8', '.p12', '.pfx', '.cer', '.certsigningrequest', '.m
                        '.provisionprofile', '.keychain', '.keychain-db', '.pem', '.key')
 FORBIDDEN_STEPS = re.compile(r'xcodebuild\s+archive|-exportArchive|\baltool\b|iTMSTransporter|notarytool|'
                              r'upload-app|fastlane|\bpilot\b|security\s+import|apple-actions/', re.I)
+UPLOAD_STEPS = re.compile(r'\baltool\b|iTMSTransporter|notarytool|upload-app|upload-testflight|fastlane|\bpilot\b|'
+                          r'apple-actions/', re.I)
+SIGNING_WORKFLOW = '.github/workflows/testflight.yml'
+SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
+                   'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
 
 failures: list[str] = []
 passes = 0
@@ -171,11 +179,11 @@ def check_info_plists() -> None:
     check(widget.get('NSExtension', {}).get('NSExtensionPointIdentifier') == 'com.apple.widgetkit-extension',
           'Widgets/Info.plist: WidgetKit extension point')
     check('UIBackgroundModes' not in widget, 'Widgets/Info.plist: no UIBackgroundModes')
-    if 'ITSAppUsesNonExemptEncryption' in info:
-        note(f'ITSAppUsesNonExemptEncryption = {info["ITSAppUsesNonExemptEncryption"]} (owner-approved value)')
-    else:
-        note('ITSAppUsesNonExemptEncryption not set: App Store Connect asks the export-compliance question per build '
-             '(owner decision X9, docs/content/APP_PRIVACY_ASSESSMENT.md)')
+    check(info.get('ITSAppUsesNonExemptEncryption') is False,
+          'App/Info.plist: ITSAppUsesNonExemptEncryption = NO (owner decision X9, OS-provided TLS only)')
+    check(info.get('UISupportedInterfaceOrientations') == ['UIInterfaceOrientationPortrait'],
+          'App/Info.plist: portrait only (owner decision D13)')
+    check(info.get('UIRequiresFullScreen') is True, 'App/Info.plist: UIRequiresFullScreen (owner decision D13)')
 
 
 def is_credential(path: str) -> bool:
@@ -196,11 +204,33 @@ def check_credentials() -> None:
     check(not missing, '.gitignore covers signing material' + (f' — missing: {missing}' if missing else ''))
 
 
+def check_signing_workflow(rel: str, text: str) -> None:
+    """testflight.yml may sign and export, but only by hand, from main, in the protected environment."""
+    trigger = re.search(r'^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)', text + '\n', re.M)
+    triggers = re.findall(r'^  (\w+):', trigger.group(1), re.M) if trigger else []
+    check(triggers == ['workflow_dispatch'], f'{rel}: manual dispatch only (triggers: {triggers})')
+    jobs = re.findall(r'^  (\w[\w-]*):\s*$', text.split('\njobs:', 1)[-1], re.M)
+    guards = text.count("if: github.ref == 'refs/heads/main'")
+    check(bool(jobs) and guards >= len(jobs), f'{rel}: every job runs from main only ({guards} guards, {len(jobs)} jobs)')
+    check(re.search(r'^\s+environment: testflight\s*$', text, re.M) is not None, f'{rel}: signing job uses the testflight environment')
+    used = set(re.findall(r'secrets\.(\w+)', text))
+    check(bool(used) and used <= SIGNING_SECRETS, f'{rel}: only the signing secrets are used ({sorted(used)})')
+    uploads = sorted({m.group(0) for m in UPLOAD_STEPS.finditer(text)})
+    check(not uploads, f'{rel}: no upload step (Phase 10 adds it after owner approval)' + (f' — found: {uploads}' if uploads else ''))
+    check('security delete-keychain' in text and 'if: always()' in text, f'{rel}: always removes the temporary keychain')
+    check(text.count('persist-credentials: false') == text.count('actions/checkout@'), f'{rel}: checkout keeps no credentials')
+    check(re.search(r'^permissions:\s*\n\s+contents:\s*read\s*$', text, re.M) is not None,
+          f'{rel}: workflow token is read-only by default')
+
+
 def check_workflows() -> None:
     for path in sorted((ROOT / '.github/workflows').glob('*.y*ml')):
         rel = path.relative_to(ROOT).as_posix()
         lines = [line for line in path.read_text(encoding='utf-8').splitlines() if not line.lstrip().startswith('#')]
         text = '\n'.join(lines)
+        if rel == SIGNING_WORKFLOW:
+            check_signing_workflow(rel, text)
+            continue
         steps = sorted({m.group(0) for m in FORBIDDEN_STEPS.finditer(text)})
         check(not steps, f'{rel}: no archive, export, signing or upload step' + (f' — found: {steps}' if steps else ''))
         check('secrets.' not in text, f'{rel}: references no secrets')
