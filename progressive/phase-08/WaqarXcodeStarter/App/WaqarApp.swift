@@ -71,6 +71,10 @@ struct WaqarRootView: View {
             NavigationStack { CityPickerView() }
                 .environment(\.layoutDirection, .rightToLeft)
         }
+        .sheet(isPresented: $router.qiblaRequested) {
+            NavigationStack { QiblaScreen() }
+                .environment(\.layoutDirection, .rightToLeft)
+        }
         .onOpenURL { url in
             router.open(url, readingPosition: session.readingPosition)
         }

@@ -9,9 +9,12 @@ final class WaqarRouter: ObservableObject {
     @Published var tab: WaqarTab = .home
     /// A reader route the Quran tab pushes once (cleared when the destination is dismissed).
     @Published var quranRoute: QuranRoute?
+    /// Request to present the real Qibla compass when a widget opens waqar://qibla.
+    @Published var qiblaRequested = false
 
     func open(_ url: URL, readingPosition: WaqarQuranReadingPosition?) {
         guard let link = WaqarDeepLink.parse(url) else { return }
+        qiblaRequested = false
         tab = link.tab
         switch link {
         case .quranPage(let page):
@@ -25,7 +28,9 @@ final class WaqarRouter: ObservableObject {
             // waqar://quran and malformed Quran links (e.g. an out-of-range page) show the Quran tab
             // itself: any open reader closes, so no page is guessed or kept from an earlier link.
             quranRoute = nil
-        case .tab, .qibla:
+        case .qibla:
+            qiblaRequested = true
+        case .tab:
             break
         }
     }

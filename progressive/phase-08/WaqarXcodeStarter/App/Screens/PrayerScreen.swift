@@ -23,8 +23,26 @@ struct PrayerScreen: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(WaqarPalette.ink)
                 .accessibilityIdentifier("prayer.performedSummary")
-            WaqarEmptyState(symbol: "location.north.circle", title: "القبلة",
-                            explanation: "واجهة البوصلة الحية واتجاه القبلة ستُربطان بحساسات الجهاز في مرحلة لاحقة؛ لا نعرض اتجاهًا غير محسوب.")
+            NavigationLink { QiblaScreen() } label: {
+                WaqarSurface {
+                    HStack(spacing: 12) {
+                        Image(systemName: "location.north.circle.fill")
+                            .font(.title2)
+                            .foregroundStyle(WaqarPalette.forest)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("القبلة").font(.headline)
+                            Text("عرض البوصلة واتجاه القبلة من موقعك")
+                                .font(.caption).foregroundStyle(WaqarPalette.muted)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.left")
+                            .foregroundStyle(WaqarPalette.muted)
+                    }
+                    .foregroundStyle(WaqarPalette.ink)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("prayer.qibla")
         }
     }
 

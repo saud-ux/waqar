@@ -68,14 +68,21 @@ struct HomeScreen: View {
             quickAction("القرآن", symbol: "book.fill", target: .quran)
             quickAction("الأذكار", symbol: "hands.sparkles.fill", target: .adhkar)
             quickAction("مواقيت الصلاة", symbol: "clock.fill", target: .prayer)
-            // Qibla lives in the Prayer section (spec §28; widget deep link waqar://qibla → prayer).
-            quickAction("القبلة", symbol: "location.north.circle.fill", target: .prayer)
+            NavigationLink { QiblaScreen() } label: {
+                quickActionLabel("القبلة", symbol: "location.north.circle.fill")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.qibla")
         }
     }
 
     private func quickAction(_ title: String, symbol: String, target: WaqarTab) -> some View {
-        Button { tab = target } label: {
-            VStack(spacing: 8) {
+        Button { tab = target } label: { quickActionLabel(title, symbol: symbol) }
+            .buttonStyle(.plain)
+    }
+
+    private func quickActionLabel(_ title: String, symbol: String) -> some View {
+        VStack(spacing: 8) {
                 Image(systemName: symbol)
                     .font(.title2)
                     .foregroundStyle(WaqarPalette.forest)
@@ -90,8 +97,6 @@ struct HomeScreen: View {
             .padding(.vertical, 6)
             .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(WaqarPalette.sage.opacity(0.12)))
-        }
-        .buttonStyle(.plain)
     }
 
     private var readingCard: some View {
