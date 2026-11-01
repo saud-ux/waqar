@@ -164,9 +164,8 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/waqar-asc-keys"
           printf '%s' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8"
-          if ! grep -q '^-----BEGIN PRIVATE KEY-----' "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8" ||
-             ! grep -q '^-----END PRIVATE KEY-----' "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8"; then
-            echo '::error::ASC_PRIVATE_KEY does not contain a complete .p8 private key. No upload attempted.'
+          if ! openssl pkey -in "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8" -noout >/dev/null 2>&1; then
+            echo '::error::ASC_PRIVATE_KEY is not a readable .p8 private key. No upload attempted.'
             exit 1
           fi
           sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
