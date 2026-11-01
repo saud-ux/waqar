@@ -15,9 +15,9 @@ Checks, failing with a non-zero exit code on any violation:
      ITSAppUsesNonExemptEncryption = NO (owner decision X9), portrait only with
      UIRequiresFullScreen (owner decision D13).
   5. No credential files tracked or anywhere in Git history; .gitignore covers them.
-  6. Workflows contain no archive, export, signing or upload step and reference no secrets,
-     except `testflight.yml` (Phase 09): manual dispatch only, `main` only, the `testflight`
-     environment, only the four signing secrets, a cleanup step, and still no upload step.
+  6. Ordinary CI never signs or uploads. Exceptions are strictly guarded: `testflight.yml`
+     (manual signed archive, no Apple upload), `signing-diagnostic.yml` (manual certificate check),
+     and `first-testflight-upload.yml` (manual, explicit confirmation, pinned verified Phase 09 IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
 and variable names, using GITHUB_TOKEN / GH_TOKEN from the environment or `gh auth token`.
@@ -77,6 +77,7 @@ UPLOAD_STEPS = re.compile(r'\baltool\b|iTMSTransporter|notarytool|upload-app|upl
                           r'apple-actions/', re.I)
 SIGNING_WORKFLOW = '.github/workflows/testflight.yml'
 DIAGNOSTIC_WORKFLOW = '.github/workflows/signing-diagnostic.yml'
+UPLOAD_WORKFLOW = '.github/workflows/first-testflight-upload.yml'
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
 
@@ -252,6 +253,38 @@ def check_workflows() -> None:
             check(not any(term in text for term in forbidden) and not UPLOAD_STEPS.search(text),
                   f'{rel}: no network, checkout, archive or upload')
             check('permissions:\n  contents: read' in text, f'{rel}: read-only token')
+            continue
+        if rel == UPLOAD_WORKFLOW:
+            trigger = re.search(r'^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)', text + '\n', re.M)
+            triggers = re.findall(r'^  (\w+):', trigger.group(1), re.M) if trigger else []
+            check(triggers == ['workflow_dispatch'], f'{rel}: upload never runs automatically')
+            jobs = re.findall(r'^  (\w[\w-]*):\s*$', text.split('\njobs:', 1)[-1], re.M)
+            check(jobs == ['verify', 'upload'] and text.count("if: github.ref == 'refs/heads/main'") == 2,
+                  f'{rel}: exactly two jobs, both main-only')
+            check('needs: verify' in text and 'environment: testflight' in text
+                  and 'runs-on: macos-26' in text, f'{rel}: gated protected upload job on macOS')
+            used = set(re.findall(r'secrets\.(\w+)', text))
+            check(used == {'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_PRIVATE_KEY'},
+                  f'{rel}: only three App Store Connect API credentials')
+            check('inputs.confirm_upload' in text and 'UPLOAD_WAQAR_2_1_TO_TESTFLIGHT' in text,
+                  f'{rel}: explicit human upload confirmation required')
+            check(all(token in text for token in (
+                '41306534817', '13083083397', '496ca56541f3a104f8d39b1040c0d8d30fe186c7',
+                '35b18b8db58b967a39e03badc0cfafe8e747ebdbe4d9a398bfd060350ddf0680',
+                "source_id = 41306534817", "artifact_id = 13083083397",
+                "digest == os.environ['EXPECTED_IPA_SHA256']",
+                "run.get('conclusion') == 'success'",
+            )), f'{rel}: only approved Phase 09 verified artifact can be uploaded')
+            check(text.count('xcrun altool --upload-app') == 1 and 'gh run download' in text
+                  and 'xcodebuild' not in text and 'security import' not in text,
+                  f'{rel}: only one Apple upload; reuses signed IPA, never re-signs')
+            check('if: always()' in text and 'rm -rf "$RUNNER_TEMP/waqar-upload"' in text
+                  and 'rm -f "$RUNNER_TEMP/waqar-upload-status.log"' in text,
+                  f'{rel}: always removes downloaded IPA, key and temporary logs')
+            check('actions/upload-artifact' not in text and text.count('persist-credentials: false') ==
+                  text.count('actions/checkout@'), f'{rel}: no artifact or repo credentials retained')
+            check(re.search(r'^permissions:\s*\n\s+contents:\s*read\s*$', text, re.M) is not None,
+                  f'{rel}: workflow token read-only by default')
             continue
         steps = sorted({m.group(0) for m in FORBIDDEN_STEPS.finditer(text)})
         check(not steps, f'{rel}: no archive, export, signing or upload step' + (f' — found: {steps}' if steps else ''))
