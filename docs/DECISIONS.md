@@ -31,6 +31,7 @@ The protected files (`config/`, `13_*`, `14_*`) are not edited to record new dec
 | D10 | 2026-10-26 | **City selection (supersedes the Phase 00 "Saudi-only" wording):** see below | owner, Phase 01 | P06 |
 | D11 | 2026-10-26 | Git authentication uses **Git Credential Manager only**; the plaintext `~/.git-credentials` was removed after GCM-only auth was verified. The owner rotates the token after the Phase 01 PR opens | owner, Phase 01 | P01 |
 | D12 | 2026-10-29 | Phases 06–08 land together as **one PR from `phase-08` into `main`** (exception to D7's one PR per phase). The three phases are stacked and were tested together on macOS ([run 40848348645](https://github.com/saud-ux/waqar/actions/runs/40848348645)); one PR run fits the Actions budget. The owner asked Claude to open and merge it once its CI is green | owner, 2026-10-29 | P06–P08 |
+| D13 | 2026-10-31 | The app stays **portrait only**, even when the iPhone is rotated (`UIRequiresFullScreen` set). The approved designs are portrait | owner, 2026-10-31 | P09 |
 
 ### D10 — City selection and location coverage
 
