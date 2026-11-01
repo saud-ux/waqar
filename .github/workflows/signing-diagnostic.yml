@@ -1,0 +1,98 @@
+# WAQAR Phase 09 — non-exporting, manual diagnostic for the existing Apple Distribution .p12.
+# Never prints certificate data, passwords, OpenSSL output, or security import errors.
+# Runs only on main in the existing testflight environment; does not change Apple assets.
+name: Signing certificate diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: waqar-signing-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Safely check the stored certificate on macOS
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 10
+    environment: testflight
+    steps:
+      - name: Check certificate encoding, password and Apple Keychain import
+        shell: bash
+        env:
+          CERTIFICATE_B64: ${{ secrets.APPLE_DISTRIBUTION_P12_BASE64 }}
+          CERTIFICATE_PASSPHRASE: ${{ secrets.APPLE_DISTRIBUTION_P12_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d "$RUNNER_TEMP/waqar-diagnostic.XXXXXX")"
+          kc="$tmp/diagnostic.keychain-db"
+          cleanup() {
+            security delete-keychain "$kc" >/dev/null 2>&1 || true
+            rm -rf "$tmp"
+          }
+          trap cleanup EXIT
+
+          if [ -z "$CERTIFICATE_B64" ] || [ -z "$CERTIFICATE_PASSPHRASE" ]; then
+            echo "SIGNING_SECRETS: MISSING"
+            exit 1
+          fi
+          echo "SIGNING_SECRETS: PRESENT (values not shown)"
+
+          # Reject invalid base64. Never print decoded bytes, metadata or parser exceptions.
+          if ! python3 - "$tmp/distribution.p12" >/dev/null 2>&1 <<'PY'
+          import base64
+          import os
+          import pathlib
+          import sys
+          value = ''.join(os.environ['CERTIFICATE_B64'].split())
+          decoded = base64.b64decode(value, validate=True)
+          if len(decoded) < 100:
+              raise ValueError('invalid size')
+          pathlib.Path(sys.argv[1]).write_bytes(decoded)
+          PY
+          then
+            echo "CERTIFICATE_BASE64: INVALID"
+            exit 1
+          fi
+          echo "CERTIFICATE_BASE64: VALID"
+
+          # Separately identify a malformed binary archive and a password/crypto problem.
+          if ! openssl asn1parse -inform DER -in "$tmp/distribution.p12" -noout >/dev/null 2>&1; then
+            echo "CERTIFICATE_ASN1: INVALID"
+            exit 1
+          fi
+          echo "CERTIFICATE_ASN1: VALID"
+
+          if ! openssl pkcs12 -in "$tmp/distribution.p12" -passin env:CERTIFICATE_PASSPHRASE -info -noout >/dev/null 2>&1; then
+            echo "OPENSSL_P12: FAILED (password, archive integrity, or unsupported encryption)"
+            exit 1
+          fi
+          echo "OPENSSL_P12: PASSED (password accepted by OpenSSL)"
+
+          temporary_keychain_passphrase="$(uuidgen)$(uuidgen)"
+          if ! security create-keychain -p "$temporary_keychain_passphrase" "$kc" >/dev/null 2>&1 ||
+             ! security unlock-keychain -p "$temporary_keychain_passphrase" "$kc" >/dev/null 2>&1; then
+            echo "TEMP_KEYCHAIN: SETUP_FAILED"
+            exit 1
+          fi
+
+          # Use the same import method as testflight.yml. Hide Apple Security's raw output.
+          if ! security import "$tmp/distribution.p12" -k "$kc" -f pkcs12 -P "$CERTIFICATE_PASSPHRASE" \
+            -T /usr/bin/codesign -T /usr/bin/security >/dev/null 2>&1; then
+            echo "APPLE_KEYCHAIN_IMPORT: FAILED (OpenSSL passed; likely format or Keychain compatibility)"
+            exit 1
+          fi
+          echo "APPLE_KEYCHAIN_IMPORT: PASSED"
+
+          if security find-identity -v -p codesigning "$kc" 2>/dev/null | grep -q 'Apple Distribution'; then
+            echo "APPLE_DISTRIBUTION_IDENTITY: PRESENT"
+          else
+            echo "APPLE_DISTRIBUTION_IDENTITY: NOT_FOUND"
+            exit 1
+          fi
+          echo "DIAGNOSIS: PASS — certificate and saved passphrase import on macOS"
