@@ -68,11 +68,21 @@ jobs:
           fi
           echo "CERTIFICATE_ASN1: VALID"
 
-          if ! openssl pkcs12 -in "$tmp/distribution.p12" -passin env:CERTIFICATE_PASSPHRASE -info -noout >/dev/null 2>&1; then
-            echo "OPENSSL_P12: FAILED (password, archive integrity, or unsupported encryption)"
-            exit 1
+          # Standard and legacy modes use the exact same saved password and archive.
+          # A legacy-only pass indicates compatibility issues, not an incorrect password.
+          # Suppress OpenSSL diagnostics: neither private key nor archive metadata is logged.
+          if openssl pkcs12 -in "$tmp/distribution.p12" -passin env:CERTIFICATE_PASSPHRASE -info -noout >/dev/null 2>&1; then
+            echo "OPENSSL_P12_STANDARD: PASSED"
+            echo "OPENSSL_P12_LEGACY: NOT_NEEDED"
+          else
+            echo "OPENSSL_P12_STANDARD: FAILED"
+            if openssl pkcs12 -legacy -in "$tmp/distribution.p12" -passin env:CERTIFICATE_PASSPHRASE -info -noout >/dev/null 2>&1; then
+              echo "OPENSSL_P12_LEGACY: PASSED (stored password works with legacy cryptography)"
+            else
+              echo "OPENSSL_P12_LEGACY: FAILED (password mismatch, unsupported format or damaged data)"
+              exit 1
+            fi
           fi
-          echo "OPENSSL_P12: PASSED (password accepted by OpenSSL)"
 
           temporary_keychain_passphrase="$(uuidgen)$(uuidgen)"
           if ! security create-keychain -p "$temporary_keychain_passphrase" "$kc" >/dev/null 2>&1 ||
