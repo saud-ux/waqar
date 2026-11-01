@@ -4,14 +4,14 @@ Secure signed archive and App Store `.ipa` in GitHub Actions. No TestFlight uplo
 
 ## A. Status
 
-**ENGINEERING IMPLEMENTED — SIGNED RUN PENDING.**
+**PASS — SIGNED IPA VERIFIED IN GITHUB ACTIONS (2026-11-01).**
 
 | Part | Status |
 |---|---|
 | `testflight.yml`, signing scripts, Info.plist changes | Implemented on branch `phase-09`; checked locally (below) |
-| macOS CI for the branch (its PR run) | **Pending**: the PR opens when the Actions budget allows (free quota renews 2026-11-01) |
-| Signed archive and `.ipa` in Actions | **Pending**: runs by hand on `main` after the PR merges |
-| Phase 09 PASS gate | **Not met** until Actions produces and verifies a signed App Store `.ipa` with the signed widget |
+| macOS CI for the branch | **PASS**: PR #9 iOS CI [41293950209](https://github.com/saud-ux/waqar/actions/runs/41293950209), plus subsequent green PR runs |
+| Signed archive and `.ipa` in Actions | **PASS**: [run 41306534817](https://github.com/saud-ux/waqar/actions/runs/41306534817), artifact `waqar-2.1-ipa` |
+| Phase 09 PASS gate | **MET**: `Waqar.ipa` SHA-256 `35b18b8db58b967a39e03badc0cfafe8e747ebdbe4d9a398bfd060350ddf0680`, app+widget signing PASS |
 
 - No upload to TestFlight, no App Store Connect change, no Apple account change.
 - No secret was read; the workflow only receives the four signing secrets inside the `testflight` environment.
@@ -59,7 +59,7 @@ For the app only:
 
 No Swift source, notification text, religious content, identifier or asset changed.
 
-## D. Local validation (Linux, 2026-10-31)
+## D. Local validation (historical, 2026-10-31)
 
 | Check | Result |
 |---|---|
@@ -71,10 +71,9 @@ No Swift source, notification text, religious content, identifier or asset chang
 | `check_repo_hygiene.py`; YAML parse; `py_compile` | Pass |
 | Real `security`, `codesign`, `xcodebuild archive`/`-exportArchive` | **NOT RUN**: needs the macOS runner (section A) |
 
-## E. Next steps
+## E. Verified signed run and handoff to Phase 10
 
-1. Open the `phase-09` PR into `main` when the budget allows; its iOS CI must pass, then merge with owner approval.
-2. Run **TestFlight archive** by hand on `main` (Actions → TestFlight archive → Run workflow). Expected cost: about
-   5–6 macOS minutes per attempt.
-3. A green run with `RESULT: OK` from `verify-ipa` meets the Phase 09 gate and moves Phase 08 signing to PASS.
-4. Phase 10 (the first TestFlight upload) needs a separate owner approval.
+- Workflow `TestFlight archive` run **41306534817** succeeded (2026-11-01), producing `Waqar.ipa` (3,223,653 bytes), version `1.0.0` / build `2.1`.
+- `verify-ipa` proved both app and widget signed by Apple Distribution and passed strict codesign, entitlements, and privacy checks; cleanup completed.
+- Private GitHub artifact `waqar-2.1-ipa`, ID `13083083397`, expires 2026-11-04T12:28:55Z. The IPA was **not** uploaded to Apple.
+- Phase 10 preparation is in a separate manually triggered workflow. Upload **requires a separate explicit owner decision**, after CI and merge; see [the Arabic upload guide](../TESTFLIGHT_FIRST_UPLOAD_AR.md).
