@@ -76,6 +76,7 @@ FORBIDDEN_STEPS = re.compile(r'xcodebuild\s+archive|-exportArchive|\baltool\b|iT
 UPLOAD_STEPS = re.compile(r'\baltool\b|iTMSTransporter|notarytool|upload-app|upload-testflight|fastlane|\bpilot\b|'
                           r'apple-actions/', re.I)
 SIGNING_WORKFLOW = '.github/workflows/testflight.yml'
+DIAGNOSTIC_WORKFLOW = '.github/workflows/signing-diagnostic.yml'
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
 
@@ -230,6 +231,27 @@ def check_workflows() -> None:
         text = '\n'.join(lines)
         if rel == SIGNING_WORKFLOW:
             check_signing_workflow(rel, text)
+            continue
+        if rel == DIAGNOSTIC_WORKFLOW:
+            check('workflow_dispatch:' in text and 'pull_request:' not in text and 'push:' not in text,
+                  f'{rel}: manual dispatch only')
+            check(text.count("if: github.ref == 'refs/heads/main'") == 1,
+                  f'{rel}: main-only guard')
+            check('environment: testflight' in text and 'runs-on: macos-26' in text,
+                  f'{rel}: macOS and protected testflight environment')
+            used = set(re.findall(r'secrets\.(\w+)', text))
+            check(used == {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD'},
+                  f'{rel}: only the two certificate secrets')
+            check('trap cleanup EXIT' in text and 'security delete-keychain' in text
+                  and 'rm -rf "$tmp"' in text, f'{rel}: automatic cleanup')
+            check('openssl pkcs12' in text and 'security import' in text,
+                  f'{rel}: only certificate diagnosis')
+            forbidden = ('xcodebuild', 'curl ', 'wget ', 'iTMSTransporter', 'altool',
+                         'fastlane', 'actions/upload-artifact', 'actions/checkout',
+                         'https://', 'http://', 'git push')
+            check(not any(term in text for term in forbidden) and not UPLOAD_STEPS.search(text),
+                  f'{rel}: no network, checkout, archive or upload')
+            check('permissions:\n  contents: read' in text, f'{rel}: read-only token')
             continue
         steps = sorted({m.group(0) for m in FORBIDDEN_STEPS.finditer(text)})
         check(not steps, f'{rel}: no archive, export, signing or upload step' + (f' — found: {steps}' if steps else ''))
