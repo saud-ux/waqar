@@ -97,11 +97,11 @@ jobs:
           printf '%s' "$P12_BASE64" | base64 --decode > "$SIGNING_DIR/distribution.p12"
           printf '%s' "$APP_PROFILE_BASE64" | base64 --decode > "$SIGNING_DIR/app.mobileprovision"
           printf '%s' "$WIDGET_PROFILE_BASE64" | base64 --decode > "$SIGNING_DIR/widget.mobileprovision"
-          keychain_password="$(uuidgen)$(uuidgen)"
-          echo "::add-mask::$keychain_password"
-          security create-keychain -p "$keychain_password" "$KEYCHAIN"
+          temporary_keychain_passphrase="$(uuidgen)$(uuidgen)"
+          echo "::add-mask::$temporary_keychain_passphrase"
+          security create-keychain -p "$temporary_keychain_passphrase" "$KEYCHAIN"
           security set-keychain-settings -lut 3600 "$KEYCHAIN"
-          security unlock-keychain -p "$keychain_password" "$KEYCHAIN"
+          security unlock-keychain -p "$temporary_keychain_passphrase" "$KEYCHAIN"
           # Apple's intermediate certificates, so the identity validates even if the image lacks them.
           for ca in AppleWWDRCAG3 AppleWWDRCAG6; do
             if curl -fsSL --retry 3 -o "$SIGNING_DIR/$ca.cer" "https://www.apple.com/certificateauthority/$ca.cer"; then
@@ -113,7 +113,7 @@ jobs:
           security import "$SIGNING_DIR/distribution.p12" -k "$KEYCHAIN" -f pkcs12 -P "$P12_PASSWORD" \
             -T /usr/bin/codesign -T /usr/bin/security
           rm -f "$SIGNING_DIR/distribution.p12"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$KEYCHAIN" >/dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$temporary_keychain_passphrase" "$KEYCHAIN" >/dev/null
           security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
           security find-identity -v -p codesigning "$KEYCHAIN"
 
