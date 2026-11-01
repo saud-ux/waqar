@@ -131,7 +131,10 @@ final class WaqarUITests: XCTestCase {
         let qibla = app.buttons["القبلة"]
         reveal(qibla)
         qibla.tap()
-        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10), "qibla shortcut opens the Prayer section")
+        XCTAssertTrue(app.staticTexts["qibla.status"].waitForExistence(timeout: 10), "Qibla shortcut opens the live compass screen")
+        XCTAssertTrue(app.staticTexts["qibla.bearingUnavailable"].exists, "no fake direction without a resolved place")
+        snapshot("24-approved-qibla")
+        app.buttons["رجوع"].tap()
         openTab("الرئيسية")
         let settings = app.buttons["الإعدادات والمزيد"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
@@ -145,7 +148,7 @@ final class WaqarUITests: XCTestCase {
         app.open(URL(string: "waqar://quran")!)
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         app.open(URL(string: "waqar://qibla")!)
-        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["qibla.status"].waitForExistence(timeout: 10), "Qibla widget opens the compass")
         app.open(URL(string: "waqar://adhkar")!)
         XCTAssertTrue(text("الأذكار والأدعية").waitForExistence(timeout: 10))
     }
@@ -526,6 +529,6 @@ final class WaqarUITests: XCTestCase {
         app.open(URL(string: "waqar://evil.example.com/quran/page/5")!)
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10), "an unknown host opens Home")
         app.open(URL(string: "waqar://qibla")!)
-        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10), "qibla opens the Prayer section")
+        XCTAssertTrue(app.staticTexts["qibla.status"].waitForExistence(timeout: 10), "Qibla widget opens the real compass, not the Prayer placeholder")
     }
 }
