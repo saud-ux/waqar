@@ -1,0 +1,353 @@
+<title>وقار: أُفق</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap">
+<style>
+/* Layout: pickers (tone, time of day) above one scrollable phone screen. */
+:root{
+  --bg:#ECEEE8; --panel:#FFFFFF; --fg:#1C2B22; --muted:#56665B; --line:rgba(28,43,34,.12);
+  --accent:#294936; --on-accent:#F7F5EE;
+  --ui:'IBM Plex Sans Arabic',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101512; --panel:#1A211D; --fg:#ECEFE9; --muted:#A3AFA6; --line:rgba(236,239,233,.12);
+  --accent:#CFE0D3; --on-accent:#14211A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101512; --panel:#1A211D; --fg:#ECEFE9; --muted:#A3AFA6; --line:rgba(236,239,233,.12);
+  --accent:#CFE0D3; --on-accent:#14211A; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui)}
+.wrap{max-width:460px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px;display:flex;flex-direction:column;gap:12px}
+.wrap h1{margin:0;font-size:20px;font-weight:700;text-wrap:balance}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:-6px}
+.seg{display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px}
+.seg.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{font:inherit;border:0;background:none;color:var(--muted);min-height:44px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:4px;font-size:14px}
+.seg button small{font-size:11px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.holder{width:100%;display:flex;justify-content:center;overflow:hidden}
+.hint{margin:0;text-align:center;color:var(--muted);font-size:12px}
+
+/* ---------- phone: sky by time of day, surfaces by tone ---------- */
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.18);transform-origin:top center;flex:none;
+  --s1:#14303A;--s2:#3C6470;--s3:#B99C77;--s4:#E4CC9E;--glow:#F3D9A4;--far:#4F6E66;--win:#F3D08A;
+  --pg:#F5F3EC;--card:#FFFDF8;--ink:#1E3528;--mut:#56695C;--acc:#294936;--acc2:#A9803F;--soft:#E7EEE8;--track:#ECE7DA;--onacc:#FFF9EC}
+.phone[data-tone="light"]{--pg:#F1F5F3;--card:#FFFFFF;--ink:#16302A;--mut:#526C65;--acc:#2C6A5B;--acc2:#B5873F;--soft:#E0EEE9;--track:#E1EAE6}
+.phone[data-t="fajr"]{--s1:#0F1A38;--s2:#36396A;--s3:#9A7896;--s4:#E6B097;--glow:#F1B9A0;--far:#46566C;--win:#F3D08A}
+.phone[data-t="dhuhr"]{--s1:#2A6896;--s2:#5B9AC3;--s3:#A6CDE1;--s4:#E2EEF1;--glow:#FFFFFF;--far:#6F8F86;--win:#3A5A4A}
+.phone[data-t="maghrib"]{--s1:#2A2A4E;--s2:#7A4A64;--s3:#D7775A;--s4:#F2B36E;--glow:#FFC27A;--far:#5E5160;--win:#F7C979}
+.cel{opacity:0;transition:opacity .6s}
+.phone[data-t="isha"] .moon,.phone[data-t="fajr"] .moon,
+.phone[data-t="isha"] .stars,.phone[data-t="fajr"] .stars,
+.phone[data-t="dhuhr"] .sunhi,.phone[data-t="maghrib"] .sunlo{opacity:1}
+
+.scr{position:absolute;inset:0;direction:rtl;background:var(--pg);color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;transition:background .4s}
+.scr *{box-sizing:border-box}
+.scr button{font:inherit;cursor:pointer;color:inherit}
+.scr a{color:inherit;text-decoration:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:116px}
+.scroll::-webkit-scrollbar{display:none}
+.num{font-variant-numeric:tabular-nums}
+
+.scene{position:relative;height:350px}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:54px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;color:#FFF9EC}
+.city{display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.city small{font-size:14px;opacity:.95}
+.city b{font-family:'Noto Kufi Arabic',sans-serif;font-size:24px;font-weight:600;display:flex;align-items:center;gap:6px;line-height:1.4}
+.city span{font-size:13px;opacity:.95}
+.glassbtn{width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,249,236,.3);background:rgba(16,32,24,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#FFF9EC;display:flex;align-items:center;justify-content:center}
+
+.card{background:var(--card);border-radius:26px;box-shadow:0 1px 2px rgba(20,40,30,.05),0 8px 24px rgba(20,40,30,.07)}
+.next{position:relative;margin:-92px 16px 0;padding:18px 18px 10px;box-shadow:0 2px 4px rgba(20,40,30,.06),0 18px 40px rgba(20,40,30,.16)}
+.nrow{display:flex;justify-content:space-between;align-items:center}
+.k{font-size:13px;color:var(--mut)}
+.bellbtn{width:40px;height:40px;border-radius:20px;border:0;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.big{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2px}
+.pname{font-family:'Noto Kufi Arabic',sans-serif;font-size:32px;font-weight:700;line-height:1.35}
+.cd{font-family:'Noto Kufi Arabic',sans-serif;font-size:34px;font-weight:500;color:var(--acc);line-height:1.2;letter-spacing:.5px}
+.sub{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:2px}
+.bar{height:4px;border-radius:2px;background:var(--track);position:relative;margin:14px 0 4px}
+.bar i{position:absolute;right:0;top:0;bottom:0;border-radius:2px;background:var(--acc);transition:width .6s}
+.bar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px -6px 0 0;border-radius:6px;background:var(--card);border:3px solid var(--acc);transition:right .6s}
+.times{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;text-align:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--track)}
+.times>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 12px;border-radius:16px;transition:background .4s,color .4s}
+.times span{font-size:12px;color:var(--mut)}
+.times b{font-size:14px;font-weight:600}
+.times .dot{position:absolute;bottom:4px;width:5px;height:5px;border-radius:3px}
+.times .done .dot{background:var(--acc2)}
+.times .on{background:var(--acc);color:var(--onacc)}
+.times .on span{color:var(--onacc);opacity:.85}
+.times .on .dot{background:var(--onacc)}
+
+.quick{margin:14px 16px 0;padding:14px 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.quick button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:4px 0;min-height:44px}
+.quick i{width:50px;height:50px;border-radius:18px;background:var(--soft);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.quick svg{width:24px;height:24px}
+
+.sh{margin:24px 20px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sh h2{margin:0;font-size:18px;font-weight:700}
+.sh span{font-size:13px;color:var(--mut)}
+
+.read{margin:0 16px;display:flex;overflow:hidden;min-height:150px}
+.read .txt{flex:1;padding:16px 16px 16px 12px;display:flex;flex-direction:column;gap:3px}
+.read .art{width:128px;position:relative;overflow:hidden;border-radius:20px;margin:8px}
+.read .art svg{position:absolute;inset:0;width:100%;height:100%}
+.rbar{height:4px;border-radius:2px;background:var(--track);position:relative;margin-top:8px}
+.rbar i{position:absolute;right:0;top:0;bottom:0;width:46%;border-radius:2px;background:var(--acc)}
+.pill{margin-top:auto;align-self:flex-start;height:38px;padding:0 16px;border-radius:19px;border:0;background:var(--acc);color:var(--onacc) !important;font-size:13px;font-weight:600;display:flex;align-items:center}
+.pair{margin:12px 16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair .card{padding:16px;display:flex;flex-direction:column;gap:4px;min-height:170px}
+.ring{position:relative;width:62px;height:62px;margin-bottom:6px}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.ayah{margin:12px 16px 0;position:relative;overflow:hidden;border-radius:26px;color:#FFF9EC}
+.ayah>svg{position:absolute;inset:0;width:100%;height:100%}
+.ayah .in{position:relative;padding:20px 18px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 8px rgba(0,0,0,.35);min-height:170px}
+.ayah .acts{display:flex;gap:8px;margin-top:auto}
+.ayah .acts button{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,249,236,.4);background:rgba(16,32,24,.3);color:#FFF9EC;font-size:12px;display:flex;align-items:center;gap:6px;text-shadow:none}
+
+.nav{position:absolute;left:14px;right:14px;bottom:20px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:5;background:var(--card);box-shadow:0 2px 4px rgba(20,40,30,.06),0 12px 32px rgba(20,40,30,.16)}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;font-size:11px;min-width:56px;min-height:52px;justify-content:center;border-radius:24px;color:var(--mut) !important}
+.nav svg{width:22px;height:22px}
+.nav .on{background:var(--soft);color:var(--acc) !important;font-weight:700}
+@media (prefers-reduced-motion: reduce){.cel,.bar i,.bar b,.scr,.times>div{transition:none}}
+</style>
+
+
+<div class="wrap" dir="rtl">
+  <h1>أُفق: النسخة الثالثة</h1>
+  <span class="lbl">اللون</span>
+  <div class="seg c2" id="tones" role="group" aria-label="اللون">
+    <button type="button" data-tone="deep" aria-pressed="false">أخضر عميق<small>هوية وقار الحالية</small></button>
+    <button type="button" data-tone="light" aria-pressed="true">أخضر مائي فاتح<small>أقرب لصورتك المرجعية</small></button>
+  </div>
+  <span class="lbl">وقت اليوم: السماء والصلاة القادمة تتغيّر</span>
+  <div class="seg c4" id="times" role="group" aria-label="وقت اليوم">
+    <button type="button" data-t="fajr" aria-pressed="false">قبل الفجر</button>
+    <button type="button" data-t="dhuhr" aria-pressed="false">الضحى</button>
+    <button type="button" data-t="maghrib" aria-pressed="false">العصر</button>
+    <button type="button" data-t="isha" aria-pressed="true">بعد المغرب</button>
+  </div>
+  <div class="holder" id="holder">
+    <div class="phone" id="phone" data-t="isha" data-tone="light">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--s1)"></stop><stop offset=".45" style="stop-color:var(--s2)"></stop><stop offset=".72" style="stop-color:var(--s3)"></stop><stop offset=".9" style="stop-color:var(--s4)"></stop>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".72" r=".55"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.5"></stop><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"></stop></radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--pg);stop-opacity:0"></stop><stop offset=".75" style="stop-color:var(--pg);stop-opacity:1"></stop></linearGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s4);stop-opacity:0"></stop><stop offset="1" style="stop-color:var(--s4);stop-opacity:.45"></stop></linearGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".7"></stop><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"></stop></radialGradient>
+    <symbol id="mushaf" viewBox="0 0 104 90">
+      <path d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z" fill="#F5EEDC"></path>
+      <path d="M52 30v40" stroke="#C9B48C" stroke-width="1.2"></path>
+      <path d="M16 33c10-1.5 20-.5 29 3M16 41c10-1.5 20-.5 29 3M16 49c10-1.5 20-.5 29 3M59 36c9-3.5 19-4.5 29-3M59 44c9-3.5 19-4.5 29-3M59 52c9-3.5 19-4.5 29-3" stroke="#B9A57E" stroke-width="1.2" stroke-linecap="round"></path>
+      <path d="M22 70l60 16M82 70L22 86" stroke="#B08B52" stroke-width="4" stroke-linecap="round"></path>
+    </symbol>
+  </defs>
+</svg>
+<div class="scr">
+<div class="scroll">
+  <div class="scene">
+    <svg viewBox="0 0 390 350" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="390" height="350" fill="url(#sky)"></rect>
+      <rect width="390" height="350" fill="url(#glow)"></rect>
+      <g class="cel stars" fill="#FFF6DF"><circle cx="34" cy="130" r="1.1"></circle><circle cx="118" cy="44" r="1"></circle><circle cx="176" cy="104" r="1.3"></circle><circle cx="236" cy="34" r=".9"></circle><circle cx="356" cy="150" r="1.1"></circle><circle cx="268" cy="92" r=".8"></circle><circle cx="22" cy="72" r=".9"></circle><circle cx="206" cy="160" r=".7"></circle><circle cx="150" cy="180" r=".8"></circle></g>
+      <g class="cel moon"><circle cx="88" cy="140" r="34" fill="#F6E8C3" opacity=".12"></circle><path d="M90 122a18 18 0 1 0 0 35a14 14 0 1 1 0-35z" fill="#F6E8C3"></path></g>
+      <g class="cel sunhi"><circle cx="88" cy="112" r="48" fill="#FFF6D8" opacity=".3"></circle><circle cx="88" cy="112" r="22" fill="#FFF2C6"></circle></g>
+      <g class="cel sunlo"><circle cx="84" cy="236" r="56" fill="#FFD08A" opacity=".3"></circle><circle cx="84" cy="236" r="24" fill="#FFC97A"></circle></g>
+      <g fill="#FFFFFF" opacity=".14"><ellipse cx="240" cy="176" rx="54" ry="6"></ellipse><ellipse cx="276" cy="169" rx="28" ry="5"></ellipse><ellipse cx="80" cy="96" rx="40" ry="5"></ellipse></g>
+      <!-- far city layer -->
+      <g style="fill:var(--far)" opacity=".75">
+        <rect x="0" y="232" width="22" height="40"></rect><rect x="24" y="214" width="16" height="58"></rect><rect x="42" y="240" width="26" height="32"></rect><rect x="70" y="204" width="12" height="68"></rect><rect x="84" y="236" width="30" height="36"></rect>
+        <rect x="290" y="226" width="24" height="46"></rect><rect x="316" y="208" width="14" height="64"></rect><rect x="332" y="238" width="30" height="34"></rect><rect x="364" y="220" width="26" height="52"></rect>
+      </g>
+      <g style="fill:var(--win)" opacity=".7">
+        <rect x="28" y="222" width="3" height="4"></rect><rect x="33" y="232" width="3" height="4"></rect><rect x="73" y="214" width="3" height="4"></rect><rect x="73" y="230" width="3" height="4"></rect><rect x="92" y="246" width="3" height="4"></rect><rect x="320" y="218" width="3" height="4"></rect><rect x="320" y="236" width="3" height="4"></rect><rect x="370" y="230" width="3" height="4"></rect><rect x="296" y="236" width="3" height="4"></rect>
+      </g>
+      <rect y="200" width="390" height="80" fill="url(#haze)"></rect>
+      <!-- mosque -->
+      <g fill="#1C3529">
+        <path d="M110 286V176L117 158L124 176V286Z"></path><rect x="106" y="194" width="22" height="4" rx="1"></rect><rect x="107" y="222" width="20" height="3" rx="1"></rect><circle cx="117" cy="153" r="2.4"></circle>
+        <path d="M266 286V176L273 158L280 176V286Z"></path><rect x="262" y="194" width="22" height="4" rx="1"></rect><rect x="263" y="222" width="20" height="3" rx="1"></rect><circle cx="273" cy="153" r="2.4"></circle>
+        <rect x="132" y="236" width="126" height="50"></rect>
+        <path d="M148 238Q148 192 195 180Q242 192 242 238Z"></path><rect x="144" y="234" width="102" height="6" rx="1"></rect>
+        <path d="M195 180V164" stroke="#1C3529" stroke-width="2"></path><path d="M199.5 155a5.5 5.5 0 1 0 0 10a4.4 4.4 0 1 1 0-10z"></path>
+        <path d="M132 238Q132 222 147 218Q162 222 162 238Z"></path><path d="M228 238Q228 222 243 218Q258 222 258 238Z"></path>
+      </g>
+      <g style="fill:var(--win)">
+        <path d="M144 278V264a5 5 0 0 1 10 0V278Z"></path><path d="M162 278V264a5 5 0 0 1 10 0V278Z"></path>
+        <path d="M186 286V262a9 9 0 0 1 18 0V286Z"></path>
+        <path d="M218 278V264a5 5 0 0 1 10 0V278Z"></path><path d="M236 278V264a5 5 0 0 1 10 0V278Z"></path>
+        <path d="M168 230V220a4 4 0 0 1 8 0V230Z"></path><path d="M191 230V218a4 4 0 0 1 8 0V230Z"></path><path d="M214 230V220a4 4 0 0 1 8 0V230Z"></path>
+        <rect x="115" y="202" width="4" height="7" rx="2"></rect><rect x="271" y="202" width="4" height="7" rx="2"></rect>
+      </g>
+      <g fill="none" stroke="#183026" stroke-width="2.6" stroke-linecap="round">
+        <path d="M44 292Q48 266 44 242"></path><path d="M44 242q-14-2-22 6M44 242q-10-10-22-8M44 242q4-12 16-14M44 242q12-4 20 4M44 242q2 8-6 14"></path>
+        <path d="M348 292Q344 270 348 250"></path><path d="M348 250q-14-2-22 6M348 250q-10-10-22-8M348 250q4-12 16-14M348 250q12-4 20 4M348 250q2 8-6 14"></path>
+      </g>
+      <path d="M0 284Q110 272 210 282T390 278V350H0Z" fill="#183026"></path>
+      <rect y="250" width="390" height="100" fill="url(#fade)"></rect>
+    </svg>
+    <div class="top">
+      <div class="city">
+        <small data-greet>مساء الخير</small>
+        <b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>الزلفي</b>
+        <span>الاثنين ٢٢ جمادى الأولى ١٤٤٨ هـ</span>
+      </div>
+      <button class="glassbtn" aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg></button>
+    </div>
+  </div>
+
+  <section class="card next" aria-label="الصلاة القادمة ومواقيت اليوم">
+    <div class="nrow">
+      <span class="k">الصلاة القادمة</span>
+      <button class="bellbtn" aria-label="تنبيه الأذان مفعّل"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></button>
+    </div>
+    <div class="big">
+      <span class="pname" data-next-name>العشاء</span>
+      <span class="cd num" data-next-cd>٠٠:٢٥:١٤</span>
+    </div>
+    <div class="sub"><span>الأذان <span data-next-at>٦:٤٨ م</span></span><span data-iq>الإقامة بعد ٢٠ د</span></div>
+    <div class="bar"><i data-bar style="width:72%"></i><b data-knob style="right:72%"></b></div>
+    <div class="times">
+      <div data-p="fajr"><span>الفجر</span><b class="num">٤:٥٠</b><i class="dot"></i></div>
+      <div data-p="shuruq"><span>الشروق</span><b class="num">٦:١٠</b><i class="dot"></i></div>
+      <div data-p="dhuhr"><span>الظهر</span><b class="num">١١:٤٥</b><i class="dot"></i></div>
+      <div data-p="asr"><span>العصر</span><b class="num">٢:٥٥</b><i class="dot"></i></div>
+      <div data-p="maghrib"><span>المغرب</span><b class="num">٥:١٨</b><i class="dot"></i></div>
+      <div data-p="isha"><span>العشاء</span><b class="num">٦:٤٨</b><i class="dot"></i></div>
+    </div>
+  </section>
+
+  <section class="card quick" aria-label="اختصارات">
+    <button><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"></path><path d="M12 6.5v13"></path></svg></i>القرآن</button>
+    <button><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="6.5" cy="8.5" r="2"></circle><circle cx="17.5" cy="8.5" r="2"></circle><circle cx="7.5" cy="15" r="2"></circle><circle cx="16.5" cy="15" r="2"></circle><path d="M12 17v4.5"></path></svg></i>الأذكار</button>
+    <button><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></i>القبلة</button>
+    <button><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></i>التقويم</button>
+  </section>
+
+  <div class="sh"><h2>وِردك اليوم</h2><span data-donec>أدّيت ٤ من ٥ صلوات</span></div>
+
+  <a href="#" data-noop class="card read">
+    <div class="txt">
+      <span class="k">متابعة القراءة</span>
+      <b style="font-size:20px">سورة الملك</b>
+      <span class="k num">الجزء ٢٩ · الصفحة ٥٦٢ · الآية ١٤</span>
+      <div class="rbar"><i></i></div>
+      <span class="pill">أكمل القراءة</span>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 128 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="128" height="134" fill="url(#sky)"></rect>
+        <rect width="128" height="134" fill="#132A20" opacity=".45"></rect>
+        <circle cx="64" cy="74" r="50" fill="url(#lamp)"></circle>
+        <use href="#mushaf" x="12" y="30" width="104" height="90"></use>
+      </svg>
+    </div>
+  </a>
+
+  <div class="pair">
+    <div class="card">
+      <div class="ring">
+        <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="25" fill="none" stroke="var(--track)" stroke-width="6"></circle></svg>
+        <span style="color:var(--acc)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
+      </div>
+      <b style="font-size:17px" data-adhkar>أذكار المساء</b>
+      <span class="k" data-adhkar-sub>حان وقتها</span>
+      <button class="pill">ابدأ</button>
+    </div>
+    <div class="card">
+      <div class="ring">
+        <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="25" fill="none" stroke="var(--track)" stroke-width="6"></circle><circle cx="31" cy="31" r="25" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="44 157" transform="rotate(-90 31 31)"></circle></svg>
+        <span class="num">٢٨٪</span>
+      </div>
+      <b style="font-size:17px">ختمتي</b>
+      <span class="k num">١٧١ من ٦٠٤ صفحة</span>
+      <span class="k num" style="margin-top:auto">وِرد اليوم: ٤ صفحات</span>
+    </div>
+  </div>
+
+  <section class="ayah" aria-label="آية اليوم">
+    <svg viewBox="0 0 358 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect width="358" height="170" fill="url(#sky)"></rect>
+      <rect width="358" height="170" fill="#11241B" opacity=".4"></rect>
+      <path d="M0 132Q90 108 180 124T358 118V170H0Z" style="fill:var(--far)" opacity=".8"></path>
+      <path d="M0 150Q120 132 230 146T358 142V170H0Z" fill="#183026"></path>
+    </svg>
+    <div class="in">
+      <span style="font-size:12px">آية اليوم</span>
+      <span style="font-family:'Amiri Quran',serif;font-size:25px;line-height:2">أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</span>
+      <span style="font-size:12px">سورة الرعد · الآية ٢٨</span>
+      <div class="acts">
+        <button>اقرأها في المصحف</button>
+        <button>مشاركة</button>
+      </div>
+    </div>
+  </section>
+</div>
+<nav class="nav" aria-label="التنقل الرئيسي">
+  <button class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"></path></svg>الرئيسية</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"></path><path d="M12 6.5v13"></path></svg>القرآن</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="6.5" cy="8.5" r="2"></circle><circle cx="17.5" cy="8.5" r="2"></circle><circle cx="7.5" cy="15" r="2"></circle><circle cx="16.5" cy="15" r="2"></circle><path d="M12 17v4.5"></path></svg>الأذكار</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>الصلاة</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>المزيد</button>
+</nav>
+</div>
+    </div>
+  </div>
+  <p class="hint">مرّر داخل الشاشة للأسفل لترى بقية الواجهة. العدّاد يعدّ تنازليًا فعلًا.</p>
+</div>
+
+<script>
+(function(){
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(s){return String(s).replace(/\d/g,function(d){return AR[d]})}
+  var ORDER=['fajr','dhuhr','asr','maghrib','isha'];
+  var MODES={
+    fajr:{greet:'طابت ليلتك',p:'fajr',name:'الفجر',secs:30*60,at:'٤:٥٠ ص',bar:95,iq:'الإقامة بعد ٢٥ د',adhkar:'أذكار الصباح',adhkarSub:'بعد صلاة الفجر'},
+    dhuhr:{greet:'صباح الخير',p:'dhuhr',name:'الظهر',secs:75*60,at:'١١:٤٥ ص',bar:78,iq:'الإقامة بعد ٢٠ د',adhkar:'أذكار الصباح',adhkarSub:'لم تكتمل بعد'},
+    maghrib:{greet:'مساء الخير',p:'maghrib',name:'المغرب',secs:28*60,at:'٥:١٨ م',bar:80,iq:'الإقامة بعد ١٠ د',adhkar:'أذكار المساء',adhkarSub:'حان وقتها'},
+    isha:{greet:'مساء الخير',p:'isha',name:'العشاء',secs:25*60+14,at:'٦:٤٨ م',bar:72,iq:'الإقامة بعد ٢٠ د',adhkar:'أذكار المساء',adhkarSub:'حان وقتها'}
+  };
+  var phone=document.getElementById('phone'), holder=document.getElementById('holder');
+  var t='isha', left=MODES.isha.secs;
+  function each(sel,fn){phone.querySelectorAll(sel).forEach(fn)}
+  function p2(n){return (n<10?'0':'')+n}
+  function fmt(s){return ar(p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60))}
+  function fit(){var s=Math.min(1,holder.clientWidth/390);phone.style.transform='scale('+s+')';holder.style.height=(844*s)+'px'}
+  function tick(){each('[data-next-cd]',function(e){e.textContent=fmt(left)})}
+  function applyTime(){
+    var M=MODES[t]; phone.dataset.t=t; left=M.secs;
+    each('[data-greet]',function(e){e.textContent=M.greet});
+    each('[data-next-name]',function(e){e.textContent=M.name});
+    each('[data-next-at]',function(e){e.textContent=M.at});
+    each('[data-iq]',function(e){e.textContent=M.iq});
+    each('[data-adhkar]',function(e){e.textContent=M.adhkar});
+    each('[data-adhkar-sub]',function(e){e.textContent=M.adhkarSub});
+    each('[data-bar]',function(e){e.style.width=M.bar+'%'});
+    each('[data-knob]',function(e){e.style.right=M.bar+'%'});
+    var done=t==='fajr'?0:ORDER.indexOf(M.p);
+    each('[data-p]',function(e){
+      var i=ORDER.indexOf(e.dataset.p);
+      e.classList.toggle('on',e.dataset.p===M.p);
+      e.classList.toggle('done',i>=0&&i<done);
+    });
+    each('[data-donec]',function(e){e.textContent=t==='fajr'?'يوم جديد':'أدّيت '+ar(done)+' من ٥ صلوات'});
+    tick();
+    document.querySelectorAll('#times button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.t===t))});
+  }
+  document.getElementById('times').addEventListener('click',function(e){var b=e.target.closest('button');if(b){t=b.dataset.t;applyTime()}});
+  document.getElementById('tones').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    phone.dataset.tone=b.dataset.tone;
+    document.querySelectorAll('#tones button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  });
+  phone.addEventListener('click',function(e){var a=e.target.closest('a[data-noop]');if(a)e.preventDefault()});
+  setInterval(function(){if(left>0){left--;tick()}},1000);
+  window.addEventListener('resize',fit);
+  applyTime(); fit();
+})();
+</script>
