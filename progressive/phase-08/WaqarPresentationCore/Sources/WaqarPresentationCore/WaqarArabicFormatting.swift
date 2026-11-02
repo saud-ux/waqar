@@ -25,9 +25,6 @@ public enum WaqarArabic {
         return digits(value) + "٪"
     }
 
-    /// Locale for the Home numbers in Western digits (owner decision D15, an exception to D6).
-    public static let westernDigitsLocale = Locale(identifier: "ar_SA@numbers=latn")
-
     /// Home numbers only (D15): Arabic-Indic digits and the Arabic percent sign back to Western ones,
     /// e.g. "٢٨٪" → "28%", "٤:٥٠ ص" → "4:50 ص". Other characters are unchanged.
     public static func westernDigits(_ text: String) -> String {
@@ -36,6 +33,15 @@ public enum WaqarArabic {
             guard let index = arabicIndic.firstIndex(of: character) else { return character }
             return Character(String(index))
         })
+    }
+
+    /// Home countdown (D15) in Western digits, laid out like `Text(_, style: .timer)`:
+    /// 1514 → "25:14", 5114 → "1:25:14", 5 → "0:05". Negative values count as zero.
+    public static func countdownClock(_ seconds: Int) -> String {
+        let total = max(0, seconds)
+        let (hours, minutes, secs) = (total / 3600, total / 60 % 60, total % 60)
+        func two(_ value: Int) -> String { value < 10 ? "0\(value)" : "\(value)" }
+        return hours > 0 ? "\(hours):\(two(minutes)):\(two(secs))" : "\(minutes):\(two(secs))"
     }
 
     /// Truthful progress percentage that never exaggerates: "٠٪" only for no progress,

@@ -36,6 +36,14 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.westernDigits(WaqarArabic.digits(1234567890)), "1234567890")
         XCTAssertEqual(WaqarArabic.westernDigits("—"), "—", "non-digits unchanged")
     }
+    func testCountdownClockMatchesTimerLayout() {
+        XCTAssertEqual(WaqarArabic.countdownClock(1514), "25:14")
+        XCTAssertEqual(WaqarArabic.countdownClock(5114), "1:25:14")
+        XCTAssertEqual(WaqarArabic.countdownClock(36_000), "10:00:00")
+        XCTAssertEqual(WaqarArabic.countdownClock(3599), "59:59")
+        XCTAssertEqual(WaqarArabic.countdownClock(5), "0:05")
+        XCTAssertEqual(WaqarArabic.countdownClock(-3), "0:00", "past target shows zero")
+    }
     func testKhatmaProgressPercentIsTruthfulAtEveryStage() {
         XCTAssertEqual(WaqarArabic.progressPercent(0), "٠٪", "start: nothing confirmed")
         XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من ١٪", "one page is not shown as zero")
