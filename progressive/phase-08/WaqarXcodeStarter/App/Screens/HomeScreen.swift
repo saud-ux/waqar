@@ -14,6 +14,8 @@ struct HomeScreen: View {
     @EnvironmentObject private var router: WaqarRouter
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var tab: WaqarTab
+    /// The day time whose distance from now is shown under the strip (tap a time; tap again to hide).
+    @State private var selectedTimeID: String?
 
     private typealias P = WaqarHorizonPalette
 
@@ -211,12 +213,72 @@ struct HomeScreen: View {
 
     private var dayTimes: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 2 : 6)
-        return LazyVGrid(columns: columns, spacing: 6) {
-            ForEach(session.dayTimeEntries()) { entry in timeCell(entry) }
+        let entries = session.dayTimeEntries()
+        return VStack(spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(entries) { entry in timeCell(entry) }
+            }
+            if let entry = entries.first(where: { $0.id == selectedTimeID }), let time = referenceTime(entry) {
+                selectedTimeLine(entry, time: time)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: selectedTimeID)
+    }
+
+    /// The time the tap refers to. The next prayer uses the session's upcoming time, which after Isha
+    /// is tomorrow's Fajr (the strip shows today's); every other entry uses today's time.
+    private func referenceTime(_ entry: WaqarDayTimeEntry) -> Date? {
+        if entry.isNext, let next = session.upcoming { return next.time }
+        return entry.time
+    }
+
+    /// «العصر ٢:٥٥ م · بعد ساعتين و١٥ دقيقة» or «الظهر ١١:٤٥ ص · منذ ٣ ساعات»; refreshed every 15 s.
+    private func selectedTimeLine(_ entry: WaqarDayTimeEntry, time: Date) -> some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            let seconds = Int(time.timeIntervalSince(context.date))
+            let relative = WaqarArabic.relativeTime(seconds: seconds)
+            HStack(spacing: 6) {
+                Image(systemName: seconds >= 0 ? "hourglass" : "clock.arrow.circlepath")
+                    .foregroundStyle(P.accent)
+                    .accessibilityHidden(true)
+                Text("\(entry.name) \(WaqarDates.time(time, timeZone: timeZone))")
+                    .foregroundStyle(P.muted)
+                Text("·").foregroundStyle(P.muted).accessibilityHidden(true)
+                Text(relative)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(P.ink)
+            }
+            .font(.footnote)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .background(P.soft, in: Capsule())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(entry.name)، \(relative)")
+            .accessibilityIdentifier("home.timeDetail")
         }
     }
 
     private func timeCell(_ entry: WaqarDayTimeEntry) -> some View {
+        let isSelected = entry.id == selectedTimeID
+        return Button {
+            selectedTimeID = isSelected ? nil : entry.id
+        } label: {
+            timeCellLabel(entry, isSelected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .disabled(entry.time == nil)
+        .accessibilityLabel(entry.name)
+        .accessibilityValue(timeAccessibilityValue(entry))
+        .accessibilityHint(isSelected ? "يخفي الوقت المتبقي" : "يعرض الوقت المتبقي أو المنقضي")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("home.time.\(entry.id)")
+    }
+
+    private func timeCellLabel(_ entry: WaqarDayTimeEntry, isSelected: Bool) -> some View {
         VStack(spacing: 2) {
             Text(entry.name)
                 .font(.caption)
@@ -236,10 +298,15 @@ struct HomeScreen: View {
         .foregroundStyle(entry.isNext ? P.onAccent : P.ink)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
-        .background(entry.isNext ? P.accent : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(entry.name)
-        .accessibilityValue(timeAccessibilityValue(entry))
+        .background(entry.isNext ? P.accent : (isSelected ? P.soft : Color.clear),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(entry.isNext ? P.onAccent.opacity(0.7) : P.accent, lineWidth: 1.5)
+                .padding(entry.isNext ? 3 : 0)
+                .opacity(isSelected ? 1 : 0)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func timeAccessibilityValue(_ entry: WaqarDayTimeEntry) -> String {

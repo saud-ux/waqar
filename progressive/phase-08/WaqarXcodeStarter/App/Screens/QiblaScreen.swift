@@ -312,6 +312,10 @@ private struct WaqarQiblaDial: View {
             .frame(width: size, height: size)
             .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
         }
+        // A compass is geometry, not reading order. In the app's RTL layout SwiftUI mirrors x positions,
+        // which drew the dial as a mirror image (clockwise جنوب→شرق→شمال→غرب on device, 2026-11-02 screenshots)
+        // and placed the Kaaba mark on the wrong side, so the turn direction was reversed.
+        .environment(\.layoutDirection, .leftToRight)
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("بوصلة اتجاه القبلة")

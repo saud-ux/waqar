@@ -68,6 +68,25 @@ public enum WaqarArabic {
         }
     }
 
+    /// How far a prayer time is from now, in whole minutes (seconds dropped, never rounded up),
+    /// for the tap-to-reveal line under Home's day times. Positive = still ahead, negative = passed:
+    /// 8100 → "بعد ساعتين و١٥ دقيقة", -10800 → "منذ ٣ ساعات", -30 → "منذ أقل من دقيقة".
+    /// Nouns take the genitive after «بعد/منذ» (ساعتين، دقيقتين).
+    public static func relativeTime(seconds: Int) -> String {
+        let prefix = seconds >= 0 ? "بعد" : "منذ"
+        let totalMinutes = abs(seconds) / 60
+        guard totalMinutes > 0 else { return "\(prefix) أقل من دقيقة" }
+        let (hours, minutes) = (totalMinutes / 60, totalMinutes % 60)
+        var parts: [String] = []
+        if hours > 0 {
+            parts.append(count(hours, singular: "ساعة", dual: "ساعتين", plural: "ساعات", one: "ساعة"))
+        }
+        if minutes > 0 {
+            parts.append(count(minutes, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة"))
+        }
+        return "\(prefix) " + parts.joined(separator: " و")
+    }
+
     /// "صفحة" with correct agreement: 1 → "صفحة واحدة", 2 → "صفحتان", 3 → "٣ صفحات", 604 → "٦٠٤ صفحات".
     public static func pages(_ value: Int) -> String {
         count(value, singular: "صفحة", dual: "صفحتان", plural: "صفحات")

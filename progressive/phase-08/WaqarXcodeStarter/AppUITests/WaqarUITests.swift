@@ -61,7 +61,7 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(tabBar.buttons[title].exists, "missing tab \(title)")
         }
         XCTAssertTrue(text("الصلاة القادمة").exists, "Home is the first screen")
-        XCTAssertTrue(text("الشروق").exists, "day strip includes sunrise")
+        XCTAssertTrue(app.buttons["home.time.sunrise"].exists, "day strip includes sunrise")
         snapshot("01-home")
     }
 
@@ -410,6 +410,17 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element("next.prayerName").waitForExistence(timeout: 10))
         XCTAssertTrue(plain(element("home.city").label).contains("جدة"))
         snapshot("17-home-countdown")
+        // Tapping a day time shows how long until it («بعد») or since it («منذ»); tapping again hides it.
+        let dhuhr = app.buttons["home.time.dhuhr"]
+        reveal(dhuhr)
+        dhuhr.tap()
+        let detail = element("home.timeDetail")
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "tapped time shows its distance from now")
+        let detailLabel = plain(detail.label)
+        XCTAssertTrue(detailLabel.hasPrefix("الظهر، بعد") || detailLabel.hasPrefix("الظهر، منذ"), detailLabel)
+        snapshot("18-home-time-detail")
+        dhuhr.tap()
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "second tap hides it")
 
         app.terminate()
         launch(resetPrayerSettings: false)
