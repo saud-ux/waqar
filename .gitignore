@@ -68,3 +68,7 @@ desktop.ini
 *.log
 logs/
 location-logs/
+
+# --- Licensed fonts: «خط ثمانية» may be embedded in the app but never uploaded or hosted (its license) ---
+progressive/phase-08/WaqarXcodeStarter/App/Resources/Fonts/
+*.otf

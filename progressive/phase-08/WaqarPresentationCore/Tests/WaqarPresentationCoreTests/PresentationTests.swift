@@ -29,6 +29,13 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.percent(1.7), "١٠٠٪")
         XCTAssertEqual(WaqarArabic.percent(.nan), "٠٪")
     }
+    func testWesternDigitsForHomeNumbers() {
+        XCTAssertEqual(WaqarArabic.westernDigits("٢٨٪"), "28%")
+        XCTAssertEqual(WaqarArabic.westernDigits("٤:٥٠ ص"), "4:50 ص")
+        XCTAssertEqual(WaqarArabic.westernDigits("أقل من ١٪"), "أقل من 1%")
+        XCTAssertEqual(WaqarArabic.westernDigits(WaqarArabic.digits(1234567890)), "1234567890")
+        XCTAssertEqual(WaqarArabic.westernDigits("—"), "—", "non-digits unchanged")
+    }
     func testKhatmaProgressPercentIsTruthfulAtEveryStage() {
         XCTAssertEqual(WaqarArabic.progressPercent(0), "٠٪", "start: nothing confirmed")
         XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من ١٪", "one page is not shown as zero")

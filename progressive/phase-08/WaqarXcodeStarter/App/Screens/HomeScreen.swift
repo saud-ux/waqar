@@ -159,8 +159,11 @@ struct HomeScreen: View {
             .font(.largeTitle.weight(.bold))
             .accessibilityIdentifier("next.prayerName")
         // Counts down by itself; the session moves to the next prayer when this one enters.
+        // Home numbers: thmanyah Sans Bold with Western digits (owner decision D15).
         let countdown = Text(next.time, style: .timer)
-            .font(.title.monospacedDigit().weight(.medium))
+            .environment(\.locale, WaqarArabic.westernDigitsLocale)
+            .font(WaqarBrandFont.numbers(size: 28, relativeTo: .title, weight: .bold,
+                                         fallback: .title.monospacedDigit().weight(.medium)))
             .foregroundStyle(P.accent)
             .accessibilityLabel("الوقت المتبقي")
             .accessibilityIdentifier("next.countdown")
@@ -220,8 +223,9 @@ struct HomeScreen: View {
                 .foregroundStyle(entry.isNext ? P.onAccent.opacity(0.9) : P.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-            Text(entry.time.map { WaqarDates.time($0, timeZone: timeZone) } ?? "—")
-                .font(.subheadline.monospacedDigit().weight(.semibold))
+            Text(entry.time.map { WaqarArabic.westernDigits(WaqarDates.time($0, timeZone: timeZone)) } ?? "—")
+                .font(WaqarBrandFont.numbers(size: 15, relativeTo: .subheadline, weight: .bold,
+                                             fallback: .subheadline.monospacedDigit().weight(.semibold)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.65)
             Circle()
@@ -414,8 +418,9 @@ struct HomeScreen: View {
     private var khatmaCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             WaqarHorizonRing(fraction: session.khatmaFraction) {
-                Text(WaqarArabic.progressPercent(session.khatmaFraction))
-                    .font(.caption.weight(.bold))
+                Text(WaqarArabic.westernDigits(WaqarArabic.progressPercent(session.khatmaFraction)))
+                    .font(WaqarBrandFont.numbers(size: 13, relativeTo: .caption, weight: .bold,
+                                                 fallback: .caption.weight(.bold)))
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .padding(4)
