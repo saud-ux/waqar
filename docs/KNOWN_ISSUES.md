@@ -56,6 +56,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | F22 | Search field: typed Arabic sat on the left with an English keyboard | P06 | **Fixed** (implemented in P06; **macOS CI pending (Actions quota exhausted)**): UIKit field, right-aligned and forced RTL |
 | F23 | Widget rendering on the Home Screen / Lock Screen cannot be driven by XCUITest | P07 | Open: logic is unit-tested; appearance needs Xcode previews or a device check (Phase 07 report, section H) |
 | F24 | Phase 07 is stacked on unmerged Phase 06 (`phase-07` from `phase-06`@70d81a2), and Phase 08 on Phase 07 (`phase-08` from `phase-07`@b945442) | P07/P08 | **Resolved** (D12, 2026-10-29): the three phases merged together in PR #6 (`3b354c4`); no history rewrite |
+| F25 | Qibla dial drawn as a mirror image under the app's RTL layout: clockwise جنوب→شرق→شمال→غرب, Kaaba mark on the wrong side, so the turn direction was reversed (owner screenshots of build 4.1, 2026-11-02) | Qibla | **Fixed in code** (2026-11-02): the dial was forced left-to-right, then replaced by the «المحراب» screen (D18), which is also laid out left-to-right. **Device check pending** |
 | F18 | Prayer and Quran confirm-button styles: prominent buttons inside ink-styled cards need an explicit label colour (caught by a P04 screenshot) | P04 | **Fixed** (P04) |
 
 ## C. Content and rights gates (honest gated beta, D9)

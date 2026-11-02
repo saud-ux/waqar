@@ -64,6 +64,20 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.pages(604), "٦٠٤ صفحات")
         XCTAssertEqual(WaqarArabic.pages(0), "٠ صفحة")
     }
+    func testRelativePrayerTimeAheadAndPassed() {
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 2 * 3600 + 15 * 60), "بعد ساعتين و١٥ دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(3 * 3600 + 5 * 60 + 59)), "منذ ٣ ساعات و٥ دقائق",
+                       "seconds are dropped, never rounded up")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 3600), "بعد ساعة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 3600 + 60), "بعد ساعة ودقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(3600 + 120)), "منذ ساعة ودقيقتين")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 11 * 3600), "بعد ١١ ساعة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(18 * 3600 + 40 * 60)), "منذ ١٨ ساعة و٤٠ دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 10 * 60), "بعد ١٠ دقائق")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 59), "بعد أقل من دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 0), "بعد أقل من دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -30), "منذ أقل من دقيقة")
+    }
     func testAyahCountAgreementForSurahIndex() {
         XCTAssertEqual(WaqarArabic.ayahs(7), "٧ آيات", "al-Fatihah")
         XCTAssertEqual(WaqarArabic.ayahs(3), "٣ آيات", "the shortest surahs")

@@ -38,3 +38,6 @@ progressive/phase-08/WaqarXcodeStarter/App/Resources/** -text
 
 # Official reference responses (SHA-256 in their manifest): store byte-for-byte.
 progressive/phase-07/reference/** -text
+
+# hisnmuslim.com API snapshot (D16): kept byte-for-byte so MANIFEST.json checksums match.
+progressive/phase-04/data/hisnmuslim_snapshot/** -text

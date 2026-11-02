@@ -77,12 +77,26 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
         XCTAssertTrue(result.reciters.allSatisfy { !$0.canStreamWithoutSeparateRightsReview })
     }
 
-    func testNoAdhkarIsReleasedInAnySection() throws {
+    /// Owner decision D16: Hisn al-Muslim (hisnmuslim.com) is released in every section; Quran
+    /// passages inside adhkar resolve against the bundled official text.
+    @MainActor
+    func testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve() throws {
         let catalog = try XCTUnwrap(WaqarContentCatalogs.adhkar())
-        XCTAssertEqual(catalog.entries.count, 34)
+        XCTAssertEqual(catalog.entries.count, 94)
         for section in WaqarAdhkarSection.allCases {
-            XCTAssertTrue(catalog.releasedItems(in: section, verifiedQuranCorpus: true).isEmpty)
+            XCTAssertEqual(catalog.releasedItems(in: section, verifiedQuranCorpus: true).count,
+                           catalog.candidates(in: section).count, "\(section)")
         }
+        let library = WaqarQuranLibrary(bundle: Bundle(for: QuranLibraryOnDeviceTests.self))
+        XCTAssertTrue(library.isAvailable)
+        for item in catalog.entries {
+            for ref in (item.segments ?? []).compactMap(\.quran) {
+                for ayah in ref.fromAyah...ref.toAyah {
+                    XCTAssertNotNil(library.verse(WaqarVerseKey(surah: ref.surah, ayah: ayah)), "\(item.id) \(ref.surah):\(ayah)")
+                }
+            }
+        }
+        XCTAssertTrue(WaqarContentCatalogs.hasReleasedAdhkar)
     }
 
     func testAdhkarCounterCapsAtTargetAndResetsNextLocalDay() async throws {

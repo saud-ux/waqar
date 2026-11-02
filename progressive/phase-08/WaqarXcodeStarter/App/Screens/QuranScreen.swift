@@ -66,7 +66,7 @@ struct QuranScreen: View {
     @ViewBuilder private var sourceCard: some View {
         if library.isAvailable {
             WaqarEmptyState(symbol: "book.closed.fill", title: "المصحف برواية حفص",
-                            explanation: "النص الرسمي من \(WaqarQuranLibrary.datasetLabel)، دون أي تعديل. عرض نصي آية بآية مرتب حسب صفحات المصحف.")
+                            explanation: "النص الرسمي من \(WaqarQuranLibrary.datasetLabel)، دون أي تعديل، في صفحات بإطار المصحف مرتبة حسب صفحاته.")
         } else {
             WaqarEmptyState(symbol: "book.closed.fill", title: "المصحف برواية حفص",
                             explanation: "لن نعرض آيات من مصدر غير موثق. بعد استيراد قاعدة مجمع الملك فهد واجتياز فحوصات الآيات ستظهر صفحات المصحف والبحث والتفسير.")

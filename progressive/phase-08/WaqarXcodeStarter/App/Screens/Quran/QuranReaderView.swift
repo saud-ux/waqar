@@ -10,38 +10,69 @@ enum QuranRoute: Hashable {
     case recitations
 }
 
-/// Verse-by-verse reading mode over the official KFGQPC Hafs text, grouped by Mushaf page.
-/// It is NOT a facsimile of the printed Madinah Mushaf page layout (the dataset's own note says the
-/// verse text is for verse-level display); this is stated on screen and in the docs.
+/// Mushaf-page reader (owner-approved design «أ», 2026-11-02) over the official KFGQPC Hafs text:
+/// cream paper, a gold double frame, surah and juz in the header, the page's verses as justified
+/// paragraphs, and the page number in a medallion. Swipe or use the buttons to turn pages.
+/// Line breaks follow the screen, so it is NOT a facsimile of the printed Madinah page layout
+/// (fifteen fixed lines need the KFGQPC word-layout data); this is stated on screen and in the docs.
 struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var page: Int
     @State private var focus: WaqarVerseKey?
     @State private var confirming = false
     @State private var undoing = false
+    @State private var actionVerse: WaqarVerse?
+
+    private static let paper = Color(hex: 0xFBF6E9)
+    private static let paperEdge = Color(hex: 0xE9DDBF)
+    private static let gold = Color(hex: 0xB5873F)
 
     init(page: Int, focus: WaqarVerseKey?) {
         _page = State(initialValue: min(max(page, 1), 604))
         _focus = State(initialValue: focus)
     }
 
+    /// A page is headings and paragraphs: a new surah closes the running paragraph.
+    private enum Block: Identifiable {
+        case heading(surah: Int)
+        case paragraph([WaqarVerse])
+        var id: String {
+            switch self {
+            case .heading(let surah): return "heading-\(surah)"
+            case .paragraph(let verses): return verses.first?.key.anchorID ?? "empty"
+            }
+        }
+    }
+
+    private func blocks(_ verses: [WaqarVerse]) -> [Block] {
+        var result: [Block] = []
+        var run: [WaqarVerse] = []
+        for verse in verses {
+            if verse.ayah == 1 {
+                if !run.isEmpty { result.append(.paragraph(run)); run = [] }
+                result.append(.heading(surah: verse.surah))
+            }
+            run.append(verse)
+        }
+        if !run.isEmpty { result.append(.paragraph(run)) }
+        return result
+    }
+
     var body: some View {
         let verses = library.page(page)
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
-                    pageHeader(verses).id("page-top")
-                    ForEach(verses, id: \.key) { verse in
-                        if verse.ayah == 1 { surahHeading(verse.surah) }
-                        verseRow(verse)
-                    }
+                VStack(spacing: 18) {
+                    sheet(verses).id("page-top")
                     pageFooter
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
+                .padding(.bottom, 16)
             }
-            .background(WaqarPalette.cream.ignoresSafeArea())
+            .background(Self.paper.ignoresSafeArea())
             .onAppear { reveal(verses, proxy: proxy) }
             .onChange(of: page) { _, _ in
                 focus = nil
@@ -51,13 +82,16 @@ struct QuranReaderView: View {
         }
         .navigationTitle("الصفحة \(WaqarArabic.digits(page))")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Self.paper, for: .navigationBar)
         .toolbar {
+            ToolbarItem(placement: .principal) { titleView(verses) }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     if let first = verses.first { addBookmark(first) }
                 } label: {
                     Image(systemName: isPageBookmarked(verses) ? "bookmark.fill" : "bookmark")
                 }
+                .tint(WaqarPalette.forest)
                 .accessibilityLabel("إضافة علامة مرجعية لهذه الصفحة")
                 .accessibilityIdentifier("reader.bookmarkPage")
             }
@@ -74,63 +108,125 @@ struct QuranReaderView: View {
         }
     }
 
-    private func pageHeader(_ verses: [WaqarVerse]) -> some View {
-        let surahs = Array(Set(verses.map(\.surah))).sorted().map { library.surahTitle($0) }
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("الصفحة \(WaqarArabic.digits(page)) · الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
-                .font(.subheadline.weight(.semibold))
-                .accessibilityIdentifier("reader.pageLabel")
-            Text(surahs.joined(separator: " · "))
+    private func surahNames(_ verses: [WaqarVerse]) -> [String] {
+        Array(Set(verses.map(\.surah))).sorted().map { library.surahTitle($0) }
+    }
+
+    private func titleView(_ verses: [WaqarVerse]) -> some View {
+        VStack(spacing: 0) {
+            Text(surahNames(verses).joined(separator: " · "))
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text("الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
                 .font(.caption)
                 .foregroundStyle(WaqarPalette.muted)
         }
         .foregroundStyle(WaqarPalette.ink)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The framed page: header, verses, page-number medallion on the bottom edge.
+    private func sheet(_ verses: [WaqarVerse]) -> some View {
+        VStack(spacing: 10) {
+            pageHeader(verses)
+            ForEach(blocks(verses)) { block in
+                switch block {
+                case .heading(let surah):
+                    surahHeading(surah)
+                case .paragraph(let run):
+                    paragraph(run).id(block.id)
+                }
+            }
+            Color.clear.frame(height: 18)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .overlay(RoundedRectangle(cornerRadius: 3).stroke(Self.paperEdge, lineWidth: 1).padding(5))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Self.gold, lineWidth: 1.5))
+        .overlay(alignment: .bottom) { pageMedallion.offset(y: 22) }
+        .padding(.bottom, 22)
+    }
+
+    private var pageMedallion: some View {
+        Text(WaqarArabic.digits(page))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(WaqarPalette.forest)
+            .frame(width: 44, height: 44)
+            .background(Self.paper, in: Circle())
+            .overlay(Circle().stroke(Self.gold, lineWidth: 1.5))
+            .accessibilityHidden(true)
+    }
+
+    private func pageHeader(_ verses: [WaqarVerse]) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(surahNames(verses).joined(separator: " · "))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(WaqarPalette.forest)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 8)
+            Text("الصفحة \(WaqarArabic.digits(page)) · الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(WaqarPalette.forest)
+                .accessibilityIdentifier("reader.pageLabel")
+        }
     }
 
     private func surahHeading(_ surah: Int) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             Text(library.surahTitle(surah))
-                .font(.custom(WaqarQuranLibrary.fontName, size: 26, relativeTo: .title2))
-                .padding(.vertical, 8)
+                .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title2))
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
-                .background(WaqarPalette.sageSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(WaqarPalette.sand, lineWidth: 1))
+                .background(WaqarPalette.sageSoft.opacity(0.6), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Self.gold, lineWidth: 1))
                 .accessibilityAddTraits(.isHeader)
             if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
                 Text(basmala)
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 26, relativeTo: .title2))
+                    .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title2))
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("بسم الله الرحمن الرحيم")
             }
         }
         .foregroundStyle(WaqarPalette.ink)
-        .padding(.top, 6)
+        .padding(.top, 4)
     }
 
-    private func verseRow(_ verse: WaqarVerse) -> some View {
-        // Official Uthmani text exactly as published (end-of-ayah mark and number included), plus a
-        // display-only word joiner that keeps the mark on the line of the verse's last word.
-        Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-            .font(.custom(WaqarQuranLibrary.fontName, size: 28, relativeTo: .title2))
-            .lineSpacing(14)
-            .foregroundStyle(WaqarPalette.ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .background(focus == verse.key ? WaqarPalette.sageSoft : .clear,
-                        in: RoundedRectangle(cornerRadius: 10))
-            .id(verse.key.anchorID)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(verse.imlaeiText)
-            .accessibilityValue("\(library.surahTitle(verse.surah))، الآية \(WaqarArabic.digits(verse.ayah))")
-            .contextMenu {
-                Button {
+    /// Official Uthmani text exactly as published (end-of-ayah mark and number included), plus the
+    /// display-only word joiner that keeps the mark on the line of the verse's last word.
+    private func paragraph(_ run: [WaqarVerse]) -> some View {
+        let first = run.first, last = run.last
+        let detail = first.map { "\(library.surahTitle($0.surah))، الآيات \(WaqarArabic.digits($0.ayah)) إلى \(WaqarArabic.digits(last?.ayah ?? $0.ayah))" } ?? ""
+        return WaqarMushafParagraph(
+            runs: run.map { WaqarMushafParagraph.Run(key: $0.key, text: WaqarQuranLibrary.displayText($0.uthmaniText)) },
+            focus: focus,
+            typeSize: typeSize,
+            accessibilityText: run.map(\.imlaeiText).joined(separator: "، "),
+            accessibilityDetail: detail,
+            onTap: { key in focus = (focus == key) ? nil : key },
+            onLongPress: { key in actionVerse = run.first { $0.key == key } },
+            onSwipe: { forward in turn(forward: forward) })
+        .confirmationDialog(actionVerse.map { "\(library.surahTitle($0.surah)) — الآية \(WaqarArabic.digits($0.ayah))" } ?? "",
+                            isPresented: Binding(get: { actionVerse != nil && run.contains { $0.key == actionVerse?.key } },
+                                                 set: { if !$0 { actionVerse = nil } }),
+                            titleVisibility: .visible) {
+            if let verse = actionVerse {
+                Button("حفظ موضع القراءة هنا") {
                     focus = verse.key
                     Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
-                } label: { Label("حفظ موضع القراءة هنا", systemImage: "bookmark.square") }
-                Button { addBookmark(verse) } label: { Label("إضافة علامة مرجعية", systemImage: "bookmark") }
+                }
+                Button("إضافة علامة مرجعية") { addBookmark(verse) }
             }
+            Button("إلغاء", role: .cancel) { }
+        }
+    }
+
+    private func turn(forward: Bool) {
+        let target = page + (forward ? 1 : -1)
+        guard (1...604).contains(target) else { return }
+        page = target
     }
 
     private var pageFooter: some View {
@@ -160,7 +256,7 @@ struct QuranReaderView: View {
             }
             .buttonStyle(.bordered)
             .tint(WaqarPalette.forest)
-            Text("عرض نصي آية بآية من نص مجمع الملك فهد، مرتب حسب صفحات المصحف؛ ليس نسخة مطابقة لتخطيط صفحات مصحف المدينة المطبوع.")
+            Text("نص مجمع الملك فهد مرتب حسب صفحات المصحف. تقسيم الأسطر يتبع عرض الشاشة، فلا يطابق أسطر مصحف المدينة المطبوع. اضغط على آية لتظليلها، واضغط مطولًا لحفظ موضعها، واسحب يمينًا أو يسارًا لتقليب الصفحات.")
                 .font(.caption2)
                 .foregroundStyle(WaqarPalette.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -170,7 +266,12 @@ struct QuranReaderView: View {
 
     private func reveal(_ verses: [WaqarVerse], proxy: ScrollViewProxy) {
         if let focus, verses.contains(where: { $0.key == focus }) {
-            proxy.scrollTo(focus.anchorID, anchor: .top)
+            // Paragraphs are the scroll targets; the focused verse is highlighted inside its paragraph.
+            if let block = blocks(verses).first(where: {
+                if case .paragraph(let run) = $0 { return run.contains { $0.key == focus } } else { return false }
+            }) {
+                proxy.scrollTo(block.id, anchor: .top)
+            }
             Task { await session.saveReadingPosition(surah: focus.surah, ayah: focus.ayah, page: page) }
         } else {
             saveFirstVerse()

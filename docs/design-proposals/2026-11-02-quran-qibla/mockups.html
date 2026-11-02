@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وقار — مقترحات المصحف والقبلة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Mockups of proposals only: drawn with the app's bundled KFGQPC font and the «أُفق» palette. */
+@font-face { font-family: "KFGQPC"; src: url("../../../progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/kfgqpc_hafs_v30.ttf"); }
+:root {
+  --page: #F1F5F3; --card: #fff; --ink: #16302A; --muted: #526C65; --accent: #2C6A5B;
+  --on-accent: #FFF9EC; --gold: #B5873F; --soft: #E0EEE9; --track: #E1EAE6;
+  --paper: #FBF6E9; --paper-edge: #E9DDBF;
+  --ui: "IBM Plex Sans Arabic", "DejaVu Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9e2de; font-family: var(--ui); display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; }
+.phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; background: var(--page); color: var(--ink); flex: none; }
+.status { height: 50px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 30px 6px; font: 600 16px/1 var(--ui); direction: ltr; }
+.quran { font-family: "KFGQPC"; }
+.mark { color: var(--gold); }
+.chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.tabbar { position: absolute; bottom: 0; left: 0; right: 0; height: 84px; background: rgba(255,255,255,.92); border-top: 1px solid var(--track); display: flex; justify-content: space-around; padding-top: 10px; font-size: 11px; color: var(--muted); }
+.tabbar span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tabbar b { font-size: 20px; font-weight: 400; }
+.tabbar .on { color: var(--accent); }
+
+/* Q-A Mushaf page */
+#qa { background: var(--paper); }
+#qa .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 6px; }
+#qa .bar .title { text-align: center; font-size: 13px; color: var(--muted); line-height: 1.4; }
+#qa .bar .title b { display: block; color: var(--ink); font-size: 15px; }
+#qa .sheet { margin: 2px 12px 0; border: 1.5px solid var(--gold); border-radius: 6px; padding: 4px 4px 0; height: 640px; position: relative; }
+#qa .sheet::before { content: ""; position: absolute; inset: 4px; border: 1px solid var(--paper-edge); border-radius: 3px; pointer-events: none; }
+#qa .head { display: flex; justify-content: space-between; font-size: 12px; color: var(--accent); padding: 8px 14px 2px; font-weight: 600; }
+#qa .text { font-size: 19.2px; line-height: 1.98; text-align: justify; text-align-last: center; padding: 2px 14px; color: #1d2a24; }
+#qa .hl { background: linear-gradient(transparent 18%, rgba(181,135,63,.20) 18%, rgba(181,135,63,.20) 92%, transparent 92%); border-radius: 4px; }
+#qa .pnum { position: absolute; bottom: -21px; left: 50%; transform: translateX(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; font-size: 15px; color: var(--accent); background: var(--paper); }
+#qa .foot { position: absolute; bottom: 90px; left: 12px; right: 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+#qa .rail { flex: 1; height: 4px; background: var(--paper-edge); border-radius: 4px; position: relative; direction: rtl; }
+#qa .rail i { position: absolute; right: 0; top: 0; bottom: 0; width: 3.8%; background: var(--accent); border-radius: 4px; }
+#qa .tabbar { background: #F6EFDD; border-color: var(--paper-edge); }
+
+/* Q-B verse by verse */
+#qb .bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 8px; }
+#qb .seg { margin: 0 16px 10px; background: var(--track); border-radius: 12px; display: flex; padding: 3px; font-size: 13px; }
+#qb .seg span { flex: 1; text-align: center; padding: 6px; border-radius: 9px; color: var(--muted); }
+#qb .seg .on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+#qb .list { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+#qb .v { background: #fff; border-radius: 20px; padding: 12px 14px 10px; }
+#qb .v.cur { background: #f7f1e3; outline: 1.5px solid rgba(181,135,63,.55); }
+#qb .vt { font-size: 22px; line-height: 2; }
+#qb .vm { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 12px; color: var(--muted); }
+#qb .num { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+#qb .acts { display: flex; gap: 14px; font-size: 15px; color: var(--accent); }
+#qb .acts .off { color: #b9c7c2; }
+
+/* Q-C calm night reading */
+#qc { background: #0F1E1A; color: #EDE6D3; }
+#qc .pill { display: flex; margin: 6px auto 0; width: max-content; background: rgba(237,230,211,.08); border: 1px solid rgba(237,230,211,.12); color: #cfc7b2; }
+#qc .text { font-size: 25px; line-height: 2.2; text-align: justify; text-align-last: center; padding: 16px 22px; color: #EDE6D3; }
+#qc .mark { color: #d6b675; }
+#qc .sheetx { position: absolute; left: 10px; right: 10px; bottom: 10px; background: #19302A; border-radius: 28px; padding: 14px 18px 18px; border: 1px solid rgba(237,230,211,.1); }
+#qc .grab { width: 40px; height: 5px; border-radius: 3px; background: rgba(237,230,211,.25); margin: 0 auto 12px; }
+#qc .row { display: flex; gap: 8px; margin-bottom: 14px; }
+#qc .sw { flex: 1; border-radius: 14px; padding: 10px 6px; text-align: center; font-size: 13px; border: 1.5px solid transparent; }
+#qc .sw .aa { font-family: "KFGQPC"; font-size: 22px; display: block; line-height: 1.3; }
+#qc .size { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #cfc7b2; }
+#qc .size .tr { flex: 1; height: 4px; background: rgba(237,230,211,.18); border-radius: 4px; position: relative; }
+#qc .size .tr i { position: absolute; right: 0; width: 64%; top: 0; bottom: 0; background: #d6b675; border-radius: 4px; }
+#qc .size .tr b { position: absolute; right: 64%; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: #EDE6D3; transform: translateX(50%); }
+
+/* Qibla shared */
+.qhead { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; }
+.qtitle { font-size: 19px; font-weight: 700; }
+.big { font-size: 56px; font-weight: 600; text-align: center; line-height: 1; letter-spacing: -1px; }
+.sub { text-align: center; font-size: 13px; }
+
+#ka { background: linear-gradient(#11292a, #12322a 40%, #0d241e); color: #F6F1DF; }
+#ka .status { color: #F6F1DF; }
+#ka .state { text-align: center; margin-top: 8px; }
+#ka .state b { display: block; font-size: 22px; }
+#ka .turn { display: inline-flex; gap: 8px; align-items: center; margin-top: 8px; background: rgba(233,184,114,.16); color: #f2cd92; border: 1px solid rgba(233,184,114,.35); padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+#ka .dial { width: 330px; margin: 14px auto 0; }
+#ka .facts { display: flex; justify-content: space-around; margin: 10px 18px 0; text-align: center; font-size: 12px; color: rgba(246,241,223,.7); }
+#ka .facts b { display: block; font-size: 22px; color: #F6F1DF; font-weight: 600; }
+#ka .acc { margin: 16px 18px 0; display: flex; gap: 8px; align-items: center; font-size: 12px; color: rgba(246,241,223,.75); background: rgba(246,241,223,.06); border-radius: 14px; padding: 10px 12px; }
+#ka .dot { width: 8px; height: 8px; border-radius: 50%; background: #9fcfae; flex: none; }
+
+#kb { background: var(--page); }
+#kb .card { margin: 14px 16px 0; background: #fff; border-radius: 28px; padding: 18px 18px 22px; text-align: center; box-shadow: 0 10px 30px rgba(22,48,42,.08); }
+#kb .card .lead { font-size: 26px; font-weight: 700; margin: 6px 0 2px; }
+#kb .card .deg { color: var(--accent); font-weight: 700; font-size: 40px; }
+#kb .arrow { width: 290px; margin: 6px auto 0; }
+#kb .hint { margin: 14px 22px 0; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.7; }
+#kb .mini { margin: 14px 16px 0; display: flex; gap: 10px; }
+#kb .mini div { flex: 1; background: #fff; border-radius: 18px; padding: 10px; text-align: center; font-size: 12px; color: var(--muted); }
+#kb .mini b { display: block; color: var(--ink); font-size: 18px; }
+
+#kc { background: var(--page); }
+#kc .sky { height: 430px; position: relative; background: linear-gradient(#5b7fa8, #8fb3c9 45%, #e8c9a2 78%, #f1f5f3); }
+#kc .status { color: #fff; }
+#kc .qhead { color: #fff; }
+#kc .city { color: #fff; text-align: center; font-size: 14px; opacity: .9; }
+#kc .tapewrap { position: absolute; top: 120px; left: 16px; right: 16px; }
+#kc .scene { position: absolute; bottom: 0; left: 0; right: 0; height: 170px; }
+#kc .panel { margin: -40px 16px 0; position: relative; background: #fff; border-radius: 28px; padding: 18px; text-align: center; box-shadow: 0 10px 30px rgba(22,48,42,.1); }
+#kc .panel .lead { font-size: 24px; font-weight: 700; }
+#kc .panel .turn { color: var(--gold); font-weight: 700; font-size: 18px; margin-top: 2px; }
+#kc .row { display: flex; justify-content: space-around; margin-top: 14px; border-top: 1px solid var(--track); padding-top: 12px; font-size: 12px; color: var(--muted); }
+#kc .hint { margin: 16px 26px 0; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.7; }
+#kc .row b { display: block; font-size: 22px; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- Q-A: Mushaf page -->
+<section class="phone" id="qa">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="bar">
+    <span class="iconbtn" style="color:var(--accent)">›</span>
+    <div class="title"><b>سورة البقرة</b>الجزء الثاني · الحزب ٣</div>
+    <span class="iconbtn" style="color:var(--accent)">⋯</span>
+  </div>
+  <div class="sheet">
+    <div class="head"><span>البقرة</span><span>الجزء ٢</span></div>
+    <div class="text quran" id="qa-text"></div>
+    <div class="pnum">٢٣</div>
+  </div>
+  <div class="tabbar"><span class="on"><b>⌂</b>الرئيسية</span><span class="on"><b>❏</b>القرآن</span><span><b>✦</b>الأذكار</span><span><b>☾</b>الصلاة</span><span><b>▦</b>المزيد</span></div>
+</section>
+
+<!-- Q-B: verse by verse -->
+<section class="phone" id="qb">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="bar">
+    <span class="iconbtn" style="color:var(--accent)">›</span>
+    <div style="text-align:center;font-size:13px;color:var(--muted)"><b style="display:block;color:var(--ink);font-size:16px">سورة البقرة</b>الصفحة ٢٣ · الجزء ٢</div>
+    <span class="iconbtn" style="color:var(--accent)">Aa</span>
+  </div>
+  <div class="seg"><span>صفحة</span><span class="on">آية آية</span></div>
+  <div class="list" id="qb-list"></div>
+</section>
+
+<!-- Q-C: calm night reading -->
+<section class="phone" id="qc">
+  <div class="status" style="color:#EDE6D3"><span>11:10</span><span>5G ▮</span></div>
+  <div class="chip pill">البقرة · الصفحة ٢٣ · الجزء ٢</div>
+  <div class="text quran" id="qc-text"></div>
+  <div class="sheetx">
+    <div class="grab"></div>
+    <div class="row">
+      <div class="sw" style="background:#FBF6E9;color:#1d2a24"><span class="aa">بِسۡمِ</span>ورقي</div>
+      <div class="sw" style="background:#fff;color:#1d2a24"><span class="aa">بِسۡمِ</span>أبيض</div>
+      <div class="sw" style="background:#0F1E1A;color:#EDE6D3;border-color:#d6b675"><span class="aa">بِسۡمِ</span>ليلي</div>
+    </div>
+    <div class="size"><span style="font-size:12px">ص</span><div class="tr"><i></i><b></b></div><span style="font-size:20px">ص</span></div>
+  </div>
+</section>
+
+<!-- K-A: corrected compass -->
+<section class="phone" id="ka">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="qhead"><span class="iconbtn" style="background:rgba(246,241,223,.1)">›</span><span class="qtitle">القبلة</span><span style="width:40px"></span></div>
+  <div class="state"><b id="ka-state"></b><span class="turn" id="ka-turn"></span></div>
+  <div class="dial" id="ka-dial"></div>
+  <div class="facts">
+    <div><b id="ka-bearing"></b>اتجاه القبلة</div>
+    <div><b id="ka-dist"></b>المسافة إلى مكة</div>
+    <div><b>الزلفي</b>موقعك</div>
+  </div>
+  <div class="acc"><span class="dot"></span>دقة البوصلة جيدة (±١٠°). أبعد الهاتف عن المعادن للحصول على أفضل قراءة.</div>
+</section>
+
+<!-- K-B: single arrow -->
+<section class="phone" id="kb">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="qhead"><span class="iconbtn" style="background:#fff;color:var(--accent)">›</span><span class="qtitle">القبلة</span><span style="width:40px"></span></div>
+  <div class="card">
+    <div class="sub" style="color:var(--muted)">الزلفي · القبلة <span dir="ltr">٢٢٤°</span> من الشمال</div>
+    <div class="lead" id="kb-lead"></div>
+    <div class="deg" id="kb-deg"></div>
+    <div class="arrow" id="kb-arrow"></div>
+  </div>
+  <div class="hint">أمسك الهاتف مستويًا أمامك ثم استدر حتى يشير السهم إلى الأعلى. يهتز الهاتف عند المحاذاة.</div>
+  <div class="mini"><div><b><span dir="ltr">٢٢٤°</span></b>زاوية القبلة</div><div><b id="kb-dist"></b>إلى مكة</div><div><b><span dir="ltr">±١٠°</span></b>دقة البوصلة</div></div>
+</section>
+
+<!-- K-C: horizon tape -->
+<section class="phone" id="kc">
+  <div class="sky">
+    <div class="status"><span>11:10</span><span>5G ▮</span></div>
+    <div class="qhead"><span class="iconbtn" style="background:rgba(0,0,0,.18);color:#fff">›</span><span class="qtitle">القبلة</span><span style="width:40px"></span></div>
+    <div class="city">الزلفي</div>
+    <div class="tapewrap" id="kc-tape"></div>
+    <svg class="scene" viewBox="0 0 390 170" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 Q 100 96 200 112 T 390 104 V170 H0Z" fill="#c9d8cf" opacity=".7"/>
+      <g fill="#2b4a40">
+        <rect x="128" y="50" width="9" height="80"/><path d="M126 50 L132.5 34 L139 50Z"/>
+        <rect x="253" y="50" width="9" height="80"/><path d="M251 50 L257.5 34 L264 50Z"/>
+        <path d="M150 130 V100 Q150 64 195 60 Q240 64 240 100 V130Z"/>
+        <rect x="190" y="44" width="2" height="18"/>
+      </g>
+      <g fill="#ffe3a3"><rect x="176" y="104" width="7" height="12" rx="3"/><rect x="192" y="104" width="7" height="12" rx="3"/><rect x="208" y="104" width="7" height="12" rx="3"/></g>
+      <path d="M0 140 Q 195 118 390 140 V170 H0Z" fill="#f1f5f3"/>
+    </svg>
+  </div>
+  <div class="panel">
+    <div class="lead" id="kc-lead"></div>
+    <div class="turn" id="kc-turn"></div>
+    <div class="row"><div><b><span dir="ltr">٢٢٤°</span></b>اتجاه القبلة</div><div><b id="kc-dist"></b>إلى مكة</div><div><b>جيدة</b>دقة البوصلة</div></div>
+  </div>
+  <div class="hint">حرّك الهاتف حتى تقف الكعبة فوق الخط الأبيض. يهتز الهاتف ويتوهّج الخط عند المحاذاة.</div>
+  <div class="hint" style="margin-top:8px">الزاوية محسوبة من موقعك إلى الكعبة، والمحاذاة الحية تعتمد على حساس الهاتف.</div>
+</section>
+
+<script src="page23.js"></script>
+<script src="qibla.js"></script>
+<script>
+const Q = window.WaqarQibla, ar = Q.ar;
+// Official KFGQPC Uthmani text exactly as bundled; a no-break space keeps each end-of-ayah mark on its line.
+const verse = (v) => v.t.replace(/ (?=۝)/g, " ");
+const flow = PAGE23.map(v => `<span class="${v.a === 152 ? "hl" : ""}">${verse(v)}</span>`).join(" ");
+document.getElementById("qa-text").innerHTML = flow;
+document.getElementById("qc-text").innerHTML = PAGE23.slice(5).map(verse).join(" ");
+document.getElementById("qb-list").innerHTML = PAGE23.slice(4, 8).map(v => `
+  <div class="v ${v.a === 152 ? "cur" : ""}">
+    <div class="vt quran">${verse(v)}</div>
+    <div class="vm"><span class="num">${ar(v.a)}</span>
+      ${v.a === 152 ? '<span style="color:var(--gold);font-weight:600">آخر موضع قراءة</span>' : "<span></span>"}
+      <span class="acts"><span>⚐</span><span>⧉</span><span class="off" title="الاستماع متوقف حتى تُعتمد الحقوق">▶</span></span></div>
+  </div>`).join("");
+
+// Zulfi from the bundled city list; phone currently facing 200° (Qibla is to the right).
+const ZULFI = { lat: 26.29945, lon: 44.81536 };
+const qibla = Q.bearing(ZULFI.lat, ZULFI.lon);
+const heading = Number(new URLSearchParams(location.search).get("h") ?? 200);
+const dist = ar(Math.round(Q.distanceKm(ZULFI.lat, ZULFI.lon) / 10) * 10) + " كم";
+const dev = Q.shortest(qibla, heading), g = Q.guidance(dev);
+document.getElementById("ka-dial").innerHTML = Q.compass(heading, qibla, { arc: true });
+document.getElementById("ka-state").textContent = g.aligned ? g.text : "الكعبة إلى يمينك";
+document.getElementById("ka-turn").textContent = g.aligned ? "✓ محاذاة" : `${g.text} ${g.turn}`;
+document.getElementById("ka-bearing").textContent = "\u2066" + ar(Math.round(qibla)) + "°\u2069";
+document.getElementById("ka-dist").textContent = dist;
+document.getElementById("kb-arrow").innerHTML = Q.arrow(heading, qibla);
+document.getElementById("kb-lead").textContent = g.aligned ? g.text : g.text;
+document.getElementById("kb-deg").textContent = g.aligned ? "✓" : g.turn;
+document.getElementById("kb-dist").textContent = dist;
+document.getElementById("kc-tape").innerHTML = Q.tape(heading, qibla);
+document.getElementById("kc-lead").textContent = g.aligned ? g.text : "الكعبة إلى يمينك";
+document.getElementById("kc-turn").textContent = g.aligned ? "" : `${g.text} ${g.turn}`;
+document.getElementById("kc-dist").textContent = dist;
+</script>
+</body>
+</html>

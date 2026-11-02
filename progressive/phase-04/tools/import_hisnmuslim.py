@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Builds the bundled adhkar dataset from the hisnmuslim.com API snapshot (owner decision D16).
+
+* Input: `data/hisnmuslim_snapshot/` (raw API JSON as downloaded, checksums in MANIFEST.json) and
+  the bundled official KFGQPC Hafs database.
+* Text outside ﴿…﴾ is kept exactly as the site publishes it; only runs of whitespace are collapsed.
+* Every ﴿…﴾ passage must match whole consecutive verses of the official text (spelling and
+  diacritics ignored for the comparison). It is then stored as a verse reference, so the app shows
+  the KFGQPC Uthmani text, never the site's spelling. A passage that is not whole verses stays as
+  the site's text only when it is listed in QURAN_KEPT_AS_TEXT with the reason; any other mismatch
+  stops the build. Nothing is guessed.
+* The repetition count is the site's REPEAT field, unchanged.
+
+Run: python3 progressive/phase-04/tools/import_hisnmuslim.py [--check]
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "data" / "hisnmuslim_snapshot"
+QURAN_DB = ROOT.parents[0] / "phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite"
+OUTPUTS = [ROOT / "data/waqar_adhkar_candidates_ar.json",
+           ROOT / "Sources/WaqarAdhkarCore/Resources/waqar_adhkar_candidates_ar.json"]
+RELEASE = ROOT / "data/public_release.json"
+
+REVIEW_DATE = "2026-11-02"
+REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D16"
+EVIDENCE_URL = "https://hisnmuslim.com/api/husn.json"
+SITE = "https://hisnmuslim.com"
+RISALA = "https://risala.prh.gov.sa/ar/content/51"
+MOIA = "https://ebook.moia.gov.sa/lib/book/77"
+
+# (category id, Arabic title, Hisn chapter, counter reset bucket). Same categories as before, plus
+# «الذهاب إلى المسجد» (chapter 12) in the mosque section.
+CATEGORIES = [
+    ("wake", "أذكار الاستيقاظ", 1, "other"),
+    ("restroom_entry", "دخول الخلاء", 6, "other"),
+    ("restroom_exit", "الخروج من الخلاء", 7, "other"),
+    ("wudu_before", "قبل الوضوء", 8, "other"),
+    ("wudu_after", "بعد الوضوء", 9, "other"),
+    ("home_exit", "الخروج من المنزل", 10, "other"),
+    ("home_entry", "دخول المنزل", 11, "other"),
+    ("mosque_going", "الذهاب إلى المسجد", 12, "other"),
+    ("mosque_entry", "دخول المسجد", 13, "other"),
+    ("mosque_exit", "الخروج من المسجد", 14, "other"),
+    ("after_prayer", "أذكار بعد الصلاة", 25, "after_prayer"),
+    ("morning", "أذكار الصباح", 27, "morning"),
+    ("evening", "أذكار المساء", 27, "evening"),
+    ("sleep", "أذكار النوم", 28, "sleep"),
+    ("distress", "دعاء الكرب", 35, "other"),
+    ("rain", "دعاء نزول المطر", 64, "other"),
+    ("iftar", "دعاء الإفطار", 68, "other"),
+    ("food", "قبل الطعام", 69, "other"),
+    ("travel", "دعاء السفر", 96, "other"),
+]
+
+# Chapter 27 serves both morning and evening. The site's own text marks this item as said in the
+# evening («ثلاثَ مرَّاتٍ إذا أمسى»), so it is left out of the morning list.
+EVENING_ONLY = {97}
+
+# ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
+QURAN_KEPT_AS_TEXT = {
+    (110, "الم"): "surah name reference («يقرأ الم تنزيل السجدة»), not a recited passage",
+}
+
+DIACRITICS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
+
+
+def norm(text: str) -> str:
+    """Letters only, for comparison: no diacritics, no hamza or alef, unified ta marbuta/ya."""
+    t = DIACRITICS.sub("", text)
+    for src, dst in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ٱ", "ا"), ("ى", "ي"), ("ة", "ه"),
+                     ("ؤ", ""), ("ئ", ""), ("ء", ""), ("ا", "")):
+        t = t.replace(src, dst)
+    return re.sub(r"[^ء-ي]", "", t)
+
+
+def load_quran():
+    con = sqlite3.connect(QURAN_DB)
+    rows = con.execute("select sura, aya, imlaei, uthmani, sura_name_ar from verse order by sura, aya").fetchall()
+    surahs: dict[int, list[tuple[int, str, list[str]]]] = {}
+    names: dict[int, str] = {}
+    for sura, aya, imlaei, uthmani, name in rows:
+        words = imlaei.split()
+        # The Uthmani line is the same words plus the end-of-verse mark, so word N is the same word
+        # in both; checked here because a passage may start mid-verse (fromWord).
+        aligned = len(uthmani.split()) == len(words) + 1
+        surahs.setdefault(sura, []).append((aya, norm(imlaei), words if aligned else []))
+        names[sura] = name
+    return surahs, names
+
+
+def match_passage(passage: str, surahs) -> list[tuple[int, int, int, int]]:
+    """All (surah, from, to, fromWord) equal to the passage: whole verses, where the first verse may
+    start at a word boundary (fromWord, 1-based; 1 = the whole verse). The last verse is always whole."""
+    target = norm(passage.replace("*", " "))
+    found = []
+    for sura, verses in surahs.items():
+        for i in range(len(verses)):
+            words = verses[i][2]
+            starts = [(1, verses[i][1])] + [(w + 1, norm(" ".join(words[w:]))) for w in range(1, len(words))]
+            for from_word, first in starts:
+                acc = first
+                for j in range(i, len(verses)):
+                    if j > i:
+                        acc += verses[j][1]
+                    if not acc or len(acc) > len(target) or not target.startswith(acc):
+                        break
+                    if acc == target:
+                        found.append((sura, verses[i][0], verses[j][0], from_word))
+                        break
+    return found
+
+
+def clean(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def ar_digits(n: int) -> str:
+    return str(n).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+
+
+def passage_title(ref, names) -> str:
+    sura, a, b = ref["surah"], ref["fromAyah"], ref["toAyah"]
+    if (sura, a, b) == (2, 255, 255):
+        return "آية الكرسي"
+    if (sura, a, b) == (2, 285, 286):
+        return "خاتمة سورة البقرة"
+    name = DIACRITICS.sub("", unicodedata.normalize("NFC", names[sura]))
+    return f"سورة {name}" if a == 1 else f"{name} {ar_digits(a)}–{ar_digits(b)}"
+
+
+def text_title(text: str) -> str:
+    """First words of the recited part: inside the first ((…)) when the site marks one."""
+    quoted = re.search(r"\(\((.*?)(\)\)|$)", text, flags=re.S)
+    words = re.sub(r"\([^()]*\)|[()\[\]«»:.،,؛]", " ", DIACRITICS.sub("", quoted.group(1) if quoted else text)).split()
+    if not words:  # the whole text is one (…) group: keep its words
+        words = re.sub(r"[()\[\]«»:.،,؛]", " ", DIACRITICS.sub("", text)).split()
+    return " ".join(words[:6]) + ("…" if len(words) > 6 else "")
+
+
+def segments_for(item, surahs, problems):
+    parts = re.split(r"﴿(.*?)﴾", item["ARABIC_TEXT"], flags=re.S)
+    segments = []
+    for index, part in enumerate(parts):
+        if index % 2 == 0:
+            if clean(part):
+                segments.append({"text": clean(part)})
+            continue
+        key = (item["ID"], clean(part))
+        if key in QURAN_KEPT_AS_TEXT:
+            segments.append({"text": "﴿" + clean(part) + "﴾"})
+            continue
+        matches = match_passage(part, surahs)
+        if len(matches) != 1:
+            problems.append(f"item {item['ID']}: passage {clean(part)[:40]}… matched {matches}")
+            continue
+        sura, a, b, from_word = matches[0]
+        ref = {"surah": sura, "fromAyah": a, "toAyah": b}
+        if from_word > 1:
+            ref["fromWord"] = from_word
+        segments.append({"quran": ref})
+    # Merge neighbouring text pieces created by the split.
+    merged = []
+    for seg in segments:
+        if merged and "text" in seg and "text" in merged[-1]:
+            merged[-1]["text"] = clean(merged[-1]["text"] + " " + seg["text"])
+        else:
+            merged.append(seg)
+    return merged
+
+
+def main() -> int:
+    manifest = json.loads((SNAPSHOT / "MANIFEST.json").read_text(encoding="utf-8"))
+    for name, digest in manifest["sha256"].items():
+        actual = hashlib.sha256((SNAPSHOT / name).read_bytes()).hexdigest()
+        if actual != digest:
+            print(f"FAIL checksum {name}")
+            return 1
+    surahs, names = load_quran()
+    problems: list[str] = []
+    entries = []
+    for cat_id, cat_title, chapter, _ in CATEGORIES:
+        raw = json.loads((SNAPSHOT / f"{chapter}.json").read_text(encoding="utf-8-sig"))
+        chapter_title, items = next(iter(raw.items()))
+        for item in items:
+            if cat_id == "morning" and item["ID"] in EVENING_ONLY:
+                continue
+            segments = segments_for(item, surahs, problems)
+            refs = [s["quran"] for s in segments if "quran" in s]
+            if refs:
+                title = " و".join(passage_title(r, names) for r in refs)
+            elif len(items) == 1:  # a one-dhikr chapter is named by the chapter
+                title = cat_title
+            else:
+                title = text_title(item["ARABIC_TEXT"])
+            entries.append({
+                "id": f"{cat_id.upper()}_H{item['ID']}",
+                "categoryId": cat_id,
+                "titleAr": title,
+                "bodyAr": None,
+                "quranRef": None,
+                "segments": segments,
+                "repeatCount": int(item["REPEAT"]),
+                "source": {
+                    "work": "حصن المسلم من أذكار الكتاب والسنة",
+                    "author": "سعيد بن علي بن وهف القحطاني",
+                    "chapterNumber": chapter,
+                    "governmentReference": RISALA,
+                    "secondaryGovernmentReference": MOIA,
+                    "onlineSource": f"{SITE}/i/ar/{chapter}",
+                    "onlineItemId": item["ID"],
+                },
+                "review": {"textStatus": "approved", "repeatStatus": "approved",
+                           "reviewer": REVIEWER, "reviewDate": REVIEW_DATE},
+                "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
+                "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}",
+                "publishApproved": True,
+            })
+    if problems:
+        print("FAIL: Quran passages that are not whole official verses:\n  " + "\n  ".join(problems))
+        return 1
+    dataset = {
+        "schemaVersion": 2,
+        "datasetId": f"waqar-hisnmuslim-ar-{manifest['fetchedOn']}",
+        "generatedOn": REVIEW_DATE,
+        "language": "ar",
+        "publicationStatus": "OWNER_APPROVED_D16",
+        "primaryGovernmentSource": RISALA,
+        "secondaryGovernmentSource": MOIA,
+        "limitations": ("Text from the hisnmuslim.com public API snapshot of "
+                        f"{manifest['fetchedOn']}; approved for publication by the app owner (D16). "
+                        "No word-by-word scholarly proofreading is recorded and the site states no "
+                        "written licence. Quran passages are shown from the bundled KFGQPC text."),
+        "categories": [{"id": c, "titleAr": t, "hisnChapterNumber": n, "resetBucket": b}
+                       for c, t, n, b in CATEGORIES],
+        "entries": entries,
+    }
+    body = json.dumps(dataset, ensure_ascii=False, indent=1) + "\n"
+    release = json.dumps({"schemaVersion": 2, "status": "owner_approved_D16",
+                          "entries": [e["id"] for e in entries]}, ensure_ascii=False, indent=1) + "\n"
+    if "--check" in sys.argv:
+        stale = [str(p) for p in OUTPUTS if p.read_text(encoding="utf-8") != body]
+        if RELEASE.read_text(encoding="utf-8") != release:
+            stale.append(str(RELEASE))
+        if stale:
+            print("FAIL: regenerate, outdated: " + ", ".join(stale))
+            return 1
+    else:
+        for path in OUTPUTS:
+            path.write_text(body, encoding="utf-8")
+        RELEASE.write_text(release, encoding="utf-8")
+    quran = sum(1 for e in entries for s in e["segments"] if "quran" in s)
+    print(f"PASS: {len(entries)} adhkar in {len(CATEGORIES)} categories, {quran} Quran passages "
+          f"from the official text, snapshot {manifest['fetchedOn']} checksums verified")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

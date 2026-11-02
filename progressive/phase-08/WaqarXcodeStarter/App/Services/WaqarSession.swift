@@ -613,7 +613,7 @@ final class WaqarSession: ObservableObject {
                                                         performedToday: performed, readingPosition: readingPosition,
                                                         surahName: readingPosition.flatMap { surahName($0.surahNumber) },
                                                         khatmaPagesConfirmed: confirmedPages,
-                                                        adhkarReleased: false)   // 0 adhkar released (review + rights gate)
+                                                        adhkarReleased: WaqarContentCatalogs.hasReleasedAdhkar)
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot
