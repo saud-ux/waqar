@@ -32,6 +32,7 @@ The protected files (`config/`, `13_*`, `14_*`) are not edited to record new dec
 | D11 | 2026-10-26 | Git authentication uses **Git Credential Manager only**; the plaintext `~/.git-credentials` was removed after GCM-only auth was verified. The owner rotates the token after the Phase 01 PR opens | owner, Phase 01 | P01 |
 | D12 | 2026-10-29 | Phases 06–08 land together as **one PR from `phase-08` into `main`** (exception to D7's one PR per phase). The three phases are stacked and were tested together on macOS ([run 40848348645](https://github.com/saud-ux/waqar/actions/runs/40848348645)); one PR run fits the Actions budget. The owner asked Claude to open and merge it once its CI is green | owner, 2026-10-29 | P06–P08 |
 | D13 | 2026-10-31 | The app stays **portrait only**, even when the iPhone is rotated (`UIRequiresFullScreen` set). The approved designs are portrait | owner, 2026-10-31 | P09 |
+| D14 | 2026-11-02 | **New Home design «أُفق»**, light aqua-green tone, replaces the previous Home composition. Other tabs keep the forest/sage/ivory/sand palette until their own redesign is approved. Mockup and notes: [`docs/design-proposals/2026-11-02/`](design-proposals/2026-11-02/README_AR.md) | owner, 2026-11-02 | Home |
 
 ### D10 — City selection and location coverage
 
