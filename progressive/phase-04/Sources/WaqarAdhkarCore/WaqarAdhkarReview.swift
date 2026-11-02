@@ -28,7 +28,7 @@ public extension AdhkarItem {
     }
 }
 
-/// The six owner-approved user-facing sections. Source chapters (18 in the candidate corpus)
+/// The six owner-approved user-facing sections. Source chapters (19 categories since D16)
 /// are mapped explicitly; an unmapped source category is reported, never guessed.
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
     case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas
@@ -52,7 +52,7 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .evening: return ["evening"]
         case .afterPrayer: return ["after_prayer"]
         case .sleepAndWaking: return ["sleep", "wake"]
-        case .mosque: return ["mosque_entry", "mosque_exit"]
+        case .mosque: return ["mosque_going", "mosque_entry", "mosque_exit"]
         case .variousDuas: return ["restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                                    "home_entry", "distress", "travel", "iftar", "rain", "food"]
         }

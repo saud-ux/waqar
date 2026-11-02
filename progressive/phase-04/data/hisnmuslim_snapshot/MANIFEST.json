@@ -1,0 +1,26 @@
+{
+ "source": "https://hisnmuslim.com/api/ar/{chapter}.json (index: https://hisnmuslim.com/api/ar/husn_ar.json)",
+ "fetchedOn": "2026-11-02",
+ "note": "Raw responses as downloaded, unmodified.",
+ "sha256": {
+  "1.json": "2058602720faa60454501a74a217b62c5e10d4ccdae26343a5a2c8b6e2e78d13",
+  "10.json": "74baeed1928f4dc6690c845e7f49d9b781957fb0f8653e50eb401a0045176a81",
+  "11.json": "5a836af2659484d4d9c20a7bb128ec90cc3646c9157c30c4235025f945ab5519",
+  "12.json": "89df2760c5652739741a1dd77287c1ad346c869cd9f748ce526b12bbacc00e92",
+  "13.json": "a7daa5d33a9af4e6cbf42b8cf8e215ceed256021c195bf0835751b97bdc6b3fe",
+  "14.json": "c002efa8b84b9f942f54947e06000ae425482c8db61630821b7dc34b904dd6d3",
+  "25.json": "4fba964763cb094a26c4adf811a12e1172e31034edc27429f6b8d75ccf004809",
+  "27.json": "64cd10f23a2e98c8bf17aac1efa2ccbd268bece799b91dbf1e3b91ffeec8dbc1",
+  "28.json": "c6be847bfa7804e6b2b10b7e01e3d6d13d0fcb2b3bee43778e10058ba8b7ae48",
+  "35.json": "9b2b21e75648b381723f99b2d7069238bbdea2ba4f40aa8c2df790e16df2ef32",
+  "6.json": "a7163e9cdc906a2b55c4204ea74771b2c0347008a1a19bec17a7f17de9805f54",
+  "64.json": "e15e4663da9ba2696c16b9b92f423977f0bb454dd22dbdd82e8f0add0896f6ee",
+  "68.json": "92fcc24b7761fbb5f365b4a7b9f091ec231d2e59ce8a2ec0cb50b4365b703715",
+  "69.json": "46f5701257728fe271095372fd9bee0639715da0cd84a00901e9b1d88a04a90f",
+  "7.json": "cdb995d311a416945e3df1a055b5ff614565191bd5e322a0eb8684cf05b31eb2",
+  "8.json": "691d1ff47d100f4fe41a3485338961c19adb02bb1d4def4e1f4d9fbadffb181e",
+  "9.json": "f3ab95dc4b54f32faf3892e3304aa6f7a6c08eab0b4f9ab0051ae7208d7f5e74",
+  "96.json": "53db51850fb7edf6e0c6f5b375c0385ed47a30660597c833b9c4418893da5876",
+  "husn_ar.json": "d48599a7ede75e9299c063729af1ea153b46767306c512eac7a6fec5e4c4c797"
+ }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وقار — القبلة، الجولة الثانية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root { --ink: #16302A; --muted: #526C65; --accent: #2C6A5B; --gold: #B5873F; --page: #F1F5F3; --ui: "IBM Plex Sans Arabic", "DejaVu Sans", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9e2de; font-family: var(--ui); display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; }
+.phone { width: 390px; height: 844px; border-radius: 44px; overflow: hidden; position: relative; color: var(--ink); flex: none; }
+.status { height: 50px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 30px 6px; font: 600 16px/1 var(--ui); direction: ltr; }
+.qhead { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; }
+.qtitle { font-size: 19px; font-weight: 700; }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.lead { text-align: center; font-size: 26px; font-weight: 700; margin-top: 8px; }
+.turn { text-align: center; font-size: 17px; font-weight: 600; margin-top: 2px; }
+.facts { display: flex; justify-content: space-around; margin: 18px 18px 0; text-align: center; font-size: 12px; }
+.facts b { display: block; font-size: 20px; }
+
+#kd { background: linear-gradient(#0b1d27, #10293a 50%, #0b1d27); color: #EAF3FA; }
+#kd .viz { width: 340px; margin: 18px auto 0; }
+#kd .turn { color: #f0c674; }
+#kd .facts { color: rgba(234,243,250,.65); }
+#kd .facts b { color: #EAF3FA; }
+
+#ke { background: #111; color: #fff; }
+#ke .cam { position: absolute; inset: 0; }
+#ke .top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: linear-gradient(rgba(0,0,0,.45), transparent); padding-bottom: 30px; }
+#ke .sheet { position: absolute; left: 12px; right: 12px; bottom: 16px; background: rgba(255,255,255,.94); color: var(--ink); border-radius: 28px; padding: 16px 18px 18px; text-align: center; }
+#ke .sheet .turn { color: var(--gold); }
+#ke .sheet .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+#kg { background: var(--page); }
+#kg .viz { width: 300px; margin: 26px auto 0; }
+#kg .turn { color: var(--gold); }
+#kg .facts { color: var(--muted); }
+#kg .facts > div { background: #fff; border-radius: 16px; padding: 10px 12px; min-width: 100px; }
+</style>
+</head>
+<body>
+<section class="phone" id="kd">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="qhead"><span class="iconbtn" style="background:rgba(255,255,255,.08)">›</span><span class="qtitle">القبلة</span><span style="width:40px"></span></div>
+  <div class="lead" id="kd-lead"></div><div class="turn" id="kd-turn"></div>
+  <div class="viz" id="kd-viz"></div>
+  <div class="facts"><div><b><span dir="ltr">٢٢٤°</span></b>القبلة من الشمال</div><div><b>٧٤٠ كم</b>إلى مكة</div><div><b>الزلفي</b>موقعك</div></div>
+</section>
+
+<section class="phone" id="ke">
+  <div class="cam" id="ke-cam"></div>
+  <div class="top"><div class="status"><span>11:10</span><span>5G ▮</span></div>
+    <div class="qhead"><span class="iconbtn" style="background:rgba(0,0,0,.3)">›</span><span class="qtitle">القبلة</span><span class="iconbtn" style="background:rgba(0,0,0,.3);font-size:14px">◎</span></div></div>
+  <div class="sheet"><div class="lead" id="ke-lead" style="margin-top:0"></div><div class="turn" id="ke-turn"></div>
+    <div class="note">ارفع الهاتف أمامك. الكاميرا لا تُحفظ ولا تُرسل صورها.</div></div>
+</section>
+
+<section class="phone" id="kg">
+  <div class="status"><span>11:10</span><span>5G ▮</span></div>
+  <div class="qhead"><span class="iconbtn" style="background:#fff;color:var(--accent)">›</span><span class="qtitle">القبلة</span><span style="width:40px"></span></div>
+  <div class="viz" id="kg-viz"></div>
+  <div class="lead" id="kg-lead"></div><div class="turn" id="kg-turn"></div>
+  <div class="facts"><div><b><span dir="ltr">٢٢٤°</span></b>القبلة</div><div><b>٧٤٠ كم</b>إلى مكة</div></div>
+</section>
+
+<script src="qibla.js"></script>
+<script src="qibla2.js"></script>
+<script>
+const Q = window.WaqarQibla, Q2 = window.WaqarQibla2;
+const qibla = Q.bearing(26.29945, 44.81536);
+const heading = Number(new URLSearchParams(location.search).get("h") ?? 200);
+const g = Q.guidance(Q.shortest(qibla, heading));
+const lead = g.aligned ? "أنت باتجاه القبلة" : "الكعبة إلى يمينك";
+const turn = g.aligned ? "✓" : `${g.text} ${g.turn}`;
+document.getElementById("kd-viz").innerHTML = Q2.beam(heading, qibla);
+document.getElementById("ke-cam").innerHTML = Q2.camera(heading, qibla, 390, 844);
+document.getElementById("kg-viz").innerHTML = Q2.mihrab(heading, qibla);
+for (const id of ["kd", "ke", "kg"]) {
+  document.getElementById(id + "-lead").textContent = lead;
+  document.getElementById(id + "-turn").textContent = turn;
+}
+</script>
+</body>
+</html>

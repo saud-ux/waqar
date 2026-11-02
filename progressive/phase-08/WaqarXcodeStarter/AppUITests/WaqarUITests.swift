@@ -91,20 +91,19 @@ final class WaqarUITests: XCTestCase {
 
         openTab("الأذكار")
         XCTAssertTrue(text("الأذكار والأدعية").waitForExistence(timeout: 10))
-        XCTAssertTrue(text("مراجعة حصن المسلم").exists)
-        let gate = app.descendants(matching: .any)["adhkar.gate"]
+        // Hisn al-Muslim approved by the owner (D16): every section shows texts, nothing is gated.
         for category in ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة",
                          "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"] {
             let chip = app.buttons[category]
             XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
             chip.tap()
             XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
-            let shown = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", category, "بانتظار الاعتماد"),
-                object: gate)
-            XCTAssertEqual(XCTWaiter.wait(for: [shown], timeout: 5), .completed, "\(category) stays pending approval")
+            XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
         app.buttons["أذكار الصباح"].tap()
+        XCTAssertTrue(text("آية الكرسي").waitForExistence(timeout: 5), "first morning dhikr, Quran from the official text")
+        let counter = app.buttons["adhkar.counter.MORNING_H75"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 5), "morning counter")
         snapshot("03-adhkar")
 
         openTab("الصلاة")

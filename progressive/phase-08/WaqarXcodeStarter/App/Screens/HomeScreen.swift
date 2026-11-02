@@ -1,4 +1,6 @@
 import SwiftUI
+import WaqarAdhkarCore
+import WaqarLocalStateCore
 import WaqarPresentationCore
 import WaqarPrayerCore
 import WaqarQuranCore
@@ -451,11 +453,21 @@ struct HomeScreen: View {
         }
     }
 
+    /// Today's morning or evening adhkar: how many are complete, from the approved list (D16).
+    private var adhkarProgress: (done: Int, total: Int) {
+        let period: WaqarAdhkarPeriod = showsEveningAdhkar ? .evening : .morning
+        let items = WaqarContentCatalogs.sharedAdhkar?
+            .releasedItems(in: showsEveningAdhkar ? .evening : .morning, verifiedQuranCorpus: library.isAvailable) ?? []
+        let done = items.filter { session.adhkarCount(id: $0.id, period: period) >= $0.repeatCount }.count
+        return (done, items.count)
+    }
+
     private var adhkarCard: some View {
         let evening = showsEveningAdhkar
+        let progress = adhkarProgress
         return Button { tab = .adhkar } label: {
             VStack(alignment: .leading, spacing: 6) {
-                WaqarHorizonRing(fraction: 0) {
+                WaqarHorizonRing(fraction: progress.total > 0 ? Double(progress.done) / Double(progress.total) : 0) {
                     Image(systemName: evening ? "moon.fill" : "sun.max.fill")
                         .font(.title3)
                         .foregroundStyle(P.accent)
@@ -465,12 +477,26 @@ struct HomeScreen: View {
                 Text(evening ? "أذكار المساء" : "أذكار الصباح")
                     .font(.headline)
                     .padding(.top, 4)
-                Text("تُتاح بعد مراجعة النصوص والمصادر")
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                WaqarStatusBadge(text: "بانتظار الاعتماد")
+                if progress.total > 0 {
+                    Text(progress.done == progress.total ? "أتممتها اليوم"
+                         : "\(WaqarArabic.digits(progress.done)) من \(WaqarArabic.digits(progress.total))")
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Text(progress.done == 0 ? "ابدأ" : (progress.done == progress.total ? "تقبّل الله" : "أكمل"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(P.onAccent)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 32)
+                        .background(P.accent, in: Capsule())
+                } else {
+                    Text("تعذّر عرض الأذكار الآن")
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                }
             }
             .foregroundStyle(P.ink)
             .padding(16)

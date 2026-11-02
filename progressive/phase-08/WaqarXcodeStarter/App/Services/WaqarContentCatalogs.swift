@@ -4,9 +4,17 @@ import WaqarAudioCatalogCore
 
 /// Read-only content catalogs bundled with the app. Nothing here performs network requests.
 enum WaqarContentCatalogs {
-    /// The editorial adhkar corpus (candidates only). The UI may show ONLY
+    /// The bundled adhkar corpus (Hisn al-Muslim, owner-approved D16). The UI may show ONLY
     /// `releasedItems(in:verifiedQuranCorpus:)`, which enforces the full review + rights gate.
     static func adhkar() -> AdhkarCatalog? { try? AdhkarCatalog.loadEditorialBundle() }
+
+    /// Decoded once for the screens that read it on every render (Adhkar, Home, widget snapshot).
+    static let sharedAdhkar: AdhkarCatalog? = adhkar()
+
+    /// True when at least one dhikr passes the gate (text-only entries need no Quran corpus).
+    static var hasReleasedAdhkar: Bool {
+        sharedAdhkar?.entries.contains { $0.mayPublish(verifiedQuranCorpus: false) } ?? false
+    }
 
     struct ReciterSnapshotInfo: Decodable {
         let provider: String
