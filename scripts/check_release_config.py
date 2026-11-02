@@ -17,7 +17,8 @@ Checks, failing with a non-zero exit code on any violation:
   5. No credential files tracked or anywhere in Git history; .gitignore covers them.
   6. Ordinary CI never signs or uploads. Exceptions are strictly guarded: `testflight.yml`
      (manual signed archive, no Apple upload), `signing-diagnostic.yml` (manual certificate check),
-     and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` (both manual, explicit confirmation, pinned signed IPA).
+     and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` / `home-ufuq-testflight-upload.yml`
+     (all manual, explicit confirmation, pinned signed IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
 and variable names, using GITHUB_TOKEN / GH_TOKEN from the environment or `gh auth token`.
@@ -79,6 +80,25 @@ SIGNING_WORKFLOW = '.github/workflows/testflight.yml'
 DIAGNOSTIC_WORKFLOW = '.github/workflows/signing-diagnostic.yml'
 UPLOAD_WORKFLOW = '.github/workflows/first-testflight-upload.yml'
 QIBLA_UPLOAD_WORKFLOW = '.github/workflows/qibla-testflight-upload.yml'
+HOME_UFUQ_UPLOAD_WORKFLOW = '.github/workflows/home-ufuq-testflight-upload.yml'
+# Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
+PINNED_UPLOADS = {
+    UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
+        '41306534817', '13083083397', '496ca56541f3a104f8d39b1040c0d8d30fe186c7',
+        '35b18b8db58b967a39e03badc0cfafe8e747ebdbe4d9a398bfd060350ddf0680',
+        "source_id = 41306534817", "artifact_id = 13083083397", 'waqar-2.1-ipa',
+        "run.get('run_number') == 2", "str(app['CFBundleVersion']) == '2.1'")),
+    QIBLA_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_3_1_TO_TESTFLIGHT', (
+        '41338985814', '13096388108', 'cc674a4eaa2663cd71db2204c0044c7a5ed59d26',
+        '646c8ae48f617ed70c0fceb7eb0d628e30b29abb851edbe2b46a122ce3a81778',
+        "source_id = 41338985814", "artifact_id = 13096388108", 'waqar-3.1-ipa',
+        "run.get('run_number') == 3", "str(app['CFBundleVersion']) == '3.1'")),
+    HOME_UFUQ_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_4_1_TO_TESTFLIGHT', (
+        '41489118572', '13162289817', '8dff518de08d47dbeee2d1e93c928f719c82a25d',
+        'b9f118c6abb582cd7df987a356373018352ca1cccfd9c68006fd8632c9c5e7d2',
+        "source_id = 41489118572", "artifact_id = 13162289817", 'waqar-4.1-ipa',
+        "run.get('run_number') == 4", "str(app['CFBundleVersion']) == '4.1'")),
+}
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
 
@@ -255,21 +275,9 @@ def check_workflows() -> None:
                   f'{rel}: no network, checkout, archive or upload')
             check('permissions:\n  contents: read' in text, f'{rel}: read-only token')
             continue
-        if rel in (UPLOAD_WORKFLOW, QIBLA_UPLOAD_WORKFLOW):
-            qibla_upload = rel == QIBLA_UPLOAD_WORKFLOW
-            approved_confirmation = ('UPLOAD_WAQAR_3_1_TO_TESTFLIGHT' if qibla_upload
-                                     else 'UPLOAD_WAQAR_2_1_TO_TESTFLIGHT')
-            approved_tokens = (
-                ('41338985814', '13096388108', 'cc674a4eaa2663cd71db2204c0044c7a5ed59d26',
-                 '646c8ae48f617ed70c0fceb7eb0d628e30b29abb851edbe2b46a122ce3a81778',
-                 "source_id = 41338985814", "artifact_id = 13096388108", 'waqar-3.1-ipa',
-                 "run.get('run_number') == 3", "str(app['CFBundleVersion']) == '3.1'")
-                if qibla_upload else
-                ('41306534817', '13083083397', '496ca56541f3a104f8d39b1040c0d8d30fe186c7',
-                 '35b18b8db58b967a39e03badc0cfafe8e747ebdbe4d9a398bfd060350ddf0680',
-                 "source_id = 41306534817", "artifact_id = 13083083397", 'waqar-2.1-ipa',
-                 "run.get('run_number') == 2", "str(app['CFBundleVersion']) == '2.1'")
-            )
+        if rel in PINNED_UPLOADS:
+            approved_confirmation, approved_tokens = PINNED_UPLOADS[rel]
+            other_confirmations = [c for r, (c, _) in PINNED_UPLOADS.items() if r != rel]
             trigger = re.search(r'^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)', text + '\n', re.M)
             triggers = re.findall(r'^  (\w+):', trigger.group(1), re.M) if trigger else []
             check(triggers == ['workflow_dispatch'], f'{rel}: upload never runs automatically')
@@ -282,8 +290,7 @@ def check_workflows() -> None:
             check(used == {'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_PRIVATE_KEY'},
                   f'{rel}: only three App Store Connect API credentials')
             check('inputs.confirm_upload' in text and approved_confirmation in text
-                  and ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT' not in text if qibla_upload
-                       else 'UPLOAD_WAQAR_3_1_TO_TESTFLIGHT' not in text),
+                  and not any(other in text for other in other_confirmations),
                   f'{rel}: explicit, build-specific human upload confirmation required')
             check(all(token in text for token in (
                 *approved_tokens,
