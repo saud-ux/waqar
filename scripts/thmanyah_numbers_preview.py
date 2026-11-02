@@ -100,6 +100,10 @@ def render(path: Path, weight: str, system: str, out: Path) -> Path:
     d.rounded_rectangle((m, m, width - m, height - m), radius=22 * scale, fill=CARD)
     kw = {'direction': 'rtl', 'language': 'ar'} if layout == ImageFont.Layout.RAQM else {}
     tnum = {'features': ['tnum']} if layout == ImageFont.Layout.RAQM else {}
+    if layout == ImageFont.Layout.BASIC:
+        # No bidi without raqm: digit runs already draw left to right, but in an RTL line the Arabic
+        # percent sign (U+066A) sits on the left of the number, as iOS shows it.
+        s = {**s, 'percent': s['percent'][-1] + s['percent'][:-1] if s['percent'].endswith('٪') else s['percent']}
 
     label = f'thmanyah Sans · {weight.capitalize()} · {"١٢٣" if system == "arabic" else "123"}'
     d.text((width - 2 * m, 2 * m), label, font=label_font, fill=MUTED, anchor='ra',
