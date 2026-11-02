@@ -356,7 +356,8 @@ final class WaqarUITests: XCTestCase {
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
             ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
-            ("الأذكار", app.staticTexts["مراجعة حصن المسلم"], app.buttons["أذكار الصباح"]),
+            // A short released section (D16) whose last element is the source note.
+            ("الأذكار", app.staticTexts["adhkar.source"], app.buttons["أذكار بعد الصلاة"]),
             ("الصلاة", app.staticTexts["القبلة"], app.buttons["أُدّيت صلاة العشاء"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]
@@ -364,7 +365,9 @@ final class WaqarUITests: XCTestCase {
             openTab(item.tab)
             XCTAssertTrue(item.control.waitForExistence(timeout: 10), "\(item.tab) control exists")
             reveal(item.control)
-            for _ in 0..<6 { app.swipeUp() }
+            if item.tab == "الأذكار" { item.control.tap() }
+            // The adhkar section holds full texts (Ayat al-Kursi, three surahs), so it needs more swipes.
+            for _ in 0..<(item.tab == "الأذكار" ? 14 : 6) { app.swipeUp() }
             XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
             XCTAssertLessThanOrEqual(item.last.frame.maxY, tabBar.frame.minY + 1,
                                      "\(item.tab): last content ends above the tab bar")
