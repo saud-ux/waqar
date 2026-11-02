@@ -2,6 +2,8 @@
 
 الصور هنا مرسومة من الخط (PNG) ويجوز رفعها. **ملفات الخط نفسها لا تُرفع ولا تُرسل أبدًا** حسب [ترخيصه](https://font.thmanyah.com/licenses) (القرار D15)؛ مكانها المحلي `progressive/phase-08/WaqarXcodeStarter/App/Resources/Fonts/` وهو مستثنى في `.gitignore`.
 
+**اختيار المالك (2026-11-02): Bold بالأرقام الغربية** — [home-numbers-bold-western.png](home-numbers-bold-western.png)، للأرقام في الرئيسية فقط (D15).
+
 أُعيد توليدها بـ:
 
 ```
