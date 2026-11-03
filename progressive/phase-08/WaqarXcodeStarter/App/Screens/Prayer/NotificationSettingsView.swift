@@ -13,7 +13,8 @@ struct NotificationSettingsView: View {
             Section("إذن الإشعارات") { WaqarNotificationPermissionRow() }
 
             Section {
-                ForEach(WaqarNoticeKind.allCases, id: \.rawValue) { kind in
+                // D32: «أذكار بعد الصلاة» is not offered.
+                ForEach(WaqarNoticeKind.allCases.filter { $0 != .afterPrayer }, id: \.rawValue) { kind in
                     Toggle(WaqarNoticeKind.label(kind), isOn: Binding(
                         get: { session.enabledNoticeKinds.contains(kind) },
                         set: { _ in session.toggleNotice(kind) }))
@@ -29,9 +30,6 @@ struct NotificationSettingsView: View {
             Section("التوقيت") {
                 Stepper(value: optionBinding(\.minutesBeforeAdhan), in: 1...60) {
                     Text("قبل الصلاة بـ " + minutes(session.reminderOptions.minutesBeforeAdhan))
-                }
-                Stepper(value: optionBinding(\.minutesAfterAdhan), in: 1...90) {
-                    Text("أذكار بعد الصلاة بعد الأذان بـ " + minutes(session.reminderOptions.minutesAfterAdhan))
                 }
                 clockSetting("وقت الورد اليومي", hour: \.dailyQuranHour, minute: \.dailyQuranMinute, id: "notice.time.dailyQuran")
                 clockSetting("تذكير يوم الجمعة", hour: \.fridayHour, minute: \.fridayMinute, id: "notice.time.friday")

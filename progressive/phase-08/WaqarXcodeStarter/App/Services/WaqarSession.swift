@@ -598,7 +598,10 @@ final class WaqarSession: ObservableObject {
             return
         }
         var prefs = WaqarReminderPreferences()
-        prefs.enabledKinds = enabledNoticeKinds
+        // D32: «أذكار بعد الصلاة» is no longer offered or sent, even if it was turned on before,
+        // and the adhan and iftar texts leave the city out.
+        prefs.enabledKinds = enabledNoticeKinds.subtracting([.afterPrayer])
+        prefs.includeCityName = false
         prefs.preAdhanMinutes = reminderOptions.minutesBeforeAdhan
         prefs.afterAdhanMinutes = reminderOptions.minutesAfterAdhan
         prefs.iqamaRules = iqamaRules

@@ -356,6 +356,21 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertTrue(notices.allSatisfy { $0.id.unicodeScalars.allSatisfy(\.isASCII) }, "identifiers stay ASCII")
     }
 
+    /// D32: with the city turned off, a known city still gets the approved D5 wording.
+    func testCityCanBeLeftOutOfAdhanAndIftar() {
+        let riyadh = zone("Asia/Riyadh")
+        var prefs = WaqarReminderPreferences()
+        prefs.enabledKinds = [.adhan, .iftar]
+        prefs.iftarEligibleLocalDays = ["2026-10-26"]
+        prefs.includeCityName = false
+        let notices = WaqarNoticePlanner().plan(days: [fixtureDay("2026-10-26", tz: riyadh, city: "الزلفي")], preferences: prefs,
+                                                notificationsAuthorized: true, now: date("2026-10-25T00:00:00Z"))
+        let adhan = notices.first { $0.kind == .adhan }
+        XCTAssertEqual(adhan?.body, "دخل وقت صلاة الفجر. تقبّل الله طاعتك.")
+        XCTAssertEqual(notices.first { $0.kind == .iftar }?.body, "دخل وقت المغرب. تقبّل الله صيامك.")
+        XCTAssertFalse(notices.contains { $0.body.contains("الزلفي") })
+    }
+
     func testIftarUnknownCityFallbackAndOnlyOnChosenFastingDays() {
         let riyadh = zone("Asia/Riyadh")
         var prefs = WaqarReminderPreferences()

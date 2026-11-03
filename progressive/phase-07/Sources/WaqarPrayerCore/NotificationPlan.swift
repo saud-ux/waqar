@@ -31,6 +31,9 @@ public struct WaqarReminderPreferences: Sendable {
     /// Only externally VERIFIED local Ramadan/fasting dates, never guessed.
     public var iftarEligibleLocalDays: Set<String> = []
     public var quranResume: WaqarQuranResume? = nil
+    /// When false, the adhan and iftar bodies use the approved no-city wording (D5) even if the city
+    /// is known. The app turns it off (owner decision D32).
+    public var includeCityName: Bool = true
     public init() {}
 }
 
@@ -119,7 +122,7 @@ public struct WaqarNoticePlanner: Sendable {
 
     private static func render(kind: WaqarNoticeKind, day: WaqarPrayerDay, prayer: WaqarPrayer?, preferences: WaqarReminderPreferences) -> (title: String, body: String) {
         let p = prayer?.arabicName ?? ""
-        let city = day.cityName
+        let city = preferences.includeCityName ? day.cityName : nil
         switch kind {
         case .adhan:
             return ("حان وقت صلاة \(p)", city.map { "دخل وقت الصلاة في \($0). تقبّل الله طاعتك." } ?? "دخل وقت صلاة \(p). تقبّل الله طاعتك.")
