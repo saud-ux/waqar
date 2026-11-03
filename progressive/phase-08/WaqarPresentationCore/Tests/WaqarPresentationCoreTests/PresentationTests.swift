@@ -101,7 +101,7 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarWidgetStorage.appGroup, "group.com.saudux.waqar")
     }
     func testFiveTabsAndLabels() {
-        XCTAssertEqual(WaqarTab.allCases.map(\.arabicTitle), ["الرئيسية", "القرآن", "الأذكار", "الصلاة", "المزيد"])
+        XCTAssertEqual(WaqarTab.allCases.map(\.arabicTitle), ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"])
         XCTAssertEqual(Set(WaqarTab.allCases.map(\.id)).count, 5)
     }
     func testUnknownPrayerRemainsUnknown() {
