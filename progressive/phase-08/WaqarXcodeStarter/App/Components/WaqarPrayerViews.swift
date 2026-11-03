@@ -57,63 +57,6 @@ enum WaqarDates {
     }
 }
 
-/// The largest Home element: next prayer, countdown and its entry time — never invented.
-struct WaqarNextPrayerCard: View {
-    let next: (prayer: WaqarPrayer, time: Date)?
-    let timeZone: TimeZone
-    /// Why no time is shown (no place, no method chosen, polar day); never an invented time.
-    var emptyMessage: String = "حدّد موقعك أو اختر مدينتك لعرض المواقيت الفعلية."
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            Image(systemName: "bell.fill")
-                .font(.title2)
-                .foregroundStyle(WaqarPalette.forest)
-                .frame(width: 52, height: 52)
-                .background(WaqarPalette.sageSoft, in: Circle())
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("الصلاة القادمة")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(WaqarPalette.muted)
-                if let next {
-                    Text(next.prayer.arabicName)
-                        .font(.largeTitle.weight(.bold))
-                        .accessibilityIdentifier("next.prayerName")
-                    // Counts down by itself; the session moves to the next prayer when this one enters.
-                    Text(next.time, style: .timer)
-                        .font(.title.monospacedDigit().weight(.semibold))
-                        .accessibilityLabel("الوقت المتبقي")
-                        .accessibilityIdentifier("next.countdown")
-                    Text("متبقٍّ على الصلاة · تدخل \(WaqarDates.time(next.time, timeZone: timeZone))")
-                        .font(.footnote)
-                        .foregroundStyle(WaqarPalette.muted)
-                } else {
-                    Text("لم تُحدّد المواقيت بعد")
-                        .font(.title3.weight(.bold))
-                    Text(emptyMessage)
-                        .font(.footnote)
-                        .foregroundStyle(WaqarPalette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .foregroundStyle(WaqarPalette.ink)
-            Spacer(minLength: 0)
-            if !typeSize.isAccessibilitySize {
-                WaqarMosqueSilhouette(minaretHeights: [64], trailingMinaretHeights: [52],
-                                      domeWidth: 40, domeHeight: 40, spacing: 4)
-                    .foregroundStyle(WaqarPalette.sage.opacity(0.45))
-            }
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22).stroke(WaqarPalette.sage.opacity(0.14)))
-        .shadow(color: WaqarPalette.forest.opacity(0.08), radius: 10, y: 4)
-    }
-}
-
 /// Approved horizontal strip: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha with the next prayer highlighted.
 /// Performed prayers show a check mark (local tracker); at accessibility text sizes it wraps to a grid.
 struct WaqarDayTimesStrip: View {
