@@ -35,6 +35,12 @@ struct HomeScreen: View {
                     quickActions
                         .padding(.horizontal, 16)
                         .padding(.top, 14)
+                    // D30: Ramadan mode under the next-prayer card, during the Hijri month only.
+                    if let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
+                        RamadanHomeCard(day: ramadan.day)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 14)
+                    }
                     sectionHeader
                         .padding(.horizontal, 20)
                         .padding(.top, 26)
@@ -466,7 +472,7 @@ struct HomeScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !typeSize.isAccessibilitySize {
                     ZStack {
-                        LinearGradient(colors: [P.accent, Color(hex: 0x173B32)], startPoint: .top, endPoint: .bottom)
+                        LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
                         RadialGradient(colors: [Color(hex: 0xFFE3A3).opacity(0.55), .clear],
                                        center: .center, startRadius: 0, endRadius: 62)
                         WaqarMushafArt().padding(14)
@@ -645,7 +651,7 @@ struct HomeScreen: View {
     /// Deep green with two dune lines; white text stays above 6:1 on every part of it.
     private var verseBackground: some View {
         ZStack {
-            LinearGradient(colors: [P.accent, Color(hex: 0x173B32)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
             Canvas { context, size in
                 let w = size.width, h = size.height
                 var far = Path()

@@ -2,14 +2,66 @@ import Foundation
 import AVFoundation
 import WaqarAudioPlaybackCore
 
-/// Recorded, evidence-backed audio grants. EMPTY by owner decision (2026-10-26): MP3Quran publishes a
-/// developer API but no written license for third-party streaming, downloading or bundling.
-/// Adding a grant requires the publisher's written permission (see docs/content/CONTENT_SOURCES_REPORT.md).
+/// Recorded, evidence-backed audio grants (D28, 2026-11-03). MP3Quran.net states in writing on its
+/// policy page that every visitor or developer may use any of its material or links
+/// (https://www.mp3quran.net/ar/privacy; copy in docs/content/evidence/). The owner approved
+/// streaming and in-app download for the four listed reciters on that basis.
+///
+/// Only the tracks in `mp3quran_verified_tracks.json` get a grant: every listed surah of the approved
+/// moshaf, each checked on 2026-11-03 to answer 200 audio/mpeg with NO redirect. An unlisted surah
+/// can redirect to another reciter, so nothing is ever built from a server path and a surah number.
+/// عمر بن ضياء is not in MP3Quran's catalog and gets no grant.
 enum WaqarAudioGrantRegistry {
-    static let grants: [VerifiedAudioGrant] = []
-    static func grant(for track: WaqarAudioTrack) -> VerifiedAudioGrant? {
-        grants.first { $0.trackID == track.id }
+    struct Verified: Decodable {
+        struct Track: Decodable {
+            let reciter: String
+            let moshaf: Int
+            let surah: Int
+            let url: String
+        }
+        let grantEvidenceURL: String
+        let approvedBy: String
+        let approvedOn: String
+        let tracks: [Track]
+        enum CodingKeys: String, CodingKey {
+            case grantEvidenceURL = "grant_evidence_url", approvedBy = "approved_by", approvedOn = "approved_on", tracks
+        }
     }
+
+    static let verified: Verified? = {
+        // The bundle this file is compiled into: the app, or the unit-test bundle (which is not hosted).
+        guard let url = Bundle(for: BundleToken.self).url(forResource: "mp3quran_verified_tracks", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(Verified.self, from: data)
+    }()
+
+    /// The exact verified track for a reciter and surah, or nil when it was not verified.
+    static func track(reciterKey: String, surah: Int) -> WaqarAudioTrack? {
+        guard let item = verified?.tracks.first(where: { $0.reciter == reciterKey && $0.surah == surah }),
+              let url = URL(string: item.url) else { return nil }
+        return WaqarAudioTrack(reciterKey: item.reciter, mushafID: item.moshaf, surahNumber: item.surah, exactURL: url)
+    }
+
+    static let grants: [VerifiedAudioGrant] = {
+        guard let verified else { return [] }
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        let reviewed = formatter.date(from: verified.approvedOn) ?? Date(timeIntervalSince1970: 0)
+        return verified.tracks.compactMap { item in
+            guard let url = URL(string: item.url) else { return nil }
+            let track = WaqarAudioTrack(reciterKey: item.reciter, mushafID: item.moshaf, surahNumber: item.surah, exactURL: url)
+            return VerifiedAudioGrant(trackID: track.id, exactSourceURL: item.url, grantEvidenceURL: verified.grantEvidenceURL,
+                                      reviewedBy: verified.approvedBy, reviewedAt: reviewed, expiresAt: nil,
+                                      scopes: [.streaming, .offlineDownload], approvedForRelease: true)
+        }
+    }()
+
+    private static let byTrackID: [String: VerifiedAudioGrant] =
+        Dictionary(grants.map { ($0.trackID, $0) }, uniquingKeysWith: { first, _ in first })
+
+    static func grant(for track: WaqarAudioTrack) -> VerifiedAudioGrant? { byTrackID[track.id] }
+
+    private final class BundleToken {}
 }
 
 /// Events reported by the audio transport (AVPlayer in the app, a fake in tests).
@@ -56,6 +108,7 @@ final class WaqarRecitationPlayer: ObservableObject {
     private let transport: WaqarAudioTransport
     private let grantProvider: (WaqarAudioTrack) -> VerifiedAudioGrant?
     private var currentTrack: WaqarAudioTrack?
+    private var currentLocalURL: URL?
 
     init(transport: WaqarAudioTransport, grantProvider: @escaping (WaqarAudioTrack) -> VerifiedAudioGrant?) {
         self.transport = transport
@@ -84,19 +137,31 @@ final class WaqarRecitationPlayer: ObservableObject {
         }
     }
 
-    func play(_ track: WaqarAudioTrack, now: Date = Date()) {
-        if let reason = blockingReason(for: track, now: now) {
+    /// Plays a track: from `localURL` when it was downloaded (needs the download scope), otherwise
+    /// streamed from its exact verified URL (needs the streaming scope).
+    func play(_ track: WaqarAudioTrack, localURL: URL? = nil, now: Date = Date()) {
+        if localURL == nil, let reason = blockingReason(for: track, now: now) {
             state = .unavailable(reason)
             return
+        }
+        if let localURL {
+            do {
+                try WaqarAudioAuthorization.validate(track, grant: grantProvider(track), scope: .offlineDownload, now: now)
+            } catch {
+                state = .unavailable(Self.reason(for: error))
+                return
+            }
+            guard localURL.isFileURL else { state = .unavailable("تسجيل غير مدعوم"); return }
         }
         if currentTrack != track {
             transport.stop()                 // safe cancellation of the previous recording
             currentTrack = track
             currentTrackID = track.id
+            currentLocalURL = localURL
             position = 0
             duration = 0
             state = .loading
-            transport.load(track.exactURL)
+            transport.load(localURL ?? track.exactURL)
         }
         transport.play()
     }
@@ -109,13 +174,14 @@ final class WaqarRecitationPlayer: ObservableObject {
 
     func resume() {
         guard state == .paused, let track = currentTrack else { return }
-        play(track)
+        play(track, localURL: currentLocalURL)
     }
 
     func stop() {
         transport.stop()
         currentTrack = nil
         currentTrackID = nil
+        currentLocalURL = nil
         position = 0
         duration = 0
         state = .idle
@@ -130,8 +196,9 @@ final class WaqarRecitationPlayer: ObservableObject {
 
     func retry() {
         guard case .failed = state, let track = currentTrack else { return }
+        let local = currentLocalURL
         currentTrack = nil
-        play(track)
+        play(track, localURL: local)
     }
 
     private func handle(_ event: WaqarTransportEvent) {

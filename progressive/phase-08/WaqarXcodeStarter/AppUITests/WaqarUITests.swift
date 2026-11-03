@@ -104,8 +104,11 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
-        XCTAssertTrue(text("المصحف برواية حفص").exists, "official-source card is shown")
-        XCTAssertTrue(text("تقدم الختمة").exists)
+        // D27 hub: the riwaya pill in the header and the official-source line under the cards.
+        XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "النص الرسمي")).firstMatch.exists,
+                      "official-source line is shown")
+        XCTAssertTrue(text("الختمة").exists, "khatma card")
         snapshot("02-quran")
 
         openTab("الأذكار")
@@ -126,7 +129,9 @@ final class WaqarUITests: XCTestCase {
         snapshot("03-adhkar")
 
         openTab("الصلاة")
-        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10))
+        // D33: the prayer screen opens on the city row and the sky; there is no «مواقيت اليوم» title.
+        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["أُدّيت صلاة الفجر"].exists, "the five prayers keep «أُدّيت»")
         XCTAssertGreaterThan(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0,
                              "no prayer times are invented without a location")
         snapshot("04-prayer")
@@ -159,6 +164,42 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 
+    /// D31: the appearance choice is offered, and the app runs in dark mode («فحمي دافئ»).
+    func testDarkAppearanceRunsTheMainScreens() {
+        launch(extraArguments: ["-waqar.appearance", "dark"])
+        XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
+        snapshot("33-home-dark")
+        openTab("القرآن")
+        XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
+        snapshot("34-quran-menu-dark")
+        openTab("المزيد")
+        let appearance = app.buttons["more.appearance"]
+        XCTAssertTrue(appearance.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(appearance.label).contains("داكن"), "the saved choice is shown: \(plain(appearance.label))")
+        snapshot("35-more-dark")
+    }
+
+    /// D30: «المزيد ← رمضان» counts down to Ramadan outside the month; with a preview Ramadan day the
+    /// Home card and the fasting board appear (Debug launch argument).
+    func testRamadanBeforeAndDuringTheMonth() {
+        launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        openTab("المزيد")
+        let row = app.buttons["more.ramadan"]
+        reveal(row)
+        row.tap()
+        XCTAssertTrue(app.segmentedControls["ramadan.plan"].waitForExistence(timeout: 10), "the khatma plan")
+        app.terminate()
+
+        launch(extraArguments: ["-waqar.ramadan.preview", "12"])
+        let card = app.buttons["home.ramadan"]
+        reveal(card)
+        snapshot("31-home-ramadan")
+        card.tap()
+        XCTAssertTrue(app.buttons["ramadan.tarawih"].waitForExistence(timeout: 10), "today's checklist")
+        snapshot("32-ramadan-board")
+    }
+
     /// D24/D25: the calendar leaf on «المزيد» turns days and flips, and opens the Umm al-Qura month.
     func testHijriCalendarOpensFromMore() {
         launch()
@@ -184,6 +225,10 @@ final class WaqarUITests: XCTestCase {
         XCTAssertNotEqual(app.staticTexts["calendar.month"].label, month, "the arrow moves to the next month")
         reveal(app.staticTexts["calendar.upcoming"])
         snapshot("30-hijri-calendar")
+        // D29: the Hijri correction is offered and starts on Umm al-Qura.
+        let adjust = app.segmentedControls["calendar.offset"]
+        reveal(adjust)
+        XCTAssertTrue(adjust.buttons["أم القرى"].isSelected, "no correction by default")
     }
 
     func testWidgetDeepLinksOpenTheirTabs() {
@@ -398,8 +443,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
-    /// The five approved reciters stay listed in order; nothing is playable without a written grant.
-    func testRecitersListFiveApprovedNamesAndNoPlayableAudio() {
+    /// The five approved reciters stay listed in order; the four in MP3Quran's catalog can play
+    /// (D28), and عمر بن ضياء, absent from the source, cannot.
+    func testRecitersListFiveApprovedNamesAndPlayOnlyVerifiedAudio() {
         launch()
         openTab("القرآن")
         let link = app.buttons["quran.recitations"]
@@ -412,7 +458,7 @@ final class WaqarUITests: XCTestCase {
         app.buttons["reciter.yasser_aldossary"].tap()
         let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "تشغيل")).firstMatch
         XCTAssertTrue(play.waitForExistence(timeout: 10))
-        XCTAssertFalse(play.isEnabled, "playback disabled until written permission")
+        XCTAssertTrue(play.isEnabled, "verified MP3Quran tracks can play (D28)")
         snapshot("14-reciters")
     }
 

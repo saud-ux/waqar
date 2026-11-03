@@ -16,8 +16,8 @@ private final class FakeTransport: WaqarAudioTransport {
 
 @MainActor
 final class RecitationPlayerTests: XCTestCase {
-    // SYNTHETIC track and grant used only to exercise the state machine. They are not real
-    // recordings and not a real permission; the app's grant registry is empty.
+    // SYNTHETIC track and grant used only to exercise the state machine. The track is not a verified
+    // recording, so the production registry (D28) has no grant for it.
     private let track = WaqarAudioTrack(reciterKey: "yasser_aldossary", mushafID: 92, surahNumber: 1,
                                         exactURL: URL(string: "https://server.mp3quran.net/synthetic-test/001.mp3")!)
     private func grant(for track: WaqarAudioTrack, scopes: Set<AudioRightsScope> = [.streaming]) -> VerifiedAudioGrant {
@@ -27,13 +27,33 @@ final class RecitationPlayerTests: XCTestCase {
                            approvedForRelease: true)
     }
 
-    func testProductionRegistryHasNoGrantsSoNothingPlays() {
-        XCTAssertTrue(WaqarAudioGrantRegistry.grants.isEmpty)
+    func testUnverifiedTrackHasNoGrantSoNothingPlays() {
         let transport = FakeTransport()
         let player = WaqarRecitationPlayer(transport: transport, grantProvider: WaqarAudioGrantRegistry.grant)
         player.play(track)
         XCTAssertEqual(player.state, .unavailable("بانتظار إذن البث المكتوب من المصدر"))
         XCTAssertTrue(transport.calls.isEmpty, "the transport is never touched without a grant")
+    }
+
+    /// D28: one stream + download grant per verified MP3Quran track, and nothing else.
+    func testProductionRegistryGrantsOnlyTheVerifiedTracks() throws {
+        let grants = WaqarAudioGrantRegistry.grants
+        XCTAssertEqual(grants.count, 433, "114 + 91 + 114 + 114 verified surahs")
+        for grant in grants {
+            XCTAssertEqual(grant.scopes, [.streaming, .offlineDownload])
+            XCTAssertEqual(grant.grantEvidenceURL, "https://www.mp3quran.net/ar/privacy")
+            XCTAssertTrue(grant.exactSourceURL.hasPrefix("https://cdn.mp3quran.net/audio/"))
+            XCTAssertFalse(grant.trackID.hasPrefix("omar_bin_diya"), "not in MP3Quran's catalog")
+        }
+        XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "hazza_albalushi", surah: 2),
+                     "an unlisted surah is never offered (its URL redirects to another reciter)")
+        XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "omar_bin_diya", surah: 1))
+        let fatiha = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "yasser_aldossary", surah: 1))
+        XCTAssertEqual(fatiha.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/yasser-dosari/r1/001.mp3")
+        let transport = FakeTransport()
+        let player = WaqarRecitationPlayer(transport: transport, grantProvider: WaqarAudioGrantRegistry.grant)
+        player.play(fatiha)
+        XCTAssertEqual(transport.calls, ["stop", "load:001.mp3", "play"])
     }
 
     func testDownloadOnlyGrantDoesNotAllowStreaming() {

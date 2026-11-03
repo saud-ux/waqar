@@ -92,13 +92,14 @@ Snapshot: `App/Resources/Audio/mp3quran_approved_reciters_snapshot.json`.
 
 **Rights:**
 
-- The API is public, but no written terms grant streaming, offline download or redistribution.
-- Owner decision (2026-10-26): keep streaming and downloads disabled until written permission exists.
+- **2026-11-03 (D28):** MP3Quran's policy page grants it in writing: «الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع» (https://www.mp3quran.net/ar/privacy). The owner's PDF copy is `docs/content/evidence/mp3quran_privacy_policy_2026-11-03.pdf`. On that basis the owner approved streaming and in-app offline download for the four listed reciters. A direct permission request was also sent; see `RECITATION_PERMISSION_REQUEST_AR.md`.
+- Superseded: the 2026-10-26 owner decision kept streaming and downloads disabled until written permission existed.
 
 **Code state:**
 
 - `WaqarRecitationPlayer` validates a `VerifiedAudioGrant` (exact URL, https, scope, evidence URL, reviewer, expiry, release flag) before any `AVPlayerItem` is created.
-- `WaqarAudioGrantRegistry.grants` is **empty**, so every play button is disabled with "بانتظار إذن البث".
+- `WaqarAudioGrantRegistry.grants` holds one stream + download grant per track in `App/Resources/Audio/mp3quran_verified_tracks.json`. That file lists 433 tracks: 114, 91, 114 and 114 surahs. Each was checked on 2026-11-03 with HTTPS HEAD to answer 200 `audio/mpeg` with no redirect. An unlisted surah (for example هزاع البلوشي's al-Baqarah) redirects to another reciter, so URLs are never built from a server path.
+- Downloads go to the app's Application Support folder through `WaqarOfflineAudioLibrary`, which rejects redirects and non-MP3 data.
 - No audio is bundled.
 - No background audio mode is declared.
 

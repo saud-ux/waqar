@@ -7,6 +7,7 @@ import WaqarPresentationCore
 /// yet stay marked «قريبًا» (spec §22).
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
@@ -64,6 +65,19 @@ struct MoreScreen: View {
             }
             .accessibilityIdentifier("more.notifications")
             divider
+            // D31: appearance; the dark palette is «فحمي دافئ».
+            Menu {
+                Picker("المظهر", selection: $appearance) {
+                    ForEach(WaqarAppearance.allCases) { option in
+                        Text(option.title).tag(option.rawValue)
+                    }
+                }
+            } label: {
+                row("المظهر", detail: (WaqarAppearance(rawValue: appearance) ?? .system).title,
+                    symbol: "circle.lefthalf.filled", tint: Color(hex: 0x5C5246))
+            }
+            .accessibilityIdentifier("more.appearance")
+            divider
             NavigationLink { SourcesView() } label: {
                 row("المصادر والتراخيص", detail: "القرآن، الأذكار، المدن والخطوط",
                     symbol: "doc.text.magnifyingglass", tint: Color(hex: 0x4F6F8F))
@@ -76,9 +90,12 @@ struct MoreScreen: View {
 
     private var comingSoon: some View {
         VStack(spacing: 0) {
-            row("رمضان", detail: "الإمساك والإفطار وخطة الختمة", symbol: "moon.stars.fill",
-                tint: Color(hex: 0x8A9A94), soon: true)
-                .accessibilityElement(children: .combine)
+            // D30: Ramadan is available all year (a countdown before the month, the board during it).
+            NavigationLink { RamadanScreen() } label: {
+                row("رمضان", detail: ramadanDetail, symbol: "moon.stars.fill", tint: Color(hex: 0x2B4E66))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("more.ramadan")
             divider
             row("المساجد القريبة", detail: "بحث حقيقي بالموقع أو المدينة", symbol: "building.columns.fill",
                 tint: Color(hex: 0x8A9A94), soon: true)
@@ -143,6 +160,15 @@ struct MoreScreen: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .contentShape(Rectangle())
+    }
+
+    private var ramadanDetail: String {
+        let zone = session.currentTimeZone
+        if let ramadan = WaqarRamadan.day(now: .now, timeZone: zone) {
+            return "اليوم \(WaqarArabic.digits(ramadan.day)) · عدّاد الإفطار وورد اليوم"
+        }
+        guard let until = WaqarRamadan.untilRamadan(now: .now, timeZone: zone) else { return "عدّاد الإفطار وخطة الختمة" }
+        return "رمضان \(WaqarHijriCalendar.distance(until.days)) · خطة الختمة"
     }
 
     private var notificationStatus: String {

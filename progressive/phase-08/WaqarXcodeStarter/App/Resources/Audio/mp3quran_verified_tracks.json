@@ -1,0 +1,3047 @@
+{
+ "provider": "MP3Quran.net",
+ "verified_utc": "2026-11-03T14:10:00Z",
+ "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect",
+ "grant_evidence_url": "https://www.mp3quran.net/ar/privacy",
+ "grant_evidence_quote": "الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع",
+ "grant_evidence_pdf_sha256": "754a0ae13359441e74543fbcd7b1ed0eeaf7dbadf22fa3e32f7d1ac1312876b0",
+ "scopes": [
+  "streaming",
+  "offlineDownload"
+ ],
+ "approved_by": "مالك التطبيق (saud-ux) — قرار D28",
+ "approved_on": "2026-11-03",
+ "tracks": [
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/001.mp3",
+   "bytes": 774896
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/002.mp3",
+   "bytes": 115965282
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/003.mp3",
+   "bytes": 69994368
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/004.mp3",
+   "bytes": 15037694
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/005.mp3",
+   "bytes": 54726739
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/006.mp3",
+   "bytes": 57970100
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/007.mp3",
+   "bytes": 68172066
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/008.mp3",
+   "bytes": 31253149
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/009.mp3",
+   "bytes": 49953644
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/010.mp3",
+   "bytes": 34865731
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/011.mp3",
+   "bytes": 37805237
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/012.mp3",
+   "bytes": 34117584
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/013.mp3",
+   "bytes": 15491653
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/014.mp3",
+   "bytes": 17369544
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/015.mp3",
+   "bytes": 13077521
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/016.mp3",
+   "bytes": 33612692
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/017.mp3",
+   "bytes": 28832075
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/018.mp3",
+   "bytes": 27902951
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/019.mp3",
+   "bytes": 18222180
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/020.mp3",
+   "bytes": 23291699
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/021.mp3",
+   "bytes": 22697273
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/022.mp3",
+   "bytes": 23438729
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/023.mp3",
+   "bytes": 20097568
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/024.mp3",
+   "bytes": 25006075
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/025.mp3",
+   "bytes": 16688272
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/026.mp3",
+   "bytes": 24725213
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/027.mp3",
+   "bytes": 22334899
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/028.mp3",
+   "bytes": 25647227
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/029.mp3",
+   "bytes": 18826972
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/030.mp3",
+   "bytes": 15321543
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/031.mp3",
+   "bytes": 9871773
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/032.mp3",
+   "bytes": 7921996
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/033.mp3",
+   "bytes": 24446011
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/034.mp3",
+   "bytes": 16766009
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/035.mp3",
+   "bytes": 15822257
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/036.mp3",
+   "bytes": 14662002
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/037.mp3",
+   "bytes": 16395283
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/038.mp3",
+   "bytes": 13594951
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/039.mp3",
+   "bytes": 22162359
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/040.mp3",
+   "bytes": 23020769
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/041.mp3",
+   "bytes": 15298139
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/042.mp3",
+   "bytes": 15571486
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/043.mp3",
+   "bytes": 15776287
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/044.mp3",
+   "bytes": 6830705
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/045.mp3",
+   "bytes": 9868433
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/046.mp3",
+   "bytes": 12084869
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/047.mp3",
+   "bytes": 10697245
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/048.mp3",
+   "bytes": 10499549
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/049.mp3",
+   "bytes": 5167556
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/050.mp3",
+   "bytes": 7745714
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/051.mp3",
+   "bytes": 6569482
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/052.mp3",
+   "bytes": 5774937
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/053.mp3",
+   "bytes": 6191644
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/054.mp3",
+   "bytes": 6451197
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/055.mp3",
+   "bytes": 8487077
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/056.mp3",
+   "bytes": 8528456
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/057.mp3",
+   "bytes": 11567018
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/058.mp3",
+   "bytes": 8675998
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/059.mp3",
+   "bytes": 9009943
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/060.mp3",
+   "bytes": 6934363
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/061.mp3",
+   "bytes": 4064649
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/062.mp3",
+   "bytes": 3151829
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/063.mp3",
+   "bytes": 3385889
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/064.mp3",
+   "bytes": 4717923
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/065.mp3",
+   "bytes": 5602740
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/066.mp3",
+   "bytes": 4918960
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/067.mp3",
+   "bytes": 6131875
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/068.mp3",
+   "bytes": 5458126
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/069.mp3",
+   "bytes": 6637608
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/070.mp3",
+   "bytes": 4735477
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/071.mp3",
+   "bytes": 4254400
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/072.mp3",
+   "bytes": 4829933
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/073.mp3",
+   "bytes": 3596958
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/074.mp3",
+   "bytes": 4639768
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/075.mp3",
+   "bytes": 3186520
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/076.mp3",
+   "bytes": 5508699
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/077.mp3",
+   "bytes": 3839373
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/078.mp3",
+   "bytes": 4085130
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/079.mp3",
+   "bytes": 3546383
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/080.mp3",
+   "bytes": 2940338
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/081.mp3",
+   "bytes": 1989484
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/082.mp3",
+   "bytes": 2030863
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/083.mp3",
+   "bytes": 3131770
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/084.mp3",
+   "bytes": 1910492
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/085.mp3",
+   "bytes": 2036712
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/086.mp3",
+   "bytes": 1137682
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/087.mp3",
+   "bytes": 1235901
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/088.mp3",
+   "bytes": 1710290
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/089.mp3",
+   "bytes": 2729688
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/090.mp3",
+   "bytes": 1418133
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/091.mp3",
+   "bytes": 969246
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/092.mp3",
+   "bytes": 1422311
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/093.mp3",
+   "bytes": 759846
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/094.mp3",
+   "bytes": 434676
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/095.mp3",
+   "bytes": 590989
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/096.mp3",
+   "bytes": 1118038
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/097.mp3",
+   "bytes": 774893
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/098.mp3",
+   "bytes": 1951452
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/099.mp3",
+   "bytes": 914495
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/100.mp3",
+   "bytes": 779493
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/101.mp3",
+   "bytes": 794540
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/102.mp3",
+   "bytes": 677512
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/103.mp3",
+   "bytes": 280447
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/104.mp3",
+   "bytes": 669988
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/105.mp3",
+   "bytes": 397056
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/106.mp3",
+   "bytes": 329766
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/107.mp3",
+   "bytes": 433003
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/108.mp3",
+   "bytes": 208561
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/109.mp3",
+   "bytes": 576783
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/110.mp3",
+   "bytes": 330184
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/111.mp3",
+   "bytes": 395805
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/112.mp3",
+   "bytes": 189334
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/113.mp3",
+   "bytes": 338962
+  },
+  {
+   "reciter": "yasser_aldossary",
+   "moshaf": 92,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/114.mp3",
+   "bytes": 578451
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/001.mp3",
+   "bytes": 914689
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/006.mp3",
+   "bytes": 65961784
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/008.mp3",
+   "bytes": 26531547
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/012.mp3",
+   "bytes": 32140943
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/013.mp3",
+   "bytes": 32109062
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/014.mp3",
+   "bytes": 31869160
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/015.mp3",
+   "bytes": 12543306
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/017.mp3",
+   "bytes": 30130174
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/018.mp3",
+   "bytes": 46819763
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/019.mp3",
+   "bytes": 35140937
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/020.mp3",
+   "bytes": 26986277
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/021.mp3",
+   "bytes": 23815672
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/022.mp3",
+   "bytes": 25270580
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/025.mp3",
+   "bytes": 25766254
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/029.mp3",
+   "bytes": 30585892
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/030.mp3",
+   "bytes": 26535832
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/031.mp3",
+   "bytes": 13357011
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/032.mp3",
+   "bytes": 8212785
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/034.mp3",
+   "bytes": 18447697
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/035.mp3",
+   "bytes": 16357649
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/036.mp3",
+   "bytes": 18286311
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/037.mp3",
+   "bytes": 23040090
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/038.mp3",
+   "bytes": 17992162
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/039.mp3",
+   "bytes": 34979114
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/040.mp3",
+   "bytes": 38295405
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/041.mp3",
+   "bytes": 17892403
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/042.mp3",
+   "bytes": 19972786
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/043.mp3",
+   "bytes": 17426728
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/044.mp3",
+   "bytes": 7928743
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/045.mp3",
+   "bytes": 9627602
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/046.mp3",
+   "bytes": 12766879
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/047.mp3",
+   "bytes": 16696827
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/049.mp3",
+   "bytes": 12556942
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/050.mp3",
+   "bytes": 17053321
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/051.mp3",
+   "bytes": 13844263
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/052.mp3",
+   "bytes": 12296958
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/053.mp3",
+   "bytes": 13855113
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/054.mp3",
+   "bytes": 13056813
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/055.mp3",
+   "bytes": 16947182
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/056.mp3",
+   "bytes": 17166196
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/057.mp3",
+   "bytes": 22882200
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/061.mp3",
+   "bytes": 5038760
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/063.mp3",
+   "bytes": 3950504
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/067.mp3",
+   "bytes": 7787702
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/068.mp3",
+   "bytes": 7923019
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/069.mp3",
+   "bytes": 6699972
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/070.mp3",
+   "bytes": 5837933
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/071.mp3",
+   "bytes": 5176495
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/072.mp3",
+   "bytes": 6377611
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/073.mp3",
+   "bytes": 4670261
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/074.mp3",
+   "bytes": 6168127
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/075.mp3",
+   "bytes": 3974357
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/076.mp3",
+   "bytes": 6004590
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/077.mp3",
+   "bytes": 5138378
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/078.mp3",
+   "bytes": 5643678
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/079.mp3",
+   "bytes": 5241194
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/080.mp3",
+   "bytes": 4418632
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/081.mp3",
+   "bytes": 3135302
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/082.mp3",
+   "bytes": 2345402
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/083.mp3",
+   "bytes": 5086346
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/084.mp3",
+   "bytes": 2927165
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/085.mp3",
+   "bytes": 3227460
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/086.mp3",
+   "bytes": 1949130
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/087.mp3",
+   "bytes": 1988625
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/088.mp3",
+   "bytes": 2575452
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/089.mp3",
+   "bytes": 4081344
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/090.mp3",
+   "bytes": 2188619
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/091.mp3",
+   "bytes": 1692085
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/092.mp3",
+   "bytes": 2133446
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/093.mp3",
+   "bytes": 1260749
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/094.mp3",
+   "bytes": 833804
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/095.mp3",
+   "bytes": 1126580
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/096.mp3",
+   "bytes": 1979219
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/097.mp3",
+   "bytes": 851356
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/098.mp3",
+   "bytes": 2581717
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/099.mp3",
+   "bytes": 1132864
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/100.mp3",
+   "bytes": 1272669
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/101.mp3",
+   "bytes": 1120323
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/102.mp3",
+   "bytes": 1000580
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/103.mp3",
+   "bytes": 510927
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/104.mp3",
+   "bytes": 1010607
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/105.mp3",
+   "bytes": 789914
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/106.mp3",
+   "bytes": 665158
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/107.mp3",
+   "bytes": 807479
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/108.mp3",
+   "bytes": 429435
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/109.mp3",
+   "bytes": 887106
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/110.mp3",
+   "bytes": 643213
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/111.mp3",
+   "bytes": 736629
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/112.mp3",
+   "bytes": 420032
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/113.mp3",
+   "bytes": 657634
+  },
+  {
+   "reciter": "hazza_albalushi",
+   "moshaf": 231,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/114.mp3",
+   "bytes": 835054
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/001.mp3",
+   "bytes": 330623
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/002.mp3",
+   "bytes": 51858512
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/003.mp3",
+   "bytes": 28978586
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/004.mp3",
+   "bytes": 31042469
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/005.mp3",
+   "bytes": 49424526
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/006.mp3",
+   "bytes": 24146560
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/007.mp3",
+   "bytes": 28194495
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/008.mp3",
+   "bytes": 10498521
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/009.mp3",
+   "bytes": 20762555
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/010.mp3",
+   "bytes": 14746652
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/011.mp3",
+   "bytes": 15858630
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/012.mp3",
+   "bytes": 14418554
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/013.mp3",
+   "bytes": 6818597
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/014.mp3",
+   "bytes": 20541094
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/015.mp3",
+   "bytes": 5266506
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/016.mp3",
+   "bytes": 16170643
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/017.mp3",
+   "bytes": 12514545
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/018.mp3",
+   "bytes": 11170388
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/019.mp3",
+   "bytes": 16982828
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/020.mp3",
+   "bytes": 11458567
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/021.mp3",
+   "bytes": 9770440
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/022.mp3",
+   "bytes": 10746578
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/023.mp3",
+   "bytes": 8858664
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/024.mp3",
+   "bytes": 12266693
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/025.mp3",
+   "bytes": 7626516
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/026.mp3",
+   "bytes": 11754496
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/027.mp3",
+   "bytes": 9722578
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/028.mp3",
+   "bytes": 12290521
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/029.mp3",
+   "bytes": 7586605
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/030.mp3",
+   "bytes": 6738558
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/031.mp3",
+   "bytes": 4226412
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/032.mp3",
+   "bytes": 3066582
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/033.mp3",
+   "bytes": 10690573
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/034.mp3",
+   "bytes": 7122450
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/035.mp3",
+   "bytes": 6442430
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/036.mp3",
+   "bytes": 5602543
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/037.mp3",
+   "bytes": 7482529
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/038.mp3",
+   "bytes": 6026557
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/039.mp3",
+   "bytes": 9018527
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/040.mp3",
+   "bytes": 9730517
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/041.mp3",
+   "bytes": 6914521
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/042.mp3",
+   "bytes": 6970529
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/043.mp3",
+   "bytes": 7642401
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/044.mp3",
+   "bytes": 3202627
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/045.mp3",
+   "bytes": 4434564
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/046.mp3",
+   "bytes": 5330456
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/047.mp3",
+   "bytes": 4746567
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/048.mp3",
+   "bytes": 4514597
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/049.mp3",
+   "bytes": 2994695
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/050.mp3",
+   "bytes": 3082661
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/051.mp3",
+   "bytes": 3098557
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/052.mp3",
+   "bytes": 2754569
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/053.mp3",
+   "bytes": 2906499
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/054.mp3",
+   "bytes": 2938475
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/055.mp3",
+   "bytes": 3546608
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/056.mp3",
+   "bytes": 3898531
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/057.mp3",
+   "bytes": 4818456
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/058.mp3",
+   "bytes": 4058614
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/059.mp3",
+   "bytes": 4282423
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/060.mp3",
+   "bytes": 3114446
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/061.mp3",
+   "bytes": 2034636
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/062.mp3",
+   "bytes": 1474577
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/063.mp3",
+   "bytes": 1714490
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/064.mp3",
+   "bytes": 2378625
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/065.mp3",
+   "bytes": 2426475
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/066.mp3",
+   "bytes": 2234634
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/067.mp3",
+   "bytes": 2634617
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/068.mp3",
+   "bytes": 2666593
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/069.mp3",
+   "bytes": 2458451
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/070.mp3",
+   "bytes": 2034642
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/071.mp3",
+   "bytes": 1922408
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/072.mp3",
+   "bytes": 2282486
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/073.mp3",
+   "bytes": 1746464
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/074.mp3",
+   "bytes": 2154605
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/075.mp3",
+   "bytes": 1434453
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/076.mp3",
+   "bytes": 7202996
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/077.mp3",
+   "bytes": 3379521
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/078.mp3",
+   "bytes": 1746456
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/079.mp3",
+   "bytes": 1586590
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/080.mp3",
+   "bytes": 1386589
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/081.mp3",
+   "bytes": 938542
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/082.mp3",
+   "bytes": 738551
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/083.mp3",
+   "bytes": 1554622
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/084.mp3",
+   "bytes": 946488
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/085.mp3",
+   "bytes": 962573
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/086.mp3",
+   "bytes": 570527
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/087.mp3",
+   "bytes": 666447
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/088.mp3",
+   "bytes": 818594
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/089.mp3",
+   "bytes": 1266636
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/090.mp3",
+   "bytes": 770521
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/091.mp3",
+   "bytes": 530614
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/092.mp3",
+   "bytes": 615063
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/093.mp3",
+   "bytes": 418597
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/094.mp3",
+   "bytes": 688357
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/095.mp3",
+   "bytes": 912478
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/096.mp3",
+   "bytes": 626534
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/097.mp3",
+   "bytes": 290493
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/098.mp3",
+   "bytes": 802501
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/099.mp3",
+   "bytes": 394573
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/100.mp3",
+   "bytes": 741801
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/101.mp3",
+   "bytes": 386629
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/102.mp3",
+   "bytes": 306592
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/103.mp3",
+   "bytes": 194571
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/104.mp3",
+   "bytes": 370538
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/105.mp3",
+   "bytes": 274608
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/106.mp3",
+   "bytes": 234486
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/107.mp3",
+   "bytes": 290495
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/108.mp3",
+   "bytes": 178486
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/109.mp3",
+   "bytes": 298440
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/110.mp3",
+   "bytes": 226545
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/111.mp3",
+   "bytes": 282553
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/112.mp3",
+   "bytes": 162601
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/113.mp3",
+   "bytes": 226547
+  },
+  {
+   "reciter": "maher_almuaiqly",
+   "moshaf": 102,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/maher-muaiqly/r1/114.mp3",
+   "bytes": 266458
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/001.mp3",
+   "bytes": 867894
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/002.mp3",
+   "bytes": 106847708
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/003.mp3",
+   "bytes": 42392966
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/004.mp3",
+   "bytes": 57354651
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/005.mp3",
+   "bytes": 41368550
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/006.mp3",
+   "bytes": 45124747
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/007.mp3",
+   "bytes": 48918563
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/008.mp3",
+   "bytes": 18153848
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/009.mp3",
+   "bytes": 45360895
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/010.mp3",
+   "bytes": 26528069
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/011.mp3",
+   "bytes": 28758713
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/012.mp3",
+   "bytes": 28929527
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/013.mp3",
+   "bytes": 12801040
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/014.mp3",
+   "bytes": 14948989
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/015.mp3",
+   "bytes": 11265876
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/016.mp3",
+   "bytes": 28233344
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/017.mp3",
+   "bytes": 23071420
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/018.mp3",
+   "bytes": 25560498
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/019.mp3",
+   "bytes": 10890023
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/020.mp3",
+   "bytes": 18839570
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/021.mp3",
+   "bytes": 21860732
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/022.mp3",
+   "bytes": 22818683
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/023.mp3",
+   "bytes": 20607691
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/024.mp3",
+   "bytes": 15478277
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/025.mp3",
+   "bytes": 15642750
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/026.mp3",
+   "bytes": 26793486
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/027.mp3",
+   "bytes": 17502242
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/028.mp3",
+   "bytes": 21425628
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/029.mp3",
+   "bytes": 15026264
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/030.mp3",
+   "bytes": 15228546
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/031.mp3",
+   "bytes": 9925059
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/032.mp3",
+   "bytes": 5899702
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/033.mp3",
+   "bytes": 22605166
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/034.mp3",
+   "bytes": 15835052
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/035.mp3",
+   "bytes": 8161898
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/036.mp3",
+   "bytes": 10678640
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/037.mp3",
+   "bytes": 15576706
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/038.mp3",
+   "bytes": 12199172
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/039.mp3",
+   "bytes": 14329100
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/040.mp3",
+   "bytes": 13826605
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/041.mp3",
+   "bytes": 9523926
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/042.mp3",
+   "bytes": 9249645
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/043.mp3",
+   "bytes": 9300432
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/044.mp3",
+   "bytes": 5353842
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/045.mp3",
+   "bytes": 6984302
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/046.mp3",
+   "bytes": 8873894
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/047.mp3",
+   "bytes": 8428767
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/048.mp3",
+   "bytes": 5752577
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/049.mp3",
+   "bytes": 4288995
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/050.mp3",
+   "bytes": 4324398
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/051.mp3",
+   "bytes": 6228632
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/052.mp3",
+   "bytes": 5128977
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/053.mp3",
+   "bytes": 5370141
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/054.mp3",
+   "bytes": 6234481
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/055.mp3",
+   "bytes": 5575470
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/056.mp3",
+   "bytes": 5516855
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/057.mp3",
+   "bytes": 6591424
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/058.mp3",
+   "bytes": 7212510
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/059.mp3",
+   "bytes": 8117805
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/060.mp3",
+   "bytes": 5077689
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/061.mp3",
+   "bytes": 3449200
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/062.mp3",
+   "bytes": 2171821
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/063.mp3",
+   "bytes": 2234523
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/064.mp3",
+   "bytes": 2642341
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/065.mp3",
+   "bytes": 3233540
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/066.mp3",
+   "bytes": 3205330
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/067.mp3",
+   "bytes": 4818751
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/068.mp3",
+   "bytes": 4922197
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/069.mp3",
+   "bytes": 4119719
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/070.mp3",
+   "bytes": 3981265
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/071.mp3",
+   "bytes": 3587542
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/072.mp3",
+   "bytes": 4367457
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/073.mp3",
+   "bytes": 3502814
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/074.mp3",
+   "bytes": 4741119
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/075.mp3",
+   "bytes": 2378713
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/076.mp3",
+   "bytes": 3538547
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/077.mp3",
+   "bytes": 3778556
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/078.mp3",
+   "bytes": 2626974
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/079.mp3",
+   "bytes": 2547361
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/080.mp3",
+   "bytes": 1921662
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/081.mp3",
+   "bytes": 1495668
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/082.mp3",
+   "bytes": 1665258
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/083.mp3",
+   "bytes": 2315083
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/084.mp3",
+   "bytes": 1461504
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/085.mp3",
+   "bytes": 1565255
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/086.mp3",
+   "bytes": 1010728
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/087.mp3",
+   "bytes": 1042701
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/088.mp3",
+   "bytes": 1354297
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/089.mp3",
+   "bytes": 2177145
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/090.mp3",
+   "bytes": 1067464
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/091.mp3",
+   "bytes": 988471
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/092.mp3",
+   "bytes": 1336106
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/093.mp3",
+   "bytes": 1007904
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/094.mp3",
+   "bytes": 624219
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/095.mp3",
+   "bytes": 719825
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/096.mp3",
+   "bytes": 1361495
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/097.mp3",
+   "bytes": 612306
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/098.mp3",
+   "bytes": 1802863
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/099.mp3",
+   "bytes": 790991
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/100.mp3",
+   "bytes": 838953
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/101.mp3",
+   "bytes": 783780
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/102.mp3",
+   "bytes": 756196
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/103.mp3",
+   "bytes": 377517
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/104.mp3",
+   "bytes": 665600
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/105.mp3",
+   "bytes": 635501
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/106.mp3",
+   "bytes": 567477
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/107.mp3",
+   "bytes": 738012
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/108.mp3",
+   "bytes": 367804
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/109.mp3",
+   "bytes": 442101
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/110.mp3",
+   "bytes": 454317
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/111.mp3",
+   "bytes": 483157
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/112.mp3",
+   "bytes": 285676
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/113.mp3",
+   "bytes": 484724
+  },
+  {
+   "reciter": "abdullah_albuayjan",
+   "moshaf": 58,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/114.mp3",
+   "bytes": 541460
+  }
+ ]
+}

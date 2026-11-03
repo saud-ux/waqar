@@ -41,7 +41,7 @@ is not collected.
    service, not by code in WAQAR.
 3. **Re-assess before enabling** any of the following, because a third party would receive requests (at least the IP
    address and the requested file):
-   - recitation streaming or downloads (MP3Quran or another host);
+   - recitation streaming or downloads (MP3Quran or another host). **Done 2026-11-03 (D28):** a surah is requested from `cdn.mp3quran.net` only when the user taps play or download, so the host sees the IP and the file. No SDK and no identifier are involved, and nothing is sent by WAQAR, so the "Data Not Collected" answer stands. The privacy policy now says it;
    - remote adhan files;
    - analytics or crash SDKs;
    - any server.

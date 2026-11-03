@@ -1,21 +1,33 @@
 import SwiftUI
+import UIKit
 import WaqarPrayerCore
 
 /// Approved Home design «أُفق» (owner approval 2026-11-02, light aqua-green tone; mockup in
 /// docs/design-proposals/2026-11-02/). Only Home uses these tokens for now; the other tabs keep `WaqarPalette`
 /// until their own redesign is approved.
 enum WaqarHorizonPalette {
-    static let page = Color(hex: 0xF1F5F3)
-    static let card = Color.white
-    static let ink = Color(hex: 0x16302A)
+    // Light «أُفق» / dark «فحمي دافئ» (D31): every token follows the appearance.
+    static let page = Color(light: 0xF1F5F3, dark: 0x121110)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1C1A17)
+    static let ink = Color(light: 0x16302A, dark: 0xEEE8DF)
     /// 5.1:1 on `page`, 5.5:1 on `card` (WCAG AA for body text).
-    static let muted = Color(hex: 0x526C65)
-    static let accent = Color(hex: 0x2C6A5B)
-    static let onAccent = Color(hex: 0xFFF9EC)
+    static let muted = Color(light: 0x526C65, dark: 0xABA294)
+    static let accent = Color(light: 0x2C6A5B, dark: 0xD9B56E)
+    static let onAccent = Color(light: 0xFFF9EC, dark: 0x1A1407)
     /// Decorative only (performed-prayer dot, rehal); never carries text.
-    static let gold = Color(hex: 0xB5873F)
-    static let soft = Color(hex: 0xE0EEE9)
-    static let track = Color(hex: 0xE1EAE6)
+    static let gold = Color(light: 0xB5873F, dark: 0xD9B56E)
+    static let soft = Color(light: 0xE0EEE9, dark: 0x2A2620)
+    static let track = Color(light: 0xE1EAE6, dark: 0x2B2722)
+    /// Text on the always-dark hero surfaces (skies, night cards, hero gradients): cream in both modes.
+    static let onHero = Color(hex: 0xFFF9EC)
+    /// Hero gradient (verse card, reading art, leaf header): deep green by day, warm charcoal by night.
+    static let heroTop = Color(light: 0x2C6A5B, dark: 0x3A3226)
+    static let heroBottom = Color(light: 0x173B32, dark: 0x1E1B17)
+    /// Soft gold chip and its text (badges, white days, «رواية حفص» pill).
+    static let goldSoft = Color(light: 0xF3EAD6, dark: 0x3A3226)
+    static let goldInk = Color(light: 0x6E5530, dark: 0xE3C995)
+    /// Quiet neutral chip.
+    static let chip = Color(light: 0xEEF3F0, dark: 0x24211D)
 }
 
 /// Card surface of the Home design: white, large radius, soft two-layer shadow instead of a border.
@@ -303,6 +315,16 @@ struct WaqarHorizonRing<Center: View>: View {
 }
 
 extension Color {
+    /// A colour for light and one for dark appearance (D31).
+    init(light: UInt32, dark: UInt32) {
+        // Only the two numbers are captured, so the provider closure stays Sendable-clean.
+        self.init(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
+
     /// 0xRRGGBB in sRGB.
     init(hex: UInt32) {
         self.init(.sRGB,
