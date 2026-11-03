@@ -1,9 +1,9 @@
 import SwiftUI
 import WaqarPresentationCore
 
-/// Live countdown to `target` in Western digits (owner decision D15), each digit in a cell as wide as
-/// the widest digit. thmanyah Sans digits are proportional and the font has no `tnum` feature, so a
-/// plain `Text(_, style: .timer)` would shift sideways every second.
+/// Live countdown to `target` in Western digits (owner decisions D15, D19), each digit in a cell as
+/// wide as the widest digit, so the clock never shifts sideways while it ticks, whatever the face
+/// (Noto Kufi Arabic digits are tabular; the system fallback uses `monospacedDigit`).
 struct WaqarCountdownText: View {
     let target: Date
     let font: Font

@@ -163,7 +163,7 @@ struct HomeScreen: View {
             .font(.largeTitle.weight(.bold))
             .accessibilityIdentifier("next.prayerName")
         // Counts down by itself; the session moves to the next prayer when this one enters.
-        // Home numbers: thmanyah Sans Bold with Western digits (owner decision D15).
+        // Home numbers: Noto Kufi Arabic Bold with Western digits (owner decisions D15, D19).
         let countdown = WaqarCountdownText(
             target: next.time,
             font: WaqarBrandFont.numbers(size: 28, relativeTo: .title, weight: .bold,

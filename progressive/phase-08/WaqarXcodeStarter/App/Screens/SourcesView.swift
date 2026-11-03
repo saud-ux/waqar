@@ -2,8 +2,10 @@ import SwiftUI
 
 /// Attribution and license notices for bundled or referenced content (config/WAQAR_CONTENT_SOURCES.json).
 struct SourcesView: View {
-    private var fontLicense: String {
-        guard let url = Bundle.main.url(forResource: "KFGQPC_FONT_LICENSE", withExtension: "txt"),
+    private var fontLicense: String { bundledText("KFGQPC_FONT_LICENSE") }
+
+    private func bundledText(_ name: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
         return text
     }
@@ -18,6 +20,14 @@ struct SourcesView: View {
             }
             Section("ترخيص خط المجمع (النص الأصلي)") {
                 Text(fontLicense)
+                    .font(.caption2)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .multilineTextAlignment(.leading)
+            }
+            Section("خط الأرقام") {
+                Text("أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1.")
+                    .font(.subheadline)
+                Text(bundledText("NOTO_KUFI_ARABIC_OFL"))
                     .font(.caption2)
                     .environment(\.layoutDirection, .leftToRight)
                     .multilineTextAlignment(.leading)
