@@ -96,7 +96,7 @@ final class WaqarUITests: XCTestCase {
         snapshot("02-quran")
 
         openTab("الأذكار")
-        XCTAssertTrue(text("الأذكار والأدعية").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10), "adhkar focus mode (D22)")
         // Hisn al-Muslim approved by the owner (D16): every section shows texts, nothing is gated.
         for category in ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة",
                          "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"] {
@@ -155,7 +155,7 @@ final class WaqarUITests: XCTestCase {
         app.open(URL(string: "waqar://qibla")!)
         XCTAssertTrue(app.staticTexts["qibla.status"].waitForExistence(timeout: 10), "Qibla widget opens the compass")
         app.open(URL(string: "waqar://adhkar")!)
-        XCTAssertTrue(text("الأذكار والأدعية").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10), "adhkar focus mode (D22)")
     }
 
     /// Records a prayer through the real UI, relaunches, and checks it survived; then undoes it.
