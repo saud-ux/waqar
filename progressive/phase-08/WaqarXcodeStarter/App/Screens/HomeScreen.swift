@@ -18,6 +18,9 @@ struct HomeScreen: View {
     @Binding var tab: WaqarTab
     /// The day time whose distance from now is shown under the strip (tap a time; tap again to hide).
     @State private var selectedTimeID: String?
+    /// Frames of the controls that start a circular reveal (D20), read without re-rendering.
+    @State private var revealFrames = WaqarFrameBox()
+    @State private var showQibla = false
 
     private typealias P = WaqarHorizonPalette
 
@@ -55,6 +58,7 @@ struct HomeScreen: View {
                     .accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showQibla) { QiblaScreen() }
         }
     }
 
@@ -323,21 +327,34 @@ struct HomeScreen: View {
     private var quickActions: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
         return LazyVGrid(columns: columns, spacing: 14) {
-            Button { tab = .quran } label: { quickLabel("القرآن", symbol: "book.fill") }
+            Button { open(.quran, from: "القرآن") } label: { quickLabel("القرآن", symbol: "book.fill") }
                 .buttonStyle(.plain)
-            Button { tab = .adhkar } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
+            Button { open(.adhkar, from: "الأذكار") } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
                 .buttonStyle(.plain)
-            NavigationLink { QiblaScreen() } label: {
+            // Qibla is pushed, not a tab: the push itself is not animated, the reveal is the transition.
+            Button {
+                WaqarReveal.perform(from: revealFrames.center("القبلة")) {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { showQibla = true }
+                }
+            } label: {
                 quickLabel("القبلة", symbol: "location.north.circle.fill")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.qibla")
-            Button { tab = .prayer } label: { quickLabel("المواقيت", symbol: "clock.fill") }
+            Button { open(.prayer, from: "المواقيت") } label: { quickLabel("المواقيت", symbol: "clock.fill") }
                 .buttonStyle(.plain)
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)
         .waqarHorizonCard()
+    }
+
+    /// Switches tab with the reveal starting from the control that was tapped.
+    private func open(_ target: WaqarTab, from frameID: String) {
+        WaqarReveal.pendingOrigin = revealFrames.center(frameID)
+        tab = target
     }
 
     private func quickLabel(_ title: String, symbol: String) -> some View {
@@ -356,6 +373,7 @@ struct HomeScreen: View {
         }
         .frame(maxWidth: .infinity, minHeight: 44)
         .contentShape(Rectangle())
+        .waqarTrackFrame(title, in: revealFrames)
     }
 
     // MARK: - وِردك اليوم
@@ -386,7 +404,7 @@ struct HomeScreen: View {
     }
 
     private var readingCard: some View {
-        Button { tab = .quran } label: {
+        Button { open(.quran, from: "readingCard") } label: {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("متابعة القراءة")
@@ -433,6 +451,7 @@ struct HomeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("يفتح القرآن")
+        .waqarTrackFrame("readingCard", in: revealFrames)
     }
 
     @ViewBuilder private var progressCards: some View {
@@ -465,7 +484,7 @@ struct HomeScreen: View {
     private var adhkarCard: some View {
         let evening = showsEveningAdhkar
         let progress = adhkarProgress
-        return Button { tab = .adhkar } label: {
+        return Button { open(.adhkar, from: "adhkarCard") } label: {
             VStack(alignment: .leading, spacing: 6) {
                 WaqarHorizonRing(fraction: progress.total > 0 ? Double(progress.done) / Double(progress.total) : 0) {
                     Image(systemName: evening ? "moon.fill" : "sun.max.fill")
@@ -505,6 +524,7 @@ struct HomeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("يفتح الأذكار")
+        .waqarTrackFrame("adhkarCard", in: revealFrames)
         .accessibilityIdentifier("home.adhkarCard")
     }
 

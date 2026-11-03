@@ -42,8 +42,9 @@ struct WaqarRootView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
     var body: some View {
-        TabView(selection: $router.tab) {
-            HomeScreen(tab: $router.tab)
+        // Every tab change (bar or Home shortcut) uses the approved circular reveal (D20).
+        TabView(selection: WaqarReveal.tabSelection(router)) {
+            HomeScreen(tab: WaqarReveal.tabSelection(router))
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)
             QuranScreen()
                 .tabItem { Label("القرآن", systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
