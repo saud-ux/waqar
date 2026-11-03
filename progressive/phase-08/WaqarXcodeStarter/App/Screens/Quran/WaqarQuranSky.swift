@@ -18,8 +18,8 @@ struct WaqarQuranSky<Courtyard: View>: View {
     @ViewBuilder var courtyard: Courtyard
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let skyHeight: CGFloat = 220
-    private static let gold = Color(hex: 0xE3C995)
+    private static var skyHeight: CGFloat { 220 }
+    private static var gold: Color { Color(hex: 0xE3C995) }
 
     var body: some View {
         let clock = WaqarSkyClock(now: now, day: day, timeZone: timeZone)
