@@ -129,7 +129,9 @@ final class WaqarUITests: XCTestCase {
         snapshot("03-adhkar")
 
         openTab("الصلاة")
-        XCTAssertTrue(text("مواقيت اليوم").waitForExistence(timeout: 10))
+        // D33: the prayer screen opens on the city row and the sky; there is no «مواقيت اليوم» title.
+        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["أُدّيت صلاة الفجر"].exists, "the five prayers keep «أُدّيت»")
         XCTAssertGreaterThan(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0,
                              "no prayer times are invented without a location")
         snapshot("04-prayer")
