@@ -18,6 +18,8 @@ struct WaqarCalendarLeaf: View {
     @State private var showBack = false
     @State private var angle: Double = 0
     @State private var openCalendar = false
+    /// The appearance around the leaf; the paper itself always reads as paper (D31).
+    @Environment(\.colorScheme) private var scheme
     /// Re-renders the leaf when the Hijri correction changes (D29).
     @AppStorage(WaqarHijriCalendar.offsetKey) private var hijriOffset = 0
 
@@ -66,19 +68,19 @@ struct WaqarCalendarLeaf: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(P.onAccent.opacity(0.14), in: Capsule())
+                    .background(P.onHero.opacity(0.14), in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("التقويم الهجري")
             .accessibilityHint("يفتح الشهر كاملًا والمناسبات القادمة")
             .accessibilityIdentifier("more.hijriCalendar")
         }
-        .foregroundStyle(P.onAccent)
+        .foregroundStyle(P.onHero)
         .padding(.horizontal, 16)
         .padding(.top, 14)
         .padding(.bottom, 20)
         .background(
-            LinearGradient(colors: [P.accent, Self.deep], startPoint: .top, endPoint: .bottom),
+            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom),
             in: UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
                                        topTrailingRadius: 22, style: .continuous))
         .overlay(alignment: .bottom) { rings }
@@ -120,6 +122,9 @@ struct WaqarCalendarLeaf: View {
                                                            bottomTrailingRadius: 20, topTrailingRadius: 4,
                                                            style: .continuous))
         .shadow(color: Color(hex: 0x3C280A).opacity(0.10), radius: 8, y: 4)
+        // D31: the leaf stays cream paper in dark mode, a little dimmer so it does not glare at night.
+        .environment(\.colorScheme, .light)
+        .brightness(scheme == .dark ? -0.08 : 0)
         .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
         .contentShape(Rectangle())
         .onTapGesture { if !showBack { openCalendar = true } }

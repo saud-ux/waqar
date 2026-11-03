@@ -9,6 +9,8 @@ struct WaqarApp: App {
     /// Tab selection and widget deep links (Phase 07).
     @StateObject private var router = WaqarRouter()
     @Environment(\.scenePhase) private var scenePhase
+    /// «تلقائي · فاتح · داكن» (D31); the dark palette is «فحمي دافئ».
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
 
     var body: some Scene {
         WindowGroup {
@@ -20,7 +22,7 @@ struct WaqarApp: App {
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
-                .preferredColorScheme(.light) // Approved light design; dark mode follows later QA.
+                .preferredColorScheme(WaqarAppearance(rawValue: appearance)?.scheme)
                 .task {
                     // The daily-Quran reminder names the resume point with the official surah name.
                     let library = quran
@@ -131,5 +133,26 @@ struct WaqarRootView: View {
     private func finishChoice() {
         didShowLocationChoice = true
         showLocationChoice = false
+    }
+}
+
+/// The user's appearance choice (D31): follow the iPhone, or always light, or always dark.
+enum WaqarAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "waqar.appearance"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: return "تلقائي"
+        case .light: return "فاتح"
+        case .dark: return "داكن"
+        }
+    }
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
     }
 }

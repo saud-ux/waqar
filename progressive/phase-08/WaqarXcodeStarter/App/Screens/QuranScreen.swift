@@ -98,10 +98,10 @@ struct QuranScreen: View {
             if library.isAvailable {
                 Text("رواية حفص عن عاصم")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(hex: 0x6E5530))
+                    .foregroundStyle(P.goldInk)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(Color(hex: 0xF3EAD6), in: Capsule())
+                    .background(P.goldSoft, in: Capsule())
             }
         }
         .padding(.horizontal, 4)
@@ -163,7 +163,7 @@ struct QuranScreen: View {
                                 .font(WaqarBrandFont.numbers(size: 12, relativeTo: .caption2, weight: .medium,
                                                              fallback: .caption2.weight(.semibold)))
                         }
-                        .foregroundStyle(entry.isNext ? Color(hex: 0x173B32) : P.onAccent)
+                        .foregroundStyle(entry.isNext ? Color(hex: 0x173B32) : P.onHero)
                         .opacity(entry.isNext ? 1 : ((entry.time ?? .distantFuture) < now ? 0.5 : 0.85))
                         .frame(maxWidth: .infinity, minHeight: 38)
                         .background(entry.isNext ? Self.gold : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -190,7 +190,7 @@ struct QuranScreen: View {
         VStack(spacing: 4) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(P.onAccent.opacity(0.22))
+                    Capsule().fill(P.onHero.opacity(0.22))
                     Capsule().fill(Color(hex: 0xFFF2CF))
                         .frame(width: max(4, geo.size.width * session.khatmaFraction))
                 }

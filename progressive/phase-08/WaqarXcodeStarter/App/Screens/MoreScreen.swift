@@ -7,6 +7,7 @@ import WaqarPresentationCore
 /// yet stay marked «قريبًا» (spec §22).
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
@@ -63,6 +64,19 @@ struct MoreScreen: View {
                 row("الإشعارات", detail: notificationStatus, symbol: "bell.badge.fill", tint: Color(hex: 0xB5873F))
             }
             .accessibilityIdentifier("more.notifications")
+            divider
+            // D31: appearance; the dark palette is «فحمي دافئ».
+            Menu {
+                Picker("المظهر", selection: $appearance) {
+                    ForEach(WaqarAppearance.allCases) { option in
+                        Text(option.title).tag(option.rawValue)
+                    }
+                }
+            } label: {
+                row("المظهر", detail: (WaqarAppearance(rawValue: appearance) ?? .system).title,
+                    symbol: "circle.lefthalf.filled", tint: Color(hex: 0x5C5246))
+            }
+            .accessibilityIdentifier("more.appearance")
             divider
             NavigationLink { SourcesView() } label: {
                 row("المصادر والتراخيص", detail: "القرآن، الأذكار، المدن والخطوط",

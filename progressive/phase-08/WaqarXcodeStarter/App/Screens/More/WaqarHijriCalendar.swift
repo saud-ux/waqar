@@ -255,7 +255,7 @@ struct WaqarHijriCalendarView: View {
             HStack(spacing: 14) {
                 legend(P.accent, "اليوم")
                 legend(P.gold, "مناسبة")
-                legend(Color(hex: 0xF3EAD6), "الأيام البيض")
+                legend(P.goldSoft, "الأيام البيض")
             }
             .font(.caption2)
             .foregroundStyle(P.muted)
@@ -279,7 +279,7 @@ struct WaqarHijriCalendarView: View {
             }
             .foregroundStyle(isToday ? P.onAccent : P.ink)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(isToday ? P.accent : (day.isWhiteDay ? Color(hex: 0xF3EAD6) : Color.clear),
+            .background(isToday ? P.accent : (day.isWhiteDay ? P.goldSoft : Color.clear),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(P.accent, lineWidth: isSelected ? 2 : 0))
@@ -338,10 +338,10 @@ struct WaqarHijriCalendarView: View {
                         Spacer(minLength: 6)
                         Text(WaqarHijriCalendar.distance(item.daysAway))
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(Color(hex: 0x6E5530))
+                            .foregroundStyle(P.goldInk)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(Color(hex: 0xF3EAD6), in: Capsule())
+                            .background(P.goldSoft, in: Capsule())
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 10)

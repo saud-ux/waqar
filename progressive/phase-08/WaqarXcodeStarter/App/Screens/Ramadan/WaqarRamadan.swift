@@ -148,7 +148,7 @@ struct WaqarRamadanNight<Content: View>: View {
 
     var body: some View {
         content
-            .foregroundStyle(WaqarHorizonPalette.onAccent)
+            .foregroundStyle(WaqarHorizonPalette.onHero)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(compact ? 16 : 18)
             .background {

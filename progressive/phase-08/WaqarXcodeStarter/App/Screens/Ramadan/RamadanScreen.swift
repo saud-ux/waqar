@@ -218,18 +218,19 @@ struct RamadanScreen: View {
 
     private func duaCard(_ text: String) -> some View {
         VStack(spacing: 6) {
-            Text("دعاء الإفطار").font(.caption.weight(.bold)).foregroundStyle(Color(hex: 0x8A6A2F))
+            Text("دعاء الإفطار").font(.caption.weight(.bold)).foregroundStyle(P.goldInk)
             Text(text)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(Color(hex: 0x173B32))
+                .foregroundStyle(Color(light: 0x173B32, dark: 0xEEE8DF))
                 .multilineTextAlignment(.center)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("حصن المسلم").font(.caption2).foregroundStyle(Color(hex: 0x8A6A2F))
+            Text("حصن المسلم").font(.caption2).foregroundStyle(P.goldInk)
         }
         .frame(maxWidth: .infinity)
         .padding(16)
-        .background(LinearGradient(colors: [Color(hex: 0xFBF6E8), Color(hex: 0xF0E5CB)], startPoint: .top, endPoint: .bottom),
+        .background(LinearGradient(colors: [Color(light: 0xFBF6E8, dark: 0x2A251D), Color(light: 0xF0E5CB, dark: 0x221E18)],
+                                   startPoint: .top, endPoint: .bottom),
                     in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .combine)
     }

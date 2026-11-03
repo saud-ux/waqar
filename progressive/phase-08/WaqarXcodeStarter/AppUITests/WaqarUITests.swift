@@ -159,6 +159,21 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 
+    /// D31: the appearance choice is offered, and the app runs in dark mode («فحمي دافئ»).
+    func testDarkAppearanceRunsTheMainScreens() {
+        launch(extraArguments: ["-waqar.appearance", "dark"])
+        XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
+        snapshot("33-home-dark")
+        openTab("القرآن")
+        XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
+        snapshot("34-quran-menu-dark")
+        openTab("المزيد")
+        let appearance = app.buttons["more.appearance"]
+        XCTAssertTrue(appearance.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(appearance.label).contains("داكن"), "the saved choice is shown: \(plain(appearance.label))")
+        snapshot("35-more-dark")
+    }
+
     /// D30: «المزيد ← رمضان» counts down to Ramadan outside the month; with a preview Ramadan day the
     /// Home card and the fasting board appear (Debug launch argument).
     func testRamadanBeforeAndDuringTheMonth() {

@@ -35,7 +35,7 @@ struct WaqarQuranSky<Courtyard: View>: View {
                 .padding(.bottom, 20)
                 .background(WaqarSkyClock.blend(Color.RGB(0x1E4A3F), Color.RGB(0x0F2620), clock.nightness).color)
         }
-        .foregroundStyle(WaqarHorizonPalette.onAccent)
+        .foregroundStyle(WaqarHorizonPalette.onHero)
         .clipShape(Self.arch(160, 26))
         .overlay(Self.arch(152, 20).stroke(Self.gold.opacity(0.6), lineWidth: 1.5).padding(8).allowsHitTesting(false))
         .shadow(color: Color(hex: 0x0E2621).opacity(0.24), radius: 14, y: 8)
@@ -56,7 +56,7 @@ struct WaqarQuranSky<Courtyard: View>: View {
                 stars(size).opacity(clock.nightness * 0.95)
                 if clock.hasTimes {
                     sunPath(size)
-                        .stroke(WaqarHorizonPalette.onAccent.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [2, 4]))
+                        .stroke(WaqarHorizonPalette.onHero.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [2, 4]))
                 }
                 mosque(size, clock)
                 if clock.hasTimes {
@@ -92,7 +92,7 @@ struct WaqarQuranSky<Courtyard: View>: View {
     private func markView(_ mark: WaqarSkyClock.Mark) -> some View {
         VStack(spacing: 2) {
             Circle()
-                .fill(mark.isNext ? Color(hex: 0xFFF2CF) : WaqarHorizonPalette.onAccent.opacity(mark.isPast ? 0.9 : 0.55))
+                .fill(mark.isNext ? Color(hex: 0xFFF2CF) : WaqarHorizonPalette.onHero.opacity(mark.isPast ? 0.9 : 0.55))
                 .frame(width: mark.isNext ? 12 : 8, height: mark.isNext ? 12 : 8)
                 .shadow(color: mark.isNext ? Color(hex: 0xFFF2CF) : .clear, radius: 6)
             // Only the next prayer is named on the path; the courtyard row lists all six.

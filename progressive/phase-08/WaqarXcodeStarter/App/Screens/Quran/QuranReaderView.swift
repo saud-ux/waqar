@@ -23,6 +23,8 @@ struct QuranReaderView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
+    /// The appearance around the reader; the mushaf page itself always reads as paper (D31).
+    @Environment(\.colorScheme) private var scheme
     /// Opened by the Quran tab itself (D21): the back button becomes «قائمة المصحف».
     private let isTabHome: Bool
     @State private var page: Int
@@ -67,7 +69,18 @@ struct QuranReaderView: View {
         return result
     }
 
+    /// D31: the mushaf stays cream paper in dark mode, slightly dimmed so it does not glare at night.
     var body: some View {
+        paperAppearance(reader)
+    }
+
+    private func paperAppearance(_ content: some View) -> some View {
+        content
+            .environment(\.colorScheme, .light)
+            .brightness(scheme == .dark ? -0.06 : 0)
+    }
+
+    @ViewBuilder private var reader: some View {
         let verses = library.page(page)
         ScrollViewReader { proxy in
             ScrollView {
