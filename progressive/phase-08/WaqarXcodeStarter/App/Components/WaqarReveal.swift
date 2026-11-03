@@ -2,24 +2,56 @@ import SwiftUI
 import UIKit
 import WaqarPresentationCore
 
-/// Owner-chosen screen transition (D20, 2026-11-03, option «كشف دائري»): the new screen appears
-/// through a circle that grows from the point the user touched, over the screen they left.
+/// Owner-chosen screen transitions (D20, 2026-11-03):
+/// - **Tab bar → «كشف دائري»:** the new tab appears through a circle growing from the tapped tab item,
+///   over the screen left behind (520 ms, cubic-bezier 0.65, 0, 0.35, 1).
+/// - **Home shortcuts → «طيران الأيقونة»:** the shortcut's icon flies and grows to the title corner of
+///   the new screen while the old screen fades away (620 ms, slowed down at the owner's request).
+///   Home cards and buttons without an icon use the same fade alone.
 ///
-/// It works with the native tab bar (kept for VoiceOver and the UI tests): a snapshot of the window
-/// is laid over everything, the change is made underneath, and a growing hole in the snapshot's mask
-/// reveals the new screen. Nothing is drawn when Reduce Motion is on.
+/// Both work with the native tab bar (kept for VoiceOver and the UI tests): a snapshot of the window
+/// is laid over everything, the change is made underneath, and the snapshot is animated away. Touches
+/// pass through to the new screen. Deep links switch without a transition, and nothing is drawn when
+/// Reduce Motion is on.
 @MainActor
 enum WaqarReveal {
-    /// 520 ms, slow in and out, matching the approved demo.
-    static let duration: CFTimeInterval = 0.52
-    private static let timing = CAMediaTimingFunction(controlPoints: 0.65, 0, 0.35, 1)
+    /// The icon a Home shortcut flies: its frame in window points and its SF Symbol.
+    struct FlyingIcon {
+        let frame: CGRect
+        let symbol: String
+    }
 
-    /// Where the next tab change starts, set by a shortcut just before it changes the tab
-    /// (window coordinates). Used once; a tab-bar tap starts from its tab item instead.
-    static var pendingOrigin: CGPoint?
+    private enum Style {
+        case reveal(from: CGPoint?)
+        case fly(FlyingIcon?)
+    }
 
-    /// Runs `change` (a tab switch or a push) under a circular reveal from `origin` (window points).
-    static func perform(from origin: CGPoint?, _ change: () -> Void) {
+    /// Set by Home just before it changes the tab, so that change uses icon flight instead of the
+    /// tab bar's reveal. Used once.
+    private static var pendingStyle: Style?
+
+    /// Home: the next tab change is a shortcut tap (`icon` nil for a card or button without one).
+    static func prepareFlight(_ icon: FlyingIcon?) { pendingStyle = .fly(icon) }
+
+    /// The tab bar binding: a tab-bar tap reveals from its tab item; a Home shortcut flies its icon.
+    /// Deep links set `router.tab` directly and switch without a transition.
+    static func tabSelection(_ router: WaqarRouter) -> Binding<WaqarTab> {
+        Binding(
+            get: { router.tab },
+            set: { newValue in
+                guard newValue != router.tab else { return }
+                let style = pendingStyle ?? .reveal(from: tabItemCenter(newValue))
+                pendingStyle = nil
+                run(style) { router.tab = newValue }
+            })
+    }
+
+    /// Icon flight for a change that is not a tab switch (opening Qibla from Home).
+    static func fly(_ icon: FlyingIcon?, _ change: () -> Void) { run(.fly(icon), change) }
+
+    // MARK: - Animation
+
+    private static func run(_ style: Style, _ change: () -> Void) {
         guard !UIAccessibility.isReduceMotionEnabled,
               let window = keyWindow,
               let snapshot = window.snapshotView(afterScreenUpdates: false) else {
@@ -32,7 +64,13 @@ enum WaqarReveal {
         snapshot.accessibilityElementsHidden = true
         window.addSubview(snapshot)
         change()
+        switch style {
+        case .reveal(let origin): reveal(snapshot, in: window, from: origin)
+        case .fly(let icon): fly(snapshot, in: window, icon: icon)
+        }
+    }
 
+    private static func reveal(_ snapshot: UIView, in window: UIWindow, from origin: CGPoint?) {
         let bounds = window.bounds
         let center = origin ?? CGPoint(x: bounds.midX, y: bounds.maxY - 40)
         let radius = [CGPoint(x: bounds.minX, y: bounds.minY), CGPoint(x: bounds.maxX, y: bounds.minY),
@@ -51,26 +89,55 @@ enum WaqarReveal {
         let grow = CABasicAnimation(keyPath: "path")
         grow.fromValue = holed(0)
         grow.toValue = holed(radius)
-        grow.duration = duration
-        grow.timingFunction = timing
+        grow.duration = 0.52
+        grow.timingFunction = CAMediaTimingFunction(controlPoints: 0.65, 0, 0.35, 1)
         CATransaction.begin()
         CATransaction.setCompletionBlock { snapshot.removeFromSuperview() }
         mask.add(grow, forKey: "reveal")
         CATransaction.commit()
     }
 
-    /// The tab bar binding: every change of tab — from the bar or from a shortcut — goes through the
-    /// reveal. Deep links set `router.tab` directly and switch without it.
-    static func tabSelection(_ router: WaqarRouter) -> Binding<WaqarTab> {
-        Binding(
-            get: { router.tab },
-            set: { newValue in
-                guard newValue != router.tab else { return }
-                let origin = pendingOrigin ?? tabItemCenter(newValue)
-                pendingOrigin = nil
-                perform(from: origin) { router.tab = newValue }
-            })
+    /// iOS-style deceleration used for the flight.
+    private static let flightTiming = UICubicTimingParameters(controlPoint1: CGPoint(x: 0.32, y: 0.72),
+                                                              controlPoint2: CGPoint(x: 0, y: 1))
+
+    private static func fly(_ snapshot: UIView, in window: UIWindow, icon: FlyingIcon?) {
+        // The old screen fades away and uncovers the new one: 280 ms after a 110 ms beat.
+        let fade = UIViewPropertyAnimator(duration: 0.28, curve: .easeOut) { snapshot.alpha = 0 }
+        fade.addCompletion { _ in snapshot.removeFromSuperview() }
+        fade.startAnimation(afterDelay: 0.11)
+
+        guard let icon else { return }
+        let tile = UIView(frame: icon.frame)
+        tile.backgroundColor = UIColor(WaqarHorizonPalette.soft)
+        tile.layer.cornerRadius = 18
+        tile.layer.cornerCurve = .continuous
+        tile.isUserInteractionEnabled = false
+        tile.accessibilityElementsHidden = true
+        let glyph = UIImageView(image: UIImage(systemName: icon.symbol,
+                                               withConfiguration: UIImage.SymbolConfiguration(textStyle: .title3)))
+        glyph.tintColor = UIColor(WaqarHorizonPalette.accent)
+        glyph.center = CGPoint(x: tile.bounds.midX, y: tile.bounds.midY)
+        tile.addSubview(glyph)
+        window.addSubview(tile)
+
+        // Lands in the title corner of the new screen: top right in the RTL layout.
+        let rightToLeft = window.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let target = CGPoint(x: rightToLeft ? window.bounds.maxX - 52 : window.bounds.minX + 52,
+                             y: window.safeAreaInsets.top + 48)
+        let flight = UIViewPropertyAnimator(duration: 0.62, timingParameters: flightTiming)
+        flight.addAnimations {
+            tile.center = target
+            tile.transform = CGAffineTransform(scaleX: 1.25, y: 1.25)
+        }
+        flight.addCompletion { _ in tile.removeFromSuperview() }
+        flight.startAnimation()
+        // Fades out over the last fifth of the flight, as it settles.
+        let vanish = UIViewPropertyAnimator(duration: 0.14, curve: .easeIn) { tile.alpha = 0 }
+        vanish.startAnimation(afterDelay: 0.48)
     }
+
+    // MARK: - Geometry
 
     /// Centre of a tab item in window points. iPhone tab items are equal-width; in the RTL layout the
     /// first tab is on the right.
@@ -91,11 +158,11 @@ enum WaqarReveal {
 }
 
 /// Remembers a view's frame in window coordinates without causing a re-render, so a tap can start
-/// the reveal from the control that was touched.
+/// its transition from the control that was touched.
 final class WaqarFrameBox {
     private var frames: [String: CGRect] = [:]
     func set(_ id: String, _ frame: CGRect) { frames[id] = frame }
-    func center(_ id: String) -> CGPoint? { frames[id].map { CGPoint(x: $0.midX, y: $0.midY) } }
+    func frame(_ id: String) -> CGRect? { frames[id] }
 }
 
 extension View {

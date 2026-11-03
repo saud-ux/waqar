@@ -42,7 +42,7 @@ struct WaqarRootView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
     var body: some View {
-        // Every tab change (bar or Home shortcut) uses the approved circular reveal (D20).
+        // Tab-bar changes use the circular reveal; Home shortcuts fly their icon (D20).
         TabView(selection: WaqarReveal.tabSelection(router)) {
             HomeScreen(tab: WaqarReveal.tabSelection(router))
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)
