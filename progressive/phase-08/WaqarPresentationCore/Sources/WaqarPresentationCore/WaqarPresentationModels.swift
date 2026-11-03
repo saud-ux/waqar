@@ -43,6 +43,28 @@ public struct WaqarPrayerWidgetTime: Codable, Equatable, Sendable {
 
 /// One computed local day of the five obligatory prayers (in order) plus sunrise, which is a time
 /// marker only. Phase 07: lets widgets move to the next prayer on their own between app launches.
+/// One day's dua and verse for the «دعاء اليوم» and «آية اليوم» widgets (2026-11-03). The app writes
+/// a week ahead so the widgets change at midnight without the app running. Every text is copied
+/// from approved content only: the bundled official mushaf, or adhkar that passed the release gate.
+public struct WaqarWidgetDailyText: Codable, Equatable, Sendable {
+    public let localDay: String              // YYYY-MM-DD in the prayer location's time zone
+    public let dua: String?
+    public let duaReference: String?
+    /// True when `dua` is an ayah from the official mushaf (shown in the mushaf font).
+    public let duaIsQuran: Bool
+    public let verse: String?
+    public let verseReference: String?
+    public init(localDay: String, dua: String?, duaReference: String?, duaIsQuran: Bool,
+                verse: String?, verseReference: String?) {
+        self.localDay = localDay
+        self.dua = dua?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? dua : nil
+        self.duaReference = duaReference
+        self.duaIsQuran = duaIsQuran
+        self.verse = verse?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? verse : nil
+        self.verseReference = verseReference
+    }
+}
+
 public struct WaqarWidgetPrayerDay: Codable, Equatable, Sendable {
     public let localDay: String              // YYYY-MM-DD in the prayer location's time zone
     public let prayers: [WaqarPrayerWidgetTime]
@@ -80,6 +102,9 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
     public var quranAyah: Int?
     /// false while no adhkar text has passed review and rights: widgets show the gate, not counters.
     public var adhkarReleased: Bool?
+    // 2026-11-03: «دعاء اليوم» and «آية اليوم» texts, and the Hijri correction (D29) for the date widgets.
+    public var dailyTexts: [WaqarWidgetDailyText]?
+    public var hijriDayOffset: Int?
 
     public init(savedAt: Date, city: String? = nil, nextPrayerArabicName: String? = nil,
                 nextPrayerDate: Date? = nil, prayerTimes: [WaqarPrayerWidgetTime] = [], quranPage: Int? = nil,
@@ -87,7 +112,8 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
                 eveningDhikrCompleted: Int = 0, timeZoneIdentifier: String? = nil,
                 days: [WaqarWidgetPrayerDay]? = nil, performedLocalDay: String? = nil,
                 performedPrayerNames: [String]? = nil, quranSurahName: String? = nil, quranAyah: Int? = nil,
-                adhkarReleased: Bool? = nil) {
+                adhkarReleased: Bool? = nil, dailyTexts: [WaqarWidgetDailyText]? = nil,
+                hijriDayOffset: Int? = nil) {
         self.savedAt = savedAt
         self.city = city?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? city : nil
         self.nextPrayerArabicName = nextPrayerArabicName
@@ -105,6 +131,8 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
         self.quranSurahName = quranSurahName?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? quranSurahName : nil
         self.quranAyah = quranAyah.flatMap { (1...286).contains($0) ? $0 : nil }
         self.adhkarReleased = adhkarReleased
+        self.dailyTexts = dailyTexts
+        self.hijriDayOffset = hijriDayOffset.map { min(2, max(-2, $0)) }
     }
     public func hasValidFuturePrayer(relativeTo now: Date) -> Bool {
         nextPrayerArabicName?.isEmpty == false && (nextPrayerDate.map { $0 > now } ?? false)

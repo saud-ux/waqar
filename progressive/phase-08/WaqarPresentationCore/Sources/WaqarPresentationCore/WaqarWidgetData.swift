@@ -146,6 +146,19 @@ public enum WaqarWidgetTimeline {
 
     /// A clearly-labelled SAMPLE for the widget gallery and Xcode previews only, never shown as
     /// the user's data. Every view displays a "معاينة" badge when `isSample` is set on the entry.
+    /// The dua and verse stored for the local day of `date`; nil when the app has not written that day.
+    public static func dailyText(in snapshot: WaqarWidgetSnapshot, at date: Date) -> WaqarWidgetDailyText? {
+        guard let zone = timeZone(of: snapshot) else { return nil }
+        let day = dayString(date, timeZone: zone)
+        return snapshot.dailyTexts?.first { $0.localDay == day }
+    }
+
+    /// The prayer time just before the next one, for the progress ring (nil before the first known time).
+    public static func previousPrayer(in snapshot: WaqarWidgetSnapshot, at date: Date) -> WaqarPrayerWidgetTime? {
+        let all = (snapshot.days ?? []).flatMap(\.prayers) + snapshot.prayerTimes
+        return all.filter { $0.time <= date }.max { $0.time < $1.time }
+    }
+
     public static func sampleSnapshot(now: Date) -> WaqarWidgetSnapshot {
         let zone = TimeZone(identifier: "Asia/Riyadh")!
         let names = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"]
@@ -158,7 +171,12 @@ public enum WaqarWidgetTimeline {
                                    quranPage: 50, khatmaPagesConfirmed: 49, timeZoneIdentifier: zone.identifier,
                                    days: [today], performedLocalDay: today.localDay,
                                    performedPrayerNames: ["الفجر", "الظهر"], quranSurahName: "آلِ عِمۡرَانَ",
-                                   quranAyah: 1, adhkarReleased: false)
+                                   quranAyah: 1, adhkarReleased: false,
+                                   dailyTexts: [WaqarWidgetDailyText(localDay: today.localDay,
+                                                                     dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: "الصافات ١٠٠",
+                                                                     duaIsQuran: true,
+                                                                     verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: "الشرح ٦")],
+                                   hijriDayOffset: 0)
     }
 }
 

@@ -54,6 +54,12 @@ struct MoreScreen: View {
 
     private var settings: some View {
         VStack(spacing: 0) {
+            // The prayer screen (times, «أُدّيت») opens from here since the Home shortcut was removed.
+            NavigationLink { PrayerScreen(embedded: true) } label: {
+                row("مواقيت الصلاة", detail: "صلوات اليوم وتسجيل الأداء", symbol: "clock.fill", tint: P.accent)
+            }
+            .accessibilityIdentifier("more.prayerTimes")
+            divider
             NavigationLink { PrayerSettingsView() } label: {
                 row("الصلاة والموقع", detail: session.city ?? "لم يُحدّد الموقع بعد",
                     symbol: "location.fill", tint: P.accent)

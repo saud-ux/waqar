@@ -32,10 +32,10 @@ final class WaqarUITests: XCTestCase {
     /// Taps a tab. The Quran tab opens on the mushaf (D21); `quranHub` (default) then opens its menu
     /// («قائمة المصحف»), where the index, search, bookmarks and khatma live.
     private func openTab(_ title: String, quranHub: Bool = true) {
-        // D23: the prayer screen is no longer a tab; it opens from Home's «المواقيت» shortcut.
+        // D23: the prayer screen is no longer a tab; it opens from «المزيد» → «مواقيت الصلاة».
         if title == "الصلاة" {
-            openTab("الرئيسية")
-            let times = app.buttons["home.prayerTimes"]
+            openTab("المزيد")
+            let times = app.buttons["more.prayerTimes"]
             reveal(times)
             times.tap()
             return

@@ -90,6 +90,9 @@ targets:
       - PrivacyInfo.xcprivacy
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
+    # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.
+    - path: App/Resources/Quran/kfgqpc_hafs_v30.ttf
+      buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar.widgets

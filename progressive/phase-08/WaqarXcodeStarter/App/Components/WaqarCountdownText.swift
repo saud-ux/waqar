@@ -1,14 +1,21 @@
 import SwiftUI
 import WaqarPresentationCore
 
-/// Live countdown to `target` in Western digits (owner decisions D15, D19), each digit in a cell as
-/// wide as the widest digit, so the clock never shifts sideways while it ticks, whatever the face
-/// (Noto Kufi Arabic digits are tabular; the system fallback uses `monospacedDigit`).
+/// Live countdown to `target` as «٠٠:٢٥:١١»: hours, minutes and seconds in two Arabic-Indic digits
+/// each (owner, 2026-11-03, D34; replaces the Western digits of D15/D19). Each digit sits in a cell
+/// as wide as the widest digit, so the clock never shifts sideways while it ticks.
 struct WaqarCountdownText: View {
     let target: Date
     let font: Font
 
-    private static let digits = Array("0123456789")
+    private static let digits = Array("٠١٢٣٤٥٦٧٨٩")
+
+    /// «HH:MM:SS» with Arabic-Indic digits.
+    static func clock(_ seconds: Int) -> String {
+        let total = max(0, seconds)
+        let parts = [total / 3600, total / 60 % 60, total % 60].map { $0 < 10 ? "0\($0)" : "\($0)" }
+        return WaqarArabic.digits(parts.joined(separator: ":"))
+    }
 
     private static let spokenFormatter: DateComponentsFormatter = {
         let formatter = DateComponentsFormatter()
@@ -26,7 +33,7 @@ struct WaqarCountdownText: View {
         TimelineView(.periodic(from: start, by: 1)) { context in
             let seconds = max(0, Int(target.timeIntervalSince(context.date).rounded()))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                ForEach(Array(WaqarArabic.countdownClock(seconds).enumerated()), id: \.offset) { _, character in
+                ForEach(Array(Self.clock(seconds).enumerated()), id: \.offset) { _, character in
                     cell(character)
                 }
             }

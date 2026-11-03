@@ -162,4 +162,35 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(sample.adhkarReleased, false)
         XCTAssertNotNil(WaqarWidgetTimeline.nextPrayer(in: sample, at: date("2026-10-26T09:00:00Z")))
     }
+
+    // MARK: «دعاء اليوم», «آية اليوم» and the prayer ring (2026-11-03)
+
+    func testDailyTextFollowsTheLocationsDayAndIsAbsentWhenNotWritten() {
+        var s = snapshot
+        s.dailyTexts = [WaqarWidgetDailyText(localDay: "2026-10-26", dua: "أ", duaReference: "١", duaIsQuran: true,
+                                             verse: "ب", verseReference: "٢"),
+                        WaqarWidgetDailyText(localDay: "2026-10-27", dua: "ج", duaReference: "٣", duaIsQuran: false,
+                                             verse: nil, verseReference: nil)]
+        // 21:30 UTC on the 26th is already the 27th in Riyadh.
+        XCTAssertEqual(WaqarWidgetTimeline.dailyText(in: s, at: date("2026-10-26T20:00:00Z"))?.dua, "أ")
+        XCTAssertEqual(WaqarWidgetTimeline.dailyText(in: s, at: date("2026-10-26T21:30:00Z"))?.dua, "ج")
+        XCTAssertNil(WaqarWidgetTimeline.dailyText(in: s, at: date("2026-10-28T12:00:00Z")))
+        XCTAssertNil(WaqarWidgetTimeline.dailyText(in: snapshot, at: date("2026-10-26T12:00:00Z")))
+    }
+
+    func testEmptyDailyTextsAreDroppedAndHijriOffsetIsClamped() {
+        let text = WaqarWidgetDailyText(localDay: "2026-10-26", dua: "  ", duaReference: nil, duaIsQuran: false,
+                                        verse: "", verseReference: nil)
+        XCTAssertNil(text.dua)
+        XCTAssertNil(text.verse)
+        XCTAssertEqual(WaqarWidgetSnapshot(savedAt: .now, hijriDayOffset: 5).hijriDayOffset, 2)
+        XCTAssertEqual(WaqarWidgetSnapshot(savedAt: .now, hijriDayOffset: -9).hijriDayOffset, -2)
+        XCTAssertNil(WaqarWidgetSnapshot(savedAt: .now).hijriDayOffset)
+    }
+
+    func testPreviousPrayerIsTheLastTimeAlreadyPassed() {
+        XCTAssertEqual(WaqarWidgetTimeline.previousPrayer(in: snapshot, at: date("2026-10-26T10:00:00Z"))?.name, "الظهر")
+        XCTAssertEqual(WaqarWidgetTimeline.previousPrayer(in: snapshot, at: date("2026-10-26T23:00:00Z"))?.name, "العشاء")
+        XCTAssertNil(WaqarWidgetTimeline.previousPrayer(in: snapshot, at: date("2026-10-25T23:00:00Z")))
+    }
 }
