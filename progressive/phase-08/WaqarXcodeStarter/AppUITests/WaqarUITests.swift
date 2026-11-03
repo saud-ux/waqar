@@ -159,6 +159,27 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 
+    /// D30: «المزيد ← رمضان» counts down to Ramadan outside the month; with a preview Ramadan day the
+    /// Home card and the fasting board appear (Debug launch argument).
+    func testRamadanBeforeAndDuringTheMonth() {
+        launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        openTab("المزيد")
+        let row = app.buttons["more.ramadan"]
+        reveal(row)
+        row.tap()
+        XCTAssertTrue(app.segmentedControls["ramadan.plan"].waitForExistence(timeout: 10), "the khatma plan")
+        app.terminate()
+
+        launch(extraArguments: ["-waqar.ramadan.preview", "12"])
+        let card = app.buttons["home.ramadan"]
+        reveal(card)
+        snapshot("31-home-ramadan")
+        card.tap()
+        XCTAssertTrue(app.buttons["ramadan.tarawih"].waitForExistence(timeout: 10), "today's checklist")
+        snapshot("32-ramadan-board")
+    }
+
     /// D24/D25: the calendar leaf on «المزيد» turns days and flips, and opens the Umm al-Qura month.
     func testHijriCalendarOpensFromMore() {
         launch()

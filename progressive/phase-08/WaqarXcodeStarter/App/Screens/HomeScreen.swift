@@ -35,6 +35,12 @@ struct HomeScreen: View {
                     quickActions
                         .padding(.horizontal, 16)
                         .padding(.top, 14)
+                    // D30: Ramadan mode under the next-prayer card, during the Hijri month only.
+                    if let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
+                        RamadanHomeCard(day: ramadan.day)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 14)
+                    }
                     sectionHeader
                         .padding(.horizontal, 20)
                         .padding(.top, 26)
