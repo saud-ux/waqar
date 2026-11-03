@@ -325,36 +325,56 @@ struct HomeScreen: View {
 
     // MARK: - Shortcuts
 
+    /// Four shortcuts in one row, or two rows at accessibility text sizes. A plain `Grid`, not a lazy
+    /// one: a lazy grid below the fold has no buttons until it scrolls into view, which hid
+    /// «المواقيت» from VoiceOver and the UI tests at the largest text size.
     private var quickActions: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
-        return LazyVGrid(columns: columns, spacing: 14) {
-            Button { open(.quran, shortcut: "القرآن", symbol: "book.fill") } label: { quickLabel("القرآن", symbol: "book.fill") }
-                .buttonStyle(.plain)
-            Button { open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill") } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
-                .buttonStyle(.plain)
-            // D23: Qibla is a tab now.
-            Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
-                quickLabel("القبلة", symbol: "location.north.circle.fill")
+        Grid(horizontalSpacing: 6, verticalSpacing: 14) {
+            if typeSize.isAccessibilitySize {
+                GridRow { quranShortcut; adhkarShortcut }
+                GridRow { qiblaShortcut; prayerTimesShortcut }
+            } else {
+                GridRow { quranShortcut; adhkarShortcut; qiblaShortcut; prayerTimesShortcut }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.qibla")
-            // The prayer screen (times, «أُدّيت», city and method) is pushed from here since D23; the push
-            // itself is not animated, the icon flight is the transition.
-            Button {
-                WaqarReveal.fly(flyingIcon("المواقيت", symbol: "clock.fill")) {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { showPrayerTimes = true }
-                }
-            } label: {
-                quickLabel("المواقيت", symbol: "clock.fill")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.prayerTimes")
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)
         .waqarHorizonCard()
+    }
+
+    private var quranShortcut: some View {
+        Button { open(.quran, shortcut: "القرآن", symbol: "book.fill") } label: { quickLabel("القرآن", symbol: "book.fill") }
+            .buttonStyle(.plain)
+    }
+
+    private var adhkarShortcut: some View {
+        Button { open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill") } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
+            .buttonStyle(.plain)
+    }
+
+    /// D23: Qibla is a tab now.
+    private var qiblaShortcut: some View {
+        Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
+            quickLabel("القبلة", symbol: "location.north.circle.fill")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.qibla")
+    }
+
+    /// The prayer screen (times, «أُدّيت», city and method) is pushed from here since D23; the push
+    /// itself is not animated, the icon flight is the transition.
+    private var prayerTimesShortcut: some View {
+        Button {
+            WaqarReveal.fly(flyingIcon("المواقيت", symbol: "clock.fill")) {
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { showPrayerTimes = true }
+            }
+        } label: {
+            quickLabel("المواقيت", symbol: "clock.fill")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.prayerTimes")
     }
 
     /// Switches tab from Home with the icon flight (D20). `shortcut` names the tile whose icon flies;

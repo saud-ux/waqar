@@ -225,7 +225,8 @@ struct AdhkarScreen: View {
                 if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
             }
             .frame(width: 70, height: 70)
-            .keyframeAnimator(initialValue: 1.0, trigger: count) { view, scale in
+            // The value is captured here, on the main actor: the content closure is Sendable.
+            .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
                 view.scaleEffect(reduceMotion ? 1 : scale)
             } keyframes: { _ in
                 CubicKeyframe(0.9, duration: 0.08)
