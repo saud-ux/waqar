@@ -60,7 +60,7 @@ enum WaqarWidgetType: String, CaseIterable {
         case .adhkar: return .tab(.adhkar)
         case .dailyWird: return .quranResume
         case .qibla, .lockQibla: return .qibla
-        case .nextPrayer, .prayerTimes, .dailySummary, .lockPrayer: return .tab(.prayer)
+        case .nextPrayer, .prayerTimes, .dailySummary, .lockPrayer: return .tab(.home)   // D23: times on Home
         }
     }
 

@@ -39,7 +39,11 @@ enum WaqarReveal {
         Binding(
             get: { router.tab },
             set: { newValue in
-                guard newValue != router.tab else { return }
+                guard newValue != router.tab else {
+                    // Tapping the open tab again returns it to its first screen.
+                    if newValue == .home { router.homeReselected += 1 }
+                    return
+                }
                 let style = pendingStyle ?? .reveal(from: tabItemCenter(newValue))
                 pendingStyle = nil
                 run(style) {

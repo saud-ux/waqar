@@ -20,7 +20,7 @@ struct HomeScreen: View {
     @State private var selectedTimeID: String?
     /// Frames of the shortcut icons that fly when tapped (D20), read without re-rendering.
     @State private var revealFrames = WaqarFrameBox()
-    @State private var showQibla = false
+    @State private var showPrayerTimes = false
 
     private typealias P = WaqarHorizonPalette
 
@@ -58,7 +58,8 @@ struct HomeScreen: View {
                     .accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showQibla) { QiblaScreen() }
+            .navigationDestination(isPresented: $showPrayerTimes) { PrayerScreen(embedded: true) }
+            .onChange(of: router.homeReselected) { _, _ in showPrayerTimes = false }
         }
     }
 
@@ -331,20 +332,25 @@ struct HomeScreen: View {
                 .buttonStyle(.plain)
             Button { open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill") } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
                 .buttonStyle(.plain)
-            // Qibla is pushed, not a tab: the push itself is not animated, the icon flight is the transition.
-            Button {
-                WaqarReveal.fly(flyingIcon("القبلة", symbol: "location.north.circle.fill")) {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { showQibla = true }
-                }
-            } label: {
+            // D23: Qibla is a tab now.
+            Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
                 quickLabel("القبلة", symbol: "location.north.circle.fill")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.qibla")
-            Button { open(.prayer, shortcut: "المواقيت", symbol: "clock.fill") } label: { quickLabel("المواقيت", symbol: "clock.fill") }
-                .buttonStyle(.plain)
+            // The prayer screen (times, «أُدّيت», city and method) is pushed from here since D23; the push
+            // itself is not animated, the icon flight is the transition.
+            Button {
+                WaqarReveal.fly(flyingIcon("المواقيت", symbol: "clock.fill")) {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { showPrayerTimes = true }
+                }
+            } label: {
+                quickLabel("المواقيت", symbol: "clock.fill")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.prayerTimes")
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)

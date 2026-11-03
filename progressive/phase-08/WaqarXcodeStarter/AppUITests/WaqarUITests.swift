@@ -32,9 +32,22 @@ final class WaqarUITests: XCTestCase {
     /// Taps a tab. The Quran tab opens on the mushaf (D21); `quranHub` (default) then opens its menu
     /// («قائمة المصحف»), where the index, search, bookmarks and khatma live.
     private func openTab(_ title: String, quranHub: Bool = true) {
+        // D23: the prayer screen is no longer a tab; it opens from Home's «المواقيت» shortcut.
+        if title == "الصلاة" {
+            openTab("الرئيسية")
+            let times = app.buttons["home.prayerTimes"]
+            reveal(times)
+            times.tap()
+            return
+        }
         let button = app.tabBars.buttons[title]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
         button.tap()
+        // Back to Home's first screen if the prayer screen was left open there.
+        if title == "الرئيسية", !app.descendants(matching: .any)["home.city"].waitForExistence(timeout: 2) {
+            let back = app.navigationBars.buttons.element(boundBy: 0)
+            if back.exists { back.tap() }
+        }
         if title == "القرآن", quranHub {
             let menu = app.buttons["reader.hub"]
             if menu.waitForExistence(timeout: 5) { menu.tap() }
@@ -63,7 +76,7 @@ final class WaqarUITests: XCTestCase {
         launch()
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
-        for title in ["الرئيسية", "القرآن", "الأذكار", "الصلاة", "المزيد"] {
+        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
             XCTAssertTrue(tabBar.buttons[title].exists, "missing tab \(title)")
         }
         XCTAssertTrue(text("الصلاة القادمة").exists, "Home is the first screen")
@@ -133,13 +146,12 @@ final class WaqarUITests: XCTestCase {
     func testHomeShortcutsAndSettingsButtonNavigate() {
         launch()
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
-        let qibla = app.buttons["القبلة"]
+        let qibla = app.buttons["home.qibla"]
         reveal(qibla)
         qibla.tap()
         XCTAssertTrue(app.staticTexts["qibla.status"].waitForExistence(timeout: 10), "Qibla shortcut opens the live compass screen")
         XCTAssertTrue(app.staticTexts["qibla.bearingUnavailable"].exists, "no fake direction without a resolved place")
         snapshot("24-approved-qibla")
-        app.buttons["رجوع"].tap()
         openTab("الرئيسية")
         let settings = app.buttons["الإعدادات والمزيد"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
@@ -222,7 +234,7 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("07-home-accessibility-xxxl")
-        for title in ["الرئيسية", "القرآن", "الأذكار", "الصلاة", "المزيد"] {
+        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
             let tab = app.tabBars.buttons[title]
             XCTAssertTrue(tab.exists && tab.isHittable, "tab \(title) reachable")
         }
@@ -388,7 +400,7 @@ final class WaqarUITests: XCTestCase {
             ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
             // A short released section (D16) whose last element is the source note.
             ("الأذكار", app.staticTexts["adhkar.source"], app.buttons["أذكار بعد الصلاة"]),
-            ("الصلاة", app.staticTexts["القبلة"], app.buttons["أُدّيت صلاة العشاء"]),
+            ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]
         for item in cases {

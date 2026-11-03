@@ -32,7 +32,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
             }
             return .tab(.quran)
         case "adhkar": return .tab(.adhkar)
-        case "prayer": return .tab(.prayer)
+        case "prayer": return .tab(.home)   // D23: prayer times live on Home
         case "qibla": return .qibla
         case "more": return .tab(.more)
         default: return .tab(.home)
@@ -50,7 +50,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
     public var tab: WaqarTab {
         switch self {
         case .tab(let tab): return tab
-        case .qibla: return .prayer
+        case .qibla: return .qibla
         case .quranResume, .quranPage: return .quran
         }
     }

@@ -76,7 +76,7 @@ final class LocalStateOnDeviceTests: XCTestCase {
     }
 
     func testDeepLinkRoutingOnDevice() {
-        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .prayer)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .qibla)
         XCTAssertNil(WaqarTab.forDeepLink(URL(string: "https://example.org")!))
     }
 }

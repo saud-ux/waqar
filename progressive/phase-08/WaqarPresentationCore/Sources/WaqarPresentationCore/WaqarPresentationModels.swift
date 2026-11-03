@@ -1,14 +1,15 @@
 import Foundation
 
 public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
-    case home, quran, adhkar, prayer, more
+    /// D23 (2026-11-03): Qibla took the Prayer tab's place; prayer times live on Home.
+    case home, quran, adhkar, qibla, more
     public var id: String { rawValue }
     public var arabicTitle: String {
         switch self {
         case .home: return "الرئيسية"
         case .quran: return "القرآن"
         case .adhkar: return "الأذكار"
-        case .prayer: return "الصلاة"
+        case .qibla: return "القبلة"
         case .more: return "المزيد"
         }
     }
@@ -17,15 +18,15 @@ public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
         case .home: return "house"
         case .quran: return "book.closed"
         case .adhkar: return "hands.sparkles"
-        case .prayer: return "moon.stars"
+        case .qibla: return "location.north.circle"
         case .more: return "square.grid.2x2"
         }
     }
 }
 
 public extension WaqarTab {
-    /// Tab opened by a `waqar://` deep link (used by the widgets): `quran`, `adhkar`,
-    /// `prayer` and `qibla` (qibla lives on the prayer tab). Any other host opens Home.
+    /// Tab opened by a `waqar://` deep link (used by the widgets): `quran`, `adhkar`, `qibla`
+    /// and `more`; `prayer` opens Home, where the prayer times are (D23). Any other host opens Home.
     /// Returns nil for URLs that are not `waqar://`, which leaves the current tab unchanged.
     static func forDeepLink(_ url: URL) -> WaqarTab? {
         WaqarDeepLink.parse(url)?.tab

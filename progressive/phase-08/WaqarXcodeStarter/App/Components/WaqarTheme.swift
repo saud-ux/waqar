@@ -29,10 +29,25 @@ struct WaqarSurface<Content: View>: View {
 }
 
 struct WaqarPage<Content: View>: View {
+    /// true when the page is pushed inside another screen's NavigationStack (e.g. the prayer screen
+    /// opened from Home, D23): no stack of its own, and the navigation bar stays for the back button.
+    var embedded = false
     let content: Content
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    init(embedded: Bool = false, @ViewBuilder content: () -> Content) {
+        self.embedded = embedded
+        self.content = content()
+    }
     var body: some View {
-        NavigationStack {
+        if embedded {
+            scroll
+        } else {
+            NavigationStack {
+                scroll.toolbar(.hidden, for: .navigationBar)
+            }
+        }
+    }
+
+    private var scroll: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) { content }
                     .padding(.horizontal, 16)
@@ -49,8 +64,6 @@ struct WaqarPage<Content: View>: View {
                     .background(WaqarPalette.ivory)
                     .accessibilityHidden(true)
             }
-            .toolbar(.hidden, for: .navigationBar)
-        }
     }
 }
 
