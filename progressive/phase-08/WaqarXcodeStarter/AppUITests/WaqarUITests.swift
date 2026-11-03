@@ -398,8 +398,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
-    /// The five approved reciters stay listed in order; nothing is playable without a written grant.
-    func testRecitersListFiveApprovedNamesAndNoPlayableAudio() {
+    /// The five approved reciters stay listed in order; the four in MP3Quran's catalog can play
+    /// (D28), and عمر بن ضياء, absent from the source, cannot.
+    func testRecitersListFiveApprovedNamesAndPlayOnlyVerifiedAudio() {
         launch()
         openTab("القرآن")
         let link = app.buttons["quran.recitations"]
@@ -412,7 +413,7 @@ final class WaqarUITests: XCTestCase {
         app.buttons["reciter.yasser_aldossary"].tap()
         let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "تشغيل")).firstMatch
         XCTAssertTrue(play.waitForExistence(timeout: 10))
-        XCTAssertFalse(play.isEnabled, "playback disabled until written permission")
+        XCTAssertTrue(play.isEnabled, "verified MP3Quran tracks can play (D28)")
         snapshot("14-reciters")
     }
 

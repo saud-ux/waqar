@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarAudioPlaybackCore
 import WaqarLocalStateCore
 import WaqarPrayerCore
 import WaqarPresentationCore
@@ -374,7 +375,7 @@ struct QuranScreen: View {
                 HStack {
                     Text("التلاوات").font(.headline)
                     Spacer()
-                    Text("قريبًا")
+                    Text(WaqarAudioGrantRegistry.grants.isEmpty ? "قريبًا" : "متاح")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(P.accent)
                         .padding(.horizontal, 10)
@@ -403,7 +404,8 @@ struct QuranScreen: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text("خمسة قرّاء معتمدون · التشغيل بانتظار إذن المصدر")
+                Text(WaqarAudioGrantRegistry.grants.isEmpty ? "خمسة قرّاء معتمدون · التشغيل بانتظار إذن المصدر"
+                                                            : "أربعة قرّاء متاحون للاستماع والتنزيل · من MP3Quran.net")
                     .font(.caption).foregroundStyle(P.muted)
             }
             .foregroundStyle(P.ink)

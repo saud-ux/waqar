@@ -28,7 +28,7 @@ Legend: ✅ met · ⏳ open · 🔒 gated on content/rights · — not required
 | Real-device checks (permissions, travel, notifications, widgets) | owner device report | required | required | ⏳ P10/P12 |
 | Official Qur'an text imported and verified | checksum, 114/6236/604/30 checks, permission | required if shown | required | ⚠️ P05: KFGQPC Hafs v15.0 bundled; provider checksum matched; validator 18/18; on-device tests; **owner-approved** for internal beta (not a written KFGQPC grant; no verse-by-verse proofreading). Public release: written KFGQPC confirmation recommended |
 | Adhkar texts reviewed and licensed | reviewer signoff, rights | 🔒 hidden in beta | required | 🔒 G2: review workflow + gate + counter UI built; 0 of 34 released; no written permission, no reviewer |
-| Recitation audio rights per operation | rights records | 🔒 hidden in beta | required if offered | 🔒 G3: 5 reciters listed from MP3Quran metadata; grant-gated player built; registry empty (owner decision) |
+| Recitation audio rights per operation | rights records | 🔒 hidden in beta | required if offered | ✅ G3 (D28): 4 reciters stream and download from 433 verified MP3Quran tracks; عمر بن ضياء unavailable (not in the source) |
 | Adhan recordings rights | rights records | 🔒 system sound in beta | required if offered | 🔒 G4 |
 | City dataset licence/attribution | source record | required | required | ✅ P06: GeoNames CC BY 4.0 (attribution in app) + Wikidata CC0 ([report](content/CITY_DATASET_REPORT.md)) |
 | Privacy policy, App Privacy labels, screenshots, review notes | ASC | — | required | ⏳ P12 checklist |

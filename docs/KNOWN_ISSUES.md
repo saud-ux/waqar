@@ -65,7 +65,7 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 |---|---|---|
 | G1 | Official KFGQPC Hafs dataset (114 surahs / 6,236 ayahs / 604 pages / 30 juz), checksum and permission | **Cleared for internal beta by owner approval** (P05): v15.0 bundled, provider checksum matched, validator 18/18. Not a written KFGQPC grant; no verse-by-verse proofreading. See `docs/content/CONTENT_SOURCES_REPORT.md` |
 | G2 | Hisn al-Muslim adhkar: 34 candidates / 18 categories, 0 released; scholar review and rights pending | Gated |
-| G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog); playback and download disabled by owner decision until written permission | Gated |
+| G3 | Reciter audio (MP3Quran): per-operation rights (stream/download/bundle). P05: metadata for the 5 approved reciters bundled (عمر بن ضياء absent from the catalog) | **Cleared for 4 reciters (D28, 2026-11-03):** streaming + in-app download, based on MP3Quran's published grant to developers; 433 verified tracks. عمر بن ضياء still unavailable. Bundling is not used |
 | G4 | Adhan recordings (القطامي، الدوسري): no audio bundled; system sound only | Gated |
 | G5 | City dataset licence and attribution (D10) | **Cleared** (P06): GeoNames CC BY 4.0, attribution shown in the app; Wikidata CC0; checksum pinned. Arabic-name review recommended (290 English-only, 28 of them Saudi) |
 
