@@ -3,85 +3,322 @@ import WaqarAdhkarCore
 import WaqarLocalStateCore
 import WaqarPresentationCore
 
-/// Adhkar tab (approved reference 03: category chips above the content). Shows Hisn al-Muslim as
-/// approved by the owner (D16), and still only entries that pass `AdhkarItem.mayPublish`.
+/// Adhkar tab in «وضع التركيز» (owner choice D22, 2026-11-03): a small header with the sections and
+/// today's progress instead of the old banner, then one dhikr per screen. Scrolling stops exactly on
+/// the next dhikr, and the counter stays in the same place at the bottom, under the thumb. When a
+/// dhikr is complete: a light success haptic, a gold ring with a check mark and a short burst, then
+/// the next dhikr slides in by itself.
+///
+/// Hisn al-Muslim as approved by the owner (D16); only entries that pass `AdhkarItem.mayPublish`.
 /// Quran passages inside a dhikr are shown from the bundled KFGQPC text, never typed text.
 struct AdhkarScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var session: WaqarSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: WaqarAdhkarSection = .morning
+    /// The dhikr on screen (or `endID` on the closing page); nil means the first one.
+    @State private var currentID: String?
+    /// Counts for sections without a stored daily counter (kept only while the app is open).
+    @State private var localCounts: [String: Int] = [:]
+    @State private var celebration = 0
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
+    private typealias P = WaqarHorizonPalette
+    private static let endID = "adhkar.end"
+    /// Height kept clear for the counter dock at the bottom of each page.
+    private static let dockClearance: CGFloat = 108
+
     var body: some View {
-        WaqarPage {
-            WaqarHeaderBanner(title: "الأذكار والأدعية")
-            chips
-            let released = catalog?.releasedItems(in: selected, verifiedQuranCorpus: library.isAvailable) ?? []
-            if released.isEmpty {
-                gateCard
+        let items = catalog?.releasedItems(in: selected, verifiedQuranCorpus: library.isAvailable) ?? []
+        VStack(spacing: 0) {
+            header(items)
+            if items.isEmpty {
+                gateCard.padding(16)
+                Spacer(minLength: 0)
             } else {
-                if let period = WaqarDhikrCard.period(for: selected) { progressCard(released, period: period) }
-                ForEach(released) { item in WaqarDhikrCard(item: item, section: selected) }
-                sourceNote
+                pager(items)
             }
+        }
+        .background(P.page.ignoresSafeArea())
+        .onChange(of: selected) { _, _ in currentID = nil }
+    }
+
+    // MARK: - Header
+
+    private func header(_ items: [AdhkarItem]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("الأذكار")
+                .font(.title2.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("adhkar.title")
+            chips
+            if !items.isEmpty { progressRow(items) }
+        }
+        .foregroundStyle(P.ink)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+    }
+
+    /// «أنجزت ٥ من ٢٣»; morning and evening counters reset at the local day boundary.
+    private func progressRow(_ items: [AdhkarItem]) -> some View {
+        let done = items.filter { count(of: $0) >= $0.repeatCount }.count
+        return HStack(spacing: 10) {
+            Text(done == items.count ? "أتممتها، تقبّل الله منك"
+                 : "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
+                .font(.footnote)
+                .foregroundStyle(P.muted)
+                .accessibilityIdentifier("adhkar.progress")
+            ProgressView(value: Double(done), total: Double(max(items.count, 1)))
+                .tint(P.accent)
+                .accessibilityHidden(true)
         }
     }
 
-    /// «أنجزت ٥ من ٢٣» for morning and evening; counters reset at the local day boundary.
-    private func progressCard(_ items: [AdhkarItem], period: WaqarAdhkarPeriod) -> some View {
-        let done = items.filter { session.adhkarCount(id: $0.id, period: period) >= $0.repeatCount }.count
-        return WaqarSurface {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle().stroke(WaqarPalette.sageSoft, lineWidth: 6)
-                    Circle()
-                        .trim(from: 0, to: items.isEmpty ? 0 : CGFloat(done) / CGFloat(items.count))
-                        .stroke(WaqarPalette.forest, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    Image(systemName: symbol(selected)).foregroundStyle(WaqarPalette.forest)
+    private var chips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(WaqarAdhkarSection.allCases) { section in
+                    let isSelected = section == selected
+                    Button { selected = section } label: {
+                        Label(section.titleArabic, systemImage: symbol(section))
+                            .font(.footnote.weight(isSelected ? .semibold : .regular))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 40)
+                            .foregroundStyle(isSelected ? P.onAccent : P.ink)
+                            .background(isSelected ? P.accent : P.card, in: Capsule())
+                            .overlay(Capsule().stroke(isSelected ? Color.clear : P.track))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(section.titleArabic)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-                .frame(width: 52, height: 52)
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(selected.titleArabic).font(.headline)
-                    Text(done == items.count ? "أتممت أذكار اليوم، تقبّل الله منك."
-                         : "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
-                        .font(.subheadline).foregroundStyle(WaqarPalette.muted)
-                        .accessibilityIdentifier("adhkar.progress")
-                }
-                Spacer(minLength: 0)
             }
-            .foregroundStyle(WaqarPalette.ink)
+            .padding(.vertical, 2)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Pages
+
+    private func pager(_ items: [AdhkarItem]) -> some View {
+        GeometryReader { geometry in
+            let height = geometry.size.height
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        page(item, index: index, total: items.count, height: height)
+                            .id(item.id)
+                    }
+                    endPage(items, height: height)
+                        .id(Self.endID)
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $currentID)
+            .overlay(alignment: .bottom) { dock(items) }
+        }
+    }
+
+    private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
+        let available = max(height - Self.dockClearance, 120)
+        // Long passages (Ayat al-Kursi, the three surahs) scroll inside their page.
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 16) {
+                Text("\(item.titleAr) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                WaqarDhikrText(item: item)
+                Text(Self.repeatText(item.repeatCount))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(P.muted)
+            }
+            .foregroundStyle(P.ink)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: available)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: available)
+        .padding(.bottom, Self.dockClearance)
+        .scrollTransition(.interactive, axis: .vertical) { content, phase in
+            content
+                .opacity(phase.isIdentity ? 1 : 0.3)
+                .scaleEffect(phase.isIdentity ? 1 : 0.96)
+                .offset(y: phase.value * 28)
+        }
+    }
+
+    private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
+        let allDone = items.allSatisfy { count(of: $0) >= $0.repeatCount }
+        return VStack(spacing: 14) {
+            Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
+                .font(.system(size: 44))
+                .foregroundStyle(P.accent)
+                .accessibilityHidden(true)
+            Text(allDone ? "أتممت \(selected.titleArabic)، تقبّل الله منك." : "وصلت إلى آخر \(selected.titleArabic).")
+                .font(.title3.weight(.bold))
+                .multilineTextAlignment(.center)
+            sourceNote
+        }
+        .foregroundStyle(P.ink)
+        .padding(.horizontal, 28)
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+    }
+
+    // MARK: - Counter dock
+
+    @ViewBuilder private func dock(_ items: [AdhkarItem]) -> some View {
+        let shownID = currentID ?? items.first?.id
+        if let item = items.first(where: { $0.id == shownID }) {
+            let count = count(of: item)
+            let done = count >= item.repeatCount
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(done ? "تقبّل الله، اسحب للتالي" : "اضغط للعدّ")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(P.ink)
+                    Text(item.titleAr)
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                counterButton(item, count: count, done: done, items: items)
+            }
+            .padding(.leading, 18)
+            .padding(.trailing, 10)
+            .frame(height: 84)
+            .waqarHorizonCard(radius: 26, lifted: true)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func counterButton(_ item: AdhkarItem, count: Int, done: Bool, items: [AdhkarItem]) -> some View {
+        Button { tap(item, items: items) } label: {
+            ZStack {
+                Circle().stroke(P.track, lineWidth: 5)
+                Circle()
+                    .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(item.repeatCount, 1)), 1))
+                    .stroke(P.gold, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
+                Circle()
+                    .fill(P.accent)
+                    .padding(7)
+                Group {
+                    if done {
+                        Image(systemName: "checkmark")
+                            .font(.title3.weight(.bold))
+                            .transition(.scale.combined(with: .opacity))
+                    } else {
+                        Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(item.repeatCount))")
+                            .font(.subheadline.weight(.bold).monospacedDigit())
+                            .contentTransition(.numericText(value: Double(count)))
+                    }
+                }
+                .foregroundStyle(P.onAccent)
+                .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
+                if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
+            }
+            .frame(width: 70, height: 70)
+            .keyframeAnimator(initialValue: 1.0, trigger: count) { view, scale in
+                view.scaleEffect(reduceMotion ? 1 : scale)
+            } keyframes: { _ in
+                CubicKeyframe(0.9, duration: 0.08)
+                SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
+            }
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.impact(weight: .light), trigger: count)
+        .sensoryFeedback(.success, trigger: celebration)
+        .accessibilityLabel("عدّاد \(item.titleAr)")
+        .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
+        .accessibilityIdentifier("adhkar.counter.\(item.id)")
+    }
+
+    // MARK: - Counting
+
+    private var period: WaqarAdhkarPeriod? {
+        switch selected {
+        case .morning: return .morning
+        case .evening: return .evening
+        default: return nil
+        }
+    }
+
+    private func count(of item: AdhkarItem) -> Int {
+        if let period { return session.adhkarCount(id: item.id, period: period) }
+        return localCounts[item.id, default: 0]
+    }
+
+    /// One tap = one count, capped at the approved repetitions. The last one celebrates and, after a
+    /// short beat, moves to the next dhikr; tapping a completed dhikr moves on right away.
+    private func tap(_ item: AdhkarItem, items: [AdhkarItem]) {
+        let before = count(of: item)
+        guard before < item.repeatCount else {
+            advance(from: item, items: items)
+            return
+        }
+        if let period {
+            Task { await session.incrementAdhkar(id: item.id, period: period, target: item.repeatCount) }
+        } else {
+            localCounts[item.id] = before + 1
+        }
+        guard before + 1 >= item.repeatCount else { return }
+        celebration += 1
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+            // Only if the reader is still on that dhikr.
+            if (currentID ?? items.first?.id) == item.id { advance(from: item, items: items) }
+        }
+    }
+
+    private func advance(from item: AdhkarItem, items: [AdhkarItem]) {
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        let next = index + 1 < items.count ? items[index + 1].id : Self.endID
+        withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.85)) { currentID = next }
+    }
+
+    // MARK: - Texts
+
+    static func repeatText(_ count: Int) -> String {
+        switch count {
+        case 1: return "مرة واحدة"
+        case 2: return "مرتان"
+        case 3...10: return "\(WaqarArabic.digits(count)) مرات"
+        default: return "\(WaqarArabic.digits(count)) مرة"
+        }
     }
 
     private var sourceNote: some View {
         Text("المصدر: «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، عن موقع hisnmuslim.com. الآيات من مصحف مجمع الملك فهد.")
             .font(.caption)
-            .foregroundStyle(WaqarPalette.muted)
+            .foregroundStyle(P.muted)
+            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
             .accessibilityIdentifier("adhkar.source")
     }
 
     /// Shown only if a section has nothing that passes the gate (e.g. the Quran text is missing).
     private var gateCard: some View {
-        WaqarSurface {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Label(selected.titleArabic, systemImage: symbol(selected))
-                        .font(.title3.weight(.bold))
-                    Spacer(minLength: 8)
-                    WaqarStatusBadge(text: "غير متاحة")
-                }
-                Text("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض.")
-                    .font(.subheadline).foregroundStyle(WaqarPalette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Label(selected.titleArabic, systemImage: symbol(selected))
+                    .font(.title3.weight(.bold))
+                Spacer(minLength: 8)
+                WaqarStatusBadge(text: "غير متاحة")
             }
-            .foregroundStyle(WaqarPalette.ink)
+            Text("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض.")
+                .font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(P.ink)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .waqarHorizonCard()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("adhkar.gate")
     }
@@ -96,115 +333,36 @@ struct AdhkarScreen: View {
         case .variousDuas: return "heart.text.square.fill"
         }
     }
-
-    private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(WaqarAdhkarSection.allCases) { section in
-                    let isSelected = section == selected
-                    Button { selected = section } label: {
-                        VStack(spacing: 6) {
-                            Image(systemName: symbol(section)).font(.title3)
-                                .accessibilityHidden(true)
-                            Text(section.titleArabic).font(.caption.weight(isSelected ? .bold : .regular))
-                                .lineLimit(2)
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(isSelected ? WaqarPalette.forest : WaqarPalette.ink)
-                        .frame(minWidth: 92, minHeight: 72)
-                        .padding(.horizontal, 6)
-                        .background(isSelected ? WaqarPalette.sageSoft : WaqarPalette.cream,
-                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 16)
-                            .stroke(isSelected ? WaqarPalette.forest : WaqarPalette.sage.opacity(0.15),
-                                    lineWidth: isSelected ? 1.5 : 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(section.titleArabic)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-            }
-            .padding(.vertical, 2)
-        }
-    }
 }
 
-/// One approved dhikr: the source's words, Quran passages from the official text, the repetition
-/// count and a counter. Morning and evening counters persist per local day (history kept by
-/// WaqarLocalStateCore); other sections show the count without a stored counter.
-struct WaqarDhikrCard: View {
-    @EnvironmentObject private var session: WaqarSession
+/// The words of one approved dhikr: the source's own text, and Quran passages from the official text.
+struct WaqarDhikrText: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     let item: AdhkarItem
-    let section: WaqarAdhkarSection
-
-    static func period(for section: WaqarAdhkarSection) -> WaqarAdhkarPeriod? {
-        switch section {
-        case .morning: return .morning
-        case .evening: return .evening
-        default: return nil
-        }
-    }
-
-    private var period: WaqarAdhkarPeriod? { Self.period(for: section) }
 
     var body: some View {
-        let count = period.map { session.adhkarCount(id: item.id, period: $0) } ?? 0
-        let done = count >= item.repeatCount
-        WaqarSurface {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(item.titleAr).font(.headline).foregroundStyle(WaqarPalette.forest)
-                content
-                HStack {
-                    Text(repeatText).font(.subheadline.weight(.semibold))
-                    Spacer()
-                    if let period {
-                        Button {
-                            Task { await session.incrementAdhkar(id: item.id, period: period, target: item.repeatCount) }
-                        } label: {
-                            Label(done ? "اكتمل" : "\(WaqarArabic.digits(count)) / \(WaqarArabic.digits(item.repeatCount))",
-                                  systemImage: done ? "checkmark.circle.fill" : "plus.circle")
-                                .font(.headline)
-                                .frame(minWidth: 96, minHeight: 44)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(done ? WaqarPalette.sage : WaqarPalette.forest)
-                        .disabled(done)
-                        .accessibilityLabel("عدّاد \(item.titleAr)")
-                        .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
-                        .accessibilityIdentifier("adhkar.counter.\(item.id)")
+        VStack(spacing: 14) {
+            if let segments = item.segments {
+                ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                    if let text = segment.text {
+                        words(text)
+                    } else if let ref = segment.quran {
+                        quran(ref)
                     }
                 }
+            } else if let text = item.bodyAr {
+                words(text)
+            } else if let ref = item.quranRef {
+                quran(ref)
             }
-            .foregroundStyle(WaqarPalette.ink)
-            .opacity(done ? 0.7 : 1)
         }
     }
 
-    private var repeatText: String {
-        switch item.repeatCount {
-        case 1: return "مرة واحدة"
-        case 2: return "مرتان"
-        case 3...10: return "\(WaqarArabic.digits(item.repeatCount)) مرات"
-        default: return "\(WaqarArabic.digits(item.repeatCount)) مرة"
-        }
-    }
-
-    @ViewBuilder private var content: some View {
-        if let segments = item.segments {
-            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                if let text = segment.text {
-                    Text(text).font(.title3).lineSpacing(8)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else if let ref = segment.quran {
-                    quran(ref)
-                }
-            }
-        } else if let text = item.bodyAr {
-            Text(text).font(.title3).lineSpacing(8)
-        } else if let ref = item.quranRef {
-            quran(ref)
-        }
+    private func words(_ text: String) -> some View {
+        Text(text)
+            .font(.title2)
+            .lineSpacing(10)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The passage from the official text, joined into one paragraph; a passage that starts mid-verse
@@ -217,11 +375,51 @@ struct WaqarDhikrCard: View {
             return shown.split(separator: " ", omittingEmptySubsequences: false).dropFirst(from - 1).joined(separator: " ")
         }.joined(separator: " ")
         return Text(text)
-            .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title3))
-            .lineSpacing(10)
+            .font(.custom(WaqarQuranLibrary.fontName, size: 26, relativeTo: .title2))
+            .lineSpacing(12)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// A short burst of gold and green dots around the counter when a dhikr is complete.
+struct WaqarBurst: View {
+    let trigger: Int
+
+    private struct Frame {
+        var distance: CGFloat = 0
+        var opacity: Double = 0
+        var scale: CGFloat = 1
+    }
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<12, id: \.self) { index in
+                let angle = Double(index) / 12 * 2 * .pi
+                Circle()
+                    .fill(index % 3 == 0 ? WaqarHorizonPalette.accent : WaqarHorizonPalette.gold)
+                    .frame(width: 7, height: 7)
+                    .keyframeAnimator(initialValue: Frame(), trigger: trigger) { view, frame in
+                        view
+                            .scaleEffect(frame.scale)
+                            .offset(x: CGFloat(cos(angle)) * frame.distance, y: CGFloat(sin(angle)) * frame.distance)
+                            .opacity(frame.opacity)
+                    } keyframes: { _ in
+                        KeyframeTrack(\.distance) {
+                            LinearKeyframe(0, duration: 0.01)
+                            CubicKeyframe(CGFloat(52 + (index % 4) * 6), duration: 0.6)
+                        }
+                        KeyframeTrack(\.opacity) {
+                            LinearKeyframe(1, duration: 0.01)
+                            LinearKeyframe(1, duration: 0.25)
+                            LinearKeyframe(0, duration: 0.35)
+                        }
+                        KeyframeTrack(\.scale) {
+                            LinearKeyframe(1, duration: 0.01)
+                            CubicKeyframe(0.4, duration: 0.6)
+                        }
+                    }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

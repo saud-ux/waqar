@@ -316,6 +316,18 @@ final class WaqarSession: ObservableObject {
         applyDays(results.map(\.day), now: now)
     }
 
+    /// Prayer times of any local day, for the calendar leaf on «المزيد» (D25): the computed days when
+    /// they cover it, otherwise the same calculation for that date. nil without a place or method.
+    func prayerDay(on date: Date) -> WaqarPrayerDay? {
+        guard let place, let zone = place.timeZone, let coordinates = place.coordinates,
+              case .resolved(let method, _) = methodResolution else { return nil }
+        let key = WaqarPrayerDay.dayString(for: date, timeZone: zone)
+        if let known = days.first(where: { $0.localDay == key }) { return known }
+        guard let noon = WaqarPrayerTimeline.localDays(from: date, count: 1, timeZone: zone).first else { return nil }
+        return calculator.calculate(coordinates: coordinates, date: noon, destinationTimeZone: zone,
+                                    cityName: place.cityName, method: method, settings: calculationSettings)?.day
+    }
+
     private func applyDays(_ newDays: [WaqarPrayerDay], now: Date) {
         if newDays.isEmpty {
             highLatitudeApproximation = false

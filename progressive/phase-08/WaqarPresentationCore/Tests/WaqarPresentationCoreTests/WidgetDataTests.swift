@@ -35,10 +35,11 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(parse("waqar://quran/page/604"), .quranPage(604))
         XCTAssertEqual(parse("waqar://quran/resume"), .quranResume)
         XCTAssertEqual(parse("waqar://qibla"), .qibla)
-        XCTAssertEqual(parse("waqar://qibla")?.tab, .prayer)
+        XCTAssertEqual(parse("waqar://qibla")?.tab, .qibla)
+        XCTAssertEqual(parse("waqar://prayer"), .tab(.home), "prayer times live on Home (D23)")
         XCTAssertEqual(parse("WAQAR://Quran"), .tab(.quran), "scheme and host are case-insensitive")
         XCTAssertEqual(parse("waqar://more"), .tab(.more))
-        for link in [WaqarDeepLink.quranPage(77), .quranResume, .qibla, .tab(.adhkar), .tab(.prayer)] {
+        for link in [WaqarDeepLink.quranPage(77), .quranResume, .qibla, .tab(.adhkar), .tab(.home)] {
             XCTAssertEqual(WaqarDeepLink.parse(link.url), link, "round trip \(link)")
         }
     }

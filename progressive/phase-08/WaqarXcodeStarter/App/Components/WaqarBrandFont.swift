@@ -1,12 +1,11 @@
 import CoreText
 import SwiftUI
 
-/// Owner-chosen typeface for numbers (2026-11-02): «خط ثمانية» (thmanyah Sans, font.thmanyah.com).
-///
-/// Its license allows embedding in a mobile app but forbids uploading or hosting the font files, so
-/// they are never committed (App/Resources/Fonts/ is git-ignored). A release build that has them adds
-/// them to the bundle; without them — Debug, tests, CI — every call returns the system fallback, so
-/// the app looks exactly as before. PostScript names are read from the files, never hard-coded.
+/// Owner-chosen typeface for Home numbers (D19, 2026-11-03): Noto Kufi Arabic Regular, Medium and
+/// Bold, bundled in App/Resources/NotoKufiArabic/ under the SIL Open Font License 1.1 (notice in
+/// NOTO_KUFI_ARABIC_OFL.txt, shown in «المصادر والتراخيص»). It replaces «خط ثمانية» (D15), whose
+/// files could not be added to the build. If the files are ever missing, every call returns the
+/// system fallback. PostScript names are read from the files, never hard-coded.
 enum WaqarBrandFont {
     private static let byWeight: [String: String] = registerBundledFonts()
 
@@ -28,8 +27,8 @@ enum WaqarBrandFont {
         return preferred.lazy.compactMap { byWeight[$0] }.first
     }
 
-    /// Registers the bundled thmanyah Sans Regular, Medium and Bold files for this process and maps
-    /// "regular", "medium" and "bold" to their PostScript names. Other files are left alone.
+    /// Registers the bundled Noto Kufi Arabic Regular, Medium and Bold files for this process and maps
+    /// "regular", "medium" and "bold" to their PostScript names. Other files (the Quran font) are left alone.
     private static func registerBundledFonts() -> [String: String] {
         var result: [String: String] = [:]
         let urls = ["otf", "ttf"].flatMap { Bundle.main.urls(forResourcesWithExtension: $0, subdirectory: nil) ?? [] }
@@ -45,16 +44,15 @@ enum WaqarBrandFont {
         return result
     }
 
-    /// "regular", "medium" or "bold" for a thmanyah Sans PostScript name such as "thmanyahsans-Bold";
-    /// nil for other families and for the weights Home does not use (Light, Black, SemiBold…), so an
-    /// extra weight in the bundle can never stand in for Regular.
-    /// Mirrored by scripts/thmanyah_numbers_preview.py (keep both in step).
+    /// "regular", "medium" or "bold" for a Noto Kufi Arabic PostScript name such as
+    /// "NotoKufiArabic-Bold"; nil for other families and for weights Home does not use, so an extra
+    /// weight in the bundle can never stand in for Regular.
     static func weightKey(forPostScriptName name: String) -> String? {
         let lower = name.lowercased()
-        guard lower.contains("thmanyah"), let sans = lower.range(of: "sans", options: .backwards) else { return nil }
-        let style = lower[sans.upperBound...].filter { !"-_ ".contains($0) }
+        guard lower.hasPrefix("notokufiarabic") else { return nil }
+        let style = lower.dropFirst("notokufiarabic".count).filter { !"-_ ".contains($0) }
         switch style {
-        case "", "regular", "book": return "regular"
+        case "", "regular": return "regular"
         case "medium": return "medium"
         case "bold": return "bold"
         default: return nil

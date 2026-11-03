@@ -7,10 +7,12 @@ import WaqarPresentationCore
 /// prayers per local day; sunrise is a time marker with no tracker.
 struct PrayerScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    /// Since D23 the screen is pushed from Home («المواقيت»), under the navigation bar's title.
+    var embedded = false
 
     var body: some View {
-        WaqarPage {
-            WaqarHeaderBanner(title: "الصلاة")
+        WaqarPage(embedded: embedded) {
+            if !embedded { WaqarHeaderBanner(title: "الصلاة") }
             locationCard
             if needsMethodChoice { methodCard }
             WaqarNextPrayerCard(next: session.upcoming, timeZone: session.currentTimeZone,
@@ -44,6 +46,8 @@ struct PrayerScreen: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("prayer.qibla")
         }
+        .navigationTitle(embedded ? "مواقيت الصلاة" : "")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var locationCard: some View {

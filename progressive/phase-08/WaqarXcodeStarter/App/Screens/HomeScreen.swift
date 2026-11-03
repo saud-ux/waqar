@@ -18,6 +18,9 @@ struct HomeScreen: View {
     @Binding var tab: WaqarTab
     /// The day time whose distance from now is shown under the strip (tap a time; tap again to hide).
     @State private var selectedTimeID: String?
+    /// Frames of the shortcut icons that fly when tapped (D20), read without re-rendering.
+    @State private var revealFrames = WaqarFrameBox()
+    @State private var showPrayerTimes = false
 
     private typealias P = WaqarHorizonPalette
 
@@ -55,6 +58,8 @@ struct HomeScreen: View {
                     .accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showPrayerTimes) { PrayerScreen(embedded: true) }
+            .onChange(of: router.homeReselected) { _, _ in showPrayerTimes = false }
         }
     }
 
@@ -84,7 +89,7 @@ struct HomeScreen: View {
                     .font(.footnote)
             }
             Spacer(minLength: 8)
-            Button { tab = .more } label: {
+            Button { open(.more) } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.title3.weight(.semibold))
                     .frame(width: 44, height: 44)
@@ -163,7 +168,7 @@ struct HomeScreen: View {
             .font(.largeTitle.weight(.bold))
             .accessibilityIdentifier("next.prayerName")
         // Counts down by itself; the session moves to the next prayer when this one enters.
-        // Home numbers: thmanyah Sans Bold with Western digits (owner decision D15).
+        // Home numbers: Noto Kufi Arabic Bold with Western digits (owner decisions D15, D19).
         let countdown = WaqarCountdownText(
             target: next.time,
             font: WaqarBrandFont.numbers(size: 28, relativeTo: .title, weight: .bold,
@@ -185,7 +190,7 @@ struct HomeScreen: View {
     /// Shows whether adhan notifications are on and leads to «المزيد», where they are configured.
     private var adhanBell: some View {
         let isOn = session.enabledNoticeKinds.contains(.adhan)
-        return Button { tab = .more } label: {
+        return Button { open(.more) } label: {
             Image(systemName: isOn ? "bell.fill" : "bell.slash")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(P.accent)
@@ -323,21 +328,44 @@ struct HomeScreen: View {
     private var quickActions: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
         return LazyVGrid(columns: columns, spacing: 14) {
-            Button { tab = .quran } label: { quickLabel("القرآن", symbol: "book.fill") }
+            Button { open(.quran, shortcut: "القرآن", symbol: "book.fill") } label: { quickLabel("القرآن", symbol: "book.fill") }
                 .buttonStyle(.plain)
-            Button { tab = .adhkar } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
+            Button { open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill") } label: { quickLabel("الأذكار", symbol: "hands.sparkles.fill") }
                 .buttonStyle(.plain)
-            NavigationLink { QiblaScreen() } label: {
+            // D23: Qibla is a tab now.
+            Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
                 quickLabel("القبلة", symbol: "location.north.circle.fill")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.qibla")
-            Button { tab = .prayer } label: { quickLabel("المواقيت", symbol: "clock.fill") }
-                .buttonStyle(.plain)
+            // The prayer screen (times, «أُدّيت», city and method) is pushed from here since D23; the push
+            // itself is not animated, the icon flight is the transition.
+            Button {
+                WaqarReveal.fly(flyingIcon("المواقيت", symbol: "clock.fill")) {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) { showPrayerTimes = true }
+                }
+            } label: {
+                quickLabel("المواقيت", symbol: "clock.fill")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.prayerTimes")
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 8)
         .waqarHorizonCard()
+    }
+
+    /// Switches tab from Home with the icon flight (D20). `shortcut` names the tile whose icon flies;
+    /// cards and buttons without an icon pass nil and get the same fade alone.
+    private func open(_ target: WaqarTab, shortcut: String? = nil, symbol: String? = nil) {
+        WaqarReveal.prepareFlight(shortcut.flatMap { title in symbol.flatMap { flyingIcon(title, symbol: $0) } })
+        tab = target
+    }
+
+    private func flyingIcon(_ title: String, symbol: String) -> WaqarReveal.FlyingIcon? {
+        revealFrames.frame(title).map { WaqarReveal.FlyingIcon(frame: $0, symbol: symbol) }
     }
 
     private func quickLabel(_ title: String, symbol: String) -> some View {
@@ -347,6 +375,7 @@ struct HomeScreen: View {
                 .foregroundStyle(P.accent)
                 .frame(width: 50, height: 50)
                 .background(P.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .waqarTrackFrame(title, in: revealFrames)
                 .accessibilityHidden(true)
             Text(title)
                 .font(.footnote.weight(.semibold))
@@ -386,7 +415,7 @@ struct HomeScreen: View {
     }
 
     private var readingCard: some View {
-        Button { tab = .quran } label: {
+        Button { open(.quran) } label: {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("متابعة القراءة")
@@ -465,7 +494,7 @@ struct HomeScreen: View {
     private var adhkarCard: some View {
         let evening = showsEveningAdhkar
         let progress = adhkarProgress
-        return Button { tab = .adhkar } label: {
+        return Button { open(.adhkar) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 WaqarHorizonRing(fraction: progress.total > 0 ? Double(progress.done) / Double(progress.total) : 0) {
                     Image(systemName: evening ? "moon.fill" : "sun.max.fill")
@@ -567,8 +596,9 @@ struct HomeScreen: View {
                 Text("\(library.surahTitle(verse.surah)) · الآية \(WaqarArabic.digits(verse.ayah))")
                     .font(.footnote)
                 Button {
-                    tab = .quran
+                    // The verse route first, so the tab does not open on the last reading position instead.
                     router.quranRoute = .reader(page: verse.page, focus: verse.key)
+                    open(.quran)
                 } label: {
                     Label("اقرأها في المصحف", systemImage: "book")
                         .font(.footnote.weight(.semibold))

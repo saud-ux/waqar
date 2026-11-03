@@ -5,6 +5,9 @@ import WaqarPresentationCore
 /// Navigation inside the Quran tab.
 enum QuranRoute: Hashable {
     case reader(page: Int, focus: WaqarVerseKey?)
+    /// The mushaf the Quran tab opens on (D21): the last reading position, with a menu button that
+    /// leads to the index, search, bookmarks and khatma instead of a back button.
+    case mushaf(page: Int, focus: WaqarVerseKey?)
     case index
     case search
     case recitations
@@ -19,6 +22,9 @@ struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dismiss) private var dismiss
+    /// Opened by the Quran tab itself (D21): the back button becomes «قائمة المصحف».
+    private let isTabHome: Bool
     @State private var page: Int
     @State private var focus: WaqarVerseKey?
     @State private var confirming = false
@@ -29,7 +35,8 @@ struct QuranReaderView: View {
     private static let paperEdge = Color(hex: 0xE9DDBF)
     private static let gold = Color(hex: 0xB5873F)
 
-    init(page: Int, focus: WaqarVerseKey?) {
+    init(page: Int, focus: WaqarVerseKey?, isTabHome: Bool = false) {
+        self.isTabHome = isTabHome
         _page = State(initialValue: min(max(page, 1), 604))
         _focus = State(initialValue: focus)
     }
@@ -83,7 +90,19 @@ struct QuranReaderView: View {
         .navigationTitle("الصفحة \(WaqarArabic.digits(page))")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Self.paper, for: .navigationBar)
+        .navigationBarBackButtonHidden(isTabHome)
         .toolbar {
+            if isTabHome {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "list.bullet")
+                    }
+                    .tint(WaqarPalette.forest)
+                    .accessibilityLabel("قائمة المصحف")
+                    .accessibilityHint("الفهرس والبحث والعلامات والختمة")
+                    .accessibilityIdentifier("reader.hub")
+                }
+            }
             ToolbarItem(placement: .principal) { titleView(verses) }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {

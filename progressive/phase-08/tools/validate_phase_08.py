@@ -17,7 +17,8 @@ check((STARTER/'project.yml').exists(),'missing project.yml')
 check((STARTER/'App/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png').exists(),'missing approved C Light AppIcon')
 check((STARTER/'generate_project.sh').exists(),'missing generation script')
 ui=(STARTER/'App/WaqarApp.swift').read_text(encoding='utf-8')
-for name in ('الرئيسية','القرآن','الأذكار','الصلاة','المزيد'):
+# D23 (2026-11-03): القبلة replaced the الصلاة tab.
+for name in ('الرئيسية','القرآن','الأذكار','القبلة','المزيد'):
     check(name in ui,'missing main tab '+name)
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')

@@ -11,6 +11,8 @@ import WaqarPresentationCore
 struct QiblaScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.dismiss) private var dismiss
+    /// false when Qibla is a tab of its own (D23): there is nothing to go back to.
+    var showsBack = true
     @StateObject private var compass = WaqarQiblaHeadingProvider()
 
     private typealias P = WaqarHorizonPalette
@@ -171,14 +173,18 @@ struct QiblaScreen: View {
 
     private var header: some View {
         HStack {
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.right")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(P.accent)
-                    .frame(width: 44, height: 44)
-                    .background(P.card, in: Circle())
+            if showsBack {
+                Button { dismiss() } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(P.accent)
+                        .frame(width: 44, height: 44)
+                        .background(P.card, in: Circle())
+                }
+                .accessibilityLabel("رجوع")
+            } else {
+                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
-            .accessibilityLabel("رجوع")
             Spacer(minLength: 0)
             Text("القبلة")
                 .font(.title2.weight(.bold))

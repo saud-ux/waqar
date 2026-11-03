@@ -40,22 +40,32 @@ struct WaqarRootView: View {
     @State private var showCityPicker = false
     @State private var cityPickerAfterChoice = false
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     var body: some View {
-        TabView(selection: $router.tab) {
-            HomeScreen(tab: $router.tab)
+        // Tab-bar changes use the circular reveal; Home shortcuts fly their icon (D20).
+        TabView(selection: WaqarReveal.tabSelection(router)) {
+            HomeScreen(tab: WaqarReveal.tabSelection(router))
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)
             QuranScreen()
                 .tabItem { Label("القرآن", systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
             AdhkarScreen()
                 .tabItem { Label("الأذكار", systemImage: "hands.sparkles.fill") }.tag(WaqarTab.adhkar)
-            PrayerScreen()
-                .tabItem { Label("الصلاة", systemImage: "moon.stars.fill") }.tag(WaqarTab.prayer)
+            // D23: Qibla took the Prayer tab's place; the prayer screen opens from Home («المواقيت»).
+            NavigationStack { QiblaScreen(showsBack: false) }
+                .tabItem { Label("القبلة", systemImage: "location.north.circle.fill") }.tag(WaqarTab.qibla)
             MoreScreen()
                 .tabItem { Label("المزيد", systemImage: "square.grid.2x2.fill") }.tag(WaqarTab.more)
         }
         .background(WaqarPalette.ivory)
         .onAppear {
+            // The Quran tab opens on the mushaf at the last reading position (D21).
+            router.quranTabHome = { [library, session] in
+                guard library.isAvailable else { return nil }
+                let position = session.readingPosition
+                return .mushaf(page: position?.pageNumber ?? 1,
+                               focus: position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) })
+            }
             // Home first, no mandatory onboarding: the choice is a small, dismissible sheet over Home.
             if !didShowLocationChoice { showLocationChoice = true }
         }
@@ -69,10 +79,6 @@ struct WaqarRootView: View {
         }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
-                .environment(\.layoutDirection, .rightToLeft)
-        }
-        .sheet(isPresented: $router.qiblaRequested) {
-            NavigationStack { QiblaScreen() }
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .onOpenURL { url in

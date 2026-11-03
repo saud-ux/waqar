@@ -5,8 +5,8 @@ final class PresentationTests: XCTestCase {
     func testWidgetDeepLinksOpenTheirTabs() {
         XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://quran")!), .quran)
         XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://adhkar")!), .adhkar)
-        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://prayer")!), .prayer)
-        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .prayer)
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://prayer")!), .home, "prayer times live on Home (D23)")
+        XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://qibla")!), .qibla)
     }
     func testUnknownWaqarHostFallsBackToHome() {
         XCTAssertEqual(WaqarTab.forDeepLink(URL(string: "waqar://unknown")!), .home)
