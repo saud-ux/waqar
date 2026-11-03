@@ -18,6 +18,8 @@ struct WaqarCalendarLeaf: View {
     @State private var showBack = false
     @State private var angle: Double = 0
     @State private var openCalendar = false
+    /// Re-renders the leaf when the Hijri correction changes (D29).
+    @AppStorage(WaqarHijriCalendar.offsetKey) private var hijriOffset = 0
 
     private typealias P = WaqarHorizonPalette
     private static let paper = Color(hex: 0xFFFDF6)
@@ -28,7 +30,7 @@ struct WaqarCalendarLeaf: View {
     private static let deep = Color(hex: 0x173B32)
 
     var body: some View {
-        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
+        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone, dayOffset: hijriOffset)
         let today = model.day(.now)
         let day = model.day(model.calendar.date(byAdding: .day, value: offset, to: today.date) ?? today.date)
         let left = model.month(containing: day.date).days.count - day.day

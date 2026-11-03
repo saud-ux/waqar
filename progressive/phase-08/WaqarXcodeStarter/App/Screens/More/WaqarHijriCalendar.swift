@@ -36,8 +36,19 @@ struct WaqarHijriCalendar {
 
     let calendar: Calendar
     private let gregorian: Calendar
+    /// The user's correction in days (D29): when the announced moon sighting differs from Umm al-Qura,
+    /// every Hijri date in the app is read from the Gregorian day shifted by this many days.
+    let dayOffset: Int
 
-    init(timeZone: TimeZone) {
+    static let offsetKey = "waqar.hijri.dayOffset"
+    static let offsetRange = -2...2
+    /// The saved correction, clamped; 0 means «حسب تقويم أم القرى».
+    static var savedOffset: Int {
+        min(max(UserDefaults.standard.integer(forKey: offsetKey), offsetRange.lowerBound), offsetRange.upperBound)
+    }
+
+    init(timeZone: TimeZone, dayOffset: Int = WaqarHijriCalendar.savedOffset) {
+        self.dayOffset = dayOffset
         var hijri = Calendar(identifier: .islamicUmmAlQura)
         hijri.timeZone = timeZone
         hijri.locale = WaqarArabic.locale
@@ -47,20 +58,27 @@ struct WaqarHijriCalendar {
         self.gregorian = gregorian
     }
 
+    /// The Gregorian instant whose Umm al-Qura date is shown for `date`, and back.
+    private func shifted(_ date: Date) -> Date { gregorian.date(byAdding: .day, value: dayOffset, to: date) ?? date }
+    private func unshifted(_ date: Date) -> Date { gregorian.date(byAdding: .day, value: -dayOffset, to: date) ?? date }
+
     func day(_ date: Date) -> Day {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        let c = calendar.dateComponents([.year, .month, .day], from: shifted(date))
         return Day(date: calendar.startOfDay(for: date), day: c.day ?? 1, month: c.month ?? 1, year: c.year ?? 1,
                    gregorianDay: gregorian.component(.day, from: date))
     }
 
     /// The Hijri month containing `date`, shifted by `offset` months.
     func month(containing date: Date, offset: Int = 0) -> Month {
-        let start = calendar.dateInterval(of: .month, for: date)?.start ?? calendar.startOfDay(for: date)
+        // Month arithmetic happens in the shifted space; each day is mapped back to its Gregorian date.
+        let start = calendar.dateInterval(of: .month, for: shifted(date))?.start ?? calendar.startOfDay(for: shifted(date))
         let first = calendar.date(byAdding: .month, value: offset, to: start) ?? start
         let length = calendar.range(of: .day, in: .month, for: first)?.count ?? 30
-        let days = (0..<length).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }.map(day)
-        let blanks = (gregorian.component(.weekday, from: first) - 1 + 7) % 7
-        let head = day(first)
+        let days = (0..<length).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+            .map { day(unshifted($0)) }
+        let firstDay = unshifted(first)
+        let blanks = (gregorian.component(.weekday, from: firstDay) - 1 + 7) % 7
+        let head = day(firstDay)
         return Month(year: head.year, month: head.month, days: days, leadingBlanks: blanks)
     }
 
@@ -91,7 +109,7 @@ struct WaqarHijriCalendar {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0 - back, to: today) }.map(day)
     }
 
-    func monthName(_ day: Day) -> String { format(day.date, "MMMM", hijri: true) }
+    func monthName(_ day: Day) -> String { format(shifted(day.date), "MMMM", hijri: true) }
     func weekdayName(_ date: Date) -> String { format(date, "EEEE", hijri: false) }
     func gregorianText(_ date: Date) -> String { format(date, "d MMMM y", hijri: false) + " م" }
     /// «نوفمبر ٢٠٢٦» for the leaf's Gregorian box.
@@ -137,10 +155,11 @@ struct WaqarHijriCalendarView: View {
     @EnvironmentObject private var session: WaqarSession
     @State private var offset = 0
     @State private var selected: WaqarHijriCalendar.Day?
+    @AppStorage(WaqarHijriCalendar.offsetKey) private var hijriOffset = 0
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
-        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
+        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone, dayOffset: hijriOffset)
         let today = model.day(.now)
         let month = model.month(containing: .now, offset: offset)
         let pick = selected ?? today
@@ -150,6 +169,7 @@ struct WaqarHijriCalendarView: View {
                 grid(model, month, today: today)
                 dayInfo(model, pick, today: today)
                 upcoming(model)
+                adjustment
                 Text("وفق تقويم أم القرى. قد تختلف بداية الشهر بيوم عن إعلان رؤية الهلال، خصوصًا رمضان والعيدين.")
                     .font(.caption)
                     .foregroundStyle(P.muted)
@@ -165,6 +185,31 @@ struct WaqarHijriCalendarView: View {
         .navigationTitle("التقويم الهجري")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.easeOut(duration: 0.25), value: offset)
+    }
+
+    /// D29: one correction for every Hijri date in the app, for when the announced sighting differs.
+    private var adjustment: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("ضبط التاريخ الهجري").font(.headline).accessibilityAddTraits(.isHeader)
+            Picker("ضبط التاريخ الهجري", selection: Binding(
+                get: { min(max(hijriOffset, -1), 1) },
+                set: { value in withAnimation(.easeOut(duration: 0.25)) { hijriOffset = value; selected = nil } })) {
+                Text("يوم قبل").tag(-1)
+                Text("أم القرى").tag(0)
+                Text("يوم بعد").tag(1)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("calendar.offset")
+            Text(hijriOffset == 0
+                 ? "إذا أُعلنت رؤية الهلال بخلاف تقويم أم القرى، عدّل التاريخ هنا. يُطبَّق على كل التطبيق."
+                 : "التاريخ معدّل \(hijriOffset > 0 ? "بيوم بعد" : "بيوم قبل") تقويم أم القرى في كل التطبيق. أرجعه إلى «أم القرى» بعد نهاية الشهر إن لزم.")
+                .font(.caption)
+                .foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .waqarHorizonCard(radius: 22)
     }
 
     private func monthHeader(_ model: WaqarHijriCalendar, _ month: WaqarHijriCalendar.Month) -> some View {

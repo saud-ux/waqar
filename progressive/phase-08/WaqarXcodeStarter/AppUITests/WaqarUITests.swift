@@ -184,6 +184,10 @@ final class WaqarUITests: XCTestCase {
         XCTAssertNotEqual(app.staticTexts["calendar.month"].label, month, "the arrow moves to the next month")
         reveal(app.staticTexts["calendar.upcoming"])
         snapshot("30-hijri-calendar")
+        // D29: the Hijri correction is offered and starts on Umm al-Qura.
+        let adjust = app.segmentedControls["calendar.offset"]
+        reveal(adjust)
+        XCTAssertTrue(adjust.buttons["أم القرى"].isSelected, "no correction by default")
     }
 
     func testWidgetDeepLinksOpenTheirTabs() {
