@@ -44,10 +44,12 @@ public enum WaqarNotificationAuthorization: String, Codable, Sendable {
     public var allowsScheduling: Bool { self == .authorized || self == .provisional || self == .ephemeral }
 }
 
-/// F2: after the user grants notification permission, only the adhan category starts enabled.
-/// A user who has saved any choice keeps it; permission is never treated as consent to every kind.
+/// F2: after the user grants notification permission, only the three prayer-time categories the owner
+/// chose (D26) start enabled: ten minutes before, the adhan, and the iqama. The iqama is sent only for
+/// prayers whose iqama time the user entered; none is invented. A user who has saved any choice keeps
+/// it; permission is never treated as consent to every kind.
 public enum WaqarReminderDefaults {
-    public static let afterFirstGrant: Set<WaqarNoticeKind> = [.adhan]
+    public static let afterFirstGrant: Set<WaqarNoticeKind> = [.beforePrayer, .adhan, .iqama]
 
     /// The categories to persist now, or nil when nothing should change.
     /// `saved` is nil only when the user has never saved a reminder choice.

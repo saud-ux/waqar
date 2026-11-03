@@ -322,7 +322,9 @@ final class Phase06CoreTests: XCTestCase {
     }
 
     func testOnlyAdhanIsEnabledAfterTheFirstGrantAndUserChoicesAreKept() {
-        XCTAssertEqual(WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: nil, authorization: .authorized), [.adhan])
+        XCTAssertEqual(WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: nil, authorization: .authorized),
+                       [.beforePrayer, .adhan, .iqama], "D26: before, adhan and iqama; nothing else")
+        XCTAssertFalse(WaqarReminderDefaults.afterFirstGrant.contains(.afterPrayer))
         XCTAssertNil(WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: [], authorization: .authorized), "user turned everything off")
         XCTAssertNil(WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: [.friday], authorization: .authorized))
         XCTAssertNil(WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: nil, authorization: .denied))
