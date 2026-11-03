@@ -2,9 +2,9 @@ import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// More tab, design «ج — اليوم الهجري» (D24, 2026-11-03): a Hijri-day card with the live week opens the
-/// Umm al-Qura calendar; the real settings follow as one compact list; features not built yet stay
-/// marked «قريبًا» (spec §22).
+/// More tab, design «ج — اليوم الهجري» (D24, 2026-11-03): the Hijri date as a calendar leaf (D25) that
+/// opens the Umm al-Qura calendar; the real settings follow as one compact list; features not built
+/// yet stay marked «قريبًا» (spec §22).
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
     private typealias P = WaqarHorizonPalette
@@ -17,7 +17,8 @@ struct MoreScreen: View {
                         .font(.largeTitle.weight(.bold))
                         .padding(.horizontal, 4)
                         .accessibilityAddTraits(.isHeader)
-                    hijriCard
+                    WaqarCalendarLeaf()
+                        .zIndex(1)
                     settings
                     comingSoon
                     privacy
@@ -46,83 +47,6 @@ struct MoreScreen: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
-    }
-
-    // MARK: - Hijri day
-
-    private var hijriCard: some View {
-        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
-        let now = Date.now
-        let today = model.day(now)
-        let next = model.upcomingOccasions(from: now, count: 1).first
-        let white = model.daysToNextWhiteDays(from: now)
-        let letters = model.weekdayLetters
-        return NavigationLink { WaqarHijriCalendarView() } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(model.weekdayName(now)) · \(model.gregorianText(now))")
-                        .font(.footnote)
-                        .foregroundStyle(P.onAccent.opacity(0.8))
-                    Spacer(minLength: 8)
-                    Label("التقويم", systemImage: "calendar")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(P.onAccent.opacity(0.14), in: Capsule())
-                }
-                Text("\(WaqarArabic.digits(today.day)) \(model.monthName(today)) \(WaqarArabic.digits(today.year)) هـ")
-                    .font(.title.weight(.bold))
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
-                HStack(spacing: 4) {
-                    ForEach(model.week(of: now)) { day in
-                        let isToday = day == today
-                        VStack(spacing: 2) {
-                            Text(letters[weekdayIndex(day, in: model, count: letters.count)])
-                                .font(.caption2)
-                                .opacity(isToday ? 1 : 0.7)
-                            Text(WaqarArabic.digits(day.day))
-                                .font(.subheadline.weight(.bold))
-                        }
-                        .foregroundStyle(isToday ? P.accent : P.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(isToday ? P.onAccent : P.onAccent.opacity(0.08),
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    if let next {
-                        Label("أقرب مناسبة: \(next.day.occasion ?? "") · \(WaqarHijriCalendar.distance(next.daysAway))",
-                              systemImage: "sparkles")
-                    }
-                    if let white {
-                        Label(white == 0 ? "اليوم من الأيام البيض" : "الأيام البيض \(WaqarHijriCalendar.distance(white))",
-                              systemImage: "moon")
-                    }
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(P.onAccent.opacity(0.92))
-            }
-            .foregroundStyle(P.onAccent)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background(
-                LinearGradient(colors: [P.accent, Color(hex: 0x173B32)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 18, y: 8)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("التقويم الهجري، \(model.fullText(today))")
-        .accessibilityHint("يفتح التقويم والمناسبات")
-        .accessibilityIdentifier("more.hijriCalendar")
-    }
-
-    private func weekdayIndex(_ day: WaqarHijriCalendar.Day, in model: WaqarHijriCalendar, count: Int) -> Int {
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = model.calendar.timeZone
-        return min(max(gregorian.component(.weekday, from: day.date) - 1, 0), count - 1)
     }
 
     // MARK: - Settings

@@ -159,11 +159,21 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 
-    /// D24: the Hijri day card on «المزيد» opens the Umm al-Qura month with its upcoming occasions.
+    /// D24/D25: the calendar leaf on «المزيد» turns days and flips, and opens the Umm al-Qura month.
     func testHijriCalendarOpensFromMore() {
         launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
         openTab("المزيد")
+        // D25: the leaf turns to the next day and back, and its reverse shows «ذكر اليوم».
+        let flip = app.buttons["more.leafFlip"]
+        reveal(flip)
+        flip.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["more.dailyDhikr"].waitForExistence(timeout: 5), "dhikr of the day")
+        flip.tap()
+        app.buttons["اليوم التالي"].tap()
+        let back = app.buttons["عودة لليوم"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "turning the leaf offers a way back to today")
+        back.tap()
         let card = app.buttons["more.hijriCalendar"]
         reveal(card)
         card.tap()
