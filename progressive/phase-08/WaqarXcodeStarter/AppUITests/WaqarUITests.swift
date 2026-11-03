@@ -132,8 +132,8 @@ final class WaqarUITests: XCTestCase {
         snapshot("04-prayer")
 
         openTab("المزيد")
-        XCTAssertTrue(text("الإشعارات").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["more.notifications"].exists)
+        XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
         XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
         XCTAssertGreaterThanOrEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "قريبًا")).count, 1,
                                     "unbuilt features are marked as coming later")
@@ -156,7 +156,24 @@ final class WaqarUITests: XCTestCase {
         let settings = app.buttons["الإعدادات والمزيد"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
-        XCTAssertTrue(text("الإشعارات").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
+    }
+
+    /// D24: the Hijri day card on «المزيد» opens the Umm al-Qura month with its upcoming occasions.
+    func testHijriCalendarOpensFromMore() {
+        launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        openTab("المزيد")
+        let card = app.buttons["more.hijriCalendar"]
+        reveal(card)
+        card.tap()
+        XCTAssertTrue(app.staticTexts["calendar.month"].waitForExistence(timeout: 10), "month header")
+        let month = app.staticTexts["calendar.month"].label
+        app.buttons["الشهر التالي"].tap()
+        XCTAssertTrue(app.staticTexts["calendar.month"].waitForExistence(timeout: 5))
+        XCTAssertNotEqual(app.staticTexts["calendar.month"].label, month, "the arrow moves to the next month")
+        reveal(app.staticTexts["calendar.upcoming"])
+        snapshot("30-hijri-calendar")
     }
 
     func testWidgetDeepLinksOpenTheirTabs() {
