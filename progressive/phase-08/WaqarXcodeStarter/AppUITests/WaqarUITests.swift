@@ -104,8 +104,11 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
-        XCTAssertTrue(text("المصحف برواية حفص").exists, "official-source card is shown")
-        XCTAssertTrue(text("تقدم الختمة").exists)
+        // D27 hub: the riwaya pill in the header and the official-source line under the cards.
+        XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "النص الرسمي")).firstMatch.exists,
+                      "official-source line is shown")
+        XCTAssertTrue(text("الختمة").exists, "khatma card")
         snapshot("02-quran")
 
         openTab("الأذكار")
