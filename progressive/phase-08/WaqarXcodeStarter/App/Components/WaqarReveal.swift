@@ -42,7 +42,10 @@ enum WaqarReveal {
                 guard newValue != router.tab else { return }
                 let style = pendingStyle ?? .reveal(from: tabItemCenter(newValue))
                 pendingStyle = nil
-                run(style) { router.tab = newValue }
+                run(style) {
+                    router.tab = newValue
+                    if newValue == .quran { router.showQuranTabHome() }
+                }
             })
     }
 

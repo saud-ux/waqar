@@ -57,6 +57,7 @@ struct QuranScreen: View {
     @ViewBuilder private func destination(_ route: QuranRoute) -> some View {
         switch route {
         case .reader(let page, let focus): QuranReaderView(page: page, focus: focus)
+        case .mushaf(let page, let focus): QuranReaderView(page: page, focus: focus, isTabHome: true)
         case .index: QuranIndexView()
         case .search: QuranSearchView()
         case .recitations: RecitationsView()

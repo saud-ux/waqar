@@ -29,10 +29,16 @@ final class WaqarUITests: XCTestCase {
         String(String.UnicodeScalarView(label.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }))
     }
 
-    private func openTab(_ title: String) {
+    /// Taps a tab. The Quran tab opens on the mushaf (D21); `quranHub` (default) then opens its menu
+    /// («قائمة المصحف»), where the index, search, bookmarks and khatma live.
+    private func openTab(_ title: String, quranHub: Bool = true) {
         let button = app.tabBars.buttons[title]
         XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
         button.tap()
+        if title == "القرآن", quranHub {
+            let menu = app.buttons["reader.hub"]
+            if menu.waitForExistence(timeout: 5) { menu.tap() }
+        }
     }
 
     private func snapshot(_ name: String) {
@@ -327,6 +333,30 @@ final class WaqarUITests: XCTestCase {
         snapshot("13-quran-search")
         result.tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+    }
+
+    /// D21: the Quran tab opens straight on the mushaf at the last reading position, and its menu
+    /// leads back to the index, search, bookmarks and khatma.
+    func testQuranTabOpensTheMushafAtTheLastPosition() {
+        launch()
+        openTab("القرآن")
+        let index = app.buttons["quran.index"]
+        reveal(index)
+        index.tap()
+        XCTAssertTrue(app.buttons["surah.2"].waitForExistence(timeout: 10))
+        app.buttons["surah.2"].tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        let opened = pageLabel()
+
+        openTab("الرئيسية")
+        openTab("القرآن", quranHub: false)
+        XCTAssertTrue(app.buttons["reader.hub"].waitForExistence(timeout: 10), "the tab opens on the mushaf")
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        XCTAssertEqual(pageLabel(), opened, "at the last reading position")
+        snapshot("25-quran-tab-mushaf")
+
+        app.buttons["reader.hub"].tap()
+        XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
     /// The five approved reciters stay listed in order; nothing is playable without a written grant.

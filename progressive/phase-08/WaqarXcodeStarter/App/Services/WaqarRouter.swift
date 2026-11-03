@@ -11,6 +11,19 @@ final class WaqarRouter: ObservableObject {
     @Published var quranRoute: QuranRoute?
     /// Request to present the real Qibla compass when a widget opens waqar://qibla.
     @Published var qiblaRequested = false
+    /// The mushaf route the Quran tab opens on (D21), from the saved reading position; nil while the
+    /// official text is unavailable. Set by the root view, which owns the session and the library.
+    var quranTabHome: (() -> QuranRoute?)?
+
+    /// Opening the Quran tab yourself (tab bar or a Home shortcut) lands on the mushaf at the last
+    /// reading position, unless a reader is already open there. Pushed without animation: the tab
+    /// transition is the only one. Widget links keep their own routes (see `open`).
+    func showQuranTabHome() {
+        guard quranRoute == nil, let route = quranTabHome?() else { return }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { quranRoute = route }
+    }
 
     func open(_ url: URL, readingPosition: WaqarQuranReadingPosition?) {
         guard let link = WaqarDeepLink.parse(url) else { return }

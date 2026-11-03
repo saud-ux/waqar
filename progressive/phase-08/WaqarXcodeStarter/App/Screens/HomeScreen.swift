@@ -590,8 +590,9 @@ struct HomeScreen: View {
                 Text("\(library.surahTitle(verse.surah)) · الآية \(WaqarArabic.digits(verse.ayah))")
                     .font(.footnote)
                 Button {
-                    open(.quran)
+                    // The verse route first, so the tab does not open on the last reading position instead.
                     router.quranRoute = .reader(page: verse.page, focus: verse.key)
+                    open(.quran)
                 } label: {
                     Label("اقرأها في المصحف", systemImage: "book")
                         .font(.footnote.weight(.semibold))

@@ -40,6 +40,7 @@ struct WaqarRootView: View {
     @State private var showCityPicker = false
     @State private var cityPickerAfterChoice = false
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     var body: some View {
         // Tab-bar changes use the circular reveal; Home shortcuts fly their icon (D20).
@@ -57,6 +58,13 @@ struct WaqarRootView: View {
         }
         .background(WaqarPalette.ivory)
         .onAppear {
+            // The Quran tab opens on the mushaf at the last reading position (D21).
+            router.quranTabHome = { [library, session] in
+                guard library.isAvailable else { return nil }
+                let position = session.readingPosition
+                return .mushaf(page: position?.pageNumber ?? 1,
+                               focus: position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) })
+            }
             // Home first, no mandatory onboarding: the choice is a small, dismissible sheet over Home.
             if !didShowLocationChoice { showLocationChoice = true }
         }
