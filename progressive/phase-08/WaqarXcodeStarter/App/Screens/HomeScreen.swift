@@ -7,7 +7,7 @@ import WaqarQuranCore
 
 /// Home «أُفق» (owner-approved 2026-11-02, light aqua-green tone; mockup in docs/design-proposals/2026-11-02/):
 /// illustrated sky that follows the time of day → next prayer with the six daily times inside the
-/// same card → four shortcuts in one card → «وِردك اليوم»: continue reading, adhkar + khatma, verse.
+/// same card → large Qibla tile beside three shortcuts → «وِردك اليوم»: continue reading, adhkar + khatma, verse.
 /// Nothing is invented: no times without a place, adhkar stay gated, the verse is read from the
 /// bundled official text.
 struct HomeScreen: View {
@@ -331,21 +331,32 @@ struct HomeScreen: View {
 
     // MARK: - Shortcuts
 
-    /// Four shortcuts in one row, or two rows at accessibility text sizes. A plain `Grid`, not a lazy
-    /// one: a lazy grid below the fold has no buttons until it scrolls into view, which hid
+    /// Shortcuts (owner-approved 2026-11-03, docs/design-proposals/2026-11-03-shortcuts/): a large
+    /// Qibla tile on the leading side and three equal tiles stacked beside it at the same height.
+    /// At accessibility text sizes everything stacks in one column. Plain stacks, not lazy ones: a
+    /// lazy container below the fold has no buttons until it scrolls into view, which hid
     /// «المواقيت» from VoiceOver and the UI tests at the largest text size.
     private var quickActions: some View {
-        Grid(horizontalSpacing: 6, verticalSpacing: 14) {
+        Group {
             if typeSize.isAccessibilitySize {
-                GridRow { quranShortcut; adhkarShortcut }
-                GridRow { qiblaShortcut; prayerTimesShortcut }
+                VStack(spacing: 10) {
+                    qiblaShortcut
+                    quranShortcut
+                    adhkarShortcut
+                    prayerTimesShortcut
+                }
             } else {
-                GridRow { quranShortcut; adhkarShortcut; qiblaShortcut; prayerTimesShortcut }
+                HStack(spacing: 10) {
+                    qiblaShortcut
+                    VStack(spacing: 10) {
+                        quranShortcut
+                        adhkarShortcut
+                        prayerTimesShortcut
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 8)
-        .waqarHorizonCard()
     }
 
     private var quranShortcut: some View {
@@ -361,7 +372,7 @@ struct HomeScreen: View {
     /// D23: Qibla is a tab now.
     private var qiblaShortcut: some View {
         Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
-            quickLabel("القبلة", symbol: "location.north.circle.fill")
+            qiblaLabel
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.qibla")
@@ -394,23 +405,65 @@ struct HomeScreen: View {
         revealFrames.frame(title).map { WaqarReveal.FlyingIcon(frame: $0, symbol: symbol) }
     }
 
+    /// Small tile: icon chip then the title, on a white card.
     private func quickLabel(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 8) {
+        HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.title3)
+                .font(.body)
                 .foregroundStyle(P.accent)
-                .frame(width: 50, height: 50)
-                .background(P.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .frame(width: 38, height: 38)
+                .background(P.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .waqarTrackFrame(title, in: revealFrames)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.subheadline.weight(.bold))
                 .foregroundStyle(P.ink)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 58)
+        .waqarHorizonCard(radius: 20)
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Large Qibla tile: hero gradient, a decorative compass dial and a gold pill. The dial is drawn
+    /// only; it never shows a bearing, the Qibla screen does that from the real location.
+    private var qiblaLabel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("القبلة")
+                    .font(.headline.weight(.bold))
+                Text("اتجاه الكعبة")
+                    .font(.caption)
+                    .opacity(0.8)
+            }
+            Spacer(minLength: 12)
+            Text("حدّد الاتجاه")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color(hex: 0x1A1407))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(P.gold, in: Capsule())
+        }
+        .foregroundStyle(P.onHero)
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(minHeight: typeSize.isAccessibilitySize ? 120 : 0)
+        .background(alignment: .trailing) {
+            WaqarQiblaDial()
+                .frame(width: 150, height: 150)
+                .padding(.trailing, -38)
+                .waqarTrackFrame("القبلة", in: revealFrames)
+                .accessibilityHidden(true)
+        }
+        .background(
+            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color(hex: 0x173B32).opacity(0.22), radius: 10, y: 6)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // MARK: - وِردك اليوم
@@ -671,5 +724,48 @@ struct HomeScreen: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Decorative compass for the Qibla tile: two rings, four ticks and a gold needle pointing up.
+private struct WaqarQiblaDial: View {
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let r = side * 0.46
+            let cream = Color(hex: 0xFFF9EC)
+            func ring(_ radius: CGFloat, _ opacity: Double, _ width: CGFloat) {
+                let rect = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
+                context.stroke(Path(ellipseIn: rect), with: .color(cream.opacity(opacity)), lineWidth: width)
+            }
+            ring(r, 0.16, 1.5)
+            ring(side * 0.34, 0.10, 1)
+            var ticks = Path()
+            for angle in stride(from: 0.0, to: 360.0, by: 90.0) {
+                let a = angle * .pi / 180
+                let outer = side * 0.48, inner = side * 0.41
+                ticks.move(to: CGPoint(x: c.x + outer * sin(a), y: c.y - outer * cos(a)))
+                ticks.addLine(to: CGPoint(x: c.x + inner * sin(a), y: c.y - inner * cos(a)))
+            }
+            context.stroke(ticks, with: .color(cream.opacity(0.35)), lineWidth: 1.5)
+            let w = side * 0.08
+            var north = Path()
+            north.move(to: CGPoint(x: c.x, y: c.y - side * 0.32))
+            north.addLine(to: CGPoint(x: c.x + w, y: c.y))
+            north.addLine(to: CGPoint(x: c.x, y: c.y - side * 0.04))
+            north.addLine(to: CGPoint(x: c.x - w, y: c.y))
+            north.closeSubpath()
+            context.fill(north, with: .color(WaqarHorizonPalette.gold))
+            var south = Path()
+            south.move(to: CGPoint(x: c.x, y: c.y + side * 0.32))
+            south.addLine(to: CGPoint(x: c.x + w, y: c.y))
+            south.addLine(to: CGPoint(x: c.x, y: c.y + side * 0.04))
+            south.addLine(to: CGPoint(x: c.x - w, y: c.y))
+            south.closeSubpath()
+            context.fill(south, with: .color(cream.opacity(0.28)))
+            let dot = side * 0.03
+            context.fill(Path(ellipseIn: CGRect(x: c.x - dot, y: c.y - dot, width: dot * 2, height: dot * 2)), with: .color(cream))
+        }
     }
 }
