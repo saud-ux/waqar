@@ -111,7 +111,7 @@ struct QuranListeningHome: View {
             return surahLabel(saved.surah) + " · " + WaqarAudioStorage.reciterName(saved.reciterKey)
         }
         let reciter = chosenReciter
-        let first = reciter.map(listening.firstSurah(for:)) ?? 1
+        let first = reciter.map { listening.firstSurah(for: $0) } ?? 1
         return surahLabel(first) + " · " + (reciter?.nameArabic ?? "")
     }
 
