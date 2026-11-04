@@ -48,6 +48,16 @@ final class WaqarUITests: XCTestCase {
             let back = app.navigationBars.buttons.element(boundBy: 0)
             if back.exists { back.tap() }
         }
+        // Back to «المزيد»'s first screen if a screen pushed there (the prayer times, opened by
+        // `openTab("الصلاة")`) is still open: re-tapping the selected tab does not reliably pop to
+        // the root in SwiftUI, which made testBottomContentScrollsClearOfTheTabBar flaky.
+        if title == "المزيد" {
+            for _ in 0..<3 where !app.buttons["more.sources"].waitForExistence(timeout: 2) {
+                let back = app.navigationBars.buttons.element(boundBy: 0)
+                guard back.exists else { break }
+                back.tap()
+            }
+        }
         if title == "القرآن", quranHub {
             let menu = app.buttons["reader.hub"]
             if menu.waitForExistence(timeout: 5) { menu.tap() }
