@@ -35,7 +35,7 @@ header.top p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
 .stub{position:relative;z-index:4;height:12px;margin:-4px 2px -8px;background:var(--paper);filter:drop-shadow(0 1px 0 var(--rule))}
 .stage{position:relative;height:300px;margin-top:-4px;perspective:700px}
 .leaf{position:absolute;inset:0 0 6px 0;background:var(--paper);color:#16302A;border-radius:4px 4px 20px 20px;
-  box-shadow:0 4px 10px rgba(60,40,10,.14);padding:18px 16px;transform-origin:top right;cursor:pointer;touch-action:pan-y}
+  box-shadow:0 4px 10px rgba(60,40,10,.14);padding:18px 16px;transform-origin:top right;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .leaf .wd{font-size:20px;font-weight:700;color:var(--goldInk)}
 .leaf .tag{position:absolute;top:16px;left:14px;width:74px;padding:6px 0;border:1.5px solid var(--rule);border-radius:12px;text-align:center;font-size:11px;line-height:1.3}
 .leaf .tag b{display:block;font-size:19px;font-family:var(--num)}
@@ -78,7 +78,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 <div class="panels">
   <section class="panel" aria-label="ورقة التقويم">
-    <h2>ورقة التقويم: اضغط «التالي» أو اسحب الورقة لليمين</h2>
+    <h2>ورقة التقويم: اسحب الورقة لليمين بإصبعك، أو اضغط «التالي»</h2>
     <div class="cal">
       <div class="hd"><span id="month">جمادى الأولى ١٤٤٨ هـ</span><span class="chip">التقويم</span><div class="rings"><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="stub" id="stub"></div>
@@ -178,25 +178,37 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     if(detached&&!el.dataset.snapped){el.dataset.snapped='1';if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}
   }
   function slowFactor(){return +document.getElementById('slow').value}
-  function tear(){
-    if(busy) return; busy=true;
-    const el=stage.lastElementChild;
+  // Finishes a tear from wherever it is (0 from the button, the drag's progress after a release).
+  function finish(el,from){
     if(reduce){offset++;render();busy=false;return}
-    const dur=1050*slowFactor(), t0=performance.now();
-    (function step(t){const p=Math.min(1,(t-t0)/dur);apply(el,p);
+    const dur=1050*slowFactor()*(1-from), t0=performance.now();
+    (function step(t){const p=from+(1-from)*Math.min(1,(t-t0)/Math.max(dur,1));apply(el,p);
       if(p<1) requestAnimationFrame(step); else {offset++;render();busy=false}})(t0);
   }
+  function tear(){ if(busy) return; busy=true; finish(stage.lastElementChild,0); }
   function back(){
     if(busy) return; offset--; render();
     const el=stage.lastElementChild;
     if(reduce) return;
     el.animate([{transform:'translateY(-40px)',opacity:0},{transform:'none',opacity:1}],{duration:380*slowFactor(),easing:'cubic-bezier(.2,.8,.2,1)'});
   }
+  // The leaf follows the finger: dragging right folds the corner and rips the perforation as far as
+  // the finger goes (up to 60%: fold and rip, never the fall). Release past 30% and it tears off;
+  // before that it settles back. A left drag turns back a day.
   function bindDrag(el){
-    let x0=null;
-    el.addEventListener('pointerdown',e=>{x0=e.clientX});
-    el.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;
-      if(Math.abs(dx)>40){dx>0?tear():back()}});
+    let x0=null,y0=null,p=0,last=0,lastT=0,v=0;
+    el.addEventListener('pointerdown',e=>{if(busy)return;x0=e.clientX;y0=e.clientY;p=0;v=0;last=e.clientX;lastT=performance.now();el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+      const now=performance.now();v=(e.clientX-last)/Math.max(now-lastT,1);last=e.clientX;lastT=now;
+      if(dx>8&&Math.abs(dx)>Math.abs(dy)&&!reduce){p=Math.min(.6,dx/320);apply(el,p);e.preventDefault()}
+      else if(p>0){p=0;apply(el,0)}});
+    const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;
+      if(p>=.3||(p>0&&v>.6)){busy=true;finish(el,p)}
+      else if(p>0){const from=p,t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/220),q=from*(1-(1-(1-k)**3));apply(el,q);if(k<1)requestAnimationFrame(s)})(t0)}
+      else if(dx<-40){back()}
+      else if(reduce&&dx>40){tear()}
+      p=0};
+    el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   }
   document.getElementById('next').onclick=tear;
   document.getElementById('prev').onclick=back;

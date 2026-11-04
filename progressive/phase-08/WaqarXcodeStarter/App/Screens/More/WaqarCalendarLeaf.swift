@@ -8,7 +8,8 @@ import WaqarPresentationCore
 /// - front: weekday, Gregorian date, the large Hijri day, month and year, an occasion / white-days /
 ///   leaves-left tag, and that day's six times computed for the user's place (never invented);
 /// - back («اقلب»): «ذكر اليوم» from the approved Hisn al-Muslim data (D16).
-/// Swiping sideways or the arrows turn the days (a forward turn tears the leaf off); tapping the leaf
+/// Swiping sideways or the arrows turn the days (a forward turn tears the leaf off, following the
+/// finger while it drags); tapping the leaf
 /// or «التقويم» opens the full calendar. Reduce Motion turns the tear and the flip into plain changes.
 struct WaqarCalendarLeaf: View {
     @EnvironmentObject private var session: WaqarSession
@@ -17,6 +18,12 @@ struct WaqarCalendarLeaf: View {
     @State private var forward = true
     /// Bumped at the moment the leaf comes free, for a firmer tap than the page turn.
     @State private var ripTick = 0
+    /// How far the top leaf is torn, 0…1 (owner, 2026-11-04: it follows the finger). A drag moves
+    /// it up to 0.6 (fold and rip); releasing past 0.3, the button and VoiceOver run it to 1.
+    @State private var tear: Double = 0
+    @State private var tearing = false
+    /// Steps of the rip under the finger, for small ticks while the perforation gives way.
+    @State private var ripStep = 0
     @State private var showBack = false
     @State private var angle: Double = 0
     @State private var openCalendar = false
@@ -53,10 +60,18 @@ struct WaqarCalendarLeaf: View {
                 .zIndex(2)
                 .accessibilityHidden(true)
             ZStack(alignment: .top) {
+                // Tomorrow's leaf shows underneath while today's is being torn.
+                if tear > 0, offset < 400 {
+                    let next = model.day(model.calendar.date(byAdding: .day, value: offset + 1, to: today.date) ?? day.date)
+                    paper(front(model, next, left: model.month(containing: next.date).days.count - next.day))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
                 leaf(model, day, left: left)
+                    .modifier(WaqarTearEffect(progress: tear))
                     .id(offset)
                     .zIndex(Double(-offset))
-                    .transition(forward ? AnyTransition.waqarTear : AnyTransition.waqarDrop)
+                    .transition(forward ? AnyTransition.identity : AnyTransition.waqarDrop)
             }
             .padding(.bottom, CGFloat(Self.edges(left)) * 5)
             .background(alignment: .bottom) { thickness(left) }
@@ -68,6 +83,13 @@ struct WaqarCalendarLeaf: View {
         .navigationDestination(isPresented: $openCalendar) { WaqarHijriCalendarView() }
         .sensoryFeedback(.selection, trigger: offset)
         .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: ripTick)
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: ripStep)
+        .onChange(of: tear) { old, new in
+            guard !tearing else { return }
+            if old < 0.55 && new >= 0.55 { ripTick += 1 }
+            let step = new > 0.22 && new < 0.55 ? Int((new - 0.22) / 0.055) + 1 : 0
+            if step != 0 && step != ripStep { ripStep = step }
+        }
         .sensoryFeedback(.impact(weight: .light), trigger: showBack)
     }
 
@@ -121,14 +143,49 @@ struct WaqarCalendarLeaf: View {
     }
 
     private func leaf(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, left: Int) -> some View {
-        ZStack {
+        paper(ZStack {
             front(model, day, left: left)
                 .opacity(showBack ? 0 : 1)
                 .accessibilityHidden(showBack)
             back(day)
                 .opacity(showBack ? 1 : 0)
                 .accessibilityHidden(!showBack)
-        }
+        })
+        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+        .contentShape(Rectangle())
+        .onTapGesture { if !showBack && tear == 0 { openCalendar = true } }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 8, coordinateSpace: .global)
+                .onChanged { value in
+                    guard !reduceMotion, !tearing, offset < 400 else { return }
+                    let dx = value.translation.width, dy = value.translation.height
+                    // A drag to the right tears the leaf, like turning the page of an Arabic book.
+                    if dx > 8 && abs(dx) > abs(dy) {
+                        if tear == 0 { showBack = false; angle = 0 }
+                        tear = min(0.6, Double(dx) / 320)
+                    } else if tear > 0 {
+                        tear = 0
+                    }
+                }
+                .onEnded { value in
+                    let dx = value.translation.width, dy = value.translation.height
+                    if tear > 0 {
+                        let flick = value.predictedEndTranslation.width - dx > 120
+                        if tear >= 0.3 || flick {
+                            completeTear()
+                        } else {
+                            withAnimation(.spring(duration: 0.25)) { tear = 0 }
+                        }
+                        return
+                    }
+                    guard abs(dx) > 40, abs(dx) > abs(dy) * 1.5 else { return }
+                    turn(dx > 0 ? 1 : -1)
+                })
+    }
+
+    /// The paper of a leaf: padding, cream background, shadow, kept light in dark mode.
+    private func paper<Content: View>(_ content: Content) -> some View {
+        content
         .padding(.horizontal, 18)
         .padding(.top, 22)
         .padding(.bottom, 16)
@@ -140,17 +197,6 @@ struct WaqarCalendarLeaf: View {
         // D31: the leaf stays cream paper in dark mode, a little dimmer so it does not glare at night.
         .environment(\.colorScheme, .light)
         .brightness(scheme == .dark ? -0.08 : 0)
-        .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
-        .contentShape(Rectangle())
-        .onTapGesture { if !showBack { openCalendar = true } }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 24, coordinateSpace: .global)
-                .onEnded { value in
-                    let dx = value.translation.width, dy = value.translation.height
-                    guard abs(dx) > 40, abs(dx) > abs(dy) * 1.5 else { return }
-                    // A swipe to the right turns forward, like turning the page of an Arabic book.
-                    turn(dx > 0 ? 1 : -1)
-                })
     }
 
     private func adjust(_ direction: AccessibilityAdjustmentDirection) {
@@ -355,22 +401,44 @@ struct WaqarCalendarLeaf: View {
 
     // MARK: - Actions
 
-    /// Moves one day. The direction is set first so the leaf that leaves uses the right transition.
+    /// Moves one day. Forward tears the leaf off (unless Reduce Motion is on); back drops the
+    /// previous leaf in. The direction is set first so the leaf that leaves uses the right transition.
     private func turn(_ step: Int) {
         let target = min(400, max(-90, offset + step))
-        guard target != offset else { return }
+        guard target != offset, !tearing else { return }
+        if step > 0 && !reduceMotion { completeTear(); return }
         forward = step > 0
         DispatchQueue.main.async {
             showBack = false
             angle = 0
-            // The tear paces itself inside `WaqarTearEffect`, so it runs on a linear clock.
-            if forward && !reduceMotion {
-                // The rip finishes at 55% of the tear.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.05 * 0.55) { ripTick += 1 }
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.38)) { offset = target }
+        }
+    }
+
+    /// Runs the tear from where it is to the end, then shows the next day without a transition.
+    /// The tear paces itself inside `WaqarTearEffect`, so it runs on a linear clock.
+    private func completeTear() {
+        guard offset < 400, !tearing else { return }
+        let from = tear
+        let duration = 1.05 * (1 - from)
+        tearing = true
+        forward = true
+        showBack = false
+        angle = 0
+        if from < 0.55 {
+            // The rip finishes at 55% of the tear.
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration * (0.55 - from) / (1 - from)) { ripTick += 1 }
+        }
+        withAnimation(.linear(duration: duration)) {
+            tear = 1
+        } completion: {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                offset += 1
+                tear = 0
             }
-            withAnimation(reduceMotion ? nil : (forward ? .linear(duration: 1.05) : .spring(duration: 0.38))) {
-                offset = target
-            }
+            tearing = false
         }
     }
 
@@ -609,10 +677,6 @@ private struct WaqarLeafStub: Shape {
 }
 
 private extension AnyTransition {
-    static var waqarTear: AnyTransition {
-        .asymmetric(insertion: .identity,
-                    removal: .modifier(active: WaqarTearEffect(progress: 1), identity: WaqarTearEffect(progress: 0)))
-    }
     static var waqarDrop: AnyTransition {
         .asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity)
     }
