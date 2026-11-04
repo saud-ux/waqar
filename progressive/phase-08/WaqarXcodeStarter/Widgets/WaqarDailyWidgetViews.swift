@@ -30,6 +30,21 @@ enum WidgetHero {
     }
 }
 
+/// A dua or ayah: the mushaf font for Quran text, the system font for Hisn al-Muslim.
+struct DuaText: View {
+    let text: String
+    let isQuran: Bool
+    let size: CGFloat
+    var body: some View {
+        Text(text)
+            .font(isQuran ? .custom(mushafFont, size: size) : .system(size: size * 0.8, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineSpacing(isQuran ? 4 : 2)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
 // MARK: - Ornaments (drawn, decorative only)
 
 /// Eight-point star lattice, faint, tiled over the whole widget.
