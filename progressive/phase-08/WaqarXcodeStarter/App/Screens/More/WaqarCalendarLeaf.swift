@@ -348,7 +348,8 @@ struct WaqarCalendarLeaf: View {
         DispatchQueue.main.async {
             showBack = false
             angle = 0
-            withAnimation(reduceMotion ? nil : (forward ? .easeIn(duration: 0.5) : .spring(duration: 0.38))) {
+            // The tear paces itself inside `WaqarTearEffect`, so it runs on a linear clock.
+            withAnimation(reduceMotion ? nil : (forward ? .linear(duration: 0.95) : .spring(duration: 0.38))) {
                 offset = target
             }
         }
@@ -420,14 +421,70 @@ private struct Line: Shape {
     }
 }
 
-/// The leaf that is torn off: it lifts from its corner, swings and falls away.
-private struct WaqarTearEffect: ViewModifier {
-    let progress: Double
+/// The leaf that is torn off (owner, 2026-11-04: «تنطوي وتنقطع صدق»). Three beats on one progress:
+/// the bottom corner curls up toward the reader with a fold shadow; the top rips along the
+/// perforation, leaving a jagged edge; then the loose leaf swings from its torn corner and falls.
+private struct WaqarTearEffect: ViewModifier, Animatable {
+    var progress: Double
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    private static func ramp(_ x: Double, _ from: Double, _ to: Double) -> Double {
+        let t = min(max((x - from) / (to - from), 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
     func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(18 * progress), anchor: .topLeading)
-            .offset(x: -30 * progress, y: 420 * progress)
-            .opacity(1 - progress)
+        let curl = Self.ramp(progress, 0, 0.4)
+        let rip = Self.ramp(progress, 0.2, 0.45)
+        let free = max(0, (progress - 0.4) / 0.6)
+        let fall = free * free
+        return content
+            // Fold shadow on the lifting corner.
+            .overlay {
+                LinearGradient(colors: [.clear, .clear, .black.opacity(0.22 * curl)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .allowsHitTesting(false)
+            }
+            .mask { WaqarTornTop(depth: 7 * rip, teeth: 22) }
+            .rotation3DEffect(.degrees(48 * curl + 30 * fall), axis: (x: 1, y: -0.45, z: 0),
+                              anchor: .top, perspective: 0.55)
+            .rotationEffect(.degrees(-16 * fall + 3 * rip), anchor: .topTrailing)
+            .offset(x: -50 * fall, y: 6 * rip + 560 * fall)
+            .opacity(1 - Self.ramp(progress, 0.78, 1))
+    }
+}
+
+/// The leaf with its top edge torn along the perforation: a zigzag of `teeth` points `depth` deep.
+private struct WaqarTornTop: Shape {
+    var depth: CGFloat
+    var teeth: Int
+    var animatableData: CGFloat {
+        get { depth }
+        set { depth = newValue }
+    }
+    func path(in rect: CGRect) -> Path {
+        // Sides and bottom reach past the leaf so its shadow is never clipped; before the rip
+        // starts the top does too.
+        let bleed: CGFloat = 30
+        let top = depth < 0.01 ? rect.minY - bleed : rect.minY
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX - bleed, y: rect.maxY + bleed))
+        p.addLine(to: CGPoint(x: rect.minX - bleed, y: top + depth))
+        p.addLine(to: CGPoint(x: rect.minX, y: top + depth))
+        let step = rect.width / CGFloat(max(teeth, 1))
+        for i in 0..<max(teeth, 1) {
+            // Uneven teeth so the rip does not look stamped.
+            let jitter: CGFloat = [0.35, 0.8, 0.55, 1.0, 0.45, 0.7][i % 6]
+            p.addLine(to: CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: top + depth * (1 - jitter)))
+            p.addLine(to: CGPoint(x: rect.minX + step * CGFloat(i + 1), y: top + depth))
+        }
+        p.addLine(to: CGPoint(x: rect.maxX + bleed, y: top + depth))
+        p.addLine(to: CGPoint(x: rect.maxX + bleed, y: rect.maxY + bleed))
+        p.closeSubpath()
+        return p
     }
 }
 

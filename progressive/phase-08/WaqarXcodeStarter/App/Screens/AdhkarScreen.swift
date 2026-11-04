@@ -175,70 +175,75 @@ struct AdhkarScreen: View {
         if let item = items.first(where: { $0.id == shownID }) {
             let count = count(of: item)
             let done = count >= item.repeatCount
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(done ? "تقبّل الله، اسحب للتالي" : "اضغط للعدّ")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(P.ink)
-                    Text(item.titleAr)
-                        .font(.caption)
-                        .foregroundStyle(P.muted)
-                        .lineLimit(1)
+            // The whole dock counts, not only the circle (owner, 2026-11-04).
+            Button { tap(item, items: items) } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(done ? "تقبّل الله، اسحب للتالي" : "اضغط للعدّ")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.ink)
+                        Text(item.titleAr)
+                            .font(.caption)
+                            .foregroundStyle(P.muted)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    counterFace(item, count: count, done: done)
                 }
-                Spacer(minLength: 8)
-                counterButton(item, count: count, done: done, items: items)
+                .padding(.leading, 18)
+                .padding(.trailing, 10)
+                .frame(height: 84)
+                .waqarHorizonCard(radius: 26, lifted: true)
+                .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             }
-            .padding(.leading, 18)
-            .padding(.trailing, 10)
-            .frame(height: 84)
-            .waqarHorizonCard(radius: 26, lifted: true)
+            .buttonStyle(.plain)
+            .sensoryFeedback(.impact(weight: .light), trigger: count)
+            .sensoryFeedback(.success, trigger: celebration)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("عدّاد \(item.titleAr)")
+            .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
+            .accessibilityHint(done ? "اكتمل، اسحب للذكر التالي" : "اضغط في أي مكان من الشريط للعدّ")
+            .accessibilityIdentifier("adhkar.counter.\(item.id)")
             .padding(.horizontal, 12)
             .padding(.bottom, 10)
         }
     }
 
-    private func counterButton(_ item: AdhkarItem, count: Int, done: Bool, items: [AdhkarItem]) -> some View {
-        Button { tap(item, items: items) } label: {
-            ZStack {
-                Circle().stroke(P.track, lineWidth: 5)
-                Circle()
-                    .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(item.repeatCount, 1)), 1))
-                    .stroke(P.gold, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
-                Circle()
-                    .fill(P.accent)
-                    .padding(7)
-                Group {
-                    if done {
-                        Image(systemName: "checkmark")
-                            .font(.title3.weight(.bold))
-                            .transition(.scale.combined(with: .opacity))
-                    } else {
-                        Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(item.repeatCount))")
-                            .font(.subheadline.weight(.bold).monospacedDigit())
-                            .contentTransition(.numericText(value: Double(count)))
-                    }
+    private func counterFace(_ item: AdhkarItem, count: Int, done: Bool) -> some View {
+        ZStack {
+            Circle().stroke(P.track, lineWidth: 5)
+            Circle()
+                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(item.repeatCount, 1)), 1))
+                .stroke(P.gold, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
+            Circle()
+                .fill(P.accent)
+                .padding(7)
+            Group {
+                if done {
+                    Image(systemName: "checkmark")
+                        .font(.title3.weight(.bold))
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(item.repeatCount))")
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .contentTransition(.numericText(value: Double(count)))
                 }
-                .foregroundStyle(P.onAccent)
-                .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
-                if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
             }
-            .frame(width: 70, height: 70)
-            // The value is captured here, on the main actor: the content closure is Sendable.
-            .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
-                view.scaleEffect(reduceMotion ? 1 : scale)
-            } keyframes: { _ in
-                CubicKeyframe(0.9, duration: 0.08)
-                SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
-            }
+            .foregroundStyle(P.onAccent)
+            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
+            if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
         }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.impact(weight: .light), trigger: count)
-        .sensoryFeedback(.success, trigger: celebration)
-        .accessibilityLabel("عدّاد \(item.titleAr)")
-        .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
-        .accessibilityIdentifier("adhkar.counter.\(item.id)")
+        .frame(width: 70, height: 70)
+        // The value is captured here, on the main actor: the content closure is Sendable.
+        .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
+            view.scaleEffect(reduceMotion ? 1 : scale)
+        } keyframes: { _ in
+            CubicKeyframe(0.9, duration: 0.08)
+            SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
+        }
     }
 
     // MARK: - Counting
