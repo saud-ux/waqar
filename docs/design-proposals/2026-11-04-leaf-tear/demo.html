@@ -1,0 +1,241 @@
+<title>تقويم وقار وعدّاد الأذكار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700&display=swap">
+<style>
+/* Layout: two phone-width panels side by side (stacked on phones): the More leaf, then the Adhkar dock. */
+:root{
+  --page:#F1F5F3; --card:#FFFFFF; --ink:#16302A; --muted:#526C65; --accent:#2C6A5B; --deep:#173B32;
+  --gold:#B5873F; --track:#E1EAE6; --onAccent:#FFF9EC; --panel:#E4ECE8;
+  --paper:#FFFDF6; --rule:#E2D6BD; --goldInk:#8A6A2F; --paperBack:#F1E7D0;
+  --ui:'IBM Plex Sans Arabic',system-ui,sans-serif; --num:'Noto Kufi Arabic','IBM Plex Sans Arabic',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --deep:#3A3226;
+  --gold:#D9B56E; --track:#2B2722; --onAccent:#1A1407; --panel:#1A1815; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --deep:#3A3226;
+  --gold:#D9B56E; --track:#2B2722; --onAccent:#1A1407; --panel:#1A1815; color-scheme:dark}
+*{box-sizing:border-box}
+body{direction:rtl;background:var(--page);color:var(--ink);font-family:var(--ui);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+header.top{max-width:820px;margin:0 auto 20px;display:flex;flex-direction:column;gap:4px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.panels{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.panel{background:var(--panel);border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h2{font-size:15px;margin:0;color:var(--muted);font-weight:600}
+
+/* Calendar leaf */
+.cal{position:relative}
+.hd{position:relative;z-index:5;height:58px;border-radius:22px 22px 6px 6px;background:linear-gradient(160deg,#2C6A5B,#173B32);
+  color:#FFF9EC;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700;font-size:15px}
+.hd .chip{font-size:12px;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;font-weight:600}
+.rings{position:absolute;bottom:-13px;left:34px;right:34px;display:flex;justify-content:space-between}
+.rings i{width:7px;height:20px;border-radius:4px;background:linear-gradient(90deg,#8E9A96,#EDEFEE,#8E9A96)}
+.stub{position:relative;z-index:4;height:12px;margin:-4px 2px -8px;background:var(--paper);filter:drop-shadow(0 1px 0 var(--rule))}
+.stage{position:relative;height:300px;margin-top:-4px;perspective:700px}
+.leaf{position:absolute;inset:0 0 6px 0;background:var(--paper);color:#16302A;border-radius:4px 4px 20px 20px;
+  box-shadow:0 4px 10px rgba(60,40,10,.14);padding:18px 16px;transform-origin:top right;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.leaf .wd{font-size:20px;font-weight:700;color:var(--goldInk)}
+.leaf .tag{position:absolute;top:16px;left:14px;width:74px;padding:6px 0;border:1.5px solid var(--rule);border-radius:12px;text-align:center;font-size:11px;line-height:1.3}
+.leaf .tag b{display:block;font-size:19px;font-family:var(--num)}
+.leaf .day{font-family:var(--num);font-size:96px;font-weight:700;text-align:center;color:#173B32;line-height:1.25;margin-top:6px}
+.leaf .mo{text-align:center;font-weight:700;font-size:16px}
+.leaf .shade,.leaf .flap{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.leaf .flap{background:linear-gradient(45deg,#D9CBA8 0%,#EFE5CE 45%,#FBF4E3 100%);clip-path:polygon(0 0,0 0,0 0)}
+.under{transform:translateY(5px)}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.round,.pill{border:0;background:var(--card);color:var(--accent);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(20,42,32,.1)}
+.round{width:44px;height:44px;border-radius:50%;font-size:20px;line-height:1}
+.pill{min-height:40px;border-radius:99px;padding:0 16px;font-size:13px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.speed{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.speed input{flex:1}
+
+/* Adhkar dock */
+.reader{background:#111;border-radius:22px;padding:22px 16px;color:#EEE8DF;text-align:center;font-size:19px;line-height:2.1;min-height:150px}
+.dock{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:84px;padding:0 10px 0 18px;
+  background:var(--card);border-radius:26px;box-shadow:0 10px 20px rgba(20,42,32,.16),0 1px 1px rgba(20,42,32,.07);cursor:pointer;
+  position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.dock:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dock .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:right}
+.dock .t1{font-size:15px;font-weight:600}
+.dock .t2{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.face{position:relative;width:70px;height:70px;flex:none;transition:transform .12s}
+.face.bump{transform:scale(.9)}
+.face svg{position:absolute;inset:0}
+.face .core{position:absolute;inset:7px;border-radius:50%;background:var(--accent);color:var(--onAccent);display:grid;place-items:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.ripple{position:absolute;border-radius:50%;background:var(--accent);opacity:.18;transform:scale(0);pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+@media (prefers-reduced-motion: reduce){.face,.ripple{transition:none;animation:none}}
+</style>
+
+<header class="top">
+  <h1>تقويم وقار وعدّاد الأذكار</h1>
+  <p>نموذج تجريبي للحركتين في النسخة القادمة. الأرقام والأوقات للعرض فقط.</p>
+</header>
+
+<div class="panels">
+  <section class="panel" aria-label="ورقة التقويم">
+    <h2>ورقة التقويم: اسحب الورقة لليمين بإصبعك، أو اضغط «التالي»</h2>
+    <div class="cal">
+      <div class="hd"><span id="month">جمادى الأولى ١٤٤٨ هـ</span><span class="chip">التقويم</span><div class="rings"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="stub" id="stub"></div>
+      <div class="stage" id="stage"></div>
+    </div>
+    <div class="controls">
+      <button class="round" id="prev" aria-label="اليوم السابق">›</button>
+      <button class="pill" id="today">عودة لليوم</button>
+      <button class="round" id="next" aria-label="اليوم التالي">‹</button>
+    </div>
+    <label class="speed" for="slow">السرعة
+      <input type="range" id="slow" min="1" max="4" step="1" value="1" aria-label="إبطاء الحركة">
+      <span id="slowLabel">عادية</span>
+    </label>
+  </section>
+
+  <section class="panel" aria-label="عدّاد الأذكار">
+    <h2>عدّاد الأذكار: اضغط في أي مكان من الشريط</h2>
+    <div class="reader">قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ</div>
+    <button class="dock" id="dock" aria-label="عدّاد سورة الإخلاص والفلق والناس">
+      <span class="txt"><span class="t1" id="dockTitle">اضغط للعدّ</span><span class="t2">سورة الإخلاص وسورة الفلق وسورة الناس</span></span>
+      <span class="face" id="face">
+        <svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="32.5" fill="none" stroke="var(--track)" stroke-width="5"/>
+          <circle id="arc" cx="35" cy="35" r="32.5" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"
+            stroke-dasharray="204.2" stroke-dashoffset="204.2" transform="rotate(-90 35 35)" style="transition:stroke-dashoffset .3s"/></svg>
+        <span class="core" id="count">٠/٣</span>
+      </span>
+    </button>
+    <p class="note">قبل التعديل كانت الدائرة وحدها تعدّ. الحين أي نقطة في الشريط تعدّ، ويظهر مكان الضغط كموجة خفيفة.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const AR='٠١٢٣٤٥٦٧٨٩', ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const J=[.35,.8,.55,1,.45,.7,.6,.9];
+  const DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  // Sample: 24 Jumada al-Ula 1448 is Wednesday 4 November 2026; the month has 30 days here for the demo.
+  let offset=0, busy=false;
+  const stage=document.getElementById('stage');
+
+  function info(o){
+    let h=24+o, g=4+o, w=(4+o)%7; w=(w+7)%7;
+    let m='جمادى الأولى'; if(h>30){h-=30;m='جمادى الآخرة'} if(h<1){h+=29;m='ربيع الآخر'}
+    let gm='نوفمبر'; if(g>30){g-=30;gm='ديسمبر'} if(g<1){g+=31;gm='أكتوبر'}
+    return {h,m,g,gm,w:DAYS[w]};
+  }
+  function leafHTML(o,cls){
+    const d=info(o);
+    return `<div class="leaf ${cls}" data-o="${o}"><div class="wd">${d.w}</div><div class="tag"><b>${ar(d.g)}</b>${d.gm} ٢٠٢٦</div>`+
+      `<div class="day">${ar(d.h)}</div><div class="mo">${d.m} ١٤٤٨ هـ</div><div class="shade"></div><div class="flap"></div></div>`;
+  }
+  function render(){
+    stage.innerHTML=leafHTML(offset+1,'under')+leafHTML(offset,'');
+    document.getElementById('month').textContent=info(offset).m+' ١٤٤٨ هـ';
+    bindDrag(stage.lastElementChild);
+  }
+  (function stub(){
+    const w=360,p=['0px 0px',`${w}px 0px`,`${w}px 6px`],s=w/26;
+    for(let i=25;i>=0;i--){p.push(`${s*(i+.5)}px ${6+6*J[i%8]}px`);p.push(`${s*i}px 6px`)}
+    document.getElementById('stub').style.clipPath=`polygon(${p.map(x=>x.replace(/^(\d+(\.\d+)?)px/,(m,n)=>(n/w*100).toFixed(2)+'%')).join(',')})`;
+  })();
+
+  const ramp=(x,a,b)=>{const t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t)};
+  // Rip runs along the perforation from the folded side to the far side, then the leaf snaps free and falls.
+  function tornTop(w,depth,front){
+    const n=26,s=w/n,pts=[];
+    for(let i=0;i<n;i++){
+      const k=Math.min(Math.max((front*w-i*s)/s,0),1), d=depth*k;
+      pts.push([s*(i+.5),d*(1-J[i%8])]); pts.push([s*(i+1),d]);
+    }
+    return pts;
+  }
+  function apply(el,p){
+    const curl=ramp(p,0,.35), front=ramp(p,.22,.55), detached=front>=.999;
+    const free=Math.max(0,(p-.55)/.45), fall=free*free, snap=Math.sin(Math.min(1,free*4)*Math.PI)*(1-free);
+    const w=el.offsetWidth, h=el.offsetHeight, fold=150*curl*(1-.4*fall), depth=11;
+    const top=tornTop(w,depth,front), d0=front>0?depth*Math.min(front*26,1):0;
+    const pts=[[0,d0]].concat(top,[[w,h],[fold,h],[0,h-fold]]);
+    el.style.clipPath=p>0?`polygon(${pts.map(q=>q[0]+'px '+q[1]+'px').join(',')})`:'none';
+    // White paper fibres along the torn part of the edge.
+    let fib=el.querySelector('.fib');
+    if(!fib){fib=document.createElementNS('http://www.w3.org/2000/svg','svg');fib.setAttribute('class','fib');
+      fib.style.cssText='position:absolute;left:0;top:0;width:100%;height:16px;overflow:visible;pointer-events:none';el.appendChild(fib)}
+    const torn=[[0,d0]].concat(top).filter(q=>q[0]<=front*w+1);
+    fib.innerHTML=front>0?`<polyline points="${torn.map(q=>q[0]+','+(q[1]+1)).join(' ')}" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>`+
+      `<polyline points="${torn.map(q=>q[0]+','+(q[1]+2.6)).join(' ')}" fill="none" stroke="rgba(120,95,50,.22)" stroke-width="1"/>`:'';
+    const flap=el.querySelector('.flap');
+    flap.style.clipPath=`polygon(0px ${h-fold}px, ${fold}px ${h}px, ${fold}px ${h-fold}px)`;
+    flap.style.filter=`drop-shadow(-4px 4px 5px rgba(60,40,10,${.35*curl}))`;
+    el.querySelector('.shade').style.background=`linear-gradient(45deg,rgba(0,0,0,${.18*curl}) 0%,transparent 35%)`;
+    // While still attached the leaf strains at the rings; once free it jerks, swings and falls.
+    const strain=(1-front)*curl*3*front;
+    el.style.transform=`translate(${-40*fall}px,${(detached?3:0)+strain+560*fall}px) rotate(${-18*fall+4*snap}deg) rotate3d(1,-0.4,0,${-(18*curl+34*fall)}deg)`;
+    el.style.opacity=1-ramp(p,.82,1);
+    if(detached&&!el.dataset.snapped){el.dataset.snapped='1';if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}
+  }
+  function slowFactor(){return +document.getElementById('slow').value}
+  // Finishes a tear from wherever it is (0 from the button, the drag's progress after a release).
+  function finish(el,from){
+    if(reduce){offset++;render();busy=false;return}
+    const dur=1050*slowFactor()*(1-from), t0=performance.now();
+    (function step(t){const p=from+(1-from)*Math.min(1,(t-t0)/Math.max(dur,1));apply(el,p);
+      if(p<1) requestAnimationFrame(step); else {offset++;render();busy=false}})(t0);
+  }
+  function tear(){ if(busy) return; busy=true; finish(stage.lastElementChild,0); }
+  function back(){
+    if(busy) return; offset--; render();
+    const el=stage.lastElementChild;
+    if(reduce) return;
+    el.animate([{transform:'translateY(-40px)',opacity:0},{transform:'none',opacity:1}],{duration:380*slowFactor(),easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  // The leaf follows the finger: dragging right folds the corner and rips the perforation as far as
+  // the finger goes (up to 60%: fold and rip, never the fall). Release past 30% and it tears off;
+  // before that it settles back. A left drag turns back a day.
+  function bindDrag(el){
+    let x0=null,y0=null,p=0,last=0,lastT=0,v=0;
+    el.addEventListener('pointerdown',e=>{if(busy)return;x0=e.clientX;y0=e.clientY;p=0;v=0;last=e.clientX;lastT=performance.now();el.setPointerCapture(e.pointerId)});
+    el.addEventListener('pointermove',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+      const now=performance.now();v=(e.clientX-last)/Math.max(now-lastT,1);last=e.clientX;lastT=now;
+      if(dx>8&&Math.abs(dx)>Math.abs(dy)&&!reduce){p=Math.min(.6,dx/320);apply(el,p);e.preventDefault()}
+      else if(p>0){p=0;apply(el,0)}});
+    const end=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;
+      if(p>=.3||(p>0&&v>.6)){busy=true;finish(el,p)}
+      else if(p>0){const from=p,t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/220),q=from*(1-(1-(1-k)**3));apply(el,q);if(k<1)requestAnimationFrame(s)})(t0)}
+      else if(dx<-40){back()}
+      else if(reduce&&dx>40){tear()}
+      p=0};
+    el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  }
+  document.getElementById('next').onclick=tear;
+  document.getElementById('prev').onclick=back;
+  document.getElementById('today').onclick=()=>{if(!busy&&offset!==0){offset=0;render()}};
+  const labels={1:'عادية',2:'أبطأ مرتين',3:'أبطأ ٣ مرات',4:'أبطأ ٤ مرات'};
+  document.getElementById('slow').oninput=e=>{document.getElementById('slowLabel').textContent=labels[e.target.value]};
+  render();
+
+  // Adhkar dock: the whole bar counts.
+  let count=0; const total=3, dock=document.getElementById('dock'), face=document.getElementById('face');
+  function paint(){
+    document.getElementById('count').textContent=count>=total?'✓':ar(count)+'/'+ar(total);
+    document.getElementById('arc').style.strokeDashoffset=204.2*(1-Math.min(count/total,1));
+    document.getElementById('dockTitle').textContent=count>=total?'تقبّل الله، اضغط للبدء من جديد':'اضغط للعدّ';
+    dock.setAttribute('aria-label',`عدّاد سورة الإخلاص والفلق والناس، ${ar(Math.min(count,total))} من ${ar(total)}`);
+  }
+  dock.addEventListener('click',e=>{
+    count=count>=total?0:count+1; paint();
+    if(!reduce){
+      face.classList.add('bump'); setTimeout(()=>face.classList.remove('bump'),120);
+      const r=dock.getBoundingClientRect(), size=Math.max(r.width,r.height)*2, rip=document.createElement('span');
+      const x=(e.clientX||r.left+r.width/2)-r.left, y=(e.clientY||r.top+r.height/2)-r.top;
+      rip.className='ripple'; rip.style.width=rip.style.height=size+'px';
+      rip.style.left=(x-size/2)+'px'; rip.style.top=(y-size/2)+'px';
+      dock.appendChild(rip); setTimeout(()=>rip.remove(),520);
+    }
+  });
+  paint();
+})();
+</script>

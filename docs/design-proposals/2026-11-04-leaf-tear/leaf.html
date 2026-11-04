@@ -1,0 +1,51 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#F1F5F3;width:390px;height:700px;overflow:hidden;padding:20px 16px;color:#16302A}
+.hd{height:64px;border-radius:22px 22px 6px 6px;background:linear-gradient(160deg,#2C6A5B,#173B32);color:#FFF9EC;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-weight:700;font-size:17px;position:relative;z-index:5}
+.chip{font-size:13px;background:#ffffff1f;border-radius:99px;padding:5px 12px}
+.rings{position:absolute;bottom:-14px;left:40px;right:40px;display:flex;justify-content:space-between}
+.rings i{width:8px;height:22px;border-radius:4px;background:linear-gradient(90deg,#9aa,#eee,#9aa)}
+.stage{position:relative;height:440px;margin-top:-4px;perspective:700px}
+.leaf{position:absolute;inset:0 0 8px 0;background:#FFFDF6;border-radius:4px 4px 20px 20px;box-shadow:0 4px 10px #3C280A22;padding:22px 18px;transform-origin:top center}
+.under{transform:translateY(5px);}
+.day{font-family:'Noto Kufi Arabic';font-size:120px;font-weight:700;text-align:center;color:#173B32;line-height:1.3;margin-top:20px}
+.wd{font-size:24px;font-weight:700;color:#8A6A2F}
+.mo{text-align:center;font-weight:700;font-size:19px}
+.tag{position:absolute;top:22px;left:18px;width:84px;height:70px;border:1.5px solid #E2D6BD;border-radius:12px;text-align:center;font-size:12px;padding-top:6px}
+.tag b{display:block;font-size:22px}
+.shade{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.stub{position:relative;z-index:4;height:12px;margin:-4px 0 -8px;background:#FFFDF6;clip-path:var(--stubclip);filter:drop-shadow(0 1px 0 #E2D6BD)}
+.flap{position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:#526C65}
+</style></head><body>
+<div class="hd">جمادى الأولى ١٤٤٨ هـ <span class="chip">التقويم</span><div class="rings"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="stub" id="stub"></div>
+<div class="stage">
+ <div class="leaf under"><div class="wd">الخميس</div><div class="tag"><b>٥</b>نوفمبر ٢٠٢٦</div><div class="day">٢٥</div><div class="mo">جمادى الأولى ١٤٤٨ هـ</div></div>
+ <div class="leaf" id="top"><div class="wd">الأربعاء</div><div class="tag"><b>٤</b>نوفمبر ٢٠٢٦</div><div class="day">٢٤</div><div class="mo">جمادى الأولى ١٤٤٨ هـ</div><div class="shade" id="shade"></div><div class="flap" id="flap"></div></div>
+</div>
+<div class="cap" id="cap"></div>
+<script>
+function ramp(x,a,b){let t=Math.min(Math.max((x-a)/(b-a),0),1);return t*t*(3-2*t)}
+const J=[.35,.8,.55,1,.45,.7,.6,.9];
+function teeth(w,depth,y0,n){let pts=[];const s=w/n;for(let i=0;i<n;i++){pts.push(`${s*(i+.5)}px ${y0+depth*(1-J[i%8])}px`);pts.push(`${s*(i+1)}px ${y0+depth}px`)}return pts}
+function clip(depth,fold,w,h){let pts=[`0px ${depth}px`].concat(teeth(w,depth,0,26));pts.push(`${w}px ${h}px`);
+ pts.push(`${fold}px ${h}px`);pts.push(`0px ${h-fold}px`);return `polygon(${pts.join(',')})`}
+(function(){const w=358;let p=['0px 0px',`${w}px 0px`,`${w}px 6px`];const s=w/26;for(let i=25;i>=0;i--){p.push(`${s*(i+.5)}px ${6+6*J[i%8]}px`);p.push(`${s*i}px 6px`)}
+ document.documentElement.style.setProperty('--stubclip',`polygon(${p.join(',')})`)})();
+window.setP=function(p){const el=document.getElementById('top');const curl=ramp(p,0,.4),rip=ramp(p,.25,.5),free=Math.max(0,(p-.45)/.55),fall=free*free;
+ const w=el.offsetWidth,h=el.offsetHeight,fold=150*curl*(1-.4*fall),depth=11*rip;
+ el.style.clipPath=clip(depth,fold,w,h);
+ const f=document.getElementById('flap');
+ f.style.background=`linear-gradient(45deg,#E9E0CB,#FBF4E3 55%,#F1E7D0)`;
+ f.style.clipPath=`polygon(0px ${h-fold}px, ${fold}px ${h}px, ${fold}px ${h-fold}px)`;
+ f.style.filter=`drop-shadow(-3px 3px 4px rgba(0,0,0,${.25*curl}))`;
+ el.style.transform=`translate(${-40*fall}px,${4*rip+560*fall}px) rotate(${-18*fall+2*rip}deg) rotate3d(1,-0.4,0,${-(18*curl+34*fall)}deg)`;
+ el.style.transformOrigin='top right';
+ el.style.opacity=1-ramp(p,.8,1);
+ document.getElementById('shade').style.background=`linear-gradient(45deg,rgba(0,0,0,${.18*curl}) 0%,transparent 35%)`;
+ document.getElementById('cap').textContent=p<=0?'قبل':p<.3?'تنطوي':p<.5?'تنقطع':'تطيح';}
+setP(0);
+</script></body></html>
