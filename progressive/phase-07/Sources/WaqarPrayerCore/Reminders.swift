@@ -94,6 +94,20 @@ public enum WaqarPrayerTimeline {
         return best
     }
 
+    /// The latest of the five prayers whose time is at or before `now` across the computed days: the
+    /// prayer whose time has most recently entered. nil before the earliest computed prayer (e.g.
+    /// before today's Fajr, when no earlier day is in the data).
+    public static func current(in days: [WaqarPrayerDay], now: Date) -> (prayer: WaqarPrayer, time: Date)? {
+        var best: (prayer: WaqarPrayer, time: Date)?
+        for day in days {
+            for prayer in WaqarPrayer.allCases {
+                guard let time = day.times[prayer], time <= now else { continue }
+                if best == nil || time > best!.time { best = (prayer, time) }
+            }
+        }
+        return best
+    }
+
     /// The local days (in `timeZone`) a schedule must cover from `now`: today and the next `count - 1`.
     public static func localDays(from now: Date, count: Int, timeZone: TimeZone) -> [Date] {
         var calendar = Calendar(identifier: .gregorian)

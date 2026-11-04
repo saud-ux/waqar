@@ -35,6 +35,12 @@ final class WaqarPrayerCoreTests: XCTestCase {
     func testDayRejectsInvalidDate() { let d=day(); XCTAssertNil(WaqarPrayerDay(localDay:"2026-02-30",timeZoneIdentifier:d.timeZoneIdentifier,cityName:nil,times:d.times)) }
     func testDayRejectsInvalidTimeZone() { let d=day(); XCTAssertNil(WaqarPrayerDay(localDay:d.localDay,timeZoneIdentifier:"Mars/West",cityName:nil,times:d.times)) }
     func testFridayUsesLocalCalendar() { XCTAssertTrue(day("2026-10-30").isFriday); XCTAssertFalse(day("2026-10-26").isFriday) }
+    func testNextIsEarliestAfterNow() { let n=WaqarPrayerTimeline.next(in:[day()],now:time(13)); XCTAssertEqual(n?.prayer,.asr); XCTAssertEqual(n?.time,time(15,15)) }
+    func testCurrentNilBeforeFirstPrayer() { XCTAssertNil(WaqarPrayerTimeline.current(in:[day()],now:time(4,30))) }
+    func testCurrentIsLatestAtOrBeforeNow() { let c=WaqarPrayerTimeline.current(in:[day()],now:time(16)); XCTAssertEqual(c?.prayer,.asr); XCTAssertEqual(c?.time,time(15,15)) }
+    func testCurrentIncludesExactMoment() { XCTAssertEqual(WaqarPrayerTimeline.current(in:[day()],now:time(15,15))?.prayer,.asr) }
+    func testCurrentAfterIshaStaysIsha() { let c=WaqarPrayerTimeline.current(in:[day(),day("2026-10-27")],now:time(23)); XCTAssertEqual(c?.prayer,.isha); XCTAssertEqual(c?.time,time(19,30)) }
+    func testCurrentCrossesIntoNextDay() { let c=WaqarPrayerTimeline.current(in:[day(),day("2026-10-27")],now:time("2026-10-27",6)); XCTAssertEqual(c?.prayer,.fajr); XCTAssertEqual(c?.time,time("2026-10-27",5)) }
     func testNoOptInNoNotifications() { XCTAssertTrue(plan(.init()).isEmpty) }
     func testOSPermissionDeniedNoNotifications() { var p=WaqarReminderPreferences(); p.enabledKinds=[.adhan]; XCTAssertTrue(plan(p, authorized:false).isEmpty) }
     func testAdhanCopyCityAndCount() { var p=WaqarReminderPreferences(); p.enabledKinds=[.adhan]; let n=plan(p); XCTAssertEqual(n.count,5); XCTAssertEqual(n.first?.title,"حان وقت صلاة الفجر"); XCTAssertEqual(n.first?.body,"دخل وقت الصلاة في الرياض. تقبّل الله طاعتك.") }

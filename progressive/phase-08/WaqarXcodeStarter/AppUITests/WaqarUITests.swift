@@ -104,10 +104,9 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
-        // D27 hub: the riwaya pill in the header and the official-source line under the cards.
+        // D27 hub: the riwaya pill in the header. Source and rights lines live only in
+        // «المصادر والتراخيص» (D37), so none is shown here.
         XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "النص الرسمي")).firstMatch.exists,
-                      "official-source line is shown")
         XCTAssertTrue(text("الختمة").exists, "khatma card")
         snapshot("02-quran")
 
@@ -462,6 +461,26 @@ final class WaqarUITests: XCTestCase {
         snapshot("14-reciters")
     }
 
+    /// D41: the Quran tab's listening side shows «متابعة الاستماع» and the four tiles; «قائمة القراء»
+    /// lists the four reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
+    /// The mode comes from a launch argument, so the saved choice is never changed by this test.
+    func testQuranListeningHomeLeadsToRecitersList() {
+        launch(extraArguments: ["-waqar.quran.mode", "listening"])
+        openTab("القرآن")
+        XCTAssertTrue(app.buttons["listen.resume"].waitForExistence(timeout: 10), "«متابعة الاستماع» card")
+        for id in ["listen.index", "listen.reciters", "listen.favorites", "listen.downloads"] {
+            XCTAssertTrue(app.buttons[id].exists, "\(id) tile")
+        }
+        snapshot("26-quran-listening")
+        app.buttons["listen.reciters"].tap()
+        for key in ["yasser_aldossary", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
+            XCTAssertTrue(app.buttons["reciters.play.\(key)"].waitForExistence(timeout: 10), "\(key) can be played")
+        }
+        XCTAssertFalse(app.buttons["reciters.play.omar_bin_diya"].exists, "no recordings in the source for this reciter")
+        XCTAssertTrue(app.buttons["reciters.chooseSurah"].exists, "«اختيار سورة للاستماع»")
+        snapshot("27-reciters-list")
+    }
+
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
     /// control near the bottom stays reachable.
     func testBottomContentScrollsClearOfTheTabBar() {
@@ -471,8 +490,8 @@ final class WaqarUITests: XCTestCase {
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
             ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
-            // A short released section (D16) whose last element is the source note.
-            ("الأذكار", app.staticTexts["adhkar.source"], app.buttons["أذكار بعد الصلاة"]),
+            // A short released section (D16) whose last element is the closing note.
+            ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
             ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]

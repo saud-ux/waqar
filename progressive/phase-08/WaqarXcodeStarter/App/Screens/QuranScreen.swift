@@ -16,6 +16,9 @@ struct QuranScreen: View {
     @State private var bookmarkToDelete: WaqarQuranBookmark?
 
     @State private var pickedInitialPage = false
+    /// «التلاوات · القراءة» (owner, 2026-11-04); reading stays the default.
+    @AppStorage(QuranMode.storageKey) private var mode = QuranMode.reading.rawValue
+    @State private var openPlayer = false
     private typealias P = WaqarHorizonPalette
     private static let gold = Color(hex: 0xE3C995)
 
@@ -26,23 +29,21 @@ struct QuranScreen: View {
                     // One container INSIDE the NavigationStack so destinations and dialogs register once.
                     VStack(alignment: .leading, spacing: 16) {
                         header
-                        if library.isAvailable {
-                            arch
-                            actions(proxy)
+                        modePicker
+                        if mode == QuranMode.listening.rawValue {
+                            QuranListeningHome()
                         } else {
-                            sourceCard
+                            if library.isAvailable {
+                                arch
+                                actions(proxy)
+                            } else {
+                                sourceCard
+                            }
+                            bookmarksSection.id("bookmarks")
+                            khatmaSection
+                            recitationsLink
                         }
-                        bookmarksSection.id("bookmarks")
-                        khatmaSection
-                        recitationsLink
-                        if library.isAvailable {
-                            Text("المصحف برواية حفص عن عاصم · النص الرسمي من \(WaqarQuranLibrary.datasetLabel)، دون أي تعديل.")
-                                .font(.caption2)
-                                .foregroundStyle(P.muted)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        // حقوق النص والخط تُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
                     }
                     .foregroundStyle(P.ink)
                     .padding(.horizontal, 16)
@@ -53,8 +54,15 @@ struct QuranScreen: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)
                 }
+                // While reading, a recitation that is playing stays one tap away.
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if mode == QuranMode.reading.rawValue {
+                        WaqarListeningBar { openPlayer = true }
+                    }
+                }
                 .toolbar(.hidden, for: .navigationBar)
             }
+            .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
             .navigationDestination(for: QuranRoute.self) { route in destination(route) }
             // Widget deep links (waqar://quran/resume, waqar://quran/page/N) push the reader once.
             .navigationDestination(item: $router.quranRoute) { route in destination(route) }
@@ -90,11 +98,13 @@ struct QuranScreen: View {
     // MARK: - D27 «الساحة مع المواقيت»
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 5) {
             Text("القرآن الكريم")
-                .font(.title.weight(.bold))
+                .font(.largeTitle.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+            Text("قراءة واستماع لكتاب الله")
+                .font(.subheadline)
+                .foregroundStyle(P.muted)
             if library.isAvailable {
                 Text("رواية حفص عن عاصم")
                     .font(.caption.weight(.semibold))
@@ -102,9 +112,46 @@ struct QuranScreen: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(P.goldSoft, in: Capsule())
+                    .padding(.top, 2)
             }
         }
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
         .padding(.horizontal, 4)
+        .padding(.top, 10)
+        // Art on the far side from the title; reaches the screen edge (trailing is the left in RTL).
+        .background(alignment: .topTrailing) {
+            WaqarQuranHeroArt()
+                .frame(width: 170, height: 132)
+                .padding(.trailing, -16)
+        }
+    }
+
+    /// «التلاوات · القراءة» as in the owner's reference image: التلاوات on the right.
+    private var modePicker: some View {
+        HStack(spacing: 4) {
+            modeButton(.listening, title: "التلاوات", symbol: "headphones")
+            modeButton(.reading, title: "القراءة", symbol: "book")
+        }
+        .padding(5)
+        .background(P.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color(hex: 0x3C321E).opacity(0.07), radius: 10, y: 4)
+    }
+
+    private func modeButton(_ value: QuranMode, title: String, symbol: String) -> some View {
+        let on = mode == value.rawValue
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { mode = value.rawValue }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(on ? P.onAccent : P.ink)
+                .frame(maxWidth: .infinity, minHeight: 42)
+                .background(on ? P.accent : Color.clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityIdentifier("quran.mode.\(value.rawValue)")
     }
 
     private var arch: some View {
@@ -405,7 +452,7 @@ struct QuranScreen: View {
                 }
                 .accessibilityHidden(true)
                 Text(WaqarAudioGrantRegistry.grants.isEmpty ? "خمسة قرّاء معتمدون · التشغيل بانتظار إذن المصدر"
-                                                            : "أربعة قرّاء متاحون للاستماع والتنزيل · من MP3Quran.net")
+                                                            : "أربعة قرّاء متاحون للاستماع والتنزيل")
                     .font(.caption).foregroundStyle(P.muted)
             }
             .foregroundStyle(P.ink)

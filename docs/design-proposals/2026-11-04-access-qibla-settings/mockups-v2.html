@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وقار — تصاميم مطوّرة v2</title>
+<style>
+@font-face { font-family:"Kufi"; src:url("../../../progressive/phase-08/WaqarXcodeStarter/App/Resources/NotoKufiArabic/NotoKufiArabic-Regular.ttf"); font-weight:400; }
+@font-face { font-family:"Kufi"; src:url("../../../progressive/phase-08/WaqarXcodeStarter/App/Resources/NotoKufiArabic/NotoKufiArabic-Medium.ttf");  font-weight:500; }
+@font-face { font-family:"Kufi"; src:url("../../../progressive/phase-08/WaqarXcodeStarter/App/Resources/NotoKufiArabic/NotoKufiArabic-Bold.ttf");    font-weight:700; }
+:root{
+  --page:#F1F5F3; --card:#FFFFFF; --ink:#16302A; --muted:#526C65;
+  --accent:#2C6A5B; --onAccent:#FFF9EC; --gold:#B5873F; --soft:#E0EEE9;
+  --track:#E1EAE6; --onHero:#FFF9EC; --heroTop:#2C6A5B; --heroBottom:#173B32;
+  --goldSoft:#F3EAD6; --goldInk:#6E5530; --chip:#EEF3F0; --ivory:#F8F6EF;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+body{margin:0;font-family:"Kufi",sans-serif;color:var(--ink);background:#DCE4DF;}
+.board{display:flex;gap:28px;padding:34px 30px;background:#E8EEEA;width:max-content;align-items:flex-start;}
+.col{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.cap{font-size:15px;font-weight:700;text-align:center;}
+.cap small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5;max-width:300px;}
+.tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.badge-cur{background:#D3DED8;color:#45584F;} .badge-new{background:var(--accent);color:var(--onAccent);}
+
+/* device */
+.device{width:300px;background:#0b0b0c;border-radius:46px;padding:9px;box-shadow:0 18px 40px rgba(20,42,32,.22);}
+.screen{border-radius:38px;overflow:hidden;background:var(--page);height:648px;display:flex;flex-direction:column;position:relative;}
+.sb{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:700;color:var(--ink);flex:0 0 auto;position:relative;z-index:3;}
+.sb .island{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:76px;height:19px;background:#0b0b0c;border-radius:12px;}
+.sb .rt{display:flex;align-items:center;gap:5px;}
+.sb .batt{width:20px;height:11px;border:1.4px solid var(--ink);border-radius:3px;position:relative;}
+.sb .batt::after{content:"";position:absolute;inset:1.5px;right:5px;background:#3AА;background:var(--accent);border-radius:1px;}
+.sb .batt::before{content:"";position:absolute;right:-3px;top:3px;width:2px;height:5px;background:var(--ink);border-radius:1px;}
+.content{flex:1;overflow:hidden;padding:4px 14px 0;}
+.content.ivory{background:var(--ivory);}
+.tab{height:62px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;
+  background:rgba(255,255,255,.96);border-top:1px solid #E4E8DE;padding-bottom:6px;}
+.tab .t{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8A9A92;font-size:9.5px;}
+.tab .t.on{color:var(--accent);font-weight:700;}
+.tab .t svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;}
+.tab .t.on .lbl{background:#EAF1EC;padding:1px 9px;border-radius:9px;}
+
+/* bits */
+.row{display:flex;align-items:center;} .sp{flex:1;} .muted{color:var(--muted);}
+.small{font-size:12px;} .xs{font-size:10.5px;}
+.hcard{background:var(--card);border-radius:20px;padding:13px;box-shadow:0 5px 14px rgba(20,42,32,.06);}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--onAccent);font-size:12.5px;font-weight:700;padding:9px 16px;border-radius:30px;}
+.pill.gold{background:var(--gold);} .pill.ghost{background:rgba(255,249,236,.16);color:#FFF9EC;}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--chip);color:var(--ink);font-size:11.5px;padding:7px 12px;border-radius:30px;border:1px solid var(--track);white-space:nowrap;}
+.chip.on{background:var(--accent);color:var(--onAccent);border-color:transparent;}
+.chip.gold{background:var(--goldSoft);color:var(--goldInk);border:none;}
+.hdr{display:flex;align-items:center;padding:4px 2px 2px;}
+.hdr b{font-size:19px;}
+
+.arch{border-radius:26px;padding:16px 14px;color:var(--onHero);background:linear-gradient(165deg,var(--heroTop),var(--heroBottom));text-align:center;box-shadow:0 10px 22px rgba(23,59,50,.25);}
+.sun{width:34px;height:34px;border-radius:50%;background:#FBE7A6;margin:4px auto 10px;box-shadow:0 0 18px #FBE7A6;}
+.arch h3{margin:3px 0;font-size:22px;font-weight:700;}
+.arch .rl{font-size:11px;opacity:.9;margin-bottom:8px;}
+.times{display:flex;gap:2px;margin-top:14px;border-top:1px solid rgba(255,249,236,.25);padding-top:9px;}
+.times div{flex:1;text-align:center;font-size:9px;padding:5px 0;border-radius:9px;}
+.times .nx{background:var(--gold);color:#173B32;font-weight:700;}
+.kbar{height:5px;border-radius:4px;background:rgba(255,249,236,.25);margin:12px 22px 2px;position:relative;overflow:hidden;}
+.kbar i{position:absolute;right:0;top:0;bottom:0;width:4%;background:#FFF2CF;border-radius:4px;}
+
+.archrow{display:flex;gap:6px;margin-top:12px;}
+.ab{flex:1;text-align:center;}
+.ab .ico{height:54px;border-radius:24px 24px 11px 11px;background:var(--card);border:1.5px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;color:var(--accent);box-shadow:0 3px 7px rgba(20,42,32,.08);}
+.ab.on .ico{background:var(--accent);color:var(--onAccent);border-color:var(--accent);}
+.ab .ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;}
+.ab span{display:block;font-size:10px;font-weight:600;margin-top:5px;}
+.avatar{width:42px;height:48px;border-radius:16px 16px 7px 7px;background:linear-gradient(#F4ECD8,#E7D7B2);color:#6E5530;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:17px;}
+
+.secttl{font-size:22px;font-weight:700;margin:30px 30px 4px;color:#1d3a30;}
+.secsub{margin:0 30px 6px;color:#45584f;font-size:13.5px;line-height:1.6;}
+h1.page{font-size:26px;margin:26px 30px 2px;} .psub{margin:0 30px 10px;color:#45584f;font-size:14px;}
+.hr{height:1px;background:#EBEFEA;margin:0;}
+.note{font-size:10.5px;color:var(--muted);text-align:center;margin-top:8px;}
+</style>
+</head>
+<body>
+
+<h1 class="page">وقار — تصاميم مطوّرة (v2) · ٤ نوفمبر</h1>
+<p class="psub">شاشات كاملة بشريط الحالة والتبويبات. كل صف يبدأ بالوضع الحالي من اليمين ثم البدائل.</p>
+
+<!-- ============ A: التلاوات ============ -->
+<div class="secttl">أ · وصول أسهل لتلاوات المشايخ</div>
+<p class="secsub">كيف تصل للتلاوات من شاشة القرآن بأقل لمسات.</p>
+<div class="board" id="board-reciters">
+
+  <div class="col"><div class="cap">الحالي <span class="tag badge-cur">now</span><small>رابط في آخر الشاشة</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>القرآن الكريم</b><span class="sp"></span><span class="chip">رواية حفص</span></div>
+    <div class="arch" style="margin-top:8px"><div class="sun"></div><div class="rl">تابع القراءة</div><h3>سورة البقرة</h3>
+      <div class="rl">الصفحة ٢٣ · الجزء ٢</div><span class="pill gold">تابع من الصفحة ٢٣</span>
+      <div class="times"><div>العشاء</div><div>المغرب</div><div class="nx">العصر</div><div>الظهر</div><div>الشروق</div><div>الفجر</div></div>
+      <div class="kbar"><i></i></div></div>
+    <div class="hcard" style="margin-top:12px"><b class="small">العلامات المرجعية</b><div class="xs muted" style="margin-top:5px">لا توجد علامات بعد.</div></div>
+    <div class="hcard" style="margin-top:10px;opacity:.55"><b class="small">الختمة</b></div>
+    <div class="hcard" style="margin-top:10px;border:2px dashed var(--accent)"><div class="row"><b class="small">التلاوات</b><span class="sp"></span><span class="chip on">متاح</span></div></div>
+    <div class="note">↓ لازم تمرّر للأسفل</div>
+  </div><div class="tab" data-active="القرآن"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ١ <span class="tag badge-new">A1</span><small>زر خامس في صف الإجراءات</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>القرآن الكريم</b><span class="sp"></span><span class="chip">رواية حفص</span></div>
+    <div class="arch" style="margin-top:8px"><div class="sun"></div><h3>سورة البقرة</h3><div class="rl">الصفحة ٢٣ · الجزء ٢</div>
+      <span class="pill gold">تابع من الصفحة ٢٣</span>
+      <div class="times"><div>العشاء</div><div>المغرب</div><div class="nx">العصر</div><div>الظهر</div><div>الشروق</div><div>الفجر</div></div></div>
+    <div class="archrow">
+      <div class="ab on"><div class="ico" data-i="play"></div><span>التلاوات</span></div>
+      <div class="ab"><div class="ico" data-i="flag"></div><span>العلامات</span></div>
+      <div class="ab"><div class="ico" data-i="search"></div><span>البحث</span></div>
+      <div class="ab"><div class="ico" data-i="list"></div><span>الفهرس</span></div>
+    </div>
+    <div class="hcard" style="margin-top:14px"><b class="small">العلامات المرجعية</b><div class="xs muted" style="margin-top:5px">لا توجد علامات بعد.</div></div>
+    <div class="note">«التلاوات» ظاهرة فورًا بلا تمرير</div>
+  </div><div class="tab" data-active="القرآن"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٢ <span class="tag badge-new">A2</span><small>زر استماع داخل البطاقة العلوية</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>القرآن الكريم</b><span class="sp"></span><span class="chip">رواية حفص</span></div>
+    <div class="arch" style="margin-top:8px"><div class="sun"></div><div class="rl">تابع القراءة</div><h3>سورة البقرة</h3>
+      <div class="row" style="justify-content:center;gap:8px;margin-top:8px">
+        <span class="pill gold">تابع من الصفحة ٢٣</span><span class="pill ghost" data-i2="play">استماع</span></div>
+      <div class="times"><div>العشاء</div><div>المغرب</div><div class="nx">العصر</div><div>الظهر</div><div>الشروق</div><div>الفجر</div></div>
+      <div class="kbar"><i></i></div></div>
+    <div class="archrow">
+      <div class="ab"><div class="ico" data-i="list"></div><span>الفهرس</span></div>
+      <div class="ab"><div class="ico" data-i="search"></div><span>البحث</span></div>
+      <div class="ab"><div class="ico" data-i="flag"></div><span>العلامات</span></div>
+      <div class="ab"><div class="ico" data-i="check"></div><span>أتممتها</span></div>
+    </div>
+    <div class="note">زر ذهبي «استماع» — أبرز نقطة بالشاشة</div>
+  </div><div class="tab" data-active="القرآن"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٣ <span class="tag badge-new">A3</span><small>بطاقة قرّاء منقولة للأعلى</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>القرآن الكريم</b><span class="sp"></span><span class="chip">رواية حفص</span></div>
+    <div class="arch" style="margin-top:8px"><div class="sun"></div><h3 style="font-size:19px">سورة البقرة</h3>
+      <span class="pill gold" style="margin-top:4px">تابع من الصفحة ٢٣</span></div>
+    <div class="hcard" style="margin-top:12px">
+      <div class="row"><b class="small">التلاوات</b><span class="sp"></span><span class="chip on">متاح</span></div>
+      <div class="row" style="gap:7px;margin-top:11px">
+        <div style="flex:1;text-align:center"><div class="avatar" style="margin:auto">ي</div><div class="xs" style="margin-top:4px">الدوسري</div></div>
+        <div style="flex:1;text-align:center"><div class="avatar" style="margin:auto">ه</div><div class="xs" style="margin-top:4px">البلوشي</div></div>
+        <div style="flex:1;text-align:center"><div class="avatar" style="margin:auto">م</div><div class="xs" style="margin-top:4px">المعيقلي</div></div>
+        <div style="flex:1;text-align:center"><div class="avatar" style="margin:auto">ع</div><div class="xs" style="margin-top:4px">البعيجان</div></div>
+      </div>
+      <div class="pill" style="width:100%;justify-content:center;margin-top:12px" data-i2="play">اختر قارئًا واستمع</div>
+    </div>
+    <div class="note">تحت البطاقة مباشرة، قبل العلامات</div>
+  </div><div class="tab" data-active="القرآن"></div></div></div></div>
+
+</div>
+
+<!-- ============ C: القبلة ============ -->
+<div class="secttl">ج · القبلة — إعادة تصميم</div>
+<p class="secsub">ثلاثة اتجاهات مطوّرة بشاشة كاملة، مع نص الحالة وبطاقتَي الاتجاه والمسافة.</p>
+<div class="board" id="board-qibla">
+
+  <div class="col"><div class="cap">الحالي <span class="tag badge-cur">now</span><small>المحراب + مكعب الكعبة</small></div>
+  <div class="device"><div class="screen"><div class="content" style="text-align:center">
+    <div class="hdr" style="justify-content:center"><b>القبلة</b></div>
+    <div class="xs muted" style="margin:2px 0 6px">⌖ الزلفي</div>
+    <svg viewBox="0 0 220 210" width="88%" style="margin-top:6px">
+      <path d="M45 198 L45 98 Q45 46 110 30 Q175 46 175 98 L175 198 Z" fill="#fff" stroke="#B5873F" stroke-width="2.5"/>
+      <rect x="92" y="80" width="36" height="46" rx="3" fill="#141A19" stroke="#D8BD84"/>
+      <line x1="110" y1="60" x2="110" y2="192" stroke="#B5873F" stroke-dasharray="3 6"/>
+    </svg>
+    <b style="display:block;font-size:17px;margin-top:8px">أنت الآن باتجاه القبلة ✓</b>
+    <div class="row" style="gap:10px;margin-top:16px">
+      <div class="hcard" style="flex:1;padding:12px"><b style="font-size:17px">٢٢٤°</b><div class="xs muted">اتجاه القبلة</div></div>
+      <div class="hcard" style="flex:1;padding:12px"><b style="font-size:17px">٧٤٠ كم</b><div class="xs muted">إلى مكة</div></div>
+    </div>
+  </div><div class="tab" data-active="القبلة"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ١ <span class="tag badge-new">C1</span><small>بوصلة بالدرجات + جهات</small></div>
+  <div class="device"><div class="screen"><div class="content" style="text-align:center">
+    <div class="hdr" style="justify-content:center"><b>القبلة</b></div>
+    <div class="xs muted" style="margin:2px 0 6px">⌖ الزلفي</div>
+    <svg viewBox="0 0 230 230" width="92%" style="margin-top:4px">
+      <defs><linearGradient id="dial" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6FAF8"/><stop offset="1" stop-color="#EAF1ED"/></linearGradient></defs>
+      <circle cx="115" cy="115" r="102" fill="url(#dial)" stroke="#DCE6E0" stroke-width="2"/>
+      <circle cx="115" cy="115" r="102" fill="none" stroke="#2C6A5B" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 36" opacity=".5"/>
+      <text x="115" y="30" font-size="13" font-weight="700" fill="#526C65" text-anchor="middle" font-family="Kufi">ش</text>
+      <text x="206" y="120" font-size="13" font-weight="700" fill="#526C65" text-anchor="middle" font-family="Kufi">غ</text>
+      <text x="115" y="210" font-size="13" font-weight="700" fill="#526C65" text-anchor="middle" font-family="Kufi">ج</text>
+      <text x="22" y="120" font-size="13" font-weight="700" fill="#526C65" text-anchor="middle" font-family="Kufi">ق</text>
+      <g transform="rotate(44 115 115)">
+        <polygon points="115,38 126,115 115,126 104,115" fill="#B5873F"/>
+        <polygon points="115,192 126,115 115,104 104,115" fill="#CFE0D8"/>
+        <rect x="103" y="20" width="24" height="26" rx="3" fill="#141A19" stroke="#D8BD84"/>
+      </g>
+      <circle cx="115" cy="115" r="34" fill="#2C6A5B"/>
+      <text x="115" y="110" fill="#FFF9EC" font-size="20" font-weight="700" text-anchor="middle" font-family="Kufi">٢٢٤°</text>
+      <text x="115" y="129" fill="#CFE3DB" font-size="10" text-anchor="middle" font-family="Kufi">القبلة</text>
+    </svg>
+    <b style="display:block;font-size:16px;margin-top:6px">الكعبة إلى يمينك</b>
+    <div class="chip gold" style="margin-top:6px">استدر يمينًا ٥°</div>
+    <div class="row" style="gap:10px;margin-top:14px">
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٢٢٤°</b><div class="xs muted">اتجاه القبلة</div></div>
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٧٤٠ كم</b><div class="xs muted">إلى مكة</div></div>
+    </div>
+  </div><div class="tab" data-active="القبلة"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٢ <span class="tag badge-new">C2</span><small>حلقة بسيطة + سهم ذهبي</small></div>
+  <div class="device"><div class="screen"><div class="content" style="text-align:center">
+    <div class="hdr" style="justify-content:center"><b>القبلة</b></div>
+    <div class="xs muted" style="margin:2px 0 6px">⌖ الزلفي</div>
+    <svg viewBox="0 0 230 230" width="92%" style="margin-top:8px">
+      <circle cx="115" cy="115" r="100" fill="none" stroke="#E0EEE9" stroke-width="14"/>
+      <circle cx="115" cy="115" r="100" fill="none" stroke="#2C6A5B" stroke-width="14" stroke-linecap="round" stroke-dasharray="170 520" transform="rotate(-134 115 115)"/>
+      <g transform="rotate(44 115 115)">
+        <line x1="115" y1="160" x2="115" y2="52" stroke="#B5873F" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="115,30 129,60 101,60" fill="#B5873F"/>
+        <rect x="104" y="64" width="22" height="26" rx="3" fill="#141A19" stroke="#D8BD84"/>
+      </g>
+      <circle cx="115" cy="115" r="9" fill="#2C6A5B"/>
+    </svg>
+    <b style="display:block;font-size:16px;margin-top:10px">الكعبة إلى يمينك</b>
+    <div class="chip gold" style="margin-top:6px">استدر يمينًا ٥°</div>
+    <div class="row" style="gap:10px;margin-top:16px">
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٢٢٤°</b><div class="xs muted">اتجاه القبلة</div></div>
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٧٤٠ كم</b><div class="xs muted">إلى مكة</div></div>
+    </div>
+    <div class="note">أهدأ وأوضح، السهم وحده يدور</div>
+  </div><div class="tab" data-active="القبلة"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٣ <span class="tag badge-new">C3</span><small>رادار/أفق</small></div>
+  <div class="device"><div class="screen"><div class="content" style="text-align:center">
+    <div class="hdr" style="justify-content:center"><b>القبلة</b></div>
+    <div class="xs muted" style="margin:2px 0 6px">⌖ الزلفي</div>
+    <svg viewBox="0 0 230 180" width="96%" style="margin-top:14px">
+      <defs><radialGradient id="rg" cx="50%" cy="100%" r="95%"><stop offset="0" stop-color="#2C6A5B" stop-opacity=".2"/><stop offset="1" stop-color="#2C6A5B" stop-opacity="0"/></radialGradient></defs>
+      <rect width="230" height="180" fill="url(#rg)"/>
+      <path d="M20 170 A135 135 0 0 1 210 170" fill="none" stroke="#CFE0D8" stroke-width="2"/>
+      <path d="M55 170 A95 95 0 0 1 175 170" fill="none" stroke="#CFE0D8" stroke-width="2"/>
+      <path d="M90 170 A55 55 0 0 1 140 170" fill="none" stroke="#CFE0D8" stroke-width="2"/>
+      <line x1="115" y1="170" x2="138" y2="48" stroke="#B5873F" stroke-width="5" stroke-linecap="round"/>
+      <rect x="128" y="34" width="20" height="24" rx="3" fill="#141A19" stroke="#D8BD84" transform="rotate(11 138 46)"/>
+      <circle cx="115" cy="170" r="8" fill="#2C6A5B"/>
+    </svg>
+    <b style="display:block;font-size:16px;margin-top:14px">الكعبة إلى يمينك</b>
+    <div class="chip gold" style="margin-top:6px">استدر يمينًا ٥°</div>
+    <div class="row" style="gap:10px;margin-top:16px">
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٢٢٤°</b><div class="xs muted">اتجاه القبلة</div></div>
+      <div class="hcard" style="flex:1;padding:11px"><b style="font-size:16px">٧٤٠ كم</b><div class="xs muted">إلى مكة</div></div>
+    </div>
+    <div class="note">الكعبة قريبة أو بعيدة حسب الحلقات</div>
+  </div><div class="tab" data-active="القبلة"></div></div></div></div>
+
+</div>
+
+<!-- ============ B: نهاية الأذكار ============ -->
+<div class="secttl">ب · نهاية الأذكار</div>
+<p class="secsub">المصدر أُزيل. هذه بدائل لما يحل محل صفحة النهاية.</p>
+<div class="board" id="board-adhkar">
+
+  <div class="col"><div class="cap">الحالي <span class="tag badge-cur">now</span><small>صفحة كاملة (أُزيل المصدر)</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>الأذكار</b></div>
+    <div class="row" style="gap:6px;margin-top:8px"><span class="chip">النوم</span><span class="chip on">بعد الصلاة</span><span class="chip">المساء</span></div>
+    <div class="xs muted" style="margin-top:10px">أنجزت ٨ من ٨</div>
+    <div style="height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center">
+      <div style="font-size:44px;color:var(--accent)">⚑</div>
+      <b style="font-size:17px">وصلت إلى آخر أذكار بعد الصلاة.</b>
+    </div>
+  </div><div class="tab" data-active="الأذكار"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ١ <span class="tag badge-new">B1</span><small>إزالة الصفحة — يبقى آخر ذكر</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>الأذكار</b></div>
+    <div class="row" style="gap:6px;margin-top:8px"><span class="chip">النوم</span><span class="chip on">بعد الصلاة</span><span class="chip">المساء</span></div>
+    <div style="height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
+      <div class="chip gold">آخر ذكر · ٨ من ٨</div>
+      <div style="font-size:21px;font-weight:700;line-height:1.9">أَسْتَغْفِرُ اللّٰهَ<br>وَأَتُوبُ إِلَيْهِ</div>
+      <div class="xs muted">مرة واحدة</div>
+    </div>
+    <div class="hcard" style="border-radius:26px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 18px rgba(20,42,32,.1)">
+      <div><b class="small" style="color:var(--accent)">تقبّل الله ✓</b><div class="xs muted">اكتملت أذكار بعد الصلاة</div></div>
+      <span class="sp"></span>
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">✓</div>
+    </div>
+    <div class="note">لا صفحة إضافية بعد آخر ذكر</div>
+  </div><div class="tab" data-active="الأذكار"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٢ <span class="tag badge-new">B2</span><small>شريط «تم» فوق آخر ذكر</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>الأذكار</b></div>
+    <div class="row" style="gap:6px;margin-top:8px"><span class="chip">النوم</span><span class="chip on">بعد الصلاة</span><span class="chip">المساء</span></div>
+    <div class="hcard" style="background:var(--soft);box-shadow:none;margin-top:12px;text-align:center;padding:11px"><b class="small" style="color:var(--accent)">✓ أتممت أذكار بعد الصلاة — تقبّل الله</b></div>
+    <div style="height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
+      <div class="xs muted">آخر ذكر · ٨ من ٨</div>
+      <div style="font-size:21px;font-weight:700;line-height:1.9">أَسْتَغْفِرُ اللّٰهَ<br>وَأَتُوبُ إِلَيْهِ</div>
+    </div>
+    <div class="hcard" style="border-radius:26px;display:flex;align-items:center;gap:10px">
+      <div><b class="small">اسحب للقائمة التالية</b></div><span class="sp"></span>
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">✓</div>
+    </div>
+  </div><div class="tab" data-active="الأذكار"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٣ <span class="tag badge-new">B3</span><small>بطاقة ختام مختصرة (المطبّق)</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr"><b>الأذكار</b></div>
+    <div class="row" style="gap:6px;margin-top:8px"><span class="chip">النوم</span><span class="chip on">بعد الصلاة</span><span class="chip">المساء</span></div>
+    <div style="height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">
+      <div style="width:76px;height:76px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--accent)">✓</div>
+      <b style="font-size:17px">أتممت أذكار بعد الصلاة،<br>تقبّل الله منك.</b>
+    </div>
+    <div class="note">بدون مصدر — سطر واحد فقط</div>
+  </div><div class="tab" data-active="الأذكار"></div></div></div></div>
+
+</div>
+
+<!-- ============ D: إعدادات الصلاة ============ -->
+<div class="secttl">د · إعدادات الصلاة</div>
+<p class="secsub">أوضح وأسرع اختيارًا للموقع وطريقة الحساب.</p>
+<div class="board" id="board-settings">
+
+  <div class="col"><div class="cap">الحالي <span class="tag badge-cur">now</span><small>قوائم iOS رمادية</small></div>
+  <div class="device"><div class="screen"><div class="content ivory">
+    <div class="hdr" style="justify-content:center"><b style="font-size:16px">إعدادات الصلاة</b></div>
+    <div class="xs muted" style="margin:8px 2px 4px">الموقع</div>
+    <div class="hcard" style="border-radius:14px;padding:0 14px">
+      <div style="padding:12px 0"><b class="small">الزلفي</b><div class="xs muted">حسب موقعك · التوقيت العربي الرسمي</div></div>
+      <div class="hr"></div><div class="small" style="padding:12px 0">⌕ اختيار المدينة يدويًا</div>
+      <div class="hr"></div><div class="small" style="padding:12px 0">➤ تحديد الموقع أثناء الاستخدام</div>
+      <div class="hr"></div><div class="small" style="padding:12px 0">◎ السماح بالتحديثات أثناء السفر</div>
+    </div>
+    <div class="xs muted" style="margin:14px 2px 4px">طريقة الحساب</div>
+    <div class="hcard" style="border-radius:14px;padding:0 14px">
+      <div class="row small" style="padding:12px 0"><span>طريقة الحساب</span><span class="sp"></span><span class="muted xs">تلقائي (أم القرى) ›</span></div>
+      <div class="hr"></div><div class="row small" style="padding:12px 0"><span>وقت العصر</span><span class="sp"></span><span class="muted xs">الجمهور ⇅</span></div>
+      <div class="hr"></div><div class="row small" style="padding:12px 0"><span>خطوط العرض العليا</span><span class="sp"></span><span class="muted xs">تلقائي ⇅</span></div>
+    </div>
+  </div><div class="tab" data-active="المزيد"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ١ <span class="tag badge-new">D1</span><small>بطاقات بأيقونات + قيم كأوسمة</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr" style="justify-content:center"><b style="font-size:16px">إعدادات الصلاة</b></div>
+    <div class="hcard" style="margin-top:10px">
+      <div class="row"><div style="width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:19px">⌖</div>
+        <div style="margin-right:10px"><b class="small">الزلفي</b><div class="xs muted">حسب موقعك الحالي</div></div></div>
+      <div class="row" style="gap:6px;margin-top:12px;flex-wrap:wrap"><span class="chip on">تلقائي</span><span class="chip">اختيار مدينة</span><span class="chip">أثناء السفر</span></div>
+    </div>
+    <div class="hcard" style="margin-top:12px">
+      <div class="row"><b class="small">طريقة الحساب</b><span class="sp"></span><span class="chip gold">أم القرى</span></div>
+      <div class="small muted" style="margin-top:10px">وقت العصر</div>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="chip on">الجمهور</span><span class="chip">الحنفي</span></div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:12px">
+      <div class="hcard" style="flex:1;text-align:center;padding:14px"><div style="font-size:20px;color:var(--accent)">⏱</div><div class="xs" style="margin-top:4px">الإقامة</div></div>
+      <div class="hcard" style="flex:1;text-align:center;padding:14px"><div style="font-size:20px;color:var(--accent)">🔔</div><div class="xs" style="margin-top:4px">الإشعارات</div></div>
+    </div>
+  </div><div class="tab" data-active="المزيد"></div></div></div></div>
+
+  <div class="col"><div class="cap">خيار ٢ <span class="tag badge-new">D2</span><small>بطاقة موقع بارزة + صفوف أيقونات</small></div>
+  <div class="device"><div class="screen"><div class="content">
+    <div class="hdr" style="justify-content:center"><b style="font-size:16px">إعدادات الصلاة</b></div>
+    <div class="arch" style="margin-top:10px;text-align:right;padding:16px">
+      <div class="xs" style="color:#E3C995">الموقع الحالي</div>
+      <div class="row"><b style="font-size:21px">الزلفي</b><span class="sp"></span><span class="pill ghost">تغيير</span></div>
+      <div class="xs" style="color:#CFE3DB;margin-top:5px">التوقيت العربي الرسمي · أم القرى</div>
+    </div>
+    <div class="hcard" style="margin-top:12px;padding:2px 14px">
+      <div class="row small" style="padding:12px 0"><span style="color:var(--accent);font-size:16px">🧭</span><span style="margin-right:9px">طريقة الحساب</span><span class="sp"></span><span class="muted xs">أم القرى ›</span></div>
+      <div class="hr"></div>
+      <div class="row small" style="padding:12px 0"><span style="color:var(--accent);font-size:16px">☀</span><span style="margin-right:9px">وقت العصر</span><span class="sp"></span><span class="muted xs">الجمهور ›</span></div>
+      <div class="hr"></div>
+      <div class="row small" style="padding:12px 0"><span style="color:var(--accent);font-size:16px">⏱</span><span style="margin-right:9px">مواعيد الإقامة</span><span class="sp"></span><span class="muted xs">›</span></div>
+      <div class="hr"></div>
+      <div class="row small" style="padding:12px 0"><span style="color:var(--accent);font-size:16px">🔔</span><span style="margin-right:9px">الإشعارات</span><span class="sp"></span><span class="muted xs">›</span></div>
+    </div>
+  </div><div class="tab" data-active="المزيد"></div></div></div></div>
+
+</div>
+
+<script>
+const ICON = {
+  home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>',
+  book:'<path d="M5 4h10a2 2 0 0 1 2 2v13H7a2 2 0 0 0-2 2z"/><path d="M5 4v15"/>',
+  hands:'<path d="M12 3v4"/><path d="M9 5l1 3"/><path d="M15 5l-1 3"/><circle cx="12" cy="13" r="5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><polygon points="12,7 15,15 12,13 9,15"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  play:'<polygon points="8,6 18,12 8,18"/>',
+  flag:'<path d="M6 21V5"/><path d="M6 5h11l-2 4 2 4H6"/>',
+  search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
+  list:'<path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  check:'<path d="M5 12l5 5 9-10"/>'
+};
+const TABS = [['الرئيسية','home'],['القرآن','book'],['الأذكار','hands'],['القبلة','compass'],['المزيد','grid']];
+function svg(name){return '<svg viewBox="0 0 24 24">'+ICON[name]+'</svg>';}
+// status bar + tab bar injection
+document.querySelectorAll('.screen').forEach(sc=>{
+  const sb=document.createElement('div'); sb.className='sb';
+  sb.innerHTML='<span>١١:٥٨</span><div class="island"></div><div class="rt"><span>5G</span><span class="batt"></span></div>';
+  sc.insertBefore(sb, sc.firstChild);
+  const tab=sc.querySelector('.tab'); if(tab){ const active=tab.getAttribute('data-active');
+    tab.innerHTML=TABS.map(([lbl,ic])=>`<div class="t ${lbl===active?'on':''}">${svg(ic)}<span class="lbl">${lbl}</span></div>`).join(''); }
+});
+// arch action icons
+document.querySelectorAll('.ab .ico[data-i]').forEach(e=>e.innerHTML=svg(e.getAttribute('data-i')));
+document.querySelectorAll('[data-i2]').forEach(e=>{e.innerHTML=svg(e.getAttribute('data-i2'))+' '+e.textContent;});
+</script>
+</body>
+</html>

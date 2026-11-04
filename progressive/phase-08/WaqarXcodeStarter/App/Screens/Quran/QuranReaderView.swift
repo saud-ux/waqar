@@ -288,7 +288,7 @@ struct QuranReaderView: View {
             }
             .buttonStyle(.bordered)
             .tint(WaqarPalette.forest)
-            Text("نص مجمع الملك فهد مرتب حسب صفحات المصحف. تقسيم الأسطر يتبع عرض الشاشة، فلا يطابق أسطر مصحف المدينة المطبوع. اضغط على آية لتظليلها، واضغط مطولًا لحفظ موضعها، واسحب يمينًا أو يسارًا لتقليب الصفحات.")
+            Text("تقسيم الأسطر يتبع عرض الشاشة، فلا يطابق أسطر مصحف المدينة المطبوع. اضغط على آية لتظليلها، واضغط مطولًا لحفظ موضعها، واسحب يمينًا أو يسارًا لتقليب الصفحات.")
                 .font(.caption2)
                 .foregroundStyle(WaqarPalette.muted)
                 .fixedSize(horizontal: false, vertical: true)

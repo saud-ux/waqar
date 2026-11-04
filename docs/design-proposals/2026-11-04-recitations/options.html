@@ -1,0 +1,446 @@
+<title>قرّاء وقار</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap">
+<style>
+/* Layout: three phone screens side by side (wrapping on narrow widths), then the access ideas. */
+:root{
+  --page:#E8EEEB; --phone:#F6F4EE; --card:#FFFFFF; --ink:#16302A; --muted:#5A6F68; --accent:#2C6A5B; --deep:#173B32;
+  --soft:#E0EEE9; --line:#E4E8E2; --gold:#B5873F; --goldSoft:#F3EAD6; --goldInk:#6E5530; --cream:#FFF9EC; --off:#B9C3BE;
+  --ui:'IBM Plex Sans Arabic',system-ui,sans-serif; --q:'Amiri Quran','IBM Plex Sans Arabic',serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#0E0D0C; --phone:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --deep:#3A3226;
+  --soft:#2A2620; --line:#2B2722; --gold:#D9B56E; --goldSoft:#3A3226; --goldInk:#E3C995; --cream:#FFF9EC; --off:#5B554C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#0E0D0C; --phone:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --deep:#3A3226;
+  --soft:#2A2620; --line:#2B2722; --gold:#D9B56E; --goldSoft:#3A3226; --goldInk:#E3C995; --cream:#FFF9EC; --off:#5B554C; color-scheme:dark}
+*{box-sizing:border-box}
+/* The explanation always sits on white, in both themes, so it reads apart from the app screens. */
+:root{--sheet:#FFFFFF;--sheetInk:#16302A;--sheetMuted:#5A6F68;--frame:#16302A}
+body{direction:rtl;background:var(--sheet);color:var(--sheetInk);font-family:var(--ui);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1260px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{margin:0;font-size:24px;text-wrap:balance}
+.lede{margin:4px 0 0;color:var(--sheetMuted);font-size:14px;line-height:1.8;max-width:70ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;align-items:start}
+.opt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.opt h2{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.opt h2 b{background:var(--sheetInk);color:var(--sheet);border-radius:8px;padding:1px 9px;font-size:13px}
+.opt p{margin:0;color:var(--sheetMuted);font-size:13px;line-height:1.7}
+.phone{background:var(--phone);color:var(--ink);border-radius:34px;padding:14px 14px 0;height:640px;overflow:hidden;position:relative;box-shadow:0 0 0 7px var(--frame),0 18px 40px rgba(20,40,30,.22);display:flex;flex-direction:column;gap:12px}
+.nav{display:flex;align-items:center;justify-content:center;position:relative;height:40px;font-weight:700;font-size:16px}
+.nav .back{position:absolute;right:0;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+.muted{color:var(--muted)}
+/* monogram arch, as on the Quran hub card */
+.mono{width:54px;height:62px;border-radius:27px 27px 10px 10px;background:linear-gradient(180deg,#F4ECD8,#E7D7B2);color:#6E5530;display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.mono.off{filter:grayscale(1);opacity:.45}
+.mono.sel{box-shadow:0 0 0 3px var(--phone),0 0 0 5px var(--accent)}
+.chipbar{display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--cream)}
+.search{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.list{background:var(--card);border-radius:20px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.num{width:30px;height:30px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--goldInk);
+  background:var(--goldSoft);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.sname{flex:1;min-width:0;font-family:var(--q);font-size:17px;line-height:1.5}
+.sname small{display:block;font-family:var(--ui);font-size:11px;color:var(--muted)}
+.ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;border:1.5px solid currentColor;color:var(--accent)}
+.ic.dl{color:var(--muted);border-style:dashed}
+.ic.done{border:0;background:var(--soft)}
+.now{background:var(--soft)}
+.now .ic{background:var(--accent);color:var(--cream);border-color:var(--accent)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-inline-start:6px}
+.eq i{width:3px;background:var(--accent);border-radius:2px;animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+@media (prefers-reduced-motion: reduce){.eq i{animation:none;height:8px}}
+.player{margin-top:auto;margin-inline:-14px;background:var(--card);border-top:1px solid var(--line);padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px}
+.prow .t{flex:1;min-width:0}
+.prow .t b{font-family:var(--q);font-size:17px;font-weight:400;display:block}
+.prow .t span{font-size:11px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:var(--line)}.bar i{display:block;height:100%;width:24%;background:var(--accent);border-radius:2px}
+.pbtn{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--cream);display:grid;place-items:center;font-size:14px}
+/* B */
+.rcard{background:var(--card);border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center}
+.rcard .info{flex:1;min-width:0}
+.rcard b{display:block;font-size:16px}
+.rcard span{font-size:12px;color:var(--muted)}
+.go{background:var(--soft);color:var(--accent);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.hero{border-radius:22px;padding:16px;background:linear-gradient(155deg,#2C6A5B,#173B32);color:#FFF9EC;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.hero .mono{width:60px;height:70px}
+.hero .acts{display:flex;gap:8px}
+.hero .a1{background:#D9B56E;color:#1A1407;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700}
+.hero .a2{background:rgba(255,249,236,.14);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:600}
+.mini2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* C */
+.stage{border-radius:24px;padding:16px;background:linear-gradient(170deg,#1B2B4A,#3B3F6E 60%,#8E6A86);color:#FFF9EC;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.stage .s{font-family:var(--q);font-size:26px;line-height:1.4}
+.stage .r{font-size:12px;opacity:.85}
+.stage .ctl{display:flex;gap:18px;align-items:center;font-size:16px}
+.stage .ctl .pbtn{width:52px;height:52px;background:#FFF9EC;color:#1B2B4A;font-size:18px}
+.stage .bar{width:100%;background:rgba(255,255,255,.25)}.stage .bar i{background:#D9B56E}
+.rchips{display:flex;gap:6px;overflow:hidden}
+.rchip{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:99px;padding:4px 10px 4px 4px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid var(--line)}
+.rchip .d{width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,#F4ECD8,#E7D7B2);color:#6E5530;display:grid;place-items:center;font-size:12px;font-weight:700}
+.rchip.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+/* D */
+.arches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arch{position:relative;background:linear-gradient(180deg,#FFFDF6,#F5ECD9);color:#16302A;border:1.5px solid #E2D6BD;border-radius:80px 80px 16px 16px;padding:26px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:0}
+.arch.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(181,135,63,.25)}
+.arch .lamp{position:absolute;top:6px;width:8px;height:12px;border-radius:2px 2px 6px 6px;background:#D9B56E}
+.arch .big{font-size:30px;font-weight:700;color:#6E5530;line-height:1.2}
+.arch b{font-size:13px}
+.arch span{font-size:11px;color:#5A6F68}
+.arch em{font-style:normal;margin-top:6px;background:#2C6A5B;color:#FFF9EC;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:600}
+/* E */
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;gap:2px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:9px;color:var(--muted)}
+.seg .on{background:var(--accent);color:var(--cream)}
+.juz{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--goldInk);padding:0 4px}
+.juz span{font-weight:500;color:var(--muted)}
+.juzbar{position:absolute;left:3px;top:250px;display:flex;flex-direction:column;gap:6px;font-size:9px;color:var(--muted);text-align:center}
+.juzbar .on{background:var(--accent);color:var(--cream);border-radius:6px;padding:1px 3px}
+/* F */
+.today{border-radius:22px;padding:16px;background:linear-gradient(155deg,#2C6A5B,#173B32);color:#FFF9EC;display:flex;flex-direction:column;gap:8px;position:relative}
+.today .s{font-family:var(--q);font-size:24px;font-weight:400}
+.today .ring{position:absolute;left:16px;top:16px;width:56px;height:56px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.today .ring svg{position:absolute;inset:0}
+.today .a1{background:#D9B56E;color:#1A1407;border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700}
+.today .a2{background:rgba(255,249,236,.14);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:600}
+/* full player */
+.phone.full{background:linear-gradient(175deg,#2C6A5B 0%,#173B32 70%);color:#FFF9EC;padding:12px 18px 18px;gap:12px}
+.mpage{position:relative;background:#FFFDF6;color:#16302A;border-radius:14px;padding:12px 12px 22px;font-family:var(--q);font-size:15px;line-height:2;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.mpage .sh{display:block;border:1.5px solid #D9C9AA;border-radius:8px;margin-bottom:4px;color:#6E5530}
+.mpage .pg{position:absolute;bottom:4px;left:0;right:0;font-family:var(--ui);font-size:10px;color:#8A6A2F}
+.ctl2{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+/* full-page frames */
+.phone.fp{height:844px;max-width:390px;width:100%;margin:0 auto;padding:0;gap:0;border-radius:46px}
+.fp .sb{flex:none;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font-size:14px;font-weight:700}
+.fp .sb span:last-child{letter-spacing:2px;font-size:11px}
+.fp .scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px;position:relative;scrollbar-width:none}
+.fp .scroll::-webkit-scrollbar{display:none}
+.fp .scroll>*{flex:none}
+.fp .player{margin:0;flex:none}
+.fp .tabs{flex:none;margin:6px 12px 18px;background:var(--card);border-radius:34px;height:62px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 4px 14px rgba(20,40,30,.12);font-size:10.5px;color:var(--muted)}
+.fp .tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:24px}
+.fp .tabs i{font-style:normal;font-size:17px;line-height:1}
+.fp .tabs .on{background:var(--soft);color:var(--accent);font-weight:700}
+.phone.full.fp{padding:0}
+.full.fp .scroll{padding:6px 18px 18px;gap:14px;color:#FFF9EC}
+/* choosing: the long explanations wait until later */
+.opt>p,.idea>p,.wrap>.note{display:none}
+.opt{gap:12px}
+.pick{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--sheetInk);background:var(--sheet);color:var(--sheetInk);border-radius:99px;min-height:48px;cursor:pointer;width:100%;max-width:390px;align-self:center}
+.pick[aria-pressed="true"]{background:#2C6A5B;border-color:#2C6A5B;color:#FFF9EC}
+.pick:focus-visible{outline:3px solid #B5873F;outline-offset:3px}
+.opt.chosen .phone{box-shadow:0 0 0 7px #B5873F,0 18px 40px rgba(20,40,30,.22)}
+.idea .pick{max-width:none;min-height:42px;font-size:14px}
+.choicebar{position:sticky;bottom:0;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--sheet);border-top:1px solid #DDE4E0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.choicebar .sum{flex:1;min-width:200px;font-size:14px;color:var(--sheetInk);line-height:1.6}
+.choicebar .sum b{color:#2C6A5B}
+.choicebar button{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:46px;padding:0 22px;background:#2C6A5B;color:#FFF9EC;cursor:pointer}
+.choicebar button:disabled{opacity:.45;cursor:default}
+.choicebar .st{font-size:12px;color:var(--sheetMuted);width:100%}
+details.more{border-top:1px solid #DDE4E0;padding-top:12px;color:var(--sheetMuted);font-size:13px;line-height:1.8}
+details.more summary{cursor:pointer;font-weight:700;color:var(--sheetInk)}
+/* access ideas */
+.access{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.idea{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.idea h3{margin:0;font-size:15px}
+.idea p{margin:0;font-size:13px;color:var(--muted);line-height:1.7}
+.mock{background:var(--phone);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.topbar{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+.topbar .btns{display:flex;gap:6px}
+.tb{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:13px}
+.tb.hi{background:var(--accent);color:var(--cream);border-color:var(--accent)}
+.page{font-family:var(--q);font-size:15px;line-height:2;text-align:center;background:#FFFDF6;color:#16302A;border-radius:10px;padding:8px}
+.sheet{background:var(--card);border-radius:16px 16px 0 0;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+.tabbar{display:flex;justify-content:space-around;font-size:11px;color:var(--muted);background:var(--card);border-radius:99px;padding:8px}
+.tabbar b{color:var(--accent)}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+.wrap>.note{color:var(--sheetMuted)}
+.idea{color:var(--ink)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>قرّاء وقار</h1>
+    <p class="lede">اختر تصميمًا واحدًا لشاشة القرّاء، وطريقة أو أكثر للوصول، ثم اضغط «احفظ اختياري».</p>
+  </header>
+
+  <div class="row">
+    <!-- A -->
+    <section class="opt" aria-label="الخيار أ">
+      <h2><b>أ</b> رفّ القرّاء</h2>
+      <p>القرّاء صف واحد في الأعلى، تختار واحدًا وتظهر سوره تحته مباشرة مع بحث وتصفية «المنزّلة».</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div style="display:flex;gap:12px;overflow:hidden;padding:4px 2px">
+          <div style="text-align:center;font-size:11px"><div class="mono">م</div>المعيقلي</div>
+          <div style="text-align:center;font-size:11px;font-weight:700"><div class="mono sel">ي</div>الدوسري</div>
+          <div style="text-align:center;font-size:11px"><div class="mono">ه</div>البلوشي</div>
+          <div style="text-align:center;font-size:11px"><div class="mono">ع</div>البعيجان</div>
+          <div style="text-align:center;font-size:11px" class="muted"><div class="mono off">ع</div>ابن ضياء</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b>ياسر الدوسري</b><span class="muted" style="font-size:12px">حفص عن عاصم · ١١٤ سورة</span></div>
+        <div class="search">⌕ ابحث عن سورة</div>
+        <div class="chipbar"><span class="chip on">كل السور</span><span class="chip">المنزّلة ٣</span><span class="chip">آخر ما سمعت</span></div>
+        <div class="list">
+          <div class="srow now"><span class="num">١</span><span class="sname">سُورَةُ الفَاتِحَةِ<small>٧ آيات <span class="eq"><i></i><i></i><i></i></span></small></span><span class="ic done">✓</span><span class="ic">❚❚</span></div>
+          <div class="srow"><span class="num">٢</span><span class="sname">سُورَةُ البَقَرَةِ<small>٢٨٦ آية</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+          <div class="srow"><span class="num">٣</span><span class="sname">سُورَةُ آلِ عِمۡرَانَ<small>٢٠٠ آية</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+          <div class="srow"><span class="num">٤</span><span class="sname">سُورَةُ النِّسَاءِ<small>١٧٦ آية</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+        </div>
+        <div class="player"><div class="bar"><i></i></div><div class="prow"><span class="pbtn">❚❚</span><span class="t"><b>سُورَةُ الفَاتِحَةِ</b><span>ياسر الدوسري · ٠:٢٢ / ٠:٤٦</span></span><span class="muted">✕</span></div></div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="opt" aria-label="الخيار ب">
+      <h2><b>ب</b> بطاقة لكل قارئ</h2>
+      <p>كل قارئ بطاقة واضحة. تفتح صفحته فيها «تابع الاستماع» و«ابدأ من الفاتحة» ثم سوره.</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div class="rcard"><div class="mono">م</div><div class="info"><b>ماهر المعيقلي</b><span>حفص عن عاصم · ١١٤ سورة</span></div><span class="go">استمع</span></div>
+        <div class="rcard" style="box-shadow:inset 0 0 0 1.5px var(--accent)"><div class="mono">ي</div><div class="info"><b>ياسر الدوسري</b><span>تابع: سورة الأنعام · ٣ منزّلة</span></div><span class="go">تابع</span></div>
+        <div class="rcard"><div class="mono">ه</div><div class="info"><b>هزاع البلوشي</b><span>حفص عن عاصم · ٩١ سورة</span></div><span class="go">استمع</span></div>
+        <div class="rcard"><div class="mono">ع</div><div class="info"><b>عبدالله البعيجان</b><span>حفص عن عاصم · ١١٤ سورة</span></div><span class="go">استمع</span></div>
+        <div class="rcard" style="opacity:.55"><div class="mono off">ع</div><div class="info"><b>عمر بن ضياء</b><span>غير متوفر في المصدر</span></div></div>
+        <p class="note" style="text-align:center">↓ صفحة القارئ بعد الضغط</p>
+        <div class="hero"><div style="display:flex;gap:12px;align-items:center"><div class="mono">ي</div><div><b style="font-size:18px">ياسر الدوسري</b><div style="font-size:12px;opacity:.8">حفص عن عاصم · ١١٤ سورة</div></div></div>
+          <div class="acts"><span class="a1">▶ تابع: الأنعام</span><span class="a2">ابدأ من الفاتحة</span></div></div>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="opt" aria-label="الخيار ج">
+      <h2><b>ج</b> المشغّل أولًا</h2>
+      <p>المشغّل الكبير في الأعلى بسماء الوقت، وتبدّل القارئ من شريط صغير بدون ما توقف التلاوة.</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div class="stage"><span class="r">ياسر الدوسري</span><span class="s">سُورَةُ الأَنۡعَامِ</span><div class="bar"><i></i></div>
+          <div style="display:flex;justify-content:space-between;width:100%;font-size:11px;opacity:.8"><span>٥:١٢</span><span>٢٢:٤٠</span></div>
+          <div class="ctl"><span>⏮</span><span class="pbtn">❚❚</span><span>⏭</span></div></div>
+        <div class="rchips"><span class="rchip on"><span class="d">ي</span>الدوسري</span><span class="rchip"><span class="d">م</span>المعيقلي</span><span class="rchip"><span class="d">ه</span>البلوشي</span><span class="rchip"><span class="d">ع</span>البعيجان</span></div>
+        <div class="list">
+          <div class="srow"><span class="num">٥</span><span class="sname">سُورَةُ المَائِدَةِ<small>١٢٠ آية</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+          <div class="srow now"><span class="num">٦</span><span class="sname">سُورَةُ الأَنۡعَامِ<small>١٦٥ آية <span class="eq"><i></i><i></i><i></i></span></small></span><span class="ic done">✓</span><span class="ic">❚❚</span></div>
+          <div class="srow"><span class="num">٧</span><span class="sname">سُورَةُ الأَعۡرَافِ<small>٢٠٦ آيات</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="row">
+    <!-- D -->
+    <section class="opt" aria-label="الخيار د">
+      <h2><b>د</b> محاريب القرّاء</h2>
+      <p>كل قارئ داخل قوس محراب بخلفية الورق. شكل احتفالي يليق بالقرآن، وتحت كل قوس زر «استمع».</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div class="arches">
+          <div class="arch sel"><span class="lamp"></span><span class="big">ي</span><b>ياسر الدوسري</b><span>١١٤ سورة</span><em>تابع الأنعام</em></div>
+          <div class="arch"><span class="lamp"></span><span class="big">م</span><b>ماهر المعيقلي</b><span>١١٤ سورة</span><em>استمع</em></div>
+          <div class="arch"><span class="lamp"></span><span class="big">ه</span><b>هزاع البلوشي</b><span>٩١ سورة</span><em>استمع</em></div>
+          <div class="arch"><span class="lamp"></span><span class="big">ع</span><b>عبدالله البعيجان</b><span>١١٤ سورة</span><em>استمع</em></div>
+        </div>
+        <div class="rcard" style="opacity:.55;padding:8px 12px"><div class="info"><b style="font-size:14px">عمر بن ضياء</b><span>غير متوفر في المصدر</span></div></div>
+        <div class="player"><div class="bar"><i></i></div><div class="prow"><span class="pbtn">❚❚</span><span class="t"><b>سُورَةُ الأَنۡعَامِ</b><span>ياسر الدوسري · ٥:١٢ / ٢٢:٤٠</span></span><span class="muted">✕</span></div></div>
+      </div>
+    </section>
+
+    <!-- E -->
+    <section class="opt" aria-label="الخيار هـ">
+      <h2><b>هـ</b> فهرس المصحف المسموع</h2>
+      <p>نفس فهرس المصحف مقسّم بالأجزاء، والقارئ يُختار من شريط ثابت فوق. يناسب من يعرف السورة اللي يبيها.</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div class="seg"><span class="on">الدوسري</span><span>المعيقلي</span><span>البلوشي</span><span>البعيجان</span></div>
+        <div class="search">⌕ ابحث باسم السورة أو رقمها</div>
+        <div class="juz">الجزء الثامن <span>٣ سور منزّلة</span></div>
+        <div class="list">
+          <div class="srow"><span class="num">٦</span><span class="sname">سُورَةُ الأَنۡعَامِ<small>مكية · ١٦٥ آية · من ص ١٢٨</small></span><span class="ic done">✓</span><span class="ic">▶</span></div>
+          <div class="srow"><span class="num">٧</span><span class="sname">سُورَةُ الأَعۡرَافِ<small>مكية · ٢٠٦ آيات · من ص ١٥١</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+        </div>
+        <div class="juz">الجزء التاسع</div>
+        <div class="list">
+          <div class="srow"><span class="num">٨</span><span class="sname">سُورَةُ الأَنفَالِ<small>مدنية · ٧٥ آية · من ص ١٧٧</small></span><span class="ic dl">↓</span><span class="ic">▶</span></div>
+        </div>
+        <div class="juzbar"><span>١</span><span>٥</span><span>١٠</span><span class="on">٨</span><span>١٥</span><span>٢٠</span><span>٢٥</span><span>٣٠</span></div>
+      </div>
+    </section>
+
+    <!-- F -->
+    <section class="opt" aria-label="الخيار و">
+      <h2><b>و</b> ورد الاستماع</h2>
+      <p>تبدأ الشاشة بما تكمله اليوم، ثم قائمة «التالي» تتشغّل وحدها، وتحتها القرّاء. مثل «وِردك اليوم» لكن للاستماع.</p>
+      <div class="phone">
+        <div class="nav"><span class="back">›</span>التلاوات</div>
+        <div class="today">
+          <span style="font-size:12px;opacity:.85">ورد الاستماع اليوم</span>
+          <b class="s">سُورَةُ الأَنۡعَامِ</b>
+          <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#D9B56E" stroke-width="3" stroke-dasharray="97.4" stroke-dashoffset="74" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><span>٢٣٪</span></div>
+          <div class="acts" style="display:flex;gap:8px"><span class="a1">▶ تابع</span><span class="a2">ياسر الدوسري</span></div>
+        </div>
+        <b style="font-size:14px">التالي في القائمة</b>
+        <div class="list">
+          <div class="srow"><span class="num">٧</span><span class="sname">سُورَةُ الأَعۡرَافِ<small>ياسر الدوسري</small></span><span class="muted">≡</span></div>
+          <div class="srow"><span class="num">٨</span><span class="sname">سُورَةُ الأَنفَالِ<small>ياسر الدوسري</small></span><span class="muted">≡</span></div>
+        </div>
+        <div class="rchips"><span class="rchip on"><span class="d">ي</span>الدوسري</span><span class="rchip"><span class="d">م</span>المعيقلي</span><span class="rchip"><span class="d">ه</span>البلوشي</span><span class="rchip"><span class="d">ع</span>البعيجان</span></div>
+      </div>
+    </section>
+
+    <!-- Full player -->
+    <section class="opt" aria-label="شاشة التشغيل الكاملة">
+      <h2><b>+</b> شاشة التشغيل الكاملة</h2>
+      <p>تفتح لما تضغط على المشغّل الصغير، مع أي خيار فوق. فيها صفحة بداية السورة من المصحف، والتكرار، ومؤقت الإيقاف.</p>
+      <div class="phone full">
+        <div style="width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);align-self:center"></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.85"><span>⌄</span><span>ياسر الدوسري</span><span>⋯</span></div>
+        <div class="mpage"><span class="sh">سُورَةُ الأَنۡعَامِ</span>بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ<br>ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِي خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَ وَجَعَلَ ٱلظُّلُمَٰتِ وَٱلنُّورَۖ<span class="pg">١٢٨</span></div>
+        <div style="text-align:center"><b style="font-family:var(--q);font-size:24px;font-weight:400">سُورَةُ الأَنۡعَامِ</b><div style="font-size:12px;opacity:.8">ياسر الدوسري · حفص عن عاصم</div></div>
+        <div class="bar" style="background:rgba(255,255,255,.22)"><i style="background:#D9B56E"></i></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.75"><span>٥:١٢</span><span>-١٧:٢٨</span></div>
+        <div class="ctl2"><span>↻</span><span>⏮</span><span class="pbtn" style="width:58px;height:58px;background:#FFF9EC;color:#173B32;font-size:20px">❚❚</span><span>⏭</span><span>☾ ١٥د</span></div>
+        <div style="display:flex;justify-content:center;gap:8px"><span class="a2" style="background:rgba(255,249,236,.14);border-radius:99px;padding:6px 12px;font-size:12px">↓ تنزيل</span><span class="a2" style="background:rgba(255,249,236,.14);border-radius:99px;padding:6px 12px;font-size:12px">افتح في المصحف</span></div>
+      </div>
+    </section>
+  </div>
+
+  <header><h1 style="font-size:20px">الوصول الأسهل للتلاوة</h1>
+    <p class="lede">اليوم توصل للتلاوات من: تبويب القرآن ← «قائمة المصحف» ← بطاقة التلاوات. هذه ثلاث أفكار تختصر الطريق، وممكن تختار أكثر من وحدة.</p></header>
+  <div class="access">
+    <div class="idea"><h3>١. زر «استمع» داخل المصحف</h3>
+      <div class="mock"><div class="topbar"><span>قائمة المصحف</span><span>سورة الأنعام · ص ١٢٨</span><span class="btns"><span class="tb hi">🎧</span></span></div>
+        <div class="page">ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِي خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَ</div>
+        <div class="sheet"><b style="font-size:13px">استمع لسورة الأنعام</b><div class="rchips"><span class="rchip on"><span class="d">ي</span>الدوسري</span><span class="rchip"><span class="d">م</span>المعيقلي</span><span class="rchip"><span class="d">ه</span>البلوشي</span></div></div></div>
+      <p>زر سمّاعة أعلى المصحف يشغّل السورة المفتوحة بالقارئ المفضّل، وتغيّر القارئ من نافذة صغيرة.</p></div>
+    <div class="idea"><h3>٢. مشغّل صغير في كل التطبيق</h3>
+      <div class="mock"><div class="page" style="opacity:.5">…</div>
+        <div class="prow" style="background:var(--card);border-radius:14px;padding:8px"><span class="pbtn" style="width:32px;height:32px">❚❚</span><span class="t"><b style="font-size:15px">سُورَةُ الأَنۡعَامِ</b><span>ياسر الدوسري</span></span></div>
+        <div class="tabbar"><span>الرئيسية</span><b>القرآن</b><span>الأذكار</span><span>القبلة</span><span>المزيد</span></div></div>
+      <p>التلاوة ما توقف إذا طلعت من الشاشة، والمشغّل يبقى فوق شريط التبويب في كل الصفحات.</p></div>
+    <div class="idea"><h3>٣. بطاقة «تابع الاستماع» في الرئيسية</h3>
+      <div class="mock"><div class="rcard"><div class="mono" style="width:44px;height:50px;font-size:18px">ي</div><div class="info"><b style="font-size:14px">تابع الاستماع</b><span>سورة الأنعام · ياسر الدوسري</span></div><span class="pbtn" style="width:36px;height:36px">▶</span></div></div>
+      <p>تحت «وِردك اليوم»، تكمل آخر سورة سمعتها بضغطة وحدة. تظهر فقط إذا سبق لك الاستماع.</p></div>
+  </div>
+  <script>
+  (function(){
+    const AR='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+    // Surah names, ayah counts, revelation type and start page (Madinah mushaf), 1–20.
+    const S=[['الفَاتِحَةِ',7,'مكية',1],['البَقَرَةِ',286,'مدنية',2],['آلِ عِمۡرَانَ',200,'مدنية',50],['النِّسَاءِ',176,'مدنية',77],['المَائِدَةِ',120,'مدنية',106],
+      ['الأَنۡعَامِ',165,'مكية',128],['الأَعۡرَافِ',206,'مكية',151],['الأَنفَالِ',75,'مدنية',177],['التَّوۡبَةِ',129,'مدنية',187],['يُونُسَ',109,'مكية',208],
+      ['هُودٍ',123,'مكية',221],['يُوسُفَ',111,'مكية',235],['الرَّعۡدِ',43,'مدنية',249],['إِبۡرَاهِيمَ',52,'مكية',255],['الحِجۡرِ',99,'مكية',262],
+      ['النَّحۡلِ',128,'مكية',267],['الإِسۡرَاءِ',111,'مكية',282],['الكَهۡفِ',110,'مكية',293],['مَرۡيَمَ',98,'مكية',305],['طه',135,'مكية',312]];
+    const ayat=n=>ar(n)+(n>=3&&n<=10?' آيات':' آية');
+    const row=(i,small,now,done)=>`<div class="srow${now?' now':''}"><span class="num">${ar(i+1)}</span><span class="sname">سُورَةُ ${S[i][0]}<small>${small}${now?' <span class="eq"><i></i><i></i><i></i></span>':''}</small></span><span class="ic ${done?'done':'dl'}">${done?'✓':'↓'}</span><span class="ic">${now?'❚❚':'▶'}</span></div>`;
+    const tabs='<div class="tabs"><span><i>⌂</i>الرئيسية</span><span class="on"><i>▤</i>القرآن</span><span><i>✦</i>الأذكار</span><span><i>◭</i>القبلة</span><span><i>▦</i>المزيد</span></div>';
+    const sb='<div class="sb"><span>6:46</span><span>●●● ▮</span></div>';
+    const opts=document.querySelectorAll('.opt .phone');
+    opts.forEach((ph,k)=>{
+      const full=ph.classList.contains('full');
+      ph.classList.add('fp');
+      const kids=[...ph.children], player=kids.find(c=>c.classList.contains('player'));
+      const scroll=document.createElement('div');scroll.className='scroll';
+      kids.filter(c=>c!==player).forEach(c=>scroll.appendChild(c));
+      ph.innerHTML=sb; ph.appendChild(scroll); if(player) ph.appendChild(player); if(!full) ph.insertAdjacentHTML('beforeend',tabs);
+    });
+    // Full surah lists where the design shows a list.
+    const lists=[...document.querySelectorAll('.opt .phone .list')];
+    // A: first list
+    if(lists[0]) lists[0].innerHTML=S.map((s,i)=>row(i,ayat(s[1]),i===0,i===0||i===5||i===11)).join('');
+    // C: the stage's list
+    const cList=document.querySelector('[aria-label="الخيار ج"] .list');
+    if(cList) cList.innerHTML=S.map((s,i)=>row(i,ayat(s[1]),i===5,i===5)).join('');
+    // E: grouped by juz (start juz of each surah)
+    const eSec=document.querySelector('[aria-label="الخيار هـ"] .scroll');
+    if(eSec){
+      eSec.querySelectorAll('.juz,.list').forEach(n=>n.remove());
+      const JZ=[1,1,3,4,6,7,8,9,10,11,11,12,13,13,14,14,15,15,16,16];
+      let html='',cur=0;
+      S.forEach((s,i)=>{if(JZ[i]!==cur){if(cur)html+='</div>';cur=JZ[i];html+=`<div class="juz">الجزء ${ar(cur)}</div><div class="list">`}
+        html+=row(i,`${s[2]} · ${ayat(s[1])} · من ص ${ar(s[3])}`,i===5,i===5||i===0)});
+      eSec.insertAdjacentHTML('beforeend',html+'</div>');
+    }
+    // B, D: add the reciter page / surah list below so the full page is complete
+    const bSec=document.querySelector('[aria-label="الخيار ب"] .scroll');
+    if(bSec) bSec.insertAdjacentHTML('beforeend','<div class="list">'+S.slice(0,10).map((s,i)=>row(i,ayat(s[1]),i===5,i===5)).join('')+'</div>');
+    const dSec=document.querySelector('[aria-label="الخيار د"] .scroll');
+    if(dSec) dSec.insertAdjacentHTML('beforeend','<b style="font-size:14px">سور ياسر الدوسري</b><div class="list">'+S.slice(0,10).map((s,i)=>row(i,ayat(s[1]),i===5,i===5)).join('')+'</div>');
+    const fSec=document.querySelector('[aria-label="الخيار و"] .list');
+    if(fSec) fSec.insertAdjacentHTML('beforeend',S.slice(8,14).map((s,i)=>`<div class="srow"><span class="num">${ar(i+9)}</span><span class="sname">سُورَةُ ${s[0]}<small>ياسر الدوسري</small></span><span class="muted">≡</span></div>`).join(''));
+  })();
+  </script>
+  <div class="choicebar" role="region" aria-label="اختيارك">
+    <div class="sum" id="sum">لم تختر تصميمًا بعد.</div>
+    <button id="save" disabled>احفظ اختياري</button>
+    <div class="st" id="st" aria-live="polite"></div>
+  </div>
+  <details class="more"><summary>الشرح والتفاصيل</summary>
+    <p>أ: القرّاء صف واحد في الأعلى وتظهر سور القارئ المختار تحته مع بحث وتصفية. ب: بطاقة لكل قارئ تفتح صفحته. ج: المشغّل الكبير أولًا وتبدّل القارئ من شريط. د: كل قارئ داخل قوس محراب. هـ: فهرس المصحف مقسّم بالأجزاء مع اختيار القارئ من شريط ثابت. و: ورد الاستماع اليومي وقائمة «التالي».</p>
+    <p>شاشة التشغيل الكاملة تفتح من المشغّل الصغير مع أي تصميم. الأسماء وعدد السور وأرقام الصفحات من بيانات التطبيق، والمؤقتات للعرض فقط.</p>
+    <p>التشغيل اليوم يتوقف عند الخروج من التطبيق. التشغيل مع قفل الشاشة قرار منفصل.</p>
+  </details>
+  <script>
+  (function(){
+    const LETTERS={'الخيار أ':'أ','الخيار ب':'ب','الخيار ج':'ج','الخيار د':'د','الخيار هـ':'هـ','الخيار و':'و'};
+    const NAMES={'أ':'رفّ القرّاء','ب':'بطاقة لكل قارئ','ج':'المشغّل أولًا','د':'محاريب القرّاء','هـ':'فهرس المصحف المسموع','و':'ورد الاستماع'};
+    const ACCESS=['زر «استمع» في المصحف','مشغّل صغير في كل التطبيق','بطاقة «تابع الاستماع» في الرئيسية'];
+    const state={layout:null,fullPlayer:false,access:[]};
+    const opts=[...document.querySelectorAll('.opt')];
+    const btns=[];
+    opts.forEach(o=>{
+      const label=o.getAttribute('aria-label'), letter=LETTERS[label];
+      const b=document.createElement('button'); b.className='pick'; b.setAttribute('aria-pressed','false');
+      if(letter){b.textContent='اختر '+letter; b.onclick=()=>{state.layout=state.layout===letter?null:letter;sync()}; b.dataset.v=letter}
+      else {b.textContent='أضف شاشة التشغيل الكاملة'; b.onclick=()=>{state.fullPlayer=!state.fullPlayer;sync()}; b.dataset.full='1'}
+      o.appendChild(b); btns.push(b);
+    });
+    const ideas=[...document.querySelectorAll('.idea')];
+    ideas.forEach((d,i)=>{const b=document.createElement('button');b.className='pick';b.setAttribute('aria-pressed','false');b.textContent='أريد هذا';
+      b.onclick=()=>{const k=state.access.indexOf(i+1);k<0?state.access.push(i+1):state.access.splice(k,1);state.access.sort();sync()};b.dataset.a=i+1;d.appendChild(b);btns.push(b)});
+    const sum=document.getElementById('sum'), save=document.getElementById('save'), st=document.getElementById('st');
+    let db=null, dirty=false;
+    function sync(mark=true){
+      btns.forEach(b=>{let on=false;
+        if(b.dataset.v) on=state.layout===b.dataset.v; else if(b.dataset.full) on=state.fullPlayer; else on=state.access.includes(+b.dataset.a);
+        b.setAttribute('aria-pressed',on);
+        if(b.dataset.v) b.textContent=on?'✓ اخترت '+b.dataset.v:'اختر '+b.dataset.v;
+        else if(b.dataset.full) b.textContent=on?'✓ مضافة شاشة التشغيل الكاملة':'أضف شاشة التشغيل الكاملة';
+        else b.textContent=on?'✓ أريد هذا':'أريد هذا';
+        b.closest('.opt')?.classList.toggle('chosen',!!b.dataset.v&&on);
+      });
+      const parts=[];
+      parts.push(state.layout?`التصميم: <b>${state.layout} · ${NAMES[state.layout]}</b>`:'لم تختر تصميمًا بعد');
+      if(state.fullPlayer) parts.push('مع <b>شاشة التشغيل الكاملة</b>');
+      if(state.access.length) parts.push('الوصول: <b>'+state.access.map(n=>ACCESS[n-1]).join('، ')+'</b>');
+      sum.innerHTML=parts.join(' · ');
+      if(mark){dirty=true; st.textContent=db?'':'انسخ الاختيار أو اكتبه لي في المحادثة.'}
+      save.disabled=!state.layout||!dirty||!db;
+    }
+    save.onclick=async()=>{
+      if(!db) return; save.disabled=true; st.textContent='يحفظ…';
+      try{await db.doc('choices/reciters').set({layout:state.layout,fullPlayer:state.fullPlayer,access:state.access,savedAt:new Date().toISOString()});
+        dirty=false; st.textContent='تم الحفظ. قل لي «اخترت» في المحادثة وأبدأ التنفيذ.';}
+      catch(e){st.textContent='ما انحفظ الاختيار. اكتبه لي في المحادثة بدلًا من ذلك.'; save.disabled=false}
+    };
+    sync(false);
+    (async()=>{
+      try{db=await window.claude?.use?.('db')}catch(e){db=null}
+      if(!db){st.textContent='الحفظ غير متاح هنا. اختر ثم اكتب اختيارك لي في المحادثة.';return}
+      const timer=setTimeout(()=>{st.textContent=''},10000);
+      try{const snap=await db.doc('choices/reciters').get(); clearTimeout(timer);
+        if(snap.exists){const d=snap.data()||{}; state.layout=d.layout||null; state.fullPlayer=!!d.fullPlayer; state.access=Array.isArray(d.access)?d.access.filter(n=>[1,2,3].includes(n)):[];
+          sync(false); dirty=false; st.textContent='هذا اختيارك المحفوظ. تقدر تغيّره وتحفظ من جديد.'}
+      }catch(e){clearTimeout(timer)}
+      sync(false);
+    })();
+  })();
+  </script>
+  <p class="note">ملاحظة: التشغيل اليوم يتوقف عند الخروج من التطبيق، لأن التطبيق ما يعلن تشغيل الصوت في الخلفية. الفكرة ٢ تبقيه داخل التطبيق فقط، والتشغيل مع قفل الشاشة قرار منفصل يحتاج موافقتك.</p>
+</div>

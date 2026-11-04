@@ -18,8 +18,15 @@ struct AdhkarScreen: View {
     @State private var selected: WaqarAdhkarSection = .morning
     /// The dhikr on screen (or `endID` on the closing page); nil means the first one.
     @State private var currentID: String?
+    /// The last dhikr the user reached in each section today, so switching lists resumes where they
+    /// were — but only once they have started that list; an untouched list opens at its first dhikr
+    /// (owner, 2026-11-04). Cleared at the local day boundary with everything else.
+    @State private var lastPositionBySection: [WaqarAdhkarSection: String] = [:]
     /// Counts for sections without a stored daily counter (kept only while the app is open).
     @State private var localCounts: [String: Int] = [:]
+    /// The local day these in-memory values belong to; when it rolls over, they reset so each day
+    /// starts fresh (owner, 2026-11-04). Morning/evening stored counters already key on the day.
+    @State private var dayKey = ""
     @State private var celebration = 0
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
@@ -40,7 +47,29 @@ struct AdhkarScreen: View {
             }
         }
         .background(P.page.ignoresSafeArea())
-        .onChange(of: selected) { _, _ in currentID = nil }
+        .onAppear { resetIfNewDay() }
+        // Switching lists resumes the last dhikr reached in the new list, or its first one if the
+        // user has not started it yet.
+        .onChange(of: selected) { _, newSection in
+            currentID = lastPositionBySection[newSection]
+        }
+        // Remember where the user is in the current list, to resume it when they come back.
+        .onChange(of: currentID) { _, newID in
+            lastPositionBySection[selected] = newID
+        }
+        // At the local day boundary (session.clock is bumped then), start the day fresh.
+        .onChange(of: session.clock) { _, _ in resetIfNewDay() }
+    }
+
+    /// Clears the in-memory counters and the per-section positions when the local day changes, so the
+    /// adhkar begin again each day. Also seeds `dayKey` on first appearance.
+    private func resetIfNewDay() {
+        let today = session.todayKey
+        guard today != dayKey else { return }
+        dayKey = today
+        localCounts = [:]
+        lastPositionBySection = [:]
+        currentID = nil
     }
 
     // MARK: - Header
@@ -150,22 +179,123 @@ struct AdhkarScreen: View {
         }
     }
 
+    /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
+    /// board of every released section with its progress — and a button to the next unfinished list.
+    /// No source here: rights live only in «المصادر والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
         let allDone = items.allSatisfy { count(of: $0) >= $0.repeatCount }
-        return VStack(spacing: 14) {
-            Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
-                .font(.system(size: 44))
-                .foregroundStyle(P.accent)
-                .accessibilityHidden(true)
-            Text(allDone ? "أتممت \(selected.titleArabic)، تقبّل الله منك." : "وصلت إلى آخر \(selected.titleArabic).")
-                .font(.title3.weight(.bold))
-                .multilineTextAlignment(.center)
-            sourceNote
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 16) {
+                Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
+                    .font(.system(size: 38))
+                    .foregroundStyle(P.accent)
+                    .accessibilityHidden(true)
+                Text(allDone ? "أتممت \(selected.titleArabic)، تقبّل الله منك." : "وصلت إلى آخر \(selected.titleArabic).")
+                    .font(.title3.weight(.bold))
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("adhkar.endNote")
+                dailyBoard
+                if let next = nextIncompleteSection {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85)) { selected = next }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("تابع: \(next.titleArabic)")
+                            Image(systemName: "arrow.left")
+                        }
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(P.onAccent)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 46)
+                        .background(P.accent, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("adhkar.nextList")
+                }
+            }
+            .foregroundStyle(P.ink)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 24)
+            .frame(maxWidth: .infinity, minHeight: height)
         }
-        .foregroundStyle(P.ink)
-        .padding(.horizontal, 28)
-        .frame(maxWidth: .infinity)
+        .scrollBounceBehavior(.basedOnSize)
         .frame(height: height)
+    }
+
+    /// «أذكارك اليوم»: every released section with a status dot and its progress.
+    private var dailyBoard: some View {
+        let sections = dailySections
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("أذكارك اليوم")
+                .font(.subheadline.weight(.bold))
+                .padding(.bottom, 10)
+            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                if index > 0 { Divider().padding(.vertical, 9) }
+                let progress = sectionProgress(section)
+                HStack(spacing: 10) {
+                    Circle().fill(statusColor(progress)).frame(width: 8, height: 8)
+                    Text(section.titleArabic)
+                        .font(.subheadline)
+                        .foregroundStyle(progress.done == 0 ? P.muted : P.ink)
+                    Spacer(minLength: 8)
+                    Text(statusText(progress))
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .waqarHorizonCard(radius: 20)
+        .accessibilityIdentifier("adhkar.dailyBoard")
+    }
+
+    // MARK: - Daily board helpers
+
+    private var dailySections: [WaqarAdhkarSection] {
+        WaqarAdhkarSection.allCases.filter { sectionProgress($0).total > 0 }
+    }
+
+    private func periodFor(_ section: WaqarAdhkarSection) -> WaqarAdhkarPeriod? {
+        switch section {
+        case .morning: return .morning
+        case .evening: return .evening
+        default: return nil
+        }
+    }
+
+    private func sectionProgress(_ section: WaqarAdhkarSection) -> (done: Int, total: Int) {
+        let items = catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable) ?? []
+        let done = items.filter { item in
+            let value = periodFor(section).map { session.adhkarCount(id: item.id, period: $0) }
+                ?? localCounts[item.id, default: 0]
+            return value >= item.repeatCount
+        }.count
+        return (done, items.count)
+    }
+
+    /// The next released section (after the current one, then wrapping) that is not yet complete.
+    private var nextIncompleteSection: WaqarAdhkarSection? {
+        let ordered = dailySections
+        func incomplete(_ s: WaqarAdhkarSection) -> Bool {
+            let p = sectionProgress(s); return p.done < p.total
+        }
+        let after = ordered.drop(while: { $0 != selected }).dropFirst()
+        return after.first(where: incomplete) ?? ordered.first(where: { $0 != selected && incomplete($0) })
+    }
+
+    private func statusText(_ progress: (done: Int, total: Int)) -> String {
+        if progress.total == 0 { return "غير متاحة" }
+        if progress.done >= progress.total { return "اكتملت ✓" }
+        if progress.done == 0 { return "لم تبدأ" }
+        return "\(WaqarArabic.digits(progress.done)) من \(WaqarArabic.digits(progress.total))"
+    }
+
+    private func statusColor(_ progress: (done: Int, total: Int)) -> Color {
+        if progress.total > 0 && progress.done >= progress.total { return P.accent }
+        if progress.done > 0 { return P.gold }
+        return P.track
     }
 
     // MARK: - Counter dock
@@ -297,15 +427,6 @@ struct AdhkarScreen: View {
         case 3...10: return "\(WaqarArabic.digits(count)) مرات"
         default: return "\(WaqarArabic.digits(count)) مرة"
         }
-    }
-
-    private var sourceNote: some View {
-        Text("المصدر: «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، عن موقع hisnmuslim.com. الآيات من مصحف مجمع الملك فهد.")
-            .font(.caption)
-            .foregroundStyle(P.muted)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("adhkar.source")
     }
 
     /// Shown only if a section has nothing that passes the gate (e.g. the Quran text is missing).
