@@ -3,9 +3,10 @@ import CoreLocation
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// Qibla «المحراب» (owner choice 2026-11-02, round 2 design «و»; mockup in
-/// docs/design-proposals/2026-11-02-quran-qibla/): a golden prayer niche frames the direction and the
-/// Kaaba slides into it as the phone turns; aligned, the niche fills green and the phone taps once.
+/// Qibla ring (owner, 2026-11-04, D39, option «C2» developed; mockups in
+/// docs/design-proposals/2026-11-04-access-qibla-settings/): a gold needle carrying the Kaaba turns to
+/// the Qibla inside a ring with a ±5° target zone at the top; aligned, the ring fills green and the
+/// phone taps once. Replaces the «المحراب» niche of 2026-11-02.
 /// A direction is never invented: the numeric bearing requires a resolved place, while live
 /// alignment requires an accurate true-north reading from the device.
 struct QiblaScreen: View {
@@ -65,7 +66,7 @@ struct QiblaScreen: View {
             return "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
         }
         if aligned { return "المحاذاة تقريبية وقد تتأثر بالمجالات المغناطيسية." }
-        return "أمسك الهاتف مستويًا ثم استدر حتى تستقر الكعبة في وسط المحراب."
+        return "أمسك الهاتف مستويًا ثم استدر حتى يصل السهم إلى أعلى الحلقة وتستقر الكعبة فيه."
     }
 
     var body: some View {
@@ -80,8 +81,8 @@ struct QiblaScreen: View {
                     .padding(.top, 6)
                     .accessibilityIdentifier("qibla.city")
 
-                WaqarQiblaMihrab(deviation: deviation, hasBearing: bearing != nil, aligned: aligned)
-                    .frame(maxWidth: 320)
+                WaqarQiblaRing(deviation: deviation, hasBearing: bearing != nil, aligned: aligned)
+                    .frame(maxWidth: 300)
                     .padding(.top, 22)
                     .accessibilityIdentifier("qibla.compass")
 
@@ -271,9 +272,11 @@ final class WaqarQiblaHeadingProvider: NSObject, ObservableObject, @preconcurren
     }
 }
 
-/// The prayer niche. Laid out left-to-right on purpose: it is geometry, and in the app's RTL layout
-/// SwiftUI would mirror the horizontal offset (the bug that mirrored the old compass dial).
-private struct WaqarQiblaMihrab: View {
+/// Qibla ring (owner, 2026-11-04, option «C2»): a calm track ring with a gold target marker at the
+/// top, and a single gold needle carrying the Kaaba that turns to the Qibla. When the needle reaches
+/// the top the ring fills green — the phone is aligned. Drawn left-to-right so SwiftUI's RTL layout
+/// never mirrors the rotation.
+private struct WaqarQiblaRing: View {
     let deviation: Double?
     let hasBearing: Bool
     let aligned: Bool
@@ -281,68 +284,107 @@ private struct WaqarQiblaMihrab: View {
 
     private typealias P = WaqarHorizonPalette
 
+    /// The live tolerance: within ±5° the phone counts as aligned, so the top zone is drawn that wide.
+    private static let toleranceDegrees: Double = 5
+
     var body: some View {
         GeometryReader { geometry in
-            let w = geometry.size.width, h = geometry.size.height
-            // ±60° spans the width; further turns pin the Kaaba to the edge on its side.
-            let shift = CGFloat(max(-60, min(60, deviation ?? 0)) / 60) * (w / 2 - 34)
+            let s = min(geometry.size.width, geometry.size.height)
             ZStack {
-                WaqarMihrabArch(inset: 0)
-                    .fill(aligned ? P.accent : P.card)
-                WaqarMihrabArch(inset: 0)
-                    .stroke(P.gold, lineWidth: 2.5)
-                WaqarMihrabArch(inset: 16)
-                    .stroke(P.gold.opacity(0.45), lineWidth: 1)
-                Path { path in
-                    path.move(to: CGPoint(x: w / 2, y: h * 0.2))
-                    path.addLine(to: CGPoint(x: w / 2, y: h * 0.9))
+                dial(s: s)
+                if aligned {
+                    Circle().fill(P.accent.opacity(0.08)).padding(s * 0.12)
+                    Circle().stroke(P.accent.opacity(0.25), lineWidth: s * 0.01).padding(s * 0.12)
                 }
-                .stroke(aligned ? Color(hex: 0xFFE3A3) : P.gold, style: StrokeStyle(lineWidth: 1.5, dash: [3, 6]))
-                Rectangle()
-                    .fill(P.gold)
-                    .frame(height: 2)
-                    .position(x: w / 2, y: h - 1)
                 if hasBearing {
-                    ZStack {
-                        if aligned {
-                            Circle().fill(Color(hex: 0xFFD98A).opacity(0.35)).frame(width: 104, height: 104)
-                            Circle().fill(Color(hex: 0xFFD98A).opacity(0.35)).frame(width: 72, height: 72)
-                        }
-                        WaqarKaabaCube().frame(width: 56, height: 72)
-                    }
-                    .opacity(deviation == nil ? 0.45 : 1)
-                    .position(x: w / 2 + shift, y: h * 0.52)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: shift)
+                    needle(s: s)
+                        .rotationEffect(.degrees(min(max(deviation ?? 0, -180), 180)))
+                        .opacity(deviation == nil ? 0.4 : 1)
+                        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72), value: deviation)
                 }
+                hub(s: s)
             }
+            .frame(width: s, height: s)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .aspectRatio(300 / 290, contentMode: .fit)
+        .aspectRatio(1, contentMode: .fit)
+        // Geometry only, like the Kaaba cube: never mirrored by the RTL layout.
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("محراب اتجاه القبلة")
+        .accessibilityLabel("بوصلة اتجاه القبلة")
         .accessibilityValue(!hasBearing ? "الاتجاه غير متاح قبل تحديد الموقع" :
             deviation == nil ? "تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي" :
-            aligned ? "الهاتف بمحاذاة القبلة تقريبًا" : "استدر حتى تستقر الكعبة في وسط المحراب")
+            aligned ? "الهاتف بمحاذاة القبلة تقريبًا" : "استدر حتى يصل السهم إلى أعلى الحلقة")
     }
-}
 
-/// Pointed arch standing on the bottom edge; `inset` draws the inner line.
-private struct WaqarMihrabArch: Shape {
-    let inset: CGFloat
+    /// Track ring, fine degree ticks, and the green tolerance zone at the top (the target to reach).
+    private func dial(s: CGFloat) -> some View {
+        Canvas { context, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let lw = s * 0.05
+            let r = (s - lw) / 2
+            func point(_ radius: CGFloat, _ degrees: Double) -> CGPoint {
+                let a = degrees * .pi / 180
+                return CGPoint(x: c.x + radius * sin(a), y: c.y - radius * cos(a))
+            }
+            // Base ring.
+            let ringRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+            context.stroke(Path(ellipseIn: ringRect), with: .color(aligned ? P.accent : P.track), lineWidth: lw)
+            // Degree ticks every 6°, longer every 30°.
+            let tickTop = r - lw * 0.5 - s * 0.008
+            for i in 0..<60 {
+                let major = i % 5 == 0
+                let len = (major ? s * 0.032 : s * 0.018)
+                var path = Path()
+                path.move(to: point(tickTop, Double(i) * 6))
+                path.addLine(to: point(tickTop - len, Double(i) * 6))
+                context.stroke(path, with: .color(P.muted.opacity(major ? 0.45 : 0.22)),
+                               lineWidth: major ? 1.6 : 1)
+            }
+            // Tolerance zone at twelve o'clock (±tolerance): where the needle should land.
+            var zone = Path()
+            zone.addArc(center: c, radius: r,
+                        startAngle: .degrees(-90 - Self.toleranceDegrees),
+                        endAngle: .degrees(-90 + Self.toleranceDegrees), clockwise: false)
+            context.stroke(zone, with: .color(aligned ? P.accent : P.gold),
+                           style: StrokeStyle(lineWidth: lw, lineCap: .round))
+        }
+    }
 
-    func path(in rect: CGRect) -> Path {
-        let mid = rect.midX
-        let half = rect.width * 0.26 - inset
-        let bottom = rect.maxY
-        let shoulder = rect.minY + rect.height * 0.36 + inset * 0.3
-        let apex = rect.minY + rect.height * 0.06 + inset * 1.2
-        var path = Path()
-        path.move(to: CGPoint(x: mid - half, y: bottom))
-        path.addLine(to: CGPoint(x: mid - half, y: shoulder))
-        path.addQuadCurve(to: CGPoint(x: mid, y: apex), control: CGPoint(x: mid - half, y: apex + rect.height * 0.08))
-        path.addQuadCurve(to: CGPoint(x: mid + half, y: shoulder), control: CGPoint(x: mid + half, y: apex + rect.height * 0.08))
-        path.addLine(to: CGPoint(x: mid + half, y: bottom))
-        return path
+    /// Centre hub: an accent disc with a cream ring.
+    private func hub(s: CGFloat) -> some View {
+        Circle()
+            .fill(P.accent)
+            .frame(width: s * 0.1, height: s * 0.1)
+            .overlay(Circle().stroke(P.onAccent, lineWidth: s * 0.014))
+            .shadow(color: Color(hex: 0x142A20).opacity(0.18), radius: 3, y: 1)
+    }
+
+    /// Gold needle pointing up (to the target) with the Kaaba at its tip, a tapered tail, and a soft
+    /// glow behind the Kaaba as it nears the top.
+    private func needle(s: CGFloat) -> some View {
+        ZStack {
+            Capsule()
+                .fill(LinearGradient(colors: [P.gold.opacity(0.35), P.gold], startPoint: .bottom, endPoint: .top))
+                .frame(width: s * 0.028, height: s * 0.56)
+                .offset(y: -s * 0.02)
+            Image(systemName: "arrowtriangle.up.fill")
+                .font(.system(size: s * 0.095, weight: .bold))
+                .foregroundStyle(P.gold)
+                .offset(y: -s * 0.305)
+            if aligned {
+                Circle().fill(Color(hex: 0xFFD98A).opacity(0.5))
+                    .frame(width: s * 0.2, height: s * 0.2)
+                    .blur(radius: s * 0.03)
+                    .offset(y: -s * 0.4)
+            }
+            WaqarKaabaCube()
+                .frame(width: s * 0.13, height: s * 0.16)
+                .offset(y: -s * 0.4)
+                .shadow(color: Color(hex: 0x142A20).opacity(0.22), radius: 2, y: 1)
+            Circle().fill(P.gold).frame(width: s * 0.045, height: s * 0.045).offset(y: s * 0.26)
+        }
+        .frame(width: s, height: s)
     }
 }
 

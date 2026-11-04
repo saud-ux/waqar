@@ -225,7 +225,7 @@ struct RamadanScreen: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("حصن المسلم").font(.caption2).foregroundStyle(P.goldInk)
+            // المصدر يُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
         }
         .frame(maxWidth: .infinity)
         .padding(16)

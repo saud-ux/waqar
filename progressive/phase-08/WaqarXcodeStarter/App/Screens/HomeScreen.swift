@@ -141,42 +141,17 @@ struct HomeScreen: View {
 
     // MARK: - Next prayer + day times
 
+    /// Owner, 2026-11-04: for the first half hour after a prayer time enters, the card announces the
+    /// prayer that entered and how long ago («دخل وقت العصر · منذ ٥ دقائق»); after that it goes back to
+    /// counting down to the next prayer.
+    private static let enteredWindow: TimeInterval = 30 * 60
+
     private var nextPrayerPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("الصلاة القادمة")
-                    .font(.subheadline)
-                    .foregroundStyle(P.muted)
-                Spacer(minLength: 8)
-                adhanBell
-            }
-            if let next = session.upcoming {
-                nameAndCountdown(next)
-                HStack(spacing: 8) {
-                    Text("الأذان \(WaqarDates.time(next.time, timeZone: timeZone))")
-                    Spacer(minLength: 8)
-                    if let iqama = iqamaText(for: next) { Text(iqama) }
-                }
-                .font(.footnote)
-                .foregroundStyle(P.muted)
-                .padding(.top, 2)
-                // Share of the interval since the previous time that has passed; refreshed every 30 s.
-                TimelineView(.periodic(from: .now, by: 30)) { context in
-                    if let fraction = elapsedFraction(until: next.time, now: context.date) {
-                        elapsedBar(fraction)
-                            .accessibilityHidden(true)
-                            .padding(.top, 14)
-                    }
-                }
-            } else {
-                Text("لم تُحدّد المواقيت بعد")
-                    .font(.title3.weight(.bold))
-                    .padding(.top, 4)
-                Text(WaqarPrayerEmptyMessage.text(for: session))
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+            // Re-evaluated on a schedule so the focus flips by itself: at a prayer time it switches to
+            // «دخل وقت الصلاة · منذ…», and half an hour later back to the countdown to the next prayer.
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                prayerFocus(now: context.date)
             }
             Rectangle()
                 .fill(P.track)
@@ -189,6 +164,77 @@ struct HomeScreen: View {
         .foregroundStyle(P.ink)
         .padding(EdgeInsets(top: 14, leading: 18, bottom: 12, trailing: 18))
         .waqarHorizonCard(lifted: true)
+    }
+
+    /// The top of the card: «دخل وقت الصلاة» while a prayer entered within the last half hour,
+    /// otherwise the countdown to the next prayer, or the empty state when no schedule exists.
+    @ViewBuilder private func prayerFocus(now: Date) -> some View {
+        if let entered = WaqarPrayerTimeline.current(in: session.days, now: now),
+           now.timeIntervalSince(entered.time) < Self.enteredWindow {
+            enteredFocus(entered, now: now)
+        } else if let next = WaqarPrayerTimeline.next(in: session.days, now: now) {
+            upcomingFocus(next)
+        } else {
+            unsetFocus
+        }
+    }
+
+    private func focusHeader(_ title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(P.muted)
+            Spacer(minLength: 8)
+            adhanBell
+        }
+    }
+
+    /// First half hour after the adhan: the entered prayer and how long ago it entered.
+    @ViewBuilder private func enteredFocus(_ entered: (prayer: WaqarPrayer, time: Date), now: Date) -> some View {
+        focusHeader("دخل وقت الصلاة")
+        nameAndSince(entered, now: now)
+        HStack(spacing: 8) {
+            Text("الأذان \(WaqarDates.time(entered.time, timeZone: timeZone))")
+            Spacer(minLength: 8)
+            if let iqama = iqamaText(for: entered) { Text(iqama) }
+        }
+        .font(.footnote)
+        .foregroundStyle(P.muted)
+        .padding(.top, 2)
+    }
+
+    /// The usual state: the next prayer, its countdown, and the elapsed bar.
+    @ViewBuilder private func upcomingFocus(_ next: (prayer: WaqarPrayer, time: Date)) -> some View {
+        focusHeader("الصلاة القادمة")
+        nameAndCountdown(next)
+        HStack(spacing: 8) {
+            Text("الأذان \(WaqarDates.time(next.time, timeZone: timeZone))")
+            Spacer(minLength: 8)
+            if let iqama = iqamaText(for: next) { Text(iqama) }
+        }
+        .font(.footnote)
+        .foregroundStyle(P.muted)
+        .padding(.top, 2)
+        // Share of the interval since the previous time that has passed; refreshed every 30 s.
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            if let fraction = elapsedFraction(until: next.time, now: context.date) {
+                elapsedBar(fraction)
+                    .accessibilityHidden(true)
+                    .padding(.top, 14)
+            }
+        }
+    }
+
+    @ViewBuilder private var unsetFocus: some View {
+        focusHeader("الصلاة القادمة")
+        Text("لم تُحدّد المواقيت بعد")
+            .font(.title3.weight(.bold))
+            .padding(.top, 4)
+        Text(WaqarPrayerEmptyMessage.text(for: session))
+            .font(.footnote)
+            .foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
     }
 
     @ViewBuilder private func nameAndCountdown(_ next: (prayer: WaqarPrayer, time: Date)) -> some View {
@@ -211,6 +257,31 @@ struct HomeScreen: View {
                 name
                 Spacer(minLength: 8)
                 countdown
+            }
+        }
+    }
+
+    /// The entered prayer's name beside how long ago it entered («العصر … منذ ٥ دقائق»); refreshed by
+    /// the card's own timeline, so the «منذ» grows minute by minute. Arabic-Indic digits (D34).
+    @ViewBuilder private func nameAndSince(_ entered: (prayer: WaqarPrayer, time: Date), now: Date) -> some View {
+        let relative = WaqarArabic.relativeTime(seconds: Int(entered.time.timeIntervalSince(now)))
+        let name = Text(entered.prayer.arabicName)
+            .font(.largeTitle.weight(.bold))
+            .accessibilityIdentifier("next.prayerName")
+        let since = Text(relative)
+            .font(WaqarBrandFont.numbers(size: 20, relativeTo: .title3, weight: .bold,
+                                         fallback: .title3.weight(.semibold)))
+            .foregroundStyle(P.accent)
+            .accessibilityLabel("منذ دخول الوقت")
+            .accessibilityValue(relative)
+            .accessibilityIdentifier("next.sinceEntered")
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) { name; since }
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                name
+                Spacer(minLength: 8)
+                since
             }
         }
     }

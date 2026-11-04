@@ -8,6 +8,8 @@ struct WaqarApp: App {
     @StateObject private var quran = WaqarQuranLibrary()
     /// Tab selection and widget deep links (Phase 07).
     @StateObject private var router = WaqarRouter()
+    /// One recitation player for the whole app, so listening continues between screens (owner, 2026-11-04).
+    @StateObject private var listening = WaqarListening()
     @Environment(\.scenePhase) private var scenePhase
     /// «تلقائي · فاتح · داكن» (D31); the dark palette is «فحمي دافئ».
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
@@ -18,6 +20,7 @@ struct WaqarApp: App {
                 .environmentObject(session)
                 .environmentObject(quran)
                 .environmentObject(router)
+                .environmentObject(listening)
                 .environment(\.layoutDirection, .rightToLeft)
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)

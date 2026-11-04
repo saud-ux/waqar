@@ -10,30 +10,32 @@ struct PrayerSettingsView: View {
 
     var body: some View {
         List {
+            // D2 (owner, 2026-11-04): a prominent location card above the location actions.
             Section {
-                WaqarPlaceSummary()
+                WaqarPlaceHeroCard()
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 10, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 NavigationLink { CityPickerView() } label: {
-                    Label("اختيار المدينة يدويًا", systemImage: "magnifyingglass")
+                    settingsRow("اختيار المدينة يدويًا", systemImage: "magnifyingglass")
                 }
                 .accessibilityIdentifier("settings.chooseCity")
                 Button { session.chooseLocation(allowAlways: false) } label: {
-                    Label("تحديد الموقع أثناء الاستخدام", systemImage: "location")
+                    settingsRow("تحديد الموقع أثناء الاستخدام", systemImage: "location")
                 }
                 .accessibilityIdentifier("settings.locationWhenInUse")
                 Button { session.chooseLocation(allowAlways: true) } label: {
-                    Label("السماح بالتحديثات أثناء السفر (دائمًا)", systemImage: "location.circle")
+                    settingsRow("السماح بالتحديثات أثناء السفر (دائمًا)", systemImage: "location.circle")
                 }
                 .accessibilityIdentifier("settings.locationAlways")
                 if session.locationAuthorization == .denied || session.locationAuthorization == .restricted {
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     } label: {
-                        Label("فتح إعدادات iOS لتفعيل الموقع", systemImage: "gear")
+                        settingsRow("فتح إعدادات iOS لتفعيل الموقع", systemImage: "gear")
                     }
                     .accessibilityIdentifier("settings.openSystemSettings")
                 }
-            } header: {
-                Text("الموقع")
             } footer: {
                 Text("يطلب وقار صلاحية الموقع بعد اختيارك فقط، ويكتفي بدقة على مستوى المدينة. مع «دائمًا» قد يحدّث iOS الموقع بعد السفر، لكنه لا يضمن تحديثًا فوريًا أو مستمرًا. المدينة المختارة يدويًا تبقى كما هي أثناء السفر حتى تعود إلى تحديد الموقع.")
             }
@@ -46,17 +48,21 @@ struct PrayerSettingsView: View {
                         Text(methodLabel(method)).tag(Optional(method))
                     }
                 } label: {
-                    Text("طريقة الحساب")
+                    settingsRow("طريقة الحساب", systemImage: "safari")
                 }
                 .pickerStyle(.navigationLink)
                 .accessibilityIdentifier("settings.method")
-                Picker("وقت العصر", selection: Binding(get: { session.calculationSettings.asr },
-                                                       set: { session.setAsrMethod($0) })) {
+                Picker(selection: Binding(get: { session.calculationSettings.asr },
+                                          set: { session.setAsrMethod($0) })) {
                     ForEach(WaqarAsrMethod.allCases, id: \.self) { Text($0.arabicName).tag($0) }
+                } label: {
+                    settingsRow("وقت العصر", systemImage: "sun.max")
                 }
-                Picker("خطوط العرض العليا", selection: Binding(get: { session.calculationSettings.highLatitude },
-                                                              set: { session.setHighLatitudeRule($0) })) {
+                Picker(selection: Binding(get: { session.calculationSettings.highLatitude },
+                                          set: { session.setHighLatitudeRule($0) })) {
                     ForEach(WaqarHighLatitudeRule.allCases, id: \.self) { Text($0.arabicName).tag($0) }
+                } label: {
+                    settingsRow("خطوط العرض العليا", systemImage: "globe")
                 }
             } header: {
                 Text("طريقة الحساب")
@@ -66,11 +72,11 @@ struct PrayerSettingsView: View {
 
             Section {
                 NavigationLink { IqamaSettingsView() } label: {
-                    Label("مواعيد الإقامة", systemImage: "person.2")
+                    settingsRow("مواعيد الإقامة", systemImage: "person.2")
                 }
                 .accessibilityIdentifier("settings.iqama")
                 NavigationLink { NotificationSettingsView() } label: {
-                    Label("الإشعارات", systemImage: "bell")
+                    settingsRow("الإشعارات", systemImage: "bell")
                 }
             }
         }
@@ -100,18 +106,60 @@ struct PrayerSettingsView: View {
             return "خارج المملكة لا يفترض وقار طريقة حساب. اختر الطريقة المعتمدة في بلدك لعرض المواقيت؛ الإشارة «مقترحة» تلميح فقط."
         }
     }
+
+    /// D2 row: an accent icon in a soft rounded chip, then the title. Used for the location actions
+    /// and the calculation pickers so every row reads the same.
+    private func settingsRow(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.subheadline)
+                .foregroundStyle(WaqarHorizonPalette.accent)
+                .frame(width: 30, height: 30)
+                .background(WaqarHorizonPalette.soft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Text(title)
+        }
+    }
 }
 
-/// The current prayer location and how it was determined (manual, GPS, or last known).
-struct WaqarPlaceSummary: View {
+/// D2 (owner, 2026-11-04): the prayer location as a prominent card at the top of the settings, with a
+/// «تغيير» shortcut to the city picker. Replaces the plain summary row.
+struct WaqarPlaceHeroCard: View {
     @EnvironmentObject private var session: WaqarSession
+    private typealias P = WaqarHorizonPalette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(session.city ?? "لم يُحدّد الموقع بعد").font(.headline)
-            Text(detail).font(.caption).foregroundStyle(WaqarPalette.muted)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("الموقع الحالي")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(P.goldSoft)
+            HStack(alignment: .firstTextBaseline) {
+                Text(session.city ?? "لم يُحدّد الموقع بعد")
+                    .font(.title2.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                NavigationLink { CityPickerView() } label: {
+                    Text("تغيير")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 32)
+                        .background(.white.opacity(0.18), in: Capsule())
+                        .overlay(Capsule().stroke(.white.opacity(0.35)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.changeCity")
+            }
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(Color(hex: 0xCFE3DB))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(P.onHero)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color(hex: 0x173B32).opacity(0.18), radius: 8, y: 4)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("settings.placeSummary")
     }
