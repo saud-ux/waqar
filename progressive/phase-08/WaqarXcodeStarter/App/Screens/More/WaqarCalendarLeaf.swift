@@ -38,6 +38,18 @@ struct WaqarCalendarLeaf: View {
         let left = model.month(containing: day.date).days.count - day.day
         VStack(spacing: 0) {
             header(model, day)
+            // Ragged remains of the leaves already torn off, under the rings.
+            WaqarLeafStub()
+                .fill(Self.paper)
+                .shadow(color: Self.rule, radius: 0, y: 1)
+                .frame(height: 12)
+                .padding(.horizontal, 2)
+                .padding(.top, -4)
+                .padding(.bottom, -8)
+                .environment(\.layoutDirection, .leftToRight)
+                .brightness(scheme == .dark ? -0.08 : 0)
+                .zIndex(2)
+                .accessibilityHidden(true)
             ZStack(alignment: .top) {
                 leaf(model, day, left: left)
                     .id(offset)
@@ -421,9 +433,10 @@ private struct Line: Shape {
     }
 }
 
-/// The leaf that is torn off (owner, 2026-11-04: «تنطوي وتنقطع صدق»). Three beats on one progress:
-/// the bottom corner curls up toward the reader with a fold shadow; the top rips along the
-/// perforation, leaving a jagged edge; then the loose leaf swings from its torn corner and falls.
+/// The leaf that is torn off (owner, 2026-11-04: «تنطوي وتنقطع صدق»; mockup in
+/// docs/design-proposals/2026-11-04-leaf-tear/). Three beats on one progress: the bottom corner folds
+/// over showing the paper's back; the top rips along the perforation with a jagged edge; then the
+/// loose leaf swings from its torn corner and falls.
 private struct WaqarTearEffect: ViewModifier, Animatable {
     var progress: Double
     var animatableData: Double {
@@ -431,58 +444,111 @@ private struct WaqarTearEffect: ViewModifier, Animatable {
         set { progress = newValue }
     }
 
-    private static func ramp(_ x: Double, _ from: Double, _ to: Double) -> Double {
+    static func ramp(_ x: Double, _ from: Double, _ to: Double) -> Double {
         let t = min(max((x - from) / (to - from), 0), 1)
         return t * t * (3 - 2 * t)
     }
 
     func body(content: Content) -> some View {
         let curl = Self.ramp(progress, 0, 0.4)
-        let rip = Self.ramp(progress, 0.2, 0.45)
-        let free = max(0, (progress - 0.4) / 0.6)
+        let rip = Self.ramp(progress, 0.25, 0.5)
+        let free = max(0, (progress - 0.45) / 0.55)
         let fall = free * free
+        let fold = CGFloat(150 * curl * (1 - 0.4 * fall))
         return content
-            // Fold shadow on the lifting corner.
+            // Shade on the side that lifts.
             .overlay {
-                LinearGradient(colors: [.clear, .clear, .black.opacity(0.22 * curl)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [.black.opacity(0.18 * curl), .clear],
+                               startPoint: .bottomLeading, endPoint: UnitPoint(x: 0.35, y: 0.65))
                     .allowsHitTesting(false)
             }
-            .mask { WaqarTornTop(depth: 7 * rip, teeth: 22) }
-            .rotation3DEffect(.degrees(48 * curl + 30 * fall), axis: (x: 1, y: -0.45, z: 0),
+            .mask { WaqarTornLeafShape(depth: CGFloat(11 * rip), fold: fold) }
+            // The folded corner: the back of the paper, mirrored over the fold line.
+            .overlay {
+                WaqarFoldFlap(fold: fold)
+                    .fill(LinearGradient(colors: [Color(hex: 0xE9E0CB), Color(hex: 0xFBF4E3), Color(hex: 0xF1E7D0)],
+                                         startPoint: .bottomLeading, endPoint: .topTrailing))
+                    .shadow(color: .black.opacity(0.25 * curl), radius: 4, x: -3, y: 3)
+                    .allowsHitTesting(false)
+            }
+            .rotation3DEffect(.degrees(18 * curl + 34 * fall), axis: (x: 1, y: -0.4, z: 0),
                               anchor: .top, perspective: 0.55)
-            .rotationEffect(.degrees(-16 * fall + 3 * rip), anchor: .topTrailing)
-            .offset(x: -50 * fall, y: 6 * rip + 560 * fall)
-            .opacity(1 - Self.ramp(progress, 0.78, 1))
+            .rotationEffect(.degrees(-18 * fall + 2 * rip), anchor: .topTrailing)
+            .offset(x: -40 * fall, y: 4 * rip + 560 * fall)
+            .opacity(1 - Self.ramp(progress, 0.8, 1))
     }
 }
 
-/// The leaf with its top edge torn along the perforation: a zigzag of `teeth` points `depth` deep.
-private struct WaqarTornTop: Shape {
+private let waqarToothJitter: [CGFloat] = [0.35, 0.8, 0.55, 1.0, 0.45, 0.7, 0.6, 0.9]
+
+/// The leaf outline while it tears: a jagged top `depth` deep and the bottom-left corner cut off by
+/// the fold. Sides and bottom reach past the leaf so its shadow is never clipped at rest.
+private struct WaqarTornLeafShape: Shape {
     var depth: CGFloat
-    var teeth: Int
-    var animatableData: CGFloat {
-        get { depth }
-        set { depth = newValue }
+    var fold: CGFloat
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(depth, fold) }
+        set { depth = newValue.first; fold = newValue.second }
     }
     func path(in rect: CGRect) -> Path {
-        // Sides and bottom reach past the leaf so its shadow is never clipped; before the rip
-        // starts the top does too.
         let bleed: CGFloat = 30
         let top = depth < 0.01 ? rect.minY - bleed : rect.minY
+        let teeth = 26
+        let step = rect.width / CGFloat(teeth)
         var p = Path()
-        p.move(to: CGPoint(x: rect.minX - bleed, y: rect.maxY + bleed))
-        p.addLine(to: CGPoint(x: rect.minX - bleed, y: top + depth))
+        p.move(to: CGPoint(x: rect.minX - bleed, y: top + depth))
         p.addLine(to: CGPoint(x: rect.minX, y: top + depth))
-        let step = rect.width / CGFloat(max(teeth, 1))
-        for i in 0..<max(teeth, 1) {
-            // Uneven teeth so the rip does not look stamped.
-            let jitter: CGFloat = [0.35, 0.8, 0.55, 1.0, 0.45, 0.7][i % 6]
-            p.addLine(to: CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: top + depth * (1 - jitter)))
+        for i in 0..<teeth {
+            p.addLine(to: CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: top + depth * (1 - waqarToothJitter[i % 8])))
             p.addLine(to: CGPoint(x: rect.minX + step * CGFloat(i + 1), y: top + depth))
         }
         p.addLine(to: CGPoint(x: rect.maxX + bleed, y: top + depth))
         p.addLine(to: CGPoint(x: rect.maxX + bleed, y: rect.maxY + bleed))
+        if fold > 0.5 {
+            p.addLine(to: CGPoint(x: rect.minX + fold, y: rect.maxY + bleed))
+            p.addLine(to: CGPoint(x: rect.minX + fold, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - fold))
+            p.addLine(to: CGPoint(x: rect.minX - bleed, y: rect.maxY - fold))
+        } else {
+            p.addLine(to: CGPoint(x: rect.minX - bleed, y: rect.maxY + bleed))
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// The folded-over corner: the bottom-left corner reflected across the fold line.
+private struct WaqarFoldFlap: Shape {
+    var fold: CGFloat
+    var animatableData: CGFloat {
+        get { fold }
+        set { fold = newValue }
+    }
+    func path(in rect: CGRect) -> Path {
+        guard fold > 0.5 else { return Path() }
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY - fold))
+        p.addLine(to: CGPoint(x: rect.minX + fold, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + fold, y: rect.maxY - fold))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Paper left under the rings by the leaves already torn off: a strip with a ragged lower edge.
+private struct WaqarLeafStub: Shape {
+    func path(in rect: CGRect) -> Path {
+        let teeth = 26
+        let step = rect.width / CGFloat(teeth)
+        let base = rect.minY + rect.height * 0.5
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: base))
+        for i in stride(from: teeth - 1, through: 0, by: -1) {
+            p.addLine(to: CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: base + rect.height * 0.5 * waqarToothJitter[i % 8]))
+            p.addLine(to: CGPoint(x: rect.minX + step * CGFloat(i), y: base))
+        }
         p.closeSubpath()
         return p
     }
