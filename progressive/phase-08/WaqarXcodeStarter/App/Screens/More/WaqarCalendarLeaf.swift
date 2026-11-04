@@ -155,14 +155,17 @@ struct WaqarCalendarLeaf: View {
         .contentShape(Rectangle())
         .onTapGesture { if !showBack && tear == 0 { openCalendar = true } }
         .simultaneousGesture(
-            DragGesture(minimumDistance: 8, coordinateSpace: .global)
+            // 24 pt, as before: a shorter distance takes the drag from the «المزيد» scroll view, which
+            // then stops scrolling (UI tests: More buttons out of reach, PR #31).
+            DragGesture(minimumDistance: 24, coordinateSpace: .global)
                 .onChanged { value in
                     guard !reduceMotion, !tearing, offset < 400 else { return }
                     let dx = value.translation.width, dy = value.translation.height
                     // A drag to the right tears the leaf, like turning the page of an Arabic book.
-                    if dx > 8 && abs(dx) > abs(dy) {
+                    if dx > 0 && abs(dx) > abs(dy) {
                         if tear == 0 { showBack = false; angle = 0 }
-                        tear = min(0.6, Double(dx) / 320)
+                        // Starts from the recognition distance so the leaf does not jump.
+                        tear = min(0.6, Double(max(0, dx - 20)) / 300)
                     } else if tear > 0 {
                         tear = 0
                     }
