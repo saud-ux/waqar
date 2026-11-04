@@ -19,7 +19,7 @@ Checks, failing with a non-zero exit code on any violation:
      (manual signed archive, no Apple upload), `signing-diagnostic.yml` (manual certificate check),
      and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` / `home-ufuq-testflight-upload.yml` /
      `testflight-5-1-upload.yml` / `testflight-6-1-upload.yml` / `testflight-7-1-upload.yml` /
-     `testflight-8-1-upload.yml`
+     `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml`
      (all manual, explicit confirmation, pinned signed IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
@@ -87,6 +87,7 @@ BUILD_5_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-5-1-upload.yml'
 BUILD_6_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-6-1-upload.yml'
 BUILD_7_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-7-1-upload.yml'
 BUILD_8_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-8-1-upload.yml'
+BUILD_9_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-9-1-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -124,6 +125,11 @@ PINNED_UPLOADS = {
         '3122beb708065b0f101545e3e76fe25cbcdcb930535412ca818d180160790251',
         "source_id = 41748472767", "artifact_id = 13284352656", 'waqar-8.1-ipa',
         "run.get('run_number') == 8", "str(app['CFBundleVersion']) == '8.1'")),
+    BUILD_9_1_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_9_1_TO_TESTFLIGHT', (
+        '41764901907', '13292002860', '4b1008d7d85aa7469ee9c6ed9293036b6d2f0265',
+        'cd492df9b2dfdaf2746a890c06a0c45edb3928fce31aa7da534c620c827bad68',
+        "source_id = 41764901907", "artifact_id = 13292002860", 'waqar-9.1-ipa',
+        "run.get('run_number') == 9", "str(app['CFBundleVersion']) == '9.1'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
