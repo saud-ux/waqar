@@ -19,7 +19,7 @@ Checks, failing with a non-zero exit code on any violation:
      (manual signed archive, no Apple upload), `signing-diagnostic.yml` (manual certificate check),
      and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` / `home-ufuq-testflight-upload.yml` /
      `testflight-5-1-upload.yml` / `testflight-6-1-upload.yml` / `testflight-7-1-upload.yml` /
-     `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml`
+     `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml` / `testflight-10-1-upload.yml`
      (all manual, explicit confirmation, pinned signed IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
@@ -88,6 +88,7 @@ BUILD_6_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-6-1-upload.yml'
 BUILD_7_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-7-1-upload.yml'
 BUILD_8_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-8-1-upload.yml'
 BUILD_9_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-9-1-upload.yml'
+BUILD_10_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-10-1-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -130,6 +131,11 @@ PINNED_UPLOADS = {
         'cd492df9b2dfdaf2746a890c06a0c45edb3928fce31aa7da534c620c827bad68',
         "source_id = 41764901907", "artifact_id = 13292002860", 'waqar-9.1-ipa',
         "run.get('run_number') == 9", "str(app['CFBundleVersion']) == '9.1'")),
+    BUILD_10_1_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_10_1_TO_TESTFLIGHT', (
+        '41841925958', '13329132569', '299ff05f851b1b93863ebf97f9388957c87f0473',
+        'bb9e20ad74642b06261c480f6c82e400263c6d75af06b567f40a650cac12c5f0',
+        "source_id = 41841925958", "artifact_id = 13329132569", 'waqar-10.1-ipa',
+        "run.get('run_number') == 10", "str(app['CFBundleVersion']) == '10.1'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
