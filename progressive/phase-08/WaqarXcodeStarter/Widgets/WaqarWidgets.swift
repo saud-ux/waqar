@@ -2,8 +2,9 @@ import SwiftUI
 import WidgetKit
 import WaqarPresentationCore
 
-/// The ten approved configurations: 4 small, 2 medium, 1 large, 3 Lock Screen. Kind identifiers
-/// and families are fixed (changing a kind would remove the user's placed widgets).
+/// The ten Phase 07 configurations (4 small, 2 medium, 1 large, 3 Lock Screen) and six added on
+/// 2026-11-03 (دعاء اليوم، حلقة الصلاة، التقويم الهجري، الختمة، آية اليوم، مواقيت القفل). Kind
+/// identifiers and families are fixed (changing a kind would remove the user's placed widgets).
 enum WaqarWidgetType: String, CaseIterable {
     case nextPrayer = "waqar.widget.nextPrayer"
     case resumeQuran = "waqar.widget.resumeQuran"
@@ -15,6 +16,12 @@ enum WaqarWidgetType: String, CaseIterable {
     case lockPrayer = "waqar.widget.lockPrayer"
     case lockQuran = "waqar.widget.lockQuran"
     case lockQibla = "waqar.widget.lockQibla"
+    case dailyDua = "waqar.widget.dailyDua"
+    case prayerRing = "waqar.widget.prayerRing"
+    case hijriDate = "waqar.widget.hijriDate"
+    case khatma = "waqar.widget.khatma"
+    case dailyVerse = "waqar.widget.dailyVerse"
+    case lockPrayerTimes = "waqar.widget.lockPrayerTimes"
 
     var arabicTitle: String {
         switch self {
@@ -28,6 +35,12 @@ enum WaqarWidgetType: String, CaseIterable {
         case .lockPrayer: return "الصلاة — شاشة القفل"
         case .lockQuran: return "القرآن — شاشة القفل"
         case .lockQibla: return "القبلة — شاشة القفل"
+        case .dailyDua: return "دعاء اليوم"
+        case .prayerRing: return "حلقة الصلاة القادمة"
+        case .hijriDate: return "التقويم الهجري"
+        case .khatma: return "تقدّم الختمة"
+        case .dailyVerse: return "آية اليوم"
+        case .lockPrayerTimes: return "مواقيت اليوم — شاشة القفل"
         }
     }
 
@@ -40,6 +53,12 @@ enum WaqarWidgetType: String, CaseIterable {
         case .prayerTimes: return "مواقيت اليوم مع الشروق والصلاة القادمة."
         case .dailyWird: return "ورد القرآن والأذكار لهذا اليوم."
         case .dailySummary: return "الصلاة القادمة، ما أُدّي اليوم، والقرآن والأذكار."
+        case .dailyDua: return "دعاء يتجدد كل يوم، من القرآن ومن حصن المسلم بعد اعتماده."
+        case .prayerRing: return "حلقة تمتلئ كلما اقترب وقت الصلاة القادمة."
+        case .hijriDate: return "التاريخ الهجري حسب تقويم أم القرى وتصحيحك."
+        case .khatma: return "نسبة الختمة وموضع القراءة."
+        case .dailyVerse: return "آية تتجدد كل يوم من المصحف الرسمي."
+        case .lockPrayerTimes: return "الصلوات الخمس لليوم على شاشة القفل."
         }
     }
 
@@ -51,20 +70,26 @@ enum WaqarWidgetType: String, CaseIterable {
         case .lockPrayer: return [.accessoryRectangular]
         case .lockQuran: return [.accessoryCircular]
         case .lockQibla: return [.accessoryInline]
+        case .dailyDua: return [.systemSmall, .systemMedium, .accessoryRectangular]
+        case .prayerRing, .hijriDate: return [.systemSmall, .accessoryCircular]
+        case .khatma: return [.systemSmall, .accessoryRectangular]
+        case .dailyVerse: return [.systemMedium]
+        case .lockPrayerTimes: return [.accessoryRectangular]
         }
     }
 
     var deepLink: WaqarDeepLink {
         switch self {
-        case .resumeQuran, .lockQuran: return .quranResume
+        case .resumeQuran, .lockQuran, .khatma: return .quranResume
         case .adhkar: return .tab(.adhkar)
         case .dailyWird: return .quranResume
         case .qibla, .lockQibla: return .qibla
-        case .nextPrayer, .prayerTimes, .dailySummary, .lockPrayer: return .tab(.home)   // D23: times on Home
+        case .nextPrayer, .prayerTimes, .dailySummary, .lockPrayer, .prayerRing, .lockPrayerTimes,
+             .dailyDua, .dailyVerse, .hijriDate: return .tab(.home)   // D23: times on Home
         }
     }
 
-    var isAccessory: Bool { families.allSatisfy { [.accessoryCircular, .accessoryRectangular, .accessoryInline].contains($0) } }
+    var isAccessory: Bool { families.allSatisfy(\.isAccessory) }
 }
 
 struct WaqarWidgetEntry: TimelineEntry {
@@ -111,9 +136,14 @@ struct WaqarWidgetProvider: TimelineProvider {
     }
 }
 
+extension WidgetFamily {
+    var isAccessory: Bool { [.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(self) }
+}
+
 struct WaqarWidgetView: View {
     let entry: WaqarWidgetEntry
     let type: WaqarWidgetType
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
         let facts = WaqarWidgetFacts(entry: entry)
@@ -122,7 +152,11 @@ struct WaqarWidgetView: View {
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(type.deepLink.url)
             .containerBackground(for: .widget) {
-                if type.isAccessory { Color.clear } else { WidgetColors.ivory }
+                if family.isAccessory {
+                    Color.clear
+                } else {
+                    waqarDailyBackground(type, family: family, facts: facts)
+                }
             }
     }
 
@@ -138,11 +172,17 @@ struct WaqarWidgetView: View {
         case .lockPrayer: LockPrayerRectangularView(facts: facts)
         case .lockQuran: LockQuranCircularView(facts: facts)
         case .lockQibla: LockQiblaInlineView()
+        case .dailyDua: DailyDuaView(facts: facts)
+        case .prayerRing: PrayerRingView(facts: facts)
+        case .hijriDate: HijriDateView(facts: facts)
+        case .khatma: KhatmaView(facts: facts)
+        case .dailyVerse: DailyVerseView(facts: facts)
+        case .lockPrayerTimes: LockPrayerTimesView(facts: facts)
         }
     }
 }
 
-/// Builds the configuration shared by all ten widgets. WidgetKit requires every `Widget`
+/// Builds the configuration shared by all the widgets. WidgetKit requires every `Widget`
 /// to have a no-argument `init()`, so each approved configuration is its own small type below.
 func waqarWidgetConfiguration(_ type: WaqarWidgetType) -> some WidgetConfiguration {
     StaticConfiguration(kind: type.rawValue, provider: WaqarWidgetProvider()) { entry in
@@ -163,6 +203,12 @@ struct DailySummaryWidget: Widget { var body: some WidgetConfiguration { waqarWi
 struct LockPrayerWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockPrayer) } }
 struct LockQuranWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockQuran) } }
 struct LockQiblaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockQibla) } }
+struct DailyDuaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.dailyDua) } }
+struct PrayerRingWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.prayerRing) } }
+struct HijriDateWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.hijriDate) } }
+struct KhatmaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.khatma) } }
+struct DailyVerseWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.dailyVerse) } }
+struct LockPrayerTimesWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockPrayerTimes) } }
 
 @main
 struct WaqarWidgetBundle: WidgetBundle {
@@ -177,6 +223,12 @@ struct WaqarWidgetBundle: WidgetBundle {
         LockPrayerWidget()
         LockQuranWidget()
         LockQiblaWidget()
+        DailyDuaWidget()
+        PrayerRingWidget()
+        HijriDateWidget()
+        KhatmaWidget()
+        DailyVerseWidget()
+        LockPrayerTimesWidget()
     }
 }
 
@@ -195,4 +247,15 @@ private let emptyEntry = WaqarWidgetEntry(date: .now, snapshot: nil)
 #Preview("الصلاة — شاشة القفل", as: .accessoryRectangular) { LockPrayerWidget() } timeline: { previewEntry; emptyEntry }
 #Preview("القرآن — شاشة القفل", as: .accessoryCircular) { LockQuranWidget() } timeline: { previewEntry; emptyEntry }
 #Preview("القبلة — شاشة القفل", as: .accessoryInline) { LockQiblaWidget() } timeline: { previewEntry }
+#Preview("دعاء اليوم", as: .systemSmall) { DailyDuaWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("دعاء اليوم — مستطيل", as: .systemMedium) { DailyDuaWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("دعاء اليوم — شاشة القفل", as: .accessoryRectangular) { DailyDuaWidget() } timeline: { previewEntry }
+#Preview("حلقة الصلاة", as: .systemSmall) { PrayerRingWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("حلقة الصلاة — شاشة القفل", as: .accessoryCircular) { PrayerRingWidget() } timeline: { previewEntry }
+#Preview("التقويم الهجري", as: .systemSmall) { HijriDateWidget() } timeline: { previewEntry }
+#Preview("التقويم الهجري — شاشة القفل", as: .accessoryCircular) { HijriDateWidget() } timeline: { previewEntry }
+#Preview("الختمة", as: .systemSmall) { KhatmaWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("الختمة — شاشة القفل", as: .accessoryRectangular) { KhatmaWidget() } timeline: { previewEntry }
+#Preview("آية اليوم", as: .systemMedium) { DailyVerseWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("مواقيت اليوم — شاشة القفل", as: .accessoryRectangular) { LockPrayerTimesWidget() } timeline: { previewEntry; emptyEntry }
 #endif

@@ -22,7 +22,8 @@ for name in ('الرئيسية','القرآن','الأذكار','القبلة','
     check(name in ui,'missing main tab '+name)
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
-check(widgets.count('{ waqarWidgetConfiguration(.')==10 and widgets.count('Widget()\n')==10,'expected 10 approved widget configs')
+# 2026-11-03: six widgets added to the ten of Phase 07 (دعاء اليوم and five more).
+check(widgets.count('{ waqarWidgetConfiguration(.')==16 and widgets.count('Widget()\n')==16,'expected 16 approved widget configs')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))

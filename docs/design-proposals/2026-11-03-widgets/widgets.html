@@ -1,0 +1,121 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#294936;--sage:#799481;--sageSoft:#E4EDE5;--ivory:#F8F6EF;--sand:#D9C9AA;--ink:#243F31;--muted:#718573;--gold:#B5873F;--heroTop:#2C6A5B;--heroBottom:#173B32;--cream:#FFF9EC}
+*{box-sizing:border-box;margin:0}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#dfe6e3;padding:30px;display:flex;gap:34px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+.screen{width:390px;height:844px;border-radius:50px;overflow:hidden;position:relative;padding:62px 16px 0;box-shadow:0 18px 50px #0003}
+.home{background:linear-gradient(170deg,#7FA79A 0%,#3E6B5F 45%,#1F3D35 100%)}
+.cap{font-weight:700;font-size:16px;color:#16302A;margin-bottom:12px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,158px);gap:34px 22px;justify-content:center}
+.w{border-radius:22px;background:var(--ivory);color:var(--ink);padding:14px;height:158px;position:relative;overflow:hidden;box-shadow:0 4px 14px #0002}
+.m{grid-column:span 2;width:338px}
+.lbl{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11.5px;color:#fff;font-weight:500}
+.cell{position:relative}
+.hd{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.hd svg{width:13px;height:13px;fill:currentColor}
+.new{position:absolute;top:-8px;left:-6px;background:var(--gold);color:#1A1407;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;z-index:2}
+.q{font-family:'Amiri Quran',serif;color:var(--forest);line-height:1.9}
+.ref{font-size:11px;color:var(--muted)}
+.hero{background:linear-gradient(160deg,var(--heroTop),var(--heroBottom));color:var(--cream)}
+.hero .hd,.hero .ref{color:#F3EAD6cc}.hero .q{color:var(--cream)}
+.ring{width:84px;height:84px}
+.bar{height:6px;border-radius:3px;background:var(--sageSoft);overflow:hidden}.bar i{display:block;height:100%;background:var(--forest)}
+/* lock */
+.lock{background:linear-gradient(175deg,#3A4D63 0%,#1C2733 55%,#0E141A 100%);color:#fff;text-align:center;padding-top:58px}
+.inline{font-size:15px;font-weight:600;opacity:.85;display:flex;justify-content:center;gap:6px;align-items:center}
+.clock{font-size:96px;font-weight:600;line-height:1;margin:2px 0 14px;letter-spacing:-2px;font-family:system-ui,sans-serif}
+.lrow{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+.acc{background:#ffffff26;backdrop-filter:blur(6px);border-radius:18px;color:#fff;position:relative}
+.rect{width:162px;height:74px;padding:9px 11px;text-align:right;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.circ{width:74px;height:74px;border-radius:50%;display:grid;place-items:center}
+.rect .t{font-size:12px;font-weight:700;opacity:.8;display:flex;gap:4px;align-items:center}
+.rect .v{font-size:15px;font-weight:700;line-height:1.35}
+.rect .s{font-size:11.5px;opacity:.75}
+.lnew{position:absolute;top:-7px;left:-4px;background:var(--gold);color:#1A1407;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px}
+.legend{width:390px;font-size:13px;color:#16302A;line-height:1.9}
+.legend b{color:var(--gold)}
+</style></head><body>
+
+<div>
+<div class="cap">الشاشة الرئيسية</div>
+<div class="screen home">
+ <div class="grid">
+  <!-- dua small -->
+  <div class="cell"><span class="new">جديد</span><div class="w" style="display:flex;flex-direction:column">
+   <div class="hd"><svg viewBox="0 0 24 24"><path d="M12 21c-3.5 0-6-2.6-6-6V8.5a1.3 1.3 0 0 1 2.6 0V12h.6V5.3a1.3 1.3 0 0 1 2.6 0V11h.6V4.3a1.3 1.3 0 0 1 2.6 0V11h.6V6.3a1.3 1.3 0 0 1 2.6 0V15c0 3.4-2.6 6-6.2 6z"/></svg>دعاء اليوم</div>
+   <div style="flex:1;display:grid;place-items:center"><div class="q" style="font-size:25px;text-align:center">رَّبِّ زِدۡنِي عِلۡمٗا</div></div>
+   <div class="ref">طه · ١١٤</div>
+  </div><div class="lbl">دعاء اليوم · صغير</div></div>
+  <!-- ring countdown small -->
+  <div class="cell"><span class="new">جديد</span><div class="w" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+   <div class="hd" style="align-self:flex-start">العدّ للصلاة</div>
+   <div style="position:relative;width:84px;height:84px;margin-top:2px">
+    <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#E4EDE5" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#294936" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70" transform="rotate(-90 50 50)"/><circle cx="50" cy="8" r="5" fill="#B5873F"/></svg>
+    <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1"><div><b style="font-size:19px;color:#294936">العصر</b><div style="font-size:11px;color:#718573">بعد ٣٨ د</div></div></div>
+   </div>
+   <div style="font-size:13px;font-weight:600">٢:٥٤ م</div>
+  </div><div class="lbl">حلقة الصلاة القادمة</div></div>
+
+  <!-- dua medium -->
+  <div class="cell m"><span class="new">جديد</span><div class="w m hero" style="display:flex;flex-direction:column">
+   <svg style="position:absolute;left:-30px;top:-30px;width:150px;opacity:.08" viewBox="0 0 100 100"><path fill="#fff" d="M50 0l10 30 30-10-20 25 30 15-32 3 12 30-30-18-30 18 12-30L0 60l30-15L10 20l30 10z"/></svg>
+   <div class="hd"><svg viewBox="0 0 24 24"><path d="M12 21c-3.5 0-6-2.6-6-6V8.5a1.3 1.3 0 0 1 2.6 0V12h.6V5.3a1.3 1.3 0 0 1 2.6 0V11h.6V4.3a1.3 1.3 0 0 1 2.6 0V11h.6V6.3a1.3 1.3 0 0 1 2.6 0V15c0 3.4-2.6 6-6.2 6z"/></svg>دعاء اليوم</div>
+   <div style="flex:1;display:grid;place-items:center"><div class="q" style="font-size:20px;text-align:center">رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةٗ وَفِي ٱلۡأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ</div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="ref">البقرة · ٢٠١</span><span class="ref">من القرآن</span></div>
+  </div><div class="lbl">دعاء اليوم · مستطيل</div></div>
+
+  <!-- hijri small -->
+  <div class="cell"><span class="new">جديد</span><div class="w" style="padding:0;display:flex;flex-direction:column">
+   <div style="background:linear-gradient(160deg,#2C6A5B,#173B32);color:#FFF9EC;text-align:center;font-size:13px;font-weight:600;padding:8px 0">جمادى الأولى</div>
+   <div style="flex:1;display:grid;place-items:center;text-align:center"><div><div style="font-size:46px;font-weight:700;color:#294936;line-height:1">٢٤</div><div style="font-size:12px;font-weight:600;margin-top:4px">الأربعاء · ١٤٤٨ هـ</div><div class="ref">٤ نوفمبر ٢٠٢٦</div></div></div>
+  </div><div class="lbl">التقويم الهجري</div></div>
+  <!-- khatma small -->
+  <div class="cell"><span class="new">جديد</span><div class="w" style="display:flex;flex-direction:column;gap:6px">
+   <div class="hd">الختمة</div>
+   <div style="font-size:34px;font-weight:700;color:#294936;line-height:1.1">٢٤٪</div>
+   <div class="bar"><i style="width:24%"></i></div>
+   <div style="font-size:12px;font-weight:600">١٤٥ من ٦٠٤ صفحة</div>
+   <div class="ref" style="margin-top:auto">سورة الأنعام · الصفحة ١٤٥</div>
+  </div><div class="lbl">تقدّم الختمة</div></div>
+
+  <!-- verse medium -->
+  <div class="cell m"><span class="new">جديد</span><div class="w m" style="display:flex;flex-direction:column;background:#FBF6EA">
+   <div style="position:absolute;inset:8px;border:1.5px solid #D9C9AA;border-radius:16px;pointer-events:none"></div>
+   <div class="hd" style="justify-content:center;color:#6E5530">۞ آية اليوم ۞</div>
+   <div style="flex:1;display:grid;place-items:center"><div class="q" style="font-size:20px;text-align:center">ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ</div></div>
+   <div class="ref" style="text-align:center">الرعد · ٢٨</div>
+  </div><div class="lbl">آية اليوم · مستطيل</div></div>
+ </div>
+</div></div>
+
+<div>
+<div class="cap">شاشة القفل</div>
+<div class="screen lock">
+ <div class="inline"><span style="position:relative">الأربعاء ٤ نوفمبر · <b>العصر ٢:٥٤ م</b></span></div>
+ <div class="clock">2:16</div>
+ <div class="lrow">
+  <div class="acc rect"><span class="lnew">جديد</span><div class="t">دعاء اليوم</div><div class="v">رَبِّ زِدْنِي عِلْمًا</div><div class="s">طه ١١٤</div></div>
+  <div class="acc circ"><span class="lnew">جديد</span><div style="position:relative;width:62px;height:62px"><svg viewBox="0 0 100 100" style="width:62px;height:62px"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff40" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="70" transform="rotate(-90 50 50)"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1.1">العصر<br><span style="font-size:10px;opacity:.8">٣٨د</span></div></div></div>
+  <div class="acc circ"><span class="lnew">جديد</span><div style="line-height:1.05"><div style="font-size:24px;font-weight:700">٢٤</div><div style="font-size:9.5px;opacity:.8">جمادى ١</div></div></div>
+ </div>
+ <div class="lrow">
+  <div class="acc rect"><div class="t">الصلاة القادمة</div><div class="v">العصر ٢:٥٤ م</div><div class="s">بعد ٣٨ دقيقة</div></div>
+  <div class="acc rect"><span class="lnew">جديد</span><div class="t">الختمة</div><div class="v">الصفحة ١٤٥</div><div style="height:5px;border-radius:3px;background:#ffffff40;margin-top:3px"><div style="width:24%;height:100%;background:#fff;border-radius:3px"></div></div></div>
+ </div>
+ <div class="lrow">
+  <div class="acc rect" style="width:336px"><span class="lnew">جديد</span><div class="t">مواقيت اليوم</div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:3px"><span>الفجر<br>٤:٥١</span><span>الظهر<br>١١:٤٥</span><span style="background:#fff;color:#111;border-radius:8px;padding:0 6px">العصر<br>٢:٥٤</span><span>المغرب<br>٥:١٧</span><span>العشاء<br>٦:٤٧</span></div></div>
+ </div>
+</div></div>
+
+<div class="legend">
+<div class="cap" style="text-align:right">الأفكار</div>
+<b>١. دعاء اليوم (طلبك):</b> صغير يعرض دعاءً قصيرًا، ومستطيل يعرض دعاءً أطول بخلفية خضراء. يتغير كل يوم.<br>
+<b>٢. حلقة الصلاة القادمة:</b> حلقة تمتلئ كلما اقترب وقت الصلاة.<br>
+<b>٣. التقويم الهجري:</b> بنفس شكل ورقة التقويم في «المزيد».<br>
+<b>٤. تقدّم الختمة:</b> النسبة والصفحات المؤكَّدة وموضع القراءة.<br>
+<b>٥. آية اليوم:</b> نفس آية الرئيسية، بإطار ورقي.<br>
+<b>شاشة القفل:</b> دعاء اليوم (مستطيل)، وحلقة الصلاة (دائري)، واليوم الهجري (دائري)، والختمة (مستطيل)، ومواقيت اليوم كلها (مستطيل عريض).<br>
+<span style="color:#526C65">المربعات بدون شارة «جديد» موجودة أصلًا في التطبيق.</span>
+</div>
+</body></html>

@@ -7,7 +7,7 @@ import WaqarQuranCore
 
 /// Home «أُفق» (owner-approved 2026-11-02, light aqua-green tone; mockup in docs/design-proposals/2026-11-02/):
 /// illustrated sky that follows the time of day → next prayer with the six daily times inside the
-/// same card → four shortcuts in one card → «وِردك اليوم»: continue reading, adhkar + khatma, verse.
+/// same card → large Qibla tile beside two shortcuts → «وِردك اليوم»: continue reading, adhkar + khatma, verse.
 /// Nothing is invented: no times without a place, adhkar stay gated, the verse is read from the
 /// bundled official text.
 struct HomeScreen: View {
@@ -15,12 +15,14 @@ struct HomeScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
+    /// Same setting as «المزيد ← المظهر» (D31); the Home button switches it between فاتح and داكن.
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     @Binding var tab: WaqarTab
     /// The day time whose distance from now is shown under the strip (tap a time; tap again to hide).
     @State private var selectedTimeID: String?
     /// Frames of the shortcut icons that fly when tapped (D20), read without re-rendering.
     @State private var revealFrames = WaqarFrameBox()
-    @State private var showPrayerTimes = false
 
     private typealias P = WaqarHorizonPalette
 
@@ -64,8 +66,6 @@ struct HomeScreen: View {
                     .accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showPrayerTimes) { PrayerScreen(embedded: true) }
-            .onChange(of: router.homeReselected) { _, _ in showPrayerTimes = false }
         }
     }
 
@@ -95,14 +95,11 @@ struct HomeScreen: View {
                     .font(.footnote)
             }
             Spacer(minLength: 8)
-            Button { open(.more) } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.title3.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .background(.black.opacity(0.18), in: Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.3)))
+            HStack(spacing: 10) {
+                appearanceButton
+                Button { open(.more) } label: { headerCircle("line.3.horizontal") }
+                    .accessibilityLabel("الإعدادات والمزيد")
             }
-            .accessibilityLabel("الإعدادات والمزيد")
         }
         .foregroundStyle(.white)
         .shadow(color: .black.opacity(0.3), radius: 6)
@@ -114,6 +111,32 @@ struct HomeScreen: View {
         .background { WaqarHorizonScene(phase: WaqarSkyPhase.current(next: session.upcoming)) }
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous))
         .padding(.horizontal, 8)
+    }
+
+    private func headerCircle(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.title3.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .background(.black.opacity(0.18), in: Circle())
+            .overlay(Circle().stroke(.white.opacity(0.3)))
+    }
+
+    /// Moon in the light mode (switches to the evening look), sun in the dark one (back to the
+    /// morning look). From «تلقائي» it switches away from whatever the iPhone shows now; «تلقائي»
+    /// can be chosen again in «المزيد ← المظهر».
+    private var appearanceButton: some View {
+        let isDark = colorScheme == .dark
+        return Button {
+            withAnimation(.easeInOut(duration: 0.35)) {
+                appearance = (isDark ? WaqarAppearance.light : WaqarAppearance.dark).rawValue
+            }
+        } label: {
+            headerCircle(isDark ? "sun.max.fill" : "moon.fill")
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .accessibilityLabel(isDark ? "الوضع الصباحي" : "الوضع المسائي")
+        .accessibilityHint(isDark ? "يبدّل إلى المظهر الفاتح" : "يبدّل إلى المظهر الداكن")
+        .accessibilityIdentifier("home.appearance")
     }
 
     // MARK: - Next prayer + day times
@@ -140,10 +163,9 @@ struct HomeScreen: View {
                 // Share of the interval since the previous time that has passed; refreshed every 30 s.
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     if let fraction = elapsedFraction(until: next.time, now: context.date) {
-                        ProgressView(value: fraction)
-                            .tint(P.accent)
+                        elapsedBar(fraction)
                             .accessibilityHidden(true)
-                            .padding(.top, 12)
+                            .padding(.top, 14)
                     }
                 }
             } else {
@@ -174,7 +196,7 @@ struct HomeScreen: View {
             .font(.largeTitle.weight(.bold))
             .accessibilityIdentifier("next.prayerName")
         // Counts down by itself; the session moves to the next prayer when this one enters.
-        // Home numbers: Noto Kufi Arabic Bold with Western digits (owner decisions D15, D19).
+        // Home numbers: Noto Kufi Arabic Bold (D19) with Arabic-Indic digits (D34).
         let countdown = WaqarCountdownText(
             target: next.time,
             font: WaqarBrandFont.numbers(size: 28, relativeTo: .title, weight: .bold,
@@ -222,6 +244,33 @@ struct HomeScreen: View {
         let total = next.timeIntervalSince(start)
         guard total > 0 else { return nil }
         return min(max(now.timeIntervalSince(start) / total, 0), 1)
+    }
+
+    /// Thin track filled from the reading start (right) with a ringed knob at «now» (D34).
+    private func elapsedBar(_ fraction: Double) -> some View {
+        GeometryReader { proxy in
+            let filled = proxy.size.width * fraction
+            ZStack(alignment: .leading) {
+                Capsule().fill(P.track).frame(height: 4)
+                Capsule().fill(P.accent).frame(width: max(4, filled), height: 4)
+                Circle()
+                    .fill(P.card)
+                    .overlay(Circle().strokeBorder(P.accent, lineWidth: 3))
+                    .frame(width: 14, height: 14)
+                    .padding(.leading, min(max(0, filled - 7), proxy.size.width - 14))
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 14)
+    }
+
+    /// «٦:٤٨» without ص/م, as in the approved card (D34); VoiceOver still reads the full time.
+    private func stripTime(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "h:mm"
+        return WaqarArabic.digits(formatter.string(from: date))
     }
 
     private var dayTimes: some View {
@@ -298,7 +347,7 @@ struct HomeScreen: View {
                 .foregroundStyle(entry.isNext ? P.onAccent.opacity(0.9) : P.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-            Text(entry.time.map { WaqarArabic.westernDigits(WaqarDates.time($0, timeZone: timeZone)) } ?? "—")
+            Text(entry.time.map(stripTime) ?? "—")
                 .font(WaqarBrandFont.numbers(size: 15, relativeTo: .subheadline, weight: .bold,
                                              fallback: .subheadline.monospacedDigit().weight(.semibold)))
                 .lineLimit(1)
@@ -331,21 +380,31 @@ struct HomeScreen: View {
 
     // MARK: - Shortcuts
 
-    /// Four shortcuts in one row, or two rows at accessibility text sizes. A plain `Grid`, not a lazy
-    /// one: a lazy grid below the fold has no buttons until it scrolls into view, which hid
-    /// «المواقيت» from VoiceOver and the UI tests at the largest text size.
+    /// Shortcuts (owner-approved 2026-11-03, docs/design-proposals/2026-11-03-shortcuts/): a large
+    /// Qibla tile on the leading side and two equal tiles stacked beside it at the same height.
+    /// «المواقيت» moved to «المزيد» (owner, 2026-11-03).
+    /// At accessibility text sizes everything stacks in one column. Plain stacks, not lazy ones: a
+    /// lazy container below the fold has no buttons until it scrolls into view, which hid
+    /// buttons from VoiceOver and the UI tests at the largest text size.
     private var quickActions: some View {
-        Grid(horizontalSpacing: 6, verticalSpacing: 14) {
+        Group {
             if typeSize.isAccessibilitySize {
-                GridRow { quranShortcut; adhkarShortcut }
-                GridRow { qiblaShortcut; prayerTimesShortcut }
+                VStack(spacing: 10) {
+                    qiblaShortcut
+                    quranShortcut
+                    adhkarShortcut
+                }
             } else {
-                GridRow { quranShortcut; adhkarShortcut; qiblaShortcut; prayerTimesShortcut }
+                HStack(spacing: 10) {
+                    qiblaShortcut
+                    VStack(spacing: 10) {
+                        quranShortcut
+                        adhkarShortcut
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 8)
-        .waqarHorizonCard()
     }
 
     private var quranShortcut: some View {
@@ -361,26 +420,10 @@ struct HomeScreen: View {
     /// D23: Qibla is a tab now.
     private var qiblaShortcut: some View {
         Button { open(.qibla, shortcut: "القبلة", symbol: "location.north.circle.fill") } label: {
-            quickLabel("القبلة", symbol: "location.north.circle.fill")
+            qiblaLabel
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.qibla")
-    }
-
-    /// The prayer screen (times, «أُدّيت», city and method) is pushed from here since D23; the push
-    /// itself is not animated, the icon flight is the transition.
-    private var prayerTimesShortcut: some View {
-        Button {
-            WaqarReveal.fly(flyingIcon("المواقيت", symbol: "clock.fill")) {
-                var transaction = Transaction()
-                transaction.disablesAnimations = true
-                withTransaction(transaction) { showPrayerTimes = true }
-            }
-        } label: {
-            quickLabel("المواقيت", symbol: "clock.fill")
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.prayerTimes")
     }
 
     /// Switches tab from Home with the icon flight (D20). `shortcut` names the tile whose icon flies;
@@ -394,23 +437,65 @@ struct HomeScreen: View {
         revealFrames.frame(title).map { WaqarReveal.FlyingIcon(frame: $0, symbol: symbol) }
     }
 
+    /// Small tile: icon chip then the title, on a white card.
     private func quickLabel(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 8) {
+        HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.title3)
+                .font(.body)
                 .foregroundStyle(P.accent)
-                .frame(width: 50, height: 50)
-                .background(P.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .frame(width: 38, height: 38)
+                .background(P.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .waqarTrackFrame(title, in: revealFrames)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.subheadline.weight(.bold))
                 .foregroundStyle(P.ink)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .waqarHorizonCard(radius: 20)
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Large Qibla tile: hero gradient, a decorative compass dial and a gold pill. The dial is drawn
+    /// only; it never shows a bearing, the Qibla screen does that from the real location.
+    private var qiblaLabel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("القبلة")
+                    .font(.headline.weight(.bold))
+                Text("اتجاه الكعبة")
+                    .font(.caption)
+                    .opacity(0.8)
+            }
+            Spacer(minLength: 12)
+            Text("حدّد الاتجاه")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color(hex: 0x1A1407))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                .background(P.gold, in: Capsule())
+        }
+        .foregroundStyle(P.onHero)
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(minHeight: typeSize.isAccessibilitySize ? 120 : 0)
+        .background(alignment: .trailing) {
+            WaqarQiblaDial()
+                .frame(width: 150, height: 150)
+                .padding(.trailing, -38)
+                .waqarTrackFrame("القبلة", in: revealFrames)
+                .accessibilityHidden(true)
+        }
+        .background(
+            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: Color(hex: 0x173B32).opacity(0.22), radius: 10, y: 6)
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     // MARK: - وِردك اليوم
@@ -566,7 +651,7 @@ struct HomeScreen: View {
     private var khatmaCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             WaqarHorizonRing(fraction: session.khatmaFraction) {
-                Text(WaqarArabic.westernDigits(WaqarArabic.progressPercent(session.khatmaFraction)))
+                Text(WaqarArabic.progressPercent(session.khatmaFraction))
                     .font(WaqarBrandFont.numbers(size: 13, relativeTo: .caption, weight: .bold,
                                                  fallback: .caption.weight(.bold)))
                     .multilineTextAlignment(.center)
@@ -595,18 +680,11 @@ struct HomeScreen: View {
 
     /// Editorial rotation, one verse per local day. Owner review pending: replace the keys freely; the
     /// text always comes from the bundled official dataset, never typed here.
-    private static let dailyVerses: [WaqarVerseKey] = [
-        WaqarVerseKey(surah: 13, ayah: 28), WaqarVerseKey(surah: 2, ayah: 152), WaqarVerseKey(surah: 94, ayah: 5),
-        WaqarVerseKey(surah: 3, ayah: 139), WaqarVerseKey(surah: 51, ayah: 56), WaqarVerseKey(surah: 29, ayah: 69),
-        WaqarVerseKey(surah: 16, ayah: 128),
-    ]
-
+    /// Same rotation as the «آية اليوم» widget (`WaqarDailyContent`).
     private var dailyVerse: WaqarVerse? {
         guard library.isAvailable else { return nil }
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let day = calendar.ordinality(of: .day, in: .era, for: .now) ?? 0
-        return library.verse(Self.dailyVerses[day % Self.dailyVerses.count])
+        let list = WaqarDailyContent.verses
+        return library.verse(list[WaqarDailyContent.dayIndex(.now, timeZone: timeZone) % list.count])
     }
 
     private var verseCard: some View {
@@ -671,5 +749,48 @@ struct HomeScreen: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Decorative compass for the Qibla tile: two rings, four ticks and a gold needle pointing up.
+private struct WaqarQiblaDial: View {
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let r = side * 0.46
+            let cream = Color(hex: 0xFFF9EC)
+            func ring(_ radius: CGFloat, _ opacity: Double, _ width: CGFloat) {
+                let rect = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
+                context.stroke(Path(ellipseIn: rect), with: .color(cream.opacity(opacity)), lineWidth: width)
+            }
+            ring(r, 0.16, 1.5)
+            ring(side * 0.34, 0.10, 1)
+            var ticks = Path()
+            for angle in stride(from: 0.0, to: 360.0, by: 90.0) {
+                let a = angle * .pi / 180
+                let outer = side * 0.48, inner = side * 0.41
+                ticks.move(to: CGPoint(x: c.x + outer * sin(a), y: c.y - outer * cos(a)))
+                ticks.addLine(to: CGPoint(x: c.x + inner * sin(a), y: c.y - inner * cos(a)))
+            }
+            context.stroke(ticks, with: .color(cream.opacity(0.35)), lineWidth: 1.5)
+            let w = side * 0.08
+            var north = Path()
+            north.move(to: CGPoint(x: c.x, y: c.y - side * 0.32))
+            north.addLine(to: CGPoint(x: c.x + w, y: c.y))
+            north.addLine(to: CGPoint(x: c.x, y: c.y - side * 0.04))
+            north.addLine(to: CGPoint(x: c.x - w, y: c.y))
+            north.closeSubpath()
+            context.fill(north, with: .color(WaqarHorizonPalette.gold))
+            var south = Path()
+            south.move(to: CGPoint(x: c.x, y: c.y + side * 0.32))
+            south.addLine(to: CGPoint(x: c.x + w, y: c.y))
+            south.addLine(to: CGPoint(x: c.x, y: c.y + side * 0.04))
+            south.addLine(to: CGPoint(x: c.x - w, y: c.y))
+            south.closeSubpath()
+            context.fill(south, with: .color(cream.opacity(0.28)))
+            let dot = side * 0.03
+            context.fill(Path(ellipseIn: CGRect(x: c.x - dot, y: c.y - dot, width: dot * 2, height: dot * 2)), with: .color(cream))
+        }
     }
 }

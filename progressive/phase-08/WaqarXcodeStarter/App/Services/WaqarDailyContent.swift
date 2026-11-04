@@ -1,0 +1,80 @@
+import Foundation
+import WaqarAdhkarCore
+import WaqarPresentationCore
+import WaqarQuranCore
+
+/// «آية اليوم» (Home and widget) and «دعاء اليوم» (widget), 2026-11-03. Both rotate by the day in the
+/// prayer location's time zone. Every text is read from approved content at run time: ayat from the
+/// bundled official mushaf, and Hisn al-Muslim duas only once they pass the release gate (D9).
+/// Nothing is typed here except the ayah numbers, and the lists need the owner's review.
+@MainActor
+enum WaqarDailyContent {
+    static let verses: [WaqarVerseKey] = [
+        WaqarVerseKey(surah: 13, ayah: 28), WaqarVerseKey(surah: 2, ayah: 152), WaqarVerseKey(surah: 94, ayah: 5),
+        WaqarVerseKey(surah: 3, ayah: 139), WaqarVerseKey(surah: 51, ayah: 56), WaqarVerseKey(surah: 29, ayah: 69),
+        WaqarVerseKey(surah: 16, ayah: 128),
+    ]
+
+    /// Ayat that are a dua from start to end (no narration before the dua), short enough for a widget.
+    static let quranDuas: [WaqarVerseKey] = [
+        WaqarVerseKey(surah: 37, ayah: 100),   // رب هب لي من الصالحين
+        WaqarVerseKey(surah: 14, ayah: 41),    // ربنا اغفر لي ولوالدي
+        WaqarVerseKey(surah: 3, ayah: 8),      // ربنا لا تزغ قلوبنا
+        WaqarVerseKey(surah: 26, ayah: 83),    // رب هب لي حكما
+        WaqarVerseKey(surah: 14, ayah: 40),    // رب اجعلني مقيم الصلاة
+        WaqarVerseKey(surah: 3, ayah: 53),     // ربنا آمنا بما أنزلت
+        WaqarVerseKey(surah: 60, ayah: 5),     // ربنا لا تجعلنا فتنة
+        WaqarVerseKey(surah: 3, ayah: 194),    // ربنا وآتنا ما وعدتنا
+    ]
+
+    /// Longest Hisn al-Muslim text that still fits the medium widget.
+    static let maxDuaLength = 160
+
+    /// Days since a fixed origin in `timeZone`, so every screen and widget picks the same item.
+    static func dayIndex(_ date: Date, timeZone: TimeZone) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+    }
+
+    struct Dua { let text: String; let reference: String; let isQuran: Bool }
+
+    /// The rotation: Quran duas, then released Hisn al-Muslim duas (none until the gate opens).
+    static func duas(verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,
+                     adhkar: AdhkarCatalog?) -> [Dua] {
+        let quran = quranDuas.compactMap { key -> Dua? in
+            guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
+            return Dua(text: WaqarQuranLibrary.displayText(ayah.uthmaniText),
+                       reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true)
+        }
+        let hisn = (adhkar?.releasedItems(in: .variousDuas, verifiedQuranCorpus: false) ?? []).compactMap { item -> Dua? in
+            guard let body = item.bodyAr?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !body.isEmpty, body.count <= maxDuaLength else { return nil }
+            return Dua(text: body, reference: "حصن المسلم", isQuran: false)
+        }
+        return quran + hisn
+    }
+
+    /// One entry per day from `now` for `days` days, written into the widget snapshot.
+    static func widgetTexts(now: Date, days: Int = 7, timeZone: TimeZone,
+                            verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,
+                            adhkar: AdhkarCatalog?) -> [WaqarWidgetDailyText] {
+        let duaList = duas(verse: verse, surahName: surahName, adhkar: adhkar)
+        let verseList = verses.compactMap { key -> (String, String)? in
+            guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
+            return (WaqarQuranLibrary.displayText(ayah.uthmaniText), "\(name) \(WaqarArabic.digits(key.ayah))")
+        }
+        guard !duaList.isEmpty || !verseList.isEmpty else { return [] }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return (0..<days).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: now) else { return nil }
+            let index = dayIndex(date, timeZone: timeZone)
+            let dua = duaList.isEmpty ? nil : duaList[index % duaList.count]
+            let ayah = verseList.isEmpty ? nil : verseList[index % verseList.count]
+            return WaqarWidgetDailyText(localDay: WaqarWidgetTimeline.dayString(date, timeZone: timeZone),
+                                        dua: dua?.text, duaReference: dua?.reference, duaIsQuran: dua?.isQuran ?? false,
+                                        verse: ayah?.0, verseReference: ayah?.1)
+        }
+    }
+}

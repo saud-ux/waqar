@@ -5,6 +5,7 @@ import WidgetKit
 import WaqarLocalStateCore
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarQuranCore
 
 /// Reminder timing the user can change in the notification settings. Daily Quran and Friday
 /// reminders have no default hour: they stay unscheduled until the user picks one.
@@ -55,6 +56,7 @@ final class WaqarSession: ObservableObject {
     private(set) var cityCatalog: WaqarCityCatalog?
     /// Supplies the official surah name for the daily-Quran reminder (set by the app root).
     var surahName: @MainActor (Int) -> String? = { _ in nil }
+    var verseText: @MainActor (WaqarVerseKey) -> WaqarVerse? = { _ in nil }
 
     private var store: WaqarLocalStateStore?
     private let driver = WaqarLocationDriver()
@@ -628,7 +630,11 @@ final class WaqarSession: ObservableObject {
                                                         performedToday: performed, readingPosition: readingPosition,
                                                         surahName: readingPosition.flatMap { surahName($0.surahNumber) },
                                                         khatmaPagesConfirmed: confirmedPages,
-                                                        adhkarReleased: WaqarContentCatalogs.hasReleasedAdhkar)
+                                                        adhkarReleased: WaqarContentCatalogs.hasReleasedAdhkar,
+                                                        dailyTexts: WaqarDailyContent.widgetTexts(
+                                                            now: Date(), timeZone: currentTimeZone, verse: verseText,
+                                                            surahName: surahName, adhkar: WaqarContentCatalogs.sharedAdhkar),
+                                                        hijriDayOffset: WaqarHijriCalendar.savedOffset)
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot

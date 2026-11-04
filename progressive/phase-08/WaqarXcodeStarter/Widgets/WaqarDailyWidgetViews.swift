@@ -1,0 +1,711 @@
+import SwiftUI
+import WidgetKit
+import WaqarPresentationCore
+
+// Widgets added 2026-11-03 (mockups in docs/design-proposals/2026-11-03-widgets/): «دعاء اليوم»,
+// «حلقة الصلاة», «التقويم الهجري», «الختمة», «آية اليوم» and «مواقيت اليوم» on the Lock Screen.
+// Texts come only from the snapshot the app writes (official mushaf, released adhkar); without
+// it each widget says so instead of showing a made-up text.
+
+/// PostScript name of the official mushaf font bundled in the extension (same file as the app).
+private let mushafFont = "kfgqpchafsv3"
+
+extension WaqarWidgetFacts {
+    var dailyText: WaqarWidgetDailyText? { snapshot.flatMap { WaqarWidgetTimeline.dailyText(in: $0, at: entry.date) } }
+    var previous: WaqarPrayerWidgetTime? { snapshot.flatMap { WaqarWidgetTimeline.previousPrayer(in: $0, at: entry.date) } }
+}
+
+enum WidgetHero {
+    static let top = Color(red: 44.0/255.0, green: 106.0/255.0, blue: 91.0/255.0)
+    static let bottom = Color(red: 23.0/255.0, green: 59.0/255.0, blue: 50.0/255.0)
+    static let cream = Color(red: 1.0, green: 249.0/255.0, blue: 236.0/255.0)
+    static let gold = Color(red: 181.0/255.0, green: 135.0/255.0, blue: 63.0/255.0)
+    static let lightGold = Color(red: 217.0/255.0, green: 181.0/255.0, blue: 110.0/255.0)
+    static let paper = Color(red: 251.0/255.0, green: 246.0/255.0, blue: 234.0/255.0)
+    static let arch = Color(red: 1.0, green: 253.0/255.0, blue: 247.0/255.0)
+    static let goldSoft = Color(red: 243.0/255.0, green: 234.0/255.0, blue: 214.0/255.0)
+    static let goldInk = Color(red: 110.0/255.0, green: 85.0/255.0, blue: 48.0/255.0)
+    static var gradient: LinearGradient {
+        LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+/// A dua or ayah: the mushaf font for Quran text, the system font for Hisn al-Muslim.
+struct DuaText: View {
+    let text: String
+    let isQuran: Bool
+    let size: CGFloat
+    var body: some View {
+        Text(text)
+            .font(isQuran ? .custom(mushafFont, size: size) : .system(size: size * 0.8, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineSpacing(isQuran ? 4 : 2)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Ornaments (drawn, decorative only)
+
+/// Eight-point star lattice, faint, tiled over the whole widget.
+struct StarLattice: View {
+    var color: Color
+    var opacity: Double
+    var body: some View {
+        Canvas { context, size in
+            let cell: CGFloat = 34
+            var path = Path()
+            var y: CGFloat = 0
+            while y < size.height + cell {
+                var x: CGFloat = 0
+                while x < size.width + cell {
+                    let c = CGPoint(x: x + cell / 2, y: y + cell / 2)
+                    for rotation in [0.0, Double.pi / 4] {
+                        let r: CGFloat = 8.5
+                        let corners = (0..<4).map { i -> CGPoint in
+                            let a = rotation + Double(i) * .pi / 2 + .pi / 4
+                            return CGPoint(x: c.x + r * CGFloat(cos(a)), y: c.y + r * CGFloat(sin(a)))
+                        }
+                        path.addLines(corners + [corners[0]])
+                    }
+                    x += cell
+                }
+                y += cell
+            }
+            context.stroke(path, with: .color(color.opacity(opacity)), lineWidth: 0.8)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Mihrab arch: straight sides, pointed top, open at the bottom.
+struct ArchShape: Shape {
+    var topInset: CGFloat
+    var sideInset: CGFloat
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let left = rect.minX + sideInset, right = rect.maxX - sideInset
+        let shoulder = rect.minY + topInset + rect.height * 0.28
+        p.move(to: CGPoint(x: left, y: rect.maxY + 2))
+        p.addLine(to: CGPoint(x: left, y: shoulder))
+        p.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY + topInset), control: CGPoint(x: left, y: rect.minY + topInset + 6))
+        p.addQuadCurve(to: CGPoint(x: right, y: shoulder), control: CGPoint(x: right, y: rect.minY + topInset + 6))
+        p.addLine(to: CGPoint(x: right, y: rect.maxY + 2))
+        return p
+    }
+}
+
+/// Small rosette for the corners of the verse frame.
+struct Rosette: View {
+    var body: some View {
+        ZStack {
+            Rectangle().stroke(lineWidth: 1.1).frame(width: 9, height: 9)
+            Rectangle().stroke(lineWidth: 1.1).frame(width: 9, height: 9).rotationEffect(.degrees(45))
+            Circle().stroke(lineWidth: 1.1).frame(width: 4, height: 4)
+        }
+        .foregroundStyle(WidgetHero.gold)
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
+    }
+}
+
+/// City and mosque silhouette along the bottom of the night sky.
+struct SkylineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width / 158, h = rect.height, b = rect.maxY
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: b))
+        let steps: [(CGFloat, CGFloat)] = [(0, 18), (12, 18), (12, 28), (20, 28), (20, 34), (25, 42), (30, 34), (30, 28),
+                                           (36, 28), (36, 18), (50, 18), (50, 26)]
+        for (x, y) in steps { p.addLine(to: CGPoint(x: rect.minX + x * w, y: b - y)) }
+        p.addArc(center: CGPoint(x: rect.minX + 64 * w, y: b - 26), radius: 14 * w,
+                 startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+        let rest: [(CGFloat, CGFloat)] = [(78, 18), (92, 18), (92, 30), (102, 30), (102, 18), (120, 18), (120, 24),
+                                          (128, 24), (128, 18), (158, 18), (158, 0)]
+        for (x, y) in rest { p.addLine(to: CGPoint(x: rect.minX + x * w, y: b - y)) }
+        p.closeSubpath()
+        _ = h
+        return p
+    }
+}
+
+/// The moon for a Hijri day: thin crescent at the start, full on the 14th–15th, waning after.
+/// Derived from the date only; decorative, not an astronomical reading.
+struct MoonGlyph: View {
+    let hijriDay: Int
+    var lit: Color = WidgetHero.cream
+    var body: some View {
+        Canvas { context, size in
+            let r = min(size.width, size.height) / 2
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+            context.fill(disc, with: .color(lit.opacity(0.18)))
+            let day = Double(min(max(hijriDay, 1), 30))
+            let waxing = day <= 15
+            let k = waxing ? day / 15 : (30 - day) / 15          // 0 new … 1 full
+            let shift = CGFloat(k) * r * 2 * (waxing ? -1 : 1)   // shadow slides off the lit side
+            var shadow = Path(ellipseIn: CGRect(x: c.x - r + shift, y: c.y - r, width: r * 2, height: r * 2))
+            shadow.addPath(disc)
+            context.clip(to: disc)
+            context.fill(shadow, with: .color(lit), style: FillStyle(eoFill: true))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Full-bleed backgrounds of the 2026-11-03 widgets, drawn behind the content margins.
+@ViewBuilder
+func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: WaqarWidgetFacts) -> some View {
+    switch (type, family) {
+    case (.dailyDua, .systemMedium):
+        ZStack {
+            WidgetHero.gradient
+            StarLattice(color: WidgetHero.lightGold, opacity: 0.10)
+            ArchShape(topInset: 30, sideInset: 34).stroke(WidgetHero.lightGold.opacity(0.45), lineWidth: 1.3)
+            ArchShape(topInset: 39, sideInset: 44).stroke(WidgetHero.lightGold.opacity(0.2), lineWidth: 1)
+            VStack { Lantern().frame(width: 16, height: 24).padding(.top, 31); Spacer() }
+        }
+    case (.dailyDua, _):
+        ZStack {
+            WidgetHero.paper
+            StarLattice(color: WidgetHero.gold, opacity: 0.12)
+            ArchShape(topInset: 28, sideInset: 20).fill(WidgetHero.arch)
+            ArchShape(topInset: 28, sideInset: 20).stroke(WidgetColors.sand, lineWidth: 1.4)
+        }
+    case (.prayerRing, .systemSmall):
+        let sky = WidgetSky(prayer: facts.next?.name)
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: sky.colors, startPoint: .top, endPoint: .bottom)
+            if sky.stars { StarField() }
+            if sky.sun {
+                Circle().fill(Color(red: 1.0, green: 194.0/255.0, blue: 122.0/255.0).opacity(0.8))
+                    .frame(width: 32, height: 32)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 26).padding(.bottom, 14)
+            }
+            SkylineShape().fill(sky.city).frame(height: 44)
+        }
+    case (.hijriDate, _):
+        VStack(spacing: 0) {
+            WidgetHero.gradient.frame(height: 40)
+            WidgetHero.paper
+        }
+    case (.dailyVerse, _):
+        ZStack {
+            WidgetHero.paper
+            RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WidgetColors.sand, lineWidth: 1.5).padding(7)
+            RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(WidgetColors.sand.opacity(0.55), lineWidth: 1).padding(11)
+            VStack {
+                HStack { Rosette(); Spacer(); Rosette() }
+                Spacer()
+                HStack { Rosette(); Spacer(); Rosette() }
+            }
+            .padding(3)
+        }
+    default:
+        WidgetColors.ivory
+    }
+}
+
+/// Sky behind the prayer ring, following the next prayer like the Home sky: dawn before Fajr,
+/// day before Dhuhr and Asr, sunset before Maghrib, night before Isha.
+struct WidgetSky {
+    let colors: [Color]
+    let city: Color
+    let stars: Bool
+    let sun: Bool
+    /// Text on the sky: dark ink on the bright day sky, cream otherwise.
+    let ink: Color
+    let ring: Color
+
+    init(prayer: String?) {
+        func rgb(_ hex: UInt32) -> Color {
+            Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        switch prayer {
+        case "الفجر":
+            colors = [rgb(0x0F1A38), rgb(0x36396A), rgb(0x9A7896), rgb(0xE6B097)]
+            city = rgb(0x1E2440).opacity(0.85); stars = true; sun = false
+            ink = WidgetHero.cream; ring = WidgetHero.lightGold
+        case "الظهر", "العصر":
+            colors = [rgb(0x2A6896), rgb(0x5B9AC3), rgb(0xCFE3EA)]
+            city = rgb(0x3A5A4A).opacity(0.75); stars = false; sun = false
+            ink = WidgetHero.cream; ring = WidgetHero.lightGold
+        case "المغرب":
+            colors = [rgb(0x2A2A4E), rgb(0x7A4A64), rgb(0xD7775A), rgb(0xF2B36E)]
+            city = rgb(0x3A2A3A).opacity(0.85); stars = false; sun = true
+            ink = WidgetHero.cream; ring = WidgetHero.cream
+        default:
+            colors = [rgb(0x1B2B4A), rgb(0x3B3F6E), rgb(0x8E6A86)]
+            city = rgb(0x0F1A2E).opacity(0.85); stars = true; sun = false
+            ink = WidgetHero.cream; ring = WidgetHero.lightGold
+        }
+    }
+}
+
+struct StarField: View {
+    var body: some View {
+        Canvas { context, size in
+            let points: [(CGFloat, CGFloat, CGFloat)] = [(0.13, 0.19, 1.1), (0.88, 0.14, 1.3), (0.81, 0.38, 0.9),
+                                                         (0.19, 0.5, 0.9), (0.55, 0.08, 0.8), (0.95, 0.55, 0.7)]
+            for (x, y, r) in points {
+                context.fill(Path(ellipseIn: CGRect(x: x * size.width - r, y: y * size.height - r, width: r * 2, height: r * 2)),
+                             with: .color(.white.opacity(0.85)))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Hanging lantern at the top of the mihrab arch.
+struct Lantern: View {
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            let gold = GraphicsContext.Shading.color(WidgetHero.lightGold)
+            var cord = Path(); cord.move(to: CGPoint(x: w / 2, y: 0)); cord.addLine(to: CGPoint(x: w / 2, y: h * 0.15))
+            context.stroke(cord, with: gold, lineWidth: 1)
+            var cap = Path()
+            cap.addLines([CGPoint(x: w * 0.2, y: h * 0.25), CGPoint(x: w * 0.8, y: h * 0.25),
+                          CGPoint(x: w * 0.68, y: h * 0.35), CGPoint(x: w * 0.32, y: h * 0.35)])
+            cap.closeSubpath()
+            context.fill(cap, with: gold)
+            var body = Path()
+            body.addLines([CGPoint(x: w * 0.25, y: h * 0.35), CGPoint(x: w * 0.75, y: h * 0.35), CGPoint(x: w * 0.85, y: h * 0.6),
+                           CGPoint(x: w / 2, y: h * 0.78), CGPoint(x: w * 0.15, y: h * 0.6)])
+            body.closeSubpath()
+            context.fill(body, with: .color(WidgetHero.lightGold.opacity(0.9)))
+            var glow = Path()
+            glow.addLines([CGPoint(x: w * 0.4, y: h * 0.42), CGPoint(x: w * 0.6, y: h * 0.42), CGPoint(x: w * 0.65, y: h * 0.58),
+                           CGPoint(x: w / 2, y: h * 0.68), CGPoint(x: w * 0.35, y: h * 0.58)])
+            glow.closeSubpath()
+            context.fill(glow, with: .color(Color(red: 1.0, green: 231.0/255.0, blue: 168.0/255.0)))
+            context.fill(Path(ellipseIn: CGRect(x: w / 2 - 1.5, y: h * 0.84, width: 3, height: 3)), with: gold)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ring of 30 segments, one per juz', filled by the confirmed khatma pages; the segment in progress
+/// is gold. The segments mark the fraction only, not real juz' boundaries.
+struct SegmentedRing: View {
+    let fraction: Double
+    var filled: Color = WidgetColors.forest
+    var empty: Color = WidgetColors.sageSoft
+    var body: some View {
+        Canvas { context, size in
+            let lineWidth: CGFloat = 8
+            let r = min(size.width, size.height) / 2 - lineWidth / 2
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let done = fraction * 30
+            for i in 0..<30 {
+                let start = -90 + Double(i) * 12 + 2.5
+                var arc = Path()
+                arc.addArc(center: c, radius: r, startAngle: .degrees(start), endAngle: .degrees(start + 7), clockwise: false)
+                let color: Color = Double(i) + 1 <= done ? filled : (Double(i) < done ? WidgetHero.gold : empty)
+                context.stroke(arc, with: .color(color), lineWidth: lineWidth)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// «◆ title ◆» header in gold, centred.
+struct OrnateHeader: View {
+    let title: String
+    var color: Color = WidgetHero.goldInk
+    var body: some View {
+        HStack(spacing: 5) {
+            Diamond(); Text(title).font(.caption2.weight(.semibold)); Diamond()
+        }
+        .foregroundStyle(color)
+        .frame(maxWidth: .infinity)
+    }
+    private struct Diamond: View {
+        var body: some View {
+            Rectangle().fill(WidgetHero.gold).frame(width: 5, height: 5).rotationEffect(.degrees(45)).accessibilityHidden(true)
+        }
+    }
+}
+
+// MARK: - دعاء اليوم (small, medium, Lock Screen rectangular)
+
+struct DailyDuaView: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .accessoryRectangular: lock
+        case .systemMedium: medium
+        default: small
+        }
+    }
+
+    private var small: some View {
+        VStack(spacing: 2) {
+            OrnateHeader(title: "دعاء اليوم")
+                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
+            if let text = facts.dailyText, let dua = text.dua {
+                DuaText(text: dua, isQuran: text.duaIsQuran, size: 19)
+                    .foregroundStyle(WidgetColors.forest)
+                    .padding(.horizontal, 10)
+                    .padding(.top, 10)
+                if let reference = text.duaReference {
+                    Text(reference)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(WidgetHero.goldInk)
+                        .lineLimit(1)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 1)
+                        .background(WidgetHero.goldSoft, in: Capsule())
+                        .overlay(Capsule().stroke(WidgetColors.sand, lineWidth: 1))
+                }
+            } else {
+                Spacer(minLength: 0)
+                EmptyHint(text: "افتح وقار ليظهر دعاء اليوم.").multilineTextAlignment(.center)
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var medium: some View {
+        VStack(spacing: 2) {
+            OrnateHeader(title: "دعاء اليوم", color: WidgetHero.lightGold)
+                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
+            if let text = facts.dailyText, let dua = text.dua {
+                DuaText(text: dua, isQuran: text.duaIsQuran, size: 20)
+                    .foregroundStyle(WidgetHero.cream)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 16)
+                if let reference = text.duaReference {
+                    Text(reference).font(.system(size: 10.5)).foregroundStyle(WidgetHero.goldSoft.opacity(0.8)).lineLimit(1)
+                }
+            } else {
+                Spacer(minLength: 0)
+                Text("افتح وقار ليظهر دعاء اليوم.").font(.caption).foregroundStyle(WidgetHero.cream.opacity(0.8))
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var lock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label("دعاء اليوم", systemImage: "sparkle").font(.caption2.weight(.semibold)).widgetAccentable()
+            if let text = facts.dailyText, let dua = text.dua {
+                Text(dua)
+                    .font(text.duaIsQuran ? .custom(mushafFont, size: 15) : .caption.weight(.semibold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                if let reference = text.duaReference { Text(reference).font(.system(size: 10)).opacity(0.7).lineLimit(1) }
+            } else {
+                Text("افتح وقار ليظهر الدعاء").font(.caption).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - حلقة الصلاة القادمة (small, Lock Screen circular)
+
+struct PrayerRingView: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        if family == .accessoryCircular { lock } else { small }
+    }
+
+    /// From the last prayer that passed to the next one, drawn by the system so it moves on its own.
+    @ViewBuilder private func ring(_ tint: Color) -> some View {
+        if let next = facts.next, let previous = facts.previous, previous.time < next.time {
+            ProgressView(timerInterval: previous.time...next.time, countsDown: false) {
+                EmptyView()
+            } currentValueLabel: {
+                EmptyView()
+            }
+            .progressViewStyle(.circular)
+            .tint(tint)
+        } else {
+            Circle().stroke(tint.opacity(0.3), lineWidth: 6)
+        }
+    }
+
+    private var small: some View {
+        let sky = WidgetSky(prayer: facts.next?.name)
+        return VStack(spacing: 4) {
+            HStack {
+                Text("الصلاة القادمة").font(.system(size: 11, weight: .semibold)).opacity(0.85)
+                Spacer(minLength: 0)
+                if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
+                else if let next = facts.next, let clock = facts.clock(next.time) {
+                    Text(clock).font(.system(size: 11, weight: .bold))
+                }
+            }
+            if let next = facts.next {
+                ZStack {
+                    ring(sky.ring)
+                    VStack(spacing: 0) {
+                        Text(next.name).font(.system(size: 20, weight: .bold)).minimumScaleFactor(0.7)
+                        Countdown(to: next.time, font: .system(size: 11))
+                            .multilineTextAlignment(.center)
+                            .opacity(0.85)
+                    }
+                    .padding(.horizontal, 12)
+                }
+                .frame(width: 92, height: 92)
+                Spacer(minLength: 0)
+            } else {
+                Spacer(minLength: 0)
+                Text("افتح وقار لتحديد مدينتك وتحديث المواقيت.").font(.caption).multilineTextAlignment(.center)
+                Spacer(minLength: 0)
+            }
+        }
+        .foregroundStyle(sky.ink)
+    }
+
+    private var lock: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let next = facts.next {
+                ring(.primary).padding(3)
+                Text(next.name).font(.caption2.weight(.bold)).minimumScaleFactor(0.6).padding(7)
+            } else {
+                Image(systemName: "clock")
+            }
+        }
+        .accessibilityLabel(facts.next.map { "الصلاة القادمة " + $0.name } ?? "المواقيت غير محدّثة")
+    }
+}
+
+// MARK: - التقويم الهجري (small, Lock Screen circular)
+
+/// Umm al-Qura on the device, in the prayer location's zone, with the user's correction (D29).
+struct WidgetHijriDate {
+    let dayNumber: Int
+    let day: String
+    let month: String
+    let year: String
+    let weekday: String
+    let gregorian: String
+    /// Hijri day numbers from three days before to three days after, today in the middle.
+    let week: [Int]
+
+    init(date: Date, zone: TimeZone, offset: Int) {
+        var gregorianCalendar = Calendar(identifier: .gregorian)
+        gregorianCalendar.timeZone = zone
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = zone
+        func hijriDay(_ shift: Int) -> Int {
+            let shifted = gregorianCalendar.date(byAdding: .day, value: offset + shift, to: date) ?? date
+            return hijri.component(.day, from: shifted)
+        }
+        let shifted = gregorianCalendar.date(byAdding: .day, value: offset, to: date) ?? date
+        let parts = hijri.dateComponents([.day, .year], from: shifted)
+        dayNumber = parts.day ?? 1
+        day = WaqarArabic.digits(dayNumber)
+        year = WaqarArabic.digits(parts.year ?? 1)
+        week = (-3...3).map(hijriDay)
+        let monthFormatter = DateFormatter()
+        monthFormatter.calendar = hijri
+        monthFormatter.locale = WaqarArabic.locale
+        monthFormatter.timeZone = zone
+        monthFormatter.dateFormat = "MMMM"
+        month = monthFormatter.string(from: shifted)
+        let plain = DateFormatter()
+        plain.calendar = gregorianCalendar
+        plain.locale = WaqarArabic.locale
+        plain.timeZone = zone
+        plain.dateFormat = "EEEE"
+        weekday = plain.string(from: date)
+        plain.dateFormat = "d MMMM y"
+        gregorian = plain.string(from: date)
+    }
+}
+
+struct HijriDateView: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.widgetFamily) private var family
+
+    private var hijri: WidgetHijriDate {
+        WidgetHijriDate(date: facts.entry.date, zone: facts.zone ?? .current, offset: facts.snapshot?.hijriDayOffset ?? 0)
+    }
+
+    var body: some View {
+        if family == .accessoryCircular { lock } else { small }
+    }
+
+    private var small: some View {
+        let h = hijri
+        return VStack(spacing: 0) {
+            // Sits on the green band drawn by the background (40 pt).
+            HStack {
+                Text(h.month).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                MoonGlyph(hijriDay: h.dayNumber).frame(width: 20, height: 20)
+            }
+            .foregroundStyle(WidgetHero.cream)
+            .frame(height: 22)
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                Text(h.day).font(.system(size: 40, weight: .bold)).foregroundStyle(WidgetColors.forest)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(h.weekday).font(.system(size: 12, weight: .bold)).foregroundStyle(WidgetColors.ink)
+                    Text(h.year + " هـ").font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
+                }
+            }
+            HStack(spacing: 0) {
+                ForEach(Array(h.week.enumerated()), id: \.offset) { index, number in
+                    Text(WaqarArabic.digits(number))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(index == 3 ? WidgetHero.cream : WidgetColors.muted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 1)
+                        .background { if index == 3 { RoundedRectangle(cornerRadius: 5).fill(WidgetColors.forest) } }
+                }
+            }
+            .padding(.top, 4)
+            Text(h.gregorian).font(.system(size: 10)).foregroundStyle(WidgetColors.muted).lineLimit(1).padding(.top, 3)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(h.weekday + " " + h.day + " " + h.month + " " + h.year + " هـ، " + h.gregorian)
+    }
+
+    private var lock: some View {
+        let h = hijri
+        return ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                MoonGlyph(hijriDay: h.dayNumber, lit: .white).frame(width: 12, height: 12)
+                Text(h.day).font(.title3.weight(.bold))
+                Text(h.month).font(.system(size: 9, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .padding(4)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(h.day + " " + h.month)
+    }
+}
+
+// MARK: - الختمة (small, Lock Screen rectangular)
+
+struct KhatmaView: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.widgetFamily) private var family
+    private var pages: Int { facts.snapshot?.khatmaPagesConfirmed ?? 0 }
+    private var percent: String { WaqarArabic.progressPercent(Double(pages) / 604) }
+    private var surah: String? { facts.snapshot?.quranSurahName.map { "سورة " + $0 } }
+
+    var body: some View {
+        if family == .accessoryRectangular { lock } else { small }
+    }
+
+    private var small: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 5) {
+                Rectangle().fill(WidgetHero.gold).frame(width: 5, height: 5).rotationEffect(.degrees(45))
+                Text("الختمة").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WidgetColors.muted)
+                Spacer(minLength: 0)
+                if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
+            }
+            ZStack {
+                SegmentedRing(fraction: Double(pages) / 604)
+                Text(percent).font(.system(size: 19, weight: .bold)).foregroundStyle(WidgetColors.forest)
+            }
+            .frame(width: 84, height: 84)
+            Spacer(minLength: 0)
+            Text(surah ?? "لم تبدأ القراءة بعد")
+                .font(.system(size: 12, weight: .bold)).foregroundStyle(WidgetColors.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(WaqarArabic.digits(pages) + " من ٦٠٤ صفحة").font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("الختمة " + percent + "، " + WaqarArabic.digits(pages) + " من ٦٠٤ صفحة")
+    }
+
+    private var lock: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("الختمة · " + percent).font(.caption2.weight(.semibold)).widgetAccentable()
+            Text(surah ?? "لم تبدأ بعد").font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            ProgressView(value: Double(pages), total: 604)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - آية اليوم (medium)
+
+struct DailyVerseView: View {
+    let facts: WaqarWidgetFacts
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("آية اليوم")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(WidgetHero.goldInk)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 1)
+                .background(WidgetHero.goldSoft, in: Capsule())
+                .overlay(Capsule().stroke(WidgetColors.sand, lineWidth: 1))
+                .frame(maxWidth: .infinity)
+                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
+            if let text = facts.dailyText, let verse = text.verse {
+                DuaText(text: verse, isQuran: true, size: 19).foregroundStyle(WidgetColors.forest).padding(.horizontal, 8)
+                if let reference = text.verseReference {
+                    HStack(spacing: 6) {
+                        Rectangle().fill(WidgetColors.sand).frame(width: 26, height: 1)
+                        Text("سورة " + reference).font(.system(size: 10.5)).foregroundStyle(WidgetHero.goldInk)
+                        Rectangle().fill(WidgetColors.sand).frame(width: 26, height: 1)
+                    }
+                }
+            } else {
+                Spacer(minLength: 0)
+                EmptyHint(text: "افتح وقار لتظهر آية اليوم من المصحف الرسمي.")
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+// MARK: - مواقيت اليوم (Lock Screen rectangular)
+
+struct LockPrayerTimesView: View {
+    let facts: WaqarWidgetFacts
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("مواقيت اليوم").font(.caption2.weight(.semibold)).widgetAccentable()
+            if let today = facts.today, let zone = facts.zone {
+                HStack(spacing: 2) {
+                    ForEach(today.prayers, id: \.name) { prayer in
+                        let isNext = prayer.name == facts.next?.name && prayer.time == facts.next?.time
+                        let isPast = prayer.time < facts.entry.date
+                        VStack(spacing: 0) {
+                            Text(prayer.name).font(.system(size: 9, weight: .semibold))
+                            Text(shortTime(prayer.time, zone: zone)).font(.system(size: 10, weight: .bold).monospacedDigit())
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 1)
+                        .opacity(isPast && !isNext ? 0.6 : 1)
+                        .background {
+                            if isNext { RoundedRectangle(cornerRadius: 6).fill(.primary.opacity(0.3)) }
+                        }
+                    }
+                }
+            } else {
+                Text("افتح وقار لتحديث المواقيت").font(.caption).lineLimit(2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "٢:٥٤" without the ص/م marker, to fit five times in one row.
+    private func shortTime(_ date: Date, zone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = zone
+        formatter.dateFormat = "h:mm"
+        return formatter.string(from: date)
+    }
+}

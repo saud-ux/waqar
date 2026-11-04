@@ -3,13 +3,14 @@ import WaqarLocalStateCore
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// Builds the App Group snapshot the ten widgets read (Phase 07). Only real, computed values go in:
+/// Builds the App Group snapshot the widgets read (Phase 07). Only real, computed values go in:
 /// no days → no prayer data; no reading position → no Quran position; adhkar stay gated until an
 /// approved text exists. Times are absolute instants; widgets format them in `timeZone`.
 enum WaqarWidgetSnapshotBuilder {
     static func build(now: Date, days: [WaqarPrayerDay], timeZone: TimeZone, city: String?,
                       performedToday: Set<WaqarPrayer>, readingPosition: WaqarQuranReadingPosition?,
-                      surahName: String?, khatmaPagesConfirmed: Int, adhkarReleased: Bool) -> WaqarWidgetSnapshot {
+                      surahName: String?, khatmaPagesConfirmed: Int, adhkarReleased: Bool,
+                      dailyTexts: [WaqarWidgetDailyText] = [], hijriDayOffset: Int = 0) -> WaqarWidgetSnapshot {
         let widgetDays = days.sorted { $0.localDay < $1.localDay }.map { day in
             WaqarWidgetPrayerDay(localDay: day.localDay,
                                  prayers: WaqarPrayer.allCases.compactMap { prayer in
@@ -33,7 +34,9 @@ enum WaqarWidgetSnapshotBuilder {
                                    performedPrayerNames: WaqarPrayer.allCases.filter { performedToday.contains($0) }.map(\.arabicName),
                                    quranSurahName: readingPosition == nil ? nil : surahName,
                                    quranAyah: readingPosition?.ayahNumber,
-                                   adhkarReleased: adhkarReleased)
+                                   adhkarReleased: adhkarReleased,
+                                   dailyTexts: dailyTexts.isEmpty ? nil : dailyTexts,
+                                   hijriDayOffset: hijriDayOffset)
     }
 
     /// Two snapshots with the same content (ignoring when they were written) need no widget reload.
