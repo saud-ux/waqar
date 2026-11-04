@@ -15,6 +15,8 @@ struct WaqarCalendarLeaf: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset = 0
     @State private var forward = true
+    /// Bumped at the moment the leaf comes free, for a firmer tap than the page turn.
+    @State private var ripTick = 0
     @State private var showBack = false
     @State private var angle: Double = 0
     @State private var openCalendar = false
@@ -65,6 +67,7 @@ struct WaqarCalendarLeaf: View {
         }
         .navigationDestination(isPresented: $openCalendar) { WaqarHijriCalendarView() }
         .sensoryFeedback(.selection, trigger: offset)
+        .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: ripTick)
         .sensoryFeedback(.impact(weight: .light), trigger: showBack)
     }
 
@@ -361,7 +364,11 @@ struct WaqarCalendarLeaf: View {
             showBack = false
             angle = 0
             // The tear paces itself inside `WaqarTearEffect`, so it runs on a linear clock.
-            withAnimation(reduceMotion ? nil : (forward ? .linear(duration: 0.95) : .spring(duration: 0.38))) {
+            if forward && !reduceMotion {
+                // The rip finishes at 55% of the tear.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.05 * 0.55) { ripTick += 1 }
+            }
+            withAnimation(reduceMotion ? nil : (forward ? .linear(duration: 1.05) : .spring(duration: 0.38))) {
                 offset = target
             }
         }
@@ -450,10 +457,15 @@ private struct WaqarTearEffect: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        let curl = Self.ramp(progress, 0, 0.4)
-        let rip = Self.ramp(progress, 0.25, 0.5)
-        let free = max(0, (progress - 0.45) / 0.55)
+        let curl = Self.ramp(progress, 0, 0.35)
+        // The rip runs along the perforation from the folded side to the far side.
+        let front = CGFloat(Self.ramp(progress, 0.22, 0.55))
+        let free = max(0, (progress - 0.55) / 0.45)
         let fall = free * free
+        // A short jerk when the leaf comes free, then the swing and the fall.
+        let snap = sin(min(1, free * 4) * .pi) * (1 - free)
+        // While still held by the rings the leaf strains downward a little.
+        let strain = Double((1 - front) * front) * curl * 3
         let fold = CGFloat(150 * curl * (1 - 0.4 * fall))
         return content
             // Shade on the side that lifts.
@@ -462,47 +474,69 @@ private struct WaqarTearEffect: ViewModifier, Animatable {
                                startPoint: .bottomLeading, endPoint: UnitPoint(x: 0.35, y: 0.65))
                     .allowsHitTesting(false)
             }
-            .mask { WaqarTornLeafShape(depth: CGFloat(11 * rip), fold: fold) }
+            .mask { WaqarTornLeafShape(depth: 11, front: front, fold: fold) }
+            // White paper fibres along the part of the edge already torn.
+            .overlay {
+                WaqarTornEdge(depth: 11, front: front)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
+                    .shadow(color: Color(hex: 0x785F32).opacity(0.25), radius: 0, y: 1.2)
+                    .allowsHitTesting(false)
+            }
             // The folded corner: the back of the paper, mirrored over the fold line.
             .overlay {
                 WaqarFoldFlap(fold: fold)
-                    .fill(LinearGradient(colors: [Color(hex: 0xE9E0CB), Color(hex: 0xFBF4E3), Color(hex: 0xF1E7D0)],
+                    .fill(LinearGradient(colors: [Color(hex: 0xD9CBA8), Color(hex: 0xEFE5CE), Color(hex: 0xFBF4E3)],
                                          startPoint: .bottomLeading, endPoint: .topTrailing))
-                    .shadow(color: .black.opacity(0.25 * curl), radius: 4, x: -3, y: 3)
+                    .shadow(color: Color(hex: 0x3C280A).opacity(0.35 * curl), radius: 5, x: -4, y: 4)
                     .allowsHitTesting(false)
             }
             .rotation3DEffect(.degrees(18 * curl + 34 * fall), axis: (x: 1, y: -0.4, z: 0),
                               anchor: .top, perspective: 0.55)
-            .rotationEffect(.degrees(-18 * fall + 2 * rip), anchor: .topTrailing)
-            .offset(x: -40 * fall, y: 4 * rip + 560 * fall)
-            .opacity(1 - Self.ramp(progress, 0.8, 1))
+            .rotationEffect(.degrees(-18 * fall + 4 * snap), anchor: .topTrailing)
+            .offset(x: -40 * fall, y: (front >= 0.999 ? 3 : 0) + strain + 560 * fall)
+            .opacity(1 - Self.ramp(progress, 0.82, 1))
     }
 }
 
 private let waqarToothJitter: [CGFloat] = [0.35, 0.8, 0.55, 1.0, 0.45, 0.7, 0.6, 0.9]
 
-/// The leaf outline while it tears: a jagged top `depth` deep and the bottom-left corner cut off by
-/// the fold. Sides and bottom reach past the leaf so its shadow is never clipped at rest.
+/// Points of the torn top edge: teeth `depth` deep wherever the rip `front` (0…1 of the width,
+/// from the left) has passed, flat where the leaf is still attached.
+private func waqarTornPoints(in rect: CGRect, top: CGFloat, depth: CGFloat, front: CGFloat) -> [CGPoint] {
+    let teeth = 26
+    let step = rect.width / CGFloat(teeth)
+    var points: [CGPoint] = []
+    for i in 0..<teeth {
+        let reach = min(max((front * rect.width - CGFloat(i) * step) / step, 0), 1)
+        let d = depth * reach
+        points.append(CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: top + d * (1 - waqarToothJitter[i % 8])))
+        points.append(CGPoint(x: rect.minX + step * CGFloat(i + 1), y: top + d))
+    }
+    return points
+}
+
+/// The leaf outline while it tears: the torn top and the bottom-left corner cut off by the fold.
+/// Sides and bottom reach past the leaf so its shadow is never clipped at rest.
 private struct WaqarTornLeafShape: Shape {
     var depth: CGFloat
+    var front: CGFloat
     var fold: CGFloat
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(depth, fold) }
-        set { depth = newValue.first; fold = newValue.second }
+        get { AnimatablePair(front, fold) }
+        set { front = newValue.first; fold = newValue.second }
     }
     func path(in rect: CGRect) -> Path {
         let bleed: CGFloat = 30
-        let top = depth < 0.01 ? rect.minY - bleed : rect.minY
-        let teeth = 26
-        let step = rect.width / CGFloat(teeth)
+        let top = front < 0.001 ? rect.minY - bleed : rect.minY
+        let firstDepth = front < 0.001 ? 0 : depth * min(front * 26, 1)
         var p = Path()
-        p.move(to: CGPoint(x: rect.minX - bleed, y: top + depth))
-        p.addLine(to: CGPoint(x: rect.minX, y: top + depth))
-        for i in 0..<teeth {
-            p.addLine(to: CGPoint(x: rect.minX + step * (CGFloat(i) + 0.5), y: top + depth * (1 - waqarToothJitter[i % 8])))
-            p.addLine(to: CGPoint(x: rect.minX + step * CGFloat(i + 1), y: top + depth))
+        p.move(to: CGPoint(x: rect.minX - bleed, y: top + firstDepth))
+        p.addLine(to: CGPoint(x: rect.minX, y: top + firstDepth))
+        // One continuous outline: `addLines` would start a new subpath here.
+        for point in waqarTornPoints(in: rect, top: top, depth: front < 0.001 ? 0 : depth, front: front) {
+            p.addLine(to: point)
         }
-        p.addLine(to: CGPoint(x: rect.maxX + bleed, y: top + depth))
+        p.addLine(to: CGPoint(x: rect.maxX + bleed, y: top))
         p.addLine(to: CGPoint(x: rect.maxX + bleed, y: rect.maxY + bleed))
         if fold > 0.5 {
             p.addLine(to: CGPoint(x: rect.minX + fold, y: rect.maxY + bleed))
@@ -513,6 +547,26 @@ private struct WaqarTornLeafShape: Shape {
             p.addLine(to: CGPoint(x: rect.minX - bleed, y: rect.maxY + bleed))
         }
         p.closeSubpath()
+        return p
+    }
+}
+
+/// Only the part of the top edge already torn, stroked white as paper fibres.
+private struct WaqarTornEdge: Shape {
+    var depth: CGFloat
+    var front: CGFloat
+    var animatableData: CGFloat {
+        get { front }
+        set { front = newValue }
+    }
+    func path(in rect: CGRect) -> Path {
+        guard front > 0.001 else { return Path() }
+        let firstDepth = depth * min(front * 26, 1)
+        let torn = [CGPoint(x: rect.minX, y: rect.minY + firstDepth)]
+            + waqarTornPoints(in: rect, top: rect.minY, depth: depth, front: front)
+                .filter { $0.x <= rect.minX + front * rect.width + 1 }
+        var p = Path()
+        p.addLines(torn.map { CGPoint(x: $0.x, y: $0.y + 1) })
         return p
     }
 }
