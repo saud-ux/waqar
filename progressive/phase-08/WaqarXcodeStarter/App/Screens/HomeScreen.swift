@@ -653,6 +653,8 @@ struct HomeScreen: View {
                         in: RoundedRectangle(cornerRadius: 19))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("home.tab.\(destination.rawValue)")
         .accessibilityAddTraits(destination == .home ? .isSelected : [])
     }
 
