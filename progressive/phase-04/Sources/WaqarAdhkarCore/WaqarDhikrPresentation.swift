@@ -6,6 +6,22 @@ import Foundation
 /// recite aloud; show the appropriate recorded formula instead of both alternatives.
 ///
 /// Never edit Quran verses here. Quran segments always come from the verified Mushaf.
+/// Explicit selection is required: the app must not guess which prayer just finished.
+public enum WaqarAfterPrayerContext: String, CaseIterable, Identifiable, Sendable {
+    case fajr, dhuhr, asr, maghrib, isha
+    public var id: String { rawValue }
+    public var nameAr: String {
+        switch self {
+        case .fajr: return "الفجر"
+        case .dhuhr: return "الظهر"
+        case .asr: return "العصر"
+        case .maghrib: return "المغرب"
+        case .isha: return "العشاء"
+        }
+    }
+    public var isDawnOrSunset: Bool { self == .fajr || self == .maghrib }
+}
+
 public enum WaqarDhikrPresentation {
     /// The source mirrors three explicitly morning-only H93/H94/H95 entries in the
     /// evening category even though their own note says «إذا أصبح» and has no night
@@ -79,6 +95,36 @@ public enum WaqarDhikrPresentation {
         default: break
         }
         return result
+    }
+
+    /// A single daily Dhikr H96 target spans the morning AND evening display.
+    /// Previously they were tracked as two independent 100-count requirements.
+    public static func sharedDailyIstighfarCount(morning: Int, evening: Int) -> Int {
+        min(100, max(0, morning) + max(0, evening))
+    }
+
+    public static func isSharedDailyIstighfar(id: String) -> Bool {
+        id == "MORNING_H96" || id == "EVENING_H96"
+    }
+
+    /// The alternate H92 wording allows 1 repetition upon fatigue; the default remains ten.
+    public static func permitsOneWhenTired(id: String) -> Bool {
+        id == "MORNING_H92" || id == "EVENING_H92"
+    }
+
+    /// For Chapter 25, show only the entries applicable to the prayer the reader selected.
+    public static func isSuitableAfterPrayer(_ item: AdhkarItem, prayer: WaqarAfterPrayerContext) -> Bool {
+        guard item.categoryId == "after_prayer" else { return false }
+        switch item.id {
+        case "AFTER_PRAYER_H72": return prayer.isDawnOrSunset
+        case "AFTER_PRAYER_H73": return prayer == .fajr
+        default: return true
+        }
+    }
+
+    /// Mu'awwidhat (H70): once after Dhuhr/Asr/Isha and three times after Fajr/Maghrib.
+    public static func afterPrayerRepetitionTarget(_ item: AdhkarItem, prayer: WaqarAfterPrayerContext) -> Int {
+        item.id == "AFTER_PRAYER_H70" && prayer.isDawnOrSunset ? 3 : item.repeatCount
     }
 
     /// Official Hisn post-prayer tasbih (chapter 25): three DIFFERENT remembrances,
