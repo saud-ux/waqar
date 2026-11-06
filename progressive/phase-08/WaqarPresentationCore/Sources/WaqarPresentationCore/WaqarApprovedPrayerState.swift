@@ -84,8 +84,6 @@ public enum WaqarWidgetPrayerActions {
         if !records.contains(where: { $0.prayerName == prayerName && $0.localDay == localDay &&
                                      $0.timeZoneIdentifier == zone.identifier }) {
             records.append(receipt)
-            // Retain bounded latest receipts. Older events still reach the app on next activation.
-            records = Array(records.suffix(100))
             guard let data = try? JSONEncoder().encode(records) else { return false }
             defaults.set(data, forKey: pendingKey)
         }
@@ -103,6 +101,16 @@ public enum WaqarWidgetPrayerActions {
         guard let defaults, !committed.isEmpty else { return }
         let done = Set(committed)
         let rest = pending(from: defaults).filter { !done.contains($0) }
+        guard let data = try? JSONEncoder().encode(rest) else { return }
+        defaults.set(data, forKey: pendingKey)
+    }
+
+    /// Explicit in-app undo wins over any still-pending widget action for that prayer and day.
+    public static func cancel(prayerName: String, localDay: String, from defaults: UserDefaults?) {
+        guard let defaults else { return }
+        let rest = pending(from: defaults).filter {
+            !($0.prayerName == prayerName && $0.localDay == localDay)
+        }
         guard let data = try? JSONEncoder().encode(rest) else { return }
         defaults.set(data, forKey: pendingKey)
     }
