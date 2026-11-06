@@ -127,6 +127,18 @@ public enum WaqarDhikrPresentation {
         item.id == "AFTER_PRAYER_H70" && prayer.isDawnOrSunset ? 3 : item.repeatCount
     }
 
+    /// Chapter 25, H66: say istighfar THREE times, then the separate salutation ONCE.
+    /// Do not present the whole source paragraph as one 1-tap recitation.
+    public static let afterPrayerIstighfarTarget = 4
+
+    public static func afterPrayerIstighfarStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
+        if completed < 3 {
+            return ("أَسْتَغْفِرُ اللَّهَ", "الاستغفار", max(0, completed), 3)
+        }
+        return ("اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+                "دعاء ما بعد الاستغفار", min(completed - 3, 1), 1)
+    }
+
     /// Official Hisn post-prayer tasbih (chapter 25): three DIFFERENT remembrances,
     /// each 33 times, followed by one closing tahlil. A single 33-step counter for the
     /// concatenated source paragraph would be religiously and functionally misleading.
