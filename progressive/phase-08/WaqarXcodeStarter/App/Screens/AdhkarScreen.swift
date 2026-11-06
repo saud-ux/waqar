@@ -693,7 +693,21 @@ struct WaqarDhikrText: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            if let segments = item.segments {
+            if item.id == "SLEEP_H99" {
+                // The source's «يجمع كفيه ثم ينفث...» is a method, not spoken text.
+                // Show the method separately and read the THREE surahs from the verified Mushaf.
+                Text("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.")
+                    .font(.footnote)
+                    .foregroundStyle(WaqarHorizonPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("adhkar.sleepMethod")
+                let surahs = item.segments?.compactMap(\.quran) ?? []
+                ForEach(Array(surahs.enumerated()), id: \.offset) { _, passage in
+                    Text("بسم الله الرحمن الرحيم")
+                        .font(.subheadline)
+                    quran(passage)
+                }
+            } else if let segments = item.segments {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     if let text = segment.text {
                         words(WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section))
