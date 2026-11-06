@@ -28,6 +28,8 @@ struct AdhkarScreen: View {
     /// starts fresh (owner, 2026-11-04). Morning/evening stored counters already key on the day.
     @State private var dayKey = ""
     @State private var celebration = 0
+    /// H92's optional 1-time form is persisted for this local day; no silent reduction of 10.
+    @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
     private typealias P = WaqarHorizonPalette
@@ -212,6 +214,25 @@ struct AdhkarScreen: View {
                 } else {
                     WaqarDhikrText(item: item, section: selected)
                 }
+                if WaqarDhikrPresentation.permitsOneWhenTired(id: item.id) {
+                    VStack(spacing: 7) {
+                        Text("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.")
+                            .font(.footnote)
+                            .foregroundStyle(P.muted)
+                        if !usesOneWhenTired(item) && count(of: item) <= 1 {
+                            Button("الاكتفاء بمرة عند الكسل") {
+                                chooseOneWhenTired(for: item)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(P.accent)
+                            .accessibilityIdentifier("adhkar.oneWhenTired")
+                        } else if usesOneWhenTired(item) {
+                            Text("اخترت مرة واحدة لهذا اليوم")
+                                .font(.caption)
+                                .foregroundStyle(P.accent)
+                        }
+                    }
+                }
                 if let context = WaqarDhikrPresentation.sourceUsageNote(itemID: item.id) {
                     Text(context)
                         .font(.footnote)
@@ -329,9 +350,7 @@ struct AdhkarScreen: View {
     private func sectionProgress(_ section: WaqarAdhkarSection) -> (done: Int, total: Int) {
         let items = catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable) ?? []
         let done = items.filter { item in
-            let value = periodFor(section).map { session.adhkarCount(id: item.id, period: $0) }
-                ?? localCounts[item.id, default: 0]
-            return value >= targetCount(for: item)
+            count(of: item, in: section) >= targetCount(for: item)
         }.count
         return (done, items.count)
     }
@@ -447,18 +466,48 @@ struct AdhkarScreen: View {
         }
     }
 
+    private var oneWhenTiredIDs: Set<String> {
+        let parts = oneWhenTiredState.split(separator: "|", maxSplits: 1,
+                                            omittingEmptySubsequences: false)
+        guard parts.count == 2, String(parts[0]) == session.todayKey else { return [] }
+        return Set(parts[1].split(separator: ",").map(String.init))
+    }
+
+    private func usesOneWhenTired(_ item: AdhkarItem) -> Bool {
+        WaqarDhikrPresentation.permitsOneWhenTired(id: item.id)
+            && oneWhenTiredIDs.contains(item.id)
+    }
+
+    private func chooseOneWhenTired(for item: AdhkarItem) {
+        guard WaqarDhikrPresentation.permitsOneWhenTired(id: item.id),
+              count(of: item) <= 1 else { return }
+        let chosen = oneWhenTiredIDs.union([item.id]).sorted().joined(separator: ",")
+        oneWhenTiredState = "\(session.todayKey)|\(chosen)"
+    }
+
     private func targetCount(for item: AdhkarItem) -> Int {
         switch item.id {
         case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
         case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
-        default: return item.repeatCount
+        default:
+            return usesOneWhenTired(item) ? 1 : item.repeatCount
         }
     }
 
-    private func count(of item: AdhkarItem) -> Int {
-        if let period { return session.adhkarCount(id: item.id, period: period) }
+    private func count(of item: AdhkarItem, in section: WaqarAdhkarSection) -> Int {
+        if WaqarDhikrPresentation.isSharedDailyIstighfar(id: item.id) {
+            return WaqarDhikrPresentation.sharedDailyIstighfarCount(
+                morning: session.adhkarCount(id: "MORNING_H96", period: .morning),
+                evening: session.adhkarCount(id: "EVENING_H96", period: .evening)
+            )
+        }
+        if let bucket = periodFor(section) {
+            return session.adhkarCount(id: item.id, period: bucket)
+        }
         return localCounts[item.id, default: 0]
     }
+
+    private func count(of item: AdhkarItem) -> Int { count(of: item, in: selected) }
 
     /// One tap = one count, capped at the approved repetitions. The last one celebrates and, after a
     /// short beat, moves to the next dhikr; tapping a completed dhikr moves on right away.
