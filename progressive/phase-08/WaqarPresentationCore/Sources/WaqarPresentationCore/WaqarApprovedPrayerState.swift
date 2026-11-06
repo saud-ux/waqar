@@ -19,11 +19,14 @@ public enum WaqarApprovedPrayerPolicy {
         let entered = day.prayers.filter { $0.time <= now }.max { $0.time < $1.time }
         if let entered {
             let elapsed = now.timeIntervalSince(entered.time)
-            let performed = WaqarWidgetTimeline.performedToday(in: snapshot, at: now) ?? []
-            // Show ✓ for the already-confirmed prayer until the next one enters.
-            // Never demand another confirmation for a prayer the user has completed.
-            if performed.contains(entered.name) { return .confirmed(entered, next: next) }
+            // Both the unconfirmed action and the ✓ confirmation are relevant only
+            // in the 30 minutes after that prayer enters. Later, the widget returns
+            // to the NEXT prayer (never implying this prayer was performed).
             if elapsed >= 0, elapsed < confirmationWindow {
+                let performed = WaqarWidgetTimeline.performedToday(in: snapshot, at: now) ?? []
+                if performed.contains(entered.name) {
+                    return .confirmed(entered, next: next)
+                }
                 return .entered(entered, next: next)
             }
         }
