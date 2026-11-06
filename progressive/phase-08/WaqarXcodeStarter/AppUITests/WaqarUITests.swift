@@ -83,15 +83,25 @@ final class WaqarUITests: XCTestCase {
         add(attachment)
     }
 
-    /// Swipes up until `element` is hittable (content lives in scroll views).
+    /// Scrolls to the target even if SwiftUI has not instantiated its lazy grid row.
+    /// At Accessibility XXXL text size, Quran's search action is below the viewport:
+    /// waitForExistence(10) BEFORE scrolling incorrectly fails an otherwise reachable
+    /// control. Keep failing when a real action is absent or not interactable.
     private func reveal(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "missing \(element)", file: file, line: line)
+        if !element.waitForExistence(timeout: 2) {
+            // LazyVGrid only materializes rows near the viewport; scrolling must
+            // happen before XCTest can query an offscreen row's accessibility ID.
+            for _ in 0..<10 where !element.exists {
+                app.swipeUp()
+            }
+        }
         var attempts = 0
-        while !element.isHittable && attempts < 8 {
+        while element.exists && !element.isHittable && attempts < 10 {
             app.swipeUp()
             attempts += 1
         }
-        XCTAssertTrue(element.isHittable, "not reachable: \(element)", file: file, line: line)
+        XCTAssertTrue(element.exists, "missing after scrolling: \(element)", file: file, line: line)
+        XCTAssertTrue(element.isHittable, "not reachable after scrolling: \(element)", file: file, line: line)
     }
 
     /// Quick integration smoke: the floating Home controls must each be individually
