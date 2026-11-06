@@ -187,6 +187,43 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H66")?.contains("ثلاث مرات") == true)
     }
 
+
+    func testOfficialMorningEveningDailyCountIsSharedNotTwoHundreds() {
+        XCTAssertTrue(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "MORNING_H96"))
+        XCTAssertTrue(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "EVENING_H96"))
+        XCTAssertFalse(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "EVENING_H91"))
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 40, evening: 25), 65)
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 70, evening: 50), 100)
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 0, evening: 0), 0)
+    }
+
+    func testHisnAllowsOnlyTheRecordedH92SingleWhenTiredAlternative() {
+        XCTAssertTrue(WaqarDhikrPresentation.permitsOneWhenTired(id: "MORNING_H92"))
+        XCTAssertTrue(WaqarDhikrPresentation.permitsOneWhenTired(id: "EVENING_H92"))
+        XCTAssertFalse(WaqarDhikrPresentation.permitsOneWhenTired(id: "MORNING_H91"))
+    }
+
+    func testHisnAfterPrayerContextFiltersFajrOnlyAndChangesMuawwidhatCount() throws {
+        let catalog = try catalog()
+        let entries = catalog.releasedItems(in: .afterPrayer, verifiedQuranCorpus: true)
+        let surahs = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H70" }))
+        let fajrOnly = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H73" }))
+        let fajrMaghrib = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H72" }))
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: .fajr), 3)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: .maghrib), 3)
+        for prayer in [WaqarAfterPrayerContext.dhuhr, .asr, .isha] {
+            XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: prayer), 1)
+            XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: prayer))
+            XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrMaghrib, prayer: prayer))
+        }
+        XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .fajr))
+        XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .maghrib))
+        XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrMaghrib, prayer: .maghrib))
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .fajr) }.count, 8)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .maghrib) }.count, 7)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .dhuhr) }.count, 6)
+    }
+
     // MARK: - The gate still refuses anything incomplete
 
     func testNotPublishedWithoutReleaseFlag() throws {
