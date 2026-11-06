@@ -12,7 +12,6 @@ private let mushafFont = "kfgqpchafsv3"
 
 extension WaqarWidgetFacts {
     var dailyText: WaqarWidgetDailyText? { snapshot.flatMap { WaqarWidgetTimeline.dailyText(in: $0, at: entry.date) } }
-    var previous: WaqarPrayerWidgetTime? { snapshot.flatMap { WaqarWidgetTimeline.previousPrayer(in: $0, at: entry.date) } }
 }
 
 enum WidgetHero {

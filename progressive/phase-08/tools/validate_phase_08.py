@@ -28,6 +28,10 @@ check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))
 check('style: .timer)' in widget_sources,'missing system countdown style')
+# Cross-file SwiftUI extensions are not caught by swiftc -frontend -parse. Keep this shared
+# widget fact in exactly one place; duplicates otherwise fail only on paid Xcode runners.
+check(widget_sources.count('var previous: WaqarPrayerWidgetTime?')==1,
+      'WaqarWidgetFacts.previous must be declared exactly once across widget sources')
 notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')
 check('حان موعد الإقامة، الصلاة الصلاة.' in notices,'approved iqama copy overwritten')
 check('حسب إعداداتك' not in notices,'disallowed iqama copy appears')
