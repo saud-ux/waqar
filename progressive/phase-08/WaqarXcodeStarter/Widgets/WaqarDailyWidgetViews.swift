@@ -3,7 +3,7 @@ import WidgetKit
 import WaqarPresentationCore
 
 // Widgets added 2026-11-03 (mockups in docs/design-proposals/2026-11-03-widgets/): «دعاء اليوم»,
-// «حلقة الصلاة», «التقويم الهجري», «الختمة», «آية اليوم» and «مواقيت اليوم» on the Lock Screen.
+// «حلقة الصلاة», «التقويم الهجري», «الختمة», «آية اليوم» and «مواقيت الصلاة» on the Lock Screen.
 // Texts come only from the snapshot the app writes (official mushaf, released adhkar); without
 // it each widget says so instead of showing a made-up text.
 
@@ -389,15 +389,28 @@ struct DailyDuaView: View {
         }
     }
 
+    /// This rectangular Lock Screen family is extremely small. Daily rotation chooses only
+    /// verified short complete duas; long legacy snapshots show an honest open-detail prompt
+    /// rather than a misleading cut-off of sacred text.
     private var lock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Label("دعاء اليوم", systemImage: "sparkle").font(.caption2.weight(.semibold)).widgetAccentable()
+        VStack(alignment: .leading, spacing: 1) {
+            Label("دعاء اليوم", systemImage: "sparkle")
+                .font(.system(size: 11, weight: .semibold))
+                .widgetAccentable()
             if let text = facts.dailyText, let dua = text.dua {
-                Text(dua)
-                    .font(text.duaIsQuran ? .custom(mushafFont, size: 15) : .caption.weight(.semibold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                if let reference = text.duaReference { Text(reference).font(.system(size: 10)).opacity(0.7).lineLimit(1) }
+                if dua.count <= 58 {
+                    Text(dua)
+                        .font(text.duaIsQuran ? .custom(mushafFont, size: 11) : .system(size: 10.5, weight: .medium))
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.leading)
+                        .accessibilityLabel("دعاء اليوم: " + dua)
+                } else {
+                    Text("اضغط لقراءة الدعاء كاملًا")
+                        .font(.system(size: 11, weight: .medium))
+                        .lineLimit(2)
+                        .accessibilityLabel("دعاء اليوم متاح كاملًا داخل التطبيق")
+                }
             } else {
                 Text("افتح وقار ليظهر الدعاء").font(.caption).lineLimit(2)
             }
@@ -464,17 +477,32 @@ struct PrayerRingView: View {
         .foregroundStyle(sky.ink)
     }
 
+    /// Lock Screen: a named upcoming prayer and a system-driven timer, not a percentage
+    /// circle whose meaning the user cannot infer.
     private var lock: some View {
         ZStack {
             AccessoryWidgetBackground()
             if let next = facts.next {
-                ring(.primary).padding(3)
-                Text(next.name).font(.caption2.weight(.bold)).minimumScaleFactor(0.6).padding(7)
+                VStack(spacing: 0) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 11, weight: .medium))
+                        .accessibilityHidden(true)
+                    Text(next.name)
+                        .font(.system(size: 14, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Countdown(to: next.time, font: .system(size: 10, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(3)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("الصلاة القادمة: " + next.name + "، الوقت المتبقي على الأذان")
             } else {
                 Image(systemName: "clock")
+                    .accessibilityLabel("مواقيت الصلاة غير متاحة")
             }
         }
-        .accessibilityLabel(facts.next.map { "الصلاة القادمة " + $0.name } ?? "المواقيت غير محدّثة")
     }
 }
 
@@ -667,13 +695,13 @@ struct DailyVerseView: View {
     }
 }
 
-// MARK: - مواقيت اليوم (Lock Screen rectangular)
+// MARK: - مواقيت الصلاة (Lock Screen rectangular)
 
 struct LockPrayerTimesView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("مواقيت اليوم").font(.caption2.weight(.semibold)).widgetAccentable()
+            Text("مواقيت الصلاة").font(.caption2.weight(.semibold)).widgetAccentable()
             if let today = facts.today, let zone = facts.zone {
                 HStack(spacing: 2) {
                     ForEach(today.prayers, id: \.name) { prayer in
