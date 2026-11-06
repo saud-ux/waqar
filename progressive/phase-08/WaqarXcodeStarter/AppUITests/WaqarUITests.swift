@@ -40,9 +40,15 @@ final class WaqarUITests: XCTestCase {
             times.tap()
             return
         }
-        let button = app.tabBars.buttons[title]
-        XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
-        button.tap()
+        let homeIDs = ["الرئيسية": "home", "القرآن": "quran", "الأذكار": "adhkar",
+                       "القبلة": "qibla", "المزيد": "more"]
+        if let id = homeIDs[title], app.buttons["home.tab.\(id)"].exists {
+            app.buttons["home.tab.\(id)"].tap()
+        } else {
+            let button = app.tabBars.buttons[title]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
+            button.tap()
+        }
         // Back to Home's first screen if the prayer screen was left open there.
         if title == "الرئيسية", !app.descendants(matching: .any)["home.city"].waitForExistence(timeout: 2) {
             let back = app.navigationBars.buttons.element(boundBy: 0)
@@ -62,6 +68,12 @@ final class WaqarUITests: XCTestCase {
             let menu = app.buttons["reader.hub"]
             if menu.waitForExistence(timeout: 5) { menu.tap() }
         }
+    }
+
+    /// The approved Home has its own compact floating navigation bar; other tabs are native.
+    private func navigationIsReady(timeout: TimeInterval = 30) -> Bool {
+        app.descendants(matching: .any)["home.tabBar"].waitForExistence(timeout: 2) ||
+            app.tabBars.firstMatch.waitForExistence(timeout: timeout)
     }
 
     private func snapshot(_ name: String) {
@@ -84,10 +96,9 @@ final class WaqarUITests: XCTestCase {
 
     func testHomeOpensFirstWithTheFiveApprovedTabs() {
         launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
-        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
-            XCTAssertTrue(tabBar.buttons[title].exists, "missing tab \(title)")
+        XCTAssertTrue(navigationIsReady(), "approved Home navigation")
+        for id in ["home", "quran", "adhkar", "qibla", "more"] {
+            XCTAssertTrue(app.buttons["home.tab.\(id)"].exists, "missing approved Home tab \(id)")
         }
         XCTAssertTrue(text("الصلاة القادمة").exists, "Home is the first screen")
         XCTAssertTrue(app.buttons["home.time.sunrise"].exists, "day strip includes sunrise")
@@ -192,7 +203,7 @@ final class WaqarUITests: XCTestCase {
     /// Home card and the fasting board appear (Debug launch argument).
     func testRamadanBeforeAndDuringTheMonth() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         openTab("المزيد")
         let row = app.buttons["more.ramadan"]
         reveal(row)
@@ -212,7 +223,7 @@ final class WaqarUITests: XCTestCase {
     /// D24/D25: the calendar leaf on «المزيد» turns days and flips, and opens the Umm al-Qura month.
     func testHijriCalendarOpensFromMore() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         openTab("المزيد")
         // D25: the leaf turns to the next day and back, and its reverse shows «ذكر اليوم».
         let flip = app.buttons["more.leafFlip"]
@@ -242,7 +253,7 @@ final class WaqarUITests: XCTestCase {
 
     func testWidgetDeepLinksOpenTheirTabs() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran")!)
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         app.open(URL(string: "waqar://qibla")!)
@@ -315,9 +326,9 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("07-home-accessibility-xxxl")
-        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
-            let tab = app.tabBars.buttons[title]
-            XCTAssertTrue(tab.exists && tab.isHittable, "tab \(title) reachable")
+        for id in ["home", "quran", "adhkar", "qibla", "more"] {
+            let tab = app.buttons["home.tab.\(id)"]
+            XCTAssertTrue(tab.exists && tab.isHittable, "approved Home tab \(id) reachable")
         }
         openTab("القرآن")
         XCTAssertTrue(app.staticTexts["khatma.summary"].waitForExistence(timeout: 10))
@@ -491,14 +502,28 @@ final class WaqarUITests: XCTestCase {
         snapshot("27-reciters-list")
     }
 
+    /// The approved Home verse is one tappable surface; do not require a tiny nested button.
+    func testApprovedHomeDailyVerseOpensMushafWhenAvailable() {
+        launch()
+        let verseCard = app.buttons["home.dailyVerse"]
+        reveal(verseCard)
+        // The official Quran may be content-gated on some test configurations.
+        if verseCard.isEnabled {
+            verseCard.tap()
+            XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10),
+                          "daily verse routes into the Quran reader")
+        } else {
+            XCTAssertTrue(verseCard.exists, "unavailable source stays honestly labelled")
+        }
+    }
+
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
     /// control near the bottom stays reachable.
     func testBottomContentScrollsClearOfTheTabBar() {
         launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
-            ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
+            ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
@@ -513,7 +538,11 @@ final class WaqarUITests: XCTestCase {
             // The adhkar section holds full texts (Ayat al-Kursi, three surahs), so it needs more swipes.
             for _ in 0..<(item.tab == "الأذكار" ? 14 : 6) { app.swipeUp() }
             XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
-            XCTAssertLessThanOrEqual(item.last.frame.maxY, tabBar.frame.minY + 1,
+            let activeBar = item.tab == "الرئيسية"
+                ? app.descendants(matching: .any)["home.tabBar"]
+                : app.tabBars.firstMatch
+            XCTAssertTrue(activeBar.exists, "navigation bar visible on \(item.tab)")
+            XCTAssertLessThanOrEqual(item.last.frame.maxY, activeBar.frame.minY + 1,
                                      "\(item.tab): last content ends above the tab bar")
             XCTAssertTrue(item.last.isHittable, "\(item.tab): last content visible")
         }
@@ -675,7 +704,7 @@ final class WaqarUITests: XCTestCase {
     /// Widget links open the exact reader page; malformed or hostile links never guess a page.
     func testWidgetDeepLinksOpenReaderPagesAndRejectMalformedRoutes() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran/page/50")!)
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "reader opened by the link")
         XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "exact page: \(pageLabel())")
