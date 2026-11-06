@@ -165,8 +165,9 @@ struct QuranScreen: View {
         let position = session.readingPosition
         let page = position?.pageNumber ?? 1
         let focus = position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) }
-        return HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 9) {
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 9) {
                 Label("متابعة القراءة", systemImage: "bookmark")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Self.gold)
@@ -212,10 +213,22 @@ struct QuranScreen: View {
                         .stroke(Self.gold.opacity(0.45), lineWidth: 1.5)
                 )
                 .accessibilityHidden(true)
+            }
+            VStack(spacing: 5) {
+                ProgressView(value: session.khatmaFraction)
+                    .tint(Self.gold)
+                    .accessibilityHidden(true)
+                Text("\(WaqarArabic.digits(session.confirmedPages)) من ٦٠٤ صفحات مؤكدة")
+                    .font(.caption2)
+                    .foregroundStyle(P.onHero.opacity(0.88))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityLabel("تقدم الختمة")
+            .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
         }
         .foregroundStyle(P.onHero)
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 206, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 215, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 27, style: .continuous)
                 .fill(LinearGradient(
@@ -247,14 +260,18 @@ struct QuranScreen: View {
                 readingActionLabel("فهرس السور", symbol: "list.bullet")
             }
             .buttonStyle(.plain)
+            .disabled(!library.isAvailable)
             .accessibilityLabel("فهرس السور والأجزاء")
+            .accessibilityHint(library.isAvailable ? "افتح فهرس المصحف" : "الفهرس غير متاح قبل التحقق من المصحف")
             .accessibilityIdentifier("quran.index")
 
             NavigationLink(value: QuranRoute.search) {
                 readingActionLabel("البحث", symbol: "magnifyingglass")
             }
             .buttonStyle(.plain)
+            .disabled(!library.isAvailable)
             .accessibilityLabel("البحث في القرآن")
+            .accessibilityHint(library.isAvailable ? "ابحث في المصحف" : "البحث غير متاح قبل التحقق من المصحف")
             .accessibilityIdentifier("quran.search")
 
             Button {
