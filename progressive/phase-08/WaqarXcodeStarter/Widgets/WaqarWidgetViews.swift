@@ -19,6 +19,9 @@ struct WaqarWidgetFacts {
     var snapshot: WaqarWidgetSnapshot? { entry.snapshot }
     var zone: TimeZone? { snapshot.flatMap(WaqarWidgetTimeline.timeZone(of:)) }
     var next: WaqarPrayerWidgetTime? { snapshot.flatMap { WaqarWidgetTimeline.nextPrayer(in: $0, at: entry.date) } }
+    /// The approved 17th widget's live arc needs the REAL prior prayer boundary.
+    /// Reuse the shared, tested widget timeline instead of inventing a timestamp.
+    var previous: WaqarPrayerWidgetTime? { snapshot.flatMap { WaqarWidgetTimeline.previousPrayer(in: $0, at: entry.date) } }
     var today: WaqarWidgetPrayerDay? { snapshot.flatMap { WaqarWidgetTimeline.today(in: $0, at: entry.date) } }
     var performed: [String]? { snapshot.flatMap { WaqarWidgetTimeline.performedToday(in: $0, at: entry.date) } }
     var city: String? { snapshot?.city }
