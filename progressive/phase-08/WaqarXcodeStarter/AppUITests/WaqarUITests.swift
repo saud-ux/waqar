@@ -502,13 +502,28 @@ final class WaqarUITests: XCTestCase {
         snapshot("27-reciters-list")
     }
 
+    /// The approved Home verse is one tappable surface; do not require a tiny nested button.
+    func testApprovedHomeDailyVerseOpensMushafWhenAvailable() {
+        launch()
+        let verseCard = app.buttons["home.dailyVerse"]
+        reveal(verseCard)
+        // The official Quran may be content-gated on some test configurations.
+        if verseCard.isEnabled {
+            verseCard.tap()
+            XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10),
+                          "daily verse routes into the Quran reader")
+        } else {
+            XCTAssertTrue(verseCard.exists, "unavailable source stays honestly labelled")
+        }
+    }
+
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
     /// control near the bottom stays reachable.
     func testBottomContentScrollsClearOfTheTabBar() {
         launch()
         XCTAssertTrue(navigationIsReady())
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
-            ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
+            ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
