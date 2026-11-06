@@ -100,6 +100,21 @@ public enum WaqarDhikrPresentation {
         }
     }
 
+    /// Hisn chapter 28, H106: 33 tasbih + 33 tahmid + 34 takbir, not
+    /// one repetition of the whole paragraph (100 individual taps).
+    public static let beforeSleepTasbihTarget = 100
+
+    public static func beforeSleepTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
+        switch max(0, completed) {
+        case 0..<33:
+            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
+        case 33..<66:
+            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
+        default:
+            return ("اللَّهُ أَكْبَرُ", "التكبير", min(completed - 66, 34), 34)
+        }
+    }
+
     /// Notes taken from the same official Hisn sections, not extra supplications.
     /// They distinguish an internally repeated phrase from a whole-card counter.
     public static func sourceUsageNote(itemID: String) -> String? {
@@ -108,6 +123,8 @@ public enum WaqarDhikrPresentation {
             return "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
         case "AFTER_PRAYER_H69":
             return "يحسب العداد التسبيح ٣٣ مرة، ثم التحميد ٣٣ مرة، ثم التكبير ٣٣ مرة، ثم التهليل مرة واحدة."
+        case "SLEEP_H106":
+            return "قبل النوم: ٣٣ تسبيحة، ثم ٣٣ تحميدة، ثم ٣٤ تكبيرة. يتغير النص المعروض تلقائيًا عند نهاية كل مرحلة."
         case "AFTER_PRAYER_H72":
             return "خاص بما بعد صلاتَي الفجر والمغرب."
         case "AFTER_PRAYER_H73":
