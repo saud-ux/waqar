@@ -613,19 +613,29 @@ struct HijriDateView: View {
         .accessibilityLabel(h.weekday + " " + h.day + " " + h.month + " " + h.year + " هـ، " + h.gregorian)
     }
 
+    /// Lock Screen: owner's approved 2026-11-06 borderless Hijri date.
+    /// The accessoryCircular SLOT is an iOS family constraint, not a painted disc.
+    /// Intentionally no AccessoryWidgetBackground(), fill, border or capsule.
+    /// Use the system's adaptive foreground color so the wallpaper remains visible.
     private var lock: some View {
         let h = hijri
-        return ZStack {
-            AccessoryWidgetBackground()
-            VStack(spacing: 0) {
-                MoonGlyph(hijriDay: h.dayNumber, lit: .white).frame(width: 12, height: 12)
-                Text(h.day).font(.title3.weight(.bold))
-                Text(h.month).font(.system(size: 9, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-            }
-            .padding(4)
+        return VStack(spacing: 0) {
+            MoonGlyph(hijriDay: h.dayNumber, lit: .primary)
+                .frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+            Text(h.day)
+                .font(.system(size: 29, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(h.month)
+                .font(.system(size: 9, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(h.day + " " + h.month)
+        .accessibilityLabel("التاريخ الهجري: " + h.day + " " + h.month + " " + h.year + " هـ")
     }
 }
 
