@@ -181,11 +181,17 @@ struct WaqarNearbyMosquesView: View {
             request.naturalLanguageQuery = "مسجد"
             request.region = region
             request.resultTypes = .pointOfInterest
-            let response = try await MKLocalSearch(request: request).start()
+            var items = try await MKLocalSearch(request: request).start().mapItems
+            // MapKit's Arabic search terms can return no data outside Arabic locales.
+            // An English fallback improves worldwide coverage without inventing places.
+            if items.isEmpty, !Task.isCancelled {
+                request.naturalLanguageQuery = "mosque"
+                items = try await MKLocalSearch(request: request).start().mapItems
+            }
             guard !Task.isCancelled else { return }
             let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
             var unique = Set<String>()
-            results = response.mapItems.compactMap { item -> MosqueResult? in
+            results = items.compactMap { item -> MosqueResult? in
                 guard let name = item.name, !name.trimmingCharacters(in: .whitespaces).isEmpty,
                       let position = item.placemark.location else { return nil }
                 let key = "\(name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current))|\(Int(position.coordinate.latitude * 10000))|\(Int(position.coordinate.longitude * 10000))"
