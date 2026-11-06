@@ -63,10 +63,8 @@ jobs:
   ios:
     name: Swift packages, simulator tests, Debug + Release builds (macOS)
     needs: static
-    # Temporary preflight gate for PR #44: do not consume paid macOS runner
-    # until the maintainer has finished reconciling all nine branches.
-    # Remove this guard in the release PR only after all Linux checks pass.
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'release/waqar-all-pending-testflight-2026-11-06' }}
+    # Paid macOS validation runs only after the Linux static preflight succeeds.
+    # Release-candidate PR #44 has passed its Linux gate; macOS is now owner-authorized.
     runs-on: macos-26
     timeout-minutes: 45
     env:
