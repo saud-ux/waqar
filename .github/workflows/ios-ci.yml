@@ -164,6 +164,10 @@ jobs:
             -only-testing:WaqarUITests/WaqarUITests/testHomeOpensFirstWithTheFiveApprovedTabs \
             -only-testing:WaqarUITests/WaqarUITests/testHomeFloatingTabSwitchesToNativeNavigation \
             -only-testing:WaqarTests/ContentCatalogsOnDeviceTests/testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve \
+            -only-testing:WaqarUITests/WaqarUITests/testKhatmaConfirmationPersistsAndCanBeUndone \
+            -only-testing:WaqarUITests/WaqarUITests/testLargestAccessibilityTextKeepsEssentialControlsReachable \
+            -only-testing:WaqarUITests/WaqarUITests/testQuranReaderAndSearchAtLargestTextSize \
+            -only-testing:WaqarUITests/WaqarUITests/testQuranReaderNavigatesAndRestoresPositionAfterRelaunch \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/xcodebuild-smoke.log
 

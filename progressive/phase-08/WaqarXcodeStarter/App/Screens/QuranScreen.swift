@@ -241,6 +241,8 @@ struct QuranScreen: View {
                 }
         }
         .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 13, y: 7)
+        // Preserve the accessibility identities of resumeLine and resume link.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.readingResumeCard")
     }
 
@@ -294,6 +296,8 @@ struct QuranScreen: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("quran.khatmaAction")
         }
+        // Expose every individual Quran navigation button to VoiceOver/XCTest.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.readingActions")
     }
 
@@ -425,6 +429,8 @@ struct QuranScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .waqarHorizonCard(radius: 22)
+        // Keep khatma.summary and the confirmation controls separately queryable.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.khatmaSection")
     }
 
