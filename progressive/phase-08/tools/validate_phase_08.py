@@ -28,6 +28,12 @@ check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))
 check('style: .timer)' in widget_sources,'missing system countdown style')
+# The recitations view uses WaqarSurahInfo from WaqarQuranCore directly. The iOS app
+# already links that package, but a missing import fails the paid Xcode build.
+recitations=(STARTER/'App/Screens/Quran/RecitationsView.swift').read_text(encoding='utf-8')
+check('import WaqarQuranCore' in recitations,
+      'RecitationsView must import WaqarQuranCore for WaqarSurahInfo')
+
 # Cross-file SwiftUI extensions are not caught by swiftc -frontend -parse. Keep this shared
 # widget fact in exactly one place; duplicates otherwise fail only on paid Xcode runners.
 check(widget_sources.count('var previous: WaqarPrayerWidgetTime?')==1,

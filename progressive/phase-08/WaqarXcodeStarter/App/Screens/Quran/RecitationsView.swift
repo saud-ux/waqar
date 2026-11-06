@@ -3,6 +3,7 @@ import UIKit
 import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
 import WaqarPresentationCore
+import WaqarQuranCore
 
 /// «فهرس المصحف المسموع» (owner-approved 2026-11-04, option هـ; prototype in
 /// docs/design-proposals/2026-11-04-recitations/). The five owner-approved reciters stay in the
