@@ -168,6 +168,18 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10))
     }
 
+    /// Native in-app discovery must open rather than sending the user to a generic Maps query.
+    /// The results themselves are network-dependent and are NOT asserted as always available.
+    func testHomeMosquesShortcutOpensNativeDiscovery() {
+        launch()
+        let tile = app.buttons["المساجد"]
+        reveal(tile)
+        tile.tap()
+        XCTAssertTrue(app.staticTexts["المساجد القريبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
+        snapshot("38-nearby-mosques")
+    }
+
     func testHomeShortcutsAndSettingsButtonNavigate() {
         launch()
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
