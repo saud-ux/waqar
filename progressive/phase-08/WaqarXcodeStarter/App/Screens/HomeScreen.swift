@@ -101,7 +101,7 @@ struct HomeScreen: View {
                         Button { open(.more) } label: {
                             headerButton(symbol: "line.3.horizontal", filled: true)
                         }
-                        .accessibilityLabel("القائمة والمزيد")
+                        .accessibilityLabel("الإعدادات والمزيد")
 
                         Button { showNotifications = true } label: {
                             headerButton(symbol: "bell", filled: false)
@@ -186,7 +186,8 @@ struct HomeScreen: View {
         TimelineView(.periodic(from: .now, by: 15)) { timeline in
             let entered = WaqarPrayerTimeline.current(in: session.days, now: timeline.date)
             let recent = entered.flatMap { $0.time <= timeline.date &&
-                timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow ? $0 : nil }
+                timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow &&
+                !session.prayerPerformed($0.prayer) ? $0 : nil }
             VStack(spacing: 10) {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -324,12 +325,14 @@ struct HomeScreen: View {
             }
             if let entry = entries.first(where: { $0.id == selectedTimeID }),
                let time = entry.time {
-                Text("\(entry.name) • \(WaqarDates.time(time, timeZone: timeZone))")
-                    .font(.caption)
-                    .foregroundStyle(C.muted)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
-                    .accessibilityIdentifier("home.timeDetail")
+                TimelineView(.periodic(from: .now, by: 15)) { context in
+                    Text("\(entry.name)، \(WaqarArabic.relativeTime(seconds: Int(time.timeIntervalSince(context.date))))")
+                        .font(.caption)
+                        .foregroundStyle(C.muted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                        .accessibilityIdentifier("home.timeDetail")
+                }
             }
         }
         .padding(8)
@@ -357,6 +360,7 @@ struct HomeScreen: View {
                       bg: C.peach, motif: "leaf.fill") { open(.adhkar) }
             quickTile("القبلة", symbol: "location.north.circle", fg: C.forest,
                       bg: C.mist, motif: "mountain.2") { open(.qibla) }
+                      .accessibilityIdentifier("home.qibla")
             quickTile("المساجد", symbol: "building.columns.fill", fg: C.forest,
                       bg: C.sand, motif: "building.columns") { openNearbyMosques() }
         }
