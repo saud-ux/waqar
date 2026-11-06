@@ -77,6 +77,9 @@ public extension AdhkarCatalog {
     /// The ONLY entries the app may display: approved for release by the full gate.
     /// Quran-passage entries also require a verified Quran corpus to be available.
     func releasedItems(in section: WaqarAdhkarSection, verifiedQuranCorpus: Bool) -> [AdhkarItem] {
-        candidates(in: section).filter { $0.mayPublish(verifiedQuranCorpus: verifiedQuranCorpus) }
+        candidates(in: section).filter {
+            $0.mayPublish(verifiedQuranCorpus: verifiedQuranCorpus)
+                && WaqarDhikrPresentation.isSuitable($0, in: section)
+        }
     }
 }
