@@ -36,7 +36,8 @@ final class AdhkarCatalogTests: XCTestCase {
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
         for section in WaqarAdhkarSection.allCases {
-            XCTAssertEqual(c.releasedItems(in: section, verifiedQuranCorpus: true).count, c.candidates(in: section).count, "\(section)")
+            let eligible = c.candidates(in: section).filter { WaqarDhikrPresentation.isSuitable($0, in: section) }
+            XCTAssertEqual(c.releasedItems(in: section, verifiedQuranCorpus: true).count, eligible.count, "\(section)")
         }
         XCTAssertTrue(c.entries.allSatisfy { $0.reviewStatus == .approvedForRelease })
     }
@@ -88,6 +89,57 @@ final class AdhkarCatalogTests: XCTestCase {
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
         XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 94)
+    }
+
+    // MARK: - Recitation-specific source presentation (2026-11-06)
+
+    func testMorningAndEveningShowOnlyTheWordsToReciteNotNarratorInstructions() throws {
+        let c = try catalog()
+        for section: WaqarAdhkarSection in [.morning, .evening] {
+            for item in c.releasedItems(in: section, verifiedQuranCorpus: true) {
+                let pieces = item.segments?.compactMap(\.text) ?? [item.bodyAr].compactMap { $0 }
+                for text in pieces {
+                    let recited = WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section)
+                    XCTAssertFalse(recited.contains("وإذا أمسى قال"), "do not read source narration \(item.id)")
+                    XCTAssertFalse(recited.contains("وإذا أصبح"), "do not read source narration \(item.id)")
+                    XCTAssertFalse(recited.contains("(("), "editorial wrappers are not recited \(item.id)")
+                    XCTAssertFalse(recited.contains("))"), "editorial wrappers are not recited \(item.id)")
+                }
+            }
+        }
+        let morning = try XCTUnwrap(c.entries.first { $0.id == "MORNING_H78" })
+        let evening = try XCTUnwrap(c.entries.first { $0.id == "EVENING_H78" })
+        let original = try XCTUnwrap(morning.segments?.first?.text)
+        let note = try XCTUnwrap(evening.segments?.first?.text)
+        let morningText = WaqarDhikrPresentation.recitation(from: original, itemID: morning.id, section: .morning)
+        let eveningText = WaqarDhikrPresentation.recitation(from: note, itemID: evening.id, section: .evening)
+        XCTAssertTrue(morningText.contains("النُّشُورُ"))
+        XCTAssertTrue(eveningText.contains("بك أمسينا"))
+        XCTAssertTrue(eveningText.contains("المصير"))
+        XCTAssertFalse(eveningText.contains("النُّشُورُ"))
+        // Source text in the immutable editorial record is never changed.
+        XCTAssertTrue(note.contains("وإذا أمسى قال"))
+    }
+
+    func testEveningOnlyUsesEveningAppropriateEntriesAndLabels() throws {
+        let c = try catalog()
+        let items = c.releasedItems(in: .evening, verifiedQuranCorpus: true)
+        XCTAssertEqual(items.count, 21, "24 source candidates minus three morning-only items")
+        for id in ["EVENING_H93", "EVENING_H94", "EVENING_H95"] {
+            XCTAssertFalse(items.contains { $0.id == id }, "\(id) is explicitly morning only")
+            XCTAssertTrue(c.entries.contains { $0.id == id }, "source remains auditable")
+        }
+        XCTAssertTrue(items.contains { $0.id == "EVENING_H97" }, "genuine evening-only dhikr retained")
+        for suffix in [77, 78, 80, 81, 89, 90] {
+            let item = try XCTUnwrap(items.first { $0.id == "EVENING_H\(suffix)" })
+            let raw = try XCTUnwrap(item.segments?.first?.text)
+            let spoken = WaqarDhikrPresentation.recitation(from: raw, itemID: item.id, section: .evening)
+            XCTAssertFalse(spoken.contains("أَصْبَحْنَا"))
+            XCTAssertFalse(spoken.contains("أَصْبَحْتُ"))
+            XCTAssertFalse(spoken.contains("أَصْبَحَ بِي"))
+            XCTAssertFalse(spoken.contains("أَصْبَحْنا"))
+            XCTAssertFalse(WaqarDhikrPresentation.title(for: item, in: .evening).contains("أصبح"))
+        }
     }
 
     // MARK: - The gate still refuses anything incomplete
