@@ -21,6 +21,8 @@ struct HomeScreen: View {
     @State private var showNotifications = false
     @State private var showPrayerTimes = false
     @State private var selectedTimeID: String?
+    /// Frames are captured only for the owner's approved Home shortcut and tab animations (D20).
+    @State private var revealFrames = WaqarFrameBox()
 
     private typealias C = WaqarApprovedHomeColors
 
@@ -367,21 +369,54 @@ struct HomeScreen: View {
 
     // MARK: - Four equal illustrated shortcuts
 
+    /// Use eager stacks, not LazyVGrid, so VoiceOver finds each shortcut below the fold.
+    /// Normal text sizes: the four equal approved tiles in one row. Accessibility: stacked.
     private var quickActions: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 9),
-                            count: typeSize.isAccessibilitySize ? 2 : 4)
-        return LazyVGrid(columns: columns, spacing: 9) {
-            quickTile("القرآن", symbol: "book.closed.fill", fg: C.ivory,
-                      bg: C.forest, motif: "book.closed.fill") { open(.quran) }
-            quickTile("الأذكار", symbol: "hands.sparkles.fill", fg: C.ink,
-                      bg: C.peach, motif: "leaf.fill") { open(.adhkar) }
-            quickTile("القبلة", symbol: "location.north.circle", fg: C.forest,
-                      bg: C.mist, motif: "mountain.2") { open(.qibla) }
-                      .accessibilityIdentifier("home.qibla")
-            quickTile("المساجد", symbol: "building.columns.fill", fg: C.forest,
-                      bg: C.sand, motif: "building.columns") { openNearbyMosques() }
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 9) {
+                    quranQuickTile
+                    adhkarQuickTile
+                    qiblaQuickTile
+                    mosquesQuickTile
+                }
+            } else {
+                HStack(spacing: 9) {
+                    quranQuickTile
+                    adhkarQuickTile
+                    qiblaQuickTile
+                    mosquesQuickTile
+                }
+            }
         }
         .padding(.top, 1)
+    }
+
+    private var quranQuickTile: some View {
+        quickTile("القرآن", symbol: "book.closed.fill", fg: C.ivory,
+                  bg: C.forest, motif: "book.closed.fill") {
+            open(.quran, shortcut: "القرآن", symbol: "book.closed.fill")
+        }
+    }
+
+    private var adhkarQuickTile: some View {
+        quickTile("الأذكار", symbol: "hands.sparkles.fill", fg: C.ink,
+                  bg: C.peach, motif: "leaf.fill") {
+            open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill")
+        }
+    }
+
+    private var qiblaQuickTile: some View {
+        quickTile("القبلة", symbol: "location.north.circle", fg: C.forest,
+                  bg: C.mist, motif: "mountain.2") {
+            open(.qibla, shortcut: "القبلة", symbol: "location.north.circle")
+        }
+        .accessibilityIdentifier("home.qibla")
+    }
+
+    private var mosquesQuickTile: some View {
+        quickTile("المساجد", symbol: "building.columns.fill", fg: C.forest,
+                  bg: C.sand, motif: "building.columns") { openNearbyMosques() }
     }
 
     private func quickTile(_ name: String, symbol: String, fg: Color, bg: Color,
@@ -391,6 +426,7 @@ struct HomeScreen: View {
                 Image(systemName: symbol)
                     .font(.system(size: 28, weight: .regular))
                     .frame(height: 36)
+                    .waqarTrackFrame(name, in: revealFrames)
                     .accessibilityHidden(true)
                 Text(name)
                     .font(.system(size: 13, weight: .semibold))
@@ -655,7 +691,7 @@ struct HomeScreen: View {
     }
 
     private func tabButton(_ destination: WaqarTab, title: String, symbol: String) -> some View {
-        Button { open(destination) } label: {
+        Button { selectTab(destination) } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol)
                     .font(.system(size: 22))
@@ -672,13 +708,31 @@ struct HomeScreen: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityIdentifier("home.tab.\(destination.rawValue)")
+        .waqarTrackFrame("home.tab.\(destination.rawValue)", in: revealFrames)
         .accessibilityAddTraits(destination == .home ? .isSelected : [])
     }
 
-    private func open(_ destination: WaqarTab) {
-        withAnimation(.easeInOut(duration: 0.24)) {
-            tab = destination
+    /// The native tab selection binding still owns the actual transition and Reduce Motion.
+    /// Shortcut gestures use the owner's approved icon-flight; card gestures use the fade.
+    private func open(_ destination: WaqarTab, shortcut: String? = nil, symbol: String? = nil) {
+        guard destination != tab else { tab = destination; return }
+        let flight = shortcut.flatMap { name in
+            symbol.flatMap { glyph in
+                revealFrames.frame(name).map { WaqarReveal.FlyingIcon(frame: $0, symbol: glyph) }
+            }
         }
+        WaqarReveal.prepareFlight(flight)
+        tab = destination
+    }
+
+    /// The Home-only tab bar is floating rather than native, so its circular reveal must start
+    /// at the *actual button* rather than at a hidden native tab-item position.
+    private func selectTab(_ destination: WaqarTab) {
+        guard destination != tab else { tab = destination; return }
+        let origin = revealFrames.frame("home.tab.\(destination.rawValue)")
+            .map { CGPoint(x: $0.midX, y: $0.midY) }
+        WaqarReveal.prepareReveal(from: origin)
+        tab = destination
     }
 }
 
