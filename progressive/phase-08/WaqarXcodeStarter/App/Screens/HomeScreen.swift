@@ -14,12 +14,12 @@ struct HomeScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.openURL) private var openURL
     @Binding var tab: WaqarTab
 
     @State private var showCityPicker = false
     @State private var showNotifications = false
     @State private var showPrayerTimes = false
+    @State private var showNearbyMosques = false
     @State private var selectedTimeID: String?
     /// Frames are captured only for the owner's approved Home shortcut and tab animations (D20).
     @State private var revealFrames = WaqarFrameBox()
@@ -74,6 +74,9 @@ struct HomeScreen: View {
             .toolbar(.hidden, for: .tabBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerScreen(embedded: true)
+            }
+            .navigationDestination(isPresented: $showNearbyMosques) {
+                WaqarNearbyMosquesView()
             }
             .sheet(isPresented: $showCityPicker) {
                 NavigationStack { CityPickerView() }
@@ -454,13 +457,12 @@ struct HomeScreen: View {
         .buttonStyle(.plain)
         .accessibilityLabel(name)
         .accessibilityHint(name == "المساجد"
-            ? "يفتح البحث عن المساجد في خرائط Apple"
+            ? "يفتح صفحة المساجد القريبة داخل وقار"
             : "يفتح قسم \(name)")
     }
 
     private func openNearbyMosques() {
-        guard let url = URL(string: "https://maps.apple.com/?q=mosque") else { return }
-        openURL(url)
+        showNearbyMosques = true
     }
 
     // MARK: - Mushaf continue-reading card

@@ -168,6 +168,18 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10))
     }
 
+    /// Native in-app discovery must open rather than sending the user to a generic Maps query.
+    /// The results themselves are network-dependent and are NOT asserted as always available.
+    func testHomeMosquesShortcutOpensNativeDiscovery() {
+        launch()
+        let tile = app.buttons["المساجد"]
+        reveal(tile)
+        tile.tap()
+        XCTAssertTrue(app.staticTexts["المساجد القريبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
+        snapshot("38-nearby-mosques")
+    }
+
     func testHomeShortcutsAndSettingsButtonNavigate() {
         launch()
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
@@ -697,6 +709,25 @@ final class WaqarUITests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(app.navigationBars.firstMatch.exists, "reader keeps its navigation bar while scrolling")
         snapshot("22-reader-scrolled-xxxl")
+    }
+
+    // MARK: - In-app nearby mosques from approved Home
+
+    /// Never assume a fixed set of local businesses or grant location permission in a test.
+    /// The page must exist and explain the city fallback honestly.
+    func testApprovedHomeMosquesShortcutOpensNativeSearch() {
+        launch()
+        let button = app.buttons["المساجد"]
+        reveal(button)
+        XCTAssertTrue(button.exists, "approved Home has a nearby-mosques shortcut")
+        button.tap()
+        XCTAssertTrue(app.navigationBars["المساجد القريبة"].waitForExistence(timeout: 10),
+                      "opens native WAQAR screen, not an external maps web search")
+        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
+        XCTAssertTrue(app.buttons["اختيار المدينة"].exists ||
+                      app.descendants(matching: .any)["mosques.map"].exists ||
+                      app.staticTexts["تعذّر البحث"].exists,
+                      "missing location, map, and network error are all handled")
     }
 
     // MARK: - Phase 07: widget deep links
