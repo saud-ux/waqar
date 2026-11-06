@@ -369,7 +369,8 @@ struct LockQuranCircularView: View {
 
     var body: some View {
         ZStack {
-            AccessoryWidgetBackground()
+            // Intentionally transparent: show the user's Lock Screen wallpaper.
+            // Do not apply any colored or system accessory background here.
             VStack(spacing: 2) {
                 Image(systemName: "book.closed.fill")
                     .font(.system(size: 25, weight: .regular))
