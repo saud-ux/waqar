@@ -36,10 +36,15 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(parse("waqar://quran/resume"), .quranResume)
         XCTAssertEqual(parse("waqar://qibla"), .qibla)
         XCTAssertEqual(parse("waqar://qibla")?.tab, .qibla)
-        XCTAssertEqual(parse("waqar://prayer"), .tab(.home), "prayer times live on Home (D23)")
+        XCTAssertEqual(parse("waqar://prayer"), .tab(.home), "legacy prayer links remain compatible")
+        XCTAssertEqual(parse("waqar://prayer/times"), .prayerTimes)
+        XCTAssertEqual(parse("waqar://prayer/times")?.tab, .more)
+        XCTAssertEqual(parse("waqar://dua/2026-11-06"), .dailyDua(day: "2026-11-06"))
+        XCTAssertEqual(parse("waqar://dua/2026-11-06")?.tab, .home)
         XCTAssertEqual(parse("WAQAR://Quran"), .tab(.quran), "scheme and host are case-insensitive")
         XCTAssertEqual(parse("waqar://more"), .tab(.more))
-        for link in [WaqarDeepLink.quranPage(77), .quranResume, .qibla, .tab(.adhkar), .tab(.home)] {
+        for link in [WaqarDeepLink.quranPage(77), .quranResume, .qibla, .tab(.adhkar), .tab(.home),
+                     .prayerTimes, .dailyDua(day: "2026-11-06")] {
             XCTAssertEqual(WaqarDeepLink.parse(link.url), link, "round trip \(link)")
         }
     }
@@ -50,6 +55,10 @@ final class WidgetDataTests: XCTestCase {
                     "waqar://quran/page/012", "waqar://quran/page/1e3", "waqar://quran/page/50/extra",
                     "waqar://quran/page/%D9%A5%D9%A0", "waqar://quran/page/99999999999999999999", "waqar://quran/../../etc"] {
             XCTAssertEqual(parse(bad), .tab(.quran), bad)
+        }
+        for bad in ["waqar://dua/not-a-date", "waqar://dua/2026-00-06",
+                    "waqar://dua/2026-11-00", "waqar://dua/2026-11-06/other"] {
+            XCTAssertEqual(parse(bad), .tab(.home), bad)
         }
         XCTAssertEqual(parse("waqar://user:pass@quran/page/5"), .tab(.home), "credentials are rejected")
         XCTAssertEqual(parse("waqar://quran:8080/page/5"), .tab(.home), "ports are rejected")
