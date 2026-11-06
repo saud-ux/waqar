@@ -657,7 +657,8 @@ final class WaqarSession: ObservableObject {
         guard !committed.isEmpty else { return }
         WaqarWidgetPrayerActions.acknowledge(committed, from: defaults)
         savedState = await store.snapshot()
-        publishWidgetSnapshot()
+        // On first launch recalculate() publishes after the place has been restored.
+        if place != nil { publishWidgetSnapshot() }
     }
 
     /// Writes the App Group snapshot for the ten widgets (Phase 07) and reloads their timelines,
