@@ -16,8 +16,11 @@ struct AdhkarScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: WaqarAdhkarSection = .morning
-    /// After-prayer dhikr depend on the specific completed prayer. Never guess one.
+    /// Time-based suggestion from verified prayer schedule. This NEVER marks a prayer performed.
     @State private var selectedPrayerContext: WaqarAfterPrayerContext?
+    @State private var suggestedPrayerContext: WaqarAfterPrayerContext?
+    @State private var suggestedPrayerTime: Date?
+    @State private var prayerSelectionIsManual = false
     /// The dhikr on screen (or `endID` on the closing page); nil means the first one.
     @State private var currentID: String?
     /// The last dhikr the user reached in each section today, so switching lists resumes where they
@@ -54,13 +57,18 @@ struct AdhkarScreen: View {
             }
         }
         .background(P.page.ignoresSafeArea())
-        .onAppear { resetIfNewDay() }
+        .onAppear {
+            resetIfNewDay()
+            if selected == .afterPrayer { refreshAfterPrayerSuggestion(force: true) }
+        }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
         .onChange(of: selected) { _, newSection in
             if newSection == .afterPrayer {
-                // Ask which prayer each time; an old selection can imply wrong counts.
-                selectedPrayerContext = nil
+                // Opening the category selects the latest entered prayer automatically.
+                // Manual choices remain accessible from the row of prayer chips.
+                prayerSelectionIsManual = false
+                refreshAfterPrayerSuggestion(force: true)
                 currentID = nil
             } else {
                 currentID = lastPositionBySection[newSection]
@@ -76,8 +84,12 @@ struct AdhkarScreen: View {
         .onChange(of: currentID) { _, newID in
             lastPositionBySection[selected] = newID
         }
-        // At the local day boundary (session.clock is bumped then), start the day fresh.
-        .onChange(of: session.clock) { _, _ in resetIfNewDay() }
+        // Session clock advances at prayer transitions and local midnight, not on a polling timer.
+        // It also changes when the calculation/location is refreshed.
+        .onChange(of: session.clock) { _, _ in
+            resetIfNewDay()
+            if selected == .afterPrayer { refreshAfterPrayerSuggestion() }
+        }
     }
 
     /// Clears the in-memory counters and the per-section positions when the local day changes, so the
@@ -89,6 +101,46 @@ struct AdhkarScreen: View {
         localCounts = [:]
         lastPositionBySection = [:]
         currentID = nil
+        prayerSelectionIsManual = false
+        suggestedPrayerContext = nil
+        suggestedPrayerTime = nil
+    }
+
+    /// Uses the prayer timetable for the selected city, including yesterday's Isha
+    /// when today's Fajr has not begun. Without a resolved city/method it returns nil.
+    private func currentAutomaticPrayer(now: Date = Date())
+        -> (prayer: WaqarAfterPrayerContext, time: Date)? {
+        guard let zone = session.place?.timeZone,
+              let today = session.prayerDay(on: now)
+        else { return nil }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now)
+        let days = [today, yesterday.flatMap { session.prayerDay(on: $0) }].compactMap { $0 }
+        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = days.flatMap { day in
+            day.times.compactMap { prayer, time in
+                guard let kind = WaqarAfterPrayerContext(rawValue: prayer.rawValue) else { return nil }
+                return (prayer: kind, time: time)
+            }
+        }
+        return WaqarDhikrPresentation.lastEnteredPrayer(at: now, entries: entries)
+    }
+
+    private func refreshAfterPrayerSuggestion(force: Bool = false) {
+        let automatic = currentAutomaticPrayer()
+        let changed = suggestedPrayerContext != automatic?.prayer
+            || suggestedPrayerTime != automatic?.time
+
+        suggestedPrayerContext = automatic?.prayer
+        suggestedPrayerTime = automatic?.time
+
+        // Preserve a user's explicit choice until a NEW adhan has entered, or until
+        // they re-open the section. Avoid silently reverting their manual choice.
+        if force || changed || !prayerSelectionIsManual {
+            prayerSelectionIsManual = false
+            selectedPrayerContext = automatic?.prayer
+        }
     }
 
     // MARK: - Header
@@ -100,7 +152,10 @@ struct AdhkarScreen: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("adhkar.title")
             chips
-            if selected == .afterPrayer { afterPrayerPicker }
+            if selected == .afterPrayer {
+                afterPrayerStatus
+                afterPrayerPicker
+            }
             if !items.isEmpty { progressRow(items) }
         }
         .foregroundStyle(P.ink)
@@ -163,13 +218,14 @@ struct AdhkarScreen: View {
         return entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: prayer) }
     }
 
-    /// The user explicitly selects the performed prayer; no location/time heuristic.
+    /// The timetable chooses by default; users can manually switch to a different prayer.
     private var afterPrayerPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 7) {
                 ForEach(WaqarAfterPrayerContext.allCases) { prayer in
                     let selectedPrayer = prayer == selectedPrayerContext
                     Button {
+                        prayerSelectionIsManual = true
                         selectedPrayerContext = prayer
                     } label: {
                         Text(prayer.nameAr)
@@ -189,6 +245,37 @@ struct AdhkarScreen: View {
         .accessibilityIdentifier("adhkar.afterPrayerPicker")
     }
 
+    private var afterPrayerStatus: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let prayer = selectedPrayerContext {
+                Text(prayerSelectionIsManual
+                     ? "اخترت أذكار ما بعد صلاة \(prayer.nameAr)"
+                     : "أذكار آخر صلاة دخل وقتها: \(prayer.nameAr)")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(P.accent)
+                    .accessibilityIdentifier("adhkar.automaticPrayer")
+                if prayerSelectionIsManual {
+                    Button("العودة للاختيار التلقائي") {
+                        refreshAfterPrayerSuggestion(force: true)
+                    }
+                    .font(.caption)
+                    .accessibilityIdentifier("adhkar.restoreAutomaticPrayer")
+                } else if let time = suggestedPrayerTime {
+                    Text("بحسب مواقيت \(session.cityLabel ?? "الموقع المختار") · \(WaqarDates.time(time, timeZone: session.currentTimeZone)) — دخول الوقت لا يعني تأكيد أداء الصلاة")
+                        .font(.caption2)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("المواقيت غير متاحة؛ اختر الصلاة يدويًا")
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .accessibilityIdentifier("adhkar.automaticPrayerUnavailable")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var afterPrayerPrompt: some View {
         VStack(spacing: 12) {
             Image(systemName: "hands.sparkles.fill")
@@ -196,7 +283,7 @@ struct AdhkarScreen: View {
                 .foregroundStyle(P.accent)
             Text("بعد أي صلاة؟")
                 .font(.title3.weight(.bold))
-            Text("اختر الصلاة التي أديتها من الأعلى لعرض أذكارها وعدد تكراراتها الصحيح.")
+            Text("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت.")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(P.muted)
