@@ -489,7 +489,8 @@ struct PrayerRingView: View {
     /// The separate systemSmall artwork remains unchanged.
     private var lock: some View {
         ZStack {
-            AccessoryWidgetBackground()
+            // Intentionally transparent: show the user's Lock Screen wallpaper.
+            // Do not apply any colored or system accessory background here.
             if let next = facts.next {
                 VStack(spacing: 0) {
                     Image(systemName: "bell")
