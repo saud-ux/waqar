@@ -89,15 +89,24 @@ struct AdhkarScreen: View {
         .padding(.bottom, 10)
     }
 
-    /// «أنجزت ٥ من ٢٣»; morning and evening counters reset at the local day boundary.
+    /// Completed and current position are different: e.g. 3 done, current 4/23.
     private func progressRow(_ items: [AdhkarItem]) -> some View {
         let done = items.filter { count(of: $0) >= $0.repeatCount }.count
-        return HStack(spacing: 10) {
-            Text(done == items.count ? "أتممتها، تقبّل الله منك"
-                 : "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
-                .font(.footnote)
-                .foregroundStyle(P.muted)
-                .accessibilityIdentifier("adhkar.progress")
+        let index = currentID.flatMap { id in items.firstIndex(where: { $0.id == id }) } ?? 0
+        let position = currentID == Self.endID ? items.count : index + 1
+        return HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(done == items.count ? "أتممتها، تقبّل الله منك" :
+                     "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .accessibilityIdentifier("adhkar.progress")
+                Text("الذكر \(WaqarArabic.digits(position))/\(WaqarArabic.digits(items.count))")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(P.ink)
+                    .accessibilityLabel("الذكر رقم \(WaqarArabic.digits(position)) من \(WaqarArabic.digits(items.count))")
+                    .accessibilityIdentifier("adhkar.currentPosition")
+            }
             ProgressView(value: Double(done), total: Double(max(items.count, 1)))
                 .tint(P.accent)
                 .accessibilityHidden(true)
@@ -132,32 +141,46 @@ struct AdhkarScreen: View {
     private func pager(_ items: [AdhkarItem]) -> some View {
         GeometryReader { geometry in
             let height = geometry.size.height
-            ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        page(item, index: index, total: items.count, height: height)
-                            .id(item.id)
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            page(item, index: index, total: items.count, height: height)
+                                .id(item.id)
+                        }
+                        endPage(items, height: height).id(Self.endID)
                     }
-                    endPage(items, height: height)
-                        .id(Self.endID)
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                // Each outer page takes exactly one viewport. View-aligned snapping
+                // and explicit top anchors prevent landing between two dhikr pages.
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+                .scrollPosition(id: $currentID, anchor: .top)
+                .id(selected)
+                .overlay(alignment: .bottom) {
+                    dock(items) { target in move(to: target, using: proxy) }
+                }
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $currentID)
-            .overlay(alignment: .bottom) { dock(items) }
+        }
+    }
+
+    private func move(to id: String, using proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+            currentID = id
+            proxy.scrollTo(id, anchor: .top)
         }
     }
 
     private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
         let available = max(height - Self.dockClearance, 120)
-        // Long passages (Ayat al-Kursi, the three surahs) scroll inside their page.
+        // A long approved dhikr can scroll on its OWN page. The outer page remains
+        // exactly viewport-height and leaves a separate dock clearance at the bottom.
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
-                Text("\(item.titleAr) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
+                Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
                     .font(.footnote)
                     .foregroundStyle(P.muted)
-                WaqarDhikrText(item: item)
+                WaqarDhikrText(item: item, section: selected)
                 Text(Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)
@@ -170,13 +193,7 @@ struct AdhkarScreen: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(height: available)
-        .padding(.bottom, Self.dockClearance)
-        .scrollTransition(.interactive, axis: .vertical) { content, phase in
-            content
-                .opacity(phase.isIdentity ? 1 : 0.3)
-                .scaleEffect(phase.isIdentity ? 1 : 0.96)
-                .offset(y: phase.value * 28)
-        }
+        .frame(height: height, alignment: .top)
     }
 
     /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
@@ -184,6 +201,7 @@ struct AdhkarScreen: View {
     /// No source here: rights live only in «المصادر والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
         let allDone = items.allSatisfy { count(of: $0) >= $0.repeatCount }
+        let available = max(height - Self.dockClearance, 120)
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
                 Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
@@ -216,10 +234,11 @@ struct AdhkarScreen: View {
             .foregroundStyle(P.ink)
             .padding(.horizontal, 22)
             .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: height)
+            .frame(maxWidth: .infinity, minHeight: available)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(height: height)
+        .frame(height: available)
+        .frame(height: height, alignment: .top)
     }
 
     /// «أذكارك اليوم»: every released section with a status dot and its progress.
@@ -300,19 +319,19 @@ struct AdhkarScreen: View {
 
     // MARK: - Counter dock
 
-    @ViewBuilder private func dock(_ items: [AdhkarItem]) -> some View {
+    @ViewBuilder private func dock(_ items: [AdhkarItem], scrollTo: @escaping (String) -> Void) -> some View {
         let shownID = currentID ?? items.first?.id
         if let item = items.first(where: { $0.id == shownID }) {
             let count = count(of: item)
             let done = count >= item.repeatCount
             // The whole dock counts, not only the circle (owner, 2026-11-04).
-            Button { tap(item, items: items) } label: {
+            Button { tap(item, items: items, scrollTo: scrollTo) } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(done ? "تقبّل الله، اسحب للتالي" : "اضغط للعدّ")
+                        Text(done ? "التالي" : "اضغط للعدّ")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(P.ink)
-                        Text(item.titleAr)
+                        Text(WaqarDhikrPresentation.title(for: item, in: selected))
                             .font(.caption)
                             .foregroundStyle(P.muted)
                             .lineLimit(1)
@@ -331,7 +350,7 @@ struct AdhkarScreen: View {
             .sensoryFeedback(.success, trigger: celebration)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("عدّاد \(item.titleAr)")
+            .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
             .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
             .accessibilityHint(done ? "اكتمل، اسحب للذكر التالي" : "اضغط في أي مكان من الشريط للعدّ")
             .accessibilityIdentifier("adhkar.counter.\(item.id)")
@@ -393,10 +412,11 @@ struct AdhkarScreen: View {
 
     /// One tap = one count, capped at the approved repetitions. The last one celebrates and, after a
     /// short beat, moves to the next dhikr; tapping a completed dhikr moves on right away.
-    private func tap(_ item: AdhkarItem, items: [AdhkarItem]) {
+    private func tap(_ item: AdhkarItem, items: [AdhkarItem],
+                     scrollTo: @escaping (String) -> Void) {
         let before = count(of: item)
         guard before < item.repeatCount else {
-            advance(from: item, items: items)
+            advance(from: item, items: items, scrollTo: scrollTo)
             return
         }
         if let period {
@@ -407,15 +427,17 @@ struct AdhkarScreen: View {
         guard before + 1 >= item.repeatCount else { return }
         celebration += 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-            // Only if the reader is still on that dhikr.
-            if (currentID ?? items.first?.id) == item.id { advance(from: item, items: items) }
+            if (currentID ?? items.first?.id) == item.id {
+                advance(from: item, items: items, scrollTo: scrollTo)
+            }
         }
     }
 
-    private func advance(from item: AdhkarItem, items: [AdhkarItem]) {
+    private func advance(from item: AdhkarItem, items: [AdhkarItem],
+                         scrollTo: (String) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         let next = index + 1 < items.count ? items[index + 1].id : Self.endID
-        withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.85)) { currentID = next }
+        scrollTo(next)
     }
 
     // MARK: - Texts
@@ -466,30 +488,33 @@ struct AdhkarScreen: View {
 struct WaqarDhikrText: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     let item: AdhkarItem
+    let section: WaqarAdhkarSection
 
     var body: some View {
         VStack(spacing: 14) {
             if let segments = item.segments {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     if let text = segment.text {
-                        words(text)
+                        words(WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section))
                     } else if let ref = segment.quran {
                         quran(ref)
                     }
                 }
             } else if let text = item.bodyAr {
-                words(text)
+                words(WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section))
             } else if let ref = item.quranRef {
                 quran(ref)
             }
         }
     }
 
-    private func words(_ text: String) -> some View {
-        Text(text)
-            .font(.title2)
-            .lineSpacing(10)
-            .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private func words(_ text: String) -> some View {
+        if !text.isEmpty {
+            Text(text)
+                .font(.title2)
+                .lineSpacing(10)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// The passage from the official text, joined into one paragraph; a passage that starts mid-verse
