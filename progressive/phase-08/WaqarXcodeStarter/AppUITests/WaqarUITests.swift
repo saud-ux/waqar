@@ -339,8 +339,13 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("الأذكار")
         app.buttons["أذكار بعد الصلاة"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5))
+        // When a valid city and calculation method are saved, WAQAR preselects the
+        // last entered prayer. Without an available timetable it asks for manual choice.
+        XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5) ||
+                      app.staticTexts["adhkar.automaticPrayer"].exists)
         app.buttons["adhkar.afterPrayer.fajr"].tap()
+        XCTAssertTrue(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                      "manual prayer selection can be reversed")
         XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
         let fajrProgress = app.staticTexts["adhkar.progress"].label
         XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
@@ -349,6 +354,20 @@ final class WaqarUITests: XCTestCase {
         let dhuhrProgress = app.staticTexts["adhkar.progress"].label
         XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
                       "Dhuhr excludes H72 and H73")
+    }
+
+    func testAfterPrayerContextIsTimeBasedAndNeverClaimsItWasPerformed() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        if app.staticTexts["adhkar.automaticPrayer"].exists {
+            XCTAssertFalse(app.staticTexts["adhkar.automaticPrayer"].label.contains("أُدّيت"))
+            XCTAssertFalse(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                           "default is calculated automatically")
+        } else {
+            XCTAssertTrue(app.staticTexts["adhkar.automaticPrayerUnavailable"].exists)
+            XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists)
+        }
     }
 
     /// Focus-mode regression: completion and current position are independent.
