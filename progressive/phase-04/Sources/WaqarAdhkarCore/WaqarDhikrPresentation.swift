@@ -112,6 +112,17 @@ public enum WaqarDhikrPresentation {
         id == "MORNING_H92" || id == "EVENING_H92"
     }
 
+    /// Selects the last prayer whose *calculated adhan time has passed*. Callers supply
+    /// the authenticated prayer schedule for today plus yesterday (pre-Fajr fallback).
+    /// Never infer whether the user actually performed the prayer.
+    public static func lastEnteredPrayer(
+        at now: Date,
+        entries: [(prayer: WaqarAfterPrayerContext, time: Date)]
+    ) -> (prayer: WaqarAfterPrayerContext, time: Date)? {
+        entries.filter { $0.time <= now }
+            .max(by: { $0.time < $1.time })
+    }
+
     /// For Chapter 25, show only the entries applicable to the prayer the reader selected.
     public static func isSuitableAfterPrayer(_ item: AdhkarItem, prayer: WaqarAfterPrayerContext) -> Bool {
         guard item.categoryId == "after_prayer" else { return false }
