@@ -23,7 +23,7 @@ for name in ('الرئيسية','القرآن','الأذكار','القبلة','
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 # 2026-11-06: keep the original 16 kinds and register a SEPARATE 17th prayer widget.
-check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\\n')==17,'expected 17 widget configs (the original sixteen plus the newly approved prayer widget)')
+check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\n')==17,'expected 17 widget configs (the original sixteen plus the newly approved prayer widget)')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))
