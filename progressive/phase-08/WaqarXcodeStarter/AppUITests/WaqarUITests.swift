@@ -129,6 +129,12 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
             chip.tap()
             XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
+            if category == "أذكار بعد الصلاة" {
+                XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists,
+                              "after-prayer needs the exact performed prayer, not an assumption")
+                app.buttons["adhkar.afterPrayer.fajr"].tap()
+                XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+            }
             XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
         app.buttons["أذكار الصباح"].tap()
@@ -327,6 +333,22 @@ final class WaqarUITests: XCTestCase {
         openTab("الصلاة")
         reveal(app.buttons["أُدّيت صلاة العشاء"])
         snapshot("09-prayer-accessibility-xxxl")
+    }
+
+    func testAfterPrayerPickerUsesPerformedPrayerAndCorrectSurahRepetitions() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5))
+        app.buttons["adhkar.afterPrayer.fajr"].tap()
+        XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+        let fajrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
+                      "Fajr includes both special H72 and H73")
+        app.buttons["adhkar.afterPrayer.dhuhr"].tap()
+        let dhuhrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
+                      "Dhuhr excludes H72 and H73")
     }
 
     /// Focus-mode regression: completion and current position are independent.
