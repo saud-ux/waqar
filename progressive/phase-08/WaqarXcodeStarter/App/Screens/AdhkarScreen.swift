@@ -180,7 +180,19 @@ struct AdhkarScreen: View {
                 Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
                     .font(.footnote)
                     .foregroundStyle(P.muted)
+                if index == 0, selected == .morning || selected == .evening {
+                    Text("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده")
+                        .font(.subheadline)
+                        .foregroundStyle(P.muted)
+                }
                 WaqarDhikrText(item: item, section: selected)
+                if let context = WaqarDhikrPresentation.sourceUsageNote(itemID: item.id) {
+                    Text(context)
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("adhkar.usageNote")
+                }
                 Text(Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)
