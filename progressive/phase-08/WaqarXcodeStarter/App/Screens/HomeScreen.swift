@@ -89,11 +89,28 @@ struct HomeScreen: View {
 
     private var hero: some View {
         ZStack(alignment: .top) {
-            WaqarHorizonScene(phase: WaqarSkyPhase.current(next: session.upcoming))
+            // Photo art is a cropped, text-free derivative of the exact approved concept
+            // supplied by the owner. Bundled locally to work without network access.
+            Image("WaqarApprovedHomeHero")
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 313)
+                .clipped()
+                .overlay {
+                    // Quiet time-of-day colouring while preserving the photo.
+                    switch WaqarSkyPhase.current(next: session.upcoming) {
+                    case .night: Color(hex: 0x122344).opacity(0.43)
+                    case .day: Color(hex: 0xFFF6DB).opacity(0.10)
+                    case .sunset: Color.clear
+                    case .dusk: Color(hex: 0x31432E).opacity(0.14)
+                    }
+                }
                 .overlay(alignment: .top) {
-                    LinearGradient(colors: [C.heroVeil, C.heroVeil.opacity(0.72), .clear],
+                    LinearGradient(colors: [C.heroVeil, C.heroVeil.opacity(0.58), .clear],
                                    startPoint: .top, endPoint: .bottom)
                 }
+                .accessibilityHidden(true)
 
             VStack(spacing: 10) {
                 HStack(alignment: .center, spacing: 0) {
