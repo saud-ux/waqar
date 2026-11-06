@@ -329,6 +329,27 @@ final class WaqarUITests: XCTestCase {
         snapshot("09-prayer-accessibility-xxxl")
     }
 
+    /// Focus-mode regression: completion and current position are independent.
+    /// The next action must select a real item, not an offset between two items.
+    func testEveningAdhkarShowsCurrentPositionAndAdvancesToNextDhikr() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار المساء"].tap()
+
+        let position = app.staticTexts["adhkar.currentPosition"]
+        XCTAssertTrue(position.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(position.label).contains("١") && plain(position.label).contains("٢١"),
+                      "starts with current dhikr 1/21, separate from completed count")
+
+        let first = app.buttons["adhkar.counter.EVENING_H75"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "first source-approved evening dhikr")
+        first.tap() // one repeat; the dock auto-advances and aligns the next full page
+        let next = app.buttons["adhkar.counter.EVENING_H76"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
+        XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
+        snapshot("28-evening-adhkar-next-page")
+    }
+
     // MARK: - Phase 05: official Quran reader, reciters, safe area
 
     private func back() {
