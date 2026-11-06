@@ -114,6 +114,9 @@ final class WaqarSession: ObservableObject {
             let newStore = try WaqarLocalStateStore(directory: directory)
             store = newStore
             savedState = await newStore.snapshot()
+            // Apply queued AppIntent confirmations before publishing a fresh widget snapshot.
+            // The widget cannot access this private Application Support store directly.
+            await reconcileWidgetPrayerConfirmations()
             if await newStore.recoveryNotice != nil {
                 errorMessage = "استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة."
             }
@@ -132,6 +135,7 @@ final class WaqarSession: ObservableObject {
     /// Scene became active: re-read OS permissions, refresh the day, and (automatic mode only) ask
     /// for one city-level fix, at most every 5 minutes.
     func refreshWhenOpened() {
+        Task { await reconcileWidgetPrayerConfirmations() }
         locationAuthorization = driver.authorization
         clock = Date()
         if computedDayKey != todayKeyForPlace() { recalculate() } else { scheduleBoundaryRefresh() }
@@ -504,6 +508,10 @@ final class WaqarSession: ObservableObject {
         do {
             try await store.setPrayerPerformed(yes, prayer: id, at: .now, timeZone: currentTimeZone)
             savedState = await store.snapshot()
+            if !yes {
+                WaqarWidgetPrayerActions.cancel(prayerName: prayer.arabicName, localDay: todayKey,
+                                                from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+            }
             publishWidgetSnapshot()
         } catch { errorMessage = "تعذّر حفظ حالة الصلاة." }
     }
@@ -621,6 +629,37 @@ final class WaqarSession: ObservableObject {
     }
 
     // MARK: - Widgets and persistence helpers
+
+    /// The AppIntent persists a receipt in the shared App Group before returning. The app owns
+    /// the private local-state actor, so it commits receipts on launch/foreground and ACKs only
+    /// after the actor's atomic write succeeds. Failed writes remain queued for another attempt.
+    private func reconcileWidgetPrayerConfirmations() async {
+        guard let store,
+              let defaults = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
+        else { return }
+        let pending = WaqarWidgetPrayerActions.pending(from: defaults)
+        guard !pending.isEmpty else { return }
+        var committed: [WaqarWidgetPrayerReceipt] = []
+        for receipt in pending {
+            guard let zone = TimeZone(identifier: receipt.timeZoneIdentifier),
+                  let prayer = WaqarPrayer.allCases.first(where: { $0.arabicName == receipt.prayerName }),
+                  let id = WaqarPrayerID(rawValue: prayer.rawValue),
+                  WaqarWidgetTimeline.dayString(receipt.confirmedAt, timeZone: zone) == receipt.localDay
+            else { continue }
+            do {
+                try await store.setPrayerPerformed(true, prayer: id, at: receipt.confirmedAt,
+                                                   timeZone: zone)
+                committed.append(receipt)
+            } catch {
+                errorMessage = "تعذّر مزامنة تأكيد الصلاة من الويدجت؛ سيُعاد المحاولة عند فتح وقار."
+            }
+        }
+        guard !committed.isEmpty else { return }
+        WaqarWidgetPrayerActions.acknowledge(committed, from: defaults)
+        savedState = await store.snapshot()
+        // On first launch recalculate() publishes after the place has been restored.
+        if place != nil { publishWidgetSnapshot() }
+    }
 
     /// Writes the App Group snapshot for the ten widgets (Phase 07) and reloads their timelines,
     /// but only when the content changed, to stay inside WidgetKit's refresh budget.

@@ -202,4 +202,83 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(WaqarWidgetTimeline.previousPrayer(in: snapshot, at: date("2026-10-26T23:00:00Z"))?.name, "العشاء")
         XCTAssertNil(WaqarWidgetTimeline.previousPrayer(in: snapshot, at: date("2026-10-25T23:00:00Z")))
     }
+    // MARK: Additional independent prayer widget #17 (2026-11-06)
+
+    func testApprovedPrayerWidgetTransitionsAndThirtyMinuteCutoff() {
+        var s = snapshot
+        s.performedPrayerNames = ["الفجر"]
+        let before = date("2026-10-26T08:39:00Z")
+        let entered = date("2026-10-26T08:45:00Z")
+        let finished = date("2026-10-26T09:11:00Z")
+
+        guard case .upcoming(let next) = WaqarApprovedPrayerPolicy.state(in: s, at: before) else {
+            return XCTFail("before adhan must show the next prayer")
+        }
+        XCTAssertEqual(next.name, "الظهر")
+        guard case .entered(let current, let following) = WaqarApprovedPrayerPolicy.state(in: s, at: entered) else {
+            return XCTFail("first 30 minutes require deliberate confirmation")
+        }
+        XCTAssertEqual(current.name, "الظهر")
+        XCTAssertEqual(following?.name, "العصر")
+        guard case .upcoming(let after) = WaqarApprovedPrayerPolicy.state(in: s, at: finished) else {
+            return XCTFail("after 30 minutes show the true upcoming prayer without marking Dhuhr")
+        }
+        XCTAssertEqual(after.name, "العصر")
+        XCTAssertEqual(s.performedPrayerNames, ["الفجر"])
+        XCTAssertEqual(WaqarApprovedPrayerPolicy.state(in: nil, at: entered), .unavailable)
+
+        s.performedPrayerNames = ["الفجر", "الظهر"]
+        guard case .confirmed(let confirmed, let following) = WaqarApprovedPrayerPolicy.state(in: s, at: entered) else {
+            return XCTFail("confirmed prayer gets ✓ and upcoming next prayer")
+        }
+        XCTAssertEqual(confirmed.name, "الظهر")
+        XCTAssertEqual(following?.name, "العصر")
+    }
+
+    func testDirectWidgetPrayerConfirmationIsRealIdempotentAndDateScoped() throws {
+        let suite = "waqar.prayer17.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var s = snapshot
+        s.performedPrayerNames = ["الفجر"]
+        XCTAssertTrue(WaqarWidgetStorage.save(s, to: defaults))
+        let pressed = date("2026-10-26T08:45:00Z")
+
+        XCTAssertFalse(WaqarWidgetPrayerActions.confirm(prayerName: "الظهر", localDay: "2026-10-25",
+                                                        now: pressed, defaults: defaults))
+        XCTAssertFalse(WaqarWidgetPrayerActions.confirm(prayerName: "الظهر", localDay: "2026-10-26",
+                                                        now: date("2026-10-26T08:39:00Z"), defaults: defaults))
+        XCTAssertFalse(WaqarWidgetPrayerActions.confirm(prayerName: "الظهر", localDay: "2026-10-26",
+                                                        now: date("2026-10-26T09:11:00Z"), defaults: defaults))
+        XCTAssertFalse(WaqarWidgetPrayerActions.confirm(prayerName: "invalid", localDay: "2026-10-26",
+                                                        now: pressed, defaults: defaults))
+        XCTAssertEqual(WaqarWidgetPrayerActions.pending(from: defaults).count, 0)
+        XCTAssertTrue(WaqarWidgetPrayerActions.confirm(prayerName: "الظهر", localDay: "2026-10-26",
+                                                       now: pressed, defaults: defaults))
+        XCTAssertTrue(WaqarWidgetPrayerActions.confirm(prayerName: "الظهر", localDay: "2026-10-26",
+                                                       now: pressed, defaults: defaults), "second tap is idempotent")
+        XCTAssertEqual(WaqarWidgetPrayerActions.pending(from: defaults).count, 1)
+        XCTAssertTrue(try XCTUnwrap(WaqarWidgetStorage.load(from: defaults)).performedPrayerNames?.contains("الظهر") == true)
+
+        let receipts = WaqarWidgetPrayerActions.pending(from: defaults)
+        WaqarWidgetPrayerActions.acknowledge(receipts, from: defaults)
+        XCTAssertTrue(WaqarWidgetPrayerActions.pending(from: defaults).isEmpty)
+    }
+
+    func testWidgetConfirmationDoesNotCarryPerformedNamesAcrossLocalMidnight() throws {
+        let suite = "waqar.prayer17.midnight.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertTrue(WaqarWidgetStorage.save(snapshot, to: defaults))
+        let secondDay = date("2026-10-27T01:50:00Z")
+        XCTAssertTrue(WaqarWidgetPrayerActions.confirm(prayerName: "الفجر", localDay: "2026-10-27",
+                                                       now: secondDay, defaults: defaults))
+        let updated = try XCTUnwrap(WaqarWidgetStorage.load(from: defaults))
+        XCTAssertEqual(updated.performedLocalDay, "2026-10-27")
+        XCTAssertEqual(updated.performedPrayerNames ?? [], ["الفجر"],
+                       "yesterday's Dhuhr must NOT be carried into today")
+        WaqarWidgetPrayerActions.cancel(prayerName: "الفجر", localDay: "2026-10-27", from: defaults)
+        XCTAssertTrue(WaqarWidgetPrayerActions.pending(from: defaults).isEmpty)
+    }
+
 }
