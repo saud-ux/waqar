@@ -142,7 +142,8 @@ final class AdhkarCatalogTests: XCTestCase {
             XCTAssertFalse(spoken.contains("أَصْبَحْتُ"))
             XCTAssertFalse(spoken.contains("أَصْبَحَ بِي"))
             XCTAssertFalse(spoken.contains("أَصْبَحْنا"))
-            XCTAssertFalse(WaqarDhikrPresentation.title(for: item, in: .evening).contains("أصبح"))
+            // «وبك أصبحنا» is part of the CORRECT evening H78 wording; only reject a morning-only heading.
+            XCTAssertFalse(WaqarDhikrPresentation.title(for: item, in: .evening).hasPrefix("أصبح"))
         }
     }
 
