@@ -484,30 +484,35 @@ struct PrayerRingView: View {
         .foregroundStyle(sky.ink)
     }
 
-    /// Lock Screen: a named upcoming prayer and a system-driven timer, not a percentage
-    /// circle whose meaning the user cannot infer.
+    /// Accessory circle: NO progress ring. Show the next prayer's name and a live
+    /// countdown so the user immediately knows what the small circle means.
+    /// The separate systemSmall artwork remains unchanged.
     private var lock: some View {
         ZStack {
             AccessoryWidgetBackground()
             if let next = facts.next {
                 VStack(spacing: 0) {
-                    Image(systemName: "clock")
-                        .font(.system(size: 11, weight: .medium))
+                    Image(systemName: "bell")
+                        .font(.system(size: 12, weight: .semibold))
                         .accessibilityHidden(true)
                     Text(next.name)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 15, weight: .bold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Countdown(to: next.time, font: .system(size: 10, weight: .medium))
+                        .minimumScaleFactor(0.65)
+                    Countdown(to: next.time, font: .system(size: 11, weight: .semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                 }
                 .padding(3)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("الصلاة القادمة: " + next.name + "، الوقت المتبقي على الأذان")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("الصلاة القادمة: " + next.name + "، العد التنازلي حتى الأذان")
             } else {
-                Image(systemName: "clock")
-                    .accessibilityLabel("مواقيت الصلاة غير متاحة")
+                VStack(spacing: 2) {
+                    Image(systemName: "bell.slash")
+                    Text("المواقيت")
+                        .font(.system(size: 10, weight: .medium))
+                }
+                .accessibilityLabel("افتح وقار لتحديث مواقيت الصلاة")
             }
         }
     }
