@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import CoreLocation
 import WaqarPrayerCore
 
 /// A REAL MapKit local search, centred on the place the user already selected for prayer times.
@@ -114,6 +115,8 @@ struct WaqarNearbyMosquesView: View {
         .background(WaqarPalette.ivory.ignoresSafeArea())
         .navigationTitle("المساجد القريبة")
         .navigationBarTitleDisplayMode(.inline)
+        // The Home art hides its own bar; a pushed discovery screen needs a visible back button.
+        .toolbar(.visible, for: .navigationBar)
         .task(id: searchKey) { await search() }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
