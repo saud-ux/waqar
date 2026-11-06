@@ -95,7 +95,7 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testMorningAndEveningShowOnlyTheWordsToReciteNotNarratorInstructions() throws {
         let c = try catalog()
-        for section: WaqarAdhkarSection in [.morning, .evening] {
+        for section in [WaqarAdhkarSection.morning, .evening] {
             for item in c.releasedItems(in: section, verifiedQuranCorpus: true) {
                 let pieces = item.segments?.compactMap(\.text) ?? [item.bodyAr].compactMap { $0 }
                 for text in pieces {
