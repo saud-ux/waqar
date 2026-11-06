@@ -1,0 +1,89 @@
+import Foundation
+
+/// Presentation-only selection of the *words to recite* from the approved Hisn al-Muslim
+/// source. The full, unmodified source, review, rights and repetitions stay in JSON.
+/// A source note such as «وإذا أمسى قال» is an editorial instruction, not a dhikr to
+/// recite aloud; show the appropriate recorded formula instead of both alternatives.
+///
+/// Never edit Quran verses here. Quran segments always come from the verified Mushaf.
+public enum WaqarDhikrPresentation {
+    /// The source mirrors three explicitly morning-only H93/H94/H95 entries in the
+    /// evening category even though their own note says «إذا أصبح» and has no night
+    /// alternative. Preserve them in the catalogue for audit, but not in the evening
+    /// recitation sequence. The remaining evening entries stay in source order.
+    public static func isSuitable(_ item: AdhkarItem, in section: WaqarAdhkarSection) -> Bool {
+        guard WaqarAdhkarSection.section(forSourceCategory: item.categoryId) == section else { return false }
+        return section != .evening || !["EVENING_H93", "EVENING_H94", "EVENING_H95"].contains(item.id)
+    }
+
+    public static func title(for item: AdhkarItem, in section: WaqarAdhkarSection) -> String {
+        guard section == .evening else { return item.titleAr }
+        switch item.id {
+        case "EVENING_H77": return "أمسينا وأمسى الملك لله"
+        case "EVENING_H78": return "اللهم بك أمسينا وبك أصبحنا"
+        case "EVENING_H80": return "اللهم إني أمسيت أشهدك"
+        case "EVENING_H81": return "اللهم ما أمسى بي من نعمة"
+        case "EVENING_H89": return "أمسينا وأمسى الملك لله رب العالمين"
+        case "EVENING_H90": return "أمسينا على فطرة الإسلام"
+        default: return item.titleAr
+        }
+    }
+
+    /// Text segments only; Quran segments are rendered separately, unchanged.
+    /// Sections other than morning/evening retain their original editorial source text.
+    public static func recitation(from raw: String, itemID: String,
+                                  section: WaqarAdhkarSection) -> String {
+        guard section == .morning || section == .evening else { return raw }
+
+        // H78/H89 record their COMPLETE evening wording after «وإذا أمسى قال».
+        // Use the source's own full alternative rather than reconstructing a prayer.
+        if section == .evening, ["EVENING_H78", "EVENING_H89"].contains(itemID),
+           let recorded = eveningAlternative(in: raw) {
+            return recorded
+        }
+
+        let spoken: String
+        if let open = raw.range(of: "(("),
+           let close = raw.range(of: "))", range: open.upperBound..<raw.endIndex) {
+            // Excludes editorial footnotes and how-many-times notes after the closing
+            // markers. Repeat counts have their own separate, approved UI control.
+            spoken = String(raw[open.upperBound..<close.lowerBound])
+        } else {
+            // These are e.g. «أعوذ بالله ...» and Quran surah separators.
+            spoken = raw
+        }
+        var result = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
+        if result == "." || result == "،" { return "" }
+        // A Quran separator may be prefixed with a full stop from the source export.
+        if result.hasPrefix(". ") { result.removeFirst(2) }
+
+        guard section == .evening else { return result }
+        // Only the variants explicitly signalled by the same source notes are
+        // changed. Do not globally replace religious words.
+        switch itemID {
+        case "EVENING_H77":
+            result = result.replacingOccurrences(of: "أَصْبَحْنَا وَأَصْبَحَ",
+                                                  with: "أَمْسَيْنَا وَأَمْسَى")
+            result = result.replacingOccurrences(of: "هَذَا الْيَوْمِ",
+                                                  with: "هَذِهِ اللَّيْلَةِ")
+        case "EVENING_H80":
+            result = result.replacingOccurrences(of: "أَصْبَحْتُ أُشْهِدُكَ",
+                                                  with: "أَمْسَيْتُ أُشْهِدُكَ")
+        case "EVENING_H81":
+            result = result.replacingOccurrences(of: "مَا أَصْبَحَ بِي",
+                                                  with: "مَا أَمْسَى بِي")
+        case "EVENING_H90":
+            result = result.replacingOccurrences(of: "أَصْبَحْنا عَلَى",
+                                                  with: "أَمْسَيْنَا عَلَى")
+        default: break
+        }
+        return result
+    }
+
+    private static func eveningAlternative(in source: String) -> String? {
+        guard let start = source.range(of: "وإذا أمسى قال:"),
+              let end = source[start.upperBound...].firstIndex(of: "]") else { return nil }
+        let text = source[start.upperBound..<end].trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty || text.contains("...") ? nil : text
+    }
+}
