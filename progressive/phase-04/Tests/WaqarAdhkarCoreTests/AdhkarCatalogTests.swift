@@ -166,6 +166,21 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertTrue(s99.text.contains("لَا إِلَهَ إِلَّا اللَّهُ"))
     }
 
+    func testOfficialBedtimeDhikrCountsThreeDifferentPhrases() {
+        XCTAssertEqual(WaqarDhikrPresentation.beforeSleepTasbihTarget, 100)
+        let s0 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 0)
+        XCTAssertEqual(s0.label, "التسبيح")
+        XCTAssertEqual(s0.target, 33)
+        let s33 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 33)
+        XCTAssertEqual(s33.label, "التحميد")
+        XCTAssertEqual(s33.step, 0)
+        let s66 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 66)
+        XCTAssertEqual(s66.label, "التكبير")
+        XCTAssertEqual(s66.target, 34)
+        let s100 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 100)
+        XCTAssertEqual(s100.step, 34)
+    }
+
     func testOfficialAfterPrayerRestrictionsAreShownRatherThanImpliedForAllFive() {
         XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H72")?.contains("الفجر والمغرب") == true)
         XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H73")?.contains("صلاة الفجر") == true)
