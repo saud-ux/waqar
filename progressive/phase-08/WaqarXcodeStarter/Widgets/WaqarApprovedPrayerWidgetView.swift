@@ -181,13 +181,22 @@ struct WaqarApprovedPrayerWidgetView: View {
         }
     }
 
+    /// Any progress shown in the approved ring is computed from REAL stored times; the
+    /// system moves the circular timer without the app running. No hardcoded 46% or sample.
     private var ornament: some View {
         ZStack {
-            Circle().stroke(pill, lineWidth: 7)
-            Circle()
-                .trim(from: 0, to: 0.46)
-                .stroke(ink, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            if let next = facts.next, let previous = facts.previous,
+               previous.time < next.time {
+                ProgressView(timerInterval: previous.time...next.time, countsDown: false) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
+                .progressViewStyle(.circular)
+                .tint(ink)
+            } else {
+                Circle().stroke(pill, lineWidth: 6)
+            }
             Image(systemName: "moon.stars")
                 .font(.title2)
                 .foregroundStyle(muted)
