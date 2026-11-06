@@ -146,6 +146,32 @@ final class AdhkarCatalogTests: XCTestCase {
         }
     }
 
+    func testOfficialPostPrayerTasbihHasThreeDistinctThirtyThreeCountsAndFinalTahlil() {
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerTasbihTarget, 100)
+        let s0 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 0)
+        XCTAssertEqual(s0.label, "التسبيح")
+        XCTAssertEqual(s0.step, 0)
+        XCTAssertEqual(s0.target, 33)
+        let s33 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 33)
+        XCTAssertEqual(s33.label, "التحميد")
+        XCTAssertEqual(s33.step, 0)
+        let s66 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 66)
+        XCTAssertEqual(s66.label, "التكبير")
+        XCTAssertEqual(s66.step, 0)
+        let s99 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 99)
+        XCTAssertEqual(s99.label, "التهليل الختامي")
+        XCTAssertEqual(s99.step, 0)
+        XCTAssertEqual(s99.target, 1)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerTasbihStep(at: 100).step, 1)
+        XCTAssertTrue(s99.text.contains("لَا إِلَهَ إِلَّا اللَّهُ"))
+    }
+
+    func testOfficialAfterPrayerRestrictionsAreShownRatherThanImpliedForAllFive() {
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H72")?.contains("الفجر والمغرب") == true)
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H73")?.contains("صلاة الفجر") == true)
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H66")?.contains("ثلاث مرات") == true)
+    }
+
     // MARK: - The gate still refuses anything incomplete
 
     func testNotPublishedWithoutReleaseFlag() throws {
