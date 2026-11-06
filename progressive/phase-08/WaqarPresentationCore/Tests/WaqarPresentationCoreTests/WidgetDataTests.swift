@@ -233,6 +233,13 @@ final class WidgetDataTests: XCTestCase {
         }
         XCTAssertEqual(confirmed.name, "الظهر")
         XCTAssertEqual(following?.name, "العصر")
+        // After the approved 30-minute period, even a confirmed prayer must
+        // yield to the upcoming prayer rather than sticking to its ✓ state.
+        guard case .upcoming(let afterConfirmationWindow) =
+            WaqarApprovedPrayerPolicy.state(in: s, at: finished) else {
+            return XCTFail("confirmation does not extend the 30-minute current-prayer window")
+        }
+        XCTAssertEqual(afterConfirmationWindow.name, "العصر")
     }
 
     func testDirectWidgetPrayerConfirmationIsRealIdempotentAndDateScoped() throws {
