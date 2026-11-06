@@ -624,29 +624,31 @@ struct HomeScreen: View {
                                       timeZone: timeZone) % list.count])
     }
 
+    /// Tapping anywhere on the daily verse opens the EXACT displayed ayah.
+    /// The same official Mushaf data backs the label and reader route.
     private var dailyVerseCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Text("آية اليوم")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(C.verseIvory.opacity(0.85))
-                .accessibilityAddTraits(.isHeader)
+        Button {
+            guard let verse = dailyVerse else { return }
+            router.quranRoute = .reader(page: verse.page, focus: verse.key)
+            open(.quran)
+        } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                Text("آية اليوم")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(C.verseIvory.opacity(0.85))
 
-            if let verse = dailyVerse {
-                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
-                    .lineSpacing(9)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let verse = dailyVerse {
+                    Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
+                        .lineSpacing(9)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                HStack {
-                    Text("\(library.surahTitle(verse.surah)) • الآية \(WaqarArabic.digits(verse.ayah))")
-                        .font(.system(size: 11))
-                    Spacer(minLength: 4)
-                    Button {
-                        router.quranRoute = .reader(page: verse.page, focus: verse.key)
-                        open(.quran)
-                    } label: {
+                    HStack {
+                        Text("\(library.surahTitle(verse.surah)) • الآية \(WaqarArabic.digits(verse.ayah))")
+                            .font(.system(size: 11))
+                        Spacer(minLength: 4)
                         Label("اقرأ في المصحف", systemImage: "book")
                             .font(.system(size: 11, weight: .semibold))
                             .padding(.horizontal, 12)
@@ -654,24 +656,30 @@ struct HomeScreen: View {
                             .background(.white.opacity(0.13), in: Capsule())
                             .overlay(Capsule().stroke(.white.opacity(0.3)))
                     }
-                    .buttonStyle(.plain)
+                } else {
+                    Text("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه.")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-            } else {
-                Text("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه.")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            .foregroundStyle(C.verseIvory)
+            .padding(17)
+            .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 22)
+                    .fill(LinearGradient(colors: [C.forest, C.forestDeep],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: 22)))
+            }
+            .shadow(color: C.shadow.opacity(0.12), radius: 9, y: 5)
+            .contentShape(RoundedRectangle(cornerRadius: 22))
         }
-        .foregroundStyle(C.verseIvory)
-        .padding(17)
-        .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 22)
-                .fill(LinearGradient(colors: [C.forest, C.forestDeep],
-                                     startPoint: .top, endPoint: .bottom))
-                .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: 22)))
-        }
-        .shadow(color: C.shadow.opacity(0.12), radius: 9, y: 5)
+        .buttonStyle(.plain)
+        .disabled(dailyVerse == nil)
+        .accessibilityIdentifier("home.dailyVerse")
+        .accessibilityHint(dailyVerse == nil
+            ? "نص آية اليوم غير متاح حتى استيراد المصحف الرسمي"
+            : "يفتح الآية المعروضة نفسها في المصحف")
     }
 
     // MARK: - Home-only custom floating tab bar; native tabs remain in other screens
