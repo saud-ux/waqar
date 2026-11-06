@@ -1,4 +1,5 @@
 import AppIntents
+import WidgetKit
 import Foundation
 import WaqarPresentationCore
 
@@ -33,7 +34,8 @@ struct WaqarConfirmPrayerIntent: AppIntent {
         if !saved {
             throw WaqarConfirmationError.notAvailable
         }
-        // A widget Button(intent:) automatically triggers a timeline reload after perform().
+        // Ask WidgetKit to refresh this new kind immediately; leave all 16 prior kinds alone.
+        WidgetCenter.shared.reloadTimelines(ofKind: "waqar.widget.approvedPrayer")
         return .result()
     }
 }
