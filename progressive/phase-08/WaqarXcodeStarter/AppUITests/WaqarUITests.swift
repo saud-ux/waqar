@@ -501,7 +501,7 @@ final class WaqarUITests: XCTestCase {
         openTab("القرآن")
         XCTAssertTrue(app.buttons["quran.mode.reading"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["quran.mode.listening"].exists)
-        XCTAssertTrue(app.buttons["quran.readingResumeCard"].exists,
+        XCTAssertTrue(app.descendants(matching: .any)["quran.readingResumeCard"].exists,
                       "a verified mushaf shows the compact Quran resume card")
         XCTAssertTrue(app.buttons["quran.index"].exists)
         XCTAssertTrue(app.buttons["quran.search"].exists)
