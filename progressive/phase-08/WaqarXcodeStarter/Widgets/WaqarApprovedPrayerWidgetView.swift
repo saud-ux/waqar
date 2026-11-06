@@ -94,9 +94,14 @@ struct WaqarApprovedPrayerWidgetView: View {
                 .font(.system(size: compact ? 26 : 31, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
-            Text(elapsedText(since: prayer.time))
-                .font(.system(size: compact ? 11 : 13))
-                .foregroundStyle(muted)
+            // System-relative dates update while the widget is onscreen, without
+            // exhausting WidgetKit's refresh budget every minute.
+            HStack(spacing: 4) {
+                Text("منذ الأذان")
+                Text(prayer.time, style: .relative)
+            }
+            .font(.system(size: compact ? 11 : 13))
+            .foregroundStyle(muted)
 
             if let day = facts.today?.localDay {
                 if facts.entry.isSample {
@@ -190,10 +195,6 @@ struct WaqarApprovedPrayerWidgetView: View {
         .accessibilityHidden(true)
     }
 
-    private func elapsedText(since time: Date) -> String {
-        let minutes = max(0, Int(facts.entry.date.timeIntervalSince(time) / 60))
-        return "منذ \(WaqarArabic.digits(minutes)) دقائق"
-    }
 }
 
 /// Only for this NEW home-screen widget. Existing Lock Screen circular widgets remain
