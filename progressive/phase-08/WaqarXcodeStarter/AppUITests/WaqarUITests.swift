@@ -575,6 +575,48 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"), "manual city survives relaunch")
     }
 
+    /// D43: One premium home with six unique destinations, not both shortcuts and a
+    /// duplicated navigation list. Today's times are a DATA preview, never fake clocks.
+    func testApprovedPrayerSettingsShowsSixUniqueShortcuts() {
+        launch()
+        openTab("المزيد")
+        let entry = app.buttons["more.prayerSettings"]
+        reveal(entry)
+        entry.tap()
+
+        let ids = ["settings.location", "settings.prayerTimes", "settings.notifications",
+                   "settings.focus", "settings.sound", "settings.advanced"]
+        for id in ids {
+            let shortcut = app.buttons[id]
+            reveal(shortcut)
+            XCTAssertTrue(shortcut.exists, "\(id) must be a unique functional destination")
+        }
+        XCTAssertTrue(element("settings.placeSummary").exists)
+        XCTAssertTrue(element("settings.todayPreview").exists)
+        XCTAssertFalse(app.buttons["settings.iqama"].exists,
+                       "Iqama belongs to Advanced, not to a second overview list")
+        snapshot("29-prayer-settings-approved-overview")
+    }
+
+    func testPrayerSettingsCalculationAndHonestSystemFocus() {
+        launch()
+        openTab("المزيد")
+        reveal(app.buttons["more.prayerSettings"])
+        app.buttons["more.prayerSettings"].tap()
+        let times = app.buttons["settings.prayerTimes"]
+        reveal(times)
+        times.tap()
+        XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("settings.method").exists)
+        XCTAssertTrue(element("settings.asr").exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        let focus = app.buttons["settings.focus"]
+        reveal(focus)
+        focus.tap()
+        XCTAssertTrue(app.navigationBars["وضع التركيز"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط."].exists)
+    }
+
     /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
@@ -582,6 +624,9 @@ final class WaqarUITests: XCTestCase {
         let settings = app.buttons["more.prayerSettings"]
         reveal(settings)
         settings.tap()
+        let advanced = app.buttons["settings.advanced"]
+        reveal(advanced)
+        advanced.tap()
         let iqama = app.buttons["settings.iqama"]
         reveal(iqama)
         iqama.tap()
@@ -597,6 +642,8 @@ final class WaqarUITests: XCTestCase {
         openTab("المزيد")
         reveal(app.buttons["more.prayerSettings"])
         app.buttons["more.prayerSettings"].tap()
+        reveal(app.buttons["settings.advanced"])
+        app.buttons["settings.advanced"].tap()
         reveal(app.buttons["settings.iqama"])
         app.buttons["settings.iqama"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
@@ -642,6 +689,9 @@ final class WaqarUITests: XCTestCase {
         let settings = app.buttons["prayer.settings"]
         reveal(settings)
         settings.tap()
+        let location = app.buttons["settings.location"]
+        reveal(location)
+        location.tap()
         XCTAssertTrue(app.buttons["settings.openSystemSettings"].waitForExistence(timeout: 10), "iOS Settings path offered")
         app.buttons["settings.locationWhenInUse"].tap()
         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 3), "no repeated prompt after denial")
