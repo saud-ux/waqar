@@ -242,6 +242,37 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(afterConfirmationWindow.name, "العصر")
     }
 
+    func testApprovedPrayerWidgetThirtyMinuteBoundaryKeepsNextPrayerVisible() {
+        var s = snapshot
+        s.performedPrayerNames = ["الفجر"]
+        let atDhuhrAdhan = date("2026-10-26T08:40:00Z")
+        let justBeforeCutoff = date("2026-10-26T09:09:59Z")
+        let atCutoff = date("2026-10-26T09:10:00Z")
+
+        // The button is available at adhan and until (but not including) minute 30.
+        for instant in [atDhuhrAdhan, justBeforeCutoff] {
+            guard case .entered(let prayer, _) = WaqarApprovedPrayerPolicy.state(in: s, at: instant) else {
+                return XCTFail("Dhuhr must remain confirmable during its 30-minute window")
+            }
+            XCTAssertEqual(prayer.name, "الظهر")
+        }
+        guard case .upcoming(let afterCutoff) = WaqarApprovedPrayerPolicy.state(in: s, at: atCutoff) else {
+            return XCTFail("the 30-minute cutoff must restore the next prayer")
+        }
+        XCTAssertEqual(afterCutoff.name, "العصر")
+        XCTAssertEqual(s.performedPrayerNames, ["الفجر"], "a timeout never marks a prayer as performed")
+
+        s.performedPrayerNames = ["الفجر", "الظهر"]
+        guard case .confirmed(let prayer, _) = WaqarApprovedPrayerPolicy.state(in: s, at: justBeforeCutoff) else {
+            return XCTFail("a real confirmation shows only inside the same window")
+        }
+        XCTAssertEqual(prayer.name, "الظهر")
+        guard case .upcoming(let afterConfirmedCutoff) = WaqarApprovedPrayerPolicy.state(in: s, at: atCutoff) else {
+            return XCTFail("an earlier confirmation must not obscure the next prayer")
+        }
+        XCTAssertEqual(afterConfirmedCutoff.name, "العصر")
+    }
+
     func testDirectWidgetPrayerConfirmationIsRealIdempotentAndDateScoped() throws {
         let suite = "waqar.prayer17.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

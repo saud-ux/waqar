@@ -16,19 +16,20 @@ public enum WaqarApprovedPrayerPolicy {
         guard let snapshot,
               let day = WaqarWidgetTimeline.today(in: snapshot, at: now) else { return .unavailable }
         let next = WaqarWidgetTimeline.nextPrayer(in: snapshot, at: now)
-        let entered = day.prayers.filter { $0.time <= now }.max { $0.time < $1.time }
-        if let entered {
-            let elapsed = now.timeIntervalSince(entered.time)
-            // Both the unconfirmed action and the ✓ confirmation are relevant only
-            // in the 30 minutes after that prayer enters. Later, the widget returns
-            // to the NEXT prayer (never implying this prayer was performed).
-            if elapsed >= 0, elapsed < confirmationWindow {
-                let performed = WaqarWidgetTimeline.performedToday(in: snapshot, at: now) ?? []
-                if performed.contains(entered.name) {
-                    return .confirmed(entered, next: next)
-                }
-                return .entered(entered, next: next)
+        // Only a prayer within its 30-minute confirmation window can be current.
+        // In particular, an earlier confirmed Fajr must not hide the upcoming Dhuhr.
+        let active = day.prayers
+            .filter { prayer in
+                let elapsed = now.timeIntervalSince(prayer.time)
+                return elapsed >= 0 && elapsed < confirmationWindow
             }
+            .max { $0.time < $1.time }
+        if let active {
+            let performed = WaqarWidgetTimeline.performedToday(in: snapshot, at: now) ?? []
+            if performed.contains(active.name) {
+                return .confirmed(active, next: next)
+            }
+            return .entered(active, next: next)
         }
         return next.map { .upcoming($0) } ?? .unavailable
     }
