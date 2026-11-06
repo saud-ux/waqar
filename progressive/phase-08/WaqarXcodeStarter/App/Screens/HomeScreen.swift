@@ -698,6 +698,10 @@ struct HomeScreen: View {
         .padding(7)
         .background(C.card.opacity(0.97), in: RoundedRectangle(cornerRadius: 27))
         .shadow(color: C.shadow.opacity(0.18), radius: 15, y: 7)
+        // Give the navigation group its own accessibility node. Without an explicit
+        // container, SwiftUI propagates this identifier to the child buttons and
+        // hides their individual home.tab.* identifiers from VoiceOver / XCTest.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.tabBar")
     }
 

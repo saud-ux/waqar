@@ -94,6 +94,22 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element.isHittable, "not reachable: \(element)", file: file, line: line)
     }
 
+    /// Quick integration smoke: the floating Home controls must each be individually
+    /// accessible and must hand off to native tabs on every other screen.
+    func testHomeFloatingTabSwitchesToNativeNavigation() {
+        launch()
+        let quranButton = app.buttons["home.tab.quran"]
+        XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "floating Quran tab accessible")
+        quranButton.tap()
+        let adhkarTab = app.tabBars.buttons["الأذكار"]
+        XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10),
+                      "native tab bar returns on Quran screen")
+        adhkarTab.tap()
+        XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10),
+                      "native tab switches to adhkar")
+        XCTAssertTrue(app.tabBars.buttons["المزيد"].exists, "native tab bar persists")
+    }
+
     func testHomeOpensFirstWithTheFiveApprovedTabs() {
         launch()
         XCTAssertTrue(navigationIsReady(), "approved Home navigation")
