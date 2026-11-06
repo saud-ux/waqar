@@ -81,6 +81,23 @@ public enum WaqarDhikrPresentation {
         return result
     }
 
+    /// Notes taken from the same official Hisn sections, not extra supplications.
+    /// They distinguish an internally repeated phrase from a whole-card counter.
+    public static func sourceUsageNote(itemID: String) -> String? {
+        switch itemID {
+        case "AFTER_PRAYER_H66":
+            return "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
+        case "AFTER_PRAYER_H69":
+            return "سبحان الله ٣٣ مرة، والحمد لله ٣٣ مرة، والله أكبر ٣٣ مرة، ثم التهليل. تحتاج هذه الصيغ إلى عدادات مستقلة؛ لا تكرر الدعاء كاملًا ٣٣ مرة."
+        case "AFTER_PRAYER_H72":
+            return "خاص بما بعد صلاتَي الفجر والمغرب."
+        case "AFTER_PRAYER_H73":
+            return "خاص بما بعد صلاة الفجر."
+        default:
+            return nil
+        }
+    }
+
     private static func eveningAlternative(in source: String) -> String? {
         guard let start = source.range(of: "وإذا أمسى قال:"),
               let end = source[start.upperBound...].firstIndex(of: "]") else { return nil }
