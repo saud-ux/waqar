@@ -134,10 +134,16 @@ public enum WaqarWidgetTimeline {
     public static func entryDates(for snapshot: WaqarWidgetSnapshot?, now: Date) -> [Date] {
         var dates: Set<Date> = [now]
         if let snapshot {
-            for prayer in (snapshot.days ?? []).flatMap(\.prayers) where prayer.time > now {
-                dates.insert(prayer.time)
-                let before = prayer.time.addingTimeInterval(-30 * 60)
-                if before > now { dates.insert(before) }
+            for prayer in (snapshot.days ?? []).flatMap(\.prayers) {
+                if prayer.time > now {
+                    dates.insert(prayer.time)
+                    let before = prayer.time.addingTimeInterval(-30 * 60)
+                    if before > now { dates.insert(before) }
+                }
+                // Widget #17 must leave "صليتها؟" after the 30-minute window,
+                // even if the app remains closed and a prayer already entered.
+                let cutoff = prayer.time.addingTimeInterval(WaqarApprovedPrayerPolicy.confirmationWindow)
+                if cutoff > now { dates.insert(cutoff) }
             }
             if let zone = timeZone(of: snapshot) {
                 var calendar = Calendar(identifier: .gregorian)
