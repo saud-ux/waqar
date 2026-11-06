@@ -361,30 +361,28 @@ struct LockPrayerRectangularView: View {
     }
 }
 
-/// The saved reading page is a PAGE NUMBER, not a percentage. Avoid the old progress
-/// ring, which mixed the reading page with the unrelated confirmed khatma fraction.
+/// Quran Lock Screen shortcut. The prior unexplained number ("٦٧") and progress ring
+/// are intentionally absent from this circular family. Tapping resumes the saved reading
+/// position through the existing .quranResume link, which is unchanged.
 struct LockQuranCircularView: View {
     let facts: WaqarWidgetFacts
+
     var body: some View {
         ZStack {
             AccessoryWidgetBackground()
-            if let page = facts.snapshot?.quranPage {
-                VStack(spacing: 1) {
-                    Image(systemName: "book.closed")
-                        .font(.system(size: 11, weight: .medium))
-                        .accessibilityHidden(true)
-                    Text("ص " + WaqarArabic.digits(page))
-                        .font(.system(size: 15, weight: .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("متابعة القرآن، آخر قراءة الصفحة " + WaqarArabic.digits(page))
-            } else {
+            VStack(spacing: 2) {
                 Image(systemName: "book.closed.fill")
-                    .font(.title3)
-                    .accessibilityLabel("لم يُحفَظ موضع قراءة في القرآن بعد")
+                    .font(.system(size: 25, weight: .regular))
+                    .accessibilityHidden(true)
+                Text("القرآن")
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(facts.snapshot?.quranPage == nil
+                ? "القرآن، افتح المصحف لبدء القراءة"
+                : "متابعة قراءة القرآن من آخر موضع محفوظ")
         }
     }
 }
