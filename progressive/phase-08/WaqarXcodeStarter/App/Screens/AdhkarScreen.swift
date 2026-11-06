@@ -122,9 +122,9 @@ struct AdhkarScreen: View {
             availableDays.append(previous)
         }
         let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = availableDays.flatMap { day in
-            day.times.compactMap { prayer, time in
-                guard let kind = WaqarAfterPrayerContext(rawValue: prayer.rawValue) else { return nil }
-                return (prayer: kind, time: time)
+            day.times.compactMap { entry -> (prayer: WaqarAfterPrayerContext, time: Date)? in
+                guard let kind = WaqarAfterPrayerContext(rawValue: entry.key.rawValue) else { return nil }
+                return (prayer: kind, time: entry.value)
             }
         }
         return WaqarDhikrPresentation.lastEnteredPrayer(at: now, entries: entries)
