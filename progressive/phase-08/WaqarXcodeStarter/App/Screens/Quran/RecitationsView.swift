@@ -14,8 +14,10 @@ import WaqarQuranCore
 /// snapshot and verified grants (D28); playback stays foreground-only.
 struct RecitationsView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
-    @StateObject private var player = WaqarRecitationPlayer(transport: WaqarAVPlayerTransport(),
-                                                            grantProvider: WaqarAudioGrantRegistry.grant)
+    @EnvironmentObject private var listening: WaqarListening
+    /// One playback session across Quran Home, reciters, favourites, downloads and this index.
+    /// A second StateObject player would lose the active recitation on navigation.
+    private var player: WaqarRecitationPlayer { listening.player }
     @State private var localURLs: [String: URL] = [:]
     @State private var downloading: Set<String> = []
     @State private var message: String?
@@ -32,10 +34,15 @@ struct RecitationsView: View {
     @State private var sleep: SleepOption = .off
     @State private var sleepTask: Task<Void, Never>?
     private let snapshot = WaqarContentCatalogs.reciters()
-    /// One library for the app's lifetime (a View struct is re-created often).
-    private static let sharedOffline = makeOfflineLibrary()
-    private var offline: WaqarOfflineAudioLibrary? { Self.sharedOffline }
+    /// The app-wide offline index is shared with WaqarListening as well.
+    private var offline: WaqarOfflineAudioLibrary? { WaqarAudioStorage.offline }
     private typealias P = WaqarHorizonPalette
+
+    /// Called by Quran Home tiles and the shared mini player.
+    init(filter: RecitationFilter = .all, openPlayer: Bool = false) {
+        _filter = State(initialValue: filter)
+        _showFullPlayer = State(initialValue: openPlayer)
+    }
 
     enum RecitationFilter: String, CaseIterable { case all, downloaded, amma }
     enum SleepOption: CaseIterable {
@@ -71,7 +78,8 @@ struct RecitationsView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { miniPlayer }
         .sheet(isPresented: $showFullPlayer) { fullPlayer }
         .task { await loadDownloads() }
-        .onDisappear { player.stop(); sleepTask?.cancel() }
+        // Leaving the index must not stop playback from the Quran Home/shared player.
+        .onDisappear { sleepTask?.cancel() }
         .onChange(of: player.state) { _, state in if state == .finished { playbackFinished() } }
         .alert("تعذّر التنزيل", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("حسنًا", role: .cancel) { }
@@ -796,11 +804,6 @@ struct RecitationsView: View {
     }
 
     // MARK: - Downloads
-
-    private static func makeOfflineLibrary() -> WaqarOfflineAudioLibrary? {
-        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        return try? WaqarOfflineAudioLibrary(root: base.appendingPathComponent("Waqar", isDirectory: true))
-    }
 
     private func trackFromID(_ id: String) -> WaqarAudioTrack? {
         let parts = id.components(separatedBy: "__")

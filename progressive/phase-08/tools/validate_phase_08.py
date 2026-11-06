@@ -33,6 +33,17 @@ check('style: .timer)' in widget_sources,'missing system countdown style')
 recitations=(STARTER/'App/Screens/Quran/RecitationsView.swift').read_text(encoding='utf-8')
 check('import WaqarQuranCore' in recitations,
       'RecitationsView must import WaqarQuranCore for WaqarSurahInfo')
+# Integration PR: the Quran listening dashboard calls these explicit destination parameters.
+# Keeping one shared player also makes the mini-player navigate to a live session.
+check('init(filter: RecitationFilter = .all, openPlayer: Bool = false)' in recitations,
+      'RecitationsView requires filter/openPlayer navigation arguments')
+check('private var player: WaqarRecitationPlayer { listening.player }' in recitations
+      and 'WaqarAudioStorage.offline' in recitations,
+      'RecitationsView must share the app playback and download storage')
+home=(STARTER/'App/Screens/HomeScreen.swift').read_text(encoding='utf-8')
+check('releasedItems(in: section, verifiedQuranCorpus: library.isAvailable)' in home
+      and 'let section: WaqarAdhkarSection =' in home,
+      'Home adhkar must use the catalog section type, not the local counter period')
 
 # Cross-file SwiftUI extensions are not caught by swiftc -frontend -parse. Keep this shared
 # widget fact in exactly one place; duplicates otherwise fail only on paid Xcode runners.

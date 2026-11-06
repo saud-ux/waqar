@@ -548,9 +548,10 @@ struct HomeScreen: View {
     }
 
     private var adhkarProgress: (done: Int, total: Int) {
+        let section: WaqarAdhkarSection = showsEveningAdhkar ? .evening : .morning
         let period: WaqarAdhkarPeriod = showsEveningAdhkar ? .evening : .morning
         let items = WaqarContentCatalogs.sharedAdhkar?
-            .releasedItems(in: period, verifiedQuranCorpus: library.isAvailable) ?? []
+            .releasedItems(in: section, verifiedQuranCorpus: library.isAvailable) ?? []
         let done = items.filter { session.adhkarCount(id: $0.id, period: period) >= $0.repeatCount }.count
         return (done, items.count)
     }
