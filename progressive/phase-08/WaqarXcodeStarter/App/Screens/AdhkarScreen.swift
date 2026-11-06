@@ -261,7 +261,7 @@ struct AdhkarScreen: View {
                     .font(.caption)
                     .accessibilityIdentifier("adhkar.restoreAutomaticPrayer")
                 } else if let time = suggestedPrayerTime {
-                    Text("بحسب مواقيت \(session.cityLabel ?? "الموقع المختار") · \(WaqarDates.time(time, timeZone: session.currentTimeZone)) — دخول الوقت لا يعني تأكيد أداء الصلاة")
+                    Text("بحسب مواقيت \(session.city ?? "الموقع المختار") · \(WaqarDates.time(time, timeZone: session.currentTimeZone))\(WaqarDayKey.make(time, timeZone: session.currentTimeZone) != session.todayKey ? " (أمس)" : "") — دخول الوقت لا يعني تأكيد أداء الصلاة")
                         .font(.caption2)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
