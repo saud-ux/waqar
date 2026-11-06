@@ -197,6 +197,18 @@ struct AdhkarScreen: View {
                             .foregroundStyle(P.accent)
                             .accessibilityIdentifier("adhkar.tasbihPhase")
                     }
+                } else if item.id == "SLEEP_H106" {
+                    let step = WaqarDhikrPresentation.beforeSleepTasbihStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.bedtimeTasbihPhase")
+                    }
                 } else {
                     WaqarDhikrText(item: item, section: selected)
                 }
@@ -209,6 +221,8 @@ struct AdhkarScreen: View {
                 }
                 Text(item.id == "AFTER_PRAYER_H69" ?
                      "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٣ تكبيرًا، ثم التهليل مرة" :
+                     item.id == "SLEEP_H106" ?
+                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٤ تكبيرًا" :
                      Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)
@@ -434,7 +448,11 @@ struct AdhkarScreen: View {
     }
 
     private func targetCount(for item: AdhkarItem) -> Int {
-        item.id == "AFTER_PRAYER_H69" ? WaqarDhikrPresentation.afterPrayerTasbihTarget : item.repeatCount
+        switch item.id {
+        case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
+        case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
+        default: return item.repeatCount
+        }
     }
 
     private func count(of item: AdhkarItem) -> Int {
