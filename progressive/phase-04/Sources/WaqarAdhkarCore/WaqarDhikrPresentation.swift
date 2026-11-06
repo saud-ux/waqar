@@ -66,6 +66,7 @@ public enum WaqarDhikrPresentation {
                                                   with: "أَمْسَيْنَا وَأَمْسَى")
             result = result.replacingOccurrences(of: "هَذَا الْيَوْمِ",
                                                   with: "هَذِهِ اللَّيْلَةِ")
+            result = result.replacingOccurrences(of: "بَعْدَهُ", with: "بَعْدَهَا")
         case "EVENING_H80":
             result = result.replacingOccurrences(of: "أَصْبَحْتُ أُشْهِدُكَ",
                                                   with: "أَمْسَيْتُ أُشْهِدُكَ")
@@ -83,7 +84,7 @@ public enum WaqarDhikrPresentation {
     private static func eveningAlternative(in source: String) -> String? {
         guard let start = source.range(of: "وإذا أمسى قال:"),
               let end = source[start.upperBound...].firstIndex(of: "]") else { return nil }
-        let text = source[start.upperBound..<end].trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = String(source[start.upperBound..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty || text.contains("...") ? nil : text
     }
 }
