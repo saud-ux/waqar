@@ -81,6 +81,25 @@ public enum WaqarDhikrPresentation {
         return result
     }
 
+    /// Official Hisn post-prayer tasbih (chapter 25): three DIFFERENT remembrances,
+    /// each 33 times, followed by one closing tahlil. A single 33-step counter for the
+    /// concatenated source paragraph would be religiously and functionally misleading.
+    public static let afterPrayerTasbihTarget = 100
+
+    public static func afterPrayerTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
+        switch max(0, completed) {
+        case 0..<33:
+            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
+        case 33..<66:
+            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
+        case 66..<99:
+            return ("اللَّهُ أَكْبَرُ", "التكبير", completed - 66, 33)
+        default:
+            return ("لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                    "التهليل الختامي", min(max(completed - 99, 0), 1), 1)
+        }
+    }
+
     /// Notes taken from the same official Hisn sections, not extra supplications.
     /// They distinguish an internally repeated phrase from a whole-card counter.
     public static func sourceUsageNote(itemID: String) -> String? {
