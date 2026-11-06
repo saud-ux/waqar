@@ -56,6 +56,10 @@ final class AdhkarCatalogTests: XCTestCase {
         let quls = try XCTUnwrap(a.first { $0.id == "EVENING_H76" })
         XCTAssertEqual(quls.segments?.compactMap(\.quran).map(\.surah), [112, 113, 114])
         XCTAssertEqual(quls.repeatCount, 3)
+        // Official Presidency of Religious Affairs / Hisn al-Muslim, ch. 27:
+        // «حسبي الله لا إله إلا هو ...» سبع مرات morning AND evening.
+        XCTAssertEqual(a.first { $0.id == "MORNING_H83" }?.repeatCount, 7)
+        XCTAssertEqual(a.first { $0.id == "EVENING_H83" }?.repeatCount, 7)
         XCTAssertEqual(a.first { $0.id == "MORNING_H91" }?.repeatCount, 100)
         XCTAssertEqual(a.first { $0.id == "SLEEP_H101" }?.segments?.compactMap(\.quran), [QuranPassage(surah: 2, fromAyah: 285, toAyah: 286)])
         let travel = try XCTUnwrap(a.first { $0.id == "TRAVEL_H207" }?.segments?.compactMap(\.quran).first)
