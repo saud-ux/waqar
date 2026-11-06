@@ -129,6 +129,12 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
             chip.tap()
             XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
+            if category == "أذكار بعد الصلاة" {
+                XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists,
+                              "after-prayer needs the exact performed prayer, not an assumption")
+                app.buttons["adhkar.afterPrayer.fajr"].tap()
+                XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+            }
             XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
         app.buttons["أذكار الصباح"].tap()
@@ -327,6 +333,62 @@ final class WaqarUITests: XCTestCase {
         openTab("الصلاة")
         reveal(app.buttons["أُدّيت صلاة العشاء"])
         snapshot("09-prayer-accessibility-xxxl")
+    }
+
+    func testAfterPrayerPickerUsesPerformedPrayerAndCorrectSurahRepetitions() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        // When a valid city and calculation method are saved, WAQAR preselects the
+        // last entered prayer. Without an available timetable it asks for manual choice.
+        XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5) ||
+                      app.staticTexts["adhkar.automaticPrayer"].exists)
+        app.buttons["adhkar.afterPrayer.fajr"].tap()
+        XCTAssertTrue(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                      "manual prayer selection can be reversed")
+        XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+        let fajrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
+                      "Fajr includes both special H72 and H73")
+        app.buttons["adhkar.afterPrayer.dhuhr"].tap()
+        let dhuhrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
+                      "Dhuhr excludes H72 and H73")
+    }
+
+    func testAfterPrayerContextIsTimeBasedAndNeverClaimsItWasPerformed() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        if app.staticTexts["adhkar.automaticPrayer"].exists {
+            XCTAssertFalse(app.staticTexts["adhkar.automaticPrayer"].label.contains("أُدّيت"))
+            XCTAssertFalse(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                           "default is calculated automatically")
+        } else {
+            XCTAssertTrue(app.staticTexts["adhkar.automaticPrayerUnavailable"].exists)
+            XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists)
+        }
+    }
+
+    /// Focus-mode regression: completion and current position are independent.
+    /// The next action must select a real item, not an offset between two items.
+    func testEveningAdhkarShowsCurrentPositionAndAdvancesToNextDhikr() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار المساء"].tap()
+
+        let position = app.staticTexts["adhkar.currentPosition"]
+        XCTAssertTrue(position.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(position.label).contains("١") && plain(position.label).contains("٢١"),
+                      "starts with current dhikr 1/21, separate from completed count")
+
+        let first = app.buttons["adhkar.counter.EVENING_H75"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "first source-approved evening dhikr")
+        first.tap() // one repeat; the dock auto-advances and aligns the next full page
+        let next = app.buttons["adhkar.counter.EVENING_H76"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
+        XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
+        snapshot("28-evening-adhkar-next-page")
     }
 
     // MARK: - Phase 05: official Quran reader, reciters, safe area
