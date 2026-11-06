@@ -117,8 +117,11 @@ struct AdhkarScreen: View {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         let yesterday = calendar.date(byAdding: .day, value: -1, to: now)
-        let days = [today, yesterday.flatMap { session.prayerDay(on: $0) }].compactMap { $0 }
-        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = days.flatMap { day in
+        var availableDays = [today]
+        if let yesterday, let previous = session.prayerDay(on: yesterday) {
+            availableDays.append(previous)
+        }
+        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = availableDays.flatMap { day in
             day.times.compactMap { prayer, time in
                 guard let kind = WaqarAfterPrayerContext(rawValue: prayer.rawValue) else { return nil }
                 return (prayer: kind, time: time)
