@@ -157,6 +157,8 @@ struct MoonGlyph: View {
 @ViewBuilder
 func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: WaqarWidgetFacts) -> some View {
     switch (type, family) {
+    case (.approvedPrayer, _):
+        WaqarApprovedPrayerBackground()
     case (.dailyDua, .systemMedium):
         ZStack {
             WidgetHero.gradient
