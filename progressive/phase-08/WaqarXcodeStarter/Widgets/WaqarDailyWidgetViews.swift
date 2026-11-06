@@ -399,12 +399,19 @@ struct DailyDuaView: View {
                 .widgetAccentable()
             if let text = facts.dailyText, let dua = text.dua {
                 if dua.count <= 58 {
-                    Text(dua)
-                        .font(text.duaIsQuran ? .custom(mushafFont, size: 11) : .system(size: 10.5, weight: .medium))
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.8)
-                        .multilineTextAlignment(.leading)
-                        .accessibilityLabel("دعاء اليوم: " + dua)
+                    // Never silently truncate sacred text. If even the compact font cannot
+                    // fit at the current size, show an explicit link to the COMPLETE prayer.
+                    ViewThatFits(in: .vertical) {
+                        Text(dua)
+                            .font(text.duaIsQuran ? .custom(mushafFont, size: 11.5) : .system(size: 11, weight: .medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(dua)
+                            .font(text.duaIsQuran ? .custom(mushafFont, size: 9.5) : .system(size: 9, weight: .medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("اضغط لقراءة الدعاء كاملًا").font(.system(size: 10.5))
+                    }
+                    .multilineTextAlignment(.leading)
+                    .accessibilityLabel("دعاء اليوم: " + dua)
                 } else {
                     Text("اضغط لقراءة الدعاء كاملًا")
                         .font(.system(size: 11, weight: .medium))
