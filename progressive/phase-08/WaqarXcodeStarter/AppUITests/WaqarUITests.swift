@@ -141,8 +141,12 @@ final class WaqarUITests: XCTestCase {
             chip.tap()
             XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
             if category == "أذكار بعد الصلاة" {
-                XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists,
-                              "after-prayer needs the exact performed prayer, not an assumption")
+                // The real timetable auto-selects the last entered prayer when available.
+                // Without a timetable the manual fallback remains available.
+                let auto = app.staticTexts["adhkar.automaticPrayer"]
+                let manual = app.descendants(matching: .any)["adhkar.afterPrayerPrompt"]
+                XCTAssertTrue(auto.exists || manual.exists,
+                              "auto-suggest from timetable or ask for manual selection")
                 app.buttons["adhkar.afterPrayer.fajr"].tap()
                 XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
             }
@@ -410,6 +414,9 @@ final class WaqarUITests: XCTestCase {
         first.tap() // one repeat; the dock auto-advances and aligns the next full page
         let next = app.buttons["adhkar.counter.EVENING_H76"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
+        let moved = NSPredicate(format: "label CONTAINS %@", "٢")
+        expectation(for: moved, evaluatedWith: position)
+        waitForExpectations(timeout: 5)
         XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
         snapshot("28-evening-adhkar-next-page")
     }
