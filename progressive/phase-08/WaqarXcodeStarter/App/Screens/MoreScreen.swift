@@ -7,6 +7,7 @@ import WaqarPresentationCore
 /// yet stay marked «قريبًا» (spec §22).
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var router: WaqarRouter
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     private typealias P = WaqarHorizonPalette
 
@@ -47,6 +48,9 @@ struct MoreScreen: View {
                 Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $router.showPrayerTimes) {
+                PrayerScreen(embedded: true)
+            }
         }
     }
 

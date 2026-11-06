@@ -84,8 +84,20 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
         let catalog = try XCTUnwrap(WaqarContentCatalogs.adhkar())
         XCTAssertEqual(catalog.entries.count, 94)
         for section in WaqarAdhkarSection.allCases {
+            // Editorial approval is necessary but not sufficient: the presentation
+            // policy excludes three documented morning-only items mirrored in the
+            // evening source category. Never display them as evening adhkar.
+            let candidates = catalog.candidates(in: section)
+            let suitable = candidates.filter { WaqarDhikrPresentation.isSuitable($0, in: section) }
+            XCTAssertTrue(suitable.allSatisfy { $0.mayPublish(verifiedQuranCorpus: true) },
+                          "approved religious content gate for \(section)")
             XCTAssertEqual(catalog.releasedItems(in: section, verifiedQuranCorpus: true).count,
-                           catalog.candidates(in: section).count, "\(section)")
+                           suitable.count, "\(section)")
+            if section == .evening {
+                XCTAssertEqual(suitable.count, 21, "24 candidates include three morning-only entries")
+                XCTAssertEqual(Set(candidates.map(\.id)).subtracting(suitable.map(\.id)),
+                               Set(["EVENING_H93", "EVENING_H94", "EVENING_H95"]))
+            }
         }
         let library = WaqarQuranLibrary(bundle: Bundle(for: QuranLibraryOnDeviceTests.self))
         XCTAssertTrue(library.isAvailable)

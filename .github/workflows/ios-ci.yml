@@ -55,9 +55,16 @@ jobs:
           swiftc --version
           "$RUNNER_TEMP/venv/bin/python" progressive/phase-08/tools/validate_phase_08.py
 
+      - name: Compile and test changed pure-Swift packages on Linux before paid macOS
+        run: |
+          swift test --package-path progressive/phase-04 --scratch-path "$RUNNER_TEMP/waqar-adhkar-swift"
+          swift test --package-path progressive/phase-08/WaqarPresentationCore --scratch-path "$RUNNER_TEMP/waqar-presentation-swift"
+
   ios:
     name: Swift packages, simulator tests, Debug + Release builds (macOS)
     needs: static
+    # Paid macOS validation runs only after the Linux static preflight succeeds.
+    # Release-candidate PR #44 has passed its Linux gate; macOS is now owner-authorized.
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -140,6 +147,30 @@ jobs:
           xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active             --wifiBars 3 --cellularMode notSupported --batteryState charged --batteryLevel 100
           echo "SIM_DESC=${name//_/ } ($runtime)" >> "$GITHUB_ENV"
           echo "Using ${name//_/ } on $runtime ($udid)"
+
+      - name: Quick iOS navigation and approved-content smoke gate
+        # Compile the app and run a tiny targeted set BEFORE the full UI suite.
+        # This catches missing accessibility buttons and stale content counts
+        # without paying for dozens of UI retries when a shared prerequisite fails.
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project "$PROJECT" -scheme Waqar -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build/DerivedData \
+            -clonedSourcePackagesDirPath build/SourcePackages \
+            -resultBundlePath build/Waqar-Smoke.xcresult \
+            -only-testing:WaqarUITests/WaqarUITests/testHomeOpensFirstWithTheFiveApprovedTabs \
+            -only-testing:WaqarUITests/WaqarUITests/testHomeFloatingTabSwitchesToNativeNavigation \
+            -only-testing:WaqarTests/ContentCatalogsOnDeviceTests/testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve \
+            -only-testing:WaqarUITests/WaqarUITests/testKhatmaConfirmationPersistsAndCanBeUndone \
+            -only-testing:WaqarUITests/WaqarUITests/testLargestAccessibilityTextKeepsEssentialControlsReachable \
+            -only-testing:WaqarUITests/WaqarUITests/testQuranReaderAndSearchAtLargestTextSize \
+            -only-testing:WaqarUITests/WaqarUITests/testQuranReaderNavigatesAndRestoresPositionAfterRelaunch \
+            -only-testing:WaqarUITests/WaqarUITests/testPerformedPrayerPersistsAcrossRelaunch \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee build/logs/xcodebuild-smoke.log
 
       - name: Debug build + unit and UI tests on the iOS Simulator
         run: |

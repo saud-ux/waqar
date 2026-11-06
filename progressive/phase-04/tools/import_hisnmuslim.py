@@ -9,7 +9,7 @@
   the KFGQPC Uthmani text, never the site's spelling. A passage that is not whole verses stays as
   the site's text only when it is listed in QURAN_KEPT_AS_TEXT with the reason; any other mismatch
   stops the build. Nothing is guessed.
-* The repetition count is the site's REPEAT field, unchanged.
+* The repetition count follows the site's REPEAT field, except H83 morning/evening: the official\n  government Hisn al-Muslim text explicitly says seven times. This audited override is pinned\n  below rather than silently modifying the generated JSON.
 
 Run: python3 progressive/phase-04/tools/import_hisnmuslim.py [--check]
 """
@@ -64,6 +64,13 @@ CATEGORIES = [
 # Chapter 27 serves both morning and evening. The site's own text marks this item as said in the
 # evening («ثلاثَ مرَّاتٍ إذا أمسى»), so it is left out of the morning list.
 EVENING_ONLY = {97}
+
+# The downloaded API snapshot incorrectly marks H83 («حسبي الله لا إله إلا هو...»)
+# with 1 repeat. The government Hisn al-Muslim text in chapter 27 says 7 times.
+# Keep the raw checksummed snapshot untouched and explicitly document the correction.
+# Both morning and evening use the same reviewed wording and seven repetitions.
+# Evidence: https://risala.prh.gov.sa/ar/content/51
+REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7}
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
 QURAN_KEPT_AS_TEXT = {
@@ -208,7 +215,7 @@ def main() -> int:
                 "bodyAr": None,
                 "quranRef": None,
                 "segments": segments,
-                "repeatCount": int(item["REPEAT"]),
+                "repeatCount": REPEAT_OVERRIDES.get((cat_id, int(item["ID"])), int(item["REPEAT"])),
                 "source": {
                     "work": "حصن المسلم من أذكار الكتاب والسنة",
                     "author": "سعيد بن علي بن وهف القحطاني",

@@ -6,22 +6,55 @@ import WaqarPresentationCore
 /// WAQAR never knows or assumes a mosque's iqama time; mosques differ.
 struct IqamaSettingsView: View {
     var body: some View {
-        List {
-            Section {
-                Text("اكتب موعد الإقامة كما هو في مسجدك: بعد الأذان بعدد دقائق، أو في وقت محدد. لا يعرف وقار مواعيد إقامة المساجد ولا يفترضها.")
-                    .font(.subheadline)
-                    .foregroundStyle(WaqarPalette.muted)
-            }
-            ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
-                Section(prayer.arabicName) { IqamaPrayerRow(prayer: prayer) }
-            }
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 13) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "building.columns")
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .frame(width: 46, height: 46)
+                        .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("مواعيد الإقامة")
+                            .font(.title2.bold())
+                        Text("اكتب موعد الإقامة كما هو في مسجدك: بعد الأذان بعدد دقائق، أو في وقت محدد. لا يعرف وقار مواعيد إقامة المساجد ولا يفترضها.")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.88))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(LinearGradient(colors: [WaqarPalette.forest, WaqarPalette.forestDeep],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 23))
+
+                ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(prayer.arabicName, systemImage:
+                                prayer == .fajr || prayer == .isha ? "moon" : "sun.max")
+                            .font(.headline)
+                            .foregroundStyle(WaqarPalette.ink)
+                        Divider()
+                        IqamaPrayerRow(prayer: prayer)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(WaqarPalette.cream,
+                                in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20)
+                        .stroke(WaqarPalette.sand.opacity(0.3)))
+                }
+
                 Text("يصل تذكير الإقامة فقط عند تفعيل «الإقامة» في الإشعارات.")
-                    .font(.footnote)
+                    .font(.caption)
                     .foregroundStyle(WaqarPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(13)
             }
+            .padding(16)
         }
-        .scrollContentBackground(.hidden)
         .background(WaqarPalette.ivory.ignoresSafeArea())
         .navigationTitle("مواعيد الإقامة")
         .navigationBarTitleDisplayMode(.inline)

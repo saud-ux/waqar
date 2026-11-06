@@ -3,80 +3,223 @@ import UIKit
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// Notification permission (read from iOS, never assumed), the ten approved categories, their timing,
-/// fasting days for iftar, and the sound note. Copy itself is the protected approved wording.
+/// Refined owner-approved notification screen: actual iOS permission, actual scheduling
+/// controls, no invented full-adhan player and no hidden auto-enabled categories.
+/// The source-approved notification messages and category defaults remain unchanged.
 struct NotificationSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
 
-    var body: some View {
-        List {
-            Section("إذن الإشعارات") { WaqarNotificationPermissionRow() }
-
-            Section {
-                // D32: «أذكار بعد الصلاة» is not offered.
-                ForEach(WaqarNoticeKind.allCases.filter { $0 != .afterPrayer }, id: \.rawValue) { kind in
-                    Toggle(WaqarNoticeKind.label(kind), isOn: Binding(
-                        get: { session.enabledNoticeKinds.contains(kind) },
-                        set: { _ in session.toggleNotice(kind) }))
-                        .tint(WaqarPalette.forest)
-                        .accessibilityIdentifier("notice." + kind.rawValue)
-                }
-            } header: {
-                Text("أنواع التذكير")
-            } footer: {
-                Text("بعد منح الإذن تُفعَّل ثلاثة: قبل الصلاة، والأذان، والإقامة (تصل الإقامة للصلوات التي حدّدت مواعيد إقامتها فقط). بقية الأنواع لا تُفعَّل إلا باختيارك. لا تُجدول إشعارات المواقيت قبل تحديد موقع موثوق.")
-            }
-
-            Section("التوقيت") {
-                Stepper(value: optionBinding(\.minutesBeforeAdhan), in: 1...60) {
-                    Text("قبل الصلاة بـ " + minutes(session.reminderOptions.minutesBeforeAdhan))
-                }
-                clockSetting("وقت الورد اليومي", hour: \.dailyQuranHour, minute: \.dailyQuranMinute, id: "notice.time.dailyQuran")
-                clockSetting("تذكير يوم الجمعة", hour: \.fridayHour, minute: \.fridayMinute, id: "notice.time.friday")
-                NavigationLink { IqamaSettingsView() } label: { Text("مواعيد الإقامة") }
-            }
-
-            Section {
-                ForEach(Array(session.fastingCandidateDays.enumerated()), id: \.element) { index, key in
-                    let label: String = index == 0 ? "صائم اليوم" : "صائم غدًا"
-                    Toggle(label, isOn: Binding(
-                        get: { session.fastingDays.contains(key) },
-                        set: { session.setFasting($0, onLocalDay: key) }))
-                        .tint(WaqarPalette.forest)
-                        .accessibilityIdentifier("fasting." + String(index))
-                }
-            } header: {
-                Text("الإفطار")
-            } footer: {
-                Text("لا يفترض وقار أيام الصيام من التقويم. يصل تذكير الإفطار عند المغرب فقط في الأيام التي تختارها هنا مع تفعيل «الإفطار».")
-            }
-
-            Section("صوت التنبيه") {
-                Text("يُستخدم صوت تنبيه النظام. صوتا الأذان المفضلان (ناصر القطامي، ياسر الدوسري) غير متاحين حتى توثيق حقوق التسجيلات، ولا يشغّل إشعار iOS أذانًا كاملًا. قد يتأخر وصول الإشعار قليلًا حسب حالة الجهاز.")
-                    .font(.footnote)
-                    .foregroundStyle(WaqarPalette.muted)
-            }
+    private let primaryKinds: [WaqarNoticeKind] = [.adhan, .beforePrayer, .iqama]
+    private var otherKinds: [WaqarNoticeKind] {
+        WaqarNoticeKind.allCases.filter {
+            $0 != .afterPrayer && !primaryKinds.contains($0)
         }
-        .scrollContentBackground(.hidden)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ZStack(alignment: .bottomLeading) {
+                    LinearGradient(colors: [WaqarPalette.forestDeep, WaqarPalette.forest],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    WaqarMosqueSilhouette(
+                        minaretHeights: [85, 57],
+                        trailingMinaretHeights: [72, 48],
+                        domeWidth: 110, domeHeight: 115, spacing: 15)
+                        .foregroundStyle(WaqarPalette.sage.opacity(0.16))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("تنبيهات الصلاة")
+                            .font(.title2.bold())
+                        Text("التحكم بتذكيرات الأذان والإقامة")
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(20)
+                }
+                .frame(height: 128)
+                .clipShape(RoundedRectangle(cornerRadius: 23))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("إذن الإشعارات")
+                        .font(.headline)
+                        .foregroundStyle(WaqarPalette.ink)
+                    WaqarNotificationPermissionRow()
+                }
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                Text("التنبيهات الأساسية")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                VStack(spacing: 0) {
+                    ForEach(primaryKinds, id: \.rawValue) { kind in
+                        noticeRow(kind)
+                        if kind != primaryKinds.last { Divider().padding(.leading, 12) }
+                    }
+                }
+                .padding(10)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                Text("التوقيت")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Stepper(value: optionBinding(\.minutesBeforeAdhan), in: 1...60) {
+                        Label("قبل الصلاة بـ " + minutes(session.reminderOptions.minutesBeforeAdhan),
+                              systemImage: "clock")
+                    }
+                    .accessibilityIdentifier("notice.minutesBefore")
+
+                    Divider()
+
+                    NavigationLink {
+                        IqamaSettingsView()
+                    } label: {
+                        Label("تحديد مواعيد الإقامة", systemImage: "building.columns")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(WaqarPalette.ink)
+                    }
+                    .accessibilityIdentifier("notice.iqamaSettings")
+                }
+                .tint(WaqarPalette.forest)
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                Text("تذكيرات أخرى")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                VStack(spacing: 0) {
+                    ForEach(otherKinds, id: \.rawValue) { kind in
+                        noticeRow(kind)
+                        if kind != otherKinds.last { Divider().padding(.leading, 12) }
+                    }
+                }
+                .padding(10)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    clockSetting("وقت الورد اليومي", hour: \.dailyQuranHour,
+                                 minute: \.dailyQuranMinute, id: "notice.time.dailyQuran")
+                    Divider()
+                    clockSetting("تذكير يوم الجمعة", hour: \.fridayHour,
+                                 minute: \.fridayMinute, id: "notice.time.friday")
+                }
+                .tint(WaqarPalette.forest)
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                Text("الإفطار")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                VStack(spacing: 10) {
+                    ForEach(Array(session.fastingCandidateDays.enumerated()), id: \.element) { index, key in
+                        let label = index == 0 ? "صائم اليوم" : "صائم غدًا"
+                        Toggle(label, isOn: Binding(
+                            get: { session.fastingDays.contains(key) },
+                            set: { session.setFasting($0, onLocalDay: key) }))
+                            .tint(WaqarPalette.forest)
+                            .accessibilityIdentifier("fasting." + String(index))
+                    }
+                }
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+
+                Text("معلومات مهمة")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                WaqarSurface {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("آلية الإشعارات", systemImage: "bell.badge")
+                            .font(.subheadline.weight(.semibold))
+                        Text("بعد منح الإذن تُفعَّل ثلاثة: قبل الصلاة، والأذان، والإقامة (تصل الإقامة للصلوات التي حدّدت مواعيد إقامتها فقط). بقية الأنواع لا تُفعَّل إلا باختيارك. لا تُجدول إشعارات المواقيت قبل تحديد موقع موثوق.")
+                        Divider()
+                        Text("لا يفترض وقار أيام الصيام من التقويم. يصل تذكير الإفطار عند المغرب فقط في الأيام التي تختارها هنا مع تفعيل «الإفطار».")
+                        Divider()
+                        Label("صوت إشعارات iOS", systemImage: "speaker.wave.2")
+                            .font(.subheadline.weight(.semibold))
+                        Text("يُستخدم صوت تنبيه النظام. صوتا الأذان المفضلان (ناصر القطامي، ياسر الدوسري) غير متاحين حتى توثيق حقوق التسجيلات، ولا يشغّل إشعار iOS أذانًا كاملًا. قد يتأخر وصول الإشعار قليلًا حسب حالة الجهاز.")
+                        Divider()
+                        NavigationLink {
+                            PrayerFocusGuideView()
+                        } label: {
+                            Label("الهدوء أثناء الصلاة — إرشادات التركيز في iOS",
+                                  systemImage: "moon.stars")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .accessibilityIdentifier("notice.focusGuide")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(WaqarPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(16)
+            .padding(.bottom, 12)
+        }
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("الإشعارات")
+        .navigationTitle("التنبيهات")
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    @ViewBuilder private func noticeRow(_ kind: WaqarNoticeKind) -> some View {
+        Toggle(isOn: Binding(
+            get: { session.enabledNoticeKinds.contains(kind) },
+            set: { _ in session.toggleNotice(kind) }
+        )) {
+            HStack(spacing: 10) {
+                Image(systemName: noticeSymbol(kind))
+                    .font(.body)
+                    .foregroundStyle(WaqarPalette.forest)
+                    .frame(width: 26)
+                    .accessibilityHidden(true)
+                Text(WaqarNoticeKind.label(kind))
+                    .font(.subheadline)
+                    .foregroundStyle(WaqarPalette.ink)
+            }
+        }
+        .tint(WaqarPalette.forest)
+        .padding(.vertical, 10)
+        .accessibilityIdentifier("notice." + kind.rawValue)
+    }
+
+    private func noticeSymbol(_ kind: WaqarNoticeKind) -> String {
+        switch kind {
+        case .adhan: return "bell"
+        case .beforePrayer: return "clock.badge"
+        case .iqama: return "building.columns"
+        case .afterPrayer: return "checkmark.circle"
+        case .morningAdhkar: return "sun.max"
+        case .eveningAdhkar: return "moon.stars"
+        case .dailyQuran: return "book.closed"
+        case .lastThird: return "moon"
+        case .friday: return "calendar"
+        case .iftar: return "sunset"
+        }
+    }
+
     private func minutes(_ value: Int) -> String {
-        WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة واحدة")
+        WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين",
+                          plural: "دقائق", one: "دقيقة واحدة")
     }
 
     private func optionBinding(_ path: WritableKeyPath<WaqarReminderOptions, Int>) -> Binding<Int> {
-        Binding(get: { session.reminderOptions[keyPath: path] },
-                set: { value in
-                    var options = session.reminderOptions
-                    options[keyPath: path] = value
-                    session.setReminderOptions(options)
-                })
+        Binding(
+            get: { session.reminderOptions[keyPath: path] },
+            set: { value in
+                var options = session.reminderOptions
+                options[keyPath: path] = value
+                session.setReminderOptions(options)
+            })
     }
 
-    /// Off (unscheduled) until the user turns it on; the starting time shown is then editable.
     @ViewBuilder
     private func clockSetting(_ title: String, hour: WritableKeyPath<WaqarReminderOptions, Int?>,
                               minute: WritableKeyPath<WaqarReminderOptions, Int?>, id: String) -> some View {

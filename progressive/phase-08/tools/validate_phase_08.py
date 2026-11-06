@@ -22,12 +22,33 @@ for name in ('الرئيسية','القرآن','الأذكار','القبلة','
     check(name in ui,'missing main tab '+name)
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
-# 2026-11-03: six widgets added to the ten of Phase 07 (دعاء اليوم and five more).
-check(widgets.count('{ waqarWidgetConfiguration(.')==16 and widgets.count('Widget()\n')==16,'expected 16 approved widget configs')
+# 2026-11-06: keep the original 16 kinds and register a SEPARATE 17th prayer widget.
+check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\n')==17,'expected 17 widget configs (the original sixteen plus the newly approved prayer widget)')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))
 check('style: .timer)' in widget_sources,'missing system countdown style')
+# The recitations view uses WaqarSurahInfo from WaqarQuranCore directly. The iOS app
+# already links that package, but a missing import fails the paid Xcode build.
+recitations=(STARTER/'App/Screens/Quran/RecitationsView.swift').read_text(encoding='utf-8')
+check('import WaqarQuranCore' in recitations,
+      'RecitationsView must import WaqarQuranCore for WaqarSurahInfo')
+# Integration PR: the Quran listening dashboard calls these explicit destination parameters.
+# Keeping one shared player also makes the mini-player navigate to a live session.
+check('init(filter: RecitationFilter = .all, openPlayer: Bool = false)' in recitations,
+      'RecitationsView requires filter/openPlayer navigation arguments')
+check('private var player: WaqarRecitationPlayer { listening.player }' in recitations
+      and 'WaqarAudioStorage.offline' in recitations,
+      'RecitationsView must share the app playback and download storage')
+home=(STARTER/'App/Screens/HomeScreen.swift').read_text(encoding='utf-8')
+check('releasedItems(in: section, verifiedQuranCorpus: library.isAvailable)' in home
+      and 'let section: WaqarAdhkarSection =' in home,
+      'Home adhkar must use the catalog section type, not the local counter period')
+
+# Cross-file SwiftUI extensions are not caught by swiftc -frontend -parse. Keep this shared
+# widget fact in exactly one place; duplicates otherwise fail only on paid Xcode runners.
+check(widget_sources.count('var previous: WaqarPrayerWidgetTime?')==1,
+      'WaqarWidgetFacts.previous must be declared exactly once across widget sources')
 notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')
 check('حان موعد الإقامة، الصلاة الصلاة.' in notices,'approved iqama copy overwritten')
 check('حسب إعداداتك' not in notices,'disallowed iqama copy appears')

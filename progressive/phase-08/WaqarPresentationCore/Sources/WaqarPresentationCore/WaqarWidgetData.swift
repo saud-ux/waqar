@@ -15,6 +15,10 @@ public enum WaqarDeepLink: Equatable, Sendable {
     case qibla
     case quranResume
     case quranPage(Int)
+    /// Open the full prayer timetable from the Lock Screen / Home widget.
+    case prayerTimes
+    /// Open the exact daily dua shown for this local day in the widget snapshot.
+    case dailyDua(day: String)
 
     public static let maximumLength = 256
 
@@ -32,11 +36,25 @@ public enum WaqarDeepLink: Equatable, Sendable {
             }
             return .tab(.quran)
         case "adhkar": return .tab(.adhkar)
-        case "prayer": return .tab(.home)   // D23: prayer times live on Home
+        case "prayer": return parts == ["times"] ? .prayerTimes : .tab(.home)
+        case "dua":
+            guard parts.count == 1, isLocalDay(parts[0]) else { return .tab(.home) }
+            return .dailyDua(day: parts[0])
         case "qibla": return .qibla
         case "more": return .tab(.more)
         default: return .tab(.home)
         }
+    }
+
+    /// Strict YYYY-MM-DD key from the app-generated widget snapshot; never accept arbitrary paths.
+    private static func isLocalDay(_ value: String) -> Bool {
+        let chars = Array(value.unicodeScalars)
+        guard chars.count == 10, chars[4].value == 45, chars[7].value == 45 else { return false }
+        for (index, char) in chars.enumerated() where index != 4 && index != 7 {
+            guard (48...57).contains(char.value) else { return false }
+        }
+        guard let month = Int(value.dropFirst(5).prefix(2)), let day = Int(value.suffix(2)) else { return false }
+        return (1...12).contains(month) && (1...31).contains(day)
     }
 
     /// Only "1"…"999" written with ASCII digits; anything else (signs, spaces, Arabic-Indic or
@@ -52,6 +70,8 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .tab(let tab): return tab
         case .qibla: return .qibla
         case .quranResume, .quranPage: return .quran
+        case .prayerTimes: return .more
+        case .dailyDua: return .home
         }
     }
 
@@ -61,6 +81,8 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .qibla: return URL(string: "waqar://qibla")!
         case .quranResume: return URL(string: "waqar://quran/resume")!
         case .quranPage(let page): return URL(string: "waqar://quran/page/\(page)")!
+        case .prayerTimes: return URL(string: "waqar://prayer/times")!
+        case .dailyDua(let day): return URL(string: "waqar://dua/\(day)")!
         }
     }
 }
@@ -112,10 +134,16 @@ public enum WaqarWidgetTimeline {
     public static func entryDates(for snapshot: WaqarWidgetSnapshot?, now: Date) -> [Date] {
         var dates: Set<Date> = [now]
         if let snapshot {
-            for prayer in (snapshot.days ?? []).flatMap(\.prayers) where prayer.time > now {
-                dates.insert(prayer.time)
-                let before = prayer.time.addingTimeInterval(-30 * 60)
-                if before > now { dates.insert(before) }
+            for prayer in (snapshot.days ?? []).flatMap(\.prayers) {
+                if prayer.time > now {
+                    dates.insert(prayer.time)
+                    let before = prayer.time.addingTimeInterval(-30 * 60)
+                    if before > now { dates.insert(before) }
+                }
+                // Widget #17 must leave "صليتها؟" after the 30-minute window,
+                // even if the app remains closed and a prayer already entered.
+                let cutoff = prayer.time.addingTimeInterval(WaqarApprovedPrayerPolicy.confirmationWindow)
+                if cutoff > now { dates.insert(cutoff) }
             }
             if let zone = timeZone(of: snapshot) {
                 var calendar = Calendar(identifier: .gregorian)

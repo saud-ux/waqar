@@ -36,7 +36,8 @@ final class AdhkarCatalogTests: XCTestCase {
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
         for section in WaqarAdhkarSection.allCases {
-            XCTAssertEqual(c.releasedItems(in: section, verifiedQuranCorpus: true).count, c.candidates(in: section).count, "\(section)")
+            let eligible = c.candidates(in: section).filter { WaqarDhikrPresentation.isSuitable($0, in: section) }
+            XCTAssertEqual(c.releasedItems(in: section, verifiedQuranCorpus: true).count, eligible.count, "\(section)")
         }
         XCTAssertTrue(c.entries.allSatisfy { $0.reviewStatus == .approvedForRelease })
     }
@@ -55,6 +56,10 @@ final class AdhkarCatalogTests: XCTestCase {
         let quls = try XCTUnwrap(a.first { $0.id == "EVENING_H76" })
         XCTAssertEqual(quls.segments?.compactMap(\.quran).map(\.surah), [112, 113, 114])
         XCTAssertEqual(quls.repeatCount, 3)
+        // Official Presidency of Religious Affairs / Hisn al-Muslim, ch. 27:
+        // «حسبي الله لا إله إلا هو ...» سبع مرات morning AND evening.
+        XCTAssertEqual(a.first { $0.id == "MORNING_H83" }?.repeatCount, 7)
+        XCTAssertEqual(a.first { $0.id == "EVENING_H83" }?.repeatCount, 7)
         XCTAssertEqual(a.first { $0.id == "MORNING_H91" }?.repeatCount, 100)
         XCTAssertEqual(a.first { $0.id == "SLEEP_H101" }?.segments?.compactMap(\.quran), [QuranPassage(surah: 2, fromAyah: 285, toAyah: 286)])
         let travel = try XCTUnwrap(a.first { $0.id == "TRAVEL_H207" }?.segments?.compactMap(\.quran).first)
@@ -88,6 +93,196 @@ final class AdhkarCatalogTests: XCTestCase {
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
         XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 94)
+    }
+
+    // MARK: - Recitation-specific source presentation (2026-11-06)
+
+    func testMorningAndEveningShowOnlyTheWordsToReciteNotNarratorInstructions() throws {
+        let c = try catalog()
+        for section in [WaqarAdhkarSection.morning, .evening] {
+            for item in c.releasedItems(in: section, verifiedQuranCorpus: true) {
+                let pieces = item.segments?.compactMap(\.text) ?? [item.bodyAr].compactMap { $0 }
+                for text in pieces {
+                    let recited = WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section)
+                    XCTAssertFalse(recited.contains("وإذا أمسى قال"), "do not read source narration \(item.id)")
+                    XCTAssertFalse(recited.contains("وإذا أصبح"), "do not read source narration \(item.id)")
+                    XCTAssertFalse(recited.contains("(("), "editorial wrappers are not recited \(item.id)")
+                    XCTAssertFalse(recited.contains("))"), "editorial wrappers are not recited \(item.id)")
+                }
+            }
+        }
+        let morning = try XCTUnwrap(c.entries.first { $0.id == "MORNING_H78" })
+        let evening = try XCTUnwrap(c.entries.first { $0.id == "EVENING_H78" })
+        let original = try XCTUnwrap(morning.segments?.first?.text)
+        let note = try XCTUnwrap(evening.segments?.first?.text)
+        let morningText = WaqarDhikrPresentation.recitation(from: original, itemID: morning.id, section: .morning)
+        let eveningText = WaqarDhikrPresentation.recitation(from: note, itemID: evening.id, section: .evening)
+        XCTAssertTrue(morningText.contains("النُّشُورُ"))
+        XCTAssertTrue(eveningText.contains("بك أمسينا"))
+        XCTAssertTrue(eveningText.contains("المصير"))
+        XCTAssertFalse(eveningText.contains("النُّشُورُ"))
+        // Source text in the immutable editorial record is never changed.
+        XCTAssertTrue(note.contains("وإذا أمسى قال"))
+    }
+
+    func testEveningOnlyUsesEveningAppropriateEntriesAndLabels() throws {
+        let c = try catalog()
+        let items = c.releasedItems(in: .evening, verifiedQuranCorpus: true)
+        XCTAssertEqual(items.count, 21, "24 source candidates minus three morning-only items")
+        for id in ["EVENING_H93", "EVENING_H94", "EVENING_H95"] {
+            XCTAssertFalse(items.contains { $0.id == id }, "\(id) is explicitly morning only")
+            XCTAssertTrue(c.entries.contains { $0.id == id }, "source remains auditable")
+        }
+        XCTAssertTrue(items.contains { $0.id == "EVENING_H97" }, "genuine evening-only dhikr retained")
+        for suffix in [77, 78, 80, 81, 89, 90] {
+            let item = try XCTUnwrap(items.first { $0.id == "EVENING_H\(suffix)" })
+            let raw = try XCTUnwrap(item.segments?.first?.text)
+            let spoken = WaqarDhikrPresentation.recitation(from: raw, itemID: item.id, section: .evening)
+            XCTAssertFalse(spoken.contains("أَصْبَحْنَا"))
+            XCTAssertFalse(spoken.contains("أَصْبَحْتُ"))
+            XCTAssertFalse(spoken.contains("أَصْبَحَ بِي"))
+            XCTAssertFalse(spoken.contains("أَصْبَحْنا"))
+            // «وبك أصبحنا» is part of the CORRECT evening H78 wording; only reject a morning-only heading.
+            XCTAssertFalse(WaqarDhikrPresentation.title(for: item, in: .evening).hasPrefix("أصبح"))
+        }
+    }
+
+    func testOfficialPostPrayerFirstDhikrHasThreeIstighfarsAndOneSalutation() {
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarTarget, 4)
+        let start = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 0)
+        XCTAssertEqual(start.label, "الاستغفار")
+        XCTAssertEqual(start.step, 0)
+        XCTAssertEqual(start.target, 3)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 2).step, 2)
+        let salutation = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 3)
+        XCTAssertEqual(salutation.step, 0)
+        XCTAssertEqual(salutation.target, 1)
+        XCTAssertTrue(salutation.text.contains("أَنْتَ السَّلَامُ"))
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 4).step, 1)
+    }
+
+    func testOfficialPostPrayerTasbihHasThreeDistinctThirtyThreeCountsAndFinalTahlil() {
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerTasbihTarget, 100)
+        let s0 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 0)
+        XCTAssertEqual(s0.label, "التسبيح")
+        XCTAssertEqual(s0.step, 0)
+        XCTAssertEqual(s0.target, 33)
+        let s33 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 33)
+        XCTAssertEqual(s33.label, "التحميد")
+        XCTAssertEqual(s33.step, 0)
+        let s66 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 66)
+        XCTAssertEqual(s66.label, "التكبير")
+        XCTAssertEqual(s66.step, 0)
+        let s99 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 99)
+        XCTAssertEqual(s99.label, "التهليل الختامي")
+        XCTAssertEqual(s99.step, 0)
+        XCTAssertEqual(s99.target, 1)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerTasbihStep(at: 100).step, 1)
+        XCTAssertTrue(s99.text.contains("لَا إِلَهَ إِلَّا اللَّهُ"))
+    }
+
+    func testOfficialBedtimeDhikrCountsThreeDifferentPhrases() {
+        XCTAssertEqual(WaqarDhikrPresentation.beforeSleepTasbihTarget, 100)
+        let s0 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 0)
+        XCTAssertEqual(s0.label, "التسبيح")
+        XCTAssertEqual(s0.target, 33)
+        let s33 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 33)
+        XCTAssertEqual(s33.label, "التحميد")
+        XCTAssertEqual(s33.step, 0)
+        let s66 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 66)
+        XCTAssertEqual(s66.label, "التكبير")
+        XCTAssertEqual(s66.target, 34)
+        let s100 = WaqarDhikrPresentation.beforeSleepTasbihStep(at: 100)
+        XCTAssertEqual(s100.step, 34)
+    }
+
+    func testOfficialAfterPrayerRestrictionsAreShownRatherThanImpliedForAllFive() {
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H72")?.contains("الفجر والمغرب") == true)
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H73")?.contains("صلاة الفجر") == true)
+        XCTAssertTrue(WaqarDhikrPresentation.sourceUsageNote(itemID: "AFTER_PRAYER_H66")?.contains("ثلاث مرات") == true)
+    }
+
+
+    func testOfficialMorningEveningDailyCountIsSharedNotTwoHundreds() {
+        XCTAssertTrue(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "MORNING_H96"))
+        XCTAssertTrue(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "EVENING_H96"))
+        XCTAssertFalse(WaqarDhikrPresentation.isSharedDailyIstighfar(id: "EVENING_H91"))
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 40, evening: 25), 65)
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 70, evening: 50), 100)
+        XCTAssertEqual(WaqarDhikrPresentation.sharedDailyIstighfarCount(morning: 0, evening: 0), 0)
+    }
+
+    func testHisnAllowsOnlyTheRecordedH92SingleWhenTiredAlternative() {
+        XCTAssertTrue(WaqarDhikrPresentation.permitsOneWhenTired(id: "MORNING_H92"))
+        XCTAssertTrue(WaqarDhikrPresentation.permitsOneWhenTired(id: "EVENING_H92"))
+        XCTAssertFalse(WaqarDhikrPresentation.permitsOneWhenTired(id: "MORNING_H91"))
+    }
+
+    func testHisnAfterPrayerContextFiltersFajrOnlyAndChangesMuawwidhatCount() throws {
+        let catalog = try catalog()
+        let entries = catalog.releasedItems(in: .afterPrayer, verifiedQuranCorpus: true)
+        let surahs = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H70" }))
+        let fajrOnly = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H73" }))
+        let fajrMaghrib = try XCTUnwrap(entries.first(where: { $0.id == "AFTER_PRAYER_H72" }))
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: .fajr), 3)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: .maghrib), 3)
+        for prayer in [WaqarAfterPrayerContext.dhuhr, .asr, .isha] {
+            XCTAssertEqual(WaqarDhikrPresentation.afterPrayerRepetitionTarget(surahs, prayer: prayer), 1)
+            XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: prayer))
+            XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrMaghrib, prayer: prayer))
+        }
+        XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .fajr))
+        XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .maghrib))
+        XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrMaghrib, prayer: .maghrib))
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .fajr) }.count, 8)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .maghrib) }.count, 7)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .dhuhr) }.count, 6)
+    }
+
+
+    func testAutomaticAfterPrayerChoosesLatestStartedAdhanNotNextUpcoming() {
+        let prayers: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.asr, Date(timeIntervalSince1970: 16_000)),
+            (.isha, Date(timeIntervalSince1970: 22_000)),
+            (.fajr, Date(timeIntervalSince1970: 6_000)),
+            (.maghrib, Date(timeIntervalSince1970: 20_000)),
+            (.dhuhr, Date(timeIntervalSince1970: 12_000))
+        ]
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 5_999), entries: prayers))
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 6_000), entries: prayers)?.prayer, .fajr)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 15_999), entries: prayers)?.prayer, .dhuhr)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 20_000), entries: prayers)?.prayer, .maghrib)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 23_000), entries: prayers)?.prayer, .isha)
+    }
+
+    func testAutomaticAfterPrayerUsesYesterdaysIshaBeforeTodaysFajr() {
+        let yesterdayIsha = Date(timeIntervalSince1970: 20_000)
+        let todayFajr = Date(timeIntervalSince1970: 30_000)
+        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.isha, yesterdayIsha),
+            (.fajr, todayFajr)
+        ]
+        let beforeFajr = WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 29_999), entries: entries)
+        XCTAssertEqual(beforeFajr?.prayer, .isha)
+        XCTAssertEqual(beforeFajr?.time, yesterdayIsha)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: todayFajr, entries: entries)?.prayer, .fajr)
+    }
+
+    func testAutomaticAfterPrayerNeverGuessesWithoutTimetable() {
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 34_000), entries: []))
+        let future: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.dhuhr, Date(timeIntervalSince1970: 40_000))
+        ]
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 39_000), entries: future))
     }
 
     // MARK: - The gate still refuses anything incomplete

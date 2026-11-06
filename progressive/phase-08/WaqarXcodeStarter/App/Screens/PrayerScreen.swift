@@ -272,7 +272,10 @@ struct PrayerScreen: View {
 
     private func performedButton(prayer: WaqarPrayer, performed: Bool) -> some View {
         Button {
-            Task { await session.setPrayerPerformed(!performed, prayer: prayer) }
+            // Read the authoritative session state at tap time, not the row's
+            // captured snapshot (which can be stale after a cold relaunch).
+            let nextValue = !session.prayerPerformed(prayer)
+            Task { await session.setPrayerPerformed(nextValue, prayer: prayer) }
         } label: {
             Label("أُدّيت", systemImage: performed ? "checkmark.circle.fill" : "circle")
                 .font(.subheadline.weight(.semibold))
