@@ -257,7 +257,19 @@ struct AdhkarScreen: View {
                         .font(.subheadline)
                         .foregroundStyle(P.muted)
                 }
-                if item.id == "AFTER_PRAYER_H69" {
+                if item.id == "AFTER_PRAYER_H66" {
+                    let step = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.istighfarPhase")
+                    }
+                } else if item.id == "AFTER_PRAYER_H69" {
                     let step = WaqarDhikrPresentation.afterPrayerTasbihStep(at: count(of: item))
                     VStack(spacing: 10) {
                         Text(step.text)
@@ -318,7 +330,9 @@ struct AdhkarScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
                 }
-                Text(item.id == "AFTER_PRAYER_H69" ?
+                Text(item.id == "AFTER_PRAYER_H66" ?
+                     "الاستغفار ثلاث مرات، ثم «اللهم أنت السلام» مرة" :
+                     item.id == "AFTER_PRAYER_H69" ?
                      "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٣ تكبيرًا، ثم التهليل مرة" :
                      item.id == "SLEEP_H106" ?
                      "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٤ تكبيرًا" :
@@ -565,6 +579,7 @@ struct AdhkarScreen: View {
 
     private func targetCount(for item: AdhkarItem) -> Int {
         switch item.id {
+        case "AFTER_PRAYER_H66": return WaqarDhikrPresentation.afterPrayerIstighfarTarget
         case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
         case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
         case "AFTER_PRAYER_H70":
