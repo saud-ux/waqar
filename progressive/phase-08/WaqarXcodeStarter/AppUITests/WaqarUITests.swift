@@ -647,7 +647,12 @@ final class WaqarUITests: XCTestCase {
             openTab(item.tab)
             XCTAssertTrue(item.control.waitForExistence(timeout: 10), "\(item.tab) control exists")
             reveal(item.control)
-            if item.tab == "الأذكار" { item.control.tap() }
+            if item.tab == "الأذكار" {
+                item.control.tap()
+                // After-prayer content now requires an explicit performed prayer when
+                // no timetable is available. Choose Fajr so the focused pages exist.
+                app.buttons["adhkar.afterPrayer.fajr"].tap()
+            }
             // The adhkar section holds full texts (Ayat al-Kursi, three surahs), so it needs more swipes.
             for _ in 0..<(item.tab == "الأذكار" ? 14 : 6) { app.swipeUp() }
             XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
