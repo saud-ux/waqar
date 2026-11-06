@@ -351,7 +351,7 @@ struct HomeScreen: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 9),
                             count: typeSize.isAccessibilitySize ? 2 : 4)
         return LazyVGrid(columns: columns, spacing: 9) {
-            quickTile("القرآن", symbol: "book.pages.fill", fg: C.ivory,
+            quickTile("القرآن", symbol: "book.closed.fill", fg: C.ivory,
                       bg: C.forest, motif: "book.closed.fill") { open(.quran) }
             quickTile("الأذكار", symbol: "hands.sparkles.fill", fg: C.ink,
                       bg: C.peach, motif: "leaf.fill") { open(.adhkar) }
@@ -452,7 +452,7 @@ struct HomeScreen: View {
                     WaqarMushafArt().padding(7)
                 }
                 .frame(width: typeSize.isAccessibilitySize ? 84 : 108, height: 112)
-                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 20, topLeadingRadius: 20))
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20))
                 .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity, minHeight: 112)
@@ -622,7 +622,7 @@ struct HomeScreen: View {
     private var approvedTabBar: some View {
         HStack(spacing: 2) {
             tabButton(.home, title: "الرئيسية", symbol: "house.fill")
-            tabButton(.quran, title: "القرآن", symbol: "book.pages")
+            tabButton(.quran, title: "القرآن", symbol: "book.closed")
             tabButton(.adhkar, title: "الأذكار", symbol: "hands.sparkles")
             tabButton(.qibla, title: "القبلة", symbol: "location.north.circle")
             tabButton(.more, title: "المزيد", symbol: "square.grid.2x2")
