@@ -91,7 +91,7 @@ struct AdhkarScreen: View {
 
     /// Completed and current position are different: e.g. 3 done, current 4/23.
     private func progressRow(_ items: [AdhkarItem]) -> some View {
-        let done = items.filter { count(of: $0) >= $0.repeatCount }.count
+        let done = items.filter { count(of: $0) >= targetCount(for: $0) }.count
         let index = currentID.flatMap { id in items.firstIndex(where: { $0.id == id }) } ?? 0
         let position = currentID == Self.endID ? items.count : index + 1
         return HStack(alignment: .center, spacing: 10) {
@@ -185,7 +185,21 @@ struct AdhkarScreen: View {
                         .font(.subheadline)
                         .foregroundStyle(P.muted)
                 }
-                WaqarDhikrText(item: item, section: selected)
+                if item.id == "AFTER_PRAYER_H69" {
+                    let step = WaqarDhikrPresentation.afterPrayerTasbihStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.tasbihPhase")
+                    }
+                } else {
+                    WaqarDhikrText(item: item, section: selected)
+                }
                 if let context = WaqarDhikrPresentation.sourceUsageNote(itemID: item.id) {
                     Text(context)
                         .font(.footnote)
@@ -193,7 +207,9 @@ struct AdhkarScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
                 }
-                Text(Self.repeatText(item.repeatCount))
+                Text(item.id == "AFTER_PRAYER_H69" ?
+                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٣ تكبيرًا، ثم التهليل مرة" :
+                     Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)
             }
@@ -212,7 +228,7 @@ struct AdhkarScreen: View {
     /// board of every released section with its progress — and a button to the next unfinished list.
     /// No source here: rights live only in «المصادر والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
-        let allDone = items.allSatisfy { count(of: $0) >= $0.repeatCount }
+        let allDone = items.allSatisfy { count(of: $0) >= targetCount(for: $0) }
         let available = max(height - Self.dockClearance, 120)
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
@@ -301,7 +317,7 @@ struct AdhkarScreen: View {
         let done = items.filter { item in
             let value = periodFor(section).map { session.adhkarCount(id: item.id, period: $0) }
                 ?? localCounts[item.id, default: 0]
-            return value >= item.repeatCount
+            return value >= targetCount(for: item)
         }.count
         return (done, items.count)
     }
@@ -335,7 +351,7 @@ struct AdhkarScreen: View {
         let shownID = currentID ?? items.first?.id
         if let item = items.first(where: { $0.id == shownID }) {
             let count = count(of: item)
-            let done = count >= item.repeatCount
+            let done = count >= targetCount(for: item)
             // The whole dock counts, not only the circle (owner, 2026-11-04).
             Button { tap(item, items: items, scrollTo: scrollTo) } label: {
                 HStack(spacing: 12) {
@@ -363,7 +379,7 @@ struct AdhkarScreen: View {
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
-            .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
+            .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(targetCount(for: item)))")
             .accessibilityHint(done ? "اكتمل، اسحب للذكر التالي" : "اضغط في أي مكان من الشريط للعدّ")
             .accessibilityIdentifier("adhkar.counter.\(item.id)")
             .padding(.horizontal, 12)
@@ -375,7 +391,7 @@ struct AdhkarScreen: View {
         ZStack {
             Circle().stroke(P.track, lineWidth: 5)
             Circle()
-                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(item.repeatCount, 1)), 1))
+                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(targetCount(for: item), 1)), 1))
                 .stroke(P.gold, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
@@ -388,7 +404,7 @@ struct AdhkarScreen: View {
                         .font(.title3.weight(.bold))
                         .transition(.scale.combined(with: .opacity))
                 } else {
-                    Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(item.repeatCount))")
+                    Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(targetCount(for: item)))")
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .contentTransition(.numericText(value: Double(count)))
                 }
@@ -417,6 +433,10 @@ struct AdhkarScreen: View {
         }
     }
 
+    private func targetCount(for item: AdhkarItem) -> Int {
+        item.id == "AFTER_PRAYER_H69" ? WaqarDhikrPresentation.afterPrayerTasbihTarget : item.repeatCount
+    }
+
     private func count(of item: AdhkarItem) -> Int {
         if let period { return session.adhkarCount(id: item.id, period: period) }
         return localCounts[item.id, default: 0]
@@ -427,7 +447,7 @@ struct AdhkarScreen: View {
     private func tap(_ item: AdhkarItem, items: [AdhkarItem],
                      scrollTo: @escaping (String) -> Void) {
         let before = count(of: item)
-        guard before < item.repeatCount else {
+        guard before < targetCount(for: item) else {
             advance(from: item, items: items, scrollTo: scrollTo)
             return
         }
@@ -436,7 +456,7 @@ struct AdhkarScreen: View {
         } else {
             localCounts[item.id] = before + 1
         }
-        guard before + 1 >= item.repeatCount else { return }
+        guard before + 1 >= targetCount(for: item) else { return }
         celebration += 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
             if (currentID ?? items.first?.id) == item.id {
