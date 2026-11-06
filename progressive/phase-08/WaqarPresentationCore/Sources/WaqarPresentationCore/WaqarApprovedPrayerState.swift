@@ -87,8 +87,9 @@ public enum WaqarWidgetPrayerActions {
             guard let data = try? JSONEncoder().encode(records) else { return false }
             defaults.set(data, forKey: pendingKey)
         }
+        let markedBefore = snapshot.performedLocalDay == localDay ? (snapshot.performedPrayerNames ?? []) : []
         snapshot.performedLocalDay = localDay
-        var marked = Set(snapshot.performedPrayerNames ?? [])
+        var marked = Set(markedBefore)
         marked.insert(prayerName)
         snapshot.performedPrayerNames = Array(marked).sorted()
         snapshot.savedAt = now
