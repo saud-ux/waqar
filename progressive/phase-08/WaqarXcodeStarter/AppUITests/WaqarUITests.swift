@@ -40,9 +40,15 @@ final class WaqarUITests: XCTestCase {
             times.tap()
             return
         }
-        let button = app.tabBars.buttons[title]
-        XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
-        button.tap()
+        let homeIDs = ["الرئيسية": "home", "القرآن": "quran", "الأذكار": "adhkar",
+                       "القبلة": "qibla", "المزيد": "more"]
+        if let id = homeIDs[title], app.buttons["home.tab.\(id)"].exists {
+            app.buttons["home.tab.\(id)"].tap()
+        } else {
+            let button = app.tabBars.buttons[title]
+            XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
+            button.tap()
+        }
         // Back to Home's first screen if the prayer screen was left open there.
         if title == "الرئيسية", !app.descendants(matching: .any)["home.city"].waitForExistence(timeout: 2) {
             let back = app.navigationBars.buttons.element(boundBy: 0)
@@ -62,6 +68,12 @@ final class WaqarUITests: XCTestCase {
             let menu = app.buttons["reader.hub"]
             if menu.waitForExistence(timeout: 5) { menu.tap() }
         }
+    }
+
+    /// The approved Home has its own compact floating navigation bar; other tabs are native.
+    private func navigationIsReady(timeout: TimeInterval = 30) -> Bool {
+        app.descendants(matching: .any)["home.tabBar"].waitForExistence(timeout: 2) ||
+            app.tabBars.firstMatch.waitForExistence(timeout: timeout)
     }
 
     private func snapshot(_ name: String) {
@@ -84,10 +96,9 @@ final class WaqarUITests: XCTestCase {
 
     func testHomeOpensFirstWithTheFiveApprovedTabs() {
         launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
-        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
-            XCTAssertTrue(tabBar.buttons[title].exists, "missing tab \(title)")
+        XCTAssertTrue(navigationIsReady(), "approved Home navigation")
+        for id in ["home", "quran", "adhkar", "qibla", "more"] {
+            XCTAssertTrue(app.buttons["home.tab.\(id)"].exists, "missing approved Home tab \(id)")
         }
         XCTAssertTrue(text("الصلاة القادمة").exists, "Home is the first screen")
         XCTAssertTrue(app.buttons["home.time.sunrise"].exists, "day strip includes sunrise")
@@ -129,6 +140,12 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
             chip.tap()
             XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
+            if category == "أذكار بعد الصلاة" {
+                XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists,
+                              "after-prayer needs the exact performed prayer, not an assumption")
+                app.buttons["adhkar.afterPrayer.fajr"].tap()
+                XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+            }
             XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
         app.buttons["أذكار الصباح"].tap()
@@ -155,6 +172,18 @@ final class WaqarUITests: XCTestCase {
 
         openTab("الرئيسية")
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10))
+    }
+
+    /// Native in-app discovery must open rather than sending the user to a generic Maps query.
+    /// The results themselves are network-dependent and are NOT asserted as always available.
+    func testHomeMosquesShortcutOpensNativeDiscovery() {
+        launch()
+        let tile = app.buttons["المساجد"]
+        reveal(tile)
+        tile.tap()
+        XCTAssertTrue(app.staticTexts["المساجد القريبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
+        snapshot("38-nearby-mosques")
     }
 
     func testHomeShortcutsAndSettingsButtonNavigate() {
@@ -192,7 +221,7 @@ final class WaqarUITests: XCTestCase {
     /// Home card and the fasting board appear (Debug launch argument).
     func testRamadanBeforeAndDuringTheMonth() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         openTab("المزيد")
         let row = app.buttons["more.ramadan"]
         reveal(row)
@@ -212,7 +241,7 @@ final class WaqarUITests: XCTestCase {
     /// D24/D25: the calendar leaf on «المزيد» turns days and flips, and opens the Umm al-Qura month.
     func testHijriCalendarOpensFromMore() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         openTab("المزيد")
         // D25: the leaf turns to the next day and back, and its reverse shows «ذكر اليوم».
         let flip = app.buttons["more.leafFlip"]
@@ -242,7 +271,7 @@ final class WaqarUITests: XCTestCase {
 
     func testWidgetDeepLinksOpenTheirTabs() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran")!)
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         app.open(URL(string: "waqar://qibla")!)
@@ -315,9 +344,9 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("07-home-accessibility-xxxl")
-        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
-            let tab = app.tabBars.buttons[title]
-            XCTAssertTrue(tab.exists && tab.isHittable, "tab \(title) reachable")
+        for id in ["home", "quran", "adhkar", "qibla", "more"] {
+            let tab = app.buttons["home.tab.\(id)"]
+            XCTAssertTrue(tab.exists && tab.isHittable, "approved Home tab \(id) reachable")
         }
         openTab("القرآن")
         XCTAssertTrue(app.staticTexts["khatma.summary"].waitForExistence(timeout: 10))
@@ -327,6 +356,62 @@ final class WaqarUITests: XCTestCase {
         openTab("الصلاة")
         reveal(app.buttons["أُدّيت صلاة العشاء"])
         snapshot("09-prayer-accessibility-xxxl")
+    }
+
+    func testAfterPrayerPickerUsesPerformedPrayerAndCorrectSurahRepetitions() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        // When a valid city and calculation method are saved, WAQAR preselects the
+        // last entered prayer. Without an available timetable it asks for manual choice.
+        XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5) ||
+                      app.staticTexts["adhkar.automaticPrayer"].exists)
+        app.buttons["adhkar.afterPrayer.fajr"].tap()
+        XCTAssertTrue(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                      "manual prayer selection can be reversed")
+        XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
+        let fajrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
+                      "Fajr includes both special H72 and H73")
+        app.buttons["adhkar.afterPrayer.dhuhr"].tap()
+        let dhuhrProgress = app.staticTexts["adhkar.progress"].label
+        XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
+                      "Dhuhr excludes H72 and H73")
+    }
+
+    func testAfterPrayerContextIsTimeBasedAndNeverClaimsItWasPerformed() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار بعد الصلاة"].tap()
+        if app.staticTexts["adhkar.automaticPrayer"].exists {
+            XCTAssertFalse(app.staticTexts["adhkar.automaticPrayer"].label.contains("أُدّيت"))
+            XCTAssertFalse(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
+                           "default is calculated automatically")
+        } else {
+            XCTAssertTrue(app.staticTexts["adhkar.automaticPrayerUnavailable"].exists)
+            XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].exists)
+        }
+    }
+
+    /// Focus-mode regression: completion and current position are independent.
+    /// The next action must select a real item, not an offset between two items.
+    func testEveningAdhkarShowsCurrentPositionAndAdvancesToNextDhikr() {
+        launch()
+        openTab("الأذكار")
+        app.buttons["أذكار المساء"].tap()
+
+        let position = app.staticTexts["adhkar.currentPosition"]
+        XCTAssertTrue(position.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(position.label).contains("١") && plain(position.label).contains("٢١"),
+                      "starts with current dhikr 1/21, separate from completed count")
+
+        let first = app.buttons["adhkar.counter.EVENING_H75"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "first source-approved evening dhikr")
+        first.tap() // one repeat; the dock auto-advances and aligns the next full page
+        let next = app.buttons["adhkar.counter.EVENING_H76"]
+        XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
+        XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
+        snapshot("28-evening-adhkar-next-page")
     }
 
     // MARK: - Phase 05: official Quran reader, reciters, safe area
@@ -457,9 +542,13 @@ final class WaqarUITests: XCTestCase {
     func testRecitersListFiveApprovedNamesAndPlayOnlyVerifiedAudio() {
         launch()
         openTab("القرآن")
-        let link = app.buttons["quran.recitations"]
-        reveal(link)
-        link.tap()
+        // Only one recitations entry remains: the upper reading/listening tab.
+        let mode = app.buttons["quran.mode.listening"]
+        reveal(mode)
+        mode.tap()
+        let index = app.buttons["listen.index"]
+        XCTAssertTrue(index.waitForExistence(timeout: 10))
+        index.tap()
         for key in ["yasser_aldossary", "omar_bin_diya", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
             XCTAssertTrue(app.buttons["reciter.\(key)"].waitForExistence(timeout: 10), "reciter \(key) listed")
         }
@@ -491,15 +580,57 @@ final class WaqarUITests: XCTestCase {
         snapshot("27-reciters-list")
     }
 
+    /// The approved Home verse is one tappable surface; do not require a tiny nested button.
+    func testApprovedHomeDailyVerseOpensMushafWhenAvailable() {
+        launch()
+        let verseCard = app.buttons["home.dailyVerse"]
+        reveal(verseCard)
+        // The official Quran may be content-gated on some test configurations.
+        if verseCard.isEnabled {
+            verseCard.tap()
+            XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10),
+                          "daily verse routes into the Quran reader")
+        } else {
+            XCTAssertTrue(verseCard.exists, "unavailable source stays honestly labelled")
+        }
+    }
+
+    /// Reading is a Quran-only dashboard. No prayer strip and no duplicated recitations card.
+    func testQuranReadingDashboardHasOneListeningEntryAndNoPrayerStrip() {
+        launch(extraArguments: ["-waqar.quran.mode", "reading"])
+        openTab("القرآن")
+        XCTAssertTrue(app.buttons["quran.mode.reading"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quran.mode.listening"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["quran.readingResumeCard"].exists,
+                      "a verified mushaf shows the compact Quran resume card")
+        XCTAssertTrue(app.buttons["quran.index"].exists)
+        XCTAssertTrue(app.buttons["quran.search"].exists)
+        XCTAssertTrue(app.buttons["quran.bookmarksAction"].exists)
+        XCTAssertTrue(app.buttons["quran.khatmaAction"].exists)
+        XCTAssertFalse(app.buttons["quran.recitations"].exists,
+                       "no second recitations entry below the reading dashboard")
+        XCTAssertFalse(app.staticTexts["مواقيت الصلاة"].exists)
+    }
+
+    /// The new Quran verse is read from the same verified corpus as the Home widget.
+    func testQuranDashboardVerseOpensTheExactMushafReader() {
+        launch(extraArguments: ["-waqar.quran.mode", "reading"])
+        openTab("القرآن")
+        let verse = app.buttons["quran.dailyVerse"]
+        reveal(verse)
+        XCTAssertTrue(verse.waitForExistence(timeout: 10))
+        verse.tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+    }
+
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
     /// control near the bottom stays reachable.
     func testBottomContentScrollsClearOfTheTabBar() {
         launch()
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
-            ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
-            ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
+            ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
+            ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
             ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
@@ -513,7 +644,11 @@ final class WaqarUITests: XCTestCase {
             // The adhkar section holds full texts (Ayat al-Kursi, three surahs), so it needs more swipes.
             for _ in 0..<(item.tab == "الأذكار" ? 14 : 6) { app.swipeUp() }
             XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
-            XCTAssertLessThanOrEqual(item.last.frame.maxY, tabBar.frame.minY + 1,
+            let activeBar = item.tab == "الرئيسية"
+                ? app.descendants(matching: .any)["home.tabBar"]
+                : app.tabBars.firstMatch
+            XCTAssertTrue(activeBar.exists, "navigation bar visible on \(item.tab)")
+            XCTAssertLessThanOrEqual(item.last.frame.maxY, activeBar.frame.minY + 1,
                                      "\(item.tab): last content ends above the tab bar")
             XCTAssertTrue(item.last.isHittable, "\(item.tab): last content visible")
         }
@@ -575,6 +710,48 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"), "manual city survives relaunch")
     }
 
+    /// D43: One premium home with six unique destinations, not both shortcuts and a
+    /// duplicated navigation list. Today's times are a DATA preview, never fake clocks.
+    func testApprovedPrayerSettingsShowsSixUniqueShortcuts() {
+        launch()
+        openTab("المزيد")
+        let entry = app.buttons["more.prayerSettings"]
+        reveal(entry)
+        entry.tap()
+
+        let ids = ["settings.location", "settings.prayerTimes", "settings.notifications",
+                   "settings.focus", "settings.sound", "settings.advanced"]
+        for id in ids {
+            let shortcut = app.buttons[id]
+            reveal(shortcut)
+            XCTAssertTrue(shortcut.exists, "\(id) must be a unique functional destination")
+        }
+        XCTAssertTrue(element("settings.placeSummary").exists)
+        XCTAssertTrue(element("settings.todayPreview").exists)
+        XCTAssertFalse(app.buttons["settings.iqama"].exists,
+                       "Iqama belongs to Advanced, not to a second overview list")
+        snapshot("29-prayer-settings-approved-overview")
+    }
+
+    func testPrayerSettingsCalculationAndHonestSystemFocus() {
+        launch()
+        openTab("المزيد")
+        reveal(app.buttons["more.prayerSettings"])
+        app.buttons["more.prayerSettings"].tap()
+        let times = app.buttons["settings.prayerTimes"]
+        reveal(times)
+        times.tap()
+        XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("settings.method").exists)
+        XCTAssertTrue(element("settings.asr").exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        let focus = app.buttons["settings.focus"]
+        reveal(focus)
+        focus.tap()
+        XCTAssertTrue(app.navigationBars["وضع التركيز"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط."].exists)
+    }
+
     /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
@@ -582,6 +759,9 @@ final class WaqarUITests: XCTestCase {
         let settings = app.buttons["more.prayerSettings"]
         reveal(settings)
         settings.tap()
+        let advanced = app.buttons["settings.advanced"]
+        reveal(advanced)
+        advanced.tap()
         let iqama = app.buttons["settings.iqama"]
         reveal(iqama)
         iqama.tap()
@@ -597,6 +777,8 @@ final class WaqarUITests: XCTestCase {
         openTab("المزيد")
         reveal(app.buttons["more.prayerSettings"])
         app.buttons["more.prayerSettings"].tap()
+        reveal(app.buttons["settings.advanced"])
+        app.buttons["settings.advanced"].tap()
         reveal(app.buttons["settings.iqama"])
         app.buttons["settings.iqama"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
@@ -642,6 +824,9 @@ final class WaqarUITests: XCTestCase {
         let settings = app.buttons["prayer.settings"]
         reveal(settings)
         settings.tap()
+        let location = app.buttons["settings.location"]
+        reveal(location)
+        location.tap()
         XCTAssertTrue(app.buttons["settings.openSystemSettings"].waitForExistence(timeout: 10), "iOS Settings path offered")
         app.buttons["settings.locationWhenInUse"].tap()
         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 3), "no repeated prompt after denial")
@@ -670,12 +855,31 @@ final class WaqarUITests: XCTestCase {
         snapshot("22-reader-scrolled-xxxl")
     }
 
+    // MARK: - In-app nearby mosques from approved Home
+
+    /// Never assume a fixed set of local businesses or grant location permission in a test.
+    /// The page must exist and explain the city fallback honestly.
+    func testApprovedHomeMosquesShortcutOpensNativeSearch() {
+        launch()
+        let button = app.buttons["المساجد"]
+        reveal(button)
+        XCTAssertTrue(button.exists, "approved Home has a nearby-mosques shortcut")
+        button.tap()
+        XCTAssertTrue(app.navigationBars["المساجد القريبة"].waitForExistence(timeout: 10),
+                      "opens native WAQAR screen, not an external maps web search")
+        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
+        XCTAssertTrue(app.buttons["اختيار المدينة"].exists ||
+                      app.descendants(matching: .any)["mosques.map"].exists ||
+                      app.staticTexts["تعذّر البحث"].exists,
+                      "missing location, map, and network error are all handled")
+    }
+
     // MARK: - Phase 07: widget deep links
 
     /// Widget links open the exact reader page; malformed or hostile links never guess a page.
     func testWidgetDeepLinksOpenReaderPagesAndRejectMalformedRoutes() {
         launch()
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran/page/50")!)
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "reader opened by the link")
         XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "exact page: \(pageLabel())")
