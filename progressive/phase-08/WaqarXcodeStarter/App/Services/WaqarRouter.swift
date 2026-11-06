@@ -2,6 +2,12 @@ import SwiftUI
 import WaqarLocalStateCore
 import WaqarPresentationCore
 
+/// Identifies the exact snapshot day selected from the daily dua widget.
+struct WaqarDuaSelection: Identifiable {
+    let day: String
+    var id: String { day }
+}
+
 /// App navigation driven by `waqar://` links (widgets). Foreign schemes are ignored; malformed
 /// `waqar://` links open a tab (see `WaqarDeepLink.parse`), never a guessed page.
 @MainActor
@@ -9,6 +15,10 @@ final class WaqarRouter: ObservableObject {
     @Published var tab: WaqarTab = .home
     /// A reader route the Quran tab pushes once (cleared when the destination is dismissed).
     @Published var quranRoute: QuranRoute?
+    /// A full prayer timetable in the More navigation stack (not the Home tab).
+    @Published var showPrayerTimes = false
+    /// The exact local-day dua tapped on a widget, presented with untruncated text.
+    @Published var dailyDuaSelection: WaqarDuaSelection?
     /// The mushaf route the Quran tab opens on (D21), from the saved reading position; nil while the
     /// official text is unavailable. Set by the root view, which owns the session and the library.
     var quranTabHome: (() -> QuranRoute?)?
@@ -28,6 +38,8 @@ final class WaqarRouter: ObservableObject {
     func open(_ url: URL, readingPosition: WaqarQuranReadingPosition?) {
         guard let link = WaqarDeepLink.parse(url) else { return }
         tab = link.tab
+        showPrayerTimes = false
+        dailyDuaSelection = nil
         switch link {
         case .quranPage(let page):
             quranRoute = .reader(page: page, focus: nil)
@@ -40,6 +52,10 @@ final class WaqarRouter: ObservableObject {
             // waqar://quran and malformed Quran links (e.g. an out-of-range page) show the Quran tab
             // itself: any open reader closes, so no page is guessed or kept from an earlier link.
             quranRoute = nil
+        case .prayerTimes:
+            showPrayerTimes = true
+        case .dailyDua(let day):
+            dailyDuaSelection = WaqarDuaSelection(day: day)
         case .qibla, .tab:
             break   // waqar://qibla opens the Qibla tab (D23)
         }

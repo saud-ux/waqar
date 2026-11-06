@@ -88,6 +88,10 @@ struct WaqarRootView: View {
             NavigationStack { CityPickerView() }
                 .environment(\.layoutDirection, .rightToLeft)
         }
+        .sheet(item: $router.dailyDuaSelection) { selection in
+            WaqarDailyDuaDetailView(localDay: selection.day)
+                .environment(\.layoutDirection, .rightToLeft)
+        }
         .onOpenURL { url in
             router.open(url, readingPosition: session.readingPosition)
         }
@@ -158,6 +162,65 @@ enum WaqarAppearance: String, CaseIterable, Identifiable {
         case .system: return nil
         case .light: return .light
         case .dark: return .dark
+        }
+    }
+}
+
+ 
+/// Full and unabridged text for the exact daily dua selected from the Lock Screen / Home widget.
+/// Widget data is read from the same App Group snapshot that rendered the tapped widget,
+/// so the content is not silently replaced with another day's prayer.
+private struct WaqarDailyDuaDetailView: View {
+    let localDay: String
+    @Environment(\.dismiss) private var dismiss
+
+    private var item: WaqarWidgetDailyText? {
+        WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))?
+            .dailyTexts?.first { $0.localDay == localDay }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .center, spacing: 20) {
+                    Image(systemName: "hands.sparkles")
+                        .font(.title)
+                        .foregroundStyle(WaqarPalette.forest)
+                        .accessibilityHidden(true)
+                    Text("دعاء اليوم")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(WaqarPalette.forest)
+                    if let item, let dua = item.dua {
+                        Text(dua)
+                            .font(item.duaIsQuran ? .custom("kfgqpchafsv3", size: 29, relativeTo: .title2)
+                                                  : .system(size: 23, weight: .medium))
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(11)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                            .accessibilityIdentifier("dua.detail.fullText")
+                        if let reference = item.duaReference {
+                            Text(reference)
+                                .font(.subheadline)
+                                .foregroundStyle(WaqarPalette.muted)
+                        }
+                    } else {
+                        Text("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى.")
+                            .foregroundStyle(WaqarPalette.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity)
+            }
+            .background(WaqarPalette.ivory.ignoresSafeArea())
+            .navigationTitle("دعاء اليوم")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("إغلاق") { dismiss() }
+                }
+            }
         }
     }
 }
