@@ -168,6 +168,7 @@ jobs:
             -only-testing:WaqarUITests/WaqarUITests/testLargestAccessibilityTextKeepsEssentialControlsReachable \
             -only-testing:WaqarUITests/WaqarUITests/testQuranReaderAndSearchAtLargestTextSize \
             -only-testing:WaqarUITests/WaqarUITests/testQuranReaderNavigatesAndRestoresPositionAfterRelaunch \
+            -only-testing:WaqarUITests/WaqarUITests/testPerformedPrayerPersistsAcrossRelaunch \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee build/logs/xcodebuild-smoke.log
 
