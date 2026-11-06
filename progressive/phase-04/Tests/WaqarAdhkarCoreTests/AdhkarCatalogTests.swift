@@ -238,6 +238,52 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .dhuhr) }.count, 6)
     }
 
+
+    func testAutomaticAfterPrayerChoosesLatestStartedAdhanNotNextUpcoming() {
+        let prayers: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.asr, Date(timeIntervalSince1970: 16_000)),
+            (.isha, Date(timeIntervalSince1970: 22_000)),
+            (.fajr, Date(timeIntervalSince1970: 6_000)),
+            (.maghrib, Date(timeIntervalSince1970: 20_000)),
+            (.dhuhr, Date(timeIntervalSince1970: 12_000))
+        ]
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 5_999), entries: prayers))
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 6_000), entries: prayers)?.prayer, .fajr)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 15_999), entries: prayers)?.prayer, .dhuhr)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 20_000), entries: prayers)?.prayer, .maghrib)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 23_000), entries: prayers)?.prayer, .isha)
+    }
+
+    func testAutomaticAfterPrayerUsesYesterdaysIshaBeforeTodaysFajr() {
+        let yesterdayIsha = Date(timeIntervalSince1970: 20_000)
+        let todayFajr = Date(timeIntervalSince1970: 30_000)
+        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.isha, yesterdayIsha),
+            (.fajr, todayFajr)
+        ]
+        let beforeFajr = WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 29_999), entries: entries)
+        XCTAssertEqual(beforeFajr?.prayer, .isha)
+        XCTAssertEqual(beforeFajr?.time, yesterdayIsha)
+        XCTAssertEqual(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: todayFajr, entries: entries)?.prayer, .fajr)
+    }
+
+    func testAutomaticAfterPrayerNeverGuessesWithoutTimetable() {
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 34_000), entries: []))
+        let future: [(prayer: WaqarAfterPrayerContext, time: Date)] = [
+            (.dhuhr, Date(timeIntervalSince1970: 40_000))
+        ]
+        XCTAssertNil(WaqarDhikrPresentation.lastEnteredPrayer(
+            at: Date(timeIntervalSince1970: 39_000), entries: future))
+    }
+
     // MARK: - The gate still refuses anything incomplete
 
     func testNotPublishedWithoutReleaseFlag() throws {
