@@ -361,23 +361,30 @@ struct LockPrayerRectangularView: View {
     }
 }
 
+/// The saved reading page is a PAGE NUMBER, not a percentage. Avoid the old progress
+/// ring, which mixed the reading page with the unrelated confirmed khatma fraction.
 struct LockQuranCircularView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
-        if let page = facts.snapshot?.quranPage {
-            Gauge(value: Double(facts.snapshot?.khatmaPagesConfirmed ?? 0), in: 0...604) {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let page = facts.snapshot?.quranPage {
+                VStack(spacing: 1) {
+                    Image(systemName: "book.closed")
+                        .font(.system(size: 11, weight: .medium))
+                        .accessibilityHidden(true)
+                    Text("ص " + WaqarArabic.digits(page))
+                        .font(.system(size: 15, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("متابعة القرآن، آخر قراءة الصفحة " + WaqarArabic.digits(page))
+            } else {
                 Image(systemName: "book.closed.fill")
-            } currentValueLabel: {
-                Text(WaqarArabic.digits(page)).font(.caption2.monospacedDigit())
+                    .font(.title3)
+                    .accessibilityLabel("لم يُحفَظ موضع قراءة في القرآن بعد")
             }
-            .gaugeStyle(.accessoryCircularCapacity)
-            .accessibilityLabel("متابعة القرآن، الصفحة " + WaqarArabic.digits(page))
-        } else {
-            ZStack {
-                AccessoryWidgetBackground()
-                Image(systemName: "book.closed.fill").font(.title3)
-            }
-            .accessibilityLabel("القرآن في وقار")
         }
     }
 }
