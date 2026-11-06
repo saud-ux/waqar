@@ -146,6 +146,20 @@ final class AdhkarCatalogTests: XCTestCase {
         }
     }
 
+    func testOfficialPostPrayerFirstDhikrHasThreeIstighfarsAndOneSalutation() {
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarTarget, 4)
+        let start = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 0)
+        XCTAssertEqual(start.label, "الاستغفار")
+        XCTAssertEqual(start.step, 0)
+        XCTAssertEqual(start.target, 3)
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 2).step, 2)
+        let salutation = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 3)
+        XCTAssertEqual(salutation.step, 0)
+        XCTAssertEqual(salutation.target, 1)
+        XCTAssertTrue(salutation.text.contains("أَنْتَ السَّلَامُ"))
+        XCTAssertEqual(WaqarDhikrPresentation.afterPrayerIstighfarStep(at: 4).step, 1)
+    }
+
     func testOfficialPostPrayerTasbihHasThreeDistinctThirtyThreeCountsAndFinalTahlil() {
         XCTAssertEqual(WaqarDhikrPresentation.afterPrayerTasbihTarget, 100)
         let s0 = WaqarDhikrPresentation.afterPrayerTasbihStep(at: 0)
