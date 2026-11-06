@@ -16,6 +16,11 @@ struct AdhkarScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: WaqarAdhkarSection = .morning
+    /// Time-based suggestion from verified prayer schedule. This NEVER marks a prayer performed.
+    @State private var selectedPrayerContext: WaqarAfterPrayerContext?
+    @State private var suggestedPrayerContext: WaqarAfterPrayerContext?
+    @State private var suggestedPrayerTime: Date?
+    @State private var prayerSelectionIsManual = false
     /// The dhikr on screen (or `endID` on the closing page); nil means the first one.
     @State private var currentID: String?
     /// The last dhikr the user reached in each section today, so switching lists resumes where they
@@ -28,6 +33,8 @@ struct AdhkarScreen: View {
     /// starts fresh (owner, 2026-11-04). Morning/evening stored counters already key on the day.
     @State private var dayKey = ""
     @State private var celebration = 0
+    /// H92's optional 1-time form is persisted for this local day; no silent reduction of 10.
+    @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
     private typealias P = WaqarHorizonPalette
@@ -36,10 +43,13 @@ struct AdhkarScreen: View {
     private static let dockClearance: CGFloat = 108
 
     var body: some View {
-        let items = catalog?.releasedItems(in: selected, verifiedQuranCorpus: library.isAvailable) ?? []
+        let items = visibleItems(in: selected)
         VStack(spacing: 0) {
             header(items)
-            if items.isEmpty {
+            if selected == .afterPrayer && selectedPrayerContext == nil {
+                afterPrayerPrompt
+                Spacer(minLength: 0)
+            } else if items.isEmpty {
                 gateCard.padding(16)
                 Spacer(minLength: 0)
             } else {
@@ -47,18 +57,39 @@ struct AdhkarScreen: View {
             }
         }
         .background(P.page.ignoresSafeArea())
-        .onAppear { resetIfNewDay() }
+        .onAppear {
+            resetIfNewDay()
+            if selected == .afterPrayer { refreshAfterPrayerSuggestion(force: true) }
+        }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
         .onChange(of: selected) { _, newSection in
-            currentID = lastPositionBySection[newSection]
+            if newSection == .afterPrayer {
+                // Opening the category selects the latest entered prayer automatically.
+                // Manual choices remain accessible from the row of prayer chips.
+                prayerSelectionIsManual = false
+                refreshAfterPrayerSuggestion(force: true)
+                currentID = nil
+            } else {
+                currentID = lastPositionBySection[newSection]
+            }
+        }
+        .onChange(of: selectedPrayerContext) { _, _ in
+            if selected == .afterPrayer {
+                currentID = nil
+                lastPositionBySection[.afterPrayer] = nil
+            }
         }
         // Remember where the user is in the current list, to resume it when they come back.
         .onChange(of: currentID) { _, newID in
             lastPositionBySection[selected] = newID
         }
-        // At the local day boundary (session.clock is bumped then), start the day fresh.
-        .onChange(of: session.clock) { _, _ in resetIfNewDay() }
+        // Session clock advances at prayer transitions and local midnight, not on a polling timer.
+        // It also changes when the calculation/location is refreshed.
+        .onChange(of: session.clock) { _, _ in
+            resetIfNewDay()
+            if selected == .afterPrayer { refreshAfterPrayerSuggestion() }
+        }
     }
 
     /// Clears the in-memory counters and the per-section positions when the local day changes, so the
@@ -70,6 +101,49 @@ struct AdhkarScreen: View {
         localCounts = [:]
         lastPositionBySection = [:]
         currentID = nil
+        prayerSelectionIsManual = false
+        suggestedPrayerContext = nil
+        suggestedPrayerTime = nil
+    }
+
+    /// Uses the prayer timetable for the selected city, including yesterday's Isha
+    /// when today's Fajr has not begun. Without a resolved city/method it returns nil.
+    private func currentAutomaticPrayer(now: Date = Date())
+        -> (prayer: WaqarAfterPrayerContext, time: Date)? {
+        guard let zone = session.place?.timeZone,
+              let today = session.prayerDay(on: now)
+        else { return nil }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now)
+        var availableDays = [today]
+        if let yesterday, let previous = session.prayerDay(on: yesterday) {
+            availableDays.append(previous)
+        }
+        let entries: [(prayer: WaqarAfterPrayerContext, time: Date)] = availableDays.flatMap { day in
+            day.times.compactMap { entry -> (prayer: WaqarAfterPrayerContext, time: Date)? in
+                guard let kind = WaqarAfterPrayerContext(rawValue: entry.key.rawValue) else { return nil }
+                return (prayer: kind, time: entry.value)
+            }
+        }
+        return WaqarDhikrPresentation.lastEnteredPrayer(at: now, entries: entries)
+    }
+
+    private func refreshAfterPrayerSuggestion(force: Bool = false) {
+        let automatic = currentAutomaticPrayer()
+        let changed = suggestedPrayerContext != automatic?.prayer
+            || suggestedPrayerTime != automatic?.time
+
+        suggestedPrayerContext = automatic?.prayer
+        suggestedPrayerTime = automatic?.time
+
+        // Preserve a user's explicit choice until a NEW adhan has entered, or until
+        // they re-open the section. Avoid silently reverting their manual choice.
+        if force || changed || !prayerSelectionIsManual {
+            prayerSelectionIsManual = false
+            selectedPrayerContext = automatic?.prayer
+        }
     }
 
     // MARK: - Header
@@ -81,6 +155,10 @@ struct AdhkarScreen: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("adhkar.title")
             chips
+            if selected == .afterPrayer {
+                afterPrayerStatus
+                afterPrayerPicker
+            }
             if !items.isEmpty { progressRow(items) }
         }
         .foregroundStyle(P.ink)
@@ -89,15 +167,24 @@ struct AdhkarScreen: View {
         .padding(.bottom, 10)
     }
 
-    /// «أنجزت ٥ من ٢٣»; morning and evening counters reset at the local day boundary.
+    /// Completed and current position are different: e.g. 3 done, current 4/23.
     private func progressRow(_ items: [AdhkarItem]) -> some View {
-        let done = items.filter { count(of: $0) >= $0.repeatCount }.count
-        return HStack(spacing: 10) {
-            Text(done == items.count ? "أتممتها، تقبّل الله منك"
-                 : "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
-                .font(.footnote)
-                .foregroundStyle(P.muted)
-                .accessibilityIdentifier("adhkar.progress")
+        let done = items.filter { count(of: $0) >= targetCount(for: $0) }.count
+        let index = currentID.flatMap { id in items.firstIndex(where: { $0.id == id }) } ?? 0
+        let position = currentID == Self.endID ? items.count : index + 1
+        return HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(done == items.count ? "أتممتها، تقبّل الله منك" :
+                     "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .accessibilityIdentifier("adhkar.progress")
+                Text("الذكر \(WaqarArabic.digits(position))/\(WaqarArabic.digits(items.count))")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(P.ink)
+                    .accessibilityLabel("الذكر رقم \(WaqarArabic.digits(position)) من \(WaqarArabic.digits(items.count))")
+                    .accessibilityIdentifier("adhkar.currentPosition")
+            }
             ProgressView(value: Double(done), total: Double(max(items.count, 1)))
                 .tint(P.accent)
                 .accessibilityHidden(true)
@@ -127,38 +214,219 @@ struct AdhkarScreen: View {
         }
     }
 
+    private func visibleItems(in section: WaqarAdhkarSection) -> [AdhkarItem] {
+        let entries = catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable) ?? []
+        guard section == .afterPrayer else { return entries }
+        guard let prayer = selectedPrayerContext else { return [] }
+        return entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: prayer) }
+    }
+
+    /// The timetable chooses by default; users can manually switch to a different prayer.
+    private var afterPrayerPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                ForEach(WaqarAfterPrayerContext.allCases) { prayer in
+                    let selectedPrayer = prayer == selectedPrayerContext
+                    Button {
+                        prayerSelectionIsManual = true
+                        selectedPrayerContext = prayer
+                    } label: {
+                        Text(prayer.nameAr)
+                            .font(.caption.weight(selectedPrayer ? .semibold : .regular))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 37)
+                            .foregroundStyle(selectedPrayer ? P.onAccent : P.ink)
+                            .background(selectedPrayer ? P.accent : P.card, in: Capsule())
+                            .overlay(Capsule().stroke(selectedPrayer ? .clear : P.track))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("adhkar.afterPrayer.\(prayer.rawValue)")
+                    .accessibilityAddTraits(selectedPrayer ? .isSelected : [])
+                }
+            }
+        }
+        .accessibilityIdentifier("adhkar.afterPrayerPicker")
+    }
+
+    private var afterPrayerStatus: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let prayer = selectedPrayerContext {
+                Text(prayerSelectionIsManual
+                     ? "اخترت أذكار ما بعد صلاة \(prayer.nameAr)"
+                     : "أذكار آخر صلاة دخل وقتها: \(prayer.nameAr)")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(P.accent)
+                    .accessibilityIdentifier("adhkar.automaticPrayer")
+                if prayerSelectionIsManual {
+                    Button("العودة للاختيار التلقائي") {
+                        refreshAfterPrayerSuggestion(force: true)
+                    }
+                    .font(.caption)
+                    .accessibilityIdentifier("adhkar.restoreAutomaticPrayer")
+                } else if let time = suggestedPrayerTime {
+                    Text("بحسب مواقيت \(session.city ?? "الموقع المختار") · \(WaqarDates.time(time, timeZone: session.currentTimeZone))\(WaqarDayKey.make(time, timeZone: session.currentTimeZone) != session.todayKey ? " (أمس)" : "") — دخول الوقت لا يعني تأكيد أداء الصلاة")
+                        .font(.caption2)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("المواقيت غير متاحة؛ اختر الصلاة يدويًا")
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .accessibilityIdentifier("adhkar.automaticPrayerUnavailable")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var afterPrayerPrompt: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "hands.sparkles.fill")
+                .font(.largeTitle)
+                .foregroundStyle(P.accent)
+            Text("بعد أي صلاة؟")
+                .font(.title3.weight(.bold))
+            Text("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت.")
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(P.muted)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .waqarHorizonCard()
+        .padding(16)
+        .accessibilityIdentifier("adhkar.afterPrayerPrompt")
+    }
+
     // MARK: - Pages
 
     private func pager(_ items: [AdhkarItem]) -> some View {
         GeometryReader { geometry in
             let height = geometry.size.height
-            ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        page(item, index: index, total: items.count, height: height)
-                            .id(item.id)
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            page(item, index: index, total: items.count, height: height)
+                                .id(item.id)
+                        }
+                        endPage(items, height: height).id(Self.endID)
                     }
-                    endPage(items, height: height)
-                        .id(Self.endID)
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                // Each outer page takes exactly one viewport. View-aligned snapping
+                // and explicit top anchors prevent landing between two dhikr pages.
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+                .scrollPosition(id: $currentID, anchor: .top)
+                .id("\(selected.rawValue)|\(selectedPrayerContext?.rawValue ?? "none")")
+                .overlay(alignment: .bottom) {
+                    dock(items) { target in move(to: target, using: proxy) }
+                }
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $currentID)
-            .overlay(alignment: .bottom) { dock(items) }
+        }
+    }
+
+    private func move(to id: String, using proxy: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+            currentID = id
+            proxy.scrollTo(id, anchor: .top)
         }
     }
 
     private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
         let available = max(height - Self.dockClearance, 120)
-        // Long passages (Ayat al-Kursi, the three surahs) scroll inside their page.
+        // A long approved dhikr can scroll on its OWN page. The outer page remains
+        // exactly viewport-height and leaves a separate dock clearance at the bottom.
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
-                Text("\(item.titleAr) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
+                Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
                     .font(.footnote)
                     .foregroundStyle(P.muted)
-                WaqarDhikrText(item: item)
-                Text(Self.repeatText(item.repeatCount))
+                if index == 0, selected == .morning || selected == .evening {
+                    Text("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده")
+                        .font(.subheadline)
+                        .foregroundStyle(P.muted)
+                }
+                if item.id == "AFTER_PRAYER_H66" {
+                    let step = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.istighfarPhase")
+                    }
+                } else if item.id == "AFTER_PRAYER_H69" {
+                    let step = WaqarDhikrPresentation.afterPrayerTasbihStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.tasbihPhase")
+                    }
+                } else if item.id == "SLEEP_H106" {
+                    let step = WaqarDhikrPresentation.beforeSleepTasbihStep(at: count(of: item))
+                    VStack(spacing: 10) {
+                        Text(step.text)
+                            .font(.title2)
+                            .lineSpacing(9)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(P.accent)
+                            .accessibilityIdentifier("adhkar.bedtimeTasbihPhase")
+                    }
+                } else {
+                    WaqarDhikrText(item: item, section: selected)
+                }
+                if WaqarDhikrPresentation.permitsOneWhenTired(id: item.id) {
+                    VStack(spacing: 7) {
+                        Text("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.")
+                            .font(.footnote)
+                            .foregroundStyle(P.muted)
+                        if !usesOneWhenTired(item) && count(of: item) <= 1 {
+                            Button("الاكتفاء بمرة عند الكسل") {
+                                chooseOneWhenTired(for: item)
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(P.accent)
+                            .accessibilityIdentifier("adhkar.oneWhenTired")
+                        } else if usesOneWhenTired(item) {
+                            Text("اخترت مرة واحدة لهذا اليوم")
+                                .font(.caption)
+                                .foregroundStyle(P.accent)
+                        }
+                    }
+                }
+                if item.id == "AFTER_PRAYER_H70", let prayer = selectedPrayerContext {
+                    Text(prayer.isDawnOrSunset ?
+                         "سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد \(prayer.nameAr)." :
+                         "سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد \(prayer.nameAr).")
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                        .accessibilityIdentifier("adhkar.afterPrayerSurahs")
+                }
+                if let context = WaqarDhikrPresentation.sourceUsageNote(itemID: item.id) {
+                    Text(context)
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("adhkar.usageNote")
+                }
+                Text(item.id == "AFTER_PRAYER_H66" ?
+                     "الاستغفار ثلاث مرات، ثم «اللهم أنت السلام» مرة" :
+                     item.id == "AFTER_PRAYER_H69" ?
+                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٣ تكبيرًا، ثم التهليل مرة" :
+                     item.id == "SLEEP_H106" ?
+                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٤ تكبيرًا" :
+                     Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)
             }
@@ -170,20 +438,15 @@ struct AdhkarScreen: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(height: available)
-        .padding(.bottom, Self.dockClearance)
-        .scrollTransition(.interactive, axis: .vertical) { content, phase in
-            content
-                .opacity(phase.isIdentity ? 1 : 0.3)
-                .scaleEffect(phase.isIdentity ? 1 : 0.96)
-                .offset(y: phase.value * 28)
-        }
+        .frame(height: height, alignment: .top)
     }
 
     /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
     /// board of every released section with its progress — and a button to the next unfinished list.
     /// No source here: rights live only in «المصادر والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
-        let allDone = items.allSatisfy { count(of: $0) >= $0.repeatCount }
+        let allDone = items.allSatisfy { count(of: $0) >= targetCount(for: $0) }
+        let available = max(height - Self.dockClearance, 120)
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
                 Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
@@ -216,10 +479,11 @@ struct AdhkarScreen: View {
             .foregroundStyle(P.ink)
             .padding(.horizontal, 22)
             .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: height)
+            .frame(maxWidth: .infinity, minHeight: available)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(height: height)
+        .frame(height: available)
+        .frame(height: height, alignment: .top)
     }
 
     /// «أذكارك اليوم»: every released section with a status dot and its progress.
@@ -266,11 +530,9 @@ struct AdhkarScreen: View {
     }
 
     private func sectionProgress(_ section: WaqarAdhkarSection) -> (done: Int, total: Int) {
-        let items = catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable) ?? []
+        let items = visibleItems(in: section)
         let done = items.filter { item in
-            let value = periodFor(section).map { session.adhkarCount(id: item.id, period: $0) }
-                ?? localCounts[item.id, default: 0]
-            return value >= item.repeatCount
+            count(of: item, in: section) >= targetCount(for: item)
         }.count
         return (done, items.count)
     }
@@ -300,19 +562,19 @@ struct AdhkarScreen: View {
 
     // MARK: - Counter dock
 
-    @ViewBuilder private func dock(_ items: [AdhkarItem]) -> some View {
+    @ViewBuilder private func dock(_ items: [AdhkarItem], scrollTo: @escaping (String) -> Void) -> some View {
         let shownID = currentID ?? items.first?.id
         if let item = items.first(where: { $0.id == shownID }) {
             let count = count(of: item)
-            let done = count >= item.repeatCount
+            let done = count >= targetCount(for: item)
             // The whole dock counts, not only the circle (owner, 2026-11-04).
-            Button { tap(item, items: items) } label: {
+            Button { tap(item, items: items, scrollTo: scrollTo) } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(done ? "تقبّل الله، اسحب للتالي" : "اضغط للعدّ")
+                        Text(done ? "التالي" : "اضغط للعدّ")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(P.ink)
-                        Text(item.titleAr)
+                        Text(WaqarDhikrPresentation.title(for: item, in: selected))
                             .font(.caption)
                             .foregroundStyle(P.muted)
                             .lineLimit(1)
@@ -331,8 +593,8 @@ struct AdhkarScreen: View {
             .sensoryFeedback(.success, trigger: celebration)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("عدّاد \(item.titleAr)")
-            .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(item.repeatCount))")
+            .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
+            .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(targetCount(for: item)))")
             .accessibilityHint(done ? "اكتمل، اسحب للذكر التالي" : "اضغط في أي مكان من الشريط للعدّ")
             .accessibilityIdentifier("adhkar.counter.\(item.id)")
             .padding(.horizontal, 12)
@@ -344,7 +606,7 @@ struct AdhkarScreen: View {
         ZStack {
             Circle().stroke(P.track, lineWidth: 5)
             Circle()
-                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(item.repeatCount, 1)), 1))
+                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(targetCount(for: item), 1)), 1))
                 .stroke(P.gold, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
@@ -357,7 +619,7 @@ struct AdhkarScreen: View {
                         .font(.title3.weight(.bold))
                         .transition(.scale.combined(with: .opacity))
                 } else {
-                    Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(item.repeatCount))")
+                    Text("\(WaqarArabic.digits(count))/\(WaqarArabic.digits(targetCount(for: item)))")
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         .contentTransition(.numericText(value: Double(count)))
                 }
@@ -386,36 +648,87 @@ struct AdhkarScreen: View {
         }
     }
 
-    private func count(of item: AdhkarItem) -> Int {
-        if let period { return session.adhkarCount(id: item.id, period: period) }
-        return localCounts[item.id, default: 0]
+    private var oneWhenTiredIDs: Set<String> {
+        let parts = oneWhenTiredState.split(separator: "|", maxSplits: 1,
+                                            omittingEmptySubsequences: false)
+        guard parts.count == 2, String(parts[0]) == session.todayKey else { return [] }
+        return Set(parts[1].split(separator: ",").map(String.init))
     }
+
+    private func usesOneWhenTired(_ item: AdhkarItem) -> Bool {
+        WaqarDhikrPresentation.permitsOneWhenTired(id: item.id)
+            && oneWhenTiredIDs.contains(item.id)
+    }
+
+    private func chooseOneWhenTired(for item: AdhkarItem) {
+        guard WaqarDhikrPresentation.permitsOneWhenTired(id: item.id),
+              count(of: item) <= 1 else { return }
+        let chosen = oneWhenTiredIDs.union([item.id]).sorted().joined(separator: ",")
+        oneWhenTiredState = "\(session.todayKey)|\(chosen)"
+    }
+
+    private func targetCount(for item: AdhkarItem) -> Int {
+        switch item.id {
+        case "AFTER_PRAYER_H66": return WaqarDhikrPresentation.afterPrayerIstighfarTarget
+        case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
+        case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
+        case "AFTER_PRAYER_H70":
+            return selectedPrayerContext.map { WaqarDhikrPresentation.afterPrayerRepetitionTarget(item, prayer: $0) }
+                ?? item.repeatCount
+        default:
+            return usesOneWhenTired(item) ? 1 : item.repeatCount
+        }
+    }
+
+    private func localCountKey(for item: AdhkarItem, in section: WaqarAdhkarSection) -> String {
+        guard section == .afterPrayer else { return item.id }
+        // Separate recitations for the five prayers even within the same app session.
+        return "afterPrayer.\(selectedPrayerContext?.rawValue ?? "unspecified").\(item.id)"
+    }
+
+    private func count(of item: AdhkarItem, in section: WaqarAdhkarSection) -> Int {
+        if WaqarDhikrPresentation.isSharedDailyIstighfar(id: item.id) {
+            return WaqarDhikrPresentation.sharedDailyIstighfarCount(
+                morning: session.adhkarCount(id: "MORNING_H96", period: .morning),
+                evening: session.adhkarCount(id: "EVENING_H96", period: .evening)
+            )
+        }
+        if let bucket = periodFor(section) {
+            return session.adhkarCount(id: item.id, period: bucket)
+        }
+        return localCounts[localCountKey(for: item, in: section), default: 0]
+    }
+
+    private func count(of item: AdhkarItem) -> Int { count(of: item, in: selected) }
 
     /// One tap = one count, capped at the approved repetitions. The last one celebrates and, after a
     /// short beat, moves to the next dhikr; tapping a completed dhikr moves on right away.
-    private func tap(_ item: AdhkarItem, items: [AdhkarItem]) {
+    private func tap(_ item: AdhkarItem, items: [AdhkarItem],
+                     scrollTo: @escaping (String) -> Void) {
         let before = count(of: item)
-        guard before < item.repeatCount else {
-            advance(from: item, items: items)
+        guard before < targetCount(for: item) else {
+            advance(from: item, items: items, scrollTo: scrollTo)
             return
         }
         if let period {
             Task { await session.incrementAdhkar(id: item.id, period: period, target: item.repeatCount) }
         } else {
-            localCounts[item.id] = before + 1
+            localCounts[localCountKey(for: item, in: selected)] = before + 1
         }
-        guard before + 1 >= item.repeatCount else { return }
+        guard before + 1 >= targetCount(for: item) else { return }
         celebration += 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-            // Only if the reader is still on that dhikr.
-            if (currentID ?? items.first?.id) == item.id { advance(from: item, items: items) }
+            if (currentID ?? items.first?.id) == item.id {
+                advance(from: item, items: items, scrollTo: scrollTo)
+            }
         }
     }
 
-    private func advance(from item: AdhkarItem, items: [AdhkarItem]) {
+    private func advance(from item: AdhkarItem, items: [AdhkarItem],
+                         scrollTo: (String) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         let next = index + 1 < items.count ? items[index + 1].id : Self.endID
-        withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.85)) { currentID = next }
+        scrollTo(next)
     }
 
     // MARK: - Texts
@@ -466,30 +779,47 @@ struct AdhkarScreen: View {
 struct WaqarDhikrText: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     let item: AdhkarItem
+    let section: WaqarAdhkarSection
 
     var body: some View {
         VStack(spacing: 14) {
-            if let segments = item.segments {
+            if item.id == "SLEEP_H99" {
+                // The source's «يجمع كفيه ثم ينفث...» is a method, not spoken text.
+                // Show the method separately and read the THREE surahs from the verified Mushaf.
+                Text("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.")
+                    .font(.footnote)
+                    .foregroundStyle(WaqarHorizonPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("adhkar.sleepMethod")
+                let surahs = item.segments?.compactMap(\.quran) ?? []
+                ForEach(Array(surahs.enumerated()), id: \.offset) { _, passage in
+                    Text("بسم الله الرحمن الرحيم")
+                        .font(.subheadline)
+                    quran(passage)
+                }
+            } else if let segments = item.segments {
                 ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                     if let text = segment.text {
-                        words(text)
+                        words(WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section))
                     } else if let ref = segment.quran {
                         quran(ref)
                     }
                 }
             } else if let text = item.bodyAr {
-                words(text)
+                words(WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section))
             } else if let ref = item.quranRef {
                 quran(ref)
             }
         }
     }
 
-    private func words(_ text: String) -> some View {
-        Text(text)
-            .font(.title2)
-            .lineSpacing(10)
-            .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder private func words(_ text: String) -> some View {
+        if !text.isEmpty {
+            Text(text)
+                .font(.title2)
+                .lineSpacing(10)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// The passage from the official text, joined into one paragraph; a passage that starts mid-verse

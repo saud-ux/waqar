@@ -5,7 +5,7 @@ Native **SwiftUI iPhone app** (Arabic-first, right-to-left, iOS 17+) for prayer 
 > **Status: pre-beta source.**
 > - Five Arabic RTL screens follow the approved layouts and use real local state: prayer tracker, khatma confirm/undo, reading position and bookmarks.
 > - Qur'an: the official KFGQPC Hafs v15.0 text and font (validated, owner-approved for the internal beta) with a reader, surah/juz' index, offline search, bookmarks and resume.
-> - Adhkar texts stay **gated** until reviewed and licensed (0 released). Recitation playback stays **off** until written permission exists.
+> - Adhkar: **94 bundled candidates carry owner approval D16 (2026-11-02)** and are released by the existing strict review/rights gate when the verified Qur’an corpus is available (11 entries reference that corpus). The source and distribution rights records still require independent legal/source verification before a public release. Recitation playback stays **off** until written permission exists.
 > - Prayer times (Phase 06, **implemented, macOS CI pending: the Actions quota is exhausted**):
 >   - Umm al-Qura in Saudi Arabia, checked against 976 days of official KACST tables; elsewhere the user chooses the method.
 >   - Offline city list (GeoNames, 1683 places) and worldwide GPS, always in the location's own time zone.

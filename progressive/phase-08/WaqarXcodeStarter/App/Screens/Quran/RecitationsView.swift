@@ -3,7 +3,6 @@ import UIKit
 import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
 import WaqarPresentationCore
-import WaqarQuranCore
 
 /// «فهرس المصحف المسموع» (owner-approved 2026-11-04, option هـ; prototype in
 /// docs/design-proposals/2026-11-04-recitations/). The five owner-approved reciters stay in the
@@ -14,10 +13,8 @@ import WaqarQuranCore
 /// snapshot and verified grants (D28); playback stays foreground-only.
 struct RecitationsView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
-    /// The app-wide listening session (owner, 2026-11-04): one player for the whole app, so a
-    /// recitation keeps playing after this screen closes and the mini players elsewhere follow it.
-    @EnvironmentObject private var listening: WaqarListening
-    private var player: WaqarRecitationPlayer { listening.player }
+    @StateObject private var player = WaqarRecitationPlayer(transport: WaqarAVPlayerTransport(),
+                                                            grantProvider: WaqarAudioGrantRegistry.grant)
     @State private var localURLs: [String: URL] = [:]
     @State private var downloading: Set<String> = []
     @State private var message: String?
@@ -34,8 +31,9 @@ struct RecitationsView: View {
     @State private var sleep: SleepOption = .off
     @State private var sleepTask: Task<Void, Never>?
     private let snapshot = WaqarContentCatalogs.reciters()
-    /// The app's single offline library (its actor reads the saved index once).
-    private var offline: WaqarOfflineAudioLibrary? { WaqarAudioStorage.offline }
+    /// One library for the app's lifetime (a View struct is re-created often).
+    private static let sharedOffline = makeOfflineLibrary()
+    private var offline: WaqarOfflineAudioLibrary? { Self.sharedOffline }
     private typealias P = WaqarHorizonPalette
 
     enum RecitationFilter: String, CaseIterable { case all, downloaded, amma }
@@ -55,13 +53,6 @@ struct RecitationsView: View {
         }
     }
 
-    /// `filter` opens the index on a filter («التنزيلات» opens «المنزّلة»); `openPlayer` opens the
-    /// full player at once (from a mini player).
-    init(filter: RecitationFilter = .all, openPlayer: Bool = false) {
-        _filter = State(initialValue: filter)
-        _showFullPlayer = State(initialValue: openPlayer)
-    }
-
     private var reciters: [ResolvedReciter] { snapshot?.reciters ?? [] }
     private var selected: ResolvedReciter? {
         reciters.first { $0.ownerKey == selectedKey && $0.status == .listed } ?? reciters.first { $0.status == .listed }
@@ -79,6 +70,7 @@ struct RecitationsView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { miniPlayer }
         .sheet(isPresented: $showFullPlayer) { fullPlayer }
         .task { await loadDownloads() }
+        .onDisappear { player.stop(); sleepTask?.cancel() }
         .onChange(of: player.state) { _, state in if state == .finished { playbackFinished() } }
         .alert("تعذّر التنزيل", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("حسنًا", role: .cancel) { }
@@ -422,7 +414,6 @@ struct RecitationsView: View {
                     .foregroundStyle(P.muted)
             }
             Spacer(minLength: 4)
-            favoriteButton(surah.number, title: title)
             if let track {
                 downloadButton(track, title: title)
                 playButton(track, title: title)
@@ -433,19 +424,6 @@ struct RecitationsView: View {
         .padding(.vertical, 6)
         .background(current ? P.soft : Color.clear)
         .opacity(track == nil ? 0.45 : 1)
-    }
-
-    /// «المفضلة» (owner, 2026-11-04): favourite surahs, kept on this device.
-    private func favoriteButton(_ surah: Int, title: String) -> some View {
-        let on = listening.isFavorite(surah)
-        return Button { listening.toggleFavorite(surah) } label: {
-            Image(systemName: on ? "heart.fill" : "heart")
-                .font(.subheadline)
-                .foregroundStyle(on ? P.gold : P.muted)
-                .frame(minWidth: 34, minHeight: 44)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(on ? "إزالة " + title + " من المفضلة" : "إضافة " + title + " إلى المفضلة")
     }
 
     private func availabilityText(_ reciter: ResolvedReciter) -> String {
@@ -772,7 +750,6 @@ struct RecitationsView: View {
         case .thirty: minutes = 30
         default: return
         }
-        let player = self.player
         sleepTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(minutes * 60 * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -789,7 +766,7 @@ struct RecitationsView: View {
 
     private var footnote: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // حقوق المصدر تُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
+            Text("التلاوات من موقع MP3Quran.net، الذي يتيح استخدام موادّه لكل مطوّر. تُبث من روابطه الموثّقة، ويمكن تنزيل السورة للاستماع دون اتصال داخل التطبيق فقط.")
             if let retrieved = snapshot?.retrievedUTC {
                 Text("تاريخ لقطة الفهرس: " + WaqarArabic.digits(String(retrieved.prefix(10))))
             }
@@ -818,6 +795,11 @@ struct RecitationsView: View {
     }
 
     // MARK: - Downloads
+
+    private static func makeOfflineLibrary() -> WaqarOfflineAudioLibrary? {
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        return try? WaqarOfflineAudioLibrary(root: base.appendingPathComponent("Waqar", isDirectory: true))
+    }
 
     private func trackFromID(_ id: String) -> WaqarAudioTrack? {
         let parts = id.components(separatedBy: "__")

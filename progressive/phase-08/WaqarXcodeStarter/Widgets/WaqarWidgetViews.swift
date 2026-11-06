@@ -361,23 +361,29 @@ struct LockPrayerRectangularView: View {
     }
 }
 
+/// Quran Lock Screen shortcut. The prior unexplained number ("٦٧") and progress ring
+/// are intentionally absent from this circular family. Tapping resumes the saved reading
+/// position through the existing .quranResume link, which is unchanged.
 struct LockQuranCircularView: View {
     let facts: WaqarWidgetFacts
+
     var body: some View {
-        if let page = facts.snapshot?.quranPage {
-            Gauge(value: Double(facts.snapshot?.khatmaPagesConfirmed ?? 0), in: 0...604) {
+        ZStack {
+            // Intentionally transparent: show the user's Lock Screen wallpaper.
+            // Do not apply any colored or system accessory background here.
+            VStack(spacing: 2) {
                 Image(systemName: "book.closed.fill")
-            } currentValueLabel: {
-                Text(WaqarArabic.digits(page)).font(.caption2.monospacedDigit())
+                    .font(.system(size: 25, weight: .regular))
+                    .accessibilityHidden(true)
+                Text("القرآن")
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .gaugeStyle(.accessoryCircularCapacity)
-            .accessibilityLabel("متابعة القرآن، الصفحة " + WaqarArabic.digits(page))
-        } else {
-            ZStack {
-                AccessoryWidgetBackground()
-                Image(systemName: "book.closed.fill").font(.title3)
-            }
-            .accessibilityLabel("القرآن في وقار")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(facts.snapshot?.quranPage == nil
+                ? "القرآن، افتح المصحف لبدء القراءة"
+                : "متابعة قراءة القرآن من آخر موضع محفوظ")
         }
     }
 }

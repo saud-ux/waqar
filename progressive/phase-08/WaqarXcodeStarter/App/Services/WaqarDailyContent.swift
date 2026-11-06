@@ -27,8 +27,9 @@ enum WaqarDailyContent {
         WaqarVerseKey(surah: 3, ayah: 194),    // ربنا وآتنا ما وعدتنا
     ]
 
-    /// Longest Hisn al-Muslim text that still fits the medium widget.
-    static let maxDuaLength = 160
+    /// Lock Screen rectangular widgets cannot expand: rotate only short, COMPLETE and verified
+    /// supplications that can fit without cutting a sentence. Longer texts stay available elsewhere.
+    static let maxDuaLength = 58
 
     /// Days since a fixed origin in `timeZone`, so every screen and widget picks the same item.
     static func dayIndex(_ date: Date, timeZone: TimeZone) -> Int {
@@ -44,7 +45,9 @@ enum WaqarDailyContent {
                      adhkar: AdhkarCatalog?) -> [Dua] {
         let quran = quranDuas.compactMap { key -> Dua? in
             guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
-            return Dua(text: WaqarQuranLibrary.displayText(ayah.uthmaniText),
+            let fullText = WaqarQuranLibrary.displayText(ayah.uthmaniText)
+            guard fullText.count <= maxDuaLength else { return nil }
+            return Dua(text: fullText,
                        reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true)
         }
         let hisn = (adhkar?.releasedItems(in: .variousDuas, verifiedQuranCorpus: false) ?? []).compactMap { item -> Dua? in
