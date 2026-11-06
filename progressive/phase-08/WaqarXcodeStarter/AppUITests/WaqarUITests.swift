@@ -457,9 +457,13 @@ final class WaqarUITests: XCTestCase {
     func testRecitersListFiveApprovedNamesAndPlayOnlyVerifiedAudio() {
         launch()
         openTab("القرآن")
-        let link = app.buttons["quran.recitations"]
-        reveal(link)
-        link.tap()
+        // Only one recitations entry remains: the upper reading/listening tab.
+        let mode = app.buttons["quran.mode.listening"]
+        reveal(mode)
+        mode.tap()
+        let index = app.buttons["listen.index"]
+        XCTAssertTrue(index.waitForExistence(timeout: 10))
+        index.tap()
         for key in ["yasser_aldossary", "omar_bin_diya", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
             XCTAssertTrue(app.buttons["reciter.\(key)"].waitForExistence(timeout: 10), "reciter \(key) listed")
         }
@@ -491,6 +495,34 @@ final class WaqarUITests: XCTestCase {
         snapshot("27-reciters-list")
     }
 
+    /// Reading is a Quran-only dashboard. No prayer strip and no duplicated recitations card.
+    func testQuranReadingDashboardHasOneListeningEntryAndNoPrayerStrip() {
+        launch(extraArguments: ["-waqar.quran.mode", "reading"])
+        openTab("القرآن")
+        XCTAssertTrue(app.buttons["quran.mode.reading"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quran.mode.listening"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["quran.readingResumeCard"].exists,
+                      "a verified mushaf shows the compact Quran resume card")
+        XCTAssertTrue(app.buttons["quran.index"].exists)
+        XCTAssertTrue(app.buttons["quran.search"].exists)
+        XCTAssertTrue(app.buttons["quran.bookmarksAction"].exists)
+        XCTAssertTrue(app.buttons["quran.khatmaAction"].exists)
+        XCTAssertFalse(app.buttons["quran.recitations"].exists,
+                       "no second recitations entry below the reading dashboard")
+        XCTAssertFalse(app.staticTexts["مواقيت الصلاة"].exists)
+    }
+
+    /// The new Quran verse is read from the same verified corpus as the Home widget.
+    func testQuranDashboardVerseOpensTheExactMushafReader() {
+        launch(extraArguments: ["-waqar.quran.mode", "reading"])
+        openTab("القرآن")
+        let verse = app.buttons["quran.dailyVerse"]
+        reveal(verse)
+        XCTAssertTrue(verse.waitForExistence(timeout: 10))
+        verse.tap()
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+    }
+
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
     /// control near the bottom stays reachable.
     func testBottomContentScrollsClearOfTheTabBar() {
@@ -499,7 +531,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(tabBar.waitForExistence(timeout: 30))
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
             ("الرئيسية", app.staticTexts["آية اليوم"], app.buttons["home.adhkarCard"]),
-            ("القرآن", app.buttons["quran.recitations"], app.buttons["quran.recitations"]),
+            ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
             ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
