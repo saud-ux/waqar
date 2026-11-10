@@ -666,7 +666,8 @@ final class WaqarUITests: XCTestCase {
             ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
-            ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
+            // The Qibla row left the prayer screen on 2026-11-10; the last row is Isha.
+            ("الصلاة", app.buttons["أُدّيت صلاة العشاء"], app.buttons["أُدّيت صلاة المغرب"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]
         for item in cases {

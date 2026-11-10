@@ -34,7 +34,7 @@ struct PrayerScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("prayer.methodLine")
             }
-            qiblaLink
+            // The Qibla row was removed on 2026-11-10 (owner): Qibla has its own tab.
         }
         .navigationTitle(embedded ? "مواقيت الصلاة" : "")
         .navigationBarTitleDisplayMode(.inline)
@@ -290,30 +290,6 @@ struct PrayerScreen: View {
         .accessibilityValue(performed ? "مسجّلة" : "غير مسجّلة")
         .accessibilityAddTraits(performed ? .isSelected : [])
         .accessibilityHint(performed ? "اضغط لإلغاء التسجيل" : "اضغط لتسجيل أداء الصلاة")
-    }
-
-    // MARK: Qibla
-
-    private var qiblaLink: some View {
-        NavigationLink { QiblaScreen() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "location.north.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(P.accent)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("القبلة").font(.headline)
-                    Text("عرض البوصلة واتجاه القبلة من موقعك")
-                        .font(.caption).foregroundStyle(P.muted)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.left").foregroundStyle(P.muted)
-            }
-            .foregroundStyle(P.ink)
-            .padding(16)
-            .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("prayer.qibla")
     }
 }
 
