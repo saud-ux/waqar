@@ -10,115 +10,140 @@
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
 h1{font-family:var(--num);font-size:clamp(25px,5vw,38px);margin:0;line-height:1.4;text-wrap:balance}
 header p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
-.dir{display:flex;flex-direction:column;gap:18px;border-top:1px solid var(--rule);padding-top:22px}
+.dir{display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--rule);padding-top:22px}
 .dir h2{font-family:var(--num);font-size:22px;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .dir h2 span{background:var(--pick);color:var(--pick-on);border-radius:10px;padding:0 14px;font-size:18px}
 .dir>p{margin:0;color:var(--mut);max-width:70ch;font-size:15px}
-.dir ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px}
-.dir li b{color:var(--mut);font-weight:500}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:28px 18px;justify-items:center}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:28px 18px;justify-items:center}
 figure{margin:0;display:flex;flex-direction:column;gap:9px;align-items:center;max-width:100%}
-figcaption{text-align:center;font-size:13px;color:var(--mut);max-width:280px}figcaption b{display:block;color:var(--fg);font-size:14.5px}
-.note{border:1px solid var(--rule);border-radius:16px;padding:16px 18px;max-width:78ch;font-size:15px}
-.note b{font-family:var(--num)}
-/* ---------- phone base ---------- */
-.ph{width:282px;max-width:100%;height:600px;border-radius:38px;border:7px solid #1B1A18;overflow:hidden;position:relative;display:flex;flex-direction:column;
+figcaption{text-align:center;font-size:13px;color:var(--mut);max-width:286px}figcaption b{display:block;color:var(--fg);font-size:14.5px}
+.note{border:1px solid var(--rule);border-radius:16px;padding:16px 18px;max-width:78ch;font-size:15px}.note b{font-family:var(--num)}
+/* ---------- phone base: one 12px rhythm everywhere ---------- */
+.ph{width:292px;max-width:100%;height:624px;border-radius:40px;border:7px solid #1B1A18;overflow:hidden;position:relative;display:flex;flex-direction:column;
  font-size:12px;line-height:1.5;box-shadow:0 18px 38px rgba(40,30,15,.25)}
-.sc{flex:1;min-height:0;padding:16px 13px 8px;display:flex;flex-direction:column;gap:11px;position:relative;z-index:1}
-.row{display:flex;align-items:center;gap:9px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
-.ph small{font-size:10.5px;display:block}.ph svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.t1{font-size:24px;font-weight:700;line-height:1.3}.t1.sm{font-size:19px}
+.sc{flex:1;min-height:0;padding:18px 14px 12px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:1}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.ph small{font-size:10.5px;display:block}.ph b{display:block}
+svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.t1{font-size:24px;font-weight:700;line-height:1.3}.t1.sm{font-size:19px}.lt{color:#FFF8EA;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.wm{font-size:18px}
 .tabs{display:flex;position:relative;z-index:1;flex:none}.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;padding:6px 0}
-.six{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:9.5px;padding:6px 3px;border-radius:18px}
-.six div{padding:6px 0;border-radius:12px}.six b{display:block;font-family:var(--num);font-size:11px}
-.bar{height:4px;border-radius:9px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;border-radius:9px}
-.dh{font-size:17px;line-height:2.15;text-align:center;font-weight:500;margin:6px 0}
+.pill{border-radius:99px;padding:7px 14px;font-weight:600;font-size:11px;white-space:nowrap;display:inline-block}
+.rbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.six{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:9.5px}
+.six div{padding:7px 0;border-radius:12px}.six b{font-family:var(--num);font-size:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-weight:600;font-size:11px;padding:12px 0;border-radius:16px}
+.bar{height:5px;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:9px}
+.dh{font-size:17.5px;line-height:2.2;text-align:center;font-weight:500;margin:6px 0}
 .two>*{flex:1}.c{text-align:center}.c b{font-size:16px;font-family:var(--num)}
-.ctr{justify-content:center;gap:16px}
-.chips{display:flex;gap:6px;overflow:hidden}
-.ph svg.msq{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;stroke:none;--win:#F3D08A}
-.scene .msq{bottom:209px!important}.scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:210px;background:linear-gradient(var(--gnd),var(--gnd2))}
-.ring{width:168px;height:168px;border-radius:50%;margin:4px auto;position:relative;border:9px solid var(--rt);flex:none}
-.ring .zone{position:absolute;top:-9px;left:50%;width:24px;height:9px;margin-left:-12px;border-radius:9px;background:var(--rg)}
-.ring .nd{position:absolute;left:50%;top:50%;width:4px;height:92px;margin:-70px 0 0 -2px;border-radius:9px;background:var(--rg);transform:rotate(24deg);transform-origin:50% 76%}
-.ring .nd::before{content:"";position:absolute;top:-14px;left:-8px;width:20px;height:21px;background:#141A19;border:1.5px solid #D8BD84;border-radius:3px;box-shadow:inset 0 6px 0 -2px #C9A45C}
-.ring .hub{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--rh);border:2.5px solid var(--rt)}
-.turn{font-weight:700}
-/* ---------- A: المحراب ---------- */
-.A{background:#F6F0E4;color:#2A2A1F;--rt:#E6DCC8;--rg:#B5873F;--rh:#1F4A35}
-.A small{color:#746A58}.A .wm{font-size:20px;color:#1F4A35}
-.pillA{border:1.5px solid #C9A86A;border-radius:99px;padding:6px 13px;font-weight:600;font-size:11px;color:#1F4A35;white-space:nowrap;display:inline-block}
-.pillA.fill{background:#1F4A35;border-color:#1F4A35;color:#FBF3DF}.pillA.gold{background:#E3C995;border-color:#E3C995;color:#173B2B}
-.rbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid #C9A86A;display:grid;place-items:center;color:#1F4A35}
-.arch{border-radius:999px 999px 14px 14px;position:relative;overflow:hidden}
-.arch.big{height:214px;border-radius:141px 141px 22px 22px;outline:1.5px solid #C9A86A;outline-offset:-7px;flex:none;display:flex;align-items:flex-end;justify-content:center;color:#FFF7E6}
-.arch.big.tall{height:330px}
-.arch.big.sunset{background:linear-gradient(#2A2A4E,#7A4A64 45%,#D7775A 72%,#F2B36E);color:#1C3529;height:252px;align-items:flex-start}.arch.sunset .in{padding-top:40px}.arch.sunset .msq{color:#1C3529}
-.arch.green{background:linear-gradient(160deg,#2B5A3C,#143524)}
-.arch.paper{background:#FFFBF1;box-shadow:0 8px 18px rgba(75,54,32,.12)}
-.arch .in{position:relative;text-align:center;padding:0 22px 18px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#FFF7E6;width:100%}
-.arch .in small{color:#F3DFB6}.arch .in.dk{color:#2A2A1F}.arch .in.dk small{color:#746A58}.A .g{color:#E3C995}
-.pn{font-size:25px;font-weight:700;line-height:1.3;display:block}.pn.sm{font-size:17px}.cd{font-size:22px;font-weight:700;margin-bottom:5px}
-.A .turn{color:#B5873F}
-.archrow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.archrow.four{grid-template-columns:repeat(4,1fr);gap:8px}
-.arch.mini{background:#FFFBF1;text-align:center;font-size:9.5px;padding:14px 0 7px;border-radius:99px 99px 9px 9px;box-shadow:0 3px 7px rgba(75,54,32,.1)}
-.arch.mini b{display:block;font-family:var(--num);font-size:10.5px}.arch.mini.on{background:#1F4A35;color:#FBF3DF}
-.arch.tile{background:#FFFBF1;border:1.5px solid #E2D2AE;text-align:center;padding:20px 0 10px;font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#1F4A35;border-radius:99px 99px 12px 12px}
-.cardA{background:#FFFBF1;border-radius:18px;padding:11px 13px;box-shadow:0 4px 10px rgba(75,54,32,.1)}.cardA b{display:block}
-.A .bar{background:#E6DCC8}.A .bar i{background:#B5873F}
+.ctr{justify-content:center;gap:16px}.chips{display:flex;gap:6px;overflow:hidden}.grow{flex:1;min-height:0}
 .seg{display:flex;border-radius:99px;padding:4px;font-weight:600;font-size:11.5px}.seg span{flex:1;text-align:center;padding:8px;border-radius:99px}
+.pn{font-size:25px;font-weight:700;line-height:1.35}.pn.sm{font-size:17px}.cd{font-size:23px;font-weight:700}
+.huge{font-size:44px;font-weight:300;line-height:1.2}
+.mushaf{width:56px;height:48px;flex:none}
+.count{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:25px;font-weight:700;flex:none}
+.count i{font-style:normal;font-size:13px;opacity:.7}
+.turn{font-weight:700;display:block}
+.pattern{position:absolute;inset:0;opacity:.1;background:repeating-conic-gradient(from 22.5deg,#E3C995 0 45deg,transparent 45deg 90deg);background-size:44px 44px}
+/* ring */
+.ring{width:172px;height:172px;border-radius:50%;margin:6px auto;position:relative;border:9px solid var(--rt);flex:none}
+.ring .ticks{position:absolute;inset:2px;border-radius:50%;background:repeating-conic-gradient(from -.6deg,var(--tk) 0 1.2deg,transparent 1.2deg 15deg);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%);mask:radial-gradient(closest-side,transparent 88%,#000 89%)}
+.ring .zone{position:absolute;top:-9px;left:50%;width:24px;height:9px;margin-left:-12px;border-radius:9px;background:var(--rg)}
+.ring .nd{position:absolute;left:50%;top:50%;width:4px;height:94px;margin:-72px 0 0 -2px;border-radius:9px;background:var(--rg);transform:rotate(24deg);transform-origin:50% 76.6%;animation:sway 4.5s ease-in-out infinite}
+.ring .nd::before{content:"";position:absolute;top:-14px;left:-8px;width:20px;height:21px;background:#141A19;border:1.5px solid #D8BD84;border-radius:3px;box-shadow:inset 0 6px 0 -2px #C9A45C}
+.ring .hub{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--rh);border:2.5px solid var(--hb)}
+/* ---------- living scene ---------- */
+.scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 42%,var(--s3) 68%,var(--s4) 88%)}
+.scene svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;min-height:62%}
+.scene.full svg{bottom:36%}.scene.full::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36.2%;background:var(--dune)}
+.sunset{--s1:#2B2D55;--s2:#7C4D6C;--s3:#DE8062;--s4:#F6BE78;--far:#8A5B6E;--far2:#6B4A63;--stone:#2A2238;--dune:#1F1A2C;--win:#FFD68A;--orb:#FFD08A;--oy:56%;--ox:22%;--ca:.2}
+.dawn{--s1:#35567F;--s2:#7E9CBC;--s3:#F0BFA0;--s4:#FAE3BC;--far:#9FAFC2;--far2:#7F92AA;--stone:#2B3D52;--dune:#22334A;--win:#FFE9B5;--orb:#FFF0C4;--oy:52%;--ox:74%;--ca:.5}
+.night{--s1:#0C1530;--s2:#232B5C;--s3:#4B4680;--s4:#8E7096;--far:#3A3F6E;--far2:#2B305A;--stone:#141A33;--dune:#0E1328;--win:#FFD98F;--orb:#F6E8C3;--oy:9%;--ox:14%;--ca:.1}
+.forest{background:radial-gradient(120% 80% at 50% 30%,#2F6A4C,#12301F 70%)}
+.forest .glow{position:absolute;left:50%;top:30%;width:230px;height:230px;margin:-115px;border-radius:50%;background:radial-gradient(rgba(243,208,138,.4),transparent 68%);animation:breathe 5s ease-in-out infinite}
+.orb{position:absolute;left:var(--ox);top:var(--oy);width:34px;height:34px;border-radius:50%;background:var(--orb);box-shadow:0 0 0 14px color-mix(in srgb,var(--orb) 22%,transparent),0 0 60px 20px color-mix(in srgb,var(--orb) 45%,transparent);animation:breathe 6s ease-in-out infinite}
+.night .orb{box-shadow:inset -9px 2px 0 0 #232B5C,0 0 40px 6px rgba(246,232,195,.35);background:#F6E8C3}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#FFF6DF 1px,transparent 1.5px),radial-gradient(#FFF6DF .8px,transparent 1.3px);background-size:83px 97px,57px 71px;background-position:11px 17px,40px 52px;-webkit-mask:linear-gradient(#000,transparent 50%);mask:linear-gradient(#000,transparent 50%);opacity:0}
+.night .stars{opacity:.85;animation:twinkle 3.5s ease-in-out infinite}.sunset .stars{opacity:.35}
+.cl{opacity:var(--ca)}.c1{animation:drift 38s linear infinite}.c2{animation:drift 55s linear infinite reverse}
+.birds{transform:translate(250px,70px);animation:fly 16s linear infinite}.night .birds{display:none}
+.win{animation:lamp 4s ease-in-out infinite}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-60px)}50%{transform:translateX(60px)}to{transform:translateX(-60px)}}
+@keyframes fly{from{transform:translate(400px,90px)}to{transform:translate(-60px,40px)}}
+@keyframes twinkle{50%{opacity:.45}}@keyframes lamp{50%{opacity:.72}}@keyframes breathe{50%{transform:scale(1.07)}}
+@keyframes sway{0%,100%{transform:rotate(24deg)}50%{transform:rotate(19deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px var(--pr1),0 0 0 7px var(--pr2)}50%{box-shadow:0 0 0 9px var(--pr1),0 0 0 11px var(--pr2)}}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important}}
+/* ---------- A: المحراب ---------- */
+.A{background:#F6F0E4;color:#2A2A1F;--rt:#E9DFCB;--rg:#B5873F;--rh:#1F4A35;--hb:#FFFBF1;--tk:rgba(42,42,31,.35);--pr1:#F6F0E4;--pr2:#C9A86A}
+.A small{color:#746A58}.A .wm{font-size:20px;color:#1F4A35}
+.A .pill{border:1.5px solid #C9A86A;color:#1F4A35}.A .pill.fill{background:#1F4A35;border-color:#1F4A35;color:#FBF3DF}
+.pill.gold{background:#E3C995;border-color:#E3C995!important;color:#173B2B!important;margin-top:8px}.pill.big{padding:10px 28px;font-size:12.5px;font-weight:700}
+.A .rbtn{border:1.5px solid #C9A86A;color:#1F4A35}
+.arch{height:226px;border-radius:139px 139px 24px 24px;position:relative;overflow:hidden;flex:none;display:flex;justify-content:center;box-shadow:0 10px 22px rgba(75,54,32,.18)}
+.arch::after{content:"";position:absolute;inset:6px;border:1.5px solid rgba(227,201,149,.8);border-radius:133px 133px 19px 19px;pointer-events:none}
+.arch.grow{height:auto;flex:1}
+.arch.green{background:linear-gradient(160deg,#2B5A3C,#143524)}.arch.paper{background:#FFFBF1}
+.arch .in{position:relative;text-align:center;padding:36px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#FFF7E6;width:100%}
+.arch .in.mid{justify-content:center;padding-top:18px}
+.arch .in small{color:#F6E3BD}.arch .in.dk{color:#2A2A1F}.arch .in.dk small{color:#746A58}
+.A .turn{color:#B5873F}
+.A .card{background:#FFFBF1;border-radius:18px;padding:11px 13px;box-shadow:0 4px 10px rgba(75,54,32,.1)}
+.A .six.card{padding:6px}.A .six .on{background:#1F4A35;color:#FBF3DF}
+.A .tile{background:#FFFBF1;border:1.5px solid #E6D8B8;color:#1F4A35;border-radius:99px 99px 14px 14px;padding:18px 0 10px}
+.A .bar{background:#E9DFCB}.A .bar i{background:#B5873F}
 .A .seg{border:1.5px solid #C9A86A}.A .seg .on{background:#1F4A35;color:#FBF3DF}
-.bookic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #E3C995;color:#E3C995;margin-bottom:6px}.bookic svg{width:22px;height:22px}
-.count{width:74px;height:74px;border-radius:50%;background:#1F4A35;color:#FBF3DF;display:grid;place-items:center;font-family:var(--num);font-size:24px;font-weight:700;box-shadow:0 0 0 4px #F6F0E4,0 0 0 6px #C9A86A}
-.count i,.countB i{font-style:normal;font-size:13px;opacity:.7}.count,.countB{display:flex;align-items:center;justify-content:center}
-.tabs.pill{margin:0 12px 12px;background:#1F4A35;border-radius:99px;padding:5px 8px;color:#B9C7B4}.tabs.pill .on{color:#E3C995;font-weight:700}
+.A .count{background:#1F4A35;color:#FBF3DF}
+.tabs.pillbar{margin:0 12px 12px;background:#1F4A35;border-radius:99px;padding:5px 8px;color:#B9C7B4}.tabs.pillbar .on{color:#E3C995;font-weight:700}
 /* ---------- B: السماء ---------- */
-.B{color:#FFF8EA;--rt:rgba(255,255,255,.22);--rg:#F3D08A;--rh:#F3D08A}
-.B small{color:rgba(255,248,234,.78)}
-.B.night{background:linear-gradient(#0F1A38,#36396A 48%,#9A7896 76%,#E6B097)}.B.night .msq{color:#0E1626}.B.night{--gnd:#0E1626;--gnd2:#1A2238}
-.B.dawn{background:linear-gradient(#27456B,#6F8FB0 40%,#E7B79A 74%,#F6DDB4)}.B.dawn .msq{color:#1B2B3A;--win:#FFE7B0}.B.dawn{--gnd:#1B2B3A;--gnd2:#27394B}
-.B.forest{background:linear-gradient(165deg,#22503A,#0F2A1E)}
-.stars{position:absolute;inset:0;background-image:radial-gradient(#FFF6DF 1px,transparent 1.4px),radial-gradient(#FFF6DF .8px,transparent 1.2px);background-size:83px 97px,57px 71px;background-position:11px 17px,40px 52px;opacity:.7;-webkit-mask:linear-gradient(#000,transparent 55%);mask:linear-gradient(#000,transparent 55%)}
-.pattern{position:absolute;inset:0;opacity:.09;background:repeating-conic-gradient(from 22.5deg,#E3C995 0 45deg,transparent 45deg 90deg);background-size:46px 46px;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
-.gl{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.pillB{border-radius:99px;padding:6px 13px;font-size:11px;font-weight:600;white-space:nowrap}.pillB.on{background:#FFF8EA;color:#27304F}
-.rb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px}
-.heroB{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px}
-.huge{font-size:46px;font-weight:300;line-height:1.25;letter-spacing:1px}.huge.sm{font-size:40px}
-.B .six .on{background:#FFF8EA;color:#27304F}
-.circ{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:10.5px;font-weight:600}
-.circ span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px}.circ svg{width:21px;height:21px}
-.cardB{border-radius:20px;padding:11px 14px}.cardB b{display:block}
-.play{width:34px;height:34px;border-radius:50%;background:#FFF8EA;color:#27304F;display:grid;place-items:center;font-size:11px}
-.B .seg .on{background:#FFF8EA;color:#173B2B}
-.btnB{background:#E3C995;color:#173B2B;font-weight:700;border-radius:99px;padding:10px 26px;margin-top:10px;font-size:12.5px}
-.B .bookic{margin-top:6px}.B .bar{background:rgba(255,255,255,.2)}.B .bar i{background:#E3C995}
-.dhc{text-align:center;padding:16px}.cc{text-align:center}
-.countB{width:86px;height:86px;border-radius:50%;background:#FFF8EA;color:#27304F;font-family:var(--num);font-size:27px;font-weight:700;box-shadow:0 0 0 8px rgba(255,255,255,.16),0 0 36px rgba(255,236,190,.55)}
-.ring.glow{box-shadow:0 0 44px rgba(243,208,138,.35);margin-top:14px}.B .turn{color:#F3D08A}
-.tabs.gl{margin:0 10px 10px;border-radius:22px;color:rgba(255,248,234,.7)}.tabs.gl .on{color:#FFF8EA;font-weight:700}
-/* ---------- C: الصفاء ---------- */
-.C{background:#FBFAF6;color:#161A17;--rt:#E4E2DA;--rg:#1D5A41;--rh:#161A17}
-.C small{color:#6B6F68}.C .wm{font-family:var(--num);font-size:19px}
-.sq{width:40px;height:40px;border-radius:11px;border:1.5px solid #161A17;display:grid;place-items:center;font-size:17px;flex:none}
-.bigC{border-top:2px solid #161A17;padding-top:8px}.bigC .huge{font-weight:700;font-size:50px;letter-spacing:0;line-height:1.2}.bigC .huge.sm{font-size:40px}
-.bigC.r .pn{font-family:var(--num);font-size:28px}
-.C .bar{background:#E4E2DA}.C .bar i{background:#1D5A41}.C .bar.thin{margin:0;height:3px}
-.listC{display:flex;flex-direction:column}
-.listC>div{display:flex;align-items:center;gap:9px;padding:7px 8px;border-bottom:1px solid #E4E2DA;font-size:12.5px;font-weight:500}
-.listC b{font-size:13px}.listC .on{background:#1D5A41;color:#fff;border-radius:9px;border-color:transparent;font-weight:700}
-.listC .done{color:#6B6F68}.listC em{font-style:normal;color:#1D5A41;font-weight:700}
-.listC.nav>div{padding:11px 4px}
-.grid2{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:auto}
-.btnC{border:1.5px solid #161A17;border-radius:11px;padding:11px 0;text-align:center;font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.btnC.p{background:#1D5A41;border-color:#1D5A41;color:#fff}.btnC.wide{flex:none;font-size:13px;padding:13px}.row>.btnC.wide{flex:1}.btnC.tall{padding:19px 8px}
-.C .seg{background:#EEEDE7;border-radius:11px}.C .seg span{border-radius:8px}.C .seg .on{background:#161A17;color:#fff}
-.dhC{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}.dhC .dh{font-size:20px;line-height:2.2}
-.ring.thin{border-width:3px;width:160px;height:160px}.ring.thin .zone{top:-6px;height:9px}
-.tabs.flat{border-top:1.5px solid #161A17;padding-bottom:10px;color:#6B6F68}.tabs.flat .on{color:#1D5A41;font-weight:700}
+.B{background:#FFFAF1;color:#22283E;--rt:rgba(255,255,255,.25);--rg:#F3D08A;--rh:#F3D08A;--hb:#FFF8EA;--tk:rgba(255,255,255,.5);--pr1:#FFFAF1;--pr2:#E3C995}
+.B small{color:#6F6A63}
+.gl{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#FFF8EA}
+.gl.pill.on,.B .seg .on{background:#FFF8EA;color:#22283E}
+.hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;color:#FFF8EA;text-shadow:0 1px 10px rgba(20,15,40,.35)}
+.hero small{color:rgba(255,248,234,.88)}.hero .mushaf{width:74px;height:64px;margin:4px 0}.hero .pill{text-shadow:none}
+.panel{background:#FFFAF1;border-radius:26px 26px 0 0;margin:0 -14px -12px;padding:14px 14px 6px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 24px rgba(20,15,40,.25)}
+.B .six .on{background:#22283E;color:#FFF8EA}
+.B .tile{background:#F3ECDD;color:#22283E;padding:11px 0}.B .tile b{font-family:var(--num);font-size:15px}
+.read{background:#F3ECDD;border-radius:16px;padding:8px 12px}.play{width:34px;height:34px;border-radius:50%;background:#22283E;color:#FFF8EA;display:grid;place-items:center;font-size:11px;flex:none}
+.B .bar{background:#E8DFCC;margin:0}.B .bar i{background:#B5873F}
+.B .pill:not(.gl):not(.gold){background:#F3ECDD;color:#22283E}
+.B .count{background:#22283E;color:#FFF8EA}.dhp{text-align:center}.dhp .ctr{margin:6px 0 8px}
+.B .turn{color:#B5873F}.panel.c{gap:4px}.panel.c .two{margin-top:10px}
+.ring.glow{box-shadow:0 0 50px rgba(243,208,138,.4);margin-top:26px;background:rgba(12,21,48,.6)}
+.tabs.inpanel{background:#FFFAF1;color:#8A8377;padding:4px 6px 12px}.tabs.inpanel .on{color:#22283E;font-weight:700}
+/* ---------- C: البستان ---------- */
+.C{background:#FAF7F1;color:#23302A;--rt:#fff;--rg:#D99A2B;--rh:#2F6B52;--hb:#fff;--tk:rgba(35,48,42,.3);--pr1:#FAF7F1;--pr2:#BFD8C8}
+.C small{color:#66716A}
+.C .card{background:#fff;border-radius:22px;padding:13px 14px;box-shadow:0 2px 0 rgba(35,48,42,.04),0 8px 18px rgba(35,48,42,.07)}
+.C .rbtn{background:#fff;box-shadow:0 4px 10px rgba(35,48,42,.08);color:#2F6B52}
+.C .card.sky{background:linear-gradient(#BFDDEE,#E4F1EC 70%,#FBF3DD);padding:14px 14px 10px}
+.dayarc{position:relative}.dayarc svg{width:100%;display:block}.dayarc .in{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.dayarc .in small{color:#3F5A66}.dayarc .cd{font-size:26px;color:#1F3B4A}
+.dayarc .l,.dayarc .r{position:absolute;bottom:-2px;font-size:9.5px;color:#3F5A66}.dayarc .l{left:0}.dayarc .r{right:0}
+.halo{animation:breathe 4s ease-in-out infinite;transform-origin:96px 6px}
+.C .six.card{padding:6px}.C .six .on{background:#2F6B52;color:#fff}
+.t1c{background:#DCEBDD!important;color:#1F4A35}.t2c{background:#FBE7CF!important;color:#6B4317}.t3c{background:#DCEAF3!important;color:#1F3B4A}.t4c{background:#EFE6F3!important;color:#4A3560}
+.C .g2 .tile{align-items:flex-start;text-align:start;padding:13px 14px;border-radius:22px;gap:1px}.C .g2 .tile svg{width:24px;height:24px;margin-bottom:6px}
+.C .g2 .tile b{font-size:14px}.C .g2 .tile small{color:inherit;opacity:.8}
+.C .tile.mini{background:#fff;box-shadow:0 6px 14px rgba(35,48,42,.07);color:#2F6B52}
+.C .seg{background:#EFEBE2}.C .seg .on{background:#fff;color:#1F4A35;box-shadow:0 2px 6px rgba(35,48,42,.1)}
+.C .card.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;box-shadow:none}.C .card.big .mushaf{align-self:flex-end;margin-bottom:-30px;width:78px;height:66px}
+.C .card.big small{color:#3D6149}.C .pill.fill{background:#2F6B52;color:#fff;margin-top:8px}
+.C .pill:not(.fill){background:#fff;box-shadow:0 3px 8px rgba(35,48,42,.07)}
+.ringp{width:48px;height:48px;border-radius:50%;background:conic-gradient(#2F6B52 38%,#E6EDE6 0);display:grid;place-items:center;flex:none}
+.ringp b{width:37px;height:37px;border-radius:50%;background:#fff;display:grid!important;place-items:center;font-size:10.5px;font-family:var(--num)}
+.dhcard{display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:none!important}.dhcard small{color:#8A5A24}
+.sunic{align-self:center;color:#D99A2B;animation:breathe 4s ease-in-out infinite}.sunic svg{width:30px;height:30px}
+.C .count{background:#2F6B52;color:#fff}
+.C .card.t3c{display:flex;flex-direction:column;justify-content:center;box-shadow:none}.C .turn{color:#B5761A}
+.tabs.soft{background:#fff;margin:0 12px 12px;border-radius:24px;padding:5px;box-shadow:0 8px 20px rgba(35,48,42,.12);color:#7C857F}
+.tabs.soft .on{background:#DCEBDD;color:#1F4A35;font-weight:700;border-radius:18px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
@@ -132,93 +157,127 @@ figcaption{text-align:center;font-size:13px;color:var(--mut);max-width:280px}fig
 <symbol id="list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></symbol>
 <symbol id="mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
 <symbol id="stack" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M8 5h8"/></symbol>
-</defs></svg>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></symbol></defs></svg>
 <div class="wrap" dir="rtl" lang="ar">
-<header><h1>ثلاثة اتجاهات لإعادة تصميم وقار</h1>
-<p>كل اتجاه يغيّر التخطيط والأزرار والخلفيات، معروضًا على أربع شاشات: الرئيسية، القرآن، الأذكار، القبلة. اختر اتجاهًا واحدًا، أو امزج (مثلًا رئيسية «ب» مع أذكار «أ»). لن يُطبَّق شيء قبل اختيارك. الأوقات والأرقام أمثلة للعرض.</p></header>
-
+<header><h1>وقار: ثلاثة اتجاهات فيها حياة</h1>
+<p>الجولة الثانية. أضفت الحركة والمشاهد الحيّة (غيوم تسير، نجوم تتلألأ، نوافذ مضيئة، شمس على قوس اليوم)، ورتّبت كل شاشة على إيقاع واحد بعناصر أقل ومسافات أوسع. الحركة تعمل في هذه الصفحة مباشرة. اختر اتجاهًا أو امزج بينها؛ لن يُطبَّق شيء قبل اختيارك. الأوقات والأرقام أمثلة.</p></header>
 <section class="dir"><h2><span>أ</span>المحراب</h2>
-<p>القوس هو الشكل الأساسي لكل شيء: نافذة كبيرة فيها المشهد، وأقواس صغيرة للمواقيت والاختصارات. هادئ وتراثي، بإطارات ذهبية رفيعة.</p>
-<ul><li><b>الخلفيات:</b> المشهد داخل نافذة المحراب فقط</li><li><b>الأزرار:</b> كبسولات بإطار ذهبي</li><li><b>التبويبات:</b> شريط أخضر عائم</li></ul>
+<p>تراثي وهادئ. المشهد الحيّ داخل نافذة محراب بإطار ذهبي، والباقي عاجي مرتّب.</p>
 <div class="wall"><figure><div class="ph A"><div class="sc">
- <div class="row top"><span class="pillA">الرياض ▾</span><span class="sp"></span><b class="wm">وقار</b><span class="sp"></span><span class="rbtn"><svg><use href="#bell"/></svg></span></div>
- <div class="arch big sunset"><svg class="msq" viewBox="0 0 390 140" preserveAspectRatio="xMidYMax slice"><path fill="currentColor" d="M0 140V120q110-12 210-2 100 10 180-4v26zM110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18zM20 126V70h22v56zM46 126V88h26v38zM300 126V72h24v54zM332 126V86h30v40z"/><g fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16z"/></g></svg><div class="in"><small>الصلاة القادمة</small><b class="pn">العصر</b><div class="num cd">٠١:٢٤:٠٨</div><span class="pillA gold">عرض المواقيت</span></div></div>
- <div class="archrow"><div class="arch mini">الفجر<b>٤:٥٢</b></div><div class="arch mini">الشروق<b>٦:١٢</b></div><div class="arch mini">الظهر<b>١١:٣٨</b></div><div class="arch mini on">العصر<b>٢:٥٥</b></div><div class="arch mini">المغرب<b>٥:٠٦</b></div><div class="arch mini">العشاء<b>٦:٣٦</b></div></div>
- <div class="archrow four"><div class="arch tile"><svg><use href="#book"/></svg>القرآن</div><div class="arch tile"><svg><use href="#hands"/></svg>الأذكار</div><div class="arch tile"><svg><use href="#qibla"/></svg>القبلة</div><div class="arch tile"><svg><use href="#mosque"/></svg>المساجد</div></div>
- <div class="cardA row"><div><small>متابعة القراءة</small><b>سورة الكهف</b><small>الصفحة ٢٩٥ من ٦٠٤</small></div><span class="sp"></span><span class="pillA fill">تابع ‹</span></div>
-</div><div class="tabs pill"><div class="tab on"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>نافذة محراب فيها سماء اللحظة والمسجد، والصلاة القادمة داخلها. المواقيت والاختصارات أقواس صغيرة.</figcaption></figure><figure><div class="ph A"><div class="sc">
+ <div class="row top"><span class="pill">الرياض ▾</span><span class="sp"></span><b class="wm">وقار</b><span class="sp"></span><span class="rbtn"><svg class="i"><use href="#bell"/></svg></span></div>
+ <div class="arch"><div class="scene sunset "><i class="stars"></i><i class="orb"></i>
+<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice">
+<g class="cl c1" fill="#fff"><ellipse cx="80" cy="70" rx="46" ry="9"/><ellipse cx="108" cy="62" rx="26" ry="8"/></g>
+<g class="cl c2" fill="#fff"><ellipse cx="290" cy="104" rx="52" ry="8"/><ellipse cx="262" cy="97" rx="24" ry="7"/></g>
+<g class="birds" fill="none" stroke="var(--stone)" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q5-6 9 0q5-6 9 0"/><path d="M26 12q4-5 7 0q4-5 7 0"/></g>
+<path fill="var(--far)" d="M0 300V214q60-34 130-10 70-40 150-8 60-24 110 6v98z"/>
+<path fill="var(--far2)" d="M0 300V236h22v-22h16v22h30v-34h12v34h30v64zM290 300v-70h24v-18h14v18h32v-28h30v98z"/>
+<g transform="translate(0,138)"><path fill="var(--stone)" d="M110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM106 60h22v4h-22zM262 60h22v4h-22zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18z"/>
+<g class="win" fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16zM170 76v-12a4 4 0 0 1 8 0v12zM191 74v-12a4 4 0 0 1 8 0v12zM212 76v-12a4 4 0 0 1 8 0v12zM115 50h4v7h-4zM271 50h4v7h-4z"/></g></g>
+<g fill="none" stroke="var(--dune)" stroke-width="3" stroke-linecap="round"><path d="M46 268q3-26 0-48M46 220q-14-6-22 4M46 220q-10-12-22-8M46 220q4-13 16-13M46 220q13-5 20 5M348 268q-3-22 0-40M348 228q-14-6-22 4M348 228q-10-12-22-8M348 228q4-13 16-13M348 228q13-5 20 5"/></g>
+<path fill="var(--dune)" d="M0 300v-38q110-16 210-4 100 12 180-6v48z"/>
+</svg></div><div class="in"><small>الصلاة القادمة</small><b class="pn">العصر</b><div class="num cd">٠١:٢٤:٠٨</div></div></div>
+ <div class="six card"><div class="">الفجر<b>٤:٥٢</b></div><div class="">الشروق<b>٦:١٢</b></div><div class="">الظهر<b>١١:٣٨</b></div><div class="on">العصر<b>٢:٥٥</b></div><div class="">المغرب<b>٥:٠٦</b></div><div class="">العشاء<b>٦:٣٦</b></div></div>
+ <div class="g4"><div class="tile"><svg class="i"><use href="#book"/></svg>القرآن</div><div class="tile"><svg class="i"><use href="#hands"/></svg>الأذكار</div><div class="tile"><svg class="i"><use href="#qibla"/></svg>القبلة</div><div class="tile"><svg class="i"><use href="#mosque"/></svg>المساجد</div></div>
+ <div class="card row"><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#B5873F" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg><div><small>متابعة القراءة</small><b>سورة الكهف</b><small>الصفحة ٢٩٥ من ٦٠٤</small></div><span class="sp"></span><span class="pill fill">تابع</span></div>
+</div><div class="tabs pillbar"><div class="tab on"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>نافذة محراب فيها مشهد حيّ: الغيوم تتحرك، والنوافذ تضيء، والسماء تتبدل مع وقت اليوم.</figcaption></figure><figure><div class="ph A"><div class="sc">
  <div class="t1">القرآن الكريم</div>
  <div class="seg"><span>التلاوات</span><span class="on">القراءة</span></div>
- <div class="arch big green"><div class="in"><span class="bookic"><svg><use href="#book"/></svg></span><small class="g">متابعة القراءة</small><b class="pn">سورة الكهف</b><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><span class="pillA gold">تابع من الصفحة ٢٩٥ ‹</span></div></div>
- <div class="archrow four"><div class="arch tile"><svg><use href="#list"/></svg>الفهرس</div><div class="arch tile"><svg><use href="#search"/></svg>البحث</div><div class="arch tile"><svg><use href="#mark"/></svg>العلامات</div><div class="arch tile"><svg><use href="#stack"/></svg>الختمة</div></div>
- <div class="cardA"><div class="row"><b>ختمتك</b><span class="sp"></span><small>٢٣٠ من ٦٠٤</small></div><div class="bar"><i style="width:38%"></i></div></div>
-</div><div class="tabs pill"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>بطاقة المتابعة محراب أخضر بإطار ذهبي، وتحتها أربعة أقواس للفهرس والبحث والعلامات والختمة.</figcaption></figure><figure><div class="ph A"><div class="sc">
+ <div class="arch green"><i class="pattern"></i><div class="in mid"><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#B5873F" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg><small>متابعة القراءة</small><b class="pn">سورة الكهف</b><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><span class="pill gold">تابع القراءة</span></div></div>
+ <div class="g4"><div class="tile"><svg class="i"><use href="#list"/></svg>الفهرس</div><div class="tile"><svg class="i"><use href="#search"/></svg>البحث</div><div class="tile"><svg class="i"><use href="#mark"/></svg>العلامات</div><div class="tile"><svg class="i"><use href="#stack"/></svg>الختمة</div></div>
+ <div class="card"><div class="row"><b>ختمتك</b><span class="sp"></span><small>٢٣٠ من ٦٠٤</small></div><div class="bar"><i style="width:38%"></i></div></div>
+</div><div class="tabs pillbar"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>محراب أخضر بزخرفة هادئة ومصحف على رحل، وزر واحد واضح للمتابعة.</figcaption></figure><figure><div class="ph A"><div class="sc">
  <div class="t1 sm">الأذكار</div>
- <div class="chips"><span class="pillA fill">الصباح</span><span class="pillA">المساء</span><span class="pillA">بعد الصلاة</span><span class="pillA">النوم</span></div>
- <div class="arch big paper"><div class="in dk"><small>الذكر ٤ من ٢٣</small><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small></div></div>
- <div class="row ctr"><span class="pillA">السابق</span><span class="count">٠<i>/١</i></span><span class="pillA">التالي</span></div>
-</div><div class="tabs pill"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>الذكر داخل محراب ورقي بإطار ذهبي، وزر العدّ دائرة بحلقة ذهبية بين السابق والتالي.</figcaption></figure><figure><div class="ph A"><div class="sc">
+ <div class="chips"><span class="pill fill">الصباح</span><span class="pill">المساء</span><span class="pill">بعد الصلاة</span><span class="pill">النوم</span></div>
+ <div class="arch paper grow"><div class="in mid dk"><small>الذكر ٤ من ٢٣</small><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small></div></div>
+ <div class="row ctr"><span class="pill">السابق</span><span class="count pulse">٠<i>/١</i></span><span class="pill">التالي</span></div>
+</div><div class="tabs pillbar"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>الذكر وحده داخل محراب ورقي، وزر العدّ ينبض بهدوء ليدلّ على مكان الضغط.</figcaption></figure><figure><div class="ph A"><div class="sc">
  <div class="t1">القبلة</div>
- <div class="arch big paper tall"><div class="in dk"><small>الرياض</small><div class="ring "><span class="zone"></span><span class="nd"></span><span class="hub"></span></div><b class="pn sm">الكعبة إلى يمينك</b><span class="turn">استدر يمينًا ٢٤°</span></div></div>
- <div class="row two"><div class="cardA c"><b>٢٤٤°</b><small>اتجاه القبلة</small></div><div class="cardA c"><b>٧٩٠ كم</b><small>المسافة إلى مكة</small></div></div>
-</div><div class="tabs pill"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>الحلقة داخل المحراب، والحقائق في بطاقتين تحته.</figcaption></figure></div></section>
-
+ <div class="arch paper grow"><div class="in mid dk"><small>الرياض</small><div class="ring "><i class="ticks"></i><span class="zone"></span><span class="nd"></span><span class="hub"></span></div><b class="pn sm">الكعبة إلى يمينك</b><span class="turn">استدر يمينًا ٢٤°</span></div></div>
+ <div class="row two"><div class="card c"><b>٢٤٤°</b><small>اتجاه القبلة</small></div><div class="card c"><b>٧٩٠ كم</b><small>المسافة إلى مكة</small></div></div>
+</div><div class="tabs pillbar"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>الإبرة تتمايل كبوصلة حقيقية، والحلقة داخل المحراب.</figcaption></figure></div></section>
 <section class="dir"><h2><span>ب</span>السماء</h2>
-<p>المشهد يملأ الشاشة كلها ويتبع وقت اليوم، والمحتوى على ألواح زجاجية شفافة فوقه. أكثر حيوية وأقرب للتطبيقات الحديثة، ولكل قسم خلفيته.</p>
-<ul><li><b>الخلفيات:</b> صورة كاملة خلف كل شاشة</li><li><b>الأزرار:</b> دوائر زجاجية وزر ذهبي واحد بارز</li><li><b>التبويبات:</b> شريط زجاجي عائم</li></ul>
-<div class="wall"><figure><div class="ph B night scene"><i class="stars"></i><svg class="msq" viewBox="0 0 390 140" preserveAspectRatio="xMidYMax slice"><path fill="currentColor" d="M0 140V120q110-12 210-2 100 10 180-4v26zM110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18zM20 126V70h22v56zM46 126V88h26v38zM300 126V72h24v54zM332 126V86h30v40z"/><g fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16z"/></g></svg><div class="sc">
- <div class="row top"><span class="gl pillB">الرياض ▾</span><span class="sp"></span><span class="gl rb"><svg><use href="#bell"/></svg></span></div>
- <div class="heroB"><small>الصلاة القادمة · العصر</small><div class="num huge">١:٢٤:٠٨</div><small>الأذان ٢:٥٥ م · الثلاثاء ٢٩ جمادى الأولى</small></div>
+<p>الأكثر حياة. المشهد يملأ أعلى الشاشة ويتبدل مع وقت اليوم، والمحتوى كله في لوحة فاتحة واحدة أسفله فتبقى القراءة مريحة.</p>
+<div class="wall"><figure><div class="ph B"><div class="scene sunset full"><i class="stars"></i><i class="orb"></i>
+<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice">
+<g class="cl c1" fill="#fff"><ellipse cx="80" cy="70" rx="46" ry="9"/><ellipse cx="108" cy="62" rx="26" ry="8"/></g>
+<g class="cl c2" fill="#fff"><ellipse cx="290" cy="104" rx="52" ry="8"/><ellipse cx="262" cy="97" rx="24" ry="7"/></g>
+<g class="birds" fill="none" stroke="var(--stone)" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q5-6 9 0q5-6 9 0"/><path d="M26 12q4-5 7 0q4-5 7 0"/></g>
+<path fill="var(--far)" d="M0 300V214q60-34 130-10 70-40 150-8 60-24 110 6v98z"/>
+<path fill="var(--far2)" d="M0 300V236h22v-22h16v22h30v-34h12v34h30v64zM290 300v-70h24v-18h14v18h32v-28h30v98z"/>
+<g transform="translate(0,138)"><path fill="var(--stone)" d="M110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM106 60h22v4h-22zM262 60h22v4h-22zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18z"/>
+<g class="win" fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16zM170 76v-12a4 4 0 0 1 8 0v12zM191 74v-12a4 4 0 0 1 8 0v12zM212 76v-12a4 4 0 0 1 8 0v12zM115 50h4v7h-4zM271 50h4v7h-4z"/></g></g>
+<g fill="none" stroke="var(--dune)" stroke-width="3" stroke-linecap="round"><path d="M46 268q3-26 0-48M46 220q-14-6-22 4M46 220q-10-12-22-8M46 220q4-13 16-13M46 220q13-5 20 5M348 268q-3-22 0-40M348 228q-14-6-22 4M348 228q-10-12-22-8M348 228q4-13 16-13M348 228q13-5 20 5"/></g>
+<path fill="var(--dune)" d="M0 300v-38q110-16 210-4 100 12 180-6v48z"/>
+</svg></div><div class="sc">
+ <div class="row top"><span class="gl pill">الرياض ▾</span><span class="sp"></span><span class="gl rbtn"><svg class="i"><use href="#bell"/></svg></span></div>
+ <div class="hero"><small>الصلاة القادمة</small><b class="pn">العصر</b><div class="num huge">١:٢٤:٠٨</div><small>الثلاثاء ٢٩ جمادى الأولى ١٤٤٨ هـ</small></div>
  <span class="sp"></span>
- <div class="six gl"><div class="">الفجر<b>٤:٥٢</b></div><div class="">الشروق<b>٦:١٢</b></div><div class="">الظهر<b>١١:٣٨</b></div><div class="on">العصر<b>٢:٥٥</b></div><div class="">المغرب<b>٥:٠٦</b></div><div class="">العشاء<b>٦:٣٦</b></div></div>
- <div class="circ"><div><span class="gl"><svg><use href="#book"/></svg></span>القرآن</div><div><span class="gl"><svg><use href="#hands"/></svg></span>الأذكار</div><div><span class="gl"><svg><use href="#qibla"/></svg></span>القبلة</div><div><span class="gl"><svg><use href="#mosque"/></svg></span>المساجد</div></div>
- <div class="gl cardB row"><div><small>متابعة القراءة</small><b>سورة الكهف · ص ٢٩٥</b></div><span class="sp"></span><span class="play">▶</span></div>
-</div><div class="tabs gl"><div class="tab on"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>مشهد كامل خلف الشاشة يتبع وقت اليوم (هنا قبيل المغرب)، وعدّاد كبير، وبطاقات زجاجية فوقه.</figcaption></figure><figure><div class="ph B forest"><i class="pattern"></i><div class="sc">
- <div class="t1">القرآن الكريم</div>
+ <div class="panel"><div class="six "><div class="">الفجر<b>٤:٥٢</b></div><div class="">الشروق<b>٦:١٢</b></div><div class="">الظهر<b>١١:٣٨</b></div><div class="on">العصر<b>٢:٥٥</b></div><div class="">المغرب<b>٥:٠٦</b></div><div class="">العشاء<b>٦:٣٦</b></div></div><div class="g4"><div class="tile"><svg class="i"><use href="#book"/></svg>القرآن</div><div class="tile"><svg class="i"><use href="#hands"/></svg>الأذكار</div><div class="tile"><svg class="i"><use href="#qibla"/></svg>القبلة</div><div class="tile"><svg class="i"><use href="#mosque"/></svg>المساجد</div></div>
+ <div class="row read"><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#B5873F" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg><div><small>متابعة القراءة</small><b>سورة الكهف · ص ٢٩٥</b></div><span class="sp"></span><span class="play">▶</span></div></div>
+</div><div class="tabs inpanel"><div class="tab on"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>المشهد يملأ النصف العلوي ويتحرك، وكل المحتوى مرتّب في لوحة واحدة هادئة تحته.</figcaption></figure><figure><div class="ph B"><div class="scene forest full"><i class="pattern"></i><i class="glow"></i></div><div class="sc">
+ <div class="t1 lt">القرآن الكريم</div>
  <div class="seg gl"><span>التلاوات</span><span class="on">القراءة</span></div>
- <div class="heroB"><span class="bookic"><svg><use href="#book"/></svg></span><div class="pn">سورة الكهف</div><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><span class="btnB">تابع القراءة</span></div>
+ <div class="hero"><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#B5873F" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg><b class="pn">سورة الكهف</b><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><span class="pill gold big">تابع القراءة</span></div>
  <span class="sp"></span>
- <div class="gl cardB"><div class="row"><b>ختمتك</b><span class="sp"></span><small>٢٣٠ من ٦٠٤</small></div><div class="bar"><i style="width:38%"></i></div></div>
- <div class="circ"><div><span class="gl"><svg><use href="#list"/></svg></span>الفهرس</div><div><span class="gl"><svg><use href="#search"/></svg></span>البحث</div><div><span class="gl"><svg><use href="#mark"/></svg></span>العلامات</div><div><span class="gl"><svg><use href="#stack"/></svg></span>الختمة</div></div>
-</div><div class="tabs gl"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>خلفية خضراء عميقة بزخرفة هندسية خافتة، والسورة في الوسط مع زر واحد واضح.</figcaption></figure><figure><div class="ph B dawn scene"><svg class="msq" viewBox="0 0 390 140" preserveAspectRatio="xMidYMax slice"><path fill="currentColor" d="M0 140V120q110-12 210-2 100 10 180-4v26zM110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18zM20 126V70h22v56zM46 126V88h26v38zM300 126V72h24v54zM332 126V86h30v40z"/><g fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16z"/></g></svg><div class="sc">
- <div class="t1 sm">أذكار الصباح</div>
- <div class="chips"><span class="gl pillB on">الصباح</span><span class="gl pillB">المساء</span><span class="gl pillB">بعد الصلاة</span></div>
- <div class="gl cardB dhc"><small>الذكر ٤ من ٢٣</small><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small></div>
+ <div class="panel"><div class="row"><b>ختمتك</b><span class="sp"></span><small>٢٣٠ من ٦٠٤</small></div><div class="bar"><i style="width:38%"></i></div><div class="g4"><div class="tile"><svg class="i"><use href="#list"/></svg>الفهرس</div><div class="tile"><svg class="i"><use href="#search"/></svg>البحث</div><div class="tile"><svg class="i"><use href="#mark"/></svg>العلامات</div><div class="tile"><svg class="i"><use href="#stack"/></svg>الختمة</div></div></div>
+</div><div class="tabs inpanel"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>ضوء دافئ يتنفس خلف المصحف، واللوحة السفلية نفسها للختمة والأدوات.</figcaption></figure><figure><div class="ph B"><div class="scene dawn full"><i class="stars"></i><i class="orb"></i>
+<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice">
+<g class="cl c1" fill="#fff"><ellipse cx="80" cy="70" rx="46" ry="9"/><ellipse cx="108" cy="62" rx="26" ry="8"/></g>
+<g class="cl c2" fill="#fff"><ellipse cx="290" cy="104" rx="52" ry="8"/><ellipse cx="262" cy="97" rx="24" ry="7"/></g>
+<g class="birds" fill="none" stroke="var(--stone)" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q5-6 9 0q5-6 9 0"/><path d="M26 12q4-5 7 0q4-5 7 0"/></g>
+<path fill="var(--far)" d="M0 300V214q60-34 130-10 70-40 150-8 60-24 110 6v98z"/>
+<path fill="var(--far2)" d="M0 300V236h22v-22h16v22h30v-34h12v34h30v64zM290 300v-70h24v-18h14v18h32v-28h30v98z"/>
+<g transform="translate(0,138)"><path fill="var(--stone)" d="M110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM106 60h22v4h-22zM262 60h22v4h-22zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18z"/>
+<g class="win" fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16zM170 76v-12a4 4 0 0 1 8 0v12zM191 74v-12a4 4 0 0 1 8 0v12zM212 76v-12a4 4 0 0 1 8 0v12zM115 50h4v7h-4zM271 50h4v7h-4z"/></g></g>
+<g fill="none" stroke="var(--dune)" stroke-width="3" stroke-linecap="round"><path d="M46 268q3-26 0-48M46 220q-14-6-22 4M46 220q-10-12-22-8M46 220q4-13 16-13M46 220q13-5 20 5M348 268q-3-22 0-40M348 228q-14-6-22 4M348 228q-10-12-22-8M348 228q4-13 16-13M348 228q13-5 20 5"/></g>
+<path fill="var(--dune)" d="M0 300v-38q110-16 210-4 100 12 180-6v48z"/>
+</svg></div><div class="sc">
+ <div class="t1 sm lt">أذكار الصباح</div>
+ <div class="chips"><span class="gl pill on">الصباح</span><span class="gl pill">المساء</span><span class="gl pill">بعد الصلاة</span></div>
  <span class="sp"></span>
- <div class="row ctr"><span class="gl rb">›</span><span class="countB">٠<i>/١</i></span><span class="gl rb">‹</span></div>
-</div><div class="tabs gl"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>خلفية فجر لأذكار الصباح وغروب لأذكار المساء، والذكر على لوح زجاجي، وزر عدّ كبير مضيء.</figcaption></figure><figure><div class="ph B night"><i class="stars"></i><div class="sc">
- <div class="t1">القبلة</div><small class="cc">الرياض</small>
- <div class="ring glow"><span class="zone"></span><span class="nd"></span><span class="hub"></span></div>
- <div class="heroB"><div class="pn sm">الكعبة إلى يمينك</div><span class="turn">استدر يمينًا ٢٤°</span></div>
+ <div class="panel dhp"><small>الذكر ٤ من ٢٣</small><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small>
+ <div class="row ctr"><span class="pill">السابق</span><span class="count pulse">٠<i>/١</i></span><span class="pill">التالي</span></div></div>
+</div><div class="tabs inpanel"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>فجر يشرق خلف أذكار الصباح وغروب خلف أذكار المساء، والذكر في لوحة واضحة سهلة القراءة.</figcaption></figure><figure><div class="ph B"><div class="scene night full"><i class="stars"></i><i class="orb"></i>
+<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice">
+<g class="cl c1" fill="#fff"><ellipse cx="80" cy="70" rx="46" ry="9"/><ellipse cx="108" cy="62" rx="26" ry="8"/></g>
+<g class="cl c2" fill="#fff"><ellipse cx="290" cy="104" rx="52" ry="8"/><ellipse cx="262" cy="97" rx="24" ry="7"/></g>
+<g class="birds" fill="none" stroke="var(--stone)" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q5-6 9 0q5-6 9 0"/><path d="M26 12q4-5 7 0q4-5 7 0"/></g>
+<path fill="var(--far)" d="M0 300V214q60-34 130-10 70-40 150-8 60-24 110 6v98z"/>
+<path fill="var(--far2)" d="M0 300V236h22v-22h16v22h30v-34h12v34h30v64zM290 300v-70h24v-18h14v18h32v-28h30v98z"/>
+<g transform="translate(0,138)"><path fill="var(--stone)" d="M110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM106 60h22v4h-22zM262 60h22v4h-22zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18z"/>
+<g class="win" fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16zM170 76v-12a4 4 0 0 1 8 0v12zM191 74v-12a4 4 0 0 1 8 0v12zM212 76v-12a4 4 0 0 1 8 0v12zM115 50h4v7h-4zM271 50h4v7h-4z"/></g></g>
+<g fill="none" stroke="var(--dune)" stroke-width="3" stroke-linecap="round"><path d="M46 268q3-26 0-48M46 220q-14-6-22 4M46 220q-10-12-22-8M46 220q4-13 16-13M46 220q13-5 20 5M348 268q-3-22 0-40M348 228q-14-6-22 4M348 228q-10-12-22-8M348 228q4-13 16-13M348 228q13-5 20 5"/></g>
+<path fill="var(--dune)" d="M0 300v-38q110-16 210-4 100 12 180-6v48z"/>
+</svg></div><div class="sc">
+ <div class="t1 lt">القبلة</div>
+ <div class="ring glow"><i class="ticks"></i><span class="zone"></span><span class="nd"></span><span class="hub"></span></div>
  <span class="sp"></span>
- <div class="row two"><div class="gl cardB c"><b>٢٤٤°</b><small>اتجاه القبلة</small></div><div class="gl cardB c"><b>٧٩٠ كم</b><small>المسافة إلى مكة</small></div></div>
-</div><div class="tabs gl"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>حلقة مضيئة على سماء الليل، وتتحول للأخضر عند المحاذاة.</figcaption></figure></div></section>
-
-<section class="dir"><h2><span>ج</span>الصفاء</h2>
-<p>بلا صور ولا ظلال: خط كبير، أرقام واضحة، وقوائم. الأسرع قراءة والأخف، ويبرز المعلومة قبل الزينة.</p>
-<ul><li><b>الخلفيات:</b> صفحة بيضاء عاجية بلا صور</li><li><b>الأزرار:</b> مربعة بحواف محددة، والأساسي أخضر مصمت</li><li><b>التبويبات:</b> شريط مسطّح بخط علوي</li></ul>
+ <div class="panel c"><b class="pn sm">الكعبة إلى يمينك</b><span class="turn">استدر يمينًا ٢٤°</span>
+ <div class="row two"><div class="tile"><b>٢٤٤°</b><small>اتجاه القبلة</small></div><div class="tile"><b>٧٩٠ كم</b><small>المسافة إلى مكة</small></div></div></div>
+</div><div class="tabs inpanel"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>حلقة مضيئة على سماء ليل تتلألأ نجومها، والإرشاد في اللوحة السفلية.</figcaption></figure></div></section>
+<section class="dir"><h2><span>ج</span>البستان</h2>
+<p>فاتح ومبهج. بلا صور كبيرة: ألوان ناعمة لكل قسم، وشمس تسير على قوس اليوم، وبطاقات فيها معلومة حيّة.</p>
 <div class="wall"><figure><div class="ph C"><div class="sc">
- <div class="row top"><div><b class="wm">وقار</b><small>الرياض · الثلاثاء ٢٩ جمادى الأولى ١٤٤٨</small></div><span class="sp"></span><span class="sq"><svg><use href="#bell"/></svg></span></div>
- <div class="bigC"><small>العصر بعد</small><div class="num huge">١:٢٤:٠٨</div></div>
- <div class="listC"><div class=" done"><span>الفجر</span><span class="sp"></span><em>✓</em><b class="num">٤:٥٢</b></div><div class=""><span>الشروق</span><span class="sp"></span><b class="num">٦:١٢</b></div><div class=" done"><span>الظهر</span><span class="sp"></span><em>✓</em><b class="num">١١:٣٨</b></div><div class="on"><span>العصر</span><span class="sp"></span><b class="num">٢:٥٥</b></div><div class=""><span>المغرب</span><span class="sp"></span><b class="num">٥:٠٦</b></div><div class=""><span>العشاء</span><span class="sp"></span><b class="num">٦:٣٦</b></div></div>
- <div class="grid2"><div class="btnC p"><svg><use href="#book"/></svg>القرآن</div><div class="btnC"><svg><use href="#hands"/></svg>الأذكار</div><div class="btnC"><svg><use href="#qibla"/></svg>القبلة</div><div class="btnC"><svg><use href="#mosque"/></svg>المساجد</div></div>
-</div><div class="tabs flat"><div class="tab on"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>بلا صور: عدّاد كبير، ثم مواقيت اليوم قائمة واضحة مع علامة الأداء، ثم أربعة أزرار مربعة.</figcaption></figure><figure><div class="ph C"><div class="sc">
- <div class="t1">القرآن</div>
- <div class="seg flat"><span>التلاوات</span><span class="on">القراءة</span></div>
- <div class="bigC r"><small>تابع القراءة</small><div class="pn">سورة الكهف</div><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><div class="bar"><i style="width:49%"></i></div></div>
- <div class="btnC p wide">تابع من الصفحة ٢٩٥</div>
- <div class="listC nav"><div><svg><use href="#list"/></svg><span>فهرس السور والأجزاء</span><span class="sp"></span>‹</div><div><svg><use href="#search"/></svg><span>البحث في القرآن</span><span class="sp"></span>‹</div><div><svg><use href="#mark"/></svg><span>العلامات المرجعية</span><span class="sp"></span><b>٣</b></div><div><svg><use href="#stack"/></svg><span>الختمة</span><span class="sp"></span><b>٣٨٪</b></div></div>
-</div><div class="tabs flat"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>عنوان السورة بخط كبير، زر متابعة بعرض الشاشة، ثم قائمة بسيطة بدل البلاطات.</figcaption></figure><figure><div class="ph C"><div class="sc">
- <div class="row"><div class="t1 sm">أذكار الصباح</div><span class="sp"></span><small>٤ / ٢٣</small></div>
- <div class="bar thin"><i style="width:17%"></i></div>
- <div class="dhC"><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small></div>
- <div class="row"><span class="sq">›</span><div class="btnC p wide tall">اضغط للعدّ · ٠ من ١</div><span class="sq">‹</span></div>
-</div><div class="tabs flat"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>النص وحده على الصفحة بلا بطاقة، وزر العدّ شريط عريض في الأسفل يسهل ضغطه بالإبهام.</figcaption></figure><figure><div class="ph C"><div class="sc">
- <div class="row"><div class="t1">القبلة</div><span class="sp"></span><small>الرياض</small></div>
- <div class="ring thin"><span class="zone"></span><span class="nd"></span><span class="hub"></span></div>
- <div class="bigC"><div class="num huge sm">٢٤°</div><small>استدر يمينًا · الكعبة إلى يمينك</small></div>
- <div class="listC"><div><span>اتجاه القبلة</span><span class="sp"></span><b class="num">٢٤٤°</b></div><div><span>المسافة إلى مكة</span><span class="sp"></span><b class="num">٧٩٠ كم</b></div></div>
-</div><div class="tabs flat"><div class="tab"><svg><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>حلقة رفيعة ورقم الانحراف كبيرًا تحتها، والحقائق في سطرين.</figcaption></figure></div></section>
-
-<div class="note"><b>عن الصور:</b> الخلفيات هنا مرسومة رسمًا تقريبيًا لتوضيح الفكرة. بعد اختيارك يمكن أن تكون رسمًا بالكود يتغيّر مع وقت اليوم، أو صورًا حقيقية تزوّدني بها كما فعلت في الرئيسية. الوضع الداكن وبقية الشاشات (المواقيت، المزيد، الإعدادات، رمضان، التقويم) أجهّزها على الاتجاه الذي تختاره.</div>
+ <div class="row top"><div><b class="wm">السلام عليكم</b><small>الرياض · الثلاثاء ٢٩ جمادى الأولى</small></div><span class="sp"></span><span class="rbtn"><svg class="i"><use href="#bell"/></svg></span></div>
+ <div class="card sky"><div class="dayarc"><svg viewBox="0 0 260 120"><path d="M14 104A116 116 0 0 1 246 104" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M246 104A116 116 0 0 0 96 6" fill="none" stroke="#F2B544" stroke-width="3" stroke-linecap="round"/><circle class="sunc" cx="96" cy="6" r="11" fill="#F6C253"/><circle cx="96" cy="6" r="18" fill="#F6C253" opacity=".28" class="halo"/></svg><div class="in"><small>العصر بعد</small><div class="num cd">١:٢٤:٠٨</div></div><span class="l">العشاء</span><span class="r">الفجر</span></div></div>
+ <div class="six card"><div class="">الفجر<b>٤:٥٢</b></div><div class="">الشروق<b>٦:١٢</b></div><div class="">الظهر<b>١١:٣٨</b></div><div class="on">العصر<b>٢:٥٥</b></div><div class="">المغرب<b>٥:٠٦</b></div><div class="">العشاء<b>٦:٣٦</b></div></div>
+ <div class="g2"><div class="tile t1c"><svg class="i"><use href="#book"/></svg><b>القرآن</b><small>الكهف · ص ٢٩٥</small></div><div class="tile t2c"><svg class="i"><use href="#hands"/></svg><b>الأذكار</b><small>الصباح ٣ من ٢٣</small></div><div class="tile t3c"><svg class="i"><use href="#qibla"/></svg><b>القبلة</b><small>٢٤٤°</small></div><div class="tile t4c"><svg class="i"><use href="#mosque"/></svg><b>المساجد</b><small>القريبة منك</small></div></div>
+</div><div class="tabs soft"><div class="tab on"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الرئيسية</b>شمس تسير على قوس اليوم بين الفجر والعشاء، وبطاقات ملوّنة ناعمة لكل قسم مع معلومة حيّة.</figcaption></figure><figure><div class="ph C"><div class="sc">
+ <div class="t1">القرآن الكريم</div>
+ <div class="seg"><span>التلاوات</span><span class="on">القراءة</span></div>
+ <div class="card t1c big"><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#B5873F" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg><small>متابعة القراءة</small><b class="pn">سورة الكهف</b><small>الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</small><span class="pill fill">تابع القراءة</span></div>
+ <div class="card row"><div class="ringp"><b>٣٨٪</b></div><div><b>ختمتك</b><small>٢٣٠ من ٦٠٤ صفحات</small></div></div>
+ <div class="g4"><div class="tile mini"><svg class="i"><use href="#list"/></svg>الفهرس</div><div class="tile mini"><svg class="i"><use href="#search"/></svg>البحث</div><div class="tile mini"><svg class="i"><use href="#mark"/></svg>العلامات</div><div class="tile mini"><svg class="i"><use href="#stack"/></svg>الختمة</div></div>
+</div><div class="tabs soft"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القرآن</b>بطاقة خضراء ناعمة للمتابعة، وحلقة تقدّم للختمة، وأربعة أزرار صغيرة مرتبة.</figcaption></figure><figure><div class="ph C"><div class="sc">
+ <div class="t1 sm">أذكار الصباح</div>
+ <div class="chips"><span class="pill fill">الصباح</span><span class="pill">المساء</span><span class="pill">بعد الصلاة</span><span class="pill">النوم</span></div>
+ <div class="card t2c grow dhcard"><span class="sunic"><svg class="i"><use href="#sun"/></svg></span><small>الذكر ٤ من ٢٣</small><p class="dh">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</p><small>مرة واحدة</small></div>
+ <div class="row ctr"><span class="pill">السابق</span><span class="count pulse">٠<i>/١</i></span><span class="pill">التالي</span></div>
+</div><div class="tabs soft"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab on"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>الأذكار</b>بطاقة بلون الصباح الدافئ (وتصير بلون المساء ليلًا)، ونص كبير مريح.</figcaption></figure><figure><div class="ph C"><div class="sc">
+ <div class="t1">القبلة</div>
+ <div class="card t3c grow c"><div class="ring "><i class="ticks"></i><span class="zone"></span><span class="nd"></span><span class="hub"></span></div><b class="pn sm">الكعبة إلى يمينك</b><span class="turn">استدر يمينًا ٢٤°</span></div>
+ <div class="row two"><div class="card c"><b>٢٤٤°</b><small>اتجاه القبلة</small></div><div class="card c"><b>٧٩٠ كم</b><small>المسافة إلى مكة</small></div></div>
+</div><div class="tabs soft"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#hands"/></svg><span>الأذكار</span></div><div class="tab on"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><figcaption><b>القبلة</b>بطاقة بلون السماء الهادئ تحمل الحلقة، وتتحول للأخضر عند المحاذاة.</figcaption></figure></div></section>
+<div class="note"><b>بعد اختيارك:</b> أجهّز الوضع الداكن وبقية الشاشات (المواقيت، المزيد، الإعدادات، رمضان، التقويم) على الاتجاه نفسه وأعرضها عليك قبل أي تطبيق في الكود. المشاهد هنا رسم يوضّح الفكرة، ويمكن استبدالها بصور حقيقية تزوّدني بها.</div>
 </div>
