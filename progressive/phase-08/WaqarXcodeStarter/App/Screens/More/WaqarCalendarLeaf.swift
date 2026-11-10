@@ -365,7 +365,7 @@ struct WaqarCalendarLeaf: View {
                     .padding(.horizontal, 14)
                     .frame(minHeight: 40)
                     .background(P.card, in: Capsule())
-                    .shadow(color: Color(hex: 0x142A20).opacity(0.1), radius: 4, y: 2)
+                    .shadow(color: WaqarHorizonPalette.shadow.opacity(0.1), radius: 4, y: 2)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(showBack ? "اعرض التاريخ" : "اقلب الورقة لذكر اليوم")
@@ -377,7 +377,7 @@ struct WaqarCalendarLeaf: View {
                         .padding(.horizontal, 14)
                         .frame(minHeight: 40)
                         .background(P.card, in: Capsule())
-                        .shadow(color: Color(hex: 0x142A20).opacity(0.1), radius: 4, y: 2)
+                        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.1), radius: 4, y: 2)
                 }
                 .buttonStyle(.plain)
                 .transition(.opacity)
@@ -394,7 +394,7 @@ struct WaqarCalendarLeaf: View {
                 .font(.body.weight(.semibold))
                 .frame(width: 44, height: 44)
                 .background(P.card, in: Circle())
-                .shadow(color: Color(hex: 0x142A20).opacity(0.1), radius: 4, y: 2)
+                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.1), radius: 4, y: 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

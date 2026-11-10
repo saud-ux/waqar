@@ -139,7 +139,7 @@ struct QuranScreen: View {
         }
         .padding(5)
         .background(P.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: Color(hex: 0x3C321E).opacity(0.07), radius: 10, y: 4)
+        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.07), radius: 10, y: 4)
     }
 
     private func modeButton(_ value: QuranMode, title: String, symbol: String) -> some View {
@@ -232,7 +232,7 @@ struct QuranScreen: View {
         .background {
             RoundedRectangle(cornerRadius: 27, style: .continuous)
                 .fill(LinearGradient(
-                    colors: [Color(hex: 0x285C4A), Color(hex: 0x153D32)],
+                    colors: [P.heroTop, P.heroBottom],
                     startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay {
                     RoundedRectangle(cornerRadius: 25, style: .continuous)
@@ -240,7 +240,7 @@ struct QuranScreen: View {
                         .padding(6)
                 }
         }
-        .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 13, y: 7)
+        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.16), radius: 13, y: 7)
         // Preserve the accessibility identities of resumeLine and resume link.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.readingResumeCard")
