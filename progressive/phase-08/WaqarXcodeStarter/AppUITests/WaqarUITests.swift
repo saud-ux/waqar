@@ -226,9 +226,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["qibla.bearingUnavailable"].exists, "no fake direction without a resolved place")
         snapshot("24-approved-qibla")
         openTab("الرئيسية")
-        let settings = app.buttons["الإعدادات والمزيد"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 10))
-        settings.tap()
+        // The Home menu button was removed on 2026-11-10 (it duplicated the «المزيد» tab).
+        XCTAssertFalse(app.buttons["الإعدادات والمزيد"].exists)
+        openTab("المزيد")
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 

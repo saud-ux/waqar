@@ -32,6 +32,14 @@ struct SourcesView: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .multilineTextAlignment(.leading)
             }
+            Section("خط الوقت") {
+                Text("عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1.")
+                    .font(.subheadline)
+                Text(bundledText("RUBIK_OFL"))
+                    .font(.caption2)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .multilineTextAlignment(.leading)
+            }
             Section("مواقيت الصلاة والمدن") {
                 Text("تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية).")
                     .font(.subheadline)
