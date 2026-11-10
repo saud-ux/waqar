@@ -162,10 +162,7 @@ final class WaqarUITests: XCTestCase {
         // Hisn al-Muslim approved by the owner (D16): every section shows texts, nothing is gated.
         for category in ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة",
                          "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"] {
-            let chip = app.buttons[category]
-            XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
-            chip.tap()
-            XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
+            chooseAdhkarSection(category)
             if category == "أذكار بعد الصلاة" {
                 // The real timetable auto-selects the last entered prayer when available.
                 // Without a timetable the manual fallback remains available.
@@ -178,7 +175,7 @@ final class WaqarUITests: XCTestCase {
             }
             XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
-        app.buttons["أذكار الصباح"].tap()
+        chooseAdhkarSection("أذكار الصباح")
         XCTAssertTrue(text("آية الكرسي").waitForExistence(timeout: 5), "first morning dhikr, Quran from the official text")
         let counter = app.buttons["adhkar.counter.MORNING_H75"]
         XCTAssertTrue(counter.waitForExistence(timeout: 5), "morning counter")
@@ -394,7 +391,7 @@ final class WaqarUITests: XCTestCase {
     func testAfterPrayerPickerUsesPerformedPrayerAndCorrectSurahRepetitions() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار بعد الصلاة"].tap()
+        chooseAdhkarSection("أذكار بعد الصلاة")
         // When a valid city and calculation method are saved, WAQAR preselects the
         // last entered prayer. Without an available timetable it asks for manual choice.
         XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5) ||
@@ -415,7 +412,7 @@ final class WaqarUITests: XCTestCase {
     func testAfterPrayerContextIsTimeBasedAndNeverClaimsItWasPerformed() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار بعد الصلاة"].tap()
+        chooseAdhkarSection("أذكار بعد الصلاة")
         if app.staticTexts["adhkar.automaticPrayer"].exists {
             XCTAssertFalse(app.staticTexts["adhkar.automaticPrayer"].label.contains("أُدّيت"))
             XCTAssertFalse(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
@@ -431,7 +428,7 @@ final class WaqarUITests: XCTestCase {
     func testEveningAdhkarShowsCurrentPositionAndAdvancesToNextDhikr() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار المساء"].tap()
+        chooseAdhkarSection("أذكار المساء")
 
         let position = app.staticTexts["adhkar.currentPosition"]
         XCTAssertTrue(position.waitForExistence(timeout: 10))
@@ -457,6 +454,21 @@ final class WaqarUITests: XCTestCase {
         let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier != %@", "reader.bookmarkPage")).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
+    }
+
+    /// The adhkar sections live in one menu (D54): open it, pick the section, and wait for it to apply.
+    private func chooseAdhkarSection(_ title: String) {
+        let picker = app.buttons["adhkar.sectionPicker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "adhkar section menu")
+        if !picker.label.contains(title) {
+            picker.tap()
+            let option = app.buttons[title]
+            XCTAssertTrue(option.waitForExistence(timeout: 5), "section \(title) in the menu")
+            option.tap()
+        }
+        let chosen = NSPredicate(format: "label CONTAINS %@", title)
+        expectation(for: chosen, evaluatedWith: picker)
+        waitForExpectations(timeout: 5)
     }
 
     private func pageLabel() -> String { plain(app.staticTexts["reader.pageLabel"].label) }
@@ -668,7 +680,7 @@ final class WaqarUITests: XCTestCase {
             ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
-            ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
+            ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["adhkar.sectionPicker"]),
             // The Qibla row left the prayer screen on 2026-11-10; the last row is Isha.
             ("الصلاة", app.buttons["أُدّيت صلاة العشاء"], app.buttons["أُدّيت صلاة المغرب"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
@@ -678,7 +690,7 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(item.control.waitForExistence(timeout: 10), "\(item.tab) control exists")
             reveal(item.control)
             if item.tab == "الأذكار" {
-                item.control.tap()
+                chooseAdhkarSection("أذكار بعد الصلاة")
                 // After-prayer content now requires an explicit performed prayer when
                 // no timetable is available. Choose Fajr so the focused pages exist.
                 app.buttons["adhkar.afterPrayer.fajr"].tap()
