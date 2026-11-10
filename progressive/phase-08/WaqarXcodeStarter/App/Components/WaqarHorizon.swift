@@ -2,45 +2,43 @@ import SwiftUI
 import UIKit
 import WaqarPrayerCore
 
-/// The app-wide design tokens (unified 2026-11-10). The light values are the warm ivory and forest
-/// green of the approved Home (D42), so every tab reads as the same app; the dark values stay
-/// «فحمي دافئ» (D31). The earlier aqua «أُفق» tone (2026-11-02) is retired.
+/// Approved Home design «أُفق» (owner approval 2026-11-02, light aqua-green tone; mockup in
+/// docs/design-proposals/2026-11-02/). Only Home uses these tokens for now; the other tabs keep `WaqarPalette`
+/// until their own redesign is approved.
 enum WaqarHorizonPalette {
-    // Light «عاجي وقار» / dark «فحمي دافئ» (D31): every token follows the appearance.
-    static let page = Color(light: 0xF5F0E8, dark: 0x121110)
-    static let card = Color(light: 0xFFFAF3, dark: 0x1C1A17)
-    static let ink = Color(light: 0x25372B, dark: 0xEEE8DF)
-    /// About 5:1 on `page` and 5.4:1 on `card` (WCAG AA for body text).
-    static let muted = Color(light: 0x6B6459, dark: 0xABA294)
-    static let accent = Color(light: 0x254D32, dark: 0xD9B56E)
-    static let onAccent = Color(light: 0xFFF9EE, dark: 0x1A1407)
+    // Light «أُفق» / dark «فحمي دافئ» (D31): every token follows the appearance.
+    static let page = Color(light: 0xF1F5F3, dark: 0x121110)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1C1A17)
+    static let ink = Color(light: 0x16302A, dark: 0xEEE8DF)
+    /// 5.1:1 on `page`, 5.5:1 on `card` (WCAG AA for body text).
+    static let muted = Color(light: 0x526C65, dark: 0xABA294)
+    static let accent = Color(light: 0x2C6A5B, dark: 0xD9B56E)
+    static let onAccent = Color(light: 0xFFF9EC, dark: 0x1A1407)
     /// Decorative only (performed-prayer dot, rehal); never carries text.
     static let gold = Color(light: 0xB5873F, dark: 0xD9B56E)
-    static let soft = Color(light: 0xE1E5D5, dark: 0x2A2620)
-    static let track = Color(light: 0xE7DFD1, dark: 0x2B2722)
+    static let soft = Color(light: 0xE0EEE9, dark: 0x2A2620)
+    static let track = Color(light: 0xE1EAE6, dark: 0x2B2722)
     /// Text on the always-dark hero surfaces (skies, night cards, hero gradients): cream in both modes.
     static let onHero = Color(hex: 0xFFF9EC)
     /// Hero gradient (verse card, reading art, leaf header): deep green by day, warm charcoal by night.
-    static let heroTop = Color(light: 0x2B5A3C, dark: 0x3A3226)
-    static let heroBottom = Color(light: 0x183F29, dark: 0x1E1B17)
+    static let heroTop = Color(light: 0x2C6A5B, dark: 0x3A3226)
+    static let heroBottom = Color(light: 0x173B32, dark: 0x1E1B17)
     /// Soft gold chip and its text (badges, white days, «رواية حفص» pill).
     static let goldSoft = Color(light: 0xF3EAD6, dark: 0x3A3226)
     static let goldInk = Color(light: 0x6E5530, dark: 0xE3C995)
     /// Quiet neutral chip.
-    static let chip = Color(light: 0xEFE8DB, dark: 0x24211D)
-    /// Warm shadow of the ivory cards (the approved Home's shadow tone).
-    static let shadow = Color(hex: 0x4B3620)
+    static let chip = Color(light: 0xEEF3F0, dark: 0x24211D)
 }
 
 /// Card surface of the Home design: white, large radius, soft two-layer shadow instead of a border.
 struct WaqarHorizonCard: ViewModifier {
-    var radius: CGFloat = 24
+    var radius: CGFloat = 26
     var lifted = false
     func body(content: Content) -> some View {
         content
             .background(WaqarHorizonPalette.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .shadow(color: WaqarHorizonPalette.shadow.opacity(lifted ? 0.07 : 0.05), radius: 1, y: 1)
-            .shadow(color: WaqarHorizonPalette.shadow.opacity(lifted ? 0.16 : 0.08), radius: lifted ? 20 : 12, y: lifted ? 10 : 6)
+            .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.07 : 0.05), radius: 1, y: 1)
+            .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.16 : 0.07), radius: lifted ? 20 : 12, y: lifted ? 10 : 6)
     }
 }
 

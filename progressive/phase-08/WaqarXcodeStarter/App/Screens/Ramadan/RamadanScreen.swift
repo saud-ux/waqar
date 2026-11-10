@@ -200,7 +200,7 @@ struct RamadanScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.title2)
-                    .foregroundStyle(isOn ? P.accent : P.track)
+                    .foregroundStyle(isOn ? P.accent : Color(hex: 0xC9D6D1))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.body.weight(.semibold))
                     Text(detail).font(.caption).foregroundStyle(P.muted)

@@ -199,7 +199,7 @@ struct PrayerScreen: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.06), radius: 8, y: 3)
+        .shadow(color: Color(hex: 0x14302A).opacity(0.06), radius: 8, y: 3)
     }
 
     // MARK: Times
@@ -213,7 +213,7 @@ struct PrayerScreen: View {
             }
         }
         .background(P.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.06), radius: 10, y: 4)
+        .shadow(color: Color(hex: 0x14302A).opacity(0.06), radius: 10, y: 4)
     }
 
     private func row(_ entry: WaqarDayTimeEntry) -> some View {

@@ -102,7 +102,7 @@ struct QuranListeningHome: View {
         .padding(12)
         .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(P.track))
-        .shadow(color: WaqarHorizonPalette.shadow.opacity(0.05), radius: 8, y: 4)
+        .shadow(color: Color(hex: 0x3C321E).opacity(0.05), radius: 8, y: 4)
     }
 
     /// «سورة الملك · ياسر الدوسري», or the chosen reciter's first surah before any listening.
@@ -464,7 +464,7 @@ struct WaqarListeningBar: View {
             .padding(.horizontal, 12)
             .frame(height: 64)
             .background(P.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .shadow(color: WaqarHorizonPalette.shadow.opacity(0.22), radius: 10, y: 6)
+            .shadow(color: Color(hex: 0x24584A).opacity(0.3), radius: 10, y: 6)
             .padding(.horizontal, 10)
             .padding(.bottom, 8)
             .accessibilityElement(children: .contain)
@@ -526,10 +526,10 @@ struct WaqarRecitationCover: View {
             context.fill(Path(ellipseIn: CGRect(x: c.x - dot, y: c.y - dot, width: dot * 2, height: dot * 2)),
                          with: .color(Color(hex: 0xF1DCA8)))
         }
-        .background(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x183F29)],
+        .background(LinearGradient(colors: [Color(hex: 0x2F6E58), Color(hex: 0x1E4B3E)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .shadow(color: Color(hex: 0x183F29).opacity(0.25), radius: 5, y: 3)
+        .shadow(color: Color(hex: 0x1E4B3E).opacity(0.25), radius: 5, y: 3)
         .accessibilityHidden(true)
     }
 }

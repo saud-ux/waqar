@@ -172,11 +172,9 @@ struct QiblaScreen: View {
         .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    /// As a tab the title is large and leading, like «القرآن» and «المزيد»; pushed from another
-    /// screen it stays centred beside the back button (2026-11-10).
-    @ViewBuilder private var header: some View {
-        if showsBack {
-            HStack {
+    private var header: some View {
+        HStack {
+            if showsBack {
                 Button { dismiss() } label: {
                     Image(systemName: "chevron.right")
                         .font(.title3.weight(.semibold))
@@ -185,25 +183,18 @@ struct QiblaScreen: View {
                         .background(P.card, in: Circle())
                 }
                 .accessibilityLabel("رجوع")
-                Spacer(minLength: 0)
-                title.font(.title2.weight(.bold))
-                Spacer(minLength: 0)
+            } else {
                 Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
-        } else {
-            title
-                .font(.largeTitle.weight(.bold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
-                .padding(.top, 4)
+            Spacer(minLength: 0)
+            Text("القبلة")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(P.ink)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("qibla.title")
+            Spacer(minLength: 0)
+            Color.clear.frame(width: 44, height: 44)
         }
-    }
-
-    private var title: some View {
-        Text("القبلة")
-            .foregroundStyle(P.ink)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("qibla.title")
     }
 }
 
@@ -366,7 +357,7 @@ private struct WaqarQiblaRing: View {
             .fill(P.accent)
             .frame(width: s * 0.1, height: s * 0.1)
             .overlay(Circle().stroke(P.onAccent, lineWidth: s * 0.014))
-            .shadow(color: WaqarHorizonPalette.shadow.opacity(0.18), radius: 3, y: 1)
+            .shadow(color: Color(hex: 0x142A20).opacity(0.18), radius: 3, y: 1)
     }
 
     /// Gold needle pointing up (to the target) with the Kaaba at its tip, a tapered tail, and a soft
@@ -390,7 +381,7 @@ private struct WaqarQiblaRing: View {
             WaqarKaabaCube()
                 .frame(width: s * 0.13, height: s * 0.16)
                 .offset(y: -s * 0.4)
-                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.22), radius: 2, y: 1)
+                .shadow(color: Color(hex: 0x142A20).opacity(0.22), radius: 2, y: 1)
             Circle().fill(P.gold).frame(width: s * 0.045, height: s * 0.045).offset(y: s * 0.26)
         }
         .frame(width: s, height: s)
