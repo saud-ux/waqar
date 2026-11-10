@@ -3,15 +3,17 @@ import SwiftUI
 /// The original forest/sage/ivory palette, still used by settings-style screens. Its dark values
 /// follow «فحمي دافئ» (D31); forest stays a mid green so white labels on it keep their contrast.
 enum WaqarPalette {
-    static let forest = Color(light: 0x294936, dark: 0x3F7D64)
-    static let forestDeep = Color(light: 0x234F40, dark: 0x2F5E4D)
-    static let sage = Color(light: 0x799481, dark: 0x8C8476)
-    static let sageSoft = Color(light: 0xE4EDE5, dark: 0x2A2620)
-    static let ivory = Color(light: 0xF8F6EF, dark: 0x121110)
-    static let cream = Color(light: 0xFFFDF8, dark: 0x1C1A17)
+    // Light values match `WaqarHorizonPalette` since 2026-11-10 (D48), so settings screens keep
+    // the page colour of the tab they were opened from.
+    static let forest = Color(light: 0x254D32, dark: 0x3F7D64)
+    static let forestDeep = Color(light: 0x183F29, dark: 0x2F5E4D)
+    static let sage = Color(light: 0x7B8C76, dark: 0x8C8476)
+    static let sageSoft = Color(light: 0xE1E5D5, dark: 0x2A2620)
+    static let ivory = Color(light: 0xF5F0E8, dark: 0x121110)
+    static let cream = Color(light: 0xFFFAF3, dark: 0x1C1A17)
     static let sand = Color(light: 0xD9C9AA, dark: 0x8A7A5E)
-    static let ink = Color(light: 0x243F31, dark: 0xEEE8DF)
-    static let muted = Color(light: 0x718573, dark: 0xABA294)
+    static let ink = Color(light: 0x25372B, dark: 0xEEE8DF)
+    static let muted = Color(light: 0x6B6459, dark: 0xABA294)
 }
 
 struct WaqarSurface<Content: View>: View {

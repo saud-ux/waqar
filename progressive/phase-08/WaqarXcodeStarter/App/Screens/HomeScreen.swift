@@ -778,8 +778,9 @@ struct HomeScreen: View {
 /// Local design tokens keep the new Home visual isolated from Quran, Adhkar,
 /// Qibla and the existing widgets.
 private enum WaqarApprovedHomeColors {
-    static let page = Color(light: 0xF5F0E8, dark: 0x161714)
-    static let card = Color(light: 0xFFF9F2, dark: 0x26251F)
+    // Page and card are the app-wide tokens, so Home and the other tabs share one ground (D48).
+    static let page = WaqarHorizonPalette.page
+    static let card = WaqarHorizonPalette.card
     static let ivory = Color(hex: 0xFFF9EE)
     static let ink = Color(light: 0x25372B, dark: 0xF2EBDF)
     static let muted = Color(light: 0x766E63, dark: 0xC2B8A8)
