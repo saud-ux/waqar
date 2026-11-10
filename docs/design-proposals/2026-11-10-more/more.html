@@ -1,0 +1,98 @@
+<title>وقار — صفحة المزيد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: brief, then the current screen and three options as phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--soft:#E1E5D5;--track:#E7DFD1;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 20px;justify-items:center}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:310px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.ph{width:300px;max-width:100%;border-radius:40px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);background:var(--page);color:var(--ink);font-size:12px;line-height:1.5}
+.ph>img{display:block;width:100%}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.hd b{font-size:17px}
+.back,.gear{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(75,54,32,.1);flex:none}
+.sc{padding:8px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 1px rgba(75,54,32,.05),0 6px 14px rgba(75,54,32,.09)}
+.prog{display:flex;align-items:center;gap:5px;padding:0 4px}.prog b{font-size:13px}
+.prog i{width:22px;height:7px;border-radius:9px;background:var(--track)}.prog i.on{background:linear-gradient(90deg,#3F8A63,#1F4A35)}
+.foot{margin:0;text-align:center;color:var(--muted);font-size:10.5px}
+.tm{font-size:17px;font-weight:500;white-space:nowrap}.tm em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px;font-weight:400}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #CFC6B4;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.ck.on{background:linear-gradient(140deg,#3F8A63,#1F4A35);border-color:transparent;box-shadow:0 4px 9px rgba(31,74,53,.3)}.ck.none{visibility:hidden}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.ic{background:linear-gradient(140deg,var(--c1),var(--c2))}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ph{display:flex;flex-direction:column}.sc{flex:1;padding-top:18px}
+.t1{font-size:27px;font-weight:700;line-height:1.3;margin:0 4px}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+.sec{font-weight:700;font-size:13.5px;margin:4px 4px -5px;color:var(--muted)}.chev{color:var(--muted);font-size:16px}
+.list .r{display:flex;align-items:center;gap:11px;padding:10px 12px;border-bottom:1px solid var(--track)}.list .r:last-child{border:0}.list b{font-size:14px}
+.pad2{padding:11px 12px;display:flex;flex-direction:column;gap:10px}
+.leaf{display:flex;align-items:center;gap:12px;border-radius:24px;padding:13px;color:#FFF8EA;background:linear-gradient(150deg,#2B5A3C,#143524);box-shadow:0 10px 22px rgba(31,74,53,.28)}
+.leaf small{color:rgba(255,248,234,.82)}.leaf b{font-size:16px}
+.day{background:#FFF8EA;color:#25372B;border-radius:14px;width:64px;text-align:center;padding:5px 0 3px;flex:none;border-top:7px solid #B5451F}.day small{color:#6B6459;font-size:10px}.day b{font-size:30px;line-height:1.15;font-weight:500}
+.occ{display:inline-block;margin-top:4px;font-size:10.5px;background:rgba(227,201,149,.22);color:#E3C995;border-radius:99px;padding:2px 10px}.chevw{font-size:18px;opacity:.7}
+.seg{display:flex;background:var(--page);border-radius:13px;padding:3px;font-weight:600;font-size:12px}.seg span{flex:1;text-align:center;padding:7px;border-radius:10px;color:var(--muted)}.seg .on{background:var(--card);color:var(--accent);box-shadow:0 2px 6px rgba(75,54,32,.14)}
+.priv{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:18px;padding:11px 13px;color:var(--accent)}.priv b{font-size:12.5px;color:var(--ink)}
+.ver{text-align:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:22px;padding:13px;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));position:relative;overflow:hidden;box-shadow:0 8px 16px rgba(75,54,32,.18)}
+.tile::before{content:"";position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14);top:-28px;left:-22px}
+.tile>*{position:relative}.tile svg.i{width:26px;height:26px}.tile b{font-size:14px;margin-top:8px}.tile small{color:rgba(255,255,255,.88)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);padding:13px 6px;text-align:center;font-weight:600;font-size:11px}.qk .ic{margin:0 auto 6px;width:46px;height:46px;border-radius:50%;box-shadow:0 6px 12px rgba(75,54,32,.18)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.th{background:var(--card);border-radius:18px;padding:8px 8px 7px;text-align:center;box-shadow:0 4px 10px rgba(75,54,32,.07);border:2px solid transparent}.th.on{border-color:#3F8A63}
+.th i{display:block;height:54px;border-radius:11px;margin-bottom:5px}.th b{font-size:11.5px}
+.th.light i{background:linear-gradient(#F5F0E8 55%,#FFFAF3 55%);box-shadow:inset 0 0 0 1px #E7DFD1}.th.dark i{background:linear-gradient(#121110 55%,#1C1A17 55%)}.th.auto i{background:linear-gradient(105deg,#F5F0E8 50%,#121110 50%);box-shadow:inset 0 0 0 1px #E7DFD1}
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--track);padding:7px 4px 14px;flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--muted)}.tab.on{color:var(--accent);font-weight:700}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.500-6 0-8 1.500zM12 6v13"/></symbol>
+<symbol id="beads" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><circle cx="17.300" cy="6.700" r="1.800"/><circle cx="19.500" cy="12" r="1.800"/><circle cx="17.300" cy="17.300" r="1.800"/><circle cx="6.700" cy="6.700" r="1.800"/><circle cx="4.500" cy="12" r="1.800"/><circle cx="6.700" cy="17.300" r="1.800"/><path d="M12 17v5"/></symbol>
+<symbol id="qibla" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l3.500 9L12 13l-3.500 2z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
+<symbol id="mosque" viewBox="0 0 24 24"><path d="M4 20V9M20 20V9M3 20h18M7 20v-6a5 5 0 0 1 10 0v6M12 6V4"/></symbol>
+<symbol id="moonz" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></symbol>
+</defs></svg>
+<div class="wrap" dir="rtl" lang="ar">
+<header><h1>ثلاثة تنسيقات لصفحة المزيد</h1>
+<p>المحتوى نفسه مرتبًا بثلاث طرق. في الثلاثة صارت «المساجد القريبة» رابطًا يعمل بدل وسم «قريبًا»، لأن الصفحة موجودة فعلًا وتُفتح من الرئيسية. القيم في الصور أمثلة. اختر حرفًا.</p></header>
+<div class="wall"><figure><figcaption><span>أ</span>مجموعات مرتبة</figcaption><div class="ph"><div class="sc"><div class="t1">المزيد</div><div class="leaf"><div class="day"><small>الثلاثاء</small><b class="num">30</b></div><div><b>جمادى الأولى 1448 هـ</b><small>10 نوفمبر 2026</small><span class="occ">رمضان بعد 97 يومًا</span></div><span class="sp"></span><span class="chevw">‹</span></div>
+<div class="sec">الصلاة</div><div class="card list"><div class="r"><span class="ic a"><svg class="i"><use href="#clock"/></svg></span><div><b>مواقيت الصلاة</b><small>صلوات اليوم وتسجيل الأداء</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic q"><svg class="i"><use href="#pin"/></svg></span><div><b>الصلاة والموقع</b><small>حفر الباطن</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic m"><svg class="i"><use href="#bell"/></svg></span><div><b>الإشعارات</b><small>مسموح · المجدول الآن: 41</small></div><span class="sp"></span><span class="chev">‹</span></div></div>
+<div class="sec">المواسم والأماكن</div><div class="card list"><div class="r"><span class="ic n"><svg class="i"><use href="#moonz"/></svg></span><div><b>رمضان</b><small>بعد 97 يومًا · خطة الختمة</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic k"><svg class="i"><use href="#mosque"/></svg></span><div><b>المساجد القريبة</b><small>بحث بالموقع أو المدينة</small></div><span class="sp"></span><span class="chev">‹</span></div></div>
+<div class="sec">التطبيق</div><div class="card pad2"><div class="row"><span class="ic s"><svg class="i"><use href="#half"/></svg></span><b>المظهر</b></div><div class="seg"><span class="on">تلقائي</span><span>فاتح</span><span>داكن</span></div></div><div class="card list"><div class="r"><span class="ic k"><svg class="i"><use href="#doc"/></svg></span><div><b>المصادر والتراخيص</b><small>القرآن، الأذكار، المدن والخطوط</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="priv"><svg class="i"><use href="#shield"/></svg><div><b>بياناتك على جهازك فقط</b><small>لا حساب ولا إعلانات ولا تتبّع.</small></div></div><small class="ver">الإصدار 1.0.0 (12)</small></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab on"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>ورقة التاريخ الهجري في الأعلى، ثم ثلاث مجموعات بعناوين: الصلاة، المواسم والأماكن، التطبيق. المظهر يتغيّر بضغطة من الصفحة نفسها.</p></figure><figure><figcaption><span>ب</span>بلاطات ثم قائمة</figcaption><div class="ph"><div class="sc"><div class="t1">المزيد</div><div class="g2"><div class="tile a"><svg class="i"><use href="#clock"/></svg><b>مواقيت الصلاة</b><small>العشاء بعد 29 د</small></div><div class="tile n"><svg class="i"><use href="#moonz"/></svg><b>رمضان</b><small>بعد 97 يومًا</small></div><div class="tile k"><svg class="i"><use href="#mosque"/></svg><b>المساجد القريبة</b><small>ابحث حولك</small></div><div class="tile m"><svg class="i"><use href="#cal"/></svg><b>التقويم الهجري</b><small>30 جمادى الأولى</small></div></div>
+<div class="sec">الإعدادات</div><div class="card list"><div class="r"><span class="ic q"><svg class="i"><use href="#pin"/></svg></span><div><b>الصلاة والموقع</b><small>حفر الباطن</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic m"><svg class="i"><use href="#bell"/></svg></span><div><b>الإشعارات</b><small>مسموح · المجدول الآن: 41</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic s"><svg class="i"><use href="#half"/></svg></span><div><b>المظهر</b><small>تلقائي</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic k"><svg class="i"><use href="#doc"/></svg></span><div><b>المصادر والتراخيص</b><small>القرآن، الأذكار، المدن والخطوط</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="priv"><svg class="i"><use href="#shield"/></svg><div><b>بياناتك على جهازك فقط</b><small>لا حساب ولا إعلانات ولا تتبّع.</small></div></div><small class="ver">الإصدار 1.0.0 (12)</small></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab on"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>أربع بلاطات ملوّنة للأقسام (المواقيت، رمضان، المساجد، التقويم) فيها معلومة حيّة، ثم الإعدادات في قائمة واحدة.</p></figure><figure><figcaption><span>ج</span>اختصارات ومظهر مصوّر</figcaption><div class="ph"><div class="sc"><div class="t1">المزيد</div><div class="leaf"><div class="day"><small>الثلاثاء</small><b class="num">30</b></div><div><b>جمادى الأولى 1448 هـ</b><small>10 نوفمبر 2026</small><span class="occ">رمضان بعد 97 يومًا</span></div><span class="sp"></span><span class="chevw">‹</span></div><div class="card quick"><div class="qk"><span class="ic a"><svg class="i"><use href="#clock"/></svg></span>المواقيت</div><div class="qk"><span class="ic m"><svg class="i"><use href="#cal"/></svg></span>التقويم</div><div class="qk"><span class="ic n"><svg class="i"><use href="#moonz"/></svg></span>رمضان</div><div class="qk"><span class="ic k"><svg class="i"><use href="#mosque"/></svg></span>المساجد</div></div>
+<div class="sec">المظهر</div><div class="thumbs"><div class="th auto on"><i></i><b>تلقائي</b></div><div class="th light"><i></i><b>فاتح</b></div><div class="th dark"><i></i><b>داكن</b></div></div>
+<div class="sec">الإعدادات</div><div class="card list"><div class="r"><span class="ic q"><svg class="i"><use href="#pin"/></svg></span><div><b>الصلاة والموقع</b><small>حفر الباطن</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic m"><svg class="i"><use href="#bell"/></svg></span><div><b>الإشعارات</b><small>مسموح · المجدول الآن: 41</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ic k"><svg class="i"><use href="#doc"/></svg></span><div><b>المصادر والتراخيص</b><small>القرآن، الأذكار، المدن والخطوط</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="priv"><svg class="i"><use href="#shield"/></svg><div><b>بياناتك على جهازك فقط</b><small>لا حساب ولا إعلانات ولا تتبّع.</small></div></div><small class="ver">الإصدار 1.0.0 (12)</small></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab on"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>ورقة التاريخ، ثم أربع اختصارات دائرية، ثم اختيار المظهر بصور مصغّرة للفاتح والداكن، ثم الإعدادات.</p></figure></div>
+</div>
