@@ -155,14 +155,15 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(WaqarWidgetTimeline.relevance(for: nil, at: Date()), 0)
     }
 
-    func testTimesAreFormattedInTheLocationsZoneWithArabicIndicDigits() {
+    func testTimesAreFormattedInTheLocationsZone() {
         let instant = date("2026-10-26T11:55:00Z")
         let riyadhTime = WaqarArabic.time(instant, timeZone: riyadh)
         let tokyoTime = WaqarArabic.time(instant, timeZone: TimeZone(identifier: "Asia/Tokyo")!)
         // 11:55 UTC is 2:55 pm in Riyadh and 8:55 pm in Tokyo (separators may carry direction marks).
+        // D46: Western digits are used everywhere (ar_SA@numbers=latn).
         XCTAssertTrue(riyadhTime.contains("2") && riyadhTime.contains("55") && !riyadhTime.contains("8"), riyadhTime)
         XCTAssertTrue(tokyoTime.contains("8") && tokyoTime.contains("55") && !tokyoTime.contains("2"), tokyoTime)
-        XCTAssertFalse(riyadhTime.unicodeScalars.contains { (48...57).contains($0.value) }, "no Western digits")
+        XCTAssertFalse(riyadhTime.unicodeScalars.contains { (0x0660...0x0669).contains($0.value) }, "no Arabic-Indic digits")
     }
 
     func testGallerySampleIsMarkedAndNeverClaimsReleasedAdhkar() {
