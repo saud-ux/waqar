@@ -21,9 +21,10 @@ struct QuranScreen: View {
     @AppStorage(QuranMode.storageKey) private var mode = QuranMode.reading.rawValue
     @State private var openPlayer = false
     private typealias P = WaqarHorizonPalette
-    private static let gold = Color(hex: 0xE3C995)
-    @Environment(\.dynamicTypeSize) private var dynamicType
-    private static let parchment = Color(light: 0xF4EAD3, dark: 0x453A2B)
+    private static let paper = Color(hex: 0xFBF6E9)
+    private static let paperEdge = Color(hex: 0xE3D2A6)
+    private static let paperInk = Color(hex: 0x25372B)
+    private static let paperMuted = Color(hex: 0x6B6459)
 
     var body: some View {
         NavigationStack {
@@ -159,88 +160,64 @@ struct QuranScreen: View {
         .accessibilityIdentifier("quran.mode.\(value.rawValue)")
     }
 
-    /// Reading-specific resume card. No prayer hours, celestial prayer progress, or
-    /// prayer-derived visuals are allowed in the Quran dashboard.
+    /// Paper-coloured resume card (owner-approved «ب», 2026-11-10): the verse the reader stopped at,
+    /// in the mushaf font on mushaf paper, so it stays cream in dark mode like the reader (D31).
     private var readingResumeCard: some View {
         let position = session.readingPosition
         let page = position?.pageNumber ?? 1
         let focus = position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 9) {
-                Label("متابعة القراءة", systemImage: "bookmark")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Self.gold)
+        let verse = library.verse(focus ?? WaqarVerseKey(surah: 1, ayah: 1))
+        return VStack(spacing: 12) {
+            Text(resumeLine(position))
+                .font(.caption)
+                .foregroundStyle(Self.paperMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("quran.resumeLine")
+            if let verse {
+                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
+                    .font(.custom(WaqarQuranLibrary.fontName, size: 23, relativeTo: .title3))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(8)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel(verse.imlaeiText)
+            }
+            HStack(spacing: 10) {
                 Text(position.map { "سورة \(library.surahTitle($0.surahNumber))" } ?? "سورة الفاتحة")
-                    .font(.system(size: 27, weight: .bold))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.68)
-                Text(resumeLine(position))
-                    .font(.footnote)
-                    .foregroundStyle(P.onHero.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("quran.resumeLine")
+                    .font(.title3.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
                 NavigationLink(value: QuranRoute.reader(page: page, focus: focus)) {
                     HStack(spacing: 6) {
-                        Text("تابع من الصفحة \(WaqarArabic.digits(page))")
+                        Text("تابع القراءة")
                         Image(systemName: "chevron.left")
                             .font(.system(size: 11, weight: .bold))
+                            .accessibilityHidden(true)
                     }
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Color(hex: 0x173B32))
+                    .foregroundStyle(Color(hex: 0xFFF9EE))
                     .padding(.horizontal, 16)
-                    .frame(minHeight: 43)
-                    .background(Self.gold, in: Capsule())
+                    .frame(minHeight: 44)
+                    .background(Color(hex: 0x254D32), in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("تابع القراءة من الصفحة \(WaqarArabic.digits(page))")
                 .accessibilityIdentifier("quran.resume")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Image(systemName: "book.closed.fill")
-                .font(.system(size: 58, weight: .ultraLight))
-                .foregroundStyle(Self.gold)
-                .frame(width: dynamicType.isAccessibilitySize ? 55 : 89,
-                       height: dynamicType.isAccessibilitySize ? 85 : 140)
-                .background(
-                    UnevenRoundedRectangle(topLeadingRadius: 41, bottomLeadingRadius: 8,
-                                           bottomTrailingRadius: 8, topTrailingRadius: 41)
-                        .fill(Self.gold.opacity(0.08))
-                )
-                .overlay(
-                    UnevenRoundedRectangle(topLeadingRadius: 41, bottomLeadingRadius: 8,
-                                           bottomTrailingRadius: 8, topTrailingRadius: 41)
-                        .stroke(Self.gold.opacity(0.45), lineWidth: 1.5)
-                )
-                .accessibilityHidden(true)
-            }
-            VStack(spacing: 5) {
-                ProgressView(value: session.khatmaFraction)
-                    .tint(Self.gold)
-                    .accessibilityHidden(true)
-                Text("\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحات مؤكدة")
-                    .font(.caption2)
-                    .foregroundStyle(P.onHero.opacity(0.88))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .accessibilityLabel("تقدم الختمة")
-            .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
         }
-        .foregroundStyle(P.onHero)
+        .foregroundStyle(Self.paperInk)
         .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 215, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 27, style: .continuous)
-                .fill(LinearGradient(
-                    colors: [Color(hex: 0x285C4A), Color(hex: 0x153D32)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 25, style: .continuous)
-                        .stroke(Self.gold.opacity(0.65), lineWidth: 1)
-                        .padding(6)
-                }
+        .frame(maxWidth: .infinity)
+        .background(Self.paper, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 19, style: .continuous)
+                .stroke(Self.paperEdge, lineWidth: 1)
+                .padding(6)
         }
-        .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 13, y: 7)
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
+        .shadow(color: P.shadow.opacity(0.12), radius: 12, y: 6)
         // Preserve the accessibility identities of resumeLine and resume link.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.readingResumeCard")
@@ -252,74 +229,94 @@ struct QuranScreen: View {
         return "آخر موضع: الآية \(WaqarArabic.digits(position.ayahNumber)) · الصفحة \(WaqarArabic.digits(position.pageNumber)) · الجزء \(WaqarArabic.digits(juz))"
     }
 
-    /// Reading actions only; the listening section is exclusively behind the tab above.
-    /// Two clear rows match the reference rather than miniature mosque arches.
+    /// The reading tools as one list, each with its current value (count of bookmarks, khatma percent).
     private func readingActions(_ proxy: ScrollViewProxy) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10),
-                            count: dynamicType.isAccessibilitySize ? 1 : 2)
-        return LazyVGrid(columns: columns, spacing: 10) {
+        VStack(spacing: 0) {
             NavigationLink(value: QuranRoute.index) {
-                readingActionLabel("فهرس السور", symbol: "list.bullet")
+                toolRow("فهرس السور والأجزاء", detail: "114 سورة · 30 جزءًا",
+                        symbol: "list.bullet", top: 0x3F8A63, bottom: 0x1F4A35)
             }
             .buttonStyle(.plain)
             .disabled(!library.isAvailable)
             .accessibilityLabel("فهرس السور والأجزاء")
             .accessibilityHint(library.isAvailable ? "افتح فهرس المصحف" : "الفهرس غير متاح قبل التحقق من المصحف")
             .accessibilityIdentifier("quran.index")
-
+            toolDivider
             NavigationLink(value: QuranRoute.search) {
-                readingActionLabel("البحث", symbol: "magnifyingglass")
+                toolRow("البحث في القرآن", detail: "بالكلمة أو جزء من الآية",
+                        symbol: "magnifyingglass", top: 0xD6A954, bottom: 0xA5742C)
             }
             .buttonStyle(.plain)
             .disabled(!library.isAvailable)
             .accessibilityLabel("البحث في القرآن")
             .accessibilityHint(library.isAvailable ? "ابحث في المصحف" : "البحث غير متاح قبل التحقق من المصحف")
             .accessibilityIdentifier("quran.search")
-
+            toolDivider
             Button {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("bookmarks", anchor: .top)
-                }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("bookmarks", anchor: .top) }
             } label: {
-                readingActionLabel("العلامات المرجعية", symbol: "bookmark")
+                toolRow("العلامات المرجعية",
+                        detail: session.bookmarks.first.map { "آخرها: \($0.label)" } ?? "لا توجد علامات بعد",
+                        symbol: "bookmark.fill", top: 0x58B0AC, bottom: 0x27727A,
+                        value: session.bookmarks.isEmpty ? nil : WaqarArabic.digits(session.bookmarks.count))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("quran.bookmarksAction")
-
+            toolDivider
             Button {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("khatma", anchor: .top)
-                }
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("khatma", anchor: .top) }
             } label: {
-                readingActionLabel("الختمة", symbol: "square.stack")
+                toolRow("الختمة", detail: "\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحة",
+                        symbol: "square.stack.fill", top: 0xC39A72, bottom: 0x87592F,
+                        value: WaqarArabic.progressPercent(session.khatmaFraction))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("quran.khatmaAction")
         }
+        .waqarHorizonCard(radius: 22)
         // Expose every individual Quran navigation button to VoiceOver/XCTest.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("quran.readingActions")
     }
 
-    private func readingActionLabel(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 7) {
+    private var toolDivider: some View {
+        Rectangle().fill(P.track).frame(height: 1).padding(.leading, 64)
+    }
+
+    private func toolRow(_ title: String, detail: String, symbol: String,
+                         top: UInt32, bottom: UInt32, value: String? = nil) -> some View {
+        HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 27, weight: .regular))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.white)
+                .frame(width: 38, height: 38)
+                .background(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body.weight(.semibold))
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(P.muted)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            if let value {
+                Text(verbatim: value)
+                    .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
+                    .foregroundStyle(P.muted)
+            }
+            Image(systemName: "chevron.left")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(P.muted)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(P.ink)
-        .frame(maxWidth: .infinity, minHeight: dynamicType.isAccessibilitySize ? 108 : 88)
-        .padding(.horizontal, 9)
-        .background(Self.parchment.opacity(0.74),
-                    in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20)
-            .stroke(P.goldSoft.opacity(0.9), lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: 20))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(minHeight: 60)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder private func destination(_ route: QuranRoute) -> some View {
