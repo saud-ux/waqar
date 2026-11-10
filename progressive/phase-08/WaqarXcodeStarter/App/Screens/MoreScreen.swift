@@ -2,6 +2,10 @@ import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
 
+/// More tab, layout «أ — مجموعات مرتبة» of docs/design-proposals/2026-11-10-more/ (owner,
+/// 2026-11-10, D51): the calendar leaf stays exactly as it is; below it the rows are grouped under
+/// «الصلاة», «المواسم والأماكن» and «التطبيق», with coloured icons, a working link to the nearby
+/// mosques, and the appearance as a segmented choice on the page itself. It develops:
 /// More tab, design «ج — اليوم الهجري» (D24, 2026-11-03): the Hijri date as a calendar leaf (D25) that
 /// opens the Umm al-Qura calendar; the real settings follow as one compact list; features not built
 /// yet stay marked «قريبًا» (spec §22).
@@ -21,8 +25,13 @@ struct MoreScreen: View {
                         .accessibilityAddTraits(.isHeader)
                     WaqarCalendarLeaf()
                         .zIndex(1)
-                    settings
-                    comingSoon
+                    sectionTitle("الصلاة")
+                    prayerGroup
+                    sectionTitle("المواسم والأماكن")
+                    seasonsGroup
+                    sectionTitle("التطبيق")
+                    appearanceCard
+                    appGroup
                     privacy
                     if let message = session.errorMessage {
                         Label(message, systemImage: "exclamationmark.triangle")
@@ -54,63 +63,93 @@ struct MoreScreen: View {
         }
     }
 
-    // MARK: - Settings
+    // MARK: - Groups
 
-    private var settings: some View {
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(P.muted)
+            .padding(.horizontal, 6)
+            .padding(.top, 4)
+            .padding(.bottom, -6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var prayerGroup: some View {
         VStack(spacing: 0) {
             // The prayer screen (times, «أُدّيت») opens from here since the Home shortcut was removed.
             NavigationLink { PrayerScreen(embedded: true) } label: {
-                row("مواقيت الصلاة", detail: "صلوات اليوم وتسجيل الأداء", symbol: "clock.fill", tint: P.accent)
+                row("مواقيت الصلاة", detail: "صلوات اليوم وتسجيل الأداء", symbol: "clock.fill",
+                    top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.prayerTimes")
             divider
             NavigationLink { PrayerSettingsView() } label: {
                 row("الصلاة والموقع", detail: session.city ?? "لم يُحدّد الموقع بعد",
-                    symbol: "location.fill", tint: P.accent)
+                    symbol: "location.fill", top: 0x3F8A63, bottom: 0x1F4A35)
             }
             .accessibilityIdentifier("more.prayerSettings")
             divider
             NavigationLink { NotificationSettingsView() } label: {
-                row("الإشعارات", detail: notificationStatus, symbol: "bell.badge.fill", tint: Color(hex: 0xB5873F))
+                row("الإشعارات", detail: notificationStatus, symbol: "bell.fill",
+                    top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.notifications")
-            divider
-            // D31: appearance; the dark palette is «فحمي دافئ».
-            Menu {
-                Picker("المظهر", selection: $appearance) {
-                    ForEach(WaqarAppearance.allCases) { option in
-                        Text(option.title).tag(option.rawValue)
-                    }
-                }
-            } label: {
-                row("المظهر", detail: (WaqarAppearance(rawValue: appearance) ?? .system).title,
-                    symbol: "circle.lefthalf.filled", tint: Color(hex: 0x5C5246))
-            }
-            .accessibilityIdentifier("more.appearance")
-            divider
-            NavigationLink { SourcesView() } label: {
-                row("المصادر والتراخيص", detail: "القرآن، الأذكار، المدن والخطوط",
-                    symbol: "doc.text.magnifyingglass", tint: Color(hex: 0x4F6F8F))
-            }
-            .accessibilityIdentifier("more.sources")
         }
         .buttonStyle(.plain)
         .waqarHorizonCard(radius: 22)
     }
 
-    private var comingSoon: some View {
+    private var seasonsGroup: some View {
         VStack(spacing: 0) {
             // D30: Ramadan is available all year (a countdown before the month, the board during it).
             NavigationLink { RamadanScreen() } label: {
-                row("رمضان", detail: ramadanDetail, symbol: "moon.stars.fill", tint: Color(hex: 0x2B4E66))
+                row("رمضان", detail: ramadanDetail, symbol: "moon.stars.fill",
+                    top: 0x5B5FA3, bottom: 0x2D2F66)
             }
-            .buttonStyle(.plain)
             .accessibilityIdentifier("more.ramadan")
             divider
-            row("المساجد القريبة", detail: "بحث حقيقي بالموقع أو المدينة", symbol: "building.columns.fill",
-                tint: Color(hex: 0x8A9A94), soon: true)
-                .accessibilityElement(children: .combine)
+            // The page exists and already opens from Home, so it is a real link here too.
+            NavigationLink { WaqarNearbyMosquesView() } label: {
+                row("المساجد القريبة", detail: "بحث بالموقع أو المدينة", symbol: "building.columns.fill",
+                    top: 0x58B0AC, bottom: 0x27727A)
+            }
+            .accessibilityIdentifier("more.mosques")
         }
+        .buttonStyle(.plain)
+        .waqarHorizonCard(radius: 22)
+    }
+
+    /// D31: «تلقائي · فاتح · داكن», chosen on the page; the dark palette is «فحمي دافئ».
+    private var appearanceCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                icon("circle.lefthalf.filled", top: 0xC39A72, bottom: 0x87592F)
+                Text("المظهر")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(P.ink)
+            }
+            Picker("المظهر", selection: $appearance) {
+                ForEach(WaqarAppearance.allCases) { option in
+                    Text(option.title).tag(option.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("more.appearance")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .waqarHorizonCard(radius: 22)
+    }
+
+    private var appGroup: some View {
+        NavigationLink { SourcesView() } label: {
+            row("المصادر والتراخيص", detail: "القرآن، الأذكار، المدن والخطوط",
+                symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("more.sources")
         .waqarHorizonCard(radius: 22)
     }
 
@@ -136,14 +175,20 @@ struct MoreScreen: View {
 
     private var divider: some View { Divider().padding(.leading, 64) }
 
-    private func row(_ title: String, detail: String, symbol: String, tint: Color, soon: Bool = false) -> some View {
+    private func icon(_ symbol: String, top: UInt32, bottom: UInt32) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.white)
+            .frame(width: 38, height: 38)
+            .background(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    private func row(_ title: String, detail: String, symbol: String, top: UInt32, bottom: UInt32) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(tint, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
+            icon(symbol, top: top, bottom: bottom)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold))
                 Text(detail)
@@ -152,19 +197,10 @@ struct MoreScreen: View {
                     .lineLimit(2)
             }
             Spacer(minLength: 8)
-            if soon {
-                Text("قريبًا")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(P.accent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(P.soft, in: Capsule())
-            } else {
-                Image(systemName: "chevron.left")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(P.muted)
-                    .accessibilityHidden(true)
-            }
+            Image(systemName: "chevron.left")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(P.muted)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(P.ink)
         .padding(.horizontal, 14)

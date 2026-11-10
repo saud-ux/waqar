@@ -196,8 +196,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
         XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
-        XCTAssertGreaterThanOrEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "قريبًا")).count, 1,
-                                    "unbuilt features are marked as coming later")
+        // D51: the nearby-mosques page exists, so «المزيد» links to it instead of marking it «قريبًا».
+        reveal(app.buttons["more.mosques"])
+        XCTAssertTrue(app.buttons["more.mosques"].exists, "nearby mosques is a working link")
         snapshot("05-more")
 
         openTab("الرئيسية")
@@ -241,9 +242,11 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         snapshot("34-quran-menu-dark")
         openTab("المزيد")
-        let appearance = app.buttons["more.appearance"]
+        // D51: the appearance is a segmented choice on the page itself.
+        let appearance = app.segmentedControls["more.appearance"]
+        reveal(appearance)
         XCTAssertTrue(appearance.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(appearance.label).contains("داكن"), "the saved choice is shown: \(plain(appearance.label))")
+        XCTAssertTrue(appearance.buttons["داكن"].isSelected, "the saved choice is shown")
         snapshot("35-more-dark")
     }
 
