@@ -14,7 +14,7 @@ struct SourcesView: View {
         List {
             Section("القرآن الكريم") {
                 Text("نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة.")
-                Text("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار ١٥٫٠، بلا أي تعديل على النص.")
+                Text("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص.")
                     .font(.subheadline).foregroundStyle(WaqarPalette.muted)
                 Link("منصة مطوري برمجيات القرآن الكريم", destination: URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)
             }

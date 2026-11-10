@@ -7,8 +7,8 @@ import WaqarPresentationCore
 struct WaqarCountdownText: View {
     let target: Date
     let font: Font
-    /// Western digits «01:25:45» (Home, owner 2026-11-10); the default stays Arabic-Indic.
-    var western = false
+    /// Western digits «01:25:45»: everywhere since the owner's decision of 2026-11-10 (D46).
+    var western = true
 
     private static let digits = Array("٠١٢٣٤٥٦٧٨٩")
     private static let westernDigits = Array("0123456789")

@@ -320,7 +320,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: false, timeout: 5))
         fajr.tap()
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: true, timeout: 5))
-        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("١"), "summary uses Arabic-Indic digits")
+        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("1"), "summary uses Arabic-Indic digits")
 
         app.terminate()
         launch()
@@ -345,28 +345,28 @@ final class WaqarUITests: XCTestCase {
             app.buttons["نعم، تراجع عن التأكيد"].tap()
         }
         reveal(confirm)
-        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "starts at zero: \(plain(summary.label))")
-        XCTAssertTrue(plain(summary.label).contains("٦٠٤"), "Arabic-Indic digits")
+        XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "starts at zero: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).contains("604"), "Arabic-Indic digits")
         confirm.tap()
         let yes = app.buttons["نعم، أتممت قراءتها"]
         XCTAssertTrue(yes.waitForExistence(timeout: 5))
         yes.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "one confirmed page: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "one confirmed page: \(plain(summary.label))")
         snapshot("06-quran-khatma-confirmed")
 
         app.terminate()
         launch()
         openTab("القرآن")
         XCTAssertTrue(summary.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "confirmation survived relaunch: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "confirmation survived relaunch: \(plain(summary.label))")
         reveal(undo)
         undo.tap()
         let yesUndo = app.buttons["نعم، تراجع عن التأكيد"]
         XCTAssertTrue(yesUndo.waitForExistence(timeout: 5))
         yesUndo.tap()
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "undo removed it: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "undo removed it: \(plain(summary.label))")
     }
 
     /// Accessibility text size: essential navigation and actions stay reachable.
@@ -401,11 +401,11 @@ final class WaqarUITests: XCTestCase {
                       "manual prayer selection can be reversed")
         XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
         let fajrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
+        XCTAssertTrue(fajrProgress.contains("8") || fajrProgress.contains("8"),
                       "Fajr includes both special H72 and H73")
         app.buttons["adhkar.afterPrayer.dhuhr"].tap()
         let dhuhrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
+        XCTAssertTrue(dhuhrProgress.contains("6") || dhuhrProgress.contains("6"),
                       "Dhuhr excludes H72 and H73")
     }
 
@@ -432,7 +432,7 @@ final class WaqarUITests: XCTestCase {
 
         let position = app.staticTexts["adhkar.currentPosition"]
         XCTAssertTrue(position.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(position.label).contains("١") && plain(position.label).contains("٢١"),
+        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("21"),
                       "starts with current dhikr 1/21, separate from completed count")
 
         let first = app.buttons["adhkar.counter.EVENING_H75"]
@@ -440,10 +440,10 @@ final class WaqarUITests: XCTestCase {
         first.tap() // one repeat; the dock auto-advances and aligns the next full page
         let next = app.buttons["adhkar.counter.EVENING_H76"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
-        let moved = NSPredicate(format: "label CONTAINS %@", "٢")
+        let moved = NSPredicate(format: "label CONTAINS %@", "2")
         expectation(for: moved, evaluatedWith: position)
         waitForExpectations(timeout: 5)
-        XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
+        XCTAssertTrue(plain(position.label).contains("2"), "current position updates to the second dhikr")
         snapshot("28-evening-adhkar-next-page")
     }
 
@@ -480,25 +480,25 @@ final class WaqarUITests: XCTestCase {
         snapshot("10-quran-index")
         app.buttons["surah.2"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٢ "), "al-Baqarah starts on page 2: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 2 "), "al-Baqarah starts on page 2: \(pageLabel())")
         snapshot("11-quran-reader-page-2")
         let next = app.buttons["reader.next"]
         reveal(next)
         next.tap()
-        XCTAssertTrue(waitForPage("٣"), "next page shown: \(pageLabel())")
+        XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
         back(); back()
         let resume = app.staticTexts["quran.resumeLine"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(resume.label).contains("الصفحة ٣"), "position saved: \(plain(resume.label))")
+        XCTAssertTrue(plain(resume.label).contains("الصفحة 3"), "position saved: \(plain(resume.label))")
 
         app.terminate()
         launch()
         openTab("القرآن")
         XCTAssertTrue(app.staticTexts["quran.resumeLine"].waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(app.staticTexts["quran.resumeLine"].label).contains("الصفحة ٣"), "restored after relaunch")
+        XCTAssertTrue(plain(app.staticTexts["quran.resumeLine"].label).contains("الصفحة 3"), "restored after relaunch")
         app.buttons["quran.resume"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٣ "), "resume opens the saved page: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 3 "), "resume opens the saved page: \(pageLabel())")
     }
 
     /// Adds a bookmark from the reader, sees it on the Quran tab, deletes it.
@@ -920,7 +920,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran/page/50")!)
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "reader opened by the link")
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "exact page: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 50 "), "exact page: \(pageLabel())")
         snapshot("23-deeplink-quran-page-50")
         app.open(URL(string: "waqar://quran/page/9999")!)
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "an out-of-range page opens the Quran tab")

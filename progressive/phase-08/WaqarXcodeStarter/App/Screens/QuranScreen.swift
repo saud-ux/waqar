@@ -218,7 +218,7 @@ struct QuranScreen: View {
                 ProgressView(value: session.khatmaFraction)
                     .tint(Self.gold)
                     .accessibilityHidden(true)
-                Text("\(WaqarArabic.digits(session.confirmedPages)) من ٦٠٤ صفحات مؤكدة")
+                Text("\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحات مؤكدة")
                     .font(.caption2)
                     .foregroundStyle(P.onHero.opacity(0.88))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,7 +247,7 @@ struct QuranScreen: View {
     }
 
     private func resumeLine(_ position: WaqarQuranReadingPosition?) -> String {
-        guard let position else { return "ابدأ من أول المصحف · الصفحة ١" }
+        guard let position else { return "ابدأ من أول المصحف · الصفحة 1" }
         let juz = position.pageNumber < 22 ? 1 : min(30, (position.pageNumber - 2) / 20 + 1)
         return "آخر موضع: الآية \(WaqarArabic.digits(position.ayahNumber)) · الصفحة \(WaqarArabic.digits(position.pageNumber)) · الجزء \(WaqarArabic.digits(juz))"
     }
@@ -394,7 +394,7 @@ struct QuranScreen: View {
         let confirmed = session.isKhatmaConfirmed(page: requestedPage)
         return VStack(alignment: .leading, spacing: 10) {
             Text("الختمة").font(.headline)
-            Text("\(WaqarArabic.digits(session.confirmedPages)) من ٦٠٤ صفحات مؤكدة")
+            Text("\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحات مؤكدة")
                 .font(.caption)
                 .foregroundStyle(P.muted)
                 .accessibilityIdentifier("khatma.summary")

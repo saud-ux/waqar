@@ -423,9 +423,9 @@ struct AdhkarScreen: View {
                 Text(item.id == "AFTER_PRAYER_H66" ?
                      "الاستغفار ثلاث مرات، ثم «اللهم أنت السلام» مرة" :
                      item.id == "AFTER_PRAYER_H69" ?
-                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٣ تكبيرًا، ثم التهليل مرة" :
+                     "33 تسبيحًا، 33 تحميدًا، 33 تكبيرًا، ثم التهليل مرة" :
                      item.id == "SLEEP_H106" ?
-                     "٣٣ تسبيحًا، ٣٣ تحميدًا، ٣٤ تكبيرًا" :
+                     "33 تسبيحًا، 33 تحميدًا، 34 تكبيرًا" :
                      Self.repeatText(item.repeatCount))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.muted)

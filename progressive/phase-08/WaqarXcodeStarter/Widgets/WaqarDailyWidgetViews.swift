@@ -669,10 +669,10 @@ struct KhatmaView: View {
             Spacer(minLength: 0)
             Text(surah ?? "لم تبدأ القراءة بعد")
                 .font(.system(size: 12, weight: .bold)).foregroundStyle(WidgetColors.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(WaqarArabic.digits(pages) + " من ٦٠٤ صفحة").font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
+            Text(WaqarArabic.digits(pages) + " من 604 صفحة").font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("الختمة " + percent + "، " + WaqarArabic.digits(pages) + " من ٦٠٤ صفحة")
+        .accessibilityLabel("الختمة " + percent + "، " + WaqarArabic.digits(pages) + " من 604 صفحة")
     }
 
     private var lock: some View {
@@ -752,7 +752,7 @@ struct LockPrayerTimesView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "٢:٥٤" without the ص/م marker, to fit five times in one row.
+    /// "2:54" without the ص/م marker, to fit five times in one row.
     private func shortTime(_ date: Date, zone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = WaqarArabic.locale

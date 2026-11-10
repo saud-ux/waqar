@@ -1,28 +1,29 @@
 import Foundation
 
-/// Owner decision D6: visible numbers use Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩).
+/// Visible numbers use Western digits (0123456789) everywhere: owner decision of 2026-11-10 (D46),
+/// which replaces D6's Arabic-Indic digits. The mushaf text and its ayah marks are not touched.
 /// Use only for text shown to people, never for identifiers, storage keys or URLs.
 public enum WaqarArabic {
-    /// Locale for system-formatted dates and times: Saudi Arabic with Arabic-Indic digits.
-    public static let locale = Locale(identifier: "ar_SA@numbers=arab")
+    /// Locale for system-formatted dates and times: Saudi Arabic with Western digits.
+    public static let locale = Locale(identifier: "ar_SA@numbers=latn")
 
     private static let arabicIndic: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
 
-    /// Converts the ASCII digits of `value` to Arabic-Indic digits ("604" → "٦٠٤").
-    public static func digits(_ value: Int) -> String { digits(String(value)) }
+    /// `value` in Western digits (604 → "604").
+    public static func digits(_ value: Int) -> String { String(value) }
 
-    /// Converts every ASCII digit in `text`; other characters are unchanged.
+    /// `text` with any Arabic-Indic digit written as a Western one; other characters are unchanged.
     public static func digits(_ text: String) -> String {
         String(text.map { character in
-            guard let ascii = character.asciiValue, (48...57).contains(ascii) else { return character }
-            return arabicIndic[Int(ascii - 48)]
+            guard let index = arabicIndic.firstIndex(of: character) else { return character }
+            return Character(String(index))
         })
     }
 
     /// Whole-number percentage with the Arabic percent sign: 0.28 → "٢٨٪". Clamped to 0...100.
     public static func percent(_ fraction: Double) -> String {
         let value = fraction.isFinite ? Int((min(max(fraction, 0), 1) * 100).rounded()) : 0
-        return digits(value) + "٪"
+        return digits(value) + "%"
     }
 
     /// Home numbers only (D15): Arabic-Indic digits and the Arabic percent sign back to Western ones,
@@ -47,10 +48,10 @@ public enum WaqarArabic {
     /// Truthful progress percentage that never exaggerates: "٠٪" only for no progress,
     /// "أقل من ١٪" for positive progress below 1%, otherwise rounded DOWN, "١٠٠٪" only when complete.
     public static func progressPercent(_ fraction: Double) -> String {
-        guard fraction.isFinite, fraction > 0 else { return "٠٪" }
-        if fraction >= 1 { return "١٠٠٪" }
-        if fraction < 0.01 { return "أقل من ١٪" }
-        return digits(min(99, Int((fraction * 100).rounded(.down)))) + "٪"
+        guard fraction.isFinite, fraction > 0 else { return "0%" }
+        if fraction >= 1 { return "100%" }
+        if fraction < 0.01 { return "أقل من 1%" }
+        return digits(min(99, Int((fraction * 100).rounded(.down)))) + "%"
     }
 
     /// Counted noun following Arabic number agreement:

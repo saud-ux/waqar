@@ -104,7 +104,7 @@ struct CityPickerView: View {
     }
 
     private func coordinate(_ value: Double, positive: String, negative: String) -> String {
-        WaqarArabic.digits(String(format: "%.2f", abs(value))).replacingOccurrences(of: ".", with: "٫") + "° " + (value >= 0 ? positive : negative)
+        WaqarArabic.digits(String(format: "%.2f", abs(value))).replacingOccurrences(of: ".", with: ".") + "° " + (value >= 0 ? positive : negative)
     }
 
     private func key(_ city: WaqarCity) -> String { city.displayName + "|" + city.regionDisplayName + "|" + city.countryCode }

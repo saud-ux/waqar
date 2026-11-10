@@ -6,7 +6,7 @@ import WaqarPrayerCore
 import WaqarQuranCore
 
 /// WAQAR Home — the owner's approved 2026-11-06 Arabic RTL layout, developed on 2026-11-10 (D45,
-/// mockup in docs/design-proposals/2026-11-10-home-evolution/time-fonts.html, option ٣): the next
+/// mockup in docs/design-proposals/2026-11-10-home-evolution/time-fonts.html, option 3): the next
 /// prayer and its countdown sit on the photo's sky, the city and date in the top corner, coloured
 /// shortcut tiles, a «يومك» section, Western digits and the Rubik time face.
 /// This is a presentation-only replacement of the old Ufuq Home screen.

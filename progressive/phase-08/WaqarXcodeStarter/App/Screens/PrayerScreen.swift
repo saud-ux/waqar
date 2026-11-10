@@ -182,7 +182,7 @@ struct PrayerScreen: View {
     private var progressCard: some View {
         let prayers = session.dayTimeEntries().filter { $0.prayer != nil }
         return HStack(spacing: 12) {
-            Text(verbatim: "أُدّيت اليوم: " + WaqarArabic.digits(session.performedTodayCount) + " من ٥")
+            Text(verbatim: "أُدّيت اليوم: " + WaqarArabic.digits(session.performedTodayCount) + " من 5")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(P.ink)
                 .accessibilityIdentifier("prayer.performedSummary")

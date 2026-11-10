@@ -201,15 +201,15 @@ public enum WaqarWidgetTimeline {
                                    performedPrayerNames: ["الفجر", "الظهر"], quranSurahName: "آلِ عِمۡرَانَ",
                                    quranAyah: 1, adhkarReleased: false,
                                    dailyTexts: [WaqarWidgetDailyText(localDay: today.localDay,
-                                                                     dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: "الصافات ١٠٠",
+                                                                     dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: "الصافات 100",
                                                                      duaIsQuran: true,
-                                                                     verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: "الشرح ٦")],
+                                                                     verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: "الشرح 6")],
                                    hijriDayOffset: 0)
     }
 }
 
 public extension WaqarArabic {
-    /// Clock time in the PRAYER LOCATION's zone with Arabic-Indic digits, e.g. "٣:٢٥ م".
+    /// Clock time in the PRAYER LOCATION's zone with Arabic-Indic digits, e.g. "3:25 م".
     static func time(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale

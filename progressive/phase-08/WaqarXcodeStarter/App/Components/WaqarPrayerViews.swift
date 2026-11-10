@@ -32,7 +32,7 @@ struct WaqarDayTimeEntry: Identifiable {
 }
 
 enum WaqarDates {
-    /// Today's Umm al-Qura Hijri date with weekday, e.g. "الاثنين ٥ جمادى الأولى ١٤٤٨ هـ".
+    /// Today's Umm al-Qura Hijri date with weekday, e.g. "الاثنين 5 جمادى الأولى 1448 هـ".
     /// Computed by iOS (Calendar.islamicUmmAlQura), corrected by the user's day offset (D29).
     static func hijriToday(timeZone: TimeZone, now: Date = .now) -> String {
         let shifted = now.addingTimeInterval(Double(WaqarHijriCalendar.savedOffset) * 86_400)
@@ -46,7 +46,7 @@ enum WaqarDates {
         return weekday + " " + formatter.string(from: shifted) + " هـ"
     }
 
-    /// Clock time in Saudi Arabic with Arabic-Indic digits, e.g. "١٢:١٠ م".
+    /// Clock time in Saudi Arabic with Arabic-Indic digits, e.g. "12:10 م".
     static func time(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = WaqarArabic.locale

@@ -66,13 +66,13 @@ final class LocalStateOnDeviceTests: XCTestCase {
     }
 
     func testArabicIndicDigitsAndTimesOnDevice() {
-        XCTAssertEqual(WaqarArabic.digits(604), "٦٠٤")
-        XCTAssertEqual(WaqarArabic.pages(3), "٣ صفحات")
+        XCTAssertEqual(WaqarArabic.digits(604), "604")
+        XCTAssertEqual(WaqarArabic.pages(3), "3 صفحات")
         let formatter = DateFormatter()
         formatter.locale = WaqarArabic.locale
         formatter.timeZone = riyadh
         formatter.dateFormat = "HH:mm"
-        XCTAssertEqual(formatter.string(from: date("2026-11-10T09:10:00Z")), "١٢:١٠")
+        XCTAssertEqual(formatter.string(from: date("2026-11-10T09:10:00Z")), "12:10")
     }
 
     func testDeepLinkRoutingOnDevice() {
