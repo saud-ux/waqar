@@ -93,12 +93,10 @@ struct QuranScreen: View {
             }
         }
         .onAppear {
-            // Apply a pending deep-nav route from HomeScreen's daily verse tap.
-            // onAppear fires after the NavigationStack is initialised, so the
-            // navigationDestination(item:) handler is guaranteed to be registered.
             if let pending = router.pendingQuranRoute {
                 router.pendingQuranRoute = nil
-                DispatchQueue.main.async { router.quranRoute = pending }
+                router.quranRoute = pending
+                return
             }
             guard !pickedInitialPage else { return }
             pickedInitialPage = true
