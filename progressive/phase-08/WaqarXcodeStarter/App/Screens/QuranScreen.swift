@@ -101,7 +101,9 @@ struct QuranScreen: View {
             // when the item is already set before the first render (lazy tab init). Re-trigger.
             if let pending = router.quranRoute {
                 router.quranRoute = nil
-                DispatchQueue.main.async { router.quranRoute = pending }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    router.quranRoute = pending
+                }
             }
         }
     }
