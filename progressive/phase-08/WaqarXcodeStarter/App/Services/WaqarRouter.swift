@@ -13,12 +13,11 @@ struct WaqarDuaSelection: Identifiable {
 @MainActor
 final class WaqarRouter: ObservableObject {
     @Published var tab: WaqarTab = .home
-    /// The Quran tab's navigation stack. Widget deep links and HomeScreen's daily verse set this
-    /// before switching tabs, so the Quran tab's NavigationStack is created with the route already
-    /// in its path and renders the reader deterministically on its first appearance. Item-based
-    /// navigation (navigationDestination(item:)) silently dropped that push when the Quran tab was
-    /// lazily created mid-session by a tap. In-tab NavigationLinks push onto this same path.
-    @Published var quranPath: [QuranRoute] = []
+    /// A reader route the Quran tab pushes once (cleared when the destination is dismissed).
+    /// HomeScreen's daily verse and widget deep links set this before the tab switch, so the
+    /// Quran tab's NavigationStack renders with the route already present and pushes the reader
+    /// on its first appearance.
+    @Published var quranRoute: QuranRoute?
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
@@ -34,10 +33,10 @@ final class WaqarRouter: ObservableObject {
     /// transition is the only one. Widget links keep their own routes (see `open`).
     func showQuranTabHome() {
         // Don't override a route already set for the tab (e.g. daily verse from HomeScreen).
-        guard quranPath.isEmpty, let route = quranTabHome?() else { return }
+        guard quranRoute == nil, let route = quranTabHome?() else { return }
         var transaction = Transaction()
         transaction.disablesAnimations = true
-        withTransaction(transaction) { quranPath = [route] }
+        withTransaction(transaction) { quranRoute = route }
     }
 
     func open(_ url: URL, readingPosition: WaqarQuranReadingPosition?) {
@@ -47,16 +46,16 @@ final class WaqarRouter: ObservableObject {
         dailyDuaSelection = nil
         switch link {
         case .quranPage(let page):
-            quranPath = [.reader(page: page, focus: nil)]
+            quranRoute = .reader(page: page, focus: nil)
         case .quranResume:
             // No saved position: the Quran tab itself is the honest destination.
-            quranPath = readingPosition.map {
-                [QuranRoute.reader(page: $0.pageNumber, focus: WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber))]
-            } ?? []
+            quranRoute = readingPosition.map {
+                QuranRoute.reader(page: $0.pageNumber, focus: WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber))
+            }
         case .tab(.quran):
             // waqar://quran and malformed Quran links (e.g. an out-of-range page) show the Quran tab
             // itself: any open reader closes, so no page is guessed or kept from an earlier link.
-            quranPath = []
+            quranRoute = nil
         case .prayerTimes:
             showPrayerTimes = true
         case .dailyDua(let day):

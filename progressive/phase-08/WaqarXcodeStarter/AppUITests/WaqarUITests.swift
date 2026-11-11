@@ -633,11 +633,23 @@ final class WaqarUITests: XCTestCase {
         launch()
         let verseCard = app.buttons["home.dailyVerse"]
         reveal(verseCard)
+        // The card is the last Home row and scrolls under the floating tab bar, where XCTest
+        // still reports it hittable but the tap lands on the bar. Scroll it clear first.
+        let tabBar = app.descendants(matching: .any)["home.tabBar"]
+        var scrolls = 0
+        while tabBar.exists && verseCard.frame.maxY > tabBar.frame.minY && scrolls < 5 {
+            app.swipeUp()
+            scrolls += 1
+        }
         // The official Quran may be content-gated on some test configurations.
         if verseCard.isEnabled {
             verseCard.tap()
             XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10),
-                          "daily verse routes into the Quran reader")
+                          "daily verse routes into the Quran reader (scrolls: \(scrolls), "
+                          + "card: \(verseCard.exists ? "\(verseCard.frame)" : "gone"), "
+                          + "bar: \(tabBar.exists ? "\(tabBar.frame)" : "gone"), "
+                          + "quran hub: \(app.buttons["reader.hub"].exists), "
+                          + "quran title: \(app.staticTexts["القرآن الكريم"].exists))")
         } else {
             XCTAssertTrue(verseCard.exists, "unavailable source stays honestly labelled")
         }

@@ -656,13 +656,11 @@ struct HomeScreen: View {
     private var dailyVerseCard: some View {
         Button {
             guard let verse = dailyVerse else { return }
-            // Open the exact ayah the same way a widget deep link does (WaqarRouter.open(_:)):
-            // seed the Quran tab's navigation path with the reader route, then switch tabs. A
-            // path-based NavigationStack renders a non-empty initial path deterministically, so
-            // the reader appears even though the lazy TabView creates the stack only now. This is
-            // a deep navigation into the reader, so — like a deep link — it switches without a reveal.
-            router.quranPath = [.reader(page: verse.page, focus: verse.key)]
-            router.tab = .quran
+            // Set the reader route before the tab switch, exactly as a deep link does
+            // (WaqarRouter.open(_:)): the Quran tab's NavigationStack renders with the
+            // route already present, so it pushes the reader on its first appearance.
+            router.quranRoute = .reader(page: verse.page, focus: verse.key)
+            open(.quran)
         } label: {
             VStack(alignment: .leading, spacing: 9) {
                 Text("آية اليوم")
