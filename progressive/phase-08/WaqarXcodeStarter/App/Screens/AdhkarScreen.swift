@@ -376,6 +376,7 @@ struct AdhkarScreen: View {
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
                 Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
+                    .accessibilityLabel(WaqarDhikrPresentation.title(for: item, in: selected))
                     .font(.footnote)
                     .foregroundStyle(P.muted)
                 if index == 0, selected == .morning || selected == .evening {
@@ -483,7 +484,8 @@ struct AdhkarScreen: View {
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
         let allDone = items.allSatisfy { count(of: $0) >= targetCount(for: $0) }
         let available = max(height - Self.dockClearance, 120)
-        return ScrollView(.vertical, showsIndicators: false) {
+        return VStack(spacing: 0) {
+            // Pinned header — always visible regardless of inner scroll position
             VStack(spacing: 16) {
                 Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
                     .font(.system(size: 38))
@@ -493,31 +495,39 @@ struct AdhkarScreen: View {
                     .font(.title3.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("adhkar.endNote")
-                dailyBoard
-                if let next = nextIncompleteSection {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85)) { selected = next }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("تابع: \(next.titleArabic)")
-                            Image(systemName: "arrow.left")
-                        }
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(P.onAccent)
-                        .padding(.horizontal, 18)
-                        .frame(minHeight: 46)
-                        .background(P.accent, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("adhkar.nextList")
-                }
             }
             .foregroundStyle(P.ink)
             .padding(.horizontal, 22)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity, minHeight: available)
+            .padding(.top, 24)
+            // Scrollable area for the board and next-list button
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 16) {
+                    dailyBoard
+                    if let next = nextIncompleteSection {
+                        Button {
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85)) { selected = next }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text("تابع: \(next.titleArabic)")
+                                Image(systemName: "arrow.left")
+                            }
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(P.onAccent)
+                            .padding(.horizontal, 18)
+                            .frame(minHeight: 46)
+                            .background(P.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("adhkar.nextList")
+                    }
+                }
+                .foregroundStyle(P.ink)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .frame(height: available)
         .frame(height: height, alignment: .top)
     }

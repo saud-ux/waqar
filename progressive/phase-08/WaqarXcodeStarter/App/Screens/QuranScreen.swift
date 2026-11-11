@@ -97,6 +97,12 @@ struct QuranScreen: View {
             guard !pickedInitialPage else { return }
             pickedInitialPage = true
             if let page = session.lastReadPage { requestedPage = page }
+            // navigationDestination(item:) on a newly-appearing NavigationStack may not fire
+            // when the item is already set before the first render (lazy tab init). Re-trigger.
+            if let pending = router.quranRoute {
+                router.quranRoute = nil
+                DispatchQueue.main.async { router.quranRoute = pending }
+            }
         }
     }
 
