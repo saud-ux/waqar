@@ -93,11 +93,6 @@ struct QuranScreen: View {
             }
         }
         .onAppear {
-            if let pending = router.pendingQuranRoute {
-                router.pendingQuranRoute = nil
-                router.quranRoute = pending
-                return
-            }
             guard !pickedInitialPage else { return }
             pickedInitialPage = true
             if let page = session.lastReadPage { requestedPage = page }

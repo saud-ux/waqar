@@ -656,9 +656,10 @@ struct HomeScreen: View {
     private var dailyVerseCard: some View {
         Button {
             guard let verse = dailyVerse else { return }
-            // Store the target before switching tabs; QuranScreen picks it up in
-            // onAppear once its NavigationStack is initialised (lazy TabView).
-            router.pendingQuranRoute = .reader(page: verse.page, focus: verse.key)
+            // Set the reader route before the tab switch, exactly as a deep link does
+            // (WaqarRouter.open(_:)): the Quran tab's NavigationStack renders with the
+            // route already present, so it pushes the reader on its first appearance.
+            router.quranRoute = .reader(page: verse.page, focus: verse.key)
             open(.quran)
         } label: {
             VStack(alignment: .leading, spacing: 9) {
