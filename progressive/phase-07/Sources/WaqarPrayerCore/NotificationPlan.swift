@@ -157,9 +157,7 @@ public struct WaqarNoticePlanner: Sendable {
         return "\(arabicDigits(m)) دقيقة"
     }
 
-    /// Decision D6: Arabic-Indic digits in dynamic values only (never in identifiers or keys).
-    public static func arabicDigits(_ value: Int) -> String {
-        let digits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
-        return String(String(value).map { c in c.wholeNumberValue.map { digits[$0] } ?? c })
-    }
+    /// Digits of dynamic values. Western digits since the owner's decision of 2026-11-10 (D46,
+    /// replaces D6); the name is kept so callers and tests stay as they are.
+    public static func arabicDigits(_ value: Int) -> String { String(value) }
 }

@@ -1,0 +1,252 @@
+<title>وقار — التصميم الموحّد</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Amiri+Quran&display=swap">
+<style>
+/* Layout: a short brief, the before/after palette, then a wall of phone frames that share one token set. */
+:root{
+  --ground:#E9E2D6; --ground-ink:#2B2A26; --ground-muted:#6A6358; --rule:#D5CCBC;
+  --page:#F5F0E8; --card:#FFFAF3; --ink:#25372B; --muted:#6B6459; --accent:#254D32; --on-accent:#FFF9EE;
+  --gold:#B5873F; --soft:#E1E5D5; --track:#E7DFD1; --chip:#EFE8DB; --gold-soft:#F3EAD6; --gold-ink:#6E5530;
+  --hero-top:#2B5A3C; --hero-bottom:#183F29; --on-hero:#FFF9EC; --hero-gold:#E3C995; --shadow:75,54,32;
+  --bezel:#1B1A18;
+  --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  --num:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --quran:"Amiri Quran","Traditional Arabic",serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --ground:#0B0A09; --ground-ink:#EEE8DF; --ground-muted:#ABA294; --rule:#2B2722;
+  --page:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --on-accent:#1A1407;
+  --gold:#D9B56E; --soft:#2A2620; --track:#2B2722; --chip:#24211D; --gold-soft:#3A3226; --gold-ink:#E3C995;
+  --hero-top:#3A3226; --hero-bottom:#1E1B17; --shadow:0,0,0; --bezel:#34302A; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --ground:#0B0A09; --ground-ink:#EEE8DF; --ground-muted:#ABA294; --rule:#2B2722;
+  --page:#121110; --card:#1C1A17; --ink:#EEE8DF; --muted:#ABA294; --accent:#D9B56E; --on-accent:#1A1407;
+  --gold:#D9B56E; --soft:#2A2620; --track:#2B2722; --chip:#24211D; --gold-soft:#3A3226; --gold-ink:#E3C995;
+  --hero-top:#3A3226; --hero-bottom:#1E1B17; --shadow:0,0,0; --bezel:#34302A; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ground-ink);font-family:var(--text);line-height:1.7;
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+header h1{font-family:var(--num);font-weight:700;font-size:clamp(26px,5vw,40px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:62ch;margin:8px 0 0;color:var(--ground-muted);font-size:16px}
+h2{font-family:var(--num);font-size:19px;margin:0 0 4px}
+.lede{color:var(--ground-muted);margin:0 0 16px;max-width:66ch;font-size:15px}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.pal>div{border:1px solid var(--rule);border-radius:16px;padding:14px;min-width:0}
+.pal b{display:block;font-size:14px}.pal small{color:var(--ground-muted);font-size:12.5px;display:block;margin-bottom:10px}
+.sw{display:flex;gap:6px}.sw i{flex:1;height:38px;border-radius:9px;border:1px solid rgba(0,0,0,.08)}
+.pal .now{border-color:var(--accent);border-width:2px}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
+.changes li{border-top:1px solid var(--rule);padding-top:10px;font-size:14.5px}
+.changes b{display:block}.changes span{color:var(--ground-muted)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:34px 22px;justify-items:center}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+figcaption{text-align:center;font-size:13.5px;color:var(--ground-muted);max-width:290px}
+figcaption b{display:block;color:var(--ground-ink);font-size:15px}
+/* ---- phone ---- */
+.ph{width:292px;max-width:100%;height:620px;border-radius:38px;background:var(--page);color:var(--ink);border:7px solid var(--bezel);
+  overflow:hidden;position:relative;display:flex;flex-direction:column;font-size:12px;line-height:1.5;
+  box-shadow:0 18px 40px rgba(var(--shadow),.22)}
+.sc{flex:1;overflow:hidden;padding:14px 12px 0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:var(--card);border-radius:20px;padding:12px;box-shadow:0 1px 1px rgba(var(--shadow),.05),0 6px 12px rgba(var(--shadow),.08)}
+.t1{font-size:25px;font-weight:700;line-height:1.3;margin:6px 4px 0}
+.pill,.num{white-space:nowrap}
+.mut{color:var(--muted)}.num{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:9px}.sp{flex:1}
+.ic{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.ic.f{background:var(--accent);color:var(--on-accent)}
+.ic svg,.tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:6px 12px;background:var(--soft);color:var(--accent);font-weight:600;font-size:11px}
+.pill.on{background:var(--accent);color:var(--on-accent)}.pill.q{background:var(--chip);color:var(--muted)}
+.pill.g{background:var(--gold-soft);color:var(--gold-ink)}
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--track);padding:7px 4px 14px;flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--muted)}
+.tab.on{color:var(--accent);font-weight:700}
+.tabs.float{margin:0 10px 10px;border:0;border-radius:24px;padding:6px;box-shadow:0 7px 15px rgba(var(--shadow),.18)}
+.tabs.float .tab{padding:6px 0;border-radius:17px;color:var(--ink)}.tabs.float .tab.on{background:var(--soft);color:var(--accent)}
+.hero{background:linear-gradient(160deg,var(--hero-top),var(--hero-bottom));color:var(--on-hero);border-radius:22px;padding:14px;position:relative}
+.hero .g{color:var(--hero-gold)}
+.bar{height:4px;border-radius:9px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.hr{height:1px;background:var(--track);margin:0 2px}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;text-align:center}
+.six div{border-radius:12px;padding:8px 0;font-size:10px}.six b{display:block;font-family:var(--num);font-size:11.5px}
+.six .on{background:var(--accent);color:var(--on-accent)}
+.q4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.q4 div{border-radius:18px;padding:16px 0 10px;text-align:center;font-weight:600;font-size:11.5px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.q4 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sky{border-radius:120px 120px 22px 22px;overflow:hidden;background:var(--card);box-shadow:0 6px 12px rgba(var(--shadow),.1)}
+.sky .up{height:120px;background:linear-gradient(#2A6896,#5B9AC3 50%,#A6CDE1 80%,#E2EEF1);position:relative}
+.sky .dn{background:linear-gradient(var(--hero-top),var(--hero-bottom));color:var(--on-hero);text-align:center;padding:10px 8px 14px}
+.ring{width:190px;height:190px;border-radius:50%;border:10px solid var(--track);margin:6px auto 0;position:relative;
+  background:repeating-conic-gradient(from -1deg,rgba(var(--shadow),.25) 0 .6deg,transparent .6deg 6deg) content-box}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--page)}
+.ring .zone{position:absolute;top:-10px;left:50%;width:26px;height:10px;margin-left:-13px;border-radius:9px;background:var(--gold)}
+.ring .nd{position:absolute;left:50%;top:50%;width:5px;height:104px;margin:-78px 0 0 -2.5px;border-radius:9px;
+  background:linear-gradient(var(--gold),rgba(181,135,63,.35));transform:rotate(24deg);transform-origin:50% 75%}
+.ring .nd::before{content:"";position:absolute;top:-16px;left:-8px;width:21px;height:23px;background:#141A19;border:1.5px solid #D8BD84;border-radius:3px;box-shadow:inset 0 6px 0 -2px #C9A45C}
+.ring .hub{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--accent);border:2.5px solid var(--on-accent)}
+.sheet{margin-top:auto;background:var(--page);border-radius:26px 26px 0 0;padding:10px 16px 20px;display:flex;flex-direction:column;gap:9px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.opt{border-radius:16px;padding:13px 14px;background:var(--card);font-weight:600;font-size:12.5px;box-shadow:0 4px 8px rgba(var(--shadow),.08)}
+.opt.p{background:var(--accent);color:var(--on-accent)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.verse{font-family:var(--quran);font-size:17px;line-height:2.1;text-align:center}
+a{color:inherit}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></symbol>
+<symbol id="hands" viewBox="0 0 24 24"><path d="M12 3l1.2 3.3L16.5 7.5l-3.3 1.2L12 12l-1.2-3.3L7.5 7.5l3.3-1.2zM5 14l.8 2.2L8 17l-2.2.8L5 20l-.8-2.2L2 17l2.2-.8zM18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+<symbol id="qibla" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l3.5 9L12 13l-3.5 2z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+<symbol id="mosque" viewBox="0 0 24 24"><path d="M4 20V10M20 20V10M3 20h18M7 20v-6a5 5 0 0 1 10 0v6M12 6V4M4 10l0-2M20 10l0-2"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
+<symbol id="half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M8 5h8"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+</defs></svg>
+
+<div class="wrap" dir="rtl" lang="ar">
+<header>
+  <h1>وقار بتصميم واحد في كل الشاشات</h1>
+  <p>كانت الرئيسية بعاجيّها الدافئ تختلف عن بقية التبويبات المائلة للأخضر المائي، وشاشات الإعدادات بلوحة ثالثة. المقترح: كل الشاشات تستخدم لوحة الرئيسية المعتمدة، والوضع الداكن يبقى «فحمي دافئ». هذا مقترح للاختيار، ولم يُطبَّق في التطبيق. الأوقات والأرقام في الصور أمثلة للعرض فقط.</p>
+</header>
+
+<section>
+  <h2>لوحة الألوان: من ثلاث إلى واحدة</h2>
+  <p class="lede">الترتيب في كل صف: خلفية الصفحة، البطاقة، النص، النص الثانوي، اللون الأساسي.</p>
+  <div class="pal">
+    <div><b>قبل · الرئيسية</b><small>عاجي دافئ</small><div class="sw"><i style="background:#F5F0E8"></i><i style="background:#FFF9F2"></i><i style="background:#25372B"></i><i style="background:#766E63"></i><i style="background:#254D32"></i></div></div>
+    <div><b>قبل · القرآن والأذكار والقبلة والمزيد</b><small>أخضر مائي وبطاقات بيضاء</small><div class="sw"><i style="background:#F1F5F3"></i><i style="background:#FFFFFF"></i><i style="background:#16302A"></i><i style="background:#526C65"></i><i style="background:#2C6A5B"></i></div></div>
+    <div><b>قبل · الإعدادات</b><small>لوحة ثالثة أقدم</small><div class="sw"><i style="background:#F8F6EF"></i><i style="background:#FFFDF8"></i><i style="background:#243F31"></i><i style="background:#718573"></i><i style="background:#294936"></i></div></div>
+    <div class="now"><b>المقترح · كل الشاشات</b><small>عاجي وقار، بتباين نص أعلى</small><div class="sw"><i style="background:#F5F0E8"></i><i style="background:#FFFAF3"></i><i style="background:#25372B"></i><i style="background:#6B6459"></i><i style="background:#254D32"></i></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>الشاشات</h2>
+  <p class="lede">غيّر مظهر الصفحة بين الفاتح والداكن لترى الوضعين. بنية كل شاشة ومحتواها كما اعتمدتَها؛ المقترح يغيّر اللون والظلال وشريط التبويبات والعناوين.</p>
+  <div class="wall">
+
+  <figure><div class="ph">
+    <div style="height:205px;background:url(data:image/jpeg;base64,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) center/cover;flex:none;position:relative">
+      <div style="position:absolute;inset:0;background:linear-gradient(rgba(245,229,216,.8),rgba(245,229,216,.3) 45%,transparent)"></div>
+      <div class="row" style="position:relative;padding:14px 12px 0;color:#254D32">
+        <span class="pill" style="background:rgba(255,250,243,.9);color:#25372B">الرياض ▾</span><span class="sp"></span>
+        <b style="font-size:20px">وقار</b><span class="sp"></span>
+        <span class="ic" style="border-radius:50%;background:rgba(255,250,243,.9);color:#254D32"><svg><use href="#bell"/></svg></span>
+        <span class="ic" style="border-radius:50%;background:#254D32;color:#FFF9EE"><svg><use href="#list"/></svg></span>
+      </div>
+      <div style="position:relative;padding:6px 14px;color:#25372B;font-weight:600;font-size:11px">الثلاثاء ٢٩ جمادى الأولى ١٤٤٨ هـ</div>
+    </div>
+    <div class="sc" style="padding-top:0;margin-top:-34px;position:relative">
+      <div class="card row" style="padding:14px"><div><div class="mut">الصلاة القادمة</div><b style="font-size:24px;color:var(--accent)">العصر</b><div style="margin-top:6px"><span class="pill">عرض مواقيت الصلاة</span></div></div><span class="sp"></span>
+        <div><div style="font-weight:600">متبقي للصلاة</div><div class="num" style="font-size:20px;color:var(--accent)">٠١:٢٤:٠٨</div><div class="mut" style="font-size:10px;margin-top:8px">الأذان ٢:٥٥ م</div></div></div>
+      <div class="card six" style="padding:7px"><div>الفجر<b>٤:٥٢</b></div><div>الشروق<b>٦:١٢</b></div><div>الظهر<b>١١:٣٨</b></div><div class="on">العصر<b>٢:٥٥</b></div><div>المغرب<b>٥:٠٦</b></div><div>العشاء<b>٦:٣٦</b></div></div>
+      <div class="q4"><div style="background:var(--accent);color:var(--on-accent)"><svg><use href="#book"/></svg>القرآن</div><div style="background:var(--gold-soft);color:var(--ink)"><svg><use href="#hands"/></svg>الأذكار</div><div style="background:var(--soft);color:var(--accent)"><svg><use href="#qibla"/></svg>القبلة</div><div style="background:var(--chip);color:var(--accent)"><svg><use href="#mosque"/></svg>المساجد</div></div>
+      <div class="card"><div class="mut">متابعة القراءة</div><b style="font-size:15px">الكهف</b><div class="mut" style="margin:2px 0 6px">الصفحة ٢٩٥ من ٦٠٤</div><div class="bar"><i style="width:49%"></i></div></div>
+    </div>
+    <div class="tabs float"><div class="tab on"><svg><use href="#home"/></svg>الرئيسية</div><div class="tab"><svg><use href="#book"/></svg>القرآن</div><div class="tab"><svg><use href="#hands"/></svg>الأذكار</div><div class="tab"><svg><use href="#qibla"/></svg>القبلة</div><div class="tab"><svg><use href="#grid"/></svg>المزيد</div></div>
+  </div><figcaption><b>الرئيسية</b>تصميمك المعتمد كما هو. صار هو المرجع لبقية الشاشات، وخلفيته في الداكن تطابق باقي التبويبات.</figcaption></figure>
+
+  <figure><div class="ph"><div class="sc">
+      <div class="row" style="margin:0 2px"><div><div class="t1" style="margin:0;font-size:22px">القرآن الكريم</div><div class="mut">قراءة واستماع لكتاب الله</div><span class="pill g" style="margin-top:5px;padding:3px 10px">رواية حفص عن عاصم</span></div></div>
+      <div class="card row" style="padding:5px;gap:4px"><span class="pill q" style="flex:1;justify-content:center;background:none;color:var(--ink);padding:10px">التلاوات</span><span class="pill on" style="flex:1;justify-content:center;padding:10px;border-radius:16px">القراءة</span></div>
+      <div class="hero" style="outline:1px solid rgba(227,201,149,.55);outline-offset:-6px"><div class="g" style="font-weight:600">متابعة القراءة</div><b style="font-size:22px">سورة الكهف</b><div style="opacity:.9;font-size:11px">آخر موضع: الآية ١٠ · الصفحة ٢٩٥ · الجزء ١٥</div>
+        <span class="pill" style="background:var(--hero-gold);color:#173B32;margin:10px 0;padding:9px 14px;font-weight:700">تابع من الصفحة ٢٩٥ ‹</span>
+        <div class="bar" style="background:rgba(255,255,255,.18)"><i style="width:38%;background:var(--hero-gold)"></i></div><div style="font-size:10px;opacity:.88;margin-top:4px">٢٣٠ من ٦٠٤ صفحات مؤكدة</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div class="card row"><span class="ic"><svg><use href="#list"/></svg></span><b>فهرس السور</b></div><div class="card row"><span class="ic"><svg><use href="#search"/></svg></span><b>البحث</b></div>
+        <div class="card row"><span class="ic"><svg><use href="#mark"/></svg></span><b>العلامات المرجعية</b></div><div class="card row"><span class="ic"><svg><use href="#stack"/></svg></span><b>الختمة</b></div></div>
+      <div class="card"><b>العلامات المرجعية</b><div class="row" style="margin-top:8px"><span class="ic" style="background:var(--gold);color:#fff"><svg><use href="#mark"/></svg></span><div><b>يس · الآية ١</b><div class="mut">الصفحة ٤٤٠</div></div></div></div>
+    </div>
+    <div class="tabs"><div class="tab"><svg><use href="#home"/></svg>الرئيسية</div><div class="tab on"><svg><use href="#book"/></svg>القرآن</div><div class="tab"><svg><use href="#hands"/></svg>الأذكار</div><div class="tab"><svg><use href="#qibla"/></svg>القبلة</div><div class="tab"><svg><use href="#grid"/></svg>المزيد</div></div>
+  </div><figcaption><b>القرآن</b>الخلفية والبطاقات بالعاجي بدل الأبيض المائي، وبطاقة المتابعة بأخضر الرئيسية نفسه.</figcaption></figure>
+
+  <figure><div class="ph"><div class="sc">
+      <div class="t1" style="font-size:19px">الأذكار</div>
+      <div class="row" style="gap:6px"><span class="pill on">أذكار الصباح</span><span class="pill" style="background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--track)">أذكار المساء</span><span class="pill" style="background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--track)">بعد الصلاة</span></div>
+      <div class="row"><div><div class="mut">أنجزت ٣ من ٢٣</div><b>الذكر ٤/٢٣</b></div><div class="bar sp"><i style="width:13%"></i></div></div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px">
+        <div style="font-size:18px;line-height:2.1;text-align:center;font-weight:500">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</div>
+        <div class="mut" style="text-align:center">مرة واحدة</div></div>
+      <div class="card row" style="border-radius:26px;margin-bottom:10px"><span class="pill q">السابق</span><span class="sp"></span><div style="width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center" class="num"><span style="font-size:17px">٠/١</span></div><span class="sp"></span><span class="pill q">التالي</span></div>
+    </div>
+    <div class="tabs"><div class="tab"><svg><use href="#home"/></svg>الرئيسية</div><div class="tab"><svg><use href="#book"/></svg>القرآن</div><div class="tab on"><svg><use href="#hands"/></svg>الأذكار</div><div class="tab"><svg><use href="#qibla"/></svg>القبلة</div><div class="tab"><svg><use href="#grid"/></svg>المزيد</div></div>
+  </div><figcaption><b>الأذكار</b>وضع التركيز كما هو، بألوان اللوحة الموحّدة. شريط التبويبات صار بلون البطاقات بدل الرمادي الافتراضي.</figcaption></figure>
+
+  <figure><div class="ph"><div class="sc" style="align-items:stretch">
+      <div class="t1">القبلة</div>
+      <div class="mut" style="text-align:center">الرياض</div>
+      <div class="ring"><span class="zone"></span><span class="nd"></span><span class="hub"></span></div>
+      <div style="text-align:center;margin-top:6px"><b style="font-size:18px">الكعبة إلى يمينك</b><div style="color:var(--gold);font-weight:700">استدر يمينًا ٢٤°</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="card" style="text-align:center"><b style="font-size:16px">٢٤٤°</b><div class="mut">اتجاه القبلة</div></div><div class="card" style="text-align:center"><b style="font-size:16px">٧٩٠ كم</b><div class="mut">المسافة إلى مكة</div></div></div>
+      <div class="mut" style="text-align:center;font-size:11px">أمسك الهاتف مستويًا ثم استدر حتى يصل السهم إلى أعلى الحلقة وتستقر الكعبة فيه.</div>
+    </div>
+    <div class="tabs"><div class="tab"><svg><use href="#home"/></svg>الرئيسية</div><div class="tab"><svg><use href="#book"/></svg>القرآن</div><div class="tab"><svg><use href="#hands"/></svg>الأذكار</div><div class="tab on"><svg><use href="#qibla"/></svg>القبلة</div><div class="tab"><svg><use href="#grid"/></svg>المزيد</div></div>
+  </div><figcaption><b>القبلة</b>العنوان صار كبيرًا في جهة البداية مثل «القرآن» و«المزيد»، بدل عنوان صغير في الوسط. الحلقة والإرشاد دون تغيير.</figcaption></figure>
+
+  <figure><div class="ph"><div class="sc">
+      <div class="t1">المزيد</div>
+      <div class="hero row"><div style="background:var(--on-hero);color:#25372B;border-radius:12px;width:62px;text-align:center;padding:6px 0;flex:none"><div style="font-size:9px;color:#6E5530">الثلاثاء</div><div class="num" style="font-size:24px;line-height:1.2">٢٩</div></div><div><b style="font-size:15px">جمادى الأولى ١٤٤٨ هـ</b><div class="g" style="font-size:11px">التقويم الهجري · أم القرى</div></div></div>
+      <div class="card" style="padding:4px 12px">
+        <div class="row" style="padding:9px 0"><span class="ic f"><svg><use href="#clock"/></svg></span><div><b>مواقيت الصلاة</b><div class="mut" style="font-size:10.5px">صلوات اليوم وتسجيل الأداء</div></div></div><div class="hr"></div>
+        <div class="row" style="padding:9px 0"><span class="ic f"><svg><use href="#pin"/></svg></span><div><b>الصلاة والموقع</b><div class="mut" style="font-size:10.5px">الرياض</div></div></div><div class="hr"></div>
+        <div class="row" style="padding:9px 0"><span class="ic f" style="background:#B5873F;color:#fff"><svg><use href="#bell"/></svg></span><div><b>الإشعارات</b><div class="mut" style="font-size:10.5px">مسموح · المجدول الآن: ١٢</div></div></div><div class="hr"></div>
+        <div class="row" style="padding:9px 0"><span class="ic f" style="background:#5C5246;color:#fff"><svg><use href="#half"/></svg></span><div><b>المظهر</b><div class="mut" style="font-size:10.5px">تلقائي</div></div></div><div class="hr"></div>
+        <div class="row" style="padding:9px 0"><span class="ic f" style="background:#4F6F8F;color:#fff"><svg><use href="#doc"/></svg></span><div><b>المصادر والتراخيص</b><div class="mut" style="font-size:10.5px">القرآن، الأذكار، المدن والخطوط</div></div></div>
+      </div>
+      <div class="card row"><span class="ic f" style="background:#2B4E66;color:#fff"><svg><use href="#moon"/></svg></span><div><b>رمضان</b><div class="mut" style="font-size:10.5px">عدّاد الإفطار وخطة الختمة</div></div></div>
+    </div>
+    <div class="tabs"><div class="tab"><svg><use href="#home"/></svg>الرئيسية</div><div class="tab"><svg><use href="#book"/></svg>القرآن</div><div class="tab"><svg><use href="#hands"/></svg>الأذكار</div><div class="tab"><svg><use href="#qibla"/></svg>القبلة</div><div class="tab on"><svg><use href="#grid"/></svg>المزيد</div></div>
+  </div><figcaption><b>المزيد</b>القائمة نفسها على بطاقات عاجية بظل دافئ. شاشات الإعدادات المفتوحة منها صارت بالخلفية نفسها.</figcaption></figure>
+
+  <figure><div class="ph"><div class="sc">
+      <div class="row" style="margin:4px 2px 0"><div><b style="font-size:19px">الرياض</b><div class="mut" style="font-size:11px">الثلاثاء ٢٩ جمادى الأولى ١٤٤٨ هـ</div></div><span class="sp"></span><span class="pill" style="background:var(--card)">الإعدادات</span></div>
+      <div class="sky"><div class="up"><span style="position:absolute;left:50%;top:26px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#FFF2C6;box-shadow:0 0 0 12px rgba(255,246,216,.3)"></span></div>
+        <div class="dn"><div class="g" style="color:var(--hero-gold);font-size:11px">الصلاة القادمة</div><b style="font-size:22px">العصر</b><div class="num" style="font-size:22px">١:٢٤:٠٨</div><div style="opacity:.85;font-size:11px">تدخل ٢:٥٥ م</div></div></div>
+      <div class="card row"><b>أُدّيت اليوم: ٢ من ٥</b><span class="sp"></span><span style="display:flex;gap:4px"><i style="width:20px;height:6px;border-radius:9px;background:var(--accent)"></i><i style="width:20px;height:6px;border-radius:9px;background:var(--accent)"></i><i style="width:20px;height:6px;border-radius:9px;background:var(--track)"></i><i style="width:20px;height:6px;border-radius:9px;background:var(--track)"></i><i style="width:20px;height:6px;border-radius:9px;background:var(--track)"></i></span></div>
+      <div class="card" style="padding:2px 12px">
+        <div class="row" style="padding:8px 0"><span class="ic"><svg><use href="#sun"/></svg></span><b>الظهر</b><span class="sp"></span><span class="num">١١:٣٨ ص</span><span class="pill on">✓ أُدّيت</span></div><div class="hr"></div>
+        <div class="row" style="padding:8px 0"><span class="ic f"><svg><use href="#sun"/></svg></span><b>العصر</b><span class="pill" style="padding:2px 8px">القادمة</span><span class="sp"></span><span class="num">٢:٥٥ م</span><span class="pill q">○ أُدّيت</span></div><div class="hr"></div>
+        <div class="row" style="padding:8px 0"><span class="ic"><svg><use href="#moon"/></svg></span><b>المغرب</b><span class="sp"></span><span class="num">٥:٠٦ م</span><span class="pill q">○ أُدّيت</span></div>
+      </div>
+    </div>
+  </div><figcaption><b>مواقيت الصلاة</b>«السماء والمسار» كما هي؛ البطاقات والأزرار بألوان اللوحة الموحّدة.</figcaption></figure>
+
+  <figure><div class="ph"><div class="dim"></div>
+    <div class="sheet" style="position:relative">
+      <i style="width:36px;height:5px;border-radius:9px;background:var(--track);align-self:center"></i>
+      <span class="ic f" style="width:46px;height:46px;border-radius:15px"><svg style="width:22px;height:22px"><use href="#pin"/></svg></span>
+      <b style="font-size:19px">مواقيت الصلاة في مدينتك</b>
+      <div class="mut">اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة.</div>
+      <div class="opt p">تحديد الموقع أثناء الاستخدام</div>
+      <div class="opt">السماح بالتحديثات أثناء السفر (دائمًا)</div>
+      <div class="mut" style="font-size:10.5px">مع «دائمًا» قد يحدّث iOS مدينتك بعد السفر، دون ضمان تحديث فوري.</div>
+      <div class="opt">اختيار المدينة يدويًا</div>
+      <div class="mut" style="text-align:center;font-weight:600;padding:6px">ليس الآن</div>
+    </div>
+  </div><figcaption><b>اختيار الموقع عند أول تشغيل</b>أُعيد تصميمها: أيقونة وعنوان، وكل خيار بطاقة واضحة بدل أزرار النظام الرمادية. النصوص نفسها.</figcaption></figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>ما الذي سيتغيّر إن اخترته</h2>
+  <ul class="changes">
+    <li><b>لوحة واحدة</b><span>اللوحات الثلاث تأخذ الآن قيم الرئيسية المعتمدة في الوضع الفاتح.</span></li>
+    <li><b>نص ثانوي أوضح</b><span>لون النص الثانوي صار أغمق ليبلغ تباين القراءة المطلوب على العاجي.</span></li>
+    <li><b>ظلال دافئة</b><span>ظلال البطاقات بنيّة خفيفة كالرئيسية بدل الأخضر البارد، وبطاقات الإعدادات بظل بدل الإطار.</span></li>
+    <li><b>شريط التبويبات</b><span>الشريط الأصلي في غير الرئيسية بلون البطاقات وألوان اللوحة.</span></li>
+    <li><b>عنوان القبلة</b><span>كبير في جهة البداية حين تكون تبويبًا، وفي الوسط مع زر الرجوع حين تُفتح من شاشة أخرى.</span></li>
+    <li><b>ورقة اختيار الموقع</b><span>تصميم جديد بالنصوص والترتيب أنفسهما.</span></li>
+  </ul>
+</section>
+</div>

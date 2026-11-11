@@ -64,7 +64,7 @@ struct RamadanScreen: View {
                             ProgressView(value: fraction)
                                 .tint(Color(hex: 0xE3C995))
                                 .accessibilityLabel("مضى من الصيام")
-                                .accessibilityValue(WaqarArabic.digits(Int(fraction * 100)) + "٪")
+                                .accessibilityValue(WaqarArabic.digits(Int(fraction * 100)) + "%")
                         }
                     }
                 }
@@ -160,7 +160,7 @@ struct RamadanScreen: View {
                 ProgressView(value: min(1, Double(doneDays) / 30))
                     .tint(P.accent)
                     .accessibilityLabel("أيام الورد المكتملة")
-                    .accessibilityValue("\(WaqarArabic.digits(doneDays)) من ٣٠")
+                    .accessibilityValue("\(WaqarArabic.digits(doneDays)) من 30")
             } else {
                 Text("يُقسَّم المصحف على أيام رمضان، ويظهر ورد كل يوم هنا عند دخول الشهر.")
                     .font(.caption)

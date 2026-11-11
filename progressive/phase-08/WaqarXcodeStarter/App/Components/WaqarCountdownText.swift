@@ -7,8 +7,17 @@ import WaqarPresentationCore
 struct WaqarCountdownText: View {
     let target: Date
     let font: Font
+    /// Western digits «01:25:45»: everywhere since the owner's decision of 2026-11-10 (D46).
+    var western = true
 
     private static let digits = Array("٠١٢٣٤٥٦٧٨٩")
+    private static let westernDigits = Array("0123456789")
+
+    /// «HH:MM:SS» with Western digits.
+    static func westernClock(_ seconds: Int) -> String {
+        let total = max(0, seconds)
+        return [total / 3600, total / 60 % 60, total % 60].map { $0 < 10 ? "0\($0)" : "\($0)" }.joined(separator: ":")
+    }
 
     /// «HH:MM:SS» with Arabic-Indic digits.
     static func clock(_ seconds: Int) -> String {
@@ -33,7 +42,7 @@ struct WaqarCountdownText: View {
         TimelineView(.periodic(from: start, by: 1)) { context in
             let seconds = max(0, Int(target.timeIntervalSince(context.date).rounded()))
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                ForEach(Array(Self.clock(seconds).enumerated()), id: \.offset) { _, character in
+                ForEach(Array((western ? Self.westernClock(seconds) : Self.clock(seconds)).enumerated()), id: \.offset) { _, character in
                     cell(character)
                 }
             }
@@ -48,7 +57,7 @@ struct WaqarCountdownText: View {
     @ViewBuilder private func cell(_ character: Character) -> some View {
         if character.isNumber {
             ZStack {
-                ForEach(Self.digits, id: \.self) { Text(String($0)).hidden() }
+                ForEach(western ? Self.westernDigits : Self.digits, id: \.self) { Text(String($0)).hidden() }
                 Text(String(character))
             }
         } else {

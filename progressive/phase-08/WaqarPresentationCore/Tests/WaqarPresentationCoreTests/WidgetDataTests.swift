@@ -155,14 +155,15 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(WaqarWidgetTimeline.relevance(for: nil, at: Date()), 0)
     }
 
-    func testTimesAreFormattedInTheLocationsZoneWithArabicIndicDigits() {
+    func testTimesAreFormattedInTheLocationsZone() {
         let instant = date("2026-10-26T11:55:00Z")
         let riyadhTime = WaqarArabic.time(instant, timeZone: riyadh)
         let tokyoTime = WaqarArabic.time(instant, timeZone: TimeZone(identifier: "Asia/Tokyo")!)
         // 11:55 UTC is 2:55 pm in Riyadh and 8:55 pm in Tokyo (separators may carry direction marks).
-        XCTAssertTrue(riyadhTime.contains("٢") && riyadhTime.contains("٥٥") && !riyadhTime.contains("٨"), riyadhTime)
-        XCTAssertTrue(tokyoTime.contains("٨") && tokyoTime.contains("٥٥") && !tokyoTime.contains("٢"), tokyoTime)
-        XCTAssertFalse(riyadhTime.unicodeScalars.contains { (48...57).contains($0.value) }, "no Western digits")
+        // D46: Western digits are used everywhere (ar_SA@numbers=latn).
+        XCTAssertTrue(riyadhTime.contains("2") && riyadhTime.contains("55") && !riyadhTime.contains("8"), riyadhTime)
+        XCTAssertTrue(tokyoTime.contains("8") && tokyoTime.contains("55") && !tokyoTime.contains("2"), tokyoTime)
+        XCTAssertFalse(riyadhTime.unicodeScalars.contains { (0x0660...0x0669).contains($0.value) }, "no Arabic-Indic digits")
     }
 
     func testGallerySampleIsMarkedAndNeverClaimsReleasedAdhkar() {
@@ -176,9 +177,9 @@ final class WidgetDataTests: XCTestCase {
 
     func testDailyTextFollowsTheLocationsDayAndIsAbsentWhenNotWritten() {
         var s = snapshot
-        s.dailyTexts = [WaqarWidgetDailyText(localDay: "2026-10-26", dua: "أ", duaReference: "١", duaIsQuran: true,
-                                             verse: "ب", verseReference: "٢"),
-                        WaqarWidgetDailyText(localDay: "2026-10-27", dua: "ج", duaReference: "٣", duaIsQuran: false,
+        s.dailyTexts = [WaqarWidgetDailyText(localDay: "2026-10-26", dua: "أ", duaReference: "1", duaIsQuran: true,
+                                             verse: "ب", verseReference: "2"),
+                        WaqarWidgetDailyText(localDay: "2026-10-27", dua: "ج", duaReference: "3", duaIsQuran: false,
                                              verse: nil, verseReference: nil)]
         // 21:30 UTC on the 26th is already the 27th in Riyadh.
         XCTAssertEqual(WaqarWidgetTimeline.dailyText(in: s, at: date("2026-10-26T20:00:00Z"))?.dua, "أ")

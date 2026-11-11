@@ -2,69 +2,56 @@ import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// Owner-approved prayer-settings design 05, refined to the final three-screen reference.
-/// Overview contains six UNIQUE entrances. Current values and today's schedule are READ-ONLY
-/// previews, not a duplicated list of the same actions or unapproved settings.
+/// Prayer settings, option «ب — قائمة ملوّنة» of docs/design-proposals/2026-11-10-prayer-settings/
+/// (owner, 2026-11-10, D49; replaces the tile layout of D44). A compact summary of the saved
+/// settings, the six UNIQUE entrances as one list with coloured icons and each one's current
+/// value, and today's real times as a quiet READ-ONLY strip. No setting is added or duplicated.
 struct PrayerSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private let columnGap: CGFloat = 10
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: columnGap),
-              count: typeSize.isAccessibilitySize ? 1 : 3)
-    }
+    private typealias P = WaqarHorizonPalette
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 14) {
                 PrayerSettingsCurrentHero()
                     .accessibilityIdentifier("settings.placeSummary")
 
-                LazyVGrid(columns: columns, spacing: 10) {
-                    NavigationLink {
-                        PrayerLocationSettingsView()
-                    } label: {
-                        shortcut("الموقع", symbol: "mappin.and.ellipse", detail: "المدينة والمنطقة")
+                VStack(spacing: 0) {
+                    NavigationLink { PrayerLocationSettingsView() } label: {
+                        row("الموقع", detail: locationDetail, symbol: "mappin.and.ellipse", top: 0x3F8A63, bottom: 0x1F4A35)
                     }
                     .accessibilityIdentifier("settings.location")
-
-                    NavigationLink {
-                        PrayerTimesSettingsView()
-                    } label: {
-                        shortcut("مواقيت الصلاة", symbol: "clock", detail: "الحساب والمواقيت")
+                    divider
+                    NavigationLink { PrayerTimesSettingsView() } label: {
+                        row("مواقيت الصلاة", detail: calculationDetail, symbol: "clock", top: 0xD6A954, bottom: 0xA5742C)
                     }
                     .accessibilityIdentifier("settings.prayerTimes")
-
-                    NavigationLink {
-                        NotificationSettingsView()
-                    } label: {
-                        shortcut("التنبيهات", symbol: "bell", detail: "الأذان والإقامة")
+                    divider
+                    NavigationLink { NotificationSettingsView() } label: {
+                        row("التنبيهات", detail: notificationDetail, symbol: "bell", top: 0xE0858A, bottom: 0xB04E63)
                     }
                     .accessibilityIdentifier("settings.notifications")
-
-                    NavigationLink {
-                        PrayerFocusGuideView()
-                    } label: {
-                        shortcut("وضع التركيز", symbol: "moon.stars", detail: "الهدوء وقت الصلاة")
+                    divider
+                    NavigationLink { PrayerFocusGuideView() } label: {
+                        row("وضع التركيز", detail: "إرشادات الهدوء وقت الصلاة", symbol: "moon.stars", top: 0x5B5FA3, bottom: 0x2D2F66)
                     }
                     .accessibilityIdentifier("settings.focus")
-
-                    NavigationLink {
-                        PrayerSoundInfoView()
-                    } label: {
-                        shortcut("صوت الأذان", symbol: "speaker.wave.2", detail: "الصوت المتاح")
+                    divider
+                    NavigationLink { PrayerSoundInfoView() } label: {
+                        row("صوت الأذان", detail: "الصوت المتاح", symbol: "speaker.wave.2", top: 0x58B0AC, bottom: 0x27727A)
                     }
                     .accessibilityIdentifier("settings.sound")
-
-                    NavigationLink {
-                        PrayerAdvancedSettingsView()
-                    } label: {
-                        shortcut("إعدادات متقدمة", symbol: "slider.horizontal.3", detail: "الإقامة والدقة")
+                    divider
+                    NavigationLink { PrayerAdvancedSettingsView() } label: {
+                        row("إعدادات متقدمة", detail: "الإقامة وخطوط العرض العليا", symbol: "slider.horizontal.3", top: 0xC39A72, bottom: 0x87592F)
                     }
                     .accessibilityIdentifier("settings.advanced")
                 }
                 .buttonStyle(.plain)
+                .background(P.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .shadow(color: P.shadow.opacity(0.05), radius: 1, y: 1)
+                .shadow(color: P.shadow.opacity(0.08), radius: 12, y: 6)
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("settings.shortcuts")
 
                 PrayerSettingsTodayPreview()
@@ -74,46 +61,75 @@ struct PrayerSettingsView: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
         }
-        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .background(P.page.ignoresSafeArea())
         .navigationTitle("إعدادات الصلاة")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func shortcut(_ name: String, symbol: String, detail: String) -> some View {
-        VStack(spacing: 9) {
+    private var divider: some View { Divider().overlay(P.track).padding(.leading, 68) }
+
+    /// One entrance: a coloured icon, the name, the value saved now, and a chevron.
+    private func row(_ name: String, detail: String, symbol: String, top: UInt32, bottom: UInt32) -> some View {
+        HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 26, weight: .regular))
-                .foregroundStyle(WaqarPalette.forest)
-                .frame(height: 34)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color.white)
+                .frame(width: 42, height: 42)
+                .background(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 .accessibilityHidden(true)
-            Text(name)
-                .font(.system(size: 13, weight: .semibold))
-                .lineLimit(2)
-                .minimumScaleFactor(0.72)
-                .multilineTextAlignment(.center)
-            Text(detail)
-                .font(.system(size: 10))
-                .foregroundStyle(WaqarPalette.muted)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-                .multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(P.ink)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(P.muted)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.left")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(P.muted)
+                .accessibilityHidden(true)
         }
-        .foregroundStyle(WaqarPalette.ink)
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 112 : 105)
-        .padding(.horizontal, 5)
-        .padding(.vertical, 7)
-        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20)
-            .stroke(WaqarPalette.sand.opacity(0.47), lineWidth: 0.7))
-        .shadow(color: WaqarPalette.forestDeep.opacity(0.07), radius: 8, y: 4)
-        .contentShape(RoundedRectangle(cornerRadius: 20))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
+
+    // MARK: Current values (read from the saved settings; nothing is invented)
+
+    private var locationDetail: String {
+        guard let city = session.city else { return "لم يُحدّد الموقع بعد" }
+        return city + " · " + (session.locationMode == .automatic ? "تلقائي" : "مدينة مختارة")
+    }
+
+    private var calculationDetail: String {
+        switch session.methodResolution {
+        case .resolved(let method, _): return method.arabicName
+        case .needsUserChoice: return "يلزم اختيار طريقة الحساب"
+        }
+    }
+
+    private var notificationDetail: String {
+        switch session.notificationAuthorization {
+        case .notDetermined: return "لم يُطلب الإذن بعد"
+        case .denied: return "متوقفة من إعدادات iOS"
+        default:
+            let count = session.enabledNoticeKinds.count
+            return count == 0 ? "لا تنبيهات مفعّلة" : "المفعّل الآن: \(count)"
+        }
+    }
 }
 
-/// A calm mosque panorama and a truthful snapshot of the currently saved settings.
-/// It has no competing navigation buttons: all navigation lives in the six tiles below.
+/// A truthful snapshot of the currently saved settings: the city, and the method, how the place
+/// was set and its time zone as tags. No navigation of its own: that lives in the list below.
 private struct PrayerSettingsCurrentHero: View {
     @EnvironmentObject private var session: WaqarSession
 
@@ -135,135 +151,119 @@ private struct PrayerSettingsCurrentHero: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            WaqarSkyline()
-                .frame(height: 232)
-            LinearGradient(
-                colors: [.clear, WaqarPalette.forestDeep.opacity(0.15),
-                         WaqarPalette.forestDeep.opacity(0.95)],
-                startPoint: .top, endPoint: .bottom
-            )
-            VStack(alignment: .leading, spacing: 8) {
-                Label("إعداداتك الحالية", systemImage: "checkmark.seal")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(WaqarPalette.sand)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(session.city ?? "حدّد المدينة")
-                        .font(.title3.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    Text(locationDetail)
-                        .font(.caption2)
-                        .lineLimit(1)
-                }
-                HStack(spacing: 6) {
-                    Image(systemName: "slider.horizontal.3")
-                    Text(calculation).lineLimit(2)
-                }
-                .font(.caption)
-                .foregroundStyle(Color.white.opacity(0.88))
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("إعداداتك الحالية")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color(hex: 0xE3C995))
+            Text(session.city ?? "حدّد المدينة")
+                .font(.title.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { tags }
+                VStack(alignment: .leading, spacing: 6) { tags }
             }
-            .foregroundStyle(.white)
-            .padding(17)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(WaqarPalette.forestDeep.opacity(0.62))
+            .padding(.top, 2)
         }
-        .frame(height: 232)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26).stroke(WaqarPalette.sand.opacity(0.6)))
-        .shadow(color: WaqarPalette.forestDeep.opacity(0.14), radius: 12, y: 6)
+        .foregroundStyle(Color(hex: 0xFFF8EA))
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            shape
+                .fill(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x143524)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(alignment: .topTrailing) {
+                    Circle().fill(Color.white.opacity(0.07))
+                        .frame(width: 150, height: 150)
+                        .offset(x: 46, y: -60)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    Circle().fill(Color.white.opacity(0.05))
+                        .frame(width: 96, height: 96)
+                        .offset(x: -30, y: 44)
+                }
+                .clipShape(shape)
+        }
+        .shadow(color: Color(hex: 0x143524).opacity(0.28), radius: 12, y: 6)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var tags: some View {
+        tag(calculation)
+        tag(locationDetail)
+    }
+
+    private func tag(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .lineLimit(1)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 4)
+            .background(Color.white.opacity(0.16), in: Capsule())
     }
 }
 
 /// Actual, calculated times only. No fixed example values and no second clickable
-/// «مواقيت الصلاة» destination: this is a quiet non-interactive preview.
+/// «مواقيت الصلاة» destination: this is a quiet non-interactive strip.
 private struct PrayerSettingsTodayPreview: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.dynamicTypeSize) private var typeSize
+    private typealias P = WaqarHorizonPalette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "calendar")
-                Text("معاينة اليوم")
-                    .font(.headline)
-                Spacer(minLength: 0)
-                Text(session.city ?? "دون مدينة")
-                    .font(.caption)
-                    .lineLimit(1)
-            }
-            .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("أوقات اليوم")
+                .font(.headline)
+                .foregroundStyle(P.ink)
 
             if let day = session.today {
                 let prayers = WaqarPrayer.allCases
-                if typeSize.isAccessibilitySize {
-                    VStack(spacing: 9) {
-                        ForEach(prayers, id: \.self) { prayer in
-                            HStack {
-                                Text(prayer.arabicName)
-                                Spacer()
-                                if let time = day.times[prayer] {
-                                    Text(WaqarDates.time(time, timeZone: session.currentTimeZone))
-                                }
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 4))
+                layout {
+                    ForEach(prayers, id: \.self) { prayer in
+                        VStack(spacing: 3) {
+                            Text(prayer.arabicName)
+                                .font(.caption)
+                                .foregroundStyle(P.muted)
+                            if let time = day.times[prayer] {
+                                Text(Self.clock(time, timeZone: session.currentTimeZone))
+                                    .font(WaqarBrandFont.time(size: 16, relativeTo: .body, weight: .medium,
+                                                              fallback: .body.monospacedDigit().weight(.semibold)))
+                                    .foregroundStyle(P.ink)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                                    .accessibilityLabel(WaqarDates.time(time, timeZone: session.currentTimeZone))
                             }
                         }
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(WaqarPalette.ink)
-                    .padding(15)
-                    .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 17))
-                } else {
-                    HStack(spacing: 5) {
-                        ForEach(prayers, id: \.self) { prayer in
-                            VStack(spacing: 7) {
-                                Text(prayer.arabicName)
-                                    .font(.caption2.weight(.semibold))
-                                Image(systemName: (prayer == .fajr || prayer == .isha) ? "moon" : "sun.max")
-                                    .font(.system(size: 16))
-                                    .foregroundStyle(WaqarPalette.forest)
-                                if let time = day.times[prayer] {
-                                    Text(WaqarDates.time(time, timeZone: session.currentTimeZone))
-                                        .font(.system(size: 10, weight: .semibold))
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.7)
-                                }
-                            }
-                            .foregroundStyle(WaqarPalette.ink)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 13)
-                            .padding(.horizontal, 2)
-                            .background(WaqarPalette.cream,
-                                        in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
             } else {
                 Text("ستظهر مواقيت اليوم بعد تحديد المدينة وطريقة الحساب.")
                     .font(.subheadline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 10)
             }
             Text("الأوقات محسوبة لموقعك وطريقة الحساب المحفوظة، وليست مواعيد إقامة المساجد.")
                 .font(.caption2)
-                .foregroundStyle(.white.opacity(0.82))
+                .foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
-        .background {
-            ZStack(alignment: .bottomTrailing) {
-                LinearGradient(colors: [WaqarPalette.forest, WaqarPalette.forestDeep],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                WaqarMosqueSilhouette(minaretHeights: [55, 38],
-                                      trailingMinaretHeights: [62, 44],
-                                      domeWidth: 86, domeHeight: 86, spacing: 11)
-                    .foregroundStyle(WaqarPalette.sage.opacity(0.16))
-                    .frame(width: 230, height: 110)
-                    .accessibilityHidden(true)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(P.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: P.shadow.opacity(0.08), radius: 12, y: 6)
+    }
+
+    /// «2:44» without the day-period marker, to fit five times in one row.
+    private static func clock(_ date: Date, timeZone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "h:mm"
+        return formatter.string(from: date)
     }
 }

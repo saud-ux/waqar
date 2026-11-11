@@ -141,7 +141,7 @@ struct KhatmaBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             ProgressView(value: Double(pages), total: 604).tint(WidgetColors.forest)
-            Text("الختمة: " + WaqarArabic.digits(pages) + " من ٦٠٤ · " + WaqarArabic.progressPercent(Double(pages) / 604))
+            Text("الختمة: " + WaqarArabic.digits(pages) + " من 604 · " + WaqarArabic.progressPercent(Double(pages) / 604))
                 .font(.caption2).foregroundStyle(WidgetColors.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
@@ -315,7 +315,7 @@ struct DailySummaryLargeView: View {
                 }
                 .padding(10)
                 .background(WidgetColors.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
-                Text("أُدّيت اليوم: " + WaqarArabic.digits(facts.performed?.count ?? 0) + " من ٥")
+                Text("أُدّيت اليوم: " + WaqarArabic.digits(facts.performed?.count ?? 0) + " من 5")
                     .font(.caption.weight(.semibold)).foregroundStyle(WidgetColors.forest)
             } else {
                 Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
@@ -364,7 +364,7 @@ struct LockPrayerRectangularView: View {
     }
 }
 
-/// Quran Lock Screen shortcut. The prior unexplained number ("٦٧") and progress ring
+/// Quran Lock Screen shortcut. The prior unexplained number ("67") and progress ring
 /// are intentionally absent from this circular family. Tapping resumes the saved reading
 /// position through the existing .quranResume link, which is unchanged.
 struct LockQuranCircularView: View {

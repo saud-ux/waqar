@@ -1,0 +1,126 @@
+<title>وقار — إعدادات الصلاة (جولة ثانية)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: brief, then the current screen and three options as phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--soft:#E1E5D5;--track:#E7DFD1;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 20px;justify-items:center}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:310px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.ph{width:300px;max-width:100%;border-radius:40px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);background:var(--page);color:var(--ink);font-size:12px;line-height:1.5}
+.ph>img{display:block;width:100%}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.hd b{font-size:17px}
+.back,.gear{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(75,54,32,.1);flex:none}
+.sc{padding:8px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 1px rgba(75,54,32,.05),0 6px 14px rgba(75,54,32,.09)}
+.prog{display:flex;align-items:center;gap:5px;padding:0 4px}.prog b{font-size:13px}
+.prog i{width:22px;height:7px;border-radius:9px;background:var(--track)}.prog i.on{background:linear-gradient(90deg,#3F8A63,#1F4A35)}
+.foot{margin:0;text-align:center;color:var(--muted);font-size:10.5px}
+.tm{font-size:17px;font-weight:500;white-space:nowrap}.tm em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px;font-weight:400}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #CFC6B4;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.ck.on{background:linear-gradient(140deg,#3F8A63,#1F4A35);border-color:transparent;box-shadow:0 4px 9px rgba(31,74,53,.3)}.ck.none{visibility:hidden}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.ic{background:linear-gradient(140deg,var(--c1),var(--c2))}
+
+/* ---------- living scene ---------- */
+.scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(var(--s1),var(--s2) 42%,var(--s3) 68%,var(--s4) 88%)}
+.scene svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;min-height:62%}
+.scene.full svg{bottom:36%}.scene.full::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36.2%;background:var(--dune)}
+.sunset{--s1:#2B2D55;--s2:#7C4D6C;--s3:#DE8062;--s4:#F6BE78;--far:#8A5B6E;--far2:#6B4A63;--stone:#2A2238;--dune:#1F1A2C;--win:#FFD68A;--orb:#FFD08A;--oy:56%;--ox:22%;--ca:.2}
+.dawn{--s1:#35567F;--s2:#7E9CBC;--s3:#F0BFA0;--s4:#FAE3BC;--far:#9FAFC2;--far2:#7F92AA;--stone:#2B3D52;--dune:#22334A;--win:#FFE9B5;--orb:#FFF0C4;--oy:52%;--ox:74%;--ca:.5}
+.night{--s1:#0C1530;--s2:#232B5C;--s3:#4B4680;--s4:#8E7096;--far:#3A3F6E;--far2:#2B305A;--stone:#141A33;--dune:#0E1328;--win:#FFD98F;--orb:#F6E8C3;--oy:9%;--ox:14%;--ca:.1}
+.forest{background:radial-gradient(120% 80% at 50% 30%,#2F6A4C,#12301F 70%)}
+.forest .glow{position:absolute;left:50%;top:30%;width:230px;height:230px;margin:-115px;border-radius:50%;background:radial-gradient(rgba(243,208,138,.4),transparent 68%);animation:breathe 5s ease-in-out infinite}
+.orb{position:absolute;left:var(--ox);top:var(--oy);width:34px;height:34px;border-radius:50%;background:var(--orb);box-shadow:0 0 0 14px color-mix(in srgb,var(--orb) 22%,transparent),0 0 60px 20px color-mix(in srgb,var(--orb) 45%,transparent);animation:breathe 6s ease-in-out infinite}
+.night .orb{box-shadow:inset -9px 2px 0 0 #232B5C,0 0 40px 6px rgba(246,232,195,.35);background:#F6E8C3}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#FFF6DF 1px,transparent 1.5px),radial-gradient(#FFF6DF .8px,transparent 1.3px);background-size:83px 97px,57px 71px;background-position:11px 17px,40px 52px;-webkit-mask:linear-gradient(#000,transparent 50%);mask:linear-gradient(#000,transparent 50%);opacity:0}
+.night .stars{opacity:.85;animation:twinkle 3.5s ease-in-out infinite}.sunset .stars{opacity:.35}
+.cl{opacity:var(--ca)}.c1{animation:drift 38s linear infinite}.c2{animation:drift 55s linear infinite reverse}
+.birds{transform:translate(250px,70px);animation:fly 16s linear infinite}.night .birds{display:none}
+.win{animation:lamp 4s ease-in-out infinite}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes drift{from{transform:translateX(-60px)}50%{transform:translateX(60px)}to{transform:translateX(-60px)}}
+@keyframes fly{from{transform:translate(400px,90px)}to{transform:translate(-60px,40px)}}
+@keyframes twinkle{50%{opacity:.45}}@keyframes lamp{50%{opacity:.72}}@keyframes breathe{50%{transform:scale(1.07)}}
+@keyframes sway{0%,100%{transform:rotate(24deg)}50%{transform:rotate(19deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px var(--pr1),0 0 0 7px var(--pr2)}50%{box-shadow:0 0 0 9px var(--pr1),0 0 0 11px var(--pr2)}}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important}}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ph{min-height:600px}.chev{color:var(--muted);font-size:16px}.pad{padding:13px}
+.ib{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+.big{font-size:22px;line-height:1.4}
+.map{padding:16px;position:relative;overflow:hidden;background:linear-gradient(150deg,#E4EFE2,#F4EBD6)}
+.map .grid{position:absolute;inset:0;background:linear-gradient(rgba(37,77,50,.08) 1px,transparent 1px) 0 0/100% 22px,linear-gradient(90deg,rgba(37,77,50,.08) 1px,transparent 1px) 0 0/22px 100%}
+.map .dotp{position:absolute;left:34px;top:22px;width:14px;height:14px;border-radius:50%;background:#B5451F;box-shadow:0 0 0 6px rgba(181,69,31,.2),0 0 0 14px rgba(181,69,31,.1);animation:breathe 2.6s ease-in-out infinite}
+.map .row{position:relative}.go{background:#254D32;color:#FFF9EE;border-radius:99px;padding:7px 15px;font-weight:700;font-size:11.5px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}.mini div{background:var(--page);border-radius:13px;padding:7px 10px}.mini b{font-size:13.5px}
+.bells{display:grid;grid-template-columns:repeat(5,1fr);margin-top:11px;text-align:center}.bl{color:#B04E63}.bl svg.i{margin:0 auto;display:block;width:20px;height:20px}.bl small{color:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.trio .card{padding:12px 6px;text-align:center;color:var(--accent)}.trio svg.i{margin:0 auto 5px;display:block;width:22px;height:22px}.trio b{font-size:11.5px;color:var(--ink)}
+.top{height:268px;position:relative;overflow:hidden;color:#FFF8EA}.top .scene svg{min-height:0}.hd.lt{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.back.gl{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.where{position:relative;z-index:1;padding:4px 18px;text-shadow:0 1px 10px rgba(20,15,40,.4)}.where small{color:rgba(255,248,234,.9)}.where b{font-size:30px;line-height:1.3}
+.tags{display:flex;gap:6px;margin-top:4px}.tags em{font-style:normal;font-size:10.5px;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px;text-shadow:none}
+.sheet{background:var(--page);border-radius:28px 28px 0 0;margin-top:-26px;position:relative;padding:16px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.car{display:flex;gap:10px;overflow:hidden;margin-inline-end:-14px}
+.tall{flex:0 0 104px;height:136px;border-radius:22px;padding:13px;color:#fff;background:linear-gradient(160deg,var(--c1),var(--c2));display:flex;flex-direction:column;box-shadow:0 8px 16px rgba(75,54,32,.2);position:relative;overflow:hidden}
+.tall::before{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.14);top:-30px;left:-24px}
+.tall>*{position:relative}.tall svg.i{width:26px;height:26px}.tall small{color:rgba(255,255,255,.88)}.tall b{font-size:15px}
+.list .r{display:flex;align-items:center;gap:11px;padding:11px 12px;border-bottom:1px solid var(--track)}.list .r:last-child{border:0}.list b{font-size:14px}
+.intro{padding:2px 4px}.intro b{font-size:19px}
+.steps{display:flex;flex-direction:column;gap:9px;position:relative}
+.steps::before{content:"";position:absolute;inset-inline-start:12px;top:20px;bottom:20px;width:2px;background:var(--track)}
+.st{display:flex;gap:11px;align-items:center;position:relative}
+.nd{width:26px;height:26px;border-radius:50%;background:var(--page);border:2px solid #CFC6B4;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.st.ok .nd{background:linear-gradient(140deg,#3F8A63,#1F4A35);border-color:transparent}
+.st .card{flex:1;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:18px;min-width:0}.st b{font-size:14px}
+.ib2{width:34px;height:34px;border-radius:11px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
+<symbol id="moonz" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+</defs></svg>
+<div class="wrap" dir="rtl" lang="ar">
+<header><h1>إعدادات الصلاة: ثلاث أفكار مختلفة</h1>
+<p>جولة ثانية بأفكار جديدة تمامًا، لا بلاطات ولا قائمة عادية. الوجهات الست نفسها، والقيم في الصور أمثلة. اختر رقمًا، أو قل ما يعجبك في أي واحدة لأبني عليه.</p></header>
+<div class="wall"><figure><figcaption><span>١</span>لوحة حيّة</figcaption><div class="ph"><div class="hd"><span class="back">›</span><div><b>إعدادات الصلاة</b></div></div><div class="sc">
+<div class="card map"><i class="grid"></i><i class="dotp"></i><div class="row"><div><small>موقعك</small><b class="big">حفر الباطن</b><small>يتحدّث تلقائيًا · توقيت الرياض</small></div><span class="sp"></span><span class="go">تغيير</span></div></div>
+<div class="card pad"><div class="row"><span class="ib a"><svg class="i"><use href="#clock"/></svg></span><div><small>طريقة الحساب</small><b>أم القرى (مكة المكرمة)</b></div><span class="sp"></span><span class="chev">‹</span></div>
+<div class="mini"><div><small>العصر</small><b>الجمهور</b></div><div><small>الفجر</small><b class="num">4:52</b></div><div><small>العشاء</small><b class="num">6:36</b></div></div></div>
+<div class="card pad"><div class="row"><span class="ib m"><svg class="i"><use href="#bell"/></svg></span><div><small>التنبيهات</small><b>قبل الصلاة · الأذان · الإقامة</b></div><span class="sp"></span><span class="chev">‹</span></div><div class="bells"><div class="bl"><svg class="i"><use href="#bell"/></svg><small>الفجر</small></div><div class="bl"><svg class="i"><use href="#bell"/></svg><small>الظهر</small></div><div class="bl"><svg class="i"><use href="#bell"/></svg><small>العصر</small></div><div class="bl"><svg class="i"><use href="#bell"/></svg><small>المغرب</small></div><div class="bl"><svg class="i"><use href="#bell"/></svg><small>العشاء</small></div></div></div>
+<div class="trio"><div class="card"><svg class="i"><use href="#moonz"/></svg><b>وضع التركيز</b></div><div class="card"><svg class="i"><use href="#wave"/></svg><b>صوت الأذان</b></div><div class="card"><svg class="i"><use href="#sliders"/></svg><b>متقدمة</b></div></div>
+</div></div><p>لا بلاطات: كل إعداد بطاقة تعرض حالته الفعلية. الموقع على خريطة بنقطة تنبض، وطريقة الحساب مع أوقات اليوم، والتنبيهات بأجراس الصلوات الخمس.</p></figure><figure><figcaption><span>٢</span>مشهد وبطاقات</figcaption><div class="ph"><div class="top"><div class="scene sunset"><i class="stars"></i><i class="orb"></i>
+<svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax slice">
+<g class="cl c1" fill="#fff"><ellipse cx="80" cy="70" rx="46" ry="9"/><ellipse cx="108" cy="62" rx="26" ry="8"/></g>
+<g class="cl c2" fill="#fff"><ellipse cx="290" cy="104" rx="52" ry="8"/><ellipse cx="262" cy="97" rx="24" ry="7"/></g>
+<g class="birds" fill="none" stroke="var(--stone)" stroke-width="1.6" stroke-linecap="round"><path d="M0 0q5-6 9 0q5-6 9 0"/><path d="M26 12q4-5 7 0q4-5 7 0"/></g>
+<path fill="var(--far)" d="M0 300V214q60-34 130-10 70-40 150-8 60-24 110 6v98z"/>
+<path fill="var(--far2)" d="M0 300V236h22v-22h16v22h30v-34h12v34h30v64zM290 300v-70h24v-18h14v18h32v-28h30v98z"/>
+<g transform="translate(0,138)"><path fill="var(--stone)" d="M110 126V36l7-18 7 18v90zM266 126V36l7-18 7 18v90zM106 60h22v4h-22zM262 60h22v4h-22zM132 126V78h126v48zM148 80q0-46 47-58 47 12 47 58zM132 80q0-18 15-20 15 2 15 20zM228 80q0-18 15-20 15 2 15 20zM194 24V6h2v18z"/>
+<g class="win" fill="var(--win)"><path d="M186 126V100a9 9 0 0 1 18 0v26zM144 122v-16a5 5 0 0 1 10 0v16zM162 122v-16a5 5 0 0 1 10 0v16zM218 122v-16a5 5 0 0 1 10 0v16zM236 122v-16a5 5 0 0 1 10 0v16zM170 76v-12a4 4 0 0 1 8 0v12zM191 74v-12a4 4 0 0 1 8 0v12zM212 76v-12a4 4 0 0 1 8 0v12zM115 50h4v7h-4zM271 50h4v7h-4z"/></g></g>
+<g fill="none" stroke="var(--dune)" stroke-width="3" stroke-linecap="round"><path d="M46 268q3-26 0-48M46 220q-14-6-22 4M46 220q-10-12-22-8M46 220q4-13 16-13M46 220q13-5 20 5M348 268q-3-22 0-40M348 228q-14-6-22 4M348 228q-10-12-22-8M348 228q4-13 16-13M348 228q13-5 20 5"/></g>
+<path fill="var(--dune)" d="M0 300v-38q110-16 210-4 100 12 180-6v48z"/>
+</svg></div><div class="hd lt"><span class="back gl">›</span><div><b>إعدادات الصلاة</b></div></div><div class="where"><small>مواقيتك محسوبة لـ</small><b>حفر الباطن</b><span class="tags"><em>أم القرى</em><em>تلقائي</em></span></div></div>
+<div class="sheet"><div class="car"><div class="tall q"><svg class="i"><use href="#pin"/></svg><span class="sp"></span><small>الموقع</small><b>حفر الباطن</b></div><div class="tall a"><svg class="i"><use href="#clock"/></svg><span class="sp"></span><small>المواقيت</small><b>أم القرى</b></div><div class="tall m"><svg class="i"><use href="#bell"/></svg><span class="sp"></span><small>التنبيهات</small><b>3 مفعّلة</b></div><div class="tall n"><svg class="i"><use href="#moonz"/></svg><span class="sp"></span><small>التركيز</small><b>إرشادات</b></div></div>
+<div class="card list"><div class="r"><span class="ib k"><svg class="i"><use href="#wave"/></svg></span><div><b>صوت الأذان</b><small>صوت التنبيه الحالي</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="ib s"><svg class="i"><use href="#sliders"/></svg></span><div><b>إعدادات متقدمة</b><small>الإقامة وخطوط العرض العليا</small></div><span class="sp"></span><span class="chev">‹</span></div></div></div></div><p>مشهد متحرك في الأعلى باسم مدينتك، وتحته بطاقات طويلة ملوّنة تُسحب أفقيًا، ثم سطران للصوت والمتقدمة.</p></figure><figure><figcaption><span>٣</span>خطوات</figcaption><div class="ph"><div class="hd"><span class="back">›</span><div><b>إعدادات الصلاة</b></div></div><div class="sc"><div class="intro"><b>كل شيء مضبوط</b><small>راجع أي خطوة لتغييرها. المواقيت تُحسب على جهازك.</small></div><div class="steps"><div class="st ok"><span class="nd">✓</span><div class="card"><span class="ib2"><svg class="i"><use href="#pin"/></svg></span><div><b>موقعك</b><small>حفر الباطن · يتحدّث تلقائيًا</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="st ok"><span class="nd">✓</span><div class="card"><span class="ib2"><svg class="i"><use href="#clock"/></svg></span><div><b>حساب المواقيت</b><small>أم القرى · العصر على قول الجمهور</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="st ok"><span class="nd">✓</span><div class="card"><span class="ib2"><svg class="i"><use href="#bell"/></svg></span><div><b>التنبيهات</b><small>قبل الصلاة، الأذان، الإقامة</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="st ok"><span class="nd">✓</span><div class="card"><span class="ib2"><svg class="i"><use href="#wave"/></svg></span><div><b>صوت الأذان</b><small>صوت التنبيه الحالي</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="st"><span class="nd"></span><div class="card"><span class="ib2"><svg class="i"><use href="#moonz"/></svg></span><div><b>وضع التركيز</b><small>إرشادات لهدوء وقت الصلاة</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="st"><span class="nd"></span><div class="card"><span class="ib2"><svg class="i"><use href="#sliders"/></svg></span><div><b>إعدادات متقدمة</b><small>الإقامة لكل صلاة وخطوط العرض العليا</small></div><span class="sp"></span><span class="chev">‹</span></div></div></div></div></div><p>الإعدادات كخطوات مرتبة من الموقع إلى المتقدمة، وعلامة ✓ على ما ضُبط. هادئة وواضحة لمن يضبط التطبيق أول مرة.</p></figure></div>
+</div>

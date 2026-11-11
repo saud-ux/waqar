@@ -60,9 +60,9 @@ final class NotificationCopyOnDeviceTests: XCTestCase {
             let values = [
                 "prayer_name": notice.prayer?.arabicName ?? "",
                 "city_name": city,
-                "time_remaining": "١٠ دقائق",          // default 10-minute reminder, D6 digits
+                "time_remaining": "10 دقائق",          // default 10-minute reminder, D6 digits
                 "surah_name": "الكهف",
-                "page_num": "٢٩٣",                      // decision D6: Arabic-Indic digits
+                "page_num": "293",                      // decision D6: Arabic-Indic digits
             ]
             func render(_ text: String) -> String {
                 values.reduce(text) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }

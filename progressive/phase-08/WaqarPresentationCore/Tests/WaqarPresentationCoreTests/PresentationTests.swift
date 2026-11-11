@@ -17,17 +17,17 @@ final class PresentationTests: XCTestCase {
         XCTAssertNil(WaqarTab.forDeepLink(URL(string: "mailto:quran@example.org")!))
     }
     func testArabicIndicDigits() {
-        XCTAssertEqual(WaqarArabic.digits(0), "٠")
-        XCTAssertEqual(WaqarArabic.digits(604), "٦٠٤")
-        XCTAssertEqual(WaqarArabic.digits(1234567890), "١٢٣٤٥٦٧٨٩٠")
-        XCTAssertEqual(WaqarArabic.digits("الصفحة 12 من 604"), "الصفحة ١٢ من ٦٠٤")
+        XCTAssertEqual(WaqarArabic.digits(0), "0")
+        XCTAssertEqual(WaqarArabic.digits(604), "604")
+        XCTAssertEqual(WaqarArabic.digits(1234567890), "1234567890")
+        XCTAssertEqual(WaqarArabic.digits("الصفحة 12 من 604"), "الصفحة 12 من 604")
         XCTAssertEqual(WaqarArabic.digits("waqar://quran"), "waqar://quran", "non-digits unchanged")
     }
     func testArabicPercent() {
-        XCTAssertEqual(WaqarArabic.percent(0.28), "٢٨٪")
-        XCTAssertEqual(WaqarArabic.percent(0), "٠٪")
-        XCTAssertEqual(WaqarArabic.percent(1.7), "١٠٠٪")
-        XCTAssertEqual(WaqarArabic.percent(.nan), "٠٪")
+        XCTAssertEqual(WaqarArabic.percent(0.28), "28%")
+        XCTAssertEqual(WaqarArabic.percent(0), "0%")
+        XCTAssertEqual(WaqarArabic.percent(1.7), "100%")
+        XCTAssertEqual(WaqarArabic.percent(.nan), "0%")
     }
     func testWesternDigitsForHomeNumbers() {
         XCTAssertEqual(WaqarArabic.westernDigits("٢٨٪"), "28%")
@@ -45,45 +45,45 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(WaqarArabic.countdownClock(-3), "0:00", "past target shows zero")
     }
     func testKhatmaProgressPercentIsTruthfulAtEveryStage() {
-        XCTAssertEqual(WaqarArabic.progressPercent(0), "٠٪", "start: nothing confirmed")
-        XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من ١٪", "one page is not shown as zero")
-        XCTAssertEqual(WaqarArabic.progressPercent(6.0 / 604), "أقل من ١٪")
-        XCTAssertEqual(WaqarArabic.progressPercent(7.0 / 604), "١٪")
-        XCTAssertEqual(WaqarArabic.progressPercent(302.0 / 604), "٥٠٪", "middle")
-        XCTAssertEqual(WaqarArabic.progressPercent(603.0 / 604), "٩٩٪", "never rounds up to complete")
-        XCTAssertEqual(WaqarArabic.progressPercent(1), "١٠٠٪", "complete")
-        XCTAssertEqual(WaqarArabic.progressPercent(.nan), "٠٪")
+        XCTAssertEqual(WaqarArabic.progressPercent(0), "0%", "start: nothing confirmed")
+        XCTAssertEqual(WaqarArabic.progressPercent(1.0 / 604), "أقل من 1%", "one page is not shown as zero")
+        XCTAssertEqual(WaqarArabic.progressPercent(6.0 / 604), "أقل من 1%")
+        XCTAssertEqual(WaqarArabic.progressPercent(7.0 / 604), "1%")
+        XCTAssertEqual(WaqarArabic.progressPercent(302.0 / 604), "50%", "middle")
+        XCTAssertEqual(WaqarArabic.progressPercent(603.0 / 604), "99%", "never rounds up to complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(1), "100%", "complete")
+        XCTAssertEqual(WaqarArabic.progressPercent(.nan), "0%")
     }
     func testArabicCountedNounAgreement() {
         XCTAssertEqual(WaqarArabic.pages(1), "صفحة واحدة")
         XCTAssertEqual(WaqarArabic.pages(2), "صفحتان")
-        XCTAssertEqual(WaqarArabic.pages(3), "٣ صفحات")
-        XCTAssertEqual(WaqarArabic.pages(10), "١٠ صفحات")
-        XCTAssertEqual(WaqarArabic.pages(11), "١١ صفحة")
-        XCTAssertEqual(WaqarArabic.pages(100), "١٠٠ صفحة")
-        XCTAssertEqual(WaqarArabic.pages(604), "٦٠٤ صفحات")
-        XCTAssertEqual(WaqarArabic.pages(0), "٠ صفحة")
+        XCTAssertEqual(WaqarArabic.pages(3), "3 صفحات")
+        XCTAssertEqual(WaqarArabic.pages(10), "10 صفحات")
+        XCTAssertEqual(WaqarArabic.pages(11), "11 صفحة")
+        XCTAssertEqual(WaqarArabic.pages(100), "100 صفحة")
+        XCTAssertEqual(WaqarArabic.pages(604), "604 صفحات")
+        XCTAssertEqual(WaqarArabic.pages(0), "0 صفحة")
     }
     func testRelativePrayerTimeAheadAndPassed() {
-        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 2 * 3600 + 15 * 60), "بعد ساعتين و١٥ دقيقة")
-        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(3 * 3600 + 5 * 60 + 59)), "منذ ٣ ساعات و٥ دقائق",
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 2 * 3600 + 15 * 60), "بعد ساعتين و15 دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(3 * 3600 + 5 * 60 + 59)), "منذ 3 ساعات و5 دقائق",
                        "seconds are dropped, never rounded up")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: 3600), "بعد ساعة")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: 3600 + 60), "بعد ساعة ودقيقة")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(3600 + 120)), "منذ ساعة ودقيقتين")
-        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 11 * 3600), "بعد ١١ ساعة")
-        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(18 * 3600 + 40 * 60)), "منذ ١٨ ساعة و٤٠ دقيقة")
-        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 10 * 60), "بعد ١٠ دقائق")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 11 * 3600), "بعد 11 ساعة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: -(18 * 3600 + 40 * 60)), "منذ 18 ساعة و40 دقيقة")
+        XCTAssertEqual(WaqarArabic.relativeTime(seconds: 10 * 60), "بعد 10 دقائق")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: 59), "بعد أقل من دقيقة")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: 0), "بعد أقل من دقيقة")
         XCTAssertEqual(WaqarArabic.relativeTime(seconds: -30), "منذ أقل من دقيقة")
     }
     func testAyahCountAgreementForSurahIndex() {
-        XCTAssertEqual(WaqarArabic.ayahs(7), "٧ آيات", "al-Fatihah")
-        XCTAssertEqual(WaqarArabic.ayahs(3), "٣ آيات", "the shortest surahs")
-        XCTAssertEqual(WaqarArabic.ayahs(110), "١١٠ آيات", "al-Kahf: last two digits decide")
-        XCTAssertEqual(WaqarArabic.ayahs(286), "٢٨٦ آية", "al-Baqarah")
-        XCTAssertEqual(WaqarArabic.ayahs(6236), "٦٢٣٦ آية")
+        XCTAssertEqual(WaqarArabic.ayahs(7), "7 آيات", "al-Fatihah")
+        XCTAssertEqual(WaqarArabic.ayahs(3), "3 آيات", "the shortest surahs")
+        XCTAssertEqual(WaqarArabic.ayahs(110), "110 آيات", "al-Kahf: last two digits decide")
+        XCTAssertEqual(WaqarArabic.ayahs(286), "286 آية", "al-Baqarah")
+        XCTAssertEqual(WaqarArabic.ayahs(6236), "6236 آية")
         XCTAssertEqual(WaqarArabic.ayahs(1), "آية واحدة")
         XCTAssertEqual(WaqarArabic.ayahs(2), "آيتان")
     }
@@ -95,7 +95,7 @@ final class PresentationTests: XCTestCase {
         formatter.locale = WaqarArabic.locale
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "HH:mm"
-        XCTAssertEqual(formatter.string(from: date), "١٢:١٠")
+        XCTAssertEqual(formatter.string(from: date), "12:10")
     }
     func testApprovedAppGroupIdentifier() {
         XCTAssertEqual(WaqarWidgetStorage.appGroup, "group.com.saudux.waqar")

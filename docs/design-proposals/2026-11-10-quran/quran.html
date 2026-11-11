@@ -1,0 +1,111 @@
+<title>وقار — صفحة القرآن</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&family=Amiri+Quran&display=swap">
+<style>
+/* Layout: brief, then the current screen and three options as phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--soft:#E1E5D5;--track:#E7DFD1;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 20px;justify-items:center}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:310px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.ph{width:300px;max-width:100%;border-radius:40px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);background:var(--page);color:var(--ink);font-size:12px;line-height:1.5}
+.ph>img{display:block;width:100%}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.hd b{font-size:17px}
+.back,.gear{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(75,54,32,.1);flex:none}
+.sc{padding:8px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 1px rgba(75,54,32,.05),0 6px 14px rgba(75,54,32,.09)}
+.prog{display:flex;align-items:center;gap:5px;padding:0 4px}.prog b{font-size:13px}
+.prog i{width:22px;height:7px;border-radius:9px;background:var(--track)}.prog i.on{background:linear-gradient(90deg,#3F8A63,#1F4A35)}
+.foot{margin:0;text-align:center;color:var(--muted);font-size:10.5px}
+.tm{font-size:17px;font-weight:500;white-space:nowrap}.tm em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px;font-weight:400}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #CFC6B4;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.ck.on{background:linear-gradient(140deg,#3F8A63,#1F4A35);border-color:transparent;box-shadow:0 4px 9px rgba(31,74,53,.3)}.ck.none{visibility:hidden}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.ic{background:linear-gradient(140deg,var(--c1),var(--c2))}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ph{display:flex;flex-direction:column}.sc{flex:1;padding-top:18px}
+.t1{font-size:27px;font-weight:700;line-height:1.3;margin:0 4px}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+.sec{font-weight:700;font-size:13.5px;margin:4px 4px -5px;color:var(--muted)}.chev{color:var(--muted);font-size:16px}
+.list .r{display:flex;align-items:center;gap:11px;padding:10px 12px;border-bottom:1px solid var(--track)}.list .r:last-child{border:0}.list b{font-size:14px}
+.pad2{padding:11px 12px;display:flex;flex-direction:column;gap:10px}
+
+.hdq{padding:0 4px}.hdq small{color:var(--muted)}
+.seg2{display:flex;background:var(--card);border-radius:20px;padding:4px;font-weight:600;font-size:12px;box-shadow:0 4px 10px rgba(75,54,32,.08)}
+.seg2 span{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;padding:9px;border-radius:16px}.seg2 .on{background:#254D32;color:#FFF9EE}.seg2 svg.i{width:16px;height:16px}
+.mushaf{width:92px;height:80px;flex:none}
+.resume{display:flex;align-items:center;gap:8px;border-radius:26px;padding:16px;color:#FFF8EA;background:linear-gradient(150deg,#2B5A3C,#143524);box-shadow:0 10px 22px rgba(31,74,53,.28);outline:1px solid rgba(227,201,149,.5);outline-offset:-6px}
+.resume small{color:rgba(255,248,234,.85)}.g{color:#E3C995!important}.sn{font-size:21px;line-height:1.5}.rt{flex:1;min-width:0}
+.cta{display:inline-block;margin-top:9px;background:#E3C995;color:#173B2B;border-radius:99px;padding:8px 15px;font-weight:700;font-size:12px}.cta.dk{background:#254D32;color:#FFF9EE;margin:0}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.g4 .tile{padding:13px 0 10px;text-align:center;border-radius:20px}.g4 .tile svg.i{margin:0 auto;display:block;width:24px;height:24px}.g4 .tile b{font-size:11.5px;margin-top:6px}
+.ringp{width:44px;height:44px;border-radius:50%;background:conic-gradient(#3F8A63 11%,var(--track) 0);display:grid;place-items:center;flex:none}.ringp b{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid!important;place-items:center;font-size:10px}
+.btn{background:var(--soft);color:var(--accent);border-radius:99px;padding:7px 12px;font-weight:700;font-size:10.5px;white-space:nowrap}
+.rib{width:26px;height:32px;background:linear-gradient(#D6A954,#A5742C);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);flex:none}
+.verse{border-radius:22px;padding:14px;text-align:center;background:var(--gold-soft,#F3EAD6);color:#5A4520}.verse small{color:#8A6A2E}.verse p{font-family:"Amiri Quran","Amiri",serif;font-size:21px;line-height:2;margin:2px 0;color:#25372B}
+.val{font-size:13px;color:var(--muted);margin-inline-end:4px}
+.page{background:#FBF6E9;border-radius:24px;padding:16px;box-shadow:inset 0 0 0 1px #E9DDBF,inset 0 0 0 6px #FBF6E9,inset 0 0 0 7px #E9DDBF,0 10px 20px rgba(75,54,32,.12)}
+.page p{font-family:"Amiri Quran","Amiri",serif;font-size:21px;line-height:2.1;text-align:center;margin:6px 0 10px;color:#25372B}.page b{font-size:15px}
+.khat{border-radius:28px;padding:16px 16px 18px;text-align:center;color:#FFF8EA;background:linear-gradient(160deg,#2B5A3C,#143524);box-shadow:0 10px 22px rgba(31,74,53,.28)}
+.khat small{color:rgba(255,248,234,.85)}.arc{position:relative;width:190px;margin:0 auto}.arc svg{width:100%;display:block}.arc .mid{position:absolute;left:0;right:0;bottom:0}.pc{font-size:34px;font-weight:500;line-height:1.1}
+.juz{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin:10px 0 2px}.juz i{height:6px;border-radius:3px;background:rgba(255,255,255,.18)}.juz .on{background:#E3C995}.juz .cur{background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chipq{display:inline-flex;gap:6px;align-items:center;background:var(--card);border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;color:var(--accent);box-shadow:0 4px 10px rgba(75,54,32,.08)}.chipq svg.i{width:16px;height:16px}.chipq.on{background:#254D32;color:#FFF9EE}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.tile{color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));position:relative;overflow:hidden;box-shadow:0 8px 16px rgba(75,54,32,.18)}
+.tile::before{content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.14);top:-24px;left:-18px}.tile>*{position:relative}
+.tabs{display:flex;background:var(--card);border-top:1px solid var(--track);padding:7px 4px 14px;flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--muted)}.tab.on{color:var(--accent);font-weight:700}
+.resume .cta{white-space:nowrap}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.500-6 0-8 1.500zM12 6v13"/></symbol>
+<symbol id="beads" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><circle cx="17.300" cy="6.700" r="1.800"/><circle cx="19.500" cy="12" r="1.800"/><circle cx="17.300" cy="17.300" r="1.800"/><circle cx="6.700" cy="6.700" r="1.800"/><circle cx="4.500" cy="12" r="1.800"/><circle cx="6.700" cy="17.300" r="1.800"/><path d="M12 17v5"/></symbol>
+<symbol id="qibla" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6l3.500 9L12 13l-3.500 2z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
+<symbol id="mosque" viewBox="0 0 24 24"><path d="M4 20V9M20 20V9M3 20h18M7 20v-6a5 5 0 0 1 10 0v6M12 6V4"/></symbol>
+<symbol id="moonz" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+<symbol id="stack" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="2"/><path d="M8 5h8"/></symbol>
+<symbol id="head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/></symbol></defs></svg>
+<div class="wrap" dir="rtl" lang="ar">
+<header><h1>ثلاثة تصاميم لصفحة القرآن</h1>
+<p>هذه قائمة القرآن في وضع «القراءة» (متابعة القراءة، الفهرس، البحث، العلامات، الختمة، آية اليوم). صفحة المصحف نفسها التي تقرأ منها لا تتغيّر، وقسم «التلاوات» أرتّبه على الشكل الذي تختاره. القيم أمثلة. اختر حرفًا.</p></header>
+<div class="wall"><figure><figcaption><span>أ</span>مرتبة وملوّنة</figcaption><div class="ph"><div class="sc"><div class="row hdq"><div><div class="t1">القرآن الكريم</div><small>رواية حفص عن عاصم</small></div></div><div class="seg2"><span><svg class="i"><use href="#head"/></svg> التلاوات</span><span class="on"><svg class="i"><use href="#book"/></svg> القراءة</span></div><div class="resume"><div class="rt"><small class="g">متابعة القراءة</small><b class="sn">سورة آل عمران</b><small>الآية 92 · الصفحة 67 · الجزء 4</small><span class="cta">تابع من الصفحة 67 ‹</span></div><svg class="mushaf" viewBox="0 0 104 90"><path fill="#F7EFDC" d="M52 30C40 22 24 20 8 23v40c16-3 32-1 44 7 12-8 28-10 44-7V23c-16-3-32-1-44 7z"/><path stroke="#C9B48C" stroke-width="1.2" fill="none" d="M52 30v40M16 33q15-3 29 3M16 41q15-3 29 3M16 49q15-3 29 3M59 36q14-6 29-3M59 44q14-6 29-3M59 52q14-6 29-3"/><path stroke="#D6A954" stroke-width="4" stroke-linecap="round" d="M22 70l60 16M82 70L22 86"/></svg></div><div class="g4"><div class="tile q"><svg class="i"><use href="#list"/></svg><b>الفهرس</b></div><div class="tile a"><svg class="i"><use href="#search"/></svg><b>البحث</b></div><div class="tile k"><svg class="i"><use href="#mark"/></svg><b>العلامات</b></div><div class="tile s"><svg class="i"><use href="#stack"/></svg><b>الختمة</b></div></div>
+<div class="card pad2"><div class="row"><div class="ringp"><b class="num">11%</b></div><div><b>ختمتك</b><small>67 من 604 صفحة مؤكدة</small></div><span class="sp"></span><span class="btn">أتممت الصفحة 67</span></div></div>
+<div class="sec">العلامات المرجعية</div><div class="card list"><div class="r"><span class="rib"></span><div><b>يس · الآية 1</b><small>الصفحة 440</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="rib"></span><div><b>الكهف · الآية 10</b><small>الصفحة 294</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="verse"><small>آية اليوم</small><p>إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا</p><small>الشرح · الآية 6</small></div></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>بطاقة المتابعة مع المصحف، ثم أربع بلاطات ملوّنة كأزرار الرئيسية، ثم الختمة بحلقة وزر تأكيد الصفحة، ثم العلامات وآية اليوم.</p></figure><figure><figcaption><span>ب</span>صفحة المصحف</figcaption><div class="ph"><div class="sc"><div class="row hdq"><div><div class="t1">القرآن الكريم</div><small>رواية حفص عن عاصم</small></div></div><div class="seg2"><span><svg class="i"><use href="#head"/></svg> التلاوات</span><span class="on"><svg class="i"><use href="#book"/></svg> القراءة</span></div><div class="page"><small>تابع من حيث توقفت · الصفحة 67</small><p>لَن تَنَالُواْ ٱلۡبِرَّ حَتَّىٰ تُنفِقُواْ مِمَّا تُحِبُّونَۚ</p><div class="row"><div><b>سورة آل عمران</b><small>الآية 92 · الجزء 4</small></div><span class="sp"></span><span class="cta dk">تابع القراءة ‹</span></div></div>
+<div class="card list"><div class="r"><span class="ic q"><svg class="i"><use href="#list"/></svg></span><div><b>فهرس السور والأجزاء</b><small>114 سورة · 30 جزءًا</small></div><span class="sp"></span><span class="val num"></span><span class="chev">‹</span></div><div class="r"><span class="ic a"><svg class="i"><use href="#search"/></svg></span><div><b>البحث في القرآن</b><small>بالكلمة أو رقم الآية</small></div><span class="sp"></span><span class="val num"></span><span class="chev">‹</span></div><div class="r"><span class="ic k"><svg class="i"><use href="#mark"/></svg></span><div><b>العلامات المرجعية</b><small>آخرها: يس · الآية 1</small></div><span class="sp"></span><span class="val num">3</span><span class="chev">‹</span></div><div class="r"><span class="ic s"><svg class="i"><use href="#stack"/></svg></span><div><b>الختمة</b><small>67 من 604 صفحة</small></div><span class="sp"></span><span class="val num">11%</span><span class="chev">‹</span></div></div><div class="verse"><small>آية اليوم</small><p>إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا</p><small>الشرح · الآية 6</small></div></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>بطاقة بلون ورق المصحف تعرض الآية التي توقفت عندها، ثم الأدوات في قائمة واحدة مع قيمة كل واحدة (عدد العلامات، نسبة الختمة).</p></figure><figure><figcaption><span>ج</span>رحلة الختمة</figcaption><div class="ph"><div class="sc"><div class="row hdq"><div><div class="t1">القرآن الكريم</div><small>رواية حفص عن عاصم</small></div></div><div class="seg2"><span><svg class="i"><use href="#head"/></svg> التلاوات</span><span class="on"><svg class="i"><use href="#book"/></svg> القراءة</span></div><div class="khat"><div class="arc"><svg viewBox="0 0 200 112"><path d="M12 104A88 88 0 0 1 188 104" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12" stroke-linecap="round"/><path d="M12 104A88 88 0 0 1 35 46" fill="none" stroke="#E3C995" stroke-width="12" stroke-linecap="round"/></svg><div class="mid"><div class="num pc">11%</div><small>من ختمتك</small></div></div>
+<b class="sn">سورة آل عمران</b><small>الصفحة 67 من 604 · الجزء 4 من 30</small><div class="juz"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><span class="cta">تابع من الصفحة 67 ‹</span></div>
+<div class="chips"><span class="chipq"><svg class="i"><use href="#list"/></svg>الفهرس</span><span class="chipq"><svg class="i"><use href="#search"/></svg>البحث</span><span class="chipq"><svg class="i"><use href="#mark"/></svg>العلامات</span><span class="chipq on">✓ أتممت الصفحة 67</span></div>
+<div class="sec">العلامات المرجعية</div><div class="card list"><div class="r"><span class="rib"></span><div><b>يس · الآية 1</b><small>الصفحة 440</small></div><span class="sp"></span><span class="chev">‹</span></div><div class="r"><span class="rib"></span><div><b>الكهف · الآية 10</b><small>الصفحة 294</small></div><span class="sp"></span><span class="chev">‹</span></div></div><div class="verse"><small>آية اليوم</small><p>إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا</p><small>الشرح · الآية 6</small></div></div><div class="tabs"><div class="tab"><svg class="i"><use href="#home"/></svg><span>الرئيسية</span></div><div class="tab on"><svg class="i"><use href="#book"/></svg><span>القرآن</span></div><div class="tab"><svg class="i"><use href="#beads"/></svg><span>الأذكار</span></div><div class="tab"><svg class="i"><use href="#qibla"/></svg><span>القبلة</span></div><div class="tab"><svg class="i"><use href="#grid"/></svg><span>المزيد</span></div></div></div><p>الختمة في الواجهة: قوس التقدّم وشريط الأجزاء الثلاثين، وزر المتابعة تحته، والأدوات شرائح صغيرة.</p></figure></div>
+</div>

@@ -112,7 +112,7 @@ struct WaqarHijriCalendar {
     func monthName(_ day: Day) -> String { format(shifted(day.date), "MMMM", hijri: true) }
     func weekdayName(_ date: Date) -> String { format(date, "EEEE", hijri: false) }
     func gregorianText(_ date: Date) -> String { format(date, "d MMMM y", hijri: false) + " م" }
-    /// «نوفمبر ٢٠٢٦» for the leaf's Gregorian box.
+    /// «نوفمبر 2026» for the leaf's Gregorian box.
     func gregorianMonthYear(_ day: Day) -> String { format(day.date, "MMMM y", hijri: false) }
     func gregorianMonths(_ month: Month) -> String {
         guard let first = month.days.first?.date, let last = month.days.last?.date else { return "" }
@@ -138,7 +138,7 @@ struct WaqarHijriCalendar {
         return formatter.string(from: date)
     }
 
-    /// «اليوم», «غدًا», «بعد يومين», «بعد ٥ أيام», «بعد ٩٧ يومًا».
+    /// «اليوم», «غدًا», «بعد يومين», «بعد 5 أيام», «بعد 97 يومًا».
     static func distance(_ days: Int) -> String {
         switch days {
         case 0: return "اليوم"

@@ -3,6 +3,8 @@ import CoreLocation
 import WaqarPrayerCore
 import WaqarPresentationCore
 
+/// Qibla compass, option «أ» of docs/design-proposals/2026-11-10-qibla/ (owner, 2026-11-10, D47).
+/// It replaces the needle ring below:
 /// Qibla ring (owner, 2026-11-04, D39, option «C2» developed; mockups in
 /// docs/design-proposals/2026-11-04-access-qibla-settings/): a gold needle carrying the Kaaba turns to
 /// the Qibla inside a ring with a ±5° target zone at the top; aligned, the ring fills green and the
@@ -50,7 +52,7 @@ struct QiblaScreen: View {
         return deviation > 0 ? "الكعبة إلى يمينك" : "الكعبة إلى يسارك"
     }
 
-    /// «استدر يمينًا ٢٤°»; the degrees are isolated so the sign stays after the number.
+    /// «استدر يمينًا 24°»; the degrees are isolated so the sign stays after the number.
     private var turnText: String? {
         guard let deviation, !aligned else { return nil }
         let degrees = "\u{2066}\(WaqarArabic.digits(Int(abs(deviation).rounded())))°\u{2069}"
@@ -66,70 +68,66 @@ struct QiblaScreen: View {
             return "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
         }
         if aligned { return "المحاذاة تقريبية وقد تتأثر بالمجالات المغناطيسية." }
-        return "أمسك الهاتف مستويًا ثم استدر حتى يصل السهم إلى أعلى الحلقة وتستقر الكعبة فيه."
+        return "أمسك الهاتف مستويًا، ثم استدر حتى تصل الكعبة إلى أعلى الحلقة."
     }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
+            VStack(spacing: 14) {
                 header
-                    .padding(.top, 8)
 
-                Label(session.city ?? "الموقع غير محدد", systemImage: "location.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(P.muted)
-                    .padding(.top, 6)
-                    .accessibilityIdentifier("qibla.city")
-
-                WaqarQiblaRing(deviation: deviation, hasBearing: bearing != nil, aligned: aligned)
-                    .frame(maxWidth: 300)
-                    .padding(.top, 22)
+                WaqarQiblaRing(deviation: deviation, heading: accurateHeading, bearing: bearing, aligned: aligned)
+                    .frame(maxWidth: 310)
+                    .padding(.top, 4)
                     .accessibilityIdentifier("qibla.compass")
 
-                VStack(spacing: 4) {
-                    Text(statusTitle)
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(P.ink)
-                        .multilineTextAlignment(.center)
-                        .accessibilityIdentifier("qibla.status")
-                    if let turnText {
-                        Text(turnText)
-                            .font(.headline)
-                            .foregroundStyle(P.gold)
-                            .accessibilityIdentifier("qibla.turn")
-                    } else if aligned {
+                HStack(spacing: 6) {
+                    if aligned {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.title3)
                             .foregroundStyle(P.accent)
                             .accessibilityHidden(true)
                     }
+                    Text(statusTitle)
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(P.ink)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("qibla.status")
                 }
-                .padding(.top, 18)
 
-                HStack(spacing: 12) {
-                    fact(title: "اتجاه القبلة") {
+                HStack(spacing: 10) {
+                    fact(title: "اتجاه القبلة", top: 0x3F8A63, bottom: 0x1F4A35) {
                         if let bearing {
-                            Text("\u{2066}\(WaqarArabic.digits(Int(bearing.rounded())))°\u{2069}")
+                            Text(verbatim: "\u{2066}\(Int(bearing.rounded()))°\u{2069}")
                                 .accessibilityIdentifier("qibla.bearing")
                                 .accessibilityLabel("زاوية اتجاه القبلة")
                                 .accessibilityValue("\(Int(bearing.rounded())) درجة من الشمال الحقيقي")
                         } else {
-                            Text("—°")
+                            Text(verbatim: "—°")
                                 .accessibilityIdentifier("qibla.bearingUnavailable")
                         }
                     }
-                    fact(title: "المسافة إلى مكة") { Text(distanceText ?? "—") }
+                    fact(title: "المسافة إلى مكة", top: 0xD6A954, bottom: 0xA5742C) {
+                        Text(distanceText ?? "—")
+                    }
                 }
-                .padding(.top, 20)
 
-                Text(statusExplanation)
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 16)
-                    .accessibilityIdentifier("qibla.guidance")
+                HStack(alignment: .center, spacing: 10) {
+                    Image(systemName: "iphone")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(P.accent)
+                        .frame(width: 38, height: 38)
+                        .background(P.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text(statusExplanation)
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("qibla.guidance")
+                }
+                .padding(12)
+                .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.07), radius: 8, y: 4)
 
                 if session.place == nil {
                     NavigationLink {
@@ -139,15 +137,15 @@ struct QiblaScreen: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(P.onAccent)
                             .padding(.horizontal, 20)
-                            .padding(.vertical, 12)
+                            .frame(minHeight: 44)
                             .background(P.accent, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, 14)
                     .accessibilityIdentifier("qibla.chooseCity")
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.top, 8)
             .padding(.bottom, 28)
             .frame(maxWidth: .infinity)
         }
@@ -159,21 +157,40 @@ struct QiblaScreen: View {
         .onDisappear { compass.stop() }
     }
 
-    private func fact<Value: View>(title: String, @ViewBuilder value: () -> Value) -> some View {
-        VStack(spacing: 2) {
+    /// A coloured fact tile, in the same gradients as Home's shortcut tiles (D45).
+    private func fact<Value: View>(title: String, top: UInt32, bottom: UInt32,
+                                   @ViewBuilder value: () -> Value) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return VStack(alignment: .leading, spacing: 2) {
             value()
-                .font(.title3.weight(.bold))
-                .foregroundStyle(P.ink)
+                .font(WaqarBrandFont.time(size: 26, relativeTo: .title2, weight: .medium,
+                                          fallback: .title2.weight(.semibold).monospacedDigit()))
             Text(title)
                 .font(.caption)
-                .foregroundStyle(P.muted)
+                .opacity(0.9)
         }
-        .frame(maxWidth: .infinity, minHeight: 64)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .foregroundStyle(Color.white)
+        .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background {
+            shape
+                .fill(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(alignment: .topLeading) {
+                    Circle().fill(Color.white.opacity(0.14))
+                        .frame(width: 70, height: 70)
+                        .offset(x: -22, y: -28)
+                }
+                .clipShape(shape)
+        }
+        .shadow(color: Color(hex: bottom).opacity(0.28), radius: 8, y: 5)
     }
 
+    /// Title and city on the leading side; the turn instruction as a chip on the other (option «أ»,
+    /// owner 2026-11-10). Pushed from another screen, a back button comes first.
     private var header: some View {
-        HStack {
+        HStack(alignment: .center, spacing: 10) {
             if showsBack {
                 Button { dismiss() } label: {
                     Image(systemName: "chevron.right")
@@ -183,18 +200,32 @@ struct QiblaScreen: View {
                         .background(P.card, in: Circle())
                 }
                 .accessibilityLabel("رجوع")
-            } else {
-                Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
             }
-            Spacer(minLength: 0)
-            Text("القبلة")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(P.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("qibla.title")
-            Spacer(minLength: 0)
-            Color.clear.frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("القبلة")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(P.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("qibla.title")
+                Label(session.city ?? "الموقع غير محدد", systemImage: "location.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(P.muted)
+                    .accessibilityIdentifier("qibla.city")
+            }
+            Spacer(minLength: 8)
+            if let turnText {
+                Label(turnText, systemImage: (deviation ?? 0) > 0 ? "arrow.turn.up.right" : "arrow.turn.up.left")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(P.goldInk)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 36)
+                    .background(P.goldSoft, in: Capsule())
+                    // The arrow is a real direction: never mirrored by the RTL layout.
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityIdentifier("qibla.turn")
+            }
         }
+        .padding(.horizontal, 4)
     }
 }
 
@@ -272,13 +303,15 @@ final class WaqarQiblaHeadingProvider: NSObject, ObservableObject, @preconcurren
     }
 }
 
-/// Qibla ring (owner, 2026-11-04, option «C2»): a calm track ring with a gold target marker at the
-/// top, and a single gold needle carrying the Kaaba that turns to the Qibla. When the needle reaches
-/// the top the ring fills green — the phone is aligned. Drawn left-to-right so SwiftUI's RTL layout
-/// never mirrors the rotation.
+/// Qibla compass (owner, 2026-11-10, option «أ»; replaces the needle ring of D39): the top of the
+/// dial is where the phone points, marked by a notch. The Kaaba rides the rim at the Qibla's angle
+/// from that notch, with a soft beam towards it; the centre reads how far to turn. With a live
+/// heading the compass letters turn with true north. Aligned, the rim turns green.
+/// Drawn left-to-right so SwiftUI's RTL layout never mirrors the rotation.
 private struct WaqarQiblaRing: View {
     let deviation: Double?
-    let hasBearing: Bool
+    let heading: Double?
+    let bearing: Double?
     let aligned: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -287,22 +320,35 @@ private struct WaqarQiblaRing: View {
     /// The live tolerance: within ±5° the phone counts as aligned, so the top zone is drawn that wide.
     private static let toleranceDegrees: Double = 5
 
+    private var hasBearing: Bool { bearing != nil }
+    /// Where the Kaaba sits on the rim: its live angle from the top of the phone, or — without a
+    /// heading — its bearing from north, with north drawn at the top.
+    private var kaabaAngle: Double {
+        if let deviation { return min(max(deviation, -180), 180) }
+        return WaqarQiblaBearing.shortestAngle(between: bearing ?? 0, and: 0)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let s = min(geometry.size.width, geometry.size.height)
             ZStack {
+                Circle()
+                    .fill(P.card)
+                    .padding(s * 0.065)
+                    .shadow(color: WaqarHorizonPalette.shadow.opacity(0.14), radius: 12, y: 6)
                 dial(s: s)
-                if aligned {
-                    Circle().fill(P.accent.opacity(0.08)).padding(s * 0.12)
-                    Circle().stroke(P.accent.opacity(0.25), lineWidth: s * 0.01).padding(s * 0.12)
+                if let heading {
+                    letters(s: s)
+                        .rotationEffect(.degrees(-heading))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: heading)
                 }
                 if hasBearing {
-                    needle(s: s)
-                        .rotationEffect(.degrees(min(max(deviation ?? 0, -180), 180)))
-                        .opacity(deviation == nil ? 0.4 : 1)
+                    marker(s: s)
+                        .rotationEffect(.degrees(kaabaAngle))
+                        .opacity(deviation == nil ? 0.45 : 1)
                         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.72), value: deviation)
                 }
-                hub(s: s)
+                centre(s: s)
             }
             .frame(width: s, height: s)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -314,77 +360,114 @@ private struct WaqarQiblaRing: View {
         .accessibilityLabel("بوصلة اتجاه القبلة")
         .accessibilityValue(!hasBearing ? "الاتجاه غير متاح قبل تحديد الموقع" :
             deviation == nil ? "تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي" :
-            aligned ? "الهاتف بمحاذاة القبلة تقريبًا" : "استدر حتى يصل السهم إلى أعلى الحلقة")
+            aligned ? "الهاتف بمحاذاة القبلة تقريبًا" : "استدر حتى تصل الكعبة إلى أعلى الحلقة")
     }
 
-    /// Track ring, fine degree ticks, and the green tolerance zone at the top (the target to reach).
+    /// Rim, fine degree ticks, the target zone at the top and the notch above it.
     private func dial(s: CGFloat) -> some View {
         Canvas { context, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let lw = s * 0.05
-            let r = (s - lw) / 2
+            let lw = s * 0.045
+            let r = (s - lw) / 2 - s * 0.02
             func point(_ radius: CGFloat, _ degrees: Double) -> CGPoint {
                 let a = degrees * .pi / 180
-                return CGPoint(x: c.x + radius * sin(a), y: c.y - radius * cos(a))
+                return CGPoint(x: c.x + radius * CGFloat(sin(a)), y: c.y - radius * CGFloat(cos(a)))
             }
-            // Base ring.
             let ringRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
             context.stroke(Path(ellipseIn: ringRect), with: .color(aligned ? P.accent : P.track), lineWidth: lw)
             // Degree ticks every 6°, longer every 30°.
-            let tickTop = r - lw * 0.5 - s * 0.008
+            let tickTop = r - lw * 0.5 - s * 0.012
             for i in 0..<60 {
                 let major = i % 5 == 0
-                let len = (major ? s * 0.032 : s * 0.018)
+                let len = major ? s * 0.032 : s * 0.018
                 var path = Path()
                 path.move(to: point(tickTop, Double(i) * 6))
                 path.addLine(to: point(tickTop - len, Double(i) * 6))
-                context.stroke(path, with: .color(P.muted.opacity(major ? 0.45 : 0.22)),
+                context.stroke(path, with: .color(P.muted.opacity(major ? 0.5 : 0.25)),
                                lineWidth: major ? 1.6 : 1)
             }
-            // Tolerance zone at twelve o'clock (±tolerance): where the needle should land.
+            // Target zone at twelve o'clock (±tolerance): where the Kaaba should land.
             var zone = Path()
             zone.addArc(center: c, radius: r,
-                        startAngle: .degrees(-90 - Self.toleranceDegrees),
-                        endAngle: .degrees(-90 + Self.toleranceDegrees), clockwise: false)
-            context.stroke(zone, with: .color(aligned ? P.accent : P.gold),
+                        startAngle: .degrees(-90 - Self.toleranceDegrees * 2),
+                        endAngle: .degrees(-90 + Self.toleranceDegrees * 2), clockwise: false)
+            context.stroke(zone, with: .color(Color(hex: 0x3F8A63)),
                            style: StrokeStyle(lineWidth: lw, lineCap: .round))
+            // Notch: the top of the phone.
+            var notch = Path()
+            notch.move(to: point(r + lw * 0.5 + s * 0.02, -4))
+            notch.addLine(to: point(r + lw * 0.5 + s * 0.02, 4))
+            notch.addLine(to: point(r - lw * 0.2, 0))
+            notch.closeSubpath()
+            context.fill(notch, with: .color(Color(hex: 0x254D32)))
         }
     }
 
-    /// Centre hub: an accent disc with a cream ring.
-    private func hub(s: CGFloat) -> some View {
-        Circle()
-            .fill(P.accent)
-            .frame(width: s * 0.1, height: s * 0.1)
-            .overlay(Circle().stroke(P.onAccent, lineWidth: s * 0.014))
-            .shadow(color: Color(hex: 0x142A20).opacity(0.18), radius: 3, y: 1)
-    }
-
-    /// Gold needle pointing up (to the target) with the Kaaba at its tip, a tapered tail, and a soft
-    /// glow behind the Kaaba as it nears the top.
-    private func needle(s: CGFloat) -> some View {
+    /// ش ق ج غ around the dial; north in the alert colour. Shown only with a live heading.
+    private func letters(s: CGFloat) -> some View {
         ZStack {
-            Capsule()
-                .fill(LinearGradient(colors: [P.gold.opacity(0.35), P.gold], startPoint: .bottom, endPoint: .top))
-                .frame(width: s * 0.028, height: s * 0.56)
-                .offset(y: -s * 0.02)
-            Image(systemName: "arrowtriangle.up.fill")
-                .font(.system(size: s * 0.095, weight: .bold))
-                .foregroundStyle(P.gold)
-                .offset(y: -s * 0.305)
-            if aligned {
-                Circle().fill(Color(hex: 0xFFD98A).opacity(0.5))
-                    .frame(width: s * 0.2, height: s * 0.2)
-                    .blur(radius: s * 0.03)
-                    .offset(y: -s * 0.4)
+            ForEach(Array(["ش", "ق", "ج", "غ"].enumerated()), id: \.offset) { index, letter in
+                Text(letter)
+                    .font(.system(size: s * 0.05, weight: .bold))
+                    .foregroundStyle(index == 0 ? Color(hex: 0xB5451F) : P.muted)
+                    .offset(y: -s * 0.31)
+                    .rotationEffect(.degrees(Double(index) * 90))
             }
-            WaqarKaabaCube()
-                .frame(width: s * 0.13, height: s * 0.16)
-                .offset(y: -s * 0.4)
-                .shadow(color: Color(hex: 0x142A20).opacity(0.22), radius: 2, y: 1)
-            Circle().fill(P.gold).frame(width: s * 0.045, height: s * 0.045).offset(y: s * 0.26)
         }
         .frame(width: s, height: s)
+    }
+
+    /// The Kaaba on the rim with a soft gold beam from the centre towards it (drawn pointing up).
+    private func marker(s: CGFloat) -> some View {
+        ZStack {
+            Capsule()
+                .fill(LinearGradient(colors: [P.gold.opacity(0), P.gold], startPoint: .bottom, endPoint: .top))
+                .frame(width: s * 0.018, height: s * 0.17)
+                .offset(y: -s * 0.29)
+            WaqarKaabaCube()
+                .frame(width: s * 0.12, height: s * 0.15)
+                .offset(y: -s * 0.435)
+                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.3), radius: 3, y: 2)
+        }
+        .frame(width: s, height: s)
+    }
+
+    /// How far to turn, large; a check when aligned; the bearing from north without a heading.
+    @ViewBuilder private func centre(s: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            if aligned {
+                Image(systemName: "checkmark")
+                    .font(.system(size: s * 0.16, weight: .bold))
+                    .foregroundStyle(P.accent)
+            } else if let deviation {
+                Text(verbatim: "\(Int(abs(deviation).rounded()))°")
+                    .font(WaqarBrandFont.time(size: s * 0.19, relativeTo: .largeTitle, weight: .medium,
+                                              fallback: .system(size: s * 0.19, weight: .medium).monospacedDigit()))
+                    .foregroundStyle(P.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(deviation > 0 ? "إلى يمينك" : "إلى يسارك")
+                    .font(.system(size: s * 0.045, weight: .medium))
+                    .foregroundStyle(P.muted)
+            } else if let bearing {
+                Text(verbatim: "\(Int(bearing.rounded()))°")
+                    .font(WaqarBrandFont.time(size: s * 0.17, relativeTo: .largeTitle, weight: .medium,
+                                              fallback: .system(size: s * 0.17, weight: .medium).monospacedDigit()))
+                    .foregroundStyle(P.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text("من الشمال")
+                    .font(.system(size: s * 0.045, weight: .medium))
+                    .foregroundStyle(P.muted)
+            } else {
+                Text(verbatim: "—")
+                    .font(.system(size: s * 0.16, weight: .medium))
+                    .foregroundStyle(P.muted)
+            }
+        }
+        .frame(width: s * 0.5)
+        // Text reads right-to-left again inside the left-to-right dial.
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 

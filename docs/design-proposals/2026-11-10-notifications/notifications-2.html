@@ -1,0 +1,111 @@
+<title>وقار — التنبيهات (جولة ثانية)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: brief, then the current screen and three options as phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--soft:#E1E5D5;--track:#E7DFD1;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 20px;justify-items:center}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:310px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.ph{width:300px;max-width:100%;border-radius:40px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);background:var(--page);color:var(--ink);font-size:12px;line-height:1.5}
+.ph>img{display:block;width:100%}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.hd b{font-size:17px}
+.back,.gear{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(75,54,32,.1);flex:none}
+.sc{padding:8px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 1px rgba(75,54,32,.05),0 6px 14px rgba(75,54,32,.09)}
+.prog{display:flex;align-items:center;gap:5px;padding:0 4px}.prog b{font-size:13px}
+.prog i{width:22px;height:7px;border-radius:9px;background:var(--track)}.prog i.on{background:linear-gradient(90deg,#3F8A63,#1F4A35)}
+.foot{margin:0;text-align:center;color:var(--muted);font-size:10.5px}
+.tm{font-size:17px;font-weight:500;white-space:nowrap}.tm em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px;font-weight:400}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid #CFC6B4;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.ck.on{background:linear-gradient(140deg,#3F8A63,#1F4A35);border-color:transparent;box-shadow:0 4px 9px rgba(31,74,53,.3)}.ck.none{visibility:hidden}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.ic{background:linear-gradient(140deg,var(--c1),var(--c2))}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+
+.q{--c1:#3F8A63;--c2:#1F4A35}.a{--c1:#D6A954;--c2:#A5742C}.m{--c1:#E0858A;--c2:#B04E63}.n{--c1:#5B5FA3;--c2:#2D2F66}.k{--c1:#58B0AC;--c2:#27727A}.s{--c1:#C39A72;--c2:#87592F}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none}
+.status{display:flex;gap:11px;align-items:center;background:#DDEBDD;color:#1F4A35;border-radius:18px;padding:11px 14px}.status small{color:#3D6149}
+.dot{width:12px;height:12px;border-radius:50%;background:#3F8A63;box-shadow:0 0 0 5px rgba(63,138,99,.22);flex:none}
+.sec{font-weight:700;font-size:14px;margin:4px 4px -4px}.chev{color:var(--muted);font-size:16px}
+.list .r{display:flex;align-items:flex-start;gap:11px;padding:11px 12px;border-bottom:1px solid var(--track)}.list .r:last-child{border:0}.list b{font-size:14px}.list .sw{margin-top:6px}
+.sw{width:42px;height:25px;border-radius:99px;background:#D8D0C0;position:relative;flex:none;display:block}.sw::after{content:"";position:absolute;top:2.500px;right:2.500px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:#3F8A63}.sw.on::after{right:auto;left:2.500px}
+.inl{margin-top:6px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);white-space:nowrap}.step b{white-space:nowrap;display:inline!important}
+.step{display:inline-flex;align-items:center;gap:8px;background:var(--page);border-radius:99px;padding:3px 6px}.step i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;color:var(--accent);box-shadow:0 1px 3px rgba(75,54,32,.15)}.step b{font-size:12.5px!important;font-weight:500;color:var(--ink)}
+.lnk{margin-top:5px;font-size:11.5px;font-weight:700;color:#27727A}
+.pad2{padding:11px 14px}
+
+.ok{font-size:11px;font-weight:700;color:#3F8A63;background:#DDEBDD;border-radius:99px;padding:5px 11px}
+.intro{padding:0 4px}.intro b{font-size:18px}
+.tl{display:flex;flex-direction:column;gap:8px;position:relative}
+.tl::before{content:"";position:absolute;inset-inline-start:70px;top:18px;bottom:18px;width:2px;background:var(--track)}
+.t{display:flex;align-items:center;gap:8px;position:relative}
+.tm{width:50px;text-align:end;font-size:14px;font-weight:500;white-space:nowrap}.tm em{font-style:normal;font-size:9px;color:var(--muted);font-family:var(--text);margin-inline-start:2px}
+.nd{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));flex:none;z-index:1;box-shadow:0 0 0 3px var(--page)}.nd svg.i{width:16px;height:16px}
+.tc{flex:1;display:flex;align-items:center;background:var(--card);border-radius:16px;padding:9px 12px;box-shadow:0 4px 10px rgba(75,54,32,.07);min-width:0}.tc b{font-size:12.5px}
+.t.off .nd{background:#CFC6B4}.t.off .tc b,.t.off .tm{color:var(--muted)}
+.more{text-align:center;display:block;margin-top:2px}
+.lock{border-radius:26px;padding:16px 14px 14px;background:linear-gradient(170deg,#1F2247,#4B4680 70%,#8E7096);position:relative;overflow:hidden;color:#fff;box-shadow:0 12px 24px rgba(45,47,102,.3)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(#FFF6DF 1px,transparent 1.500px),radial-gradient(#FFF6DF .8px,transparent 1.300px);background-size:83px 97px,57px 71px;background-position:11px 17px,40px 52px;opacity:.5}
+.lock>*{position:relative}.clockb{text-align:center;font-size:44px;font-weight:400;line-height:1.2;opacity:.95}
+.note{display:flex;gap:10px;background:rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:10px 12px;margin-top:6px;animation:drop 4s ease-in-out infinite}
+.note small{color:rgba(255,255,255,.85)}.note b{font-size:12.5px}
+.app{width:34px;height:34px;border-radius:9px;background:#FFF9EE;color:#254D32;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+@keyframes drop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.pick{display:flex;gap:6px;margin-top:10px;justify-content:center}.pick span{font-size:10.5px;border-radius:99px;padding:4px 11px;background:rgba(255,255,255,.14)}.pick .on{background:#fff;color:#2D2F66;font-weight:700}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.b3{min-width:0;overflow:hidden}
+.b3{border-radius:20px;padding:11px;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 8px 16px rgba(75,54,32,.16)}
+.b3 svg.i{width:20px;height:20px}.b3 b{font-size:12.5px;margin-top:8px}.b3 small{color:rgba(255,255,255,.88);font-size:9.5px}.b3 .sw{transform:scale(.8);transform-origin:left}.b3 .sw.on{background:rgba(0,0,0,.28)}
+.cnt{font-size:12px;color:var(--muted)}.list .r{align-items:center}
+.bellh{text-align:center;position:relative;padding:14px 0 4px}
+.bellic{width:66px;height:66px;border-radius:50%;background:linear-gradient(140deg,#D6A954,#A5742C);color:#fff;display:grid;place-items:center;margin:0 auto;position:relative;box-shadow:0 10px 20px rgba(165,116,44,.35);animation:ring 3s ease-in-out infinite;transform-origin:50% 10%}
+.bellic svg.i{width:30px;height:30px}
+@keyframes ring{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(10deg)}90%{transform:rotate(-8deg)}95%{transform:rotate(5deg)}}
+.rings i{position:absolute;left:50%;top:47px;width:66px;height:66px;margin:-33px;border-radius:50%;border:2px solid #D6A954;opacity:0;animation:wave 3s ease-out infinite}.rings i:nth-child(2){animation-delay:1s}.rings i:nth-child(3){animation-delay:2s}
+@keyframes wave{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.300);opacity:0}}
+.n41{font-size:34px;font-weight:500;line-height:1.2;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:9px 14px;font-weight:700;font-size:12px;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));box-shadow:0 6px 12px rgba(75,54,32,.16)}
+.chip svg.i{width:16px;height:16px}.chip.off{background:var(--card);color:var(--muted);box-shadow:inset 0 0 0 1.500px #D8D0C0}
+@media (prefers-reduced-motion:reduce){.ph *{animation:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
+<symbol id="mosque" viewBox="0 0 24 24"><path d="M4 20V9M20 20V9M3 20h18M7 20v-6a5 5 0 0 1 10 0v6M12 6V4"/></symbol>
+<symbol id="beads" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="1.800"/><circle cx="17.300" cy="6.700" r="1.800"/><circle cx="19.500" cy="12" r="1.800"/><circle cx="17.300" cy="17.300" r="1.800"/><circle cx="6.700" cy="6.700" r="1.800"/><circle cx="4.500" cy="12" r="1.800"/><circle cx="6.700" cy="17.300" r="1.800"/><path d="M12 17v5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="moonz" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.500-6 0-8 1.500zM12 6v13"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3l2.500 6 6.500.500-5 4.200 1.600 6.300L12 16.600 6.400 20l1.600-6.300-5-4.200 6.500-.500z"/></symbol>
+</defs></svg>
+<div class="wrap" dir="rtl" lang="ar">
+<header><h1>التنبيهات: ثلاث أفكار مختلفة</h1>
+<p>جولة ثانية بأفكار جديدة. التنبيهات نفسها دون إضافة أو حذف، والقيم أمثلة. اختر رقمًا، أو قل لي ما الذي تتخيّله لهذه الشاشة ولو بكلمتين.</p></header>
+<div class="wall"><figure><figcaption><span>١</span>يومك بالتنبيهات</figcaption><div class="ph"><div class="hd"><span class="back">›</span><div><b>التنبيهات</b></div><span class="sp"></span><span class="ok">● مسموحة</span></div><div class="sc"><div class="intro"><b>ما يصلك اليوم</b><small>41 تنبيهًا مجدولًا. أوقف أي نوع من مفتاحه.</small></div>
+<div class="tl"><div class="t"><span class="tm num">4:42<em>ص</em></span><span class="nd a"><svg class="i"><use href="#clock"/></svg></span><div class="tc"><b>قبل الفجر بـ 10 دقائق</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t"><span class="tm num">4:52<em>ص</em></span><span class="nd q"><svg class="i"><use href="#bell"/></svg></span><div class="tc"><b>أذان الفجر</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t"><span class="tm num">5:02<em>ص</em></span><span class="nd k"><svg class="i"><use href="#mosque"/></svg></span><div class="tc"><b>إقامة الفجر</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t"><span class="tm num">5:30<em>ص</em></span><span class="nd a"><svg class="i"><use href="#sun"/></svg></span><div class="tc"><b>أذكار الصباح</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t"><span class="tm num">11:41<em>ص</em></span><span class="nd q"><svg class="i"><use href="#bell"/></svg></span><div class="tc"><b>أذان الظهر</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t"><span class="tm num">4:30<em>م</em></span><span class="nd n"><svg class="i"><use href="#moonz"/></svg></span><div class="tc"><b>أذكار المساء</b><span class="sp"></span><span class="sw on"></span></div></div><div class="t off"><span class="tm num">9:00<em>م</em></span><span class="nd m"><svg class="i"><use href="#book"/></svg></span><div class="tc"><b>ورد القرآن</b><span class="sp"></span><span class="sw"></span></div></div></div><small class="more">وتتكرر تنبيهات الأذان والإقامة لبقية الصلوات ‹</small></div></div><p>مثل «خط اليوم» الذي اعتمدته للمواقيت: ترى تنبيهات اليوم بأوقاتها الفعلية مرتبة، وبجانب كل نوع مفتاحه.</p></figure><figure><figcaption><span>٢</span>معاينة الإشعار</figcaption><div class="ph"><div class="hd"><span class="back">›</span><div><b>التنبيهات</b></div><span class="sp"></span><span class="ok">● مسموحة</span></div><div class="sc"><div class="lock"><i class="stars"></i><div class="clockb num">2:44</div><div class="note"><span class="app">و</span><div><div class="row"><b>وقار</b><span class="sp"></span><small>الآن</small></div><b>حان وقت صلاة العصر</b><small>دخل وقت الصلاة في حفر الباطن. تقبّل الله طاعتك.</small></div></div>
+<div class="pick"><span>قبل الصلاة</span><span class="on">الأذان</span><span>الإقامة</span></div></div>
+<div class="big3"><div class="b3 a"><div class="row"><svg class="i"><use href="#clock"/></svg><span class="sp"></span><span class="sw on"></span></div><b>قبل الصلاة</b><small>بـ 10 دقائق</small></div><div class="b3 q"><div class="row"><svg class="i"><use href="#bell"/></svg><span class="sp"></span><span class="sw on"></span></div><b>الأذان</b><small>دخول الوقت</small></div><div class="b3 k"><div class="row"><svg class="i"><use href="#mosque"/></svg><span class="sp"></span><span class="sw on"></span></div><b>الإقامة</b><small>حسب موعدك</small></div></div>
+<div class="card list"><div class="r"><div><b>تذكيرات أخرى</b><small>الأذكار، ورد القرآن، الجمعة، الإفطار</small></div><span class="sp"></span><span class="cnt num">2 من 6</span><span class="chev">‹</span></div></div></div></div><p>في الأعلى شكل الإشعار كما سيظهر على شاشة القفل، وتبدّل بين أنواعه. تحته ثلاثة مفاتيح كبيرة، والبقية في سطر واحد.</p></figure><figure><figcaption><span>٣</span>جرس وشرائح</figcaption><div class="ph"><div class="hd"><span class="back">›</span><div><b>التنبيهات</b></div><span class="sp"></span><span class="ok">● مسموحة</span></div><div class="sc"><div class="bellh"><span class="rings"><i></i><i></i><i></i></span><span class="bellic"><svg class="i"><use href="#bell"/></svg></span><div class="num n41">41</div><small>تنبيهًا مجدولًا</small></div>
+<div class="sec">حول كل صلاة</div><div class="chips"><span class="chip a"><svg class="i"><use href="#clock"/></svg>قبل الصلاة ✓</span><span class="chip q"><svg class="i"><use href="#bell"/></svg>الأذان ✓</span><span class="chip k"><svg class="i"><use href="#mosque"/></svg>الإقامة ✓</span><span class="chip s off"><svg class="i"><use href="#beads"/></svg>أذكار بعد الصلاة</span></div>
+<div class="card pad2 row"><b>قبل الأذان بـ</b><span class="sp"></span><span class="step"><i>−</i><b class="num">10 د</b><i>+</i></span></div>
+<div class="sec">تذكيرات اليوم</div><div class="chips"><span class="chip a"><svg class="i"><use href="#sun"/></svg>أذكار الصباح ✓</span><span class="chip n"><svg class="i"><use href="#moonz"/></svg>أذكار المساء ✓</span><span class="chip q off"><svg class="i"><use href="#book"/></svg>ورد القرآن</span><span class="chip m off"><svg class="i"><use href="#star"/></svg>الجمعة</span><span class="chip s off"><svg class="i"><use href="#moonz"/></svg>الثلث الأخير</span></div></div></div><p>جرس يرنّ مع عدد التنبيهات المجدولة، وبدل المفاتيح شرائح تضغطها: الملوّنة مفعّلة والفارغة متوقفة.</p></figure></div>
+</div>

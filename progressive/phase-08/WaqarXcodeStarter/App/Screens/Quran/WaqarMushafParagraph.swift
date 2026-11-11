@@ -15,6 +15,8 @@ struct WaqarMushafParagraph: UIViewRepresentable {
     let focus: WaqarVerseKey?
     /// Changes with Dynamic Type so the paragraph is re-set at the new size.
     let typeSize: DynamicTypeSize
+    /// Reader's own text-size choice, multiplied on top of Dynamic Type.
+    var fontScale: CGFloat = 1
     let accessibilityText: String
     let accessibilityDetail: String
     var onTap: (WaqarVerseKey) -> Void
@@ -53,7 +55,7 @@ struct WaqarMushafParagraph: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
-        let base = UIFont(name: WaqarQuranLibrary.fontName, size: 22) ?? UIFont.systemFont(ofSize: 22)
+        let base = UIFont(name: WaqarQuranLibrary.fontName, size: 22 * fontScale) ?? UIFont.systemFont(ofSize: 22 * fontScale)
         let font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: base, compatibleWith: view.traitCollection)
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .justified

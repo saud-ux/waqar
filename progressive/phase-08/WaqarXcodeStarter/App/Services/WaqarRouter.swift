@@ -14,6 +14,9 @@ struct WaqarDuaSelection: Identifiable {
 final class WaqarRouter: ObservableObject {
     @Published var tab: WaqarTab = .home
     /// A reader route the Quran tab pushes once (cleared when the destination is dismissed).
+    /// HomeScreen's daily verse and widget deep links set this before the tab switch, so the
+    /// Quran tab's NavigationStack renders with the route already present and pushes the reader
+    /// on its first appearance.
     @Published var quranRoute: QuranRoute?
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
@@ -29,6 +32,7 @@ final class WaqarRouter: ObservableObject {
     /// reading position, unless a reader is already open there. Pushed without animation: the tab
     /// transition is the only one. Widget links keep their own routes (see `open`).
     func showQuranTabHome() {
+        // Don't override a route already set for the tab (e.g. daily verse from HomeScreen).
         guard quranRoute == nil, let route = quranTabHome?() else { return }
         var transaction = Transaction()
         transaction.disablesAnimations = true

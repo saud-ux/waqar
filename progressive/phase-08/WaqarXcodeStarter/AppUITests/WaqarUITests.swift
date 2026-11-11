@@ -162,10 +162,7 @@ final class WaqarUITests: XCTestCase {
         // Hisn al-Muslim approved by the owner (D16): every section shows texts, nothing is gated.
         for category in ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة",
                          "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"] {
-            let chip = app.buttons[category]
-            XCTAssertTrue(chip.waitForExistence(timeout: 5), "chip \(category)")
-            chip.tap()
-            XCTAssertTrue(chip.wait(for: \.isSelected, toEqual: true, timeout: 5), "\(category) selected")
+            chooseAdhkarSection(category)
             if category == "أذكار بعد الصلاة" {
                 // The real timetable auto-selects the last entered prayer when available.
                 // Without a timetable the manual fallback remains available.
@@ -178,7 +175,7 @@ final class WaqarUITests: XCTestCase {
             }
             XCTAssertFalse(app.descendants(matching: .any)["adhkar.gate"].exists, "\(category) is released")
         }
-        app.buttons["أذكار الصباح"].tap()
+        chooseAdhkarSection("أذكار الصباح")
         XCTAssertTrue(text("آية الكرسي").waitForExistence(timeout: 5), "first morning dhikr, Quran from the official text")
         let counter = app.buttons["adhkar.counter.MORNING_H75"]
         XCTAssertTrue(counter.waitForExistence(timeout: 5), "morning counter")
@@ -196,8 +193,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
         XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
-        XCTAssertGreaterThanOrEqual(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "قريبًا")).count, 1,
-                                    "unbuilt features are marked as coming later")
+        // D51: the nearby-mosques page exists, so «المزيد» links to it instead of marking it «قريبًا».
+        reveal(app.buttons["more.mosques"])
+        XCTAssertTrue(app.buttons["more.mosques"].exists, "nearby mosques is a working link")
         snapshot("05-more")
 
         openTab("الرئيسية")
@@ -226,9 +224,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["qibla.bearingUnavailable"].exists, "no fake direction without a resolved place")
         snapshot("24-approved-qibla")
         openTab("الرئيسية")
-        let settings = app.buttons["الإعدادات والمزيد"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 10))
-        settings.tap()
+        // The Home menu button was removed on 2026-11-10 (it duplicated the «المزيد» tab).
+        XCTAssertFalse(app.buttons["الإعدادات والمزيد"].exists)
+        openTab("المزيد")
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
     }
 
@@ -241,9 +239,11 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         snapshot("34-quran-menu-dark")
         openTab("المزيد")
-        let appearance = app.buttons["more.appearance"]
+        // D51: the appearance is a segmented choice on the page itself.
+        let appearance = app.segmentedControls["more.appearance"]
+        reveal(appearance)
         XCTAssertTrue(appearance.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(appearance.label).contains("داكن"), "the saved choice is shown: \(plain(appearance.label))")
+        XCTAssertTrue(appearance.buttons["داكن"].isSelected, "the saved choice is shown")
         snapshot("35-more-dark")
     }
 
@@ -320,7 +320,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: false, timeout: 5))
         fajr.tap()
         XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: true, timeout: 5))
-        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("١"), "summary uses Arabic-Indic digits")
+        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("1"), "summary uses Arabic-Indic digits")
 
         app.terminate()
         launch()
@@ -345,28 +345,28 @@ final class WaqarUITests: XCTestCase {
             app.buttons["نعم، تراجع عن التأكيد"].tap()
         }
         reveal(confirm)
-        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "starts at zero: \(plain(summary.label))")
-        XCTAssertTrue(plain(summary.label).contains("٦٠٤"), "Arabic-Indic digits")
+        XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "starts at zero: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).contains("604"), "Arabic-Indic digits")
         confirm.tap()
         let yes = app.buttons["نعم، أتممت قراءتها"]
         XCTAssertTrue(yes.waitForExistence(timeout: 5))
         yes.tap()
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "one confirmed page: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "one confirmed page: \(plain(summary.label))")
         snapshot("06-quran-khatma-confirmed")
 
         app.terminate()
         launch()
         openTab("القرآن")
         XCTAssertTrue(summary.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(summary.label).hasPrefix("١ "), "confirmation survived relaunch: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "confirmation survived relaunch: \(plain(summary.label))")
         reveal(undo)
         undo.tap()
         let yesUndo = app.buttons["نعم، تراجع عن التأكيد"]
         XCTAssertTrue(yesUndo.waitForExistence(timeout: 5))
         yesUndo.tap()
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("٠ "), "undo removed it: \(plain(summary.label))")
+        XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "undo removed it: \(plain(summary.label))")
     }
 
     /// Accessibility text size: essential navigation and actions stay reachable.
@@ -391,7 +391,7 @@ final class WaqarUITests: XCTestCase {
     func testAfterPrayerPickerUsesPerformedPrayerAndCorrectSurahRepetitions() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار بعد الصلاة"].tap()
+        chooseAdhkarSection("أذكار بعد الصلاة")
         // When a valid city and calculation method are saved, WAQAR preselects the
         // last entered prayer. Without an available timetable it asks for manual choice.
         XCTAssertTrue(app.descendants(matching: .any)["adhkar.afterPrayerPrompt"].waitForExistence(timeout: 5) ||
@@ -401,18 +401,18 @@ final class WaqarUITests: XCTestCase {
                       "manual prayer selection can be reversed")
         XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
         let fajrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(fajrProgress.contains("٨") || fajrProgress.contains("8"),
+        XCTAssertTrue(fajrProgress.contains("8") || fajrProgress.contains("8"),
                       "Fajr includes both special H72 and H73")
         app.buttons["adhkar.afterPrayer.dhuhr"].tap()
         let dhuhrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(dhuhrProgress.contains("٦") || dhuhrProgress.contains("6"),
+        XCTAssertTrue(dhuhrProgress.contains("6") || dhuhrProgress.contains("6"),
                       "Dhuhr excludes H72 and H73")
     }
 
     func testAfterPrayerContextIsTimeBasedAndNeverClaimsItWasPerformed() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار بعد الصلاة"].tap()
+        chooseAdhkarSection("أذكار بعد الصلاة")
         if app.staticTexts["adhkar.automaticPrayer"].exists {
             XCTAssertFalse(app.staticTexts["adhkar.automaticPrayer"].label.contains("أُدّيت"))
             XCTAssertFalse(app.buttons["adhkar.restoreAutomaticPrayer"].exists,
@@ -428,11 +428,11 @@ final class WaqarUITests: XCTestCase {
     func testEveningAdhkarShowsCurrentPositionAndAdvancesToNextDhikr() {
         launch()
         openTab("الأذكار")
-        app.buttons["أذكار المساء"].tap()
+        chooseAdhkarSection("أذكار المساء")
 
         let position = app.staticTexts["adhkar.currentPosition"]
         XCTAssertTrue(position.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(position.label).contains("١") && plain(position.label).contains("٢١"),
+        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("21"),
                       "starts with current dhikr 1/21, separate from completed count")
 
         let first = app.buttons["adhkar.counter.EVENING_H75"]
@@ -440,10 +440,10 @@ final class WaqarUITests: XCTestCase {
         first.tap() // one repeat; the dock auto-advances and aligns the next full page
         let next = app.buttons["adhkar.counter.EVENING_H76"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
-        let moved = NSPredicate(format: "label CONTAINS %@", "٢")
+        let moved = NSPredicate(format: "label CONTAINS %@", "2")
         expectation(for: moved, evaluatedWith: position)
         waitForExpectations(timeout: 5)
-        XCTAssertTrue(plain(position.label).contains("٢"), "current position updates to the second dhikr")
+        XCTAssertTrue(plain(position.label).contains("2"), "current position updates to the second dhikr")
         snapshot("28-evening-adhkar-next-page")
     }
 
@@ -454,6 +454,21 @@ final class WaqarUITests: XCTestCase {
         let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier != %@", "reader.bookmarkPage")).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
+    }
+
+    /// The adhkar sections live in one menu (D54): open it, pick the section, and wait for it to apply.
+    private func chooseAdhkarSection(_ title: String) {
+        let picker = app.buttons["adhkar.sectionPicker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "adhkar section menu")
+        if !picker.label.contains(title) {
+            picker.tap()
+            let option = app.buttons[title]
+            XCTAssertTrue(option.waitForExistence(timeout: 5), "section \(title) in the menu")
+            option.tap()
+        }
+        let chosen = NSPredicate(format: "label CONTAINS %@", title)
+        expectation(for: chosen, evaluatedWith: picker)
+        waitForExpectations(timeout: 5)
     }
 
     private func pageLabel() -> String { plain(app.staticTexts["reader.pageLabel"].label) }
@@ -480,25 +495,25 @@ final class WaqarUITests: XCTestCase {
         snapshot("10-quran-index")
         app.buttons["surah.2"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٢ "), "al-Baqarah starts on page 2: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 2 "), "al-Baqarah starts on page 2: \(pageLabel())")
         snapshot("11-quran-reader-page-2")
         let next = app.buttons["reader.next"]
         reveal(next)
         next.tap()
-        XCTAssertTrue(waitForPage("٣"), "next page shown: \(pageLabel())")
+        XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
         back(); back()
         let resume = app.staticTexts["quran.resumeLine"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(resume.label).contains("الصفحة ٣"), "position saved: \(plain(resume.label))")
+        XCTAssertTrue(plain(resume.label).contains("الصفحة 3"), "position saved: \(plain(resume.label))")
 
         app.terminate()
         launch()
         openTab("القرآن")
         XCTAssertTrue(app.staticTexts["quran.resumeLine"].waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(app.staticTexts["quran.resumeLine"].label).contains("الصفحة ٣"), "restored after relaunch")
+        XCTAssertTrue(plain(app.staticTexts["quran.resumeLine"].label).contains("الصفحة 3"), "restored after relaunch")
         app.buttons["quran.resume"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٣ "), "resume opens the saved page: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 3 "), "resume opens the saved page: \(pageLabel())")
     }
 
     /// Adds a bookmark from the reader, sees it on the Quran tab, deletes it.
@@ -618,11 +633,23 @@ final class WaqarUITests: XCTestCase {
         launch()
         let verseCard = app.buttons["home.dailyVerse"]
         reveal(verseCard)
+        // The card is the last Home row and scrolls under the floating tab bar, where XCTest
+        // still reports it hittable but the tap lands on the bar. Scroll it clear first.
+        let tabBar = app.descendants(matching: .any)["home.tabBar"]
+        var scrolls = 0
+        while tabBar.exists && verseCard.frame.maxY > tabBar.frame.minY && scrolls < 5 {
+            app.swipeUp()
+            scrolls += 1
+        }
         // The official Quran may be content-gated on some test configurations.
         if verseCard.isEnabled {
             verseCard.tap()
             XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10),
-                          "daily verse routes into the Quran reader")
+                          "daily verse routes into the Quran reader (scrolls: \(scrolls), "
+                          + "card: \(verseCard.exists ? "\(verseCard.frame)" : "gone"), "
+                          + "bar: \(tabBar.exists ? "\(tabBar.frame)" : "gone"), "
+                          + "quran hub: \(app.buttons["reader.hub"].exists), "
+                          + "quran title: \(app.staticTexts["القرآن الكريم"].exists))")
         } else {
             XCTAssertTrue(verseCard.exists, "unavailable source stays honestly labelled")
         }
@@ -665,8 +692,9 @@ final class WaqarUITests: XCTestCase {
             ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
             ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
-            ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["أذكار بعد الصلاة"]),
-            ("الصلاة", app.buttons["prayer.qibla"], app.buttons["أُدّيت صلاة العشاء"]),
+            ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["adhkar.sectionPicker"]),
+            // The Qibla row left the prayer screen on 2026-11-10; the last row is Isha.
+            ("الصلاة", app.buttons["أُدّيت صلاة العشاء"], app.buttons["أُدّيت صلاة المغرب"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]
         for item in cases {
@@ -674,7 +702,7 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(item.control.waitForExistence(timeout: 10), "\(item.tab) control exists")
             reveal(item.control)
             if item.tab == "الأذكار" {
-                item.control.tap()
+                chooseAdhkarSection("أذكار بعد الصلاة")
                 // After-prayer content now requires an explicit performed prayer when
                 // no timetable is available. Choose Fajr so the focused pages exist.
                 app.buttons["adhkar.afterPrayer.fajr"].tap()
@@ -920,7 +948,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(navigationIsReady())
         app.open(URL(string: "waqar://quran/page/50")!)
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "reader opened by the link")
-        XCTAssertTrue(pageLabel().hasPrefix("الصفحة ٥٠ "), "exact page: \(pageLabel())")
+        XCTAssertTrue(pageLabel().hasPrefix("الصفحة 50 "), "exact page: \(pageLabel())")
         snapshot("23-deeplink-quran-page-50")
         app.open(URL(string: "waqar://quran/page/9999")!)
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "an out-of-range page opens the Quran tab")

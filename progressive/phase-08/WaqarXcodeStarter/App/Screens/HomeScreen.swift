@@ -5,7 +5,10 @@ import WaqarPresentationCore
 import WaqarPrayerCore
 import WaqarQuranCore
 
-/// WAQAR Home — the owner's approved 2026-11-06 Arabic RTL layout.
+/// WAQAR Home — the owner's approved 2026-11-06 Arabic RTL layout, developed on 2026-11-10 (D45,
+/// mockup in docs/design-proposals/2026-11-10-home-evolution/time-fonts.html, option 3): the next
+/// prayer and its countdown sit on the photo's sky, the city and date in the top corner, coloured
+/// shortcut tiles, a «يومك» section, Western digits and the Rubik time face.
 /// This is a presentation-only replacement of the old Ufuq Home screen.
 /// Existing prayer/Quran/adhkar/session logic, all other tabs and every WidgetKit kind stay unchanged.
 /// The supplied concept picture is a visual reference, not a source of fictitious prayer times.
@@ -40,13 +43,19 @@ struct HomeScreen: View {
                 VStack(spacing: 0) {
                     hero
                     VStack(spacing: 12) {
-                        nextPrayerCard
-                            .padding(.top, -40)
                         prayerTimesStrip
+                            .padding(.top, -38)
                         if let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
                             RamadanHomeCard(day: ramadan.day)
                         }
                         quickActions
+                        Text("يومك")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(C.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 6)
+                            .padding(.top, 4)
+                            .accessibilityAddTraits(.isHeader)
                         readingCard
                         dailyProgress
                         dailyVerseCard
@@ -90,7 +99,9 @@ struct HomeScreen: View {
         .accessibilityIdentifier("home.approvedDesign")
     }
 
-    // MARK: - Sunset mosque hero with the approved centred wordmark
+    // MARK: - Hero: city and date in the corner, the next prayer and its countdown on the sky
+
+    private static let heroHeight: CGFloat = 348
 
     private var hero: some View {
         ZStack(alignment: .top) {
@@ -100,7 +111,7 @@ struct HomeScreen: View {
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
-                .frame(height: 313)
+                .frame(height: Self.heroHeight, alignment: .bottom)
                 .clipped()
                 .overlay {
                     // Quiet time-of-day colouring while preserving the photo.
@@ -111,205 +122,164 @@ struct HomeScreen: View {
                     case .dusk: Color(hex: 0x31432E).opacity(0.14)
                     }
                 }
+                // A light veil over the sky keeps the header and the countdown readable in every
+                // phase and in both appearances; the mosque below it stays clear.
                 .overlay(alignment: .top) {
-                    LinearGradient(colors: [C.heroVeil, C.heroVeil.opacity(0.58), .clear],
+                    LinearGradient(stops: [.init(color: C.heroVeil.opacity(0.94), location: 0),
+                                           .init(color: C.heroVeil.opacity(0.78), location: 0.46),
+                                           .init(color: C.heroVeil.opacity(0), location: 0.7)],
                                    startPoint: .top, endPoint: .bottom)
+                }
+                // The photo melts into the page instead of ending on a hard edge.
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [C.page.opacity(0), C.page], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 76)
                 }
                 .accessibilityHidden(true)
 
-            VStack(spacing: 10) {
-                HStack(alignment: .center, spacing: 0) {
-                    HStack(spacing: 10) {
-                        Button { open(.more) } label: {
-                            headerButton(symbol: "line.3.horizontal", filled: true)
-                        }
-                        .accessibilityLabel("الإعدادات والمزيد")
+            VStack(spacing: 8) {
+                heroHeader
+                nextPrayer
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 14)
+            // The hero has a fixed height, so its text stops growing at the largest standard size.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .frame(height: Self.heroHeight)
+        .accessibilityElement(children: .contain)
+    }
 
-                        Button { showNotifications = true } label: {
-                            headerButton(symbol: "bell", filled: false)
-                                .overlay(alignment: .topTrailing) {
-                                    Circle().fill(C.forest)
-                                        .frame(width: 7, height: 7)
-                                        .offset(x: 1, y: -1)
-                                }
-                        }
-                        .accessibilityLabel("إعدادات الإشعارات")
-                    }
-
-                    Spacer(minLength: 2)
-
-                    VStack(spacing: 0) {
-                        HStack(spacing: 5) {
-                            Text("وقار")
-                                .font(.system(size: 26, weight: .bold))
-                            WaqarApprovedArch()
-                                .stroke(C.forest, lineWidth: 2)
-                                .frame(width: 29, height: 37)
-                        }
-                        Text("W A Q A R")
-                            .font(.system(size: 8, weight: .bold, design: .serif))
-                    }
-                    .foregroundStyle(C.forest)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("وقار")
-
-                    Spacer(minLength: 2)
-
-                    Button { showCityPicker = true } label: {
-                        HStack(spacing: 5) {
+    private var heroHeader: some View {
+        ZStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 8) {
+                Button { showCityPicker = true } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
                             Image(systemName: "location.fill")
+                                .font(.system(size: 10, weight: .semibold))
                             Text(session.city ?? "حدّد مدينتك")
+                                .font(.system(size: 14, weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 9, weight: .bold))
                         }
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(C.ink)
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 40)
-                        .background(C.card.opacity(0.88), in: Capsule())
+                        Text(Self.western(WaqarDates.hijriToday(timeZone: timeZone)))
+                            .font(.system(size: 10.5, weight: .medium))
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .accessibilityIdentifier("home.city")
+                    .foregroundStyle(C.heroInk)
+                    .frame(maxWidth: 132, minHeight: 44, alignment: .topLeading)
+                    .contentShape(Rectangle())
                 }
-                .padding(.horizontal, 16)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.city")
 
-                HStack(spacing: 6) {
-                    Image(systemName: "calendar")
-                    Text(WaqarDates.hijriToday(timeZone: timeZone))
+                Spacer(minLength: 0)
+
+                Button { showNotifications = true } label: {
+                    Image(systemName: "bell")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(C.heroForest)
+                        .frame(width: 44, height: 44)
+                        .background(Color(hex: 0xFFFAF3).opacity(0.92), in: Circle())
+                        .shadow(color: .black.opacity(0.09), radius: 6, y: 3)
+                        .overlay(alignment: .topTrailing) {
+                            Circle().fill(C.alert)
+                                .frame(width: 9, height: 9)
+                                .overlay(Circle().stroke(Color(hex: 0xFFFAF3), lineWidth: 1.5))
+                                .offset(x: -9, y: 9)
+                        }
                 }
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(C.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 18)
-
-                Spacer()
+                .buttonStyle(.plain)
+                .accessibilityLabel("إعدادات الإشعارات")
             }
-            .padding(.top, 17)
+
+            VStack(spacing: 0) {
+                HStack(spacing: 5) {
+                    Text("وقار")
+                        .font(.system(size: 24, weight: .bold))
+                    WaqarApprovedArch()
+                        .stroke(C.heroForest, lineWidth: 2)
+                        .frame(width: 26, height: 33)
+                }
+                Text("W A Q A R")
+                    .font(.system(size: 7.5, weight: .bold, design: .serif))
+            }
+            .foregroundStyle(C.heroForest)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("وقار")
         }
-        .frame(height: 313)
-        .accessibilityElement(children: .contain)
+        .padding(.horizontal, 16)
     }
 
-    private func headerButton(symbol: String, filled: Bool) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(filled ? C.ivory : C.forest)
-            .frame(width: 43, height: 43)
-            .background(filled ? C.forest : C.card.opacity(0.9), in: Circle())
-            .shadow(color: .black.opacity(0.09), radius: 6, y: 3)
-    }
-
-    // MARK: - One prayer card (real values + proper performed-state logic)
+    // MARK: - Next prayer on the sky (real values + proper performed-state logic)
 
     private static let enteredPrayerWindow: TimeInterval = 30 * 60
 
-    private var nextPrayerCard: some View {
+    private var nextPrayer: some View {
         TimelineView(.periodic(from: .now, by: 15)) { timeline in
             let entered = WaqarPrayerTimeline.current(in: session.days, now: timeline.date)
             let recent = entered.flatMap { $0.time <= timeline.date &&
                 timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow &&
                 !session.prayerPerformed($0.prayer) ? $0 : nil }
-            VStack(spacing: 10) {
-                HStack(alignment: .center, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(recent == nil ? "الصلاة القادمة" : "دخل وقت الصلاة")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(C.muted)
+            VStack(spacing: 0) {
+                Text(recent == nil ? "الصلاة القادمة" : "دخل وقت الصلاة")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(C.heroInk.opacity(0.82))
 
-                        Text(recent?.prayer.arabicName ?? session.upcoming?.prayer.arabicName ?? "—")
-                            .font(.system(size: 30, weight: .bold))
-                            .foregroundStyle(C.forest)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.65)
-                            .accessibilityIdentifier("next.prayerName")
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(recent?.prayer.arabicName ?? session.upcoming?.prayer.arabicName ?? "—")
+                    .font(.system(size: 38, weight: .bold))
+                    .foregroundStyle(C.heroForest)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .accessibilityIdentifier("next.prayerName")
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(recent == nil
-                             ? "متبقي للصلاة"
-                             : "منذ دخول الوقت")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(C.ink)
-                        if let recent {
-                            Text(WaqarArabic.relativeTime(
-                                seconds: Int(recent.time.timeIntervalSince(timeline.date))))
-                                .font(WaqarBrandFont.numbers(size: 18, relativeTo: .headline,
-                                     weight: .bold, fallback: .headline))
-                                .foregroundStyle(C.forest)
-                        } else if let next = session.upcoming {
-                            WaqarCountdownText(
-                                target: next.time,
-                                font: WaqarBrandFont.numbers(size: 24, relativeTo: .title2,
-                                    weight: .bold, fallback: .title2.monospacedDigit()))
-                                .foregroundStyle(C.forest)
-                                .accessibilityIdentifier("next.countdown")
-                        } else {
-                            Text("—").foregroundStyle(C.muted)
-                        }
+                if let recent {
+                    Text(Self.western(WaqarArabic.relativeTime(
+                        seconds: Int(recent.time.timeIntervalSince(timeline.date)))))
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(C.heroForest)
+                    Button {
+                        Task { await session.setPrayerPerformed(true, prayer: recent.prayer) }
+                    } label: {
+                        Label("صليتها؟", systemImage: "checkmark.circle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(C.ivory)
+                            .padding(.horizontal, 22)
+                            .frame(minHeight: 44)
+                            .background(C.heroForest, in: Capsule())
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Image(systemName: "moon.stars.fill")
-                        .font(.system(size: 25))
-                        .foregroundStyle(C.forest)
-                        .frame(width: 54, height: 62)
-                        .background(C.sageSoft, in: RoundedRectangle(cornerRadius: 15))
-                        .accessibilityHidden(true)
-                }
-
-                HStack {
-                    if let recent {
-                        if session.prayerPerformed(recent.prayer) {
-                            Label("تم تأكيد الصلاة", systemImage: "checkmark.circle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(C.forest)
-                        } else {
-                            Button {
-                                Task { await session.setPrayerPerformed(true, prayer: recent.prayer) }
-                            } label: {
-                                HStack {
-                                    Image(systemName: "xmark.circle.fill")
-                                    Text("صليتها؟")
-                                }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(C.forest)
-                                .padding(.horizontal, 22)
-                                .frame(minHeight: 38)
-                                .background(C.sageSoft, in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint("يؤكد أنك أدّيت هذه الصلاة، ويمكن التراجع من صفحة المواقيت")
-                        }
-                    } else {
-                        Button { showPrayerTimes = true } label: {
-                            Label("عرض مواقيت الصلاة", systemImage: "clock")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(C.forest)
-                                .padding(.horizontal, 17)
-                                .frame(minHeight: 36)
-                                .background(C.sageSoft, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Spacer(minLength: 6)
-                    if let upcoming = session.upcoming {
-                        Text("الأذان " + WaqarDates.time(upcoming.time, timeZone: timeZone))
-                            .font(.system(size: 11))
-                            .foregroundStyle(C.muted)
-                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
+                    .accessibilityHint("يؤكد أنك أدّيت هذه الصلاة، ويمكن التراجع من صفحة المواقيت")
+                } else if let next = session.upcoming {
+                    WaqarCountdownText(
+                        target: next.time,
+                        font: WaqarBrandFont.time(size: 40, relativeTo: .largeTitle, weight: .medium,
+                                                  fallback: .system(size: 40, weight: .medium).monospacedDigit()),
+                        western: true)
+                        .foregroundStyle(C.heroForest)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityLabel("متبقي للصلاة")
+                        .accessibilityIdentifier("next.countdown")
                 }
             }
-            .padding(.horizontal, 17)
-            .padding(.vertical, 17)
             .frame(maxWidth: .infinity)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 24))
-            .shadow(color: C.shadow.opacity(0.16), radius: 17, y: 8)
+            .padding(.horizontal, 16)
+            // The whole block opens the prayer times; its texts stay separate accessibility elements.
+            .contentShape(Rectangle())
+            .onTapGesture { showPrayerTimes = true }
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(named: "عرض مواقيت الصلاة") { showPrayerTimes = true }
         }
     }
 
-    // MARK: - Separated six-time strip
+    // MARK: - Six-time strip: performed prayers are checked, passed times are quieter
 
     private var prayerTimesStrip: some View {
         VStack(spacing: 6) {
@@ -318,37 +288,42 @@ struct HomeScreen: View {
                                 count: typeSize.isAccessibilitySize ? 2 : 6)
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(entries) { entry in
+                    let passed = !entry.isNext && (entry.time.map { $0 < session.clock } ?? false)
                     Button {
                         withAnimation(.easeOut(duration: 0.2)) {
                             selectedTimeID = selectedTimeID == entry.id ? nil : entry.id
                         }
                     } label: {
-                        VStack(spacing: 3) {
+                        VStack(spacing: 2) {
                             Text(entry.name)
                                 .font(.system(size: 11, weight: entry.isNext ? .bold : .medium))
                             Text(entry.time.map(stripTime) ?? "—")
-                                .font(WaqarBrandFont.numbers(size: 13, relativeTo: .subheadline,
-                                     weight: .bold, fallback: .system(size: 13, weight: .bold)))
+                                .font(WaqarBrandFont.time(size: 13.5, relativeTo: .subheadline, weight: .medium,
+                                                          fallback: .system(size: 13, weight: .semibold).monospacedDigit()))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.68)
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 8, weight: .heavy))
+                                .foregroundStyle(entry.isNext ? C.ivory : C.forest)
+                                .opacity(entry.isPerformed ? 1 : 0)
+                                .accessibilityHidden(true)
                         }
-                        .foregroundStyle(entry.isNext ? C.ivory : C.ink)
-                        .frame(maxWidth: .infinity, minHeight: 57)
+                        .foregroundStyle(entry.isNext ? C.ivory : (passed ? C.muted : C.ink))
+                        .frame(maxWidth: .infinity, minHeight: 60)
                         .background(entry.isNext ? C.forest : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 13))
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .disabled(entry.time == nil)
                     .accessibilityIdentifier("home.time.\(entry.id)")
                     .accessibilityLabel(entry.name)
-                    .accessibilityValue(entry.time.map { WaqarDates.time($0, timeZone: timeZone) }
-                                        ?? "الوقت غير متاح")
+                    .accessibilityValue(stripAccessibilityValue(entry))
                 }
             }
             if let entry = entries.first(where: { $0.id == selectedTimeID }),
                let time = entry.time {
                 TimelineView(.periodic(from: .now, by: 15)) { context in
-                    Text("\(entry.name)، \(WaqarArabic.relativeTime(seconds: Int(time.timeIntervalSince(context.date))))")
+                    Text("\(entry.name)، \(Self.western(WaqarArabic.relativeTime(seconds: Int(time.timeIntervalSince(context.date)))))")
                         .font(.caption)
                         .foregroundStyle(C.muted)
                         .frame(maxWidth: .infinity)
@@ -358,8 +333,15 @@ struct HomeScreen: View {
             }
         }
         .padding(8)
-        .background(C.card, in: RoundedRectangle(cornerRadius: 22))
-        .shadow(color: C.shadow.opacity(0.11), radius: 9, y: 4)
+        .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: C.shadow.opacity(0.12), radius: 10, y: 5)
+    }
+
+    private func stripAccessibilityValue(_ entry: WaqarDayTimeEntry) -> String {
+        var parts = [entry.time.map { WaqarDates.time($0, timeZone: timeZone) } ?? "الوقت غير متاح"]
+        if entry.isNext { parts.append("الصلاة القادمة") }
+        if entry.isPerformed { parts.append("أُدّيت") }
+        return parts.joined(separator: "، ")
     }
 
     private func stripTime(_ date: Date) -> String {
@@ -367,13 +349,34 @@ struct HomeScreen: View {
         formatter.locale = WaqarArabic.locale
         formatter.timeZone = timeZone
         formatter.dateFormat = "h:mm"
-        return WaqarArabic.digits(formatter.string(from: date))
+        return Self.western(formatter.string(from: date))
     }
 
-    // MARK: - Four equal illustrated shortcuts
+    /// Western digits for Home (owner, 2026-11-10; replaces the Arabic-Indic digits of D34 on this
+    /// screen only). VoiceOver values keep the locale's own formatting.
+    private static func western(_ text: String) -> String {
+        String(text.map { character -> Character in
+            switch character {
+            case "٠": return "0"
+            case "١": return "1"
+            case "٢": return "2"
+            case "٣": return "3"
+            case "٤": return "4"
+            case "٥": return "5"
+            case "٦": return "6"
+            case "٧": return "7"
+            case "٨": return "8"
+            case "٩": return "9"
+            case "٪": return "%"
+            default: return character
+            }
+        })
+    }
+
+    // MARK: - Four coloured shortcut tiles (option «أ», palette «أخضر وذهب»)
 
     /// Use eager stacks, not LazyVGrid, so VoiceOver finds each shortcut below the fold.
-    /// Normal text sizes: the four equal approved tiles in one row. Accessibility: stacked.
+    /// Normal text sizes: the four equal tiles in one row. Accessibility: stacked.
     private var quickActions: some View {
         Group {
             if typeSize.isAccessibilitySize {
@@ -396,63 +399,80 @@ struct HomeScreen: View {
     }
 
     private var quranQuickTile: some View {
-        quickTile("القرآن", symbol: "book.closed.fill", fg: C.ivory,
-                  bg: C.forest, motif: "book.closed.fill") {
+        quickTile("القرآن", top: 0x3F8A63, bottom: 0x1F4A35) {
+            Image(systemName: "book.fill")
+                .font(.system(size: 29))
+        } action: {
             open(.quran, shortcut: "القرآن", symbol: "book.closed.fill")
         }
     }
 
     private var adhkarQuickTile: some View {
-        quickTile("الأذكار", symbol: "hands.sparkles.fill", fg: C.ink,
-                  bg: C.peach, motif: "leaf.fill") {
+        quickTile("الأذكار", top: 0xD6A954, bottom: 0xA5742C) {
+            WaqarBeadsGlyph()
+        } action: {
             open(.adhkar, shortcut: "الأذكار", symbol: "hands.sparkles.fill")
         }
     }
 
     private var qiblaQuickTile: some View {
-        quickTile("القبلة", symbol: "location.north.circle", fg: C.forest,
-                  bg: C.mist, motif: "mountain.2") {
+        quickTile("القبلة", top: 0x8EA372, bottom: 0x587446) {
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.6), lineWidth: 2.5)
+                Image(systemName: "cube.fill")
+                    .font(.system(size: 16))
+            }
+        } action: {
             open(.qibla, shortcut: "القبلة", symbol: "location.north.circle")
         }
         .accessibilityIdentifier("home.qibla")
     }
 
     private var mosquesQuickTile: some View {
-        quickTile("المساجد", symbol: "building.columns.fill", fg: C.forest,
-                  bg: C.sand, motif: "building.columns") { openNearbyMosques() }
+        quickTile("المساجد", top: 0xC39A72, bottom: 0x87592F) {
+            WaqarMosqueGlyph()
+                .fill(Color.white)
+        } action: { openNearbyMosques() }
     }
 
-    private func quickTile(_ name: String, symbol: String, fg: Color, bg: Color,
-                           motif: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 9) {
-                Image(systemName: symbol)
-                    .font(.system(size: 28, weight: .regular))
-                    .frame(height: 36)
+    /// One tile: its own gradient, two soft highlights, a white glyph and the name.
+    private func quickTile<Glyph: View>(_ name: String, top: UInt32, bottom: UInt32,
+                                        @ViewBuilder glyph: () -> Glyph,
+                                        action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let icon = glyph()
+        return Button(action: action) {
+            VStack(spacing: 7) {
+                icon
+                    .frame(width: 38, height: 38)
+                    .shadow(color: .black.opacity(0.16), radius: 2, y: 1)
                     .waqarTrackFrame(name, in: revealFrames)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
             }
-            .foregroundStyle(fg)
-            .frame(maxWidth: .infinity, minHeight: 104)
+            .foregroundStyle(Color.white)
+            .frame(maxWidth: .infinity, minHeight: 98)
             .background {
-                RoundedRectangle(cornerRadius: 21)
-                    .fill(bg.gradient)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: motif)
-                            .font(.system(size: 61))
-                            .foregroundStyle(fg.opacity(0.07))
-                            .offset(x: 8, y: 10)
-                            .clipped()
+                shape
+                    .fill(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .overlay(alignment: .topLeading) {
+                        Circle().fill(Color.white.opacity(0.16))
+                            .frame(width: 74, height: 74)
+                            .offset(x: -24, y: -28)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 21))
+                    .overlay(alignment: .bottomTrailing) {
+                        Circle().fill(Color.white.opacity(0.10))
+                            .frame(width: 46, height: 46)
+                            .offset(x: 12, y: 18)
+                    }
+                    .clipShape(shape)
             }
-            .overlay(RoundedRectangle(cornerRadius: 21)
-                .strokeBorder(C.card.opacity(0.75), lineWidth: 1))
-            .shadow(color: C.shadow.opacity(0.12), radius: 7, y: 4)
+            .shadow(color: Color(hex: bottom).opacity(0.32), radius: 8, y: 5)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
@@ -465,65 +485,61 @@ struct HomeScreen: View {
         showNearbyMosques = true
     }
 
-    // MARK: - Mushaf continue-reading card
+    // MARK: - «يومك»: continue reading, then daily adhkar and the khatma
 
     private var readingCard: some View {
         Button { open(.quran) } label: {
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("متابعة القراءة")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(C.muted)
-                    if let position = session.readingPosition {
-                        Text(library.surahTitle(position.surahNumber))
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(C.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text("الصفحة \(WaqarArabic.digits(position.pageNumber)) من ٦٠٤")
-                            .font(.system(size: 12))
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("متابعة القراءة")
+                            .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(C.muted)
-                        ProgressView(value: Double(position.pageNumber), total: 604)
-                            .tint(C.forest)
-                            .accessibilityHidden(true)
-                    } else {
-                        Text("ابدأ قراءة القرآن")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(C.ink)
-                        Text(library.isAvailable ? "من سورة الفاتحة" : "بانتظار استيراد المصحف")
-                            .font(.system(size: 12))
-                            .foregroundStyle(C.muted)
+                        if let position = session.readingPosition {
+                            Text(library.surahTitle(position.surahNumber))
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundStyle(C.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(verbatim: "الصفحة \(position.pageNumber) من 604")
+                                .font(.system(size: 12))
+                                .foregroundStyle(C.muted)
+                        } else {
+                            Text("ابدأ قراءة القرآن")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(C.ink)
+                            Text(library.isAvailable ? "من سورة الفاتحة" : "بانتظار استيراد المصحف")
+                                .font(.system(size: 12))
+                                .foregroundStyle(C.muted)
+                        }
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                Image(systemName: "play.fill")
-                    .font(.system(size: 15))
-                    .foregroundStyle(C.ivory)
-                    .frame(width: 36, height: 36)
-                    .background(C.forest, in: Circle())
-                    .accessibilityHidden(true)
-                    .padding(.trailing, 6)
-
-                ZStack {
-                    LinearGradient(colors: [C.sageSoft, C.sand], startPoint: .top, endPoint: .bottom)
-                    WaqarMushafArt().padding(7)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 44, height: 44)
+                        .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    in: Circle())
+                        .shadow(color: Color(hex: 0x1F4A35).opacity(0.3), radius: 6, y: 4)
+                        .accessibilityHidden(true)
                 }
-                .frame(width: typeSize.isAccessibilitySize ? 84 : 108, height: 112)
-                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20))
-                .accessibilityHidden(true)
+                if let position = session.readingPosition {
+                    ProgressView(value: Double(position.pageNumber), total: 604)
+                        .tint(C.forest)
+                        .accessibilityHidden(true)
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: 112)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22))
+            .padding(14)
+            .frame(maxWidth: .infinity)
+            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.continueReading")
         .accessibilityHint("يتابع القرآن من آخر موضع قراءة محفوظ")
     }
-
-    // MARK: - Khatma and daily adhkar in one row
 
     @ViewBuilder private var dailyProgress: some View {
         if typeSize.isAccessibilitySize {
@@ -532,7 +548,7 @@ struct HomeScreen: View {
                 khatmaProgressCard
             }
         } else {
-            HStack(spacing: 9) {
+            HStack(spacing: 10) {
                 adhkarProgressCard
                 khatmaProgressCard
             }
@@ -559,28 +575,33 @@ struct HomeScreen: View {
     private var adhkarProgressCard: some View {
         let state = adhkarProgress
         return Button { open(.adhkar) } label: {
-            HStack(spacing: 7) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("أذكار اليوم").font(.system(size: 15, weight: .bold))
+            HStack(spacing: 10) {
+                Image(systemName: showsEveningAdhkar ? "moon.stars.fill" : "sun.max.fill")
+                    .font(.system(size: 20))
+                    .foregroundStyle(Color.white)
+                    .frame(width: 44, height: 44)
+                    .background(LinearGradient(colors: [Color(hex: 0xD6A954), Color(hex: 0xA5742C)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
                     Text(showsEveningAdhkar ? "أذكار المساء" : "أذكار الصباح")
-                        .font(.system(size: 12))
-                    Text(state.total > 0
-                         ? "\(WaqarArabic.digits(state.done)) من \(WaqarArabic.digits(state.total))"
+                        .font(.system(size: 14, weight: .bold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                    Text(verbatim: state.total > 0
+                         ? "\(state.done) من \(state.total)"
                          : "بانتظار اعتماد الأذكار")
                         .font(.system(size: 11))
                         .foregroundStyle(C.muted)
                         .lineLimit(2)
                 }
-                Spacer(minLength: 1)
-                Image(systemName: showsEveningAdhkar ? "moon.stars.fill" : "sun.horizon.fill")
-                    .font(.system(size: 26))
-                    .foregroundStyle(C.gold)
-                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 85)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 21))
+            .frame(maxWidth: .infinity, minHeight: 72)
+            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
@@ -589,32 +610,35 @@ struct HomeScreen: View {
 
     private var khatmaProgressCard: some View {
         Button { open(.quran) } label: {
-            HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("ختمة القرآن")
-                        .font(.system(size: 15, weight: .bold))
-                    Text("\(WaqarArabic.digits(session.confirmedPages)) من ٦٠٤ صفحة")
+            HStack(spacing: 10) {
+                WaqarHorizonRing(fraction: session.khatmaFraction) {
+                    Text(Self.western(WaqarArabic.progressPercent(session.khatmaFraction)))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(C.forest)
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                        .padding(4)
+                }
+                .frame(width: 44, height: 44)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("الختمة")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(verbatim: "\(session.confirmedPages) من 604")
                         .font(.system(size: 11))
                         .foregroundStyle(C.muted)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
-                WaqarHorizonRing(fraction: session.khatmaFraction) {
-                    Text(WaqarArabic.progressPercent(session.khatmaFraction))
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(C.forest)
-                        .minimumScaleFactor(0.6)
-                }
-                .frame(width: 49, height: 49)
-                .accessibilityHidden(true)
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 85)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 21))
+            .frame(maxWidth: .infinity, minHeight: 72)
+            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("ختمة القرآن")
         .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
     }
 
@@ -632,6 +656,9 @@ struct HomeScreen: View {
     private var dailyVerseCard: some View {
         Button {
             guard let verse = dailyVerse else { return }
+            // Set the reader route before the tab switch, exactly as a deep link does
+            // (WaqarRouter.open(_:)): the Quran tab's NavigationStack renders with the
+            // route already present, so it pushes the reader on its first appearance.
             router.quranRoute = .reader(page: verse.page, focus: verse.key)
             open(.quran)
         } label: {
@@ -649,7 +676,7 @@ struct HomeScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     HStack {
-                        Text("\(library.surahTitle(verse.surah)) • الآية \(WaqarArabic.digits(verse.ayah))")
+                        Text(verbatim: "\(library.surahTitle(verse.surah)) • الآية \(verse.ayah)")
                             .font(.system(size: 11))
                         Spacer(minLength: 4)
                         Label("اقرأ في المصحف", systemImage: "book")
@@ -754,8 +781,9 @@ struct HomeScreen: View {
 /// Local design tokens keep the new Home visual isolated from Quran, Adhkar,
 /// Qibla and the existing widgets.
 private enum WaqarApprovedHomeColors {
-    static let page = Color(light: 0xF5F0E8, dark: 0x161714)
-    static let card = Color(light: 0xFFF9F2, dark: 0x26251F)
+    // Page and card are the app-wide tokens, so Home and the other tabs share one ground (D48).
+    static let page = WaqarHorizonPalette.page
+    static let card = WaqarHorizonPalette.card
     static let ivory = Color(hex: 0xFFF9EE)
     static let ink = Color(light: 0x25372B, dark: 0xF2EBDF)
     static let muted = Color(light: 0x766E63, dark: 0xC2B8A8)
@@ -768,7 +796,11 @@ private enum WaqarApprovedHomeColors {
     static let gold = Color(hex: 0xCEAA62)
     static let verseIvory = Color(hex: 0xF8F0DF)
     static let shadow = Color(hex: 0x4B3620)
-    static let heroVeil = Color(light: 0xF5E5D8, dark: 0xD1BBA8).opacity(0.78)
+    /// The hero photo and its veil are light in both appearances, so the text on it never adapts.
+    static let heroVeil = Color(hex: 0xF5E5D8)
+    static let heroInk = Color(hex: 0x25372B)
+    static let heroForest = Color(hex: 0x254D32)
+    static let alert = Color(hex: 0xB5451F)
 }
 
 /// The two-line arched Waqar logo silhouette.
@@ -787,6 +819,57 @@ private struct WaqarApprovedArch: Shape {
         path.addLine(to: CGPoint(x: x, y: top + 8))
         path.addLine(to: CGPoint(x: x + half * 0.65, y: top + 17))
         path.addLine(to: CGPoint(x: x + half * 0.65, y: bottom))
+        return path
+    }
+}
+
+/// A string of prayer beads with its tassel: the adhkar shortcut's glyph (an original drawing).
+private struct WaqarBeadsGlyph: View {
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            let center = CGPoint(x: size.width / 2, y: size.height / 2 - side * 0.06)
+            let radius = side * 0.34
+            let bead = side * 0.075
+            for index in 0..<10 {
+                let angle = Double(index) / 10 * 2 * Double.pi - Double.pi / 2
+                let point = CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle)))
+                context.fill(Path(ellipseIn: CGRect(x: point.x - bead, y: point.y - bead, width: bead * 2, height: bead * 2)),
+                             with: .color(.white))
+            }
+            var tassel = Path()
+            tassel.move(to: CGPoint(x: center.x, y: center.y + radius + bead))
+            tassel.addLine(to: CGPoint(x: center.x, y: center.y + radius + side * 0.26))
+            context.stroke(tassel, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: side * 0.06, lineCap: .round))
+        }
+    }
+}
+
+/// A dome between two minarets: the nearby-mosques shortcut's glyph (an original drawing).
+private struct WaqarMosqueGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * w, y: rect.minY + y * h) }
+        var path = Path()
+        // Dome.
+        path.move(to: point(0.27, 0.56))
+        path.addQuadCurve(to: point(0.5, 0.2), control: point(0.27, 0.3))
+        path.addQuadCurve(to: point(0.73, 0.56), control: point(0.73, 0.3))
+        path.closeSubpath()
+        // Finial.
+        path.addRect(CGRect(x: rect.minX + 0.485 * w, y: rect.minY + 0.08 * h, width: 0.03 * w, height: 0.14 * h))
+        // Hall.
+        path.addRoundedRect(in: CGRect(x: rect.minX + 0.22 * w, y: rect.minY + 0.56 * h, width: 0.56 * w, height: 0.32 * h),
+                            cornerSize: CGSize(width: 0.03 * w, height: 0.03 * w))
+        // Minarets with pointed caps.
+        for x in [0.06, 0.84] as [CGFloat] {
+            path.move(to: point(x, 0.88))
+            path.addLine(to: point(x, 0.34))
+            path.addLine(to: point(x + 0.05, 0.22))
+            path.addLine(to: point(x + 0.1, 0.34))
+            path.addLine(to: point(x + 0.1, 0.88))
+            path.closeSubpath()
+        }
         return path
     }
 }

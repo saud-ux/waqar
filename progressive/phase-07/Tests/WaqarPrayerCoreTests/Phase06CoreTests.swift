@@ -345,14 +345,14 @@ final class Phase06CoreTests: XCTestCase {
     // MARK: Notification copy details
 
     func testDynamicValuesUseArabicIndicDigitsWithoutTouchingIdentifiers() {
-        XCTAssertEqual(WaqarNoticePlanner.arabicDigits(2026), "٢٠٢٦")
-        XCTAssertEqual(WaqarNoticePlanner.arabicDigits(0), "٠")
+        XCTAssertEqual(WaqarNoticePlanner.arabicDigits(2026), "2026")
+        XCTAssertEqual(WaqarNoticePlanner.arabicDigits(0), "0")
         var prefs = WaqarReminderPreferences()
         prefs.enabledKinds = [.beforePrayer]
         prefs.preAdhanMinutes = 15
         let notices = WaqarNoticePlanner().plan(days: [fixtureDay("2026-10-26", tz: zone("Asia/Riyadh"))], preferences: prefs,
                                                 notificationsAuthorized: true, now: date("2026-10-25T00:00:00Z"))
-        XCTAssertEqual(notices.first?.body, "تبقّى ١٥ دقيقة على الأذان.")
+        XCTAssertEqual(notices.first?.body, "تبقّى 15 دقيقة على الأذان.")
         XCTAssertTrue(notices.allSatisfy { $0.id.unicodeScalars.allSatisfy(\.isASCII) }, "identifiers stay ASCII")
     }
 

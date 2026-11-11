@@ -50,8 +50,8 @@ struct RecitationsView: View {
         var label: String {
             switch self {
             case .off: return "مؤقت الإيقاف"
-            case .fifteen: return "١٥ دقيقة"
-            case .thirty: return "٣٠ دقيقة"
+            case .fifteen: return "15 دقيقة"
+            case .thirty: return "30 دقيقة"
             case .endOfSurah: return "نهاية السورة"
             }
         }

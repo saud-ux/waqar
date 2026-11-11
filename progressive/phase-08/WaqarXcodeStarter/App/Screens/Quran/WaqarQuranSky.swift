@@ -3,7 +3,7 @@ import WaqarPrayerCore
 import WaqarPresentationCore
 
 /// The Quran menu's arch «الساحة مع المواقيت» (D27, 2026-11-03), from the
-/// [horizon-and-path demo](https://claude.ai/artifact/XneGYRcdu7bk15X8kP69cG), option ٢.
+/// [horizon-and-path demo](https://claude.ai/artifact/XneGYRcdu7bk15X8kP69cG), option 2.
 /// The upper half is the sky of the moment: colours follow the day's prayer times minute by minute.
 /// A dotted sun path carries the six times, the sun walks it by day, and the moon (its shape from
 /// the Hijri day) and stars show at night. A mosque with two minarets stands on the horizon: its

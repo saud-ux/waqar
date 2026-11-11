@@ -26,7 +26,7 @@ final class WaqarQuranLibrary: ObservableObject {
 
     /// PostScript name of the official kfgqpc_hafs_v30.ttf (registered through UIAppFonts).
     static let fontName = "kfgqpchafsv3"
-    static let datasetLabel = "مجمع الملك فهد لطباعة المصحف الشريف — الخط الحاسوبي يونيكود (رواية حفص) الإصدار ١٥٫٠"
+    static let datasetLabel = "مجمع الملك فهد لطباعة المصحف الشريف — الخط الحاسوبي يونيكود (رواية حفص) الإصدار 15.0"
 
     let availability: Availability
     let surahs: [WaqarSurahInfo]
