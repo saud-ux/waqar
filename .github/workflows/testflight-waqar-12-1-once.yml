@@ -1,0 +1,150 @@
+# Single-use, owner-authorized delivery of the already signed and verified WAQAR 12.1 IPA.
+# Main-only delivery due to protected testflight environment. No archive or rebuild.
+#
+# The SHA-256 pin from the 11.1 one-time workflow is omitted here because the authoring
+# environment could not download the artifact to compute it. Immutability is still enforced
+# by pinning the exact source run id, run number, run attempt, head SHA and artifact id,
+# all verified on Linux before any Apple secret is touched, plus end-to-end IPA metadata
+# checks on macOS before the upload.
+name: WAQAR 12.1 one-time TestFlight delivery
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: waqar-12-1-one-time-upload
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify pinned successful archive (Linux)
+    if: github.repository == 'saud-ux/waqar' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Authorize one-time upload of WAQAR 12.1 to TestFlight'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Verify exact source run and artifact (no Apple secrets)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request
+          root = 'https://api.github.com/repos/saud-ux/waqar'
+          def api(path):
+              request = urllib.request.Request(root + path, headers={
+                  'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'],
+                  'Accept': 'application/vnd.github+json',
+                  'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+          run = api('/actions/runs/43040928587')
+          assert (
+              run['name'] == 'TestFlight archive'
+              and run['path'] == '.github/workflows/testflight.yml'
+              and run['head_branch'] == 'main'
+              and run['head_sha'] == 'f56bfd2968423a348ef763c84f893d8a1abdb7cf'
+              and run['event'] == 'workflow_dispatch'
+              and run['run_number'] == 12
+              and run['run_attempt'] == 1
+              and run['status'] == 'completed'
+              and run['conclusion'] == 'success'
+          ), 'Source build is not the approved successful WAQAR 12.1 archive.'
+          artifacts = api('/actions/runs/43040928587/artifacts?per_page=100')['artifacts']
+          matching = [item for item in artifacts if
+                      item['id'] == 13865362178
+                      and item['name'] == 'waqar-12.1-ipa'
+                      and item['expired'] is False
+                      and item['workflow_run']['head_sha'] == run['head_sha']]
+          assert len(matching) == 1, 'Signed 12.1 artifact is absent, replaced or expired.'
+          print('VERIFIED: WAQAR 12.1 signed archive, main commit and pinned private artifact.')
+          PY
+
+  upload:
+    name: Send pinned WAQAR 12.1 to Apple (macOS)
+    needs: verify
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: testflight
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Download only the verified signed IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/waqar-upload"
+          gh run download 43040928587 --repo saud-ux/waqar --name waqar-12.1-ipa --dir "$RUNNER_TEMP/waqar-upload"
+          test -s "$RUNNER_TEMP/waqar-upload/Waqar.ipa"
+
+      - name: Verify app and widget metadata
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, plistlib, zipfile
+          ipa = pathlib.Path(os.environ['RUNNER_TEMP']) / 'waqar-upload' / 'Waqar.ipa'
+          assert ipa.is_file(), 'Signed IPA not found.'
+          with zipfile.ZipFile(ipa) as z:
+              assert z.testzip() is None, 'IPA integrity error.'
+              app = plistlib.loads(z.read('Payload/Waqar.app/Info.plist'))
+              widget = plistlib.loads(z.read('Payload/Waqar.app/PlugIns/WaqarWidgets.appex/Info.plist'))
+              assert app['CFBundleIdentifier'] == 'com.saudux.waqar'
+              assert widget['CFBundleIdentifier'] == 'com.saudux.waqar.widgets'
+              assert app['CFBundleShortVersionString'] == '1.0.0'
+              assert str(app['CFBundleVersion']) == '12.1'
+              assert str(widget['CFBundleVersion']) == '12.1'
+              assert app['ITSAppUsesNonExemptEncryption'] is False
+              assert 'Payload/Waqar.app/embedded.mobileprovision' in z.namelist()
+              assert 'Payload/Waqar.app/PlugIns/WaqarWidgets.appex/embedded.mobileprovision' in z.namelist()
+          print('VERIFIED: both correct signed-target bundles for WAQAR 12.1.')
+          PY
+
+      - name: Upload verified WAQAR 12.1 to Apple TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY" ]; then
+            echo '::error::Missing App Store Connect API credentials; no upload attempted.'
+            exit 1
+          fi
+          if ! [[ "$ASC_KEY_ID" =~ ^[A-Za-z0-9]{10}$ ]] || ! [[ "$ASC_ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo '::error::Malformed App Store Connect API credential identifiers; no upload attempted.'
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/waqar-asc-keys"
+          printf '%s' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8"
+          if ! openssl pkey -in "$RUNNER_TEMP/waqar-asc-keys/AuthKey_$ASC_KEY_ID.p8" -noout >/dev/null 2>&1; then
+            echo '::error::Invalid App Store Connect private key; no upload attempted.'
+            exit 1
+          fi
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+          export API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/waqar-asc-keys"
+          if xcrun altool --upload-app --type ios \
+             -f "$RUNNER_TEMP/waqar-upload/Waqar.ipa" \
+             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" \
+             > "$RUNNER_TEMP/waqar-upload-status.log" 2>&1; then
+            echo 'APPLE UPLOAD ACCEPTED: WAQAR 1.0.0 (12.1) submitted to TestFlight processing.'
+          else
+            echo '::error::Apple did not confirm WAQAR 12.1 upload. Check App Store Connect before retrying to avoid duplicate delivery.'
+            exit 1
+          fi
+
+      - name: Remove uploaded IPA and temporary API key
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/waqar-upload" "$RUNNER_TEMP/waqar-asc-keys"
+          rm -f "$RUNNER_TEMP/waqar-upload-status.log"
+          echo 'Temporary signed IPA and API credentials deleted.'
