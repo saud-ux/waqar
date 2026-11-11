@@ -1,5 +1,6 @@
 # Single-use, owner-authorized delivery of the already signed and verified WAQAR 12.1 IPA.
 # Main-only delivery due to protected testflight environment. No archive or rebuild.
+# Trigger: a main HEAD commit whose message is EXACTLY the workflow name below (one line, no body).
 #
 # The SHA-256 pin from the 11.1 one-time workflow is omitted here because the authoring
 # environment could not download the artifact to compute it. Immutability is still enforced
