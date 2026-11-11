@@ -15,6 +15,9 @@ final class WaqarRouter: ObservableObject {
     @Published var tab: WaqarTab = .home
     /// A reader route the Quran tab pushes once (cleared when the destination is dismissed).
     @Published var quranRoute: QuranRoute?
+    /// A route set by HomeScreen before switching tabs; QuranScreen picks it up in onAppear
+    /// once the NavigationStack is initialised, then clears it.
+    @Published var pendingQuranRoute: QuranRoute?
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
@@ -29,6 +32,8 @@ final class WaqarRouter: ObservableObject {
     /// reading position, unless a reader is already open there. Pushed without animation: the tab
     /// transition is the only one. Widget links keep their own routes (see `open`).
     func showQuranTabHome() {
+        // Don't override a pending deep-nav route (e.g. daily verse from HomeScreen).
+        guard pendingQuranRoute == nil else { return }
         guard quranRoute == nil, let route = quranTabHome?() else { return }
         var transaction = Transaction()
         transaction.disablesAnimations = true

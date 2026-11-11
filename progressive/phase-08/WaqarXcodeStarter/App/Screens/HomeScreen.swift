@@ -656,14 +656,10 @@ struct HomeScreen: View {
     private var dailyVerseCard: some View {
         Button {
             guard let verse = dailyVerse else { return }
-            let targetPage = verse.page
-            let targetFocus = verse.key
+            // Store the target before switching tabs; QuranScreen picks it up in
+            // onAppear once its NavigationStack is initialised (lazy TabView).
+            router.pendingQuranRoute = .reader(page: verse.page, focus: verse.key)
             open(.quran)
-            // Set quranRoute after the tab-switch animation so the NavigationStack
-            // is fully initialised before the destination is pushed (lazy TabView).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                router.quranRoute = .reader(page: targetPage, focus: targetFocus)
-            }
         } label: {
             VStack(alignment: .leading, spacing: 9) {
                 Text("آية اليوم")
