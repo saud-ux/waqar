@@ -1,0 +1,26 @@
+{
+  "name": "وقار",
+  "short_name": "وقار",
+  "description": "مواقيت الصلاة، القرآن الكريم، الأذكار، والقبلة — تطبيق إسلامي عربي بسيط وهادئ.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F6EF",
+  "theme_color": "#294936",
+  "categories": ["lifestyle", "education", "books"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "مواقيت الصلاة", "url": "./?go=prayer" },
+    { "name": "الأذكار", "url": "./?go=adhkar" },
+    { "name": "القرآن الكريم", "url": "./?go=quran" },
+    { "name": "القبلة", "url": "./?go=qibla" }
+  ]
+}

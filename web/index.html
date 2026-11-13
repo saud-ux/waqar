@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>وقار</title>
+<meta name="description" content="وقار — مواقيت الصلاة، القرآن الكريم، الأذكار، والقبلة. تطبيق إسلامي عربي بسيط وهادئ.">
+<meta name="theme-color" content="#F2EBDF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B3127" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="وقار">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Icon sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-quran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.5 5.5 4.5A1.5 1.5 0 0 0 4 6v11.5A1.5 1.5 0 0 0 5.5 19c2.5 0 5 .5 6.5 2 1.5-1.5 4-2 6.5-2a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5C16 4.5 13.5 5 12 6.5Z"/><path d="M12 6.5V21"/></symbol>
+  <symbol id="i-beads" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M5 10.5c-1.5 3-1.2 6.5 2 8.5m10-8.5c1.5 3 1.2 6.5-2 8.5m-3-1.5v3"/></symbol>
+  <symbol id="i-pray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M5.5 21V13a6.5 6.5 0 0 1 13 0v8"/><path d="M3 21h18"/><path d="M9 21v-4a3 3 0 0 1 6 0v4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v3m8-3v3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 4v4h4"/></symbol>
+  <symbol id="i-kaaba" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v12l9 4 9-4V6l-9-4Z"/><path d="M3 6l9 4 9-4M12 10v12"/><path d="M3 9.5 21 9.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18a2 2 0 0 1 2 2v13.5a.5.5 0 0 1-.5.5H6a2 2 0 0 0-2 2V5.5Z"/><path d="M8 4v16"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3A4.4 4.4 0 0 0 22 11 10 10 0 0 0 12 2Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></symbol>
+  <symbol id="i-chevd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></symbol>
+  <symbol id="i-mosque" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2c-1.4 1.6-2.2 2.8-2.2 4 0 1 .6 1.8 1.4 2.4-.9.5-1.6 1.3-2 2.2h5.6c-.4-.9-1.1-1.7-2-2.2.8-.6 1.4-1.4 1.4-2.4 0-1.2-.8-2.4-2.2-4Z"/><path d="M4 12c-1.1 0-2 .9-2 2v7h3v-4a1 1 0 0 1 2 0v4h2v-6c0-1.7-1.3-3-3-3H4Z" opacity=".85"/><path d="M20 12h-2c-1.7 0-3 1.3-3 3v6h2v-4a1 1 0 0 1 2 0v4h3v-7c0-1.1-.9-2-2-2Z" opacity=".85"/><path d="M9 13c-.6 0-1 .4-1 1v7h8v-7c0-.6-.4-1-1-1H9Zm3 2.2c.9 0 1.6.7 1.6 1.6V21h-3.2v-4.2c0-.9.7-1.6 1.6-1.6Z"/><path d="M4 11.4V9.8M20 11.4V9.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-tasbih" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="3.6" r="1.5"/><circle cx="16.24" cy="5.36" r="1.5"/><circle cx="18" cy="9.6" r="1.5"/><circle cx="16.24" cy="13.84" r="1.5"/><circle cx="12" cy="15.6" r="1.5"/><circle cx="7.76" cy="13.84" r="1.5"/><circle cx="6" cy="9.6" r="1.5"/><circle cx="7.76" cy="5.36" r="1.5"/><path d="M12 16.4v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="20.8" r="1.5"/></symbol>
+  <symbol id="i-kaabacircle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.8l4.4 2.2v5L12 16.2 7.6 14V9z"/><path d="M7.6 9 12 11.2 16.4 9M12 11.2v5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-compass2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.3"/><path d="M12 5.5 14 12l-2 6.5L10 12Z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#fff" stroke="none"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ===== HOME ===== -->
+  <section class="screen active" id="s-home">
+    <div class="home-hero">
+      <div class="sky" id="home-sky"></div>
+      <header class="hometop">
+        <button class="loc" id="btn-loc">
+          <div class="loc-city"><svg class="navic"><use href="#i-nav"/></svg><span id="home-city">—</span><svg class="cd"><use href="#i-chevd"/></svg></div>
+          <div class="loc-date" id="home-date">—</div>
+        </button>
+        <div class="brand">
+          <svg class="brand-arch" viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 56V30Q14 14 32 6Q50 14 50 30V56"/><path d="M24 56V34Q24 24 32 19Q40 24 40 34V56"/><path d="M32 30l4 4-4 4-4-4z" fill="currentColor" stroke="none"/></svg>
+          <div class="brand-ar">وقار</div>
+          <div class="brand-en">WAQAR</div>
+        </div>
+        <button class="bell" id="btn-bell" aria-label="الإشعارات"><svg><use href="#i-bell"/></svg><i class="dot"></i></button>
+      </header>
+
+      <div class="nextblock">
+        <div class="nb-label">الصلاة القادمة</div>
+        <div class="nb-name" id="hero-name">—</div>
+        <div class="nb-count" id="hero-count">--:--:--</div>
+      </div>
+
+      <div class="mosque" id="mosque-art">
+        <svg viewBox="0 0 390 210" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F2E9DB"/>
+              <stop offset="0.42" stop-color="#EBD3BE"/>
+              <stop offset="0.72" stop-color="#E3B6A8"/>
+              <stop offset="1" stop-color="#C98E8A"/>
+            </linearGradient>
+            <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5E8597"/><stop offset="1" stop-color="#2E4D5C"/>
+            </linearGradient>
+            <linearGradient id="bldg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#EFE6D6"/><stop offset="1" stop-color="#C9B49B"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="50%" cy="38%" r="42%">
+              <stop offset="0" stop-color="#FBE6CF" stop-opacity=".95"/><stop offset="1" stop-color="#FBE6CF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="210" fill="url(#sky)"/>
+          <circle cx="195" cy="86" r="120" fill="url(#glow)"/>
+          <circle cx="195" cy="74" r="25" fill="#FCEFD8" opacity=".9"/>
+          <!-- minarets -->
+          <g fill="#38586A">
+            <rect x="60" y="70" width="11" height="120" rx="3"/><path d="M65.5 54c6 6 6 16 0 22-6-6-6-16 0-22Z"/><circle cx="65.5" cy="50" r="3"/>
+            <rect x="319" y="70" width="11" height="120" rx="3"/><path d="M324.5 54c6 6 6 16 0 22-6-6-6-16 0-22Z"/><circle cx="324.5" cy="50" r="3"/>
+            <rect x="110" y="96" width="8" height="94" rx="2.5" opacity=".9"/><path d="M114 84c4.6 4.6 4.6 12 0 16.6-4.6-4.6-4.6-12 0-16.6Z" opacity=".9"/>
+            <rect x="272" y="96" width="8" height="94" rx="2.5" opacity=".9"/><path d="M276 84c4.6 4.6 4.6 12 0 16.6-4.6-4.6-4.6-12 0-16.6Z" opacity=".9"/>
+          </g>
+          <!-- side small domes -->
+          <path d="M126 150q0-26 26-26 26 0 26 26Z" fill="url(#dome)"/>
+          <path d="M212 150q0-26 26-26 26 0 26 26Z" fill="url(#dome)"/>
+          <!-- main dome -->
+          <path d="M150 150 Q150 92 195 78 Q240 92 240 150 Z" fill="url(#dome)"/>
+          <path d="M195 62c7 7 7 20 0 27-7-7-7-20 0-27Z" fill="#CBA24A"/>
+          <circle cx="195" cy="58" r="3.4" fill="#CBA24A"/>
+          <!-- building body -->
+          <rect x="96" y="150" width="198" height="60" fill="url(#bldg)"/>
+          <path d="M150 150q0-18 0-18 45-10 90 0 0 0 0 18Z" fill="#E7D8C1"/>
+          <g fill="#B49B7C" opacity=".85">
+            <path d="M120 210v-30q0-10 9-10t9 10v30Z"/><path d="M252 210v-30q0-10 9-10t9 10v30Z"/>
+            <rect x="170" y="176" width="50" height="34" rx="25" ry="20"/>
+          </g>
+          <!-- palms -->
+          <g fill="#2C4133">
+            <path d="M30 210V150" stroke="#2C4133" stroke-width="5"/>
+            <path d="M30 150c-16-4-26 2-30 10 12-2 20-2 30 2Zm0 0c16-4 26 2 30 10-12-2-20-2-30 2Zm0-2c-6-14-2-24 4-30-2 12-2 20-4 30Zm0 0c6-14 2-24-4-30 2 12 2 20 4 30Z"/>
+            <path d="M360 210V150" stroke="#2C4133" stroke-width="5"/>
+            <path d="M360 150c-16-4-26 2-30 10 12-2 20-2 30 2Zm0 0c16-4 26 2 30 10-12-2-20-2-30 2Zm0-2c-6-14-2-24 4-30-2 12-2 20-4 30Zm0 0c6-14 2-24-4-30 2 12 2 20 4 30Z"/>
+          </g>
+        </svg>
+      </div>
+      <button class="pstrip" id="home-strip" aria-label="مواقيت الصلاة"></button>
+    </div>
+
+    <div class="tiles">
+      <button class="tile t-quran" data-go="quran"><span class="tdeco"></span><span class="tic"><svg><use href="#i-quran"/></svg></span><span class="tlabel">القرآن</span></button>
+      <button class="tile t-adhkar" data-go="adhkar"><span class="tdeco"></span><span class="tic"><svg><use href="#i-tasbih"/></svg></span><span class="tlabel">الأذكار</span></button>
+      <button class="tile t-qibla" data-go="qibla"><span class="tdeco"></span><span class="tic"><svg><use href="#i-kaabacircle"/></svg></span><span class="tlabel">القبلة</span></button>
+      <button class="tile t-mosque" data-go="mosques"><span class="tdeco"></span><span class="tic"><svg><use href="#i-mosque"/></svg></span><span class="tlabel">المساجد</span></button>
+    </div>
+
+    <div class="yawm">يومك</div>
+
+    <button class="card resume" id="home-resume">
+      <span class="r-play"><svg><use href="#i-play"/></svg></span>
+      <span class="r-body">
+        <small>متابعة القراءة</small>
+        <b id="resume-name">القرآن الكريم</b>
+        <span class="r-sub" id="resume-sub">ابدأ القراءة الآن</span>
+        <span class="r-bar"><i id="resume-bar"></i></span>
+      </span>
+    </button>
+
+    <div class="duo">
+      <button class="card stat" id="home-khatma">
+        <div class="ring" id="khatma-ring"><span id="khatma-pct">0%</span></div>
+        <div class="stat-t"><b>الختمة</b><small id="khatma-sub">0 من 604</small></div>
+      </button>
+      <button class="card stat" id="home-dhikr">
+        <div class="stat-ic" id="dhikr-ic"><svg><use href="#i-moon"/></svg></div>
+        <div class="stat-t"><b id="dhikr-title">أذكار المساء</b><small id="dhikr-sub">0 من 0</small></div>
+      </button>
+    </div>
+
+    <div class="card ayah" id="home-ayah">
+      <div class="ayah-label">آية اليوم</div>
+      <div class="ayah-text" id="verse-text">—</div>
+      <div class="ayah-foot">
+        <button class="ayah-btn" id="verse-read"><svg><use href="#i-book"/></svg><span>اقرأ في المصحف</span></button>
+        <div class="ayah-src" id="verse-src">—</div>
+      </div>
+    </div>
+
+    <div class="footer-note">وقار — رفيقك في العبادة اليومية<br>كل البيانات محفوظة على جهازك فقط</div>
+  </section>
+
+  <!-- ===== QURAN ===== -->
+  <section class="screen" id="s-quran">
+    <div class="subview active" id="quran-list">
+      <div class="page-head"><h1>القرآن الكريم</h1><p>رواية حفص عن عاصم · ١١٤ سورة</p></div>
+      <div class="card" id="resume-card" style="display:none;padding:14px 16px;margin-top:10px"></div>
+      <div class="search"><svg><use href="#i-search"/></svg><input id="surah-search" placeholder="ابحث عن سورة…" inputmode="search"></div>
+      <div class="list" id="surah-list"></div>
+    </div>
+    <div class="subview" id="quran-reader"></div>
+  </section>
+
+  <!-- ===== ADHKAR ===== -->
+  <section class="screen" id="s-adhkar">
+    <div class="subview active" id="adhkar-cats">
+      <div class="page-head"><h1>الأذكار</h1><p>حصّن يومك بالذكر</p></div>
+      <div class="cats" id="cat-grid"></div>
+      <div class="footer-note">المصدر: حصن المسلم والأذكار الصحيحة</div>
+    </div>
+    <div class="subview" id="adhkar-reader"></div>
+  </section>
+
+  <!-- ===== PRAYER ===== -->
+  <section class="screen" id="s-prayer">
+    <div class="subview active" id="prayer-main">
+      <div class="page-head"><h1>مواقيت الصلاة</h1><p id="prayer-sub">—</p></div>
+      <div class="card ptable" id="prayer-table"></div>
+      <button class="card dhikr-promo" id="go-qibla" style="margin-top:14px">
+        <span class="ic" style="background:linear-gradient(145deg,var(--forest),var(--deep));color:var(--sand)"><svg><use href="#i-compass"/></svg></span>
+        <span style="text-align:start"><b>اتجاه القبلة</b><small>بوصلة تحدد اتجاه الكعبة</small></span>
+        <span class="chev"><svg width="22" height="22"><use href="#i-chev"/></svg></span>
+      </button>
+      <button class="card dhikr-promo" id="go-prayset" style="margin-top:12px">
+        <span class="ic" style="background:var(--sage-soft);color:var(--brand)"><svg><use href="#i-gear"/></svg></span>
+        <span style="text-align:start"><b>المدينة وطريقة الحساب</b><small id="prayset-sub">—</small></span>
+        <span class="chev"><svg width="22" height="22"><use href="#i-chev"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== QIBLA ===== -->
+  <section class="screen" id="s-qibla">
+    <div class="subview active" id="qibla-view"></div>
+  </section>
+
+  <!-- ===== MORE ===== -->
+  <section class="screen" id="s-more">
+    <div class="subview active" id="more-main">
+      <div class="page-head"><h1>المزيد</h1><p>التقويم والإعدادات</p></div>
+      <div class="card settings" id="more-list"></div>
+      <div class="footer-note" id="about-note"></div>
+    </div>
+    <div class="subview" id="more-calendar"></div>
+  </section>
+
+  <!-- ===== Tab bar ===== -->
+  <nav class="tabbar">
+    <button class="tab active" data-tab="home"><span class="ti"><svg><use href="#i-home"/></svg></span>الرئيسية</button>
+    <button class="tab" data-tab="quran"><span class="ti"><svg><use href="#i-quran"/></svg></span>القرآن</button>
+    <button class="tab" data-tab="adhkar"><span class="ti"><svg><use href="#i-beads"/></svg></span>الأذكار</button>
+    <button class="tab" data-tab="qibla"><span class="ti"><svg><use href="#i-compass2"/></svg></span>القبلة</button>
+    <button class="tab" data-tab="more"><span class="ti"><svg><use href="#i-more"/></svg></span>المزيد</button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script src="vendor/adhan.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
