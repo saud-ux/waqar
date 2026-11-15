@@ -234,22 +234,38 @@ struct HomeScreen: View {
                 timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow &&
                 !session.prayerPerformed($0.prayer) ? $0 : nil }
             VStack(spacing: 0) {
-                Text(recent == nil ? "الصلاة القادمة" : "دخل وقت الصلاة")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(C.heroInk.opacity(0.82))
-
-                Text(recent?.prayer.arabicName ?? session.upcoming?.prayer.arabicName ?? "—")
-                    .font(.system(size: 38, weight: .bold))
-                    .foregroundStyle(C.heroForest)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .accessibilityIdentifier("next.prayerName")
-
                 if let recent {
-                    // Live, in minutes and seconds (owner, 2026-11-15): «منذ 22:14».
-                    WaqarElapsedText(since: recent.time)
-                        .foregroundStyle(C.heroForest)
-                        .accessibilityIdentifier("next.elapsed")
+                    // «أ» of docs/design-proposals/2026-11-15-home-elapsed/ (D58): the prayer and the
+                    // live time since it entered sit side by side, each under its own word, so the
+                    // block is three lines tall and the button stays clear of the dome.
+                    HStack(alignment: .bottom, spacing: 14) {
+                        VStack(spacing: 0) {
+                            Text("دخل وقت")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(C.heroInk.opacity(0.82))
+                            Text(recent.prayer.arabicName)
+                                .font(.system(size: 38, weight: .bold))
+                                .foregroundStyle(C.heroForest)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                                .accessibilityIdentifier("next.prayerName")
+                        }
+                        Rectangle()
+                            .fill(C.heroForest.opacity(0.25))
+                            .frame(width: 1.5, height: 44)
+                            .padding(.bottom, 6)
+                            .accessibilityHidden(true)
+                        VStack(spacing: 0) {
+                            Text("منذ")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(C.heroInk.opacity(0.82))
+                                .accessibilityHidden(true)
+                            WaqarElapsedText(since: recent.time)
+                                .foregroundStyle(C.heroForest)
+                                .accessibilityIdentifier("next.elapsed")
+                        }
+                    }
+                    .padding(.top, 6)
                     Button {
                         Task { await session.setPrayerPerformed(true, prayer: recent.prayer) }
                     } label: {
@@ -261,19 +277,33 @@ struct HomeScreen: View {
                             .background(C.heroForest, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, 8)
+                    .padding(.top, 12)
                     .accessibilityHint("يؤكد أنك أدّيت هذه الصلاة، ويمكن التراجع من صفحة المواقيت")
-                } else if let next = session.upcoming {
-                    WaqarCountdownText(
-                        target: next.time,
-                        font: WaqarBrandFont.time(size: 40, relativeTo: .largeTitle, weight: .medium,
-                                                  fallback: .system(size: 40, weight: .medium).monospacedDigit()),
-                        western: true)
+                } else {
+                    Text("الصلاة القادمة")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(C.heroInk.opacity(0.82))
+
+                    Text(session.upcoming?.prayer.arabicName ?? "—")
+                        .font(.system(size: 38, weight: .bold))
                         .foregroundStyle(C.heroForest)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .accessibilityLabel("متبقي للصلاة")
-                        .accessibilityIdentifier("next.countdown")
+                        .minimumScaleFactor(0.65)
+                        .accessibilityIdentifier("next.prayerName")
+
+                    if let next = session.upcoming {
+                        WaqarCountdownText(
+                            target: next.time,
+                            font: WaqarBrandFont.time(size: 40, relativeTo: .largeTitle, weight: .medium,
+                                                      fallback: .system(size: 40, weight: .medium).monospacedDigit()),
+                            western: true)
+                            .foregroundStyle(C.heroForest)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .accessibilityLabel("متبقي للصلاة")
+                            .accessibilityIdentifier("next.countdown")
+
+                    }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -785,7 +815,7 @@ struct HomeScreen: View {
     }
 }
 
-/// «منذ MM:SS», ticking every second, for the first minutes after a prayer's time has entered.
+/// «MM:SS» since `since`, ticking every second (the word «منذ» sits above it), for the first minutes after a prayer's time has entered.
 /// Each digit sits in a cell as wide as the widest digit, so the text does not shift as it ticks.
 private struct WaqarElapsedText: View {
     let since: Date
@@ -794,26 +824,24 @@ private struct WaqarElapsedText: View {
         TimelineView(.periodic(from: since, by: 1)) { context in
             let seconds = max(0, Int(context.date.timeIntervalSince(since)))
             let clock = [seconds / 60, seconds % 60].map { $0 < 10 ? "0\($0)" : "\($0)" }.joined(separator: ":")
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("منذ")
-                    .font(.system(size: 17, weight: .semibold))
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    ForEach(Array(clock.enumerated()), id: \.offset) { _, character in
-                        if character.isNumber {
-                            ZStack {
-                                ForEach(Array("0123456789"), id: \.self) { Text(String($0)).hidden() }
-                                Text(String(character))
-                            }
-                        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                ForEach(Array(clock.enumerated()), id: \.offset) { _, character in
+                    if character.isNumber {
+                        ZStack {
+                            ForEach(Array("0123456789"), id: \.self) { Text(String($0)).hidden() }
                             Text(String(character))
                         }
+                    } else {
+                        Text(String(character))
                     }
                 }
-                .font(WaqarBrandFont.time(size: 22, relativeTo: .title3, weight: .medium,
-                                          fallback: .system(size: 22, weight: .medium).monospacedDigit()))
-                // Clock digits read left to right even in the RTL layout.
-                .environment(\.layoutDirection, .leftToRight)
             }
+            .font(WaqarBrandFont.time(size: 38, relativeTo: .largeTitle, weight: .medium,
+                                      fallback: .system(size: 38, weight: .medium).monospacedDigit()))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            // Clock digits read left to right even in the RTL layout.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("منذ \(seconds / 60) دقيقة و\(seconds % 60) ثانية")
         }
