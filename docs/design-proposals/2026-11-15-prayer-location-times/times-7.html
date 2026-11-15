@@ -1,0 +1,248 @@
+<title>وقار — الموقع ومواقيت الصلاة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: brief with a light/dark switch for the phones, then two sections of three phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;--ctl:#FFFAF3;--white:#FFFFFF;--frame:#1B1A18;
+ /* the app's palette; .dark swaps it to the app's warm charcoal */
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--soft:#E1E5D5;--track:#E7DFD1;--line:#EDE5D6;--ring:#CFC6B4;--shadow:75,54,32;--topo:#254D32;
+ --sky1:#86B4CC;--sky2:#D5E4D8;--sky3:#F6DDB0;--dune1:#CDBB90;--dune2:#A98F5F;--orb:#FFF2C9;--on-sky:#183F29;--sky-chip:rgba(255,250,243,.84);
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--ctl:#211E1A;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--ctl:#211E1A;color-scheme:dark}
+.dark{--page:#191714;--card:#25221D;--ink:#F2EBDF;--muted:#B9AF9F;--accent:#A6C9AA;--soft:#34402F;--track:#35302A;--line:#322D27;--ring:#5A5247;--shadow:0,0,0;--topo:#A6C9AA;
+ --sky1:#0E1733;--sky2:#2A2F60;--sky3:#6A5586;--dune1:#3A3556;--dune2:#221F38;--orb:#F3E7C6;--on-sky:#F6EEDC;--sky-chip:rgba(20,22,45,.6)}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+h2{font-family:var(--head);font-size:clamp(19px,4vw,25px);margin:0;line-height:1.5;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+header{display:flex;flex-direction:column;gap:14px}
+header p{max-width:64ch;color:var(--mut);margin:0;font-size:16px}
+.mode{display:inline-flex;gap:4px;background:var(--ctl);border:1px solid var(--rule);border-radius:14px;padding:4px;align-self:flex-start}
+.mode button{font:600 14px var(--text);color:var(--mut);background:none;border:0;border-radius:10px;padding:6px 18px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--pick);color:var(--pick-on)}
+button:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:22px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:36px 20px;justify-items:center;align-items:start}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:330px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center;max-width:36ch}
+
+/* ---------- phone ---------- */
+.ph{width:320px;max-width:100%;border-radius:44px;border:7px solid var(--frame);overflow:hidden;box-shadow:0 20px 40px rgba(40,30,15,.28);background:var(--page);color:var(--ink);font-size:12.5px;line-height:1.5;transition:background .25s,color .25s}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+:where(.ph button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 0;font:500 13px var(--num)}
+.sb i{width:22px;height:11px;border-radius:4px;border:1.5px solid currentColor;position:relative;opacity:.8}.sb i::after{content:"";position:absolute;inset:1.5px;right:5px;border-radius:1.5px;background:currentColor}
+.hd{padding:8px 16px 2px;display:flex;flex-direction:column;gap:8px}
+.back{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(var(--shadow),.12)}
+.hd h3{font:700 23px/1.4 var(--head);margin:0}.hd small{font-size:12px}
+.sc{padding:10px 16px 22px;display:flex;flex-direction:column;gap:13px}
+.card{background:var(--card);border-radius:24px;box-shadow:0 1px 1px rgba(var(--shadow),.05),0 8px 18px rgba(var(--shadow),.10);overflow:hidden}
+.ttl{font-size:13px;font-weight:700;padding:2px 4px 0}
+.chev{color:var(--muted);font-size:16px;flex:none}
+.foot{margin:0;color:var(--muted);font-size:10.5px;display:flex;gap:6px;align-items:flex-start;padding:0 4px}.foot svg{width:14px;height:14px;margin-top:2px}
+.ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--white);background:linear-gradient(140deg,var(--c1),var(--c2));box-shadow:0 4px 8px color-mix(in srgb,var(--c2) 30%,transparent)}
+.green{--c1:#3F8A63;--c2:#1F4A35}.gold{--c1:#D6A954;--c2:#A5742C}.sage{--c1:#8EA372;--c2:#587446}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:10px;font-weight:600;background:rgba(255,255,255,.16);color:var(--white)}
+.tag svg{width:11px;height:11px;stroke-width:2.6}
+.tag.soft{background:var(--soft);color:var(--accent)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.list>.row{padding:12px 13px}.list>.row+.row{border-top:1px solid var(--line)}.list b{font-size:13px}
+.val{color:var(--accent);font-weight:600;font-size:11px}
+.btn{display:block;width:100%;border-radius:15px;padding:11px;text-align:center !important;font-weight:700 !important;font-size:13px !important;color:var(--white) !important;background:linear-gradient(140deg,#3F8A63,#1F4A35) !important;box-shadow:0 6px 12px rgba(31,74,53,.3)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:17px;padding:4px}
+.seg button{border-radius:13px;padding:8px 6px;text-align:center;font-weight:600;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;transition:background .2s}
+.seg button small{font-weight:400;font-size:10px}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--accent);box-shadow:0 2px 6px rgba(var(--shadow),.16)}
+.radio{width:21px;height:21px;border-radius:50%;border:2px solid var(--ring);flex:none;display:grid;place-items:center;color:var(--white)}
+.radio svg{width:12px;height:12px;stroke-width:3;opacity:0}
+.radio.on{border-color:transparent;background:linear-gradient(140deg,#3F8A63,#1F4A35)}.radio.on svg{opacity:1}
+
+/* summary: forest card with contour lines */
+.sum{position:relative;border-radius:24px;padding:16px;color:var(--white);background:linear-gradient(140deg,#2F6A4C,#183F29);display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 18px rgba(24,63,41,.28);overflow:hidden}
+.sum>svg.bg{position:absolute;inset:0;width:100%;height:100%;color:var(--white);opacity:.13}
+.sum>*{position:relative}.sum small{color:rgba(255,255,255,.8)}.sum .big{font:700 22px/1.35 var(--head)}
+.sum .pinb{position:absolute;inset-inline-end:14px;top:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+
+/* location A: place card with a contour field */
+.field{position:relative;height:92px;background:linear-gradient(var(--soft),var(--card));color:var(--topo)}
+.field>svg.bg{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.pulse{position:absolute;right:50%;top:50%;margin:-19px -19px 0 0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--white);background:linear-gradient(140deg,#3F8A63,#1F4A35);box-shadow:0 6px 12px rgba(31,74,53,.35)}
+.pulse::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid #3F8A63;opacity:.45;animation:ping 2.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.7);opacity:.6}to{transform:scale(1.5);opacity:0}}
+.place{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}
+.place .big{font:700 25px/1.3 var(--head)}
+.place .list{align-self:stretch;text-align:start;border-radius:16px;background:var(--page)}
+
+/* location C: scene and tiles */
+.scene{position:relative;height:184px;border-radius:26px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 56%,var(--sky3) 82%);box-shadow:0 10px 18px rgba(var(--shadow),.16)}
+.scene::before{content:"";position:absolute;left:36px;top:26px;width:30px;height:30px;border-radius:50%;background:var(--orb);box-shadow:0 0 0 12px color-mix(in srgb,var(--orb) 26%,transparent),0 0 44px 14px color-mix(in srgb,var(--orb) 45%,transparent)}
+.scene svg.land{position:absolute;inset:auto 0 0 0;width:100%;height:96px}
+.scene .on{position:absolute;inset:18px 18px auto 18px;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.scene small{color:var(--on-sky);opacity:.8}.scene .big{font:700 28px/1.25 var(--head);color:var(--on-sky)}
+.scene .tag{background:var(--sky-chip);color:var(--on-sky)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:24px;padding:14px 13px;color:var(--white) !important;background:linear-gradient(140deg,var(--c1),var(--c2)) !important;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:112px;position:relative;overflow:hidden;box-shadow:0 8px 14px color-mix(in srgb,var(--c2) 34%,transparent)}
+.tile::before{content:"";position:absolute;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.15);top:-30px;right:-26px}
+.tile::after{content:"";position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.09);bottom:-16px;left:-10px}
+.tile svg{width:27px;height:27px}.tile b{font-size:14px}.tile small{color:rgba(255,255,255,.84)}
+
+/* times */
+.strip{display:grid;grid-template-columns:repeat(6,1fr);padding:8px 6px;text-align:center;gap:2px}
+.strip div{border-radius:13px;padding:6px 0}.strip small{font-size:10px}.strip .num{font-size:13px;font-weight:500}
+.strip .next{background:var(--soft)}.strip .next small,.strip .next .num{color:var(--accent);font-weight:600}
+.method{padding:15px;display:flex;flex-direction:column;gap:9px}.method .big{font:700 17px/1.45 var(--head)}
+.pill{border-radius:99px;padding:6px 15px !important;background:var(--soft) !important;color:var(--accent) !important;font-weight:700 !important;font-size:11.5px !important;flex:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tt{border-radius:20px;padding:11px 6px 10px;text-align:center;color:var(--white);background:linear-gradient(150deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 10px color-mix(in srgb,var(--c2) 28%,transparent);position:relative;overflow:hidden}
+.tt::before{content:"";position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);top:-22px;right:-18px}
+.tt svg{width:17px;height:17px}.tt span{font-size:11.5px;font-weight:600}.tt .num{font-size:17px;font-weight:500}.tt em{font-style:normal;font-family:var(--text);font-size:9.5px;opacity:.85}
+.tt.hl{outline:2px solid var(--card);outline-offset:-5px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{padding:11px 13px;display:flex;flex-direction:column;gap:5px;border-radius:20px}.chip b{font-size:13px}.chip .ic{width:30px;height:30px;border-radius:10px}.chip .ic svg{width:15px;height:15px}
+.day{padding:15px 15px 12px;display:flex;flex-direction:column;gap:8px}
+.bar{position:relative;height:12px;border-radius:99px;background:linear-gradient(to left,#2D2F66 0%,#7C8FCB 7%,#F1B77C 15%,#E9C25E 34%,#E9C25E 58%,#E5A95A 70%,#E0858A 83%,#5B5FA3 92%,#2D2F66 100%)}
+.bar i{position:absolute;top:50%;width:10px;height:10px;margin:-5px -5px 0 0;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px rgba(0,0,0,.28)}
+.ends{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+.line{padding:8px 15px 12px;display:flex;flex-direction:column;position:relative;border-top:1px solid var(--line)}
+.line::before{content:"";position:absolute;top:26px;bottom:30px;right:26px;width:2px;background:var(--track)}
+.line .row{padding:7px 0;position:relative}
+.node{width:24px;height:24px;border-radius:50%;background:linear-gradient(140deg,var(--c1),var(--c2));display:grid;place-items:center;color:var(--white);flex:none;box-shadow:0 0 0 4px var(--card)}
+.node svg{width:13px;height:13px}
+.line b{font-size:13.5px}.line .num{font-size:16.5px;font-weight:500;min-width:62px;text-align:end}.line em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px}
+@media (prefers-reduced-motion:reduce){.pulse::before{animation:none}.ph,.seg button{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="nav" viewBox="0 0 24 24"><path d="M20 4 4 11l6.5 2.5L13 20z"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+ <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+ <symbol id="rise" viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.5 7 11M18.5 9.5 17 11"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></symbol>
+ <!-- decorative contour lines, not a map -->
+ <symbol id="topo" viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1.4">
+  <ellipse cx="150" cy="55" rx="26" ry="14"/><ellipse cx="152" cy="56" rx="52" ry="27"/><ellipse cx="148" cy="54" rx="82" ry="42"/><ellipse cx="154" cy="57" rx="116" ry="58"/><ellipse cx="146" cy="52" rx="154" ry="76"/><ellipse cx="150" cy="56" rx="196" ry="96"/>
+  <path d="M-10 18Q60 40 110 8M210 112q40-34 100-22M-10 96q50-20 80 20"/></g></symbol>
+</svg>
+
+<style>
+/* round 7: tap any prayer to read its sunnah counts */
+.wrap{max-width:1200px}
+.ph{width:360px}figure{width:370px}.wall{grid-template-columns:repeat(auto-fill,minmax(350px,1fr))}
+.tl{display:flex;flex-direction:column;gap:8px}
+.g{display:grid;grid-template-columns:66px 1fr 80px;align-items:center;gap:4px;padding:0 14px}
+.mid{display:grid;grid-template-columns:46px 40px 46px;justify-content:center;align-items:center;row-gap:3px}
+.colh{font-size:12px;font-weight:700;color:var(--ink);padding-bottom:2px}
+.colh .mid span:nth-child(1){text-align:end}.colh .mid span:nth-child(2){text-align:center}
+:where(.ph) button.tr{width:100%;font:inherit;color:inherit;border:0;cursor:pointer;text-align:start}
+.tr{background:var(--card);border-radius:18px;min-height:52px;transition:min-height .2s,box-shadow .2s}
+.tr b{font-size:15.5px;font-weight:600}.tr .num{font-size:17px;font-weight:500}
+.tr em{font-style:normal;font-size:11px;opacity:.8}.tr .tm{text-align:end;white-space:nowrap}
+.tr.quiet{color:var(--muted)}.tr.quiet b{font-weight:400}
+.tr.cur{color:var(--white);background:linear-gradient(140deg,var(--c1),var(--c2));border-radius:22px;min-height:78px;box-shadow:0 10px 16px color-mix(in srgb,var(--c2) 36%,transparent)}
+.tr.cur b{font:700 20px/1.4 var(--head)}.tr.cur .num{font-size:21px}
+.tr.sel{min-height:66px;border-radius:22px;box-shadow:inset 0 0 0 2px var(--c1)}.tr.sel b{font-weight:700}
+.d{display:flex;gap:3px}.d.bf{justify-content:flex-end}
+.d i{width:7px;height:7px;border-radius:50%;background:#C99A2E}.cur .d i{background:var(--white)}
+.fd{width:11px;height:11px;border-radius:3px;transform:rotate(45deg);background:var(--accent);justify-self:center}
+.cur .fd{background:var(--white)}
+.cp{display:none;font-size:10px;font-weight:600;white-space:nowrap}.cp.bf{text-align:end}.cp.no{grid-column:1/-1;text-align:center}
+.cur .cp,.sel .cp{display:block}
+.k-fajr{--c1:#7C8FCB;--c2:#4A5C9E}.k-dhuhr{--c1:#C99A2E;--c2:#9C6F16}.k-asr{--c1:#DB9647;--c2:#AE6A22}.k-maghrib{--c1:#B9605F;--c2:#7C2F3C}.k-isha{--c1:#5B5FA3;--c2:#2D2F66}
+</style>
+<div class="wrap" dir="rtl" lang="ar" id="root">
+<header>
+ <h1>اضغط على أي صلاة لترى سننها</h1>
+ <p>أضفت ما طلبت في الكود: الصلاة الحالية تعرض سننها دائمًا، وبالضغط على أي صلاة ثانية يظهر عدد سننها الرواتب. الجوالات هنا تعمل، جرّب الضغط على الصلوات.</p>
+ <div class="mode" role="group" aria-label="مظهر الجوالات">
+  <button type="button" id="mode-light" aria-pressed="true">فاتح</button>
+  <button type="button" id="mode-dark" aria-pressed="false">داكن</button>
+ </div>
+</header>
+<section>
+ <div class="wall">
+
+ <figure><figcaption><span>12:30 م</span> الظهر، وضغطت على المغرب</figcaption>
+  <div class="ph"><div class="sb" dir="ltr"><span>12:30</span><i></i></div>
+   <div class="hd"><div class="back">›</div><h3>مواقيت الصلاة</h3></div>
+   <div class="sc"><div class="tl">
+    <div class="g colh"><span></span><div class="mid"><span>قبلها</span><span>الفرض</span><span>بعدها</span></div><span></span></div>
+    <button type="button" id="row-1" class="tr g k-fajr"><b>الفجر</b><span class="mid"><span class="d bf"><i></i><i></i></span><span class="fd"></span><span class="d af"></span><span class="cp bf">2 قبلها</span><span></span><span class="cp"></span></span><span class="tm"><span class="num">4:58</span> <em>ص</em></span></button>
+    <div class="tr g quiet"><b>الشروق</b><span></span><span class="tm"><span class="num">6:19</span> <em>ص</em></span></div>
+    <button type="button" id="row-3" class="tr g k-dhuhr cur"><b>الظهر</b><span class="mid"><span class="d bf"><i></i><i></i><i></i><i></i></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf">4 قبلها</span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">11:46</span> <em>ص</em></span></button>
+    <button type="button" id="row-4" class="tr g k-asr"><b>العصر</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"></span><span class="cp no">لا سنّة راتبة لها</span></span><span class="tm"><span class="num">2:50</span> <em>م</em></span></button>
+    <button type="button" id="row-5" class="tr g k-maghrib sel"><b>المغرب</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">5:12</span> <em>م</em></span></button>
+    <button type="button" id="row-6" class="tr g k-isha"><b>العشاء</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">6:42</span> <em>م</em></span></button>
+   </div></div></div>
+  <p>مثالك: الوقت وقت الظهر، وبالضغط على المغرب يظهر حولها إطار بلونها وتحت نقاطها «2 بعدها».</p>
+ </figure>
+
+ <figure><figcaption><span>12:30 م</span> الظهر، وضغطت على العصر</figcaption>
+  <div class="ph"><div class="sb" dir="ltr"><span>12:30</span><i></i></div>
+   <div class="hd"><div class="back">›</div><h3>مواقيت الصلاة</h3></div>
+   <div class="sc"><div class="tl">
+    <div class="g colh"><span></span><div class="mid"><span>قبلها</span><span>الفرض</span><span>بعدها</span></div><span></span></div>
+    <button type="button" id="row-7" class="tr g k-fajr"><b>الفجر</b><span class="mid"><span class="d bf"><i></i><i></i></span><span class="fd"></span><span class="d af"></span><span class="cp bf">2 قبلها</span><span></span><span class="cp"></span></span><span class="tm"><span class="num">4:58</span> <em>ص</em></span></button>
+    <div class="tr g quiet"><b>الشروق</b><span></span><span class="tm"><span class="num">6:19</span> <em>ص</em></span></div>
+    <button type="button" id="row-9" class="tr g k-dhuhr cur"><b>الظهر</b><span class="mid"><span class="d bf"><i></i><i></i><i></i><i></i></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf">4 قبلها</span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">11:46</span> <em>ص</em></span></button>
+    <button type="button" id="row-10" class="tr g k-asr sel"><b>العصر</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"></span><span class="cp no">لا سنّة راتبة لها</span></span><span class="tm"><span class="num">2:50</span> <em>م</em></span></button>
+    <button type="button" id="row-11" class="tr g k-maghrib"><b>المغرب</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">5:12</span> <em>م</em></span></button>
+    <button type="button" id="row-12" class="tr g k-isha"><b>العشاء</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">6:42</span> <em>م</em></span></button>
+   </div></div></div>
+  <p>العصر ليس لها راتبة، فيُكتب ذلك تحت علامة الفرض.</p>
+ </figure>
+
+ <figure><figcaption><span>8:00 م</span> العشاء، وضغطت على الفجر</figcaption>
+  <div class="ph"><div class="sb" dir="ltr"><span>8:00</span><i></i></div>
+   <div class="hd"><div class="back">›</div><h3>مواقيت الصلاة</h3></div>
+   <div class="sc"><div class="tl">
+    <div class="g colh"><span></span><div class="mid"><span>قبلها</span><span>الفرض</span><span>بعدها</span></div><span></span></div>
+    <button type="button" id="row-13" class="tr g k-fajr sel"><b>الفجر</b><span class="mid"><span class="d bf"><i></i><i></i></span><span class="fd"></span><span class="d af"></span><span class="cp bf">2 قبلها</span><span></span><span class="cp"></span></span><span class="tm"><span class="num">4:58</span> <em>ص</em></span></button>
+    <div class="tr g quiet"><b>الشروق</b><span></span><span class="tm"><span class="num">6:19</span> <em>ص</em></span></div>
+    <button type="button" id="row-15" class="tr g k-dhuhr"><b>الظهر</b><span class="mid"><span class="d bf"><i></i><i></i><i></i><i></i></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf">4 قبلها</span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">11:46</span> <em>ص</em></span></button>
+    <button type="button" id="row-16" class="tr g k-asr"><b>العصر</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"></span><span class="cp no">لا سنّة راتبة لها</span></span><span class="tm"><span class="num">2:50</span> <em>م</em></span></button>
+    <button type="button" id="row-17" class="tr g k-maghrib"><b>المغرب</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">5:12</span> <em>م</em></span></button>
+    <button type="button" id="row-18" class="tr g k-isha cur"><b>العشاء</b><span class="mid"><span class="d bf"></span><span class="fd"></span><span class="d af"><i></i><i></i></span><span class="cp bf"></span><span></span><span class="cp">2 بعدها</span></span><span class="tm"><span class="num">6:42</span> <em>م</em></span></button>
+   </div></div></div>
+  <p>الضغط مرة ثانية على الصلاة نفسها، أو على الصلاة الحالية، يغلقها.</p>
+ </figure>
+
+ </div>
+</section>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('root');
+  var light = document.getElementById('mode-light'), dark = document.getElementById('mode-dark');
+  function setMode(isDark) {
+    root.classList.toggle('dark', isDark);
+    light.setAttribute('aria-pressed', String(!isDark));
+    dark.setAttribute('aria-pressed', String(isDark));
+  }
+  light.addEventListener('click', function () { setMode(false); });
+  dark.addEventListener('click', function () { setMode(true); });
+  document.querySelectorAll('.tl').forEach(function (list) {
+    list.querySelectorAll('button.tr').forEach(function (row) {
+      row.addEventListener('click', function () {
+        var open = row.classList.contains('sel');
+        list.querySelectorAll('.sel').forEach(function (other) { other.classList.remove('sel'); });
+        if (!open && !row.classList.contains('cur')) row.classList.add('sel');
+      });
+    });
+  });
+})();
+</script>

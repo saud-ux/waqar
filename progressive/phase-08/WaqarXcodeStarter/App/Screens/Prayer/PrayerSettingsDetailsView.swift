@@ -335,9 +335,12 @@ private struct PrayerLocationField: View {
 /// The prayer whose time it is now is a little larger and filled with its own colour.
 /// Between the name and the time each prayer shows its regular sunnah (D57): one dot per rak'ah
 /// in a «قبلها» column and a «بعدها» column on either side of the obligatory prayer's mark.
+/// Tapping another prayer outlines it and writes its counts; tapping it again closes it.
 /// The calculation method and the Asr rule moved to «إعدادات متقدمة».
 struct PrayerTimesSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
+    /// A prayer the user tapped to read its sunnah counts; the current prayer always shows its own.
+    @State private var selected: WaqarPrayer?
 
     private enum Entry: Hashable { case prayer(WaqarPrayer), sunrise }
     private static let order: [Entry] = [.prayer(.fajr), .sunrise, .prayer(.dhuhr), .prayer(.asr),
@@ -350,7 +353,7 @@ struct PrayerTimesSettingsView: View {
     private static let timeWidth: CGFloat = 86
 
     /// The regular sunnah prayers (السنن الرواتب), twelve rak'ahs a day, as shown to the owner and
-    /// chosen on 2026-11-15: 2 before Fajr, 4 before and 2 after Dhuhr, 2 after Maghrib, 2 after
+    /// approved on 2026-11-15: 2 before Fajr, 4 before and 2 after Dhuhr, 2 after Maghrib, 2 after
     /// Isha, none for Asr. Display only; nothing is tracked.
     private static func sunnah(_ prayer: WaqarPrayer) -> (before: Int, after: Int) {
         switch prayer {
@@ -372,11 +375,21 @@ struct PrayerTimesSettingsView: View {
                         ForEach(Self.order, id: \.self) { entry in
                             switch entry {
                             case .prayer(let prayer):
-                                row(name: prayer.arabicName, time: day.times[prayer], sunnah: Self.sunnah(prayer),
-                                    colors: prayer == current ? Self.colors(prayer) : nil)
-                                    .accessibilityIdentifier("settings.time.\(prayer)")
+                                Button {
+                                    withAnimation(.easeInOut(duration: 0.25)) {
+                                        selected = (selected == prayer || prayer == current) ? nil : prayer
+                                    }
+                                } label: {
+                                    row(name: prayer.arabicName, time: day.times[prayer], sunnah: Self.sunnah(prayer),
+                                        colors: Self.colors(prayer), isCurrent: prayer == current,
+                                        isSelected: prayer == selected && prayer != current)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.time.\(prayer)")
+                                .accessibilityHint("يعرض عدد السنن الرواتب لهذه الصلاة")
                             case .sunrise:
-                                row(name: "الشروق", time: day.sunrise, sunnah: nil, colors: nil)
+                                row(name: "الشروق", time: day.sunrise, sunnah: nil, colors: [],
+                                    isCurrent: false, isSelected: false)
                                     .accessibilityIdentifier("settings.time.sunrise")
                             }
                         }
@@ -422,30 +435,53 @@ struct PrayerTimesSettingsView: View {
         .accessibilityHidden(true)
     }
 
-    private func row(name: String, time: Date?, sunnah: (before: Int, after: Int)?, colors: [Color]?) -> some View {
-        let isCurrent = colors != nil
+    /// `isCurrent` fills the row with the prayer's colour; `isSelected` (a tapped prayer) outlines
+    /// it in that colour. Both write the counts under the dots.
+    private func row(name: String, time: Date?, sunnah: (before: Int, after: Int)?, colors: [Color],
+                     isCurrent: Bool, isSelected: Bool) -> some View {
         let quiet = sunnah == nil
+        let detailed = isCurrent || isSelected
         let ink = isCurrent ? Color.white : (quiet ? WaqarPalette.muted : WaqarPalette.ink)
-        let shape = RoundedRectangle(cornerRadius: isCurrent ? 22 : 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: detailed ? 22 : 18, style: .continuous)
         return HStack(spacing: 8) {
             Text(name)
-                .font(.system(size: isCurrent ? 22 : 17, weight: isCurrent ? .bold : (quiet ? .regular : .semibold)))
+                .font(.system(size: isCurrent ? 22 : 17, weight: detailed ? .bold : (quiet ? .regular : .semibold)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .frame(width: Self.nameWidth, alignment: .leading)
 
             Group {
                 if let sunnah {
-                    HStack(spacing: 0) {
-                        dots(sunnah.before, caption: isCurrent ? "قبلها" : nil, isCurrent: isCurrent)
-                            .frame(width: Self.sideWidth, alignment: .trailing)
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(isCurrent ? Color.white : WaqarPalette.forest)
-                            .frame(width: 11, height: 11)
-                            .rotationEffect(.degrees(45))
-                            .frame(width: Self.markWidth)
-                        dots(sunnah.after, caption: isCurrent ? "بعدها" : nil, isCurrent: isCurrent)
-                            .frame(width: Self.sideWidth, alignment: .leading)
+                    VStack(spacing: 4) {
+                        HStack(spacing: 0) {
+                            dots(sunnah.before, isCurrent: isCurrent)
+                                .frame(width: Self.sideWidth, alignment: .trailing)
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(isCurrent ? Color.white : WaqarPalette.forest)
+                                .frame(width: 11, height: 11)
+                                .rotationEffect(.degrees(45))
+                                .frame(width: Self.markWidth)
+                            dots(sunnah.after, isCurrent: isCurrent)
+                                .frame(width: Self.sideWidth, alignment: .leading)
+                        }
+                        if detailed {
+                            Group {
+                                if sunnah.before == 0 && sunnah.after == 0 {
+                                    Text("لا سنّة راتبة لها")
+                                } else {
+                                    HStack(spacing: 0) {
+                                        Text(verbatim: sunnah.before > 0 ? "\(sunnah.before) قبلها" : "")
+                                            .frame(width: Self.sideWidth, alignment: .trailing)
+                                        Color.clear.frame(width: Self.markWidth, height: 1)
+                                        Text(verbatim: sunnah.after > 0 ? "\(sunnah.after) بعدها" : "")
+                                            .frame(width: Self.sideWidth, alignment: .leading)
+                                    }
+                                }
+                            }
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .lineLimit(1)
+                            .fixedSize()
+                        }
                     }
                 } else {
                     Color.clear.frame(height: 1)
@@ -471,15 +507,21 @@ struct PrayerTimesSettingsView: View {
         }
         .foregroundStyle(ink)
         .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: isCurrent ? 82 : 56)
+        .frame(maxWidth: .infinity, minHeight: isCurrent ? 82 : (isSelected ? 70 : 56))
         .background {
-            if let colors {
+            if isCurrent, colors.count == 2 {
                 shape.fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
                     .shadow(color: colors[1].opacity(0.35), radius: 10, y: 6)
             } else {
                 shape.fill(WaqarPalette.cream)
             }
         }
+        .overlay {
+            if isSelected, let edge = colors.first {
+                shape.strokeBorder(edge, lineWidth: 2)
+            }
+        }
+        .contentShape(shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(([time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "الوقت غير متاح"]
@@ -487,22 +529,14 @@ struct PrayerTimesSettingsView: View {
                              + Self.spoken(sunnah)).joined(separator: "، "))
     }
 
-    /// One dot per rak'ah; in the current prayer's row the side is also named under the dots.
-    @ViewBuilder private func dots(_ count: Int, caption: String?, isCurrent: Bool) -> some View {
+    /// One dot per rak'ah.
+    @ViewBuilder private func dots(_ count: Int, isCurrent: Bool) -> some View {
         if count > 0 {
-            VStack(spacing: 3) {
-                HStack(spacing: 3) {
-                    ForEach(0..<count, id: \.self) { _ in
-                        Circle()
-                            .fill(isCurrent ? Color.white : Color(hex: 0xC99A2E))
-                            .frame(width: 7, height: 7)
-                    }
-                }
-                if let caption {
-                    Text(verbatim: "\(count) \(caption)")
-                        .font(.system(size: 10, weight: .semibold))
-                        .lineLimit(1)
-                        .fixedSize()
+            HStack(spacing: 3) {
+                ForEach(0..<count, id: \.self) { _ in
+                    Circle()
+                        .fill(isCurrent ? Color.white : Color(hex: 0xC99A2E))
+                        .frame(width: 7, height: 7)
                 }
             }
         }
@@ -514,7 +548,7 @@ struct PrayerTimesSettingsView: View {
         var parts: [String] = []
         if sunnah.before > 0 { parts.append("السنّة قبلها " + rakahs(sunnah.before)) }
         if sunnah.after > 0 { parts.append("السنّة بعدها " + rakahs(sunnah.after)) }
-        return parts
+        return parts.isEmpty ? ["لا سنّة راتبة لها"] : parts
     }
 
     /// Each prayer's own colour, from the time of day it belongs to. Maghrib is «عنّابي»
