@@ -1,0 +1,280 @@
+<title>وقار — الموقع ومواقيت الصلاة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: a short brief, then two sections; each shows the current screen and three options as phone frames in a wrapping grid. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;--now:#8A8172;
+ /* the app's own light palette: the phones look the same in both page themes */
+ --page:#F5F0E8;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--accent:#254D32;--deep:#183F29;--soft:#E1E5D5;--track:#E7DFD1;--sand:#E4D4BD;--shadow:75,54,32;--white:#FFFFFF;--frame:#1B1A18;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--now:#7C7466;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--now:#7C7466;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,36px);margin:0;line-height:1.4;text-wrap:balance}
+h2{font-family:var(--head);font-size:clamp(19px,4vw,25px);margin:0;line-height:1.5;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+header p,section>p{max-width:64ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+section{display:flex;flex-direction:column;gap:20px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 20px;justify-items:center;align-items:start}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:310px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figure.cur figcaption span{background:var(--now);color:var(--white)}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center;max-width:34ch}
+
+/* ---------- phone ---------- */
+.ph{width:300px;max-width:100%;border-radius:40px;border:7px solid var(--frame);overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);background:var(--page);color:var(--ink);font-size:12px;line-height:1.5}
+.ph small{font-size:10.5px;display:block;color:var(--muted)}.ph b{display:block}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.grow{flex:1;min-width:0}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 14px 6px}.hd b{font-size:15px;flex:1;text-align:center;margin-inline-end:36px}
+.back{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--accent);font-size:18px;box-shadow:0 3px 8px rgba(var(--shadow),.1);flex:none}
+.sc{padding:8px 14px 20px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 1px rgba(var(--shadow),.05),0 6px 14px rgba(var(--shadow),.09)}
+.ttl{font-size:13px;font-weight:700;padding:0 4px}
+.chev{color:var(--muted);font-size:16px;flex:none}
+.foot{margin:0;color:var(--muted);font-size:10.5px;display:flex;gap:6px;align-items:flex-start;padding:0 4px}.foot svg{width:14px;height:14px;margin-top:2px}
+.ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--white);background:linear-gradient(140deg,var(--c1),var(--c2))}
+.green{--c1:#3F8A63;--c2:#1F4A35}.gold{--c1:#D6A954;--c2:#A5742C}.sage{--c1:#8EA372;--c2:#587446}.clay{--c1:#C39A72;--c2:#87592F}
+.dawn{--c1:#7C8FCB;--c2:#4A5C9E}.rise{--c1:#F1B77C;--c2:#DB8847}.sun{--c1:#E9C25E;--c2:#C6952B}.sun2{--c1:#E5A95A;--c2:#B8772C}.set{--c1:#E0858A;--c2:#B04E63}.moon{--c1:#5B5FA3;--c2:#2D2F66}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:10px;font-weight:600;background:rgba(255,255,255,.16);color:var(--white)}
+.tag.soft{background:var(--soft);color:var(--accent)}
+.sum{border-radius:22px;padding:14px;color:var(--white);background:linear-gradient(140deg,#2F6A4C,var(--deep));display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 16px rgba(24,63,41,.25)}
+.sum small{color:rgba(255,255,255,.78)}.sum .big{font-size:20px;font-weight:700;line-height:1.3}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.list>.row{padding:11px 12px}.list>.row+.row{border-top:1px solid var(--track)}.list b{font-size:12.5px}
+.val{color:var(--accent);font-weight:600;font-size:11px}
+
+/* current screens (drawn from the code) */
+.old .gcard{border-radius:23px;padding:16px;min-height:104px;color:var(--white);background:linear-gradient(140deg,var(--accent),var(--deep));display:flex;flex-direction:column;gap:5px}
+.old .gcard small{color:var(--sand)}.old .gcard .big{font-size:19px;font-weight:700}.old .gcard p{margin:0;font-size:11.5px;opacity:.85}
+.old .r{background:var(--card);border:1px solid rgba(228,212,189,.5);border-radius:17px;padding:10px}
+.old .sq{width:36px;height:36px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.old .info{background:rgba(225,229,213,.6);border-radius:18px;padding:13px;display:flex;gap:9px;color:var(--ink)}.old .info svg{color:var(--accent)}
+.old .ban{height:118px;border-radius:24px;background:linear-gradient(rgba(24,63,41,.25),rgba(24,63,41,.92)),linear-gradient(140deg,#7E9C84,#3F6B52);color:var(--white);display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.old .ban b{font-size:18px}
+.old .plain{background:var(--card);border-radius:20px;padding:4px 14px}.old .plain .row{padding:10px 0}.old .plain .row+.row{border-top:1px solid var(--track)}
+.old .plain svg{color:var(--accent)}.old .plain .num{color:var(--muted)}
+
+/* location A: two modes */
+.q{font-size:16px;font-weight:700;padding:2px 4px 0;line-height:1.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--track);border-radius:16px;padding:4px}
+.seg span{border-radius:12px;padding:8px 6px;text-align:center;font-weight:600;font-size:11.5px;color:var(--muted)}
+.seg span small{font-weight:400;font-size:9.5px}
+.seg .on{background:var(--card);color:var(--accent);box-shadow:0 2px 6px rgba(var(--shadow),.14)}
+.place{padding:14px;display:flex;flex-direction:column;gap:12px}
+.place .big{font-size:22px;font-weight:700;line-height:1.3}
+.btn{border-radius:14px;padding:10px;text-align:center;font-weight:700;font-size:12.5px;color:var(--white);background:linear-gradient(140deg,#3F8A63,#1F4A35);box-shadow:0 6px 12px rgba(31,74,53,.28)}
+.dim{opacity:.62}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #CFC6B4;flex:none;display:grid;place-items:center;color:var(--white)}
+.radio.on{border-color:transparent;background:linear-gradient(140deg,#3F8A63,#1F4A35)}.radio svg{width:12px;height:12px;stroke-width:3}
+
+/* location C: scene and tiles */
+.scene{position:relative;height:168px;border-radius:24px;overflow:hidden;background:linear-gradient(#8FB7C9,#D9E3D2 55%,#F4DDB4 80%);box-shadow:0 8px 16px rgba(var(--shadow),.14)}
+.scene::before{content:"";position:absolute;left:34px;top:26px;width:30px;height:30px;border-radius:50%;background:#FFF2C9;box-shadow:0 0 0 12px rgba(255,242,201,.28),0 0 44px 14px rgba(255,242,201,.5)}
+.scene svg{position:absolute;inset:auto 0 0 0;width:100%;height:78px}
+.scene .on{position:absolute;inset:16px 16px auto 16px;color:var(--ink)}
+.scene .big{font-size:25px;font-weight:700;line-height:1.3;color:var(--deep)}
+.scene .tag{background:rgba(255,250,243,.82);color:var(--accent)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:22px;padding:14px 12px;color:var(--white);background:linear-gradient(140deg,var(--c1),var(--c2));display:flex;flex-direction:column;gap:8px;min-height:104px;position:relative;overflow:hidden;box-shadow:0 8px 14px rgba(var(--shadow),.2)}
+.tile::before{content:"";position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14);top:-28px;right:-24px}
+.tile svg{width:26px;height:26px}.tile b{font-size:13.5px}.tile small{color:rgba(255,255,255,.82)}
+
+/* times: strip, tiles, timeline */
+.strip{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 4px;text-align:center}
+.strip small{font-size:10px}.strip .num{font-size:12.5px;font-weight:500}
+.method{padding:14px;display:flex;flex-direction:column;gap:6px}.method .big{font-size:18px;font-weight:700;line-height:1.4}
+.pill{border-radius:99px;padding:5px 14px;background:var(--soft);color:var(--accent);font-weight:700;font-size:11.5px;flex:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tt{border-radius:18px;padding:10px 6px;text-align:center;color:var(--white);background:linear-gradient(150deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;gap:2px}
+.tt svg{width:16px;height:16px}.tt span{font-size:11px;font-weight:600}.tt .num{font-size:16px;font-weight:500}.tt em{font-style:normal;font-size:9px;opacity:.85}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{padding:10px 12px;display:flex;flex-direction:column;gap:1px}.chip b{font-size:12.5px}.chip .row{gap:4px}
+.line{padding:14px 14px 14px 12px;display:flex;flex-direction:column;position:relative}
+.line::before{content:"";position:absolute;top:30px;bottom:30px;right:25px;width:2px;background:var(--track)}
+.line .row{padding:7px 0;position:relative}
+.node{width:24px;height:24px;border-radius:50%;background:linear-gradient(140deg,var(--c1),var(--c2));display:grid;place-items:center;color:var(--white);flex:none;box-shadow:0 0 0 4px var(--card)}
+.node svg{width:13px;height:13px}
+.line b{font-size:13px}.line .num{font-size:16px;font-weight:500}.line em{font-style:normal;font-family:var(--text);font-size:10px;color:var(--muted);margin-inline-start:3px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+ <symbol id="nav" viewBox="0 0 24 24"><path d="M20 4 4 11l6.5 2.5L13 20z"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+ <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+ <symbol id="rise" viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.5 9.5 7 11M18.5 9.5 17 11"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></symbol>
+</svg>
+
+<div class="wrap" dir="rtl" lang="ar">
+<header>
+ <h1>الموقع ومواقيت الصلاة</h1>
+ <p>ثلاثة خيارات لكل صفحة، وبجانبها الصفحة الحالية للمقارنة. كل الخيارات تستخدم الأزرار والإعدادات الموجودة اليوم نفسها، ولم أضف أي خاصية جديدة. الأوقات المعروضة هي أوقات الزلفي من لقطتك الأخيرة.</p>
+</header>
+
+<section>
+ <h2>إعدادات الصلاة ← الموقع</h2>
+ <div class="wall">
+
+ <figure class="cur"><figcaption><span>الحالية</span></figcaption>
+  <div class="ph old"><div class="hd"><div class="back">›</div><b>الموقع</b></div><div class="sc">
+   <div class="gcard"><small>الموقع المستخدم للمواقيت</small><div class="big">الزلفي</div><p>مدينة مختارة يدويًا، ولن تتغير وحدها أثناء السفر.</p></div>
+   <div class="ttl">اختيار المدينة</div>
+   <div class="r row"><div class="sq"><svg class="i"><use href="#search"/></svg></div><div class="grow"><b>تحديد المدينة يدويًا</b><small>ابحث عن المدينة المحفوظة حتى بدون إنترنت</small></div><span class="chev">‹</span></div>
+   <div class="ttl">الموقع التلقائي</div>
+   <div class="r row"><div class="sq"><svg class="i"><use href="#nav"/></svg></div><div class="grow"><b>تحديد الموقع أثناء الاستخدام</b><small>باختيارك فقط، بدقة المدينة</small></div><span class="chev">‹</span></div>
+   <div class="r row"><div class="sq"><svg class="i"><use href="#pin"/></svg></div><div class="grow"><b>السماح بالتحديث عند السفر (دائمًا)</b><small>وفق أذونات iOS؛ لا يضمن تحديثًا فوريًا</small></div><span class="chev">‹</span></div>
+   <div class="info"><svg class="i"><use href="#lock"/></svg><div><b>خصوصية موقعك</b><small>لا يطلب وقار صلاحية الموقع تلقائيًا. إذا اخترت مدينة يدويًا، تبقى محفوظة عند السفر.</small></div></div>
+  </div></div>
+  <p>مرسومة من الكود الحالي، وليست لقطة من الجوال.</p>
+ </figure>
+
+ <figure><figcaption><span>أ</span> طريقتان</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>الموقع</b></div><div class="sc">
+   <div class="q">كيف يعرف وقار مكانك؟</div>
+   <div class="seg"><span class="on">مدينة أختارها<small>تبقى ثابتة</small></span><span>موقعي تلقائيًا<small>بإذن iOS</small></span></div>
+   <div class="card place">
+    <div class="row"><div class="ic green"><svg class="i"><use href="#pin"/></svg></div><div class="grow"><small>مدينتك الآن</small><div class="big">الزلفي</div></div></div>
+    <small>لن تتغير وحدها أثناء السفر.</small>
+    <div class="btn">تغيير المدينة</div>
+   </div>
+   <div class="ttl">أو استخدم موقعك</div>
+   <div class="card list">
+    <div class="row"><div class="radio"></div><div class="grow"><b>أثناء استخدام التطبيق</b><small>باختيارك فقط، بدقة المدينة</small></div></div>
+    <div class="row"><div class="radio"></div><div class="grow"><b>دائمًا، للتحديث عند السفر</b><small>وفق أذونات iOS؛ لا يضمن تحديثًا فوريًا</small></div></div>
+   </div>
+   <p class="foot"><svg class="i"><use href="#lock"/></svg>لا يطلب وقار صلاحية الموقع من نفسه.</p>
+  </div></div>
+  <p>سؤال واحد في الأعلى، والطريقة المستخدمة ظاهرة ومعلَّمة.</p>
+ </figure>
+
+ <figure><figcaption><span>ب</span> قائمة ملوّنة</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>الموقع</b></div><div class="sc">
+   <div class="sum"><small>الموقع المستخدم للمواقيت</small><div class="big">الزلفي</div><div class="tags"><span class="tag">مدينة مختارة</span><span class="tag">لا تتغير عند السفر</span></div></div>
+   <div class="card list">
+    <div class="row"><div class="ic green"><svg class="i"><use href="#search"/></svg></div><div class="grow"><b>البحث عن مدينة</b><small>يعمل بدون إنترنت</small></div><span class="chev">‹</span></div>
+    <div class="row"><div class="ic sage"><svg class="i"><use href="#nav"/></svg></div><div class="grow"><b>تحديد موقعي الآن</b><small>باختيارك فقط، بدقة المدينة</small></div><span class="chev">‹</span></div>
+    <div class="row"><div class="ic gold"><svg class="i"><use href="#globe"/></svg></div><div class="grow"><b>التحديث عند السفر</b><small>يحتاج إذن «دائمًا» من iOS</small></div><span class="chev">‹</span></div>
+   </div>
+   <p class="foot"><svg class="i"><use href="#lock"/></svg>لا يطلب وقار صلاحية الموقع من نفسه. المدينة المختارة يدويًا تبقى حتى تعود إلى التحديد التلقائي.</p>
+  </div></div>
+  <p>على شكل صفحة إعدادات الصلاة التي اخترتها: ملخّص أخضر ثم قائمة واحدة.</p>
+ </figure>
+
+ <figure><figcaption><span>ج</span> مشهد وبلاطتان</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>الموقع</b></div><div class="sc">
+   <div class="scene">
+    <svg viewBox="0 0 300 78" preserveAspectRatio="none"><path d="M0 44Q90 8 180 36T300 30V78H0z" fill="#C9B88F"/><path d="M0 60Q110 26 210 54T300 50V78H0z" fill="#A98F5F"/></svg>
+    <div class="on"><small>مواقيتك محسوبة على</small><div class="big">الزلفي</div><span class="tag">مدينة مختارة يدويًا</span></div>
+   </div>
+   <div class="tiles">
+    <div class="tile green"><svg class="i"><use href="#search"/></svg><div><b>اختيار مدينة</b><small>بحث يعمل بدون إنترنت</small></div></div>
+    <div class="tile gold"><svg class="i"><use href="#nav"/></svg><div><b>موقعي الآن</b><small>بدقة المدينة</small></div></div>
+   </div>
+   <div class="card list"><div class="row"><div class="ic sage"><svg class="i"><use href="#globe"/></svg></div><div class="grow"><b>التحديث عند السفر (دائمًا)</b><small>وفق أذونات iOS؛ لا يضمن تحديثًا فوريًا</small></div><span class="chev">‹</span></div></div>
+   <p class="foot"><svg class="i"><use href="#lock"/></svg>لا يطلب وقار صلاحية الموقع من نفسه.</p>
+  </div></div>
+  <p>أقرب لشكل الرئيسية: المدينة على مشهد، والاختياران بلاطتان ملوّنتان.</p>
+ </figure>
+
+ </div>
+</section>
+
+<section>
+ <h2>إعدادات الصلاة ← مواقيت الصلاة</h2>
+ <div class="wall">
+
+ <figure class="cur"><figcaption><span>الحالية</span></figcaption>
+  <div class="ph old"><div class="hd"><div class="back">›</div><b>مواقيت الصلاة</b></div><div class="sc">
+   <div class="ban"><b>مواقيت الصلاة</b><span>الزلفي</span></div>
+   <div class="ttl">طريقة حساب المواقيت</div>
+   <div class="plain">
+    <div class="row"><svg class="i"><use href="#sliders"/></svg><span class="grow">طريقة الحساب</span><small>تلقائي</small><span class="chev">‹</span></div>
+    <div class="row"><svg class="i"><use href="#sun"/></svg><span class="grow">حساب وقت العصر</span><small>الجمهور</small><span class="chev">‹</span></div>
+   </div>
+   <small>داخل المملكة تُستخدم أم القرى (مكة المكرمة) تلقائيًا، ويمكنك تغييرها.</small>
+   <div class="ttl">مواقيت اليوم</div>
+   <div class="plain">
+    <div class="row"><svg class="i"><use href="#moon"/></svg><b class="grow">الفجر</b><span class="num">4:58 ص</span></div>
+    <div class="row"><svg class="i"><use href="#sun"/></svg><b class="grow">الظهر</b><span class="num">11:46 ص</span></div>
+    <div class="row"><svg class="i"><use href="#sun"/></svg><b class="grow">العصر</b><span class="num">2:50 م</span></div>
+    <div class="row"><svg class="i"><use href="#sun"/></svg><b class="grow">المغرب</b><span class="num">5:12 م</span></div>
+    <div class="row"><svg class="i"><use href="#moon"/></svg><b class="grow">العشاء</b><span class="num">6:42 م</span></div>
+    <div class="row"><svg class="i"><use href="#rise"/></svg><span class="grow">الشروق</span><span class="num">6:19 ص</span></div>
+   </div>
+   <div class="info"><svg class="i"><use href="#info"/></svg><div><b>كيف تُحسب هذه الأوقات؟</b><small>المواقيت تقديرية وفق موقعك وطريقة الحساب المختارة.</small></div></div>
+  </div></div>
+  <p>مرسومة من الكود الحالي، وليست لقطة من الجوال.</p>
+ </figure>
+
+ <figure><figcaption><span>أ</span> قائمة ملوّنة</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>مواقيت الصلاة</b></div><div class="sc">
+   <div class="sum"><small>مواقيت الزلفي محسوبة بطريقة</small><div class="big">أم القرى (مكة المكرمة)</div><div class="tags"><span class="tag">تلقائي داخل المملكة</span><span class="tag">العصر: الجمهور</span></div></div>
+   <div class="card list">
+    <div class="row"><div class="ic green"><svg class="i"><use href="#sliders"/></svg></div><div class="grow"><b>طريقة الحساب</b><span class="val">تلقائي (أم القرى)</span></div><span class="chev">‹</span></div>
+    <div class="row"><div class="ic gold"><svg class="i"><use href="#sun"/></svg></div><div class="grow"><b>حساب وقت العصر</b><span class="val">الجمهور (ظل المثل)</span></div><span class="chev">‹</span></div>
+   </div>
+   <div class="ttl">مواقيت اليوم</div>
+   <div class="card strip">
+    <div><small>الفجر</small><span class="num">4:58</span></div><div><small>الشروق</small><span class="num">6:19</span></div><div><small>الظهر</small><span class="num">11:46</span></div><div><small>العصر</small><span class="num">2:50</span></div><div><small>المغرب</small><span class="num">5:12</span></div><div><small>العشاء</small><span class="num">6:42</span></div>
+   </div>
+   <p class="foot"><svg class="i"><use href="#info"/></svg>المواقيت تقديرية وفق موقعك وطريقة الحساب. لا يعرض وقار أوقات إقامة مسجد بعينه.</p>
+  </div></div>
+  <p>الأقصر: الإعدادان في قائمة، والأوقات شريط واحد مثل الرئيسية.</p>
+ </figure>
+
+ <figure><figcaption><span>ب</span> العصر بضغطة</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>مواقيت الصلاة</b></div><div class="sc">
+   <div class="card method">
+    <div class="row"><div class="grow"><small>طريقة الحساب</small><div class="big">أم القرى (مكة المكرمة)</div></div><span class="pill">تغيير</span></div>
+    <small>داخل المملكة تُستخدم تلقائيًا، ويمكنك تغييرها.</small>
+   </div>
+   <div class="ttl">حساب وقت العصر</div>
+   <div class="seg"><span class="on">الجمهور<small>ظل المثل</small></span><span>الحنفي<small>ظل المثلين</small></span></div>
+   <div class="ttl">مواقيت اليوم في الزلفي</div>
+   <div class="grid3">
+    <div class="tt dawn"><svg class="i"><use href="#moon"/></svg><span>الفجر</span><span class="num">4:58 <em>ص</em></span></div>
+    <div class="tt rise"><svg class="i"><use href="#rise"/></svg><span>الشروق</span><span class="num">6:19 <em>ص</em></span></div>
+    <div class="tt sun"><svg class="i"><use href="#sun"/></svg><span>الظهر</span><span class="num">11:46 <em>ص</em></span></div>
+    <div class="tt sun2"><svg class="i"><use href="#sun"/></svg><span>العصر</span><span class="num">2:50 <em>م</em></span></div>
+    <div class="tt set"><svg class="i"><use href="#rise"/></svg><span>المغرب</span><span class="num">5:12 <em>م</em></span></div>
+    <div class="tt moon"><svg class="i"><use href="#moon"/></svg><span>العشاء</span><span class="num">6:42 <em>م</em></span></div>
+   </div>
+   <p class="foot"><svg class="i"><use href="#info"/></svg>المواقيت تقديرية. لا يعرض وقار أوقات إقامة مسجد بعينه.</p>
+  </div></div>
+  <p>العصر يتغيّر من الصفحة نفسها بدون فتح صفحة ثانية، والأوقات بلاطات بلون وقتها.</p>
+ </figure>
+
+ <figure><figcaption><span>ج</span> خط اليوم</figcaption>
+  <div class="ph"><div class="hd"><div class="back">›</div><b>مواقيت الصلاة</b></div><div class="sc">
+   <div class="chips">
+    <div class="card chip"><small>طريقة الحساب</small><div class="row"><b class="grow">أم القرى</b><span class="chev">‹</span></div></div>
+    <div class="card chip"><small>وقت العصر</small><div class="row"><b class="grow">الجمهور</b><span class="chev">‹</span></div></div>
+   </div>
+   <div class="ttl">يومك في الزلفي بهذه الطريقة</div>
+   <div class="card line">
+    <div class="row"><div class="node dawn"><svg class="i"><use href="#moon"/></svg></div><b class="grow">الفجر</b><span class="num">4:58<em>ص</em></span></div>
+    <div class="row"><div class="node rise"><svg class="i"><use href="#rise"/></svg></div><span class="grow">الشروق</span><span class="num">6:19<em>ص</em></span></div>
+    <div class="row"><div class="node sun"><svg class="i"><use href="#sun"/></svg></div><b class="grow">الظهر</b><span class="num">11:46<em>ص</em></span></div>
+    <div class="row"><div class="node sun2"><svg class="i"><use href="#sun"/></svg></div><div class="grow"><b>العصر</b></div><span class="tag soft">ظل المثل</span><span class="num">2:50<em>م</em></span></div>
+    <div class="row"><div class="node set"><svg class="i"><use href="#rise"/></svg></div><b class="grow">المغرب</b><span class="num">5:12<em>م</em></span></div>
+    <div class="row"><div class="node moon"><svg class="i"><use href="#moon"/></svg></div><b class="grow">العشاء</b><span class="num">6:42<em>م</em></span></div>
+   </div>
+   <p class="foot"><svg class="i"><use href="#info"/></svg>المواقيت تقديرية. لا يعرض وقار أوقات إقامة مسجد بعينه.</p>
+  </div></div>
+  <p>على شكل صفحة المواقيت التي اخترتها: الإعدادان في الأعلى، واليوم خط من الفجر إلى العشاء.</p>
+ </figure>
+
+ </div>
+</section>
+</div>
