@@ -107,11 +107,18 @@ struct HomeScreen: View {
         ZStack(alignment: .top) {
             // Photo art is a cropped, text-free derivative of the exact approved concept
             // supplied by the owner. Bundled locally to work without network access.
-            Image("WaqarApprovedHomeHero")
-                .resizable()
-                .scaledToFill()
+            // The photo is drawn as an overlay of a box that takes exactly the offered width.
+            // A fill-scaled image placed directly in the layout reports its own scaled width
+            // (540×427 at this height is 440pt), which made the whole page wider than the
+            // screen and cut both edges off on every iPhone narrower than that.
+            Color.clear
                 .frame(maxWidth: .infinity)
-                .frame(height: Self.heroHeight, alignment: .bottom)
+                .frame(height: Self.heroHeight)
+                .overlay(alignment: .bottom) {
+                    Image("WaqarApprovedHomeHero")
+                        .resizable()
+                        .scaledToFill()
+                }
                 .clipped()
                 .overlay {
                     // Quiet time-of-day colouring while preserving the photo.
