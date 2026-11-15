@@ -98,3 +98,14 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | S2 | The removed plaintext token was valid (`repo, workflow, gist`), so it should be rotated | Owner action after the Phase 01 PR (see Phase 01 report) |
 | S3 | Branch protection / rulesets for private repos are not available on the GitHub Free plan | Accepted. PR-per-phase discipline (D7) instead; no paid upgrade |
 | S4 | Shell scripts were committed without the executable bit | **Fixed** Phase 01 |
+
+## G. Adhan notification sound (open, 2026-11-15)
+
+The owner supplied a 2:07 adhan recording (MP3, no tags, file name lost in upload; SHA-256 `83cdb65dcfad2860f5d3d1eb73707ca2d2c0d9204c81abbdf0e7c020840bea5c`) and asked for it as the adhan notification sound. **Not bundled.** Blocking points:
+
+| # | Point | Needed |
+|---|---|---|
+| A1 | The muezzin, the source and the permission are not recorded. `adhan_voices` in `config/WAQAR_CONTENT_SOURCES.json` has `rights_verified: false`, and three CI preflights fail on any bundled `.mp3`/`.caf` | The owner names the muezzin and the source, and records the permission as for D28; then the gate and the preflights are updated together with the file |
+| A2 | iOS plays at most 30 seconds as a notification sound; a longer file falls back to the system sound | A clip up to the pause at 0:24 (the opening takbirs) was prepared for the owner to hear; the full adhan cannot play from a notification |
+
+The code is ready: the adhan notice plays `waqar_adhan.caf` when a build ships it, and the system sound otherwise.

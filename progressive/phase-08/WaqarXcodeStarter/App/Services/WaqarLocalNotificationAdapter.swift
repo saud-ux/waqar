@@ -33,6 +33,15 @@ public final class WaqarLocalNotificationAdapter {
         try await center.requestAuthorization(options: [.alert, .badge, .sound])
     }
 
+    /// The adhan notice plays `waqar_adhan.caf` only when a build ships that file; otherwise, and
+    /// for every other notice, the system sound. **No recording is bundled today:** the rights
+    /// gate for adhan audio (config/WAQAR_CONTENT_SOURCES.json, `adhan_voices`) is still closed and
+    /// the CI preflights reject bundled recordings. iOS caps a notification sound at 30 seconds.
+    private static let adhanSound: UNNotificationSound = {
+        guard Bundle.main.url(forResource: "waqar_adhan", withExtension: "caf") != nil else { return .default }
+        return UNNotificationSound(named: UNNotificationSoundName("waqar_adhan.caf"))
+    }()
+
     /// Replaces only WAQAR-owned pending requests (other apps' and other features' are untouched).
     /// Identifiers are deterministic (day, kind, prayer), so a replan never duplicates a reminder.
     /// Returns the number scheduled; 0 when permission is missing (then nothing of ours stays pending).
@@ -49,7 +58,7 @@ public final class WaqarLocalNotificationAdapter {
             let body = UNMutableNotificationContent()
             body.title = item.title
             body.body = item.body
-            body.sound = .default
+            body.sound = item.kind == .adhan ? Self.adhanSound : .default
             body.threadIdentifier = "waqar.\(item.kind.rawValue)"
             // Absolute moment, expressed in the prayer location's zone. iOS delivers it close to
             // that time but does not guarantee to-the-second delivery in every system state.
