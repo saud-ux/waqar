@@ -808,6 +808,12 @@ final class WaqarUITests: XCTestCase {
         reveal(times)
         times.tap()
         XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        // The calculation method and the Asr rule live in the advanced settings (D56).
+        let advanced = app.buttons["settings.advanced"]
+        reveal(advanced)
+        advanced.tap()
+        XCTAssertTrue(app.navigationBars["إعدادات متقدمة"].waitForExistence(timeout: 5))
         XCTAssertTrue(element("settings.method").exists)
         XCTAssertTrue(element("settings.asr").exists)
         app.navigationBars.buttons.firstMatch.tap()

@@ -331,32 +331,128 @@ private struct PrayerLocationField: View {
     }
 }
 
-/// Calculation controls remain REAL bindings to the previous WaqarSession store.
-/// The approved screen's time-correction row is intentionally NOT fabricated:
-/// no underlying global prayer-time offset setting currently exists.
+/// Prayer times as names and times only (D56, owner 2026-11-15): the five prayers and sunrise.
+/// The prayer whose time it is now is a little larger and filled with its own colour.
+/// The calculation method and the Asr rule moved to «إعدادات متقدمة».
 struct PrayerTimesSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
-    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private enum Entry: Hashable { case prayer(WaqarPrayer), sunrise }
+    private static let order: [Entry] = [.prayer(.fajr), .sunrise, .prayer(.dhuhr), .prayer(.asr),
+                                         .prayer(.maghrib), .prayer(.isha)]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ZStack(alignment: .bottomLeading) {
-                    WaqarSkyline()
-                    LinearGradient(colors: [WaqarPalette.forestDeep.opacity(0.12),
-                                            WaqarPalette.forestDeep.opacity(0.90)],
-                                   startPoint: .top, endPoint: .bottom)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("مواقيت الصلاة")
-                            .font(.title2.bold())
-                        Text(session.city ?? "حدّد موقعك لعرض المواقيت")
-                            .font(.subheadline)
+            if let day = session.today {
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    let current = currentPrayer(day: day, now: timeline.date)
+                    VStack(spacing: 8) {
+                        ForEach(Self.order, id: \.self) { entry in
+                            switch entry {
+                            case .prayer(let prayer):
+                                row(name: prayer.arabicName, time: day.times[prayer],
+                                    colors: prayer == current ? Self.colors(prayer) : nil, quiet: false)
+                                    .accessibilityIdentifier("settings.time.\(prayer)")
+                            case .sunrise:
+                                row(name: "الشروق", time: day.sunrise, colors: nil, quiet: true)
+                                    .accessibilityIdentifier("settings.time.sunrise")
+                            }
+                        }
                     }
-                    .foregroundStyle(.white)
-                    .padding(20)
+                    .animation(.easeInOut(duration: 0.3), value: current)
                 }
-                .frame(height: 162)
-                .clipShape(RoundedRectangle(cornerRadius: 24))
+                .padding(16)
+            } else {
+                WaqarEmptyState(symbol: "clock.badge.questionmark",
+                                title: "المواقيت غير متاحة",
+                                explanation: "حدّد موقعك أولًا، واختر طريقة الحساب من الإعدادات المتقدمة إن لزم.")
+                    .padding(16)
+            }
+        }
+        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .navigationTitle("مواقيت الصلاة")
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    /// The prayer whose time has entered and not ended. Fajr ends at sunrise, so nothing is
+    /// marked between sunrise and Dhuhr.
+    private func currentPrayer(day: WaqarPrayerDay, now: Date) -> WaqarPrayer? {
+        guard let current = WaqarPrayerTimeline.current(in: session.days, now: now)?.prayer else { return nil }
+        if current == .fajr, let sunrise = day.sunrise, now >= sunrise { return nil }
+        return current
+    }
+
+    private func row(name: String, time: Date?, colors: [Color]?, quiet: Bool) -> some View {
+        let isCurrent = colors != nil
+        let ink = isCurrent ? Color.white : (quiet ? WaqarPalette.muted : WaqarPalette.ink)
+        let shape = RoundedRectangle(cornerRadius: isCurrent ? 22 : 18, style: .continuous)
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(name)
+                .font(.system(size: isCurrent ? 24 : 17, weight: isCurrent ? .bold : (quiet ? .regular : .semibold)))
+            Spacer(minLength: 8)
+            if let time {
+                Text(Self.clock(time, timeZone: session.currentTimeZone))
+                    .font(WaqarBrandFont.time(size: isCurrent ? 28 : 19, relativeTo: .title3, weight: .medium,
+                                              fallback: .system(size: isCurrent ? 28 : 19, weight: .medium).monospacedDigit()))
+                Text(Self.period(time, timeZone: session.currentTimeZone))
+                    .font(.system(size: isCurrent ? 14 : 12))
+                    .opacity(0.8)
+            } else {
+                Text("—")
+            }
+        }
+        .foregroundStyle(ink)
+        .padding(.horizontal, isCurrent ? 20 : 16)
+        .frame(maxWidth: .infinity, minHeight: isCurrent ? 82 : 56)
+        .background {
+            if let colors {
+                shape.fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .shadow(color: colors[1].opacity(0.35), radius: 10, y: 6)
+            } else {
+                shape.fill(WaqarPalette.cream)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityValue((time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "الوقت غير متاح")
+                            + (isCurrent ? "، وقتها الآن" : ""))
+    }
+
+    /// Each prayer's own colour, from the time of day it belongs to.
+    private static func colors(_ prayer: WaqarPrayer) -> [Color] {
+        switch prayer {
+        case .fajr: return [Color(hex: 0x7C8FCB), Color(hex: 0x4A5C9E)]
+        case .dhuhr: return [Color(hex: 0xC99A2E), Color(hex: 0x9C6F16)]
+        case .asr: return [Color(hex: 0xDB9647), Color(hex: 0xAE6A22)]
+        case .maghrib: return [Color(hex: 0xE0858A), Color(hex: 0xB04E63)]
+        case .isha: return [Color(hex: 0x5B5FA3), Color(hex: 0x2D2F66)]
+        }
+    }
+
+    private static func clock(_ date: Date, timeZone: TimeZone) -> String { format(date, timeZone: timeZone, "h:mm") }
+    private static func period(_ date: Date, timeZone: TimeZone) -> String { format(date, timeZone: timeZone, "a") }
+
+    private static func format(_ date: Date, timeZone: TimeZone, _ pattern: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = WaqarArabic.locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = pattern
+        return formatter.string(from: date)
+    }
+}
+
+/// This screen only exposes advanced REAL settings, with no duplicate shortcut tiles.
+/// Calculation controls remain REAL bindings to the WaqarSession store (moved here by D56).
+struct PrayerAdvancedSettingsView: View {
+    @EnvironmentObject private var session: WaqarSession
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                PrayerSettingsInfoPanel(
+                    title: "إعدادات متقدمة",
+                    bodyText: "اختر طريقة حساب المواقيت ووقت العصر، وخصّص الحساب في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة.",
+                    symbol: "slider.horizontal.3")
 
                 Text("طريقة حساب المواقيت")
                     .font(.headline)
@@ -403,98 +499,6 @@ struct PrayerTimesSettingsView: View {
                     .foregroundStyle(WaqarPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("مواقيت اليوم")
-                    .font(.headline)
-                    .foregroundStyle(WaqarPalette.ink)
-
-                if let day = session.today {
-                    VStack(spacing: 0) {
-                        ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
-                            HStack(spacing: 12) {
-                                Image(systemName: (prayer == .fajr || prayer == .isha) ? "moon" : "sun.max")
-                                    .foregroundStyle(WaqarPalette.forest)
-                                    .frame(width: 24)
-                                Text(prayer.arabicName)
-                                    .font(.subheadline.weight(.semibold))
-                                Spacer()
-                                if let time = day.times[prayer] {
-                                    Text(WaqarDates.time(time, timeZone: session.currentTimeZone))
-                                        .font(.subheadline.monospacedDigit())
-                                        .foregroundStyle(WaqarPalette.muted)
-                                }
-                            }
-                            .foregroundStyle(WaqarPalette.ink)
-                            .padding(.vertical, 12)
-                            if prayer != .isha { Divider() }
-                        }
-                        if let sunrise = day.sunrise {
-                            Divider()
-                            HStack {
-                                Label("الشروق", systemImage: "sunrise")
-                                Spacer()
-                                Text(WaqarDates.time(sunrise, timeZone: session.currentTimeZone))
-                            }
-                            .font(.subheadline)
-                            .foregroundStyle(WaqarPalette.muted)
-                            .padding(.vertical, 12)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .background(WaqarPalette.cream,
-                                in: RoundedRectangle(cornerRadius: 20))
-                } else {
-                    WaqarEmptyState(symbol: "clock.badge.questionmark",
-                                    title: "المواقيت غير متاحة",
-                                    explanation: "حدّد مدينة موثوقة وطريقة الحساب المناسبة أولًا.")
-                }
-
-                PrayerSettingsInfoPanel(
-                    title: "كيف تُحسب هذه الأوقات؟",
-                    bodyText: "المواقيت تقديرية وفق موقعك وطريقة الحساب المختارة. لا توجد خاصية لتعديل كل وقت يدويًا حاليًا، ولا يعرض وقار أوقات إقامة مسجد بعينه.",
-                    symbol: "info.circle")
-            }
-            .padding(16)
-        }
-        .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("مواقيت الصلاة")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private var suggested: WaqarCalculationMethod? {
-        if case .needsUserChoice(let suggested) = session.methodResolution { return suggested }
-        return WaqarMethodPolicy.suggestedMethod(countryCode: session.place?.countryCode)
-    }
-
-    private func methodLabel(_ method: WaqarCalculationMethod) -> String {
-        if method == suggested && session.place?.countryCode?.uppercased() != "SA" {
-            return method.arabicName + " — مقترحة لبلدك"
-        }
-        return method.arabicName
-    }
-
-    private var methodExplanation: String {
-        switch session.methodResolution {
-        case .resolved(let method, source: .saudiDefault):
-            return "داخل المملكة تُستخدم " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
-        case .resolved(let method, source: .userChoice):
-            return "الطريقة المحفوظة: " + method.arabicName + "."
-        case .needsUserChoice:
-            return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
-        }
-    }
-}
-
-/// This screen only exposes advanced REAL settings, with no duplicate shortcut tiles.
-struct PrayerAdvancedSettingsView: View {
-    @EnvironmentObject private var session: WaqarSession
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                PrayerSettingsInfoPanel(
-                    title: "إعدادات متقدمة",
-                    bodyText: "خصّص حساب المواقيت في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة.",
-                    symbol: "slider.horizontal.3")
 
                 Text("حساب الفجر والعشاء")
                     .font(.headline)
@@ -559,6 +563,29 @@ struct PrayerAdvancedSettingsView: View {
         .background(WaqarPalette.ivory.ignoresSafeArea())
         .navigationTitle("إعدادات متقدمة")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var suggested: WaqarCalculationMethod? {
+        if case .needsUserChoice(let suggested) = session.methodResolution { return suggested }
+        return WaqarMethodPolicy.suggestedMethod(countryCode: session.place?.countryCode)
+    }
+
+    private func methodLabel(_ method: WaqarCalculationMethod) -> String {
+        if method == suggested && session.place?.countryCode?.uppercased() != "SA" {
+            return method.arabicName + " — مقترحة لبلدك"
+        }
+        return method.arabicName
+    }
+
+    private var methodExplanation: String {
+        switch session.methodResolution {
+        case .resolved(let method, source: .saudiDefault):
+            return "داخل المملكة تُستخدم " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
+        case .resolved(let method, source: .userChoice):
+            return "الطريقة المحفوظة: " + method.arabicName + "."
+        case .needsUserChoice:
+            return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
+        }
     }
 }
 

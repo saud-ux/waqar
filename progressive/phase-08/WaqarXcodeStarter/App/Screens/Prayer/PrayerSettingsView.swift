@@ -23,7 +23,7 @@ struct PrayerSettingsView: View {
                     .accessibilityIdentifier("settings.location")
                     divider
                     NavigationLink { PrayerTimesSettingsView() } label: {
-                        row("مواقيت الصلاة", detail: calculationDetail, symbol: "clock", top: 0xD6A954, bottom: 0xA5742C)
+                        row("مواقيت الصلاة", detail: "أوقات اليوم والصلاة الحالية", symbol: "clock", top: 0xD6A954, bottom: 0xA5742C)
                     }
                     .accessibilityIdentifier("settings.prayerTimes")
                     divider
@@ -43,7 +43,7 @@ struct PrayerSettingsView: View {
                     .accessibilityIdentifier("settings.sound")
                     divider
                     NavigationLink { PrayerAdvancedSettingsView() } label: {
-                        row("إعدادات متقدمة", detail: "الإقامة وخطوط العرض العليا", symbol: "slider.horizontal.3", top: 0xC39A72, bottom: 0x87592F)
+                        row("إعدادات متقدمة", detail: calculationDetail + " · الإقامة", symbol: "slider.horizontal.3", top: 0xC39A72, bottom: 0x87592F)
                     }
                     .accessibilityIdentifier("settings.advanced")
                 }
