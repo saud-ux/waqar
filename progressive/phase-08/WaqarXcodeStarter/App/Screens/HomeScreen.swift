@@ -246,10 +246,10 @@ struct HomeScreen: View {
                     .accessibilityIdentifier("next.prayerName")
 
                 if let recent {
-                    Text(Self.western(WaqarArabic.relativeTime(
-                        seconds: Int(recent.time.timeIntervalSince(timeline.date)))))
-                        .font(.system(size: 17, weight: .semibold))
+                    // Live, in minutes and seconds (owner, 2026-11-15): «منذ 22:14».
+                    WaqarElapsedText(since: recent.time)
                         .foregroundStyle(C.heroForest)
+                        .accessibilityIdentifier("next.elapsed")
                     Button {
                         Task { await session.setPrayerPerformed(true, prayer: recent.prayer) }
                     } label: {
@@ -782,6 +782,41 @@ struct HomeScreen: View {
             .map { CGPoint(x: $0.midX, y: $0.midY) }
         WaqarReveal.prepareReveal(from: origin)
         tab = destination
+    }
+}
+
+/// «منذ MM:SS», ticking every second, for the first minutes after a prayer's time has entered.
+/// Each digit sits in a cell as wide as the widest digit, so the text does not shift as it ticks.
+private struct WaqarElapsedText: View {
+    let since: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: since, by: 1)) { context in
+            let seconds = max(0, Int(context.date.timeIntervalSince(since)))
+            let clock = [seconds / 60, seconds % 60].map { $0 < 10 ? "0\($0)" : "\($0)" }.joined(separator: ":")
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("منذ")
+                    .font(.system(size: 17, weight: .semibold))
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    ForEach(Array(clock.enumerated()), id: \.offset) { _, character in
+                        if character.isNumber {
+                            ZStack {
+                                ForEach(Array("0123456789"), id: \.self) { Text(String($0)).hidden() }
+                                Text(String(character))
+                            }
+                        } else {
+                            Text(String(character))
+                        }
+                    }
+                }
+                .font(WaqarBrandFont.time(size: 22, relativeTo: .title3, weight: .medium,
+                                          fallback: .system(size: 22, weight: .medium).monospacedDigit()))
+                // Clock digits read left to right even in the RTL layout.
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("منذ \(seconds / 60) دقيقة و\(seconds % 60) ثانية")
+        }
     }
 }
 
