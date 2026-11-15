@@ -333,6 +333,8 @@ private struct PrayerLocationField: View {
 
 /// Prayer times as names and times only (D56, owner 2026-11-15): the five prayers and sunrise.
 /// The prayer whose time it is now is a little larger and filled with its own colour.
+/// Between the name and the time each prayer shows its regular sunnah (D57): one dot per rak'ah
+/// in a «قبلها» column and a «بعدها» column on either side of the obligatory prayer's mark.
 /// The calculation method and the Asr rule moved to «إعدادات متقدمة».
 struct PrayerTimesSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
@@ -341,20 +343,40 @@ struct PrayerTimesSettingsView: View {
     private static let order: [Entry] = [.prayer(.fajr), .sunrise, .prayer(.dhuhr), .prayer(.asr),
                                          .prayer(.maghrib), .prayer(.isha)]
 
+    // One grid for the header and every row, so «قبلها» and «بعدها» stay in their columns.
+    private static let nameWidth: CGFloat = 70
+    private static let sideWidth: CGFloat = 48
+    private static let markWidth: CGFloat = 40
+    private static let timeWidth: CGFloat = 86
+
+    /// The regular sunnah prayers (السنن الرواتب), twelve rak'ahs a day, as shown to the owner and
+    /// chosen on 2026-11-15: 2 before Fajr, 4 before and 2 after Dhuhr, 2 after Maghrib, 2 after
+    /// Isha, none for Asr. Display only; nothing is tracked.
+    private static func sunnah(_ prayer: WaqarPrayer) -> (before: Int, after: Int) {
+        switch prayer {
+        case .fajr: return (2, 0)
+        case .dhuhr: return (4, 2)
+        case .asr: return (0, 0)
+        case .maghrib: return (0, 2)
+        case .isha: return (0, 2)
+        }
+    }
+
     var body: some View {
         ScrollView {
             if let day = session.today {
                 TimelineView(.periodic(from: .now, by: 30)) { timeline in
                     let current = currentPrayer(day: day, now: timeline.date)
                     VStack(spacing: 8) {
+                        columnHeader
                         ForEach(Self.order, id: \.self) { entry in
                             switch entry {
                             case .prayer(let prayer):
-                                row(name: prayer.arabicName, time: day.times[prayer],
-                                    colors: prayer == current ? Self.colors(prayer) : nil, quiet: false)
+                                row(name: prayer.arabicName, time: day.times[prayer], sunnah: Self.sunnah(prayer),
+                                    colors: prayer == current ? Self.colors(prayer) : nil)
                                     .accessibilityIdentifier("settings.time.\(prayer)")
                             case .sunrise:
-                                row(name: "الشروق", time: day.sunrise, colors: nil, quiet: true)
+                                row(name: "الشروق", time: day.sunrise, sunnah: nil, colors: nil)
                                     .accessibilityIdentifier("settings.time.sunrise")
                             }
                         }
@@ -382,27 +404,73 @@ struct PrayerTimesSettingsView: View {
         return current
     }
 
-    private func row(name: String, time: Date?, colors: [Color]?, quiet: Bool) -> some View {
+    /// «السنّة قبلها · الفرض · السنّة بعدها» over the three middle columns.
+    private var columnHeader: some View {
+        HStack(spacing: 8) {
+            Color.clear.frame(width: Self.nameWidth, height: 1)
+            HStack(spacing: 0) {
+                Text("قبلها").frame(width: Self.sideWidth, alignment: .trailing)
+                Text("الفرض").frame(width: Self.markWidth)
+                Text("بعدها").frame(width: Self.sideWidth, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity)
+            Color.clear.frame(width: Self.timeWidth, height: 1)
+        }
+        .font(.system(size: 12, weight: .bold))
+        .foregroundStyle(WaqarPalette.ink)
+        .padding(.horizontal, 16)
+        .accessibilityHidden(true)
+    }
+
+    private func row(name: String, time: Date?, sunnah: (before: Int, after: Int)?, colors: [Color]?) -> some View {
         let isCurrent = colors != nil
+        let quiet = sunnah == nil
         let ink = isCurrent ? Color.white : (quiet ? WaqarPalette.muted : WaqarPalette.ink)
         let shape = RoundedRectangle(cornerRadius: isCurrent ? 22 : 18, style: .continuous)
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+        return HStack(spacing: 8) {
             Text(name)
-                .font(.system(size: isCurrent ? 24 : 17, weight: isCurrent ? .bold : (quiet ? .regular : .semibold)))
-            Spacer(minLength: 8)
-            if let time {
-                Text(Self.clock(time, timeZone: session.currentTimeZone))
-                    .font(WaqarBrandFont.time(size: isCurrent ? 28 : 19, relativeTo: .title3, weight: .medium,
-                                              fallback: .system(size: isCurrent ? 28 : 19, weight: .medium).monospacedDigit()))
-                Text(Self.period(time, timeZone: session.currentTimeZone))
-                    .font(.system(size: isCurrent ? 14 : 12))
-                    .opacity(0.8)
-            } else {
-                Text("—")
+                .font(.system(size: isCurrent ? 22 : 17, weight: isCurrent ? .bold : (quiet ? .regular : .semibold)))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(width: Self.nameWidth, alignment: .leading)
+
+            Group {
+                if let sunnah {
+                    HStack(spacing: 0) {
+                        dots(sunnah.before, caption: isCurrent ? "قبلها" : nil, isCurrent: isCurrent)
+                            .frame(width: Self.sideWidth, alignment: .trailing)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(isCurrent ? Color.white : WaqarPalette.forest)
+                            .frame(width: 11, height: 11)
+                            .rotationEffect(.degrees(45))
+                            .frame(width: Self.markWidth)
+                        dots(sunnah.after, caption: isCurrent ? "بعدها" : nil, isCurrent: isCurrent)
+                            .frame(width: Self.sideWidth, alignment: .leading)
+                    }
+                } else {
+                    Color.clear.frame(height: 1)
+                }
             }
+            .frame(maxWidth: .infinity)
+
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if let time {
+                    Text(Self.clock(time, timeZone: session.currentTimeZone))
+                        .font(WaqarBrandFont.time(size: isCurrent ? 24 : 19, relativeTo: .title3, weight: .medium,
+                                                  fallback: .system(size: isCurrent ? 24 : 19, weight: .medium).monospacedDigit()))
+                    Text(Self.period(time, timeZone: session.currentTimeZone))
+                        .font(.system(size: 12))
+                        .opacity(0.8)
+                } else {
+                    Text("—")
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(width: Self.timeWidth, alignment: .trailing)
         }
         .foregroundStyle(ink)
-        .padding(.horizontal, isCurrent ? 20 : 16)
+        .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, minHeight: isCurrent ? 82 : 56)
         .background {
             if let colors {
@@ -414,17 +482,49 @@ struct PrayerTimesSettingsView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
-        .accessibilityValue((time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "الوقت غير متاح")
-                            + (isCurrent ? "، وقتها الآن" : ""))
+        .accessibilityValue(([time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "الوقت غير متاح"]
+                             + (isCurrent ? ["وقتها الآن"] : [])
+                             + Self.spoken(sunnah)).joined(separator: "، "))
     }
 
-    /// Each prayer's own colour, from the time of day it belongs to.
+    /// One dot per rak'ah; in the current prayer's row the side is also named under the dots.
+    @ViewBuilder private func dots(_ count: Int, caption: String?, isCurrent: Bool) -> some View {
+        if count > 0 {
+            VStack(spacing: 3) {
+                HStack(spacing: 3) {
+                    ForEach(0..<count, id: \.self) { _ in
+                        Circle()
+                            .fill(isCurrent ? Color.white : Color(hex: 0xC99A2E))
+                            .frame(width: 7, height: 7)
+                    }
+                }
+                if let caption {
+                    Text(verbatim: "\(count) \(caption)")
+                        .font(.system(size: 10, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+        }
+    }
+
+    private static func spoken(_ sunnah: (before: Int, after: Int)?) -> [String] {
+        guard let sunnah else { return [] }
+        func rakahs(_ count: Int) -> String { count == 2 ? "ركعتان" : "\(count) ركعات" }
+        var parts: [String] = []
+        if sunnah.before > 0 { parts.append("السنّة قبلها " + rakahs(sunnah.before)) }
+        if sunnah.after > 0 { parts.append("السنّة بعدها " + rakahs(sunnah.after)) }
+        return parts
+    }
+
+    /// Each prayer's own colour, from the time of day it belongs to. Maghrib is «عنّابي»
+    /// (owner, 2026-11-15; the first rose was rejected).
     private static func colors(_ prayer: WaqarPrayer) -> [Color] {
         switch prayer {
         case .fajr: return [Color(hex: 0x7C8FCB), Color(hex: 0x4A5C9E)]
         case .dhuhr: return [Color(hex: 0xC99A2E), Color(hex: 0x9C6F16)]
         case .asr: return [Color(hex: 0xDB9647), Color(hex: 0xAE6A22)]
-        case .maghrib: return [Color(hex: 0xE0858A), Color(hex: 0xB04E63)]
+        case .maghrib: return [Color(hex: 0xB9605F), Color(hex: 0x7C2F3C)]
         case .isha: return [Color(hex: 0x5B5FA3), Color(hex: 0x2D2F66)]
         }
     }
