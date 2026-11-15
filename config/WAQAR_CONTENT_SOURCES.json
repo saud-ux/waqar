@@ -106,8 +106,8 @@
       "original_file_sha256": "c1d36940c72ee6c720a955429a36518541ff2c7e675eb6a86752f1a340a3b893",
       "original_duration_seconds": 234.4,
       "bundled_clip": "20.75 seconds from 0:04.15 (after the silence that opens the file) to the first pause after the opening takbirs, with a short fade-in and a 0.9 s fade-out; mono 44.1 kHz IMA4 in CAF",
-      "license_evidence": "Owner's statement in the working session of 2026-11-15: «وهذا صوت اخوي», with the instruction to offer it as an adhan sound. The brother's own consent is not on record.",
-      "gates": {"source_verified": "owner_supplied", "content_integrity_verified": true, "rights_verified": "owner_states_family_recording_brother_consent_to_be_recorded", "human_review_approved": "owner_to_confirm_the_cut_by_ear", "ready_for_release": "internal_beta"},
+      "license_evidence": "Owner's statement in the working session of 2026-11-15: «وهذا صوت اخوي», with the instruction to offer it as an adhan sound; later in the same session: «اخوي موافق» (the brother consents) and «اكد الاذان الثاني» (the clip is approved).",
+      "gates": {"source_verified": "owner_supplied", "content_integrity_verified": true, "rights_verified": "owner_states_brother_is_the_performer_and_consents", "human_review_approved": "owner_approved_the_cut_2026-11-15", "ready_for_release": "internal_beta"},
       "note": "Used only as a choice for the sound of the adhan notice. The full recording is not in the repository."
     }
   ],
