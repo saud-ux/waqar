@@ -68,70 +68,174 @@ private struct PrayerSettingsInfoPanel: View {
     }
 }
 
-/// Explicit user actions only: do not request an iOS permission on page load.
+/// Location as «طريقتان» (D55, option «أ» of docs/design-proposals/2026-11-15-prayer-location-times/):
+/// one question, a switch between a fixed city and the automatic location, and one card per way.
+/// Explicit user actions only: do not request an iOS permission on page load or on the switch.
 struct PrayerLocationSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.openURL) private var openURL
 
+    private enum Way { case city, automatic }
+    /// The card on show. Nil follows the saved mode; the switch only changes what is shown.
+    @State private var way: Way?
+
+    private var isAutomatic: Bool { session.locationMode == .automatic }
+    private var shownWay: Way { way ?? (isAutomatic ? .automatic : .city) }
+    private var permissionRefused: Bool {
+        session.locationAuthorization == .denied || session.locationAuthorization == .restricted
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 13) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("الموقع المستخدم للمواقيت", systemImage: "location.circle")
+            VStack(alignment: .leading, spacing: 14) {
+                Text("من أين يأخذ وقار مواقيتك؟")
+                    .font(.subheadline)
+                    .foregroundStyle(WaqarPalette.muted)
+                    .padding(.horizontal, 4)
+
+                waySwitch
+
+                Group {
+                    if shownWay == .city { cityCard } else { automaticCard }
+                }
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: .black.opacity(0.08), radius: 10, y: 5)
+
+                Label("لا يطلب وقار صلاحية الموقع من نفسه. المدينة المختارة تبقى حتى تعود إلى التحديد التلقائي.",
+                      systemImage: "lock")
+                    .font(.caption)
+                    .foregroundStyle(WaqarPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+            .padding(16)
+        }
+        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .navigationTitle("الموقع")
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    // MARK: - Switch
+
+    private var waySwitch: some View {
+        HStack(spacing: 4) {
+            wayButton(.city, title: "مدينة أختارها", note: "تبقى ثابتة", id: "settings.way.city")
+            wayButton(.automatic, title: "موقعي تلقائيًا", note: "بإذن iOS", id: "settings.way.automatic")
+        }
+        .padding(4)
+        .background(WaqarPalette.sand.opacity(0.35), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+    }
+
+    private func wayButton(_ target: Way, title: String, note: String, id: String) -> some View {
+        let selected = shownWay == target
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) { way = target }
+        } label: {
+            VStack(spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(note).font(.caption2)
+            }
+            .foregroundStyle(selected ? WaqarPalette.forest : WaqarPalette.muted)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(selected ? WaqarPalette.cream : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .shadow(color: .black.opacity(selected ? 0.10 : 0), radius: 3, y: 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    // MARK: - A fixed city
+
+    private var cityCard: some View {
+        let chosen = !isAutomatic && session.city != nil
+        return VStack(spacing: 0) {
+            PrayerLocationField(symbol: "mappin")
+            VStack(spacing: 10) {
+                VStack(spacing: 2) {
+                    Text(chosen ? "مدينتك الآن" : "لم تختر مدينة ثابتة")
+                        .font(.caption)
+                        .foregroundStyle(WaqarPalette.muted)
+                    Text(chosen ? (session.city ?? "") : "مدينة أختارها")
+                        .font(.title.bold())
+                        .foregroundStyle(WaqarPalette.ink)
+                        .multilineTextAlignment(.center)
+                }
+                .accessibilityElement(children: .combine)
+                if chosen {
+                    Label("مدينة مختارة، لا تتغير عند السفر", systemImage: "checkmark")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(WaqarPalette.sand)
-                    Text(session.city ?? "لم تحدّد مدينة بعد")
-                        .font(.title2.bold())
-                    Text(locationDescription)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
+                        .foregroundStyle(WaqarPalette.forest)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 4)
+                        .background(WaqarPalette.sageSoft, in: Capsule())
+                } else {
+                    Text("اختر مدينة لتبقى محفوظة حتى أثناء السفر. البحث يعمل بدون إنترنت.")
+                        .font(.caption)
+                        .foregroundStyle(WaqarPalette.muted)
+                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 135, alignment: .leading)
-                .padding(18)
-                .background(LinearGradient(colors: [WaqarPalette.forest, WaqarPalette.forestDeep],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 23))
-
-                Text("اختيار المدينة")
-                    .font(.headline)
-                    .foregroundStyle(WaqarPalette.ink)
                 NavigationLink {
                     CityPickerView()
                 } label: {
-                    PrayerSettingsRouteRow(title: "تحديد المدينة يدويًا",
-                                           detail: "ابحث عن المدينة المحفوظة حتى بدون إنترنت",
-                                           symbol: "magnifyingglass")
+                    Text(chosen ? "تغيير المدينة" : "اختيار مدينة")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
+                                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                                    in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.chooseCity")
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+            .padding(.top, 4)
+        }
+    }
 
-                Text("الموقع التلقائي")
-                    .font(.headline)
-                    .foregroundStyle(WaqarPalette.ink)
-                Button {
-                    session.chooseLocation(allowAlways: false)
-                } label: {
-                    PrayerSettingsRouteRow(title: "تحديد الموقع أثناء الاستخدام",
-                                           detail: "باختيارك فقط، بدقة المدينة",
-                                           symbol: "location")
+    // MARK: - The automatic location
+
+    private var automaticCard: some View {
+        VStack(spacing: 0) {
+            PrayerLocationField(symbol: "location.fill")
+            VStack(spacing: 10) {
+                VStack(spacing: 2) {
+                    Text(isAutomatic ? automaticDescription : "غير مستخدم الآن. اختر طريقة لتحديد موقعك.")
+                        .font(.caption)
+                        .foregroundStyle(WaqarPalette.muted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(isAutomatic ? (session.city ?? "موقعي تلقائيًا") : "موقعي تلقائيًا")
+                        .font(.title.bold())
+                        .foregroundStyle(WaqarPalette.ink)
+                        .multilineTextAlignment(.center)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("settings.locationWhenInUse")
+                .accessibilityElement(children: .combine)
 
-                Button {
-                    session.chooseLocation(allowAlways: true)
-                } label: {
-                    PrayerSettingsRouteRow(title: "السماح بالتحديث عند السفر (دائمًا)",
-                                           detail: "وفق أذونات iOS؛ لا يضمن تحديثًا فوريًا",
-                                           symbol: "location.circle")
+                VStack(spacing: 0) {
+                    automaticRow(title: "أثناء استخدام التطبيق",
+                                 detail: "باختيارك فقط، بدقة المدينة",
+                                 selected: isAutomatic && session.locationAuthorization == .whenInUse,
+                                 id: "settings.locationWhenInUse") {
+                        session.chooseLocation(allowAlways: false)
+                    }
+                    Divider()
+                    automaticRow(title: "دائمًا، للتحديث عند السفر",
+                                 detail: "وفق أذونات iOS؛ لا يضمن تحديثًا فوريًا",
+                                 selected: isAutomatic && session.locationAuthorization == .always,
+                                 id: "settings.locationAlways") {
+                        session.chooseLocation(allowAlways: true)
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("settings.locationAlways")
+                .background(WaqarPalette.ivory, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                if session.locationAuthorization == .denied ||
-                   session.locationAuthorization == .restricted {
+                if permissionRefused {
                     Button {
                         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                         openURL(url)
@@ -143,30 +247,87 @@ struct PrayerLocationSettingsView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.openSystemSettings")
                 }
-
-                PrayerSettingsInfoPanel(
-                    title: "خصوصية موقعك",
-                    bodyText: "لا يطلب وقار صلاحية الموقع تلقائيًا. إذا اخترت مدينة يدويًا، تبقى محفوظة عند السفر حتى تعود إلى التحديد التلقائي.",
-                    symbol: "lock.shield")
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+            .padding(.top, 4)
         }
-        .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("الموقع")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var locationDescription: String {
+    private func automaticRow(title: String, detail: String, selected: Bool, id: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                ZStack {
+                    Circle().stroke(WaqarPalette.sand, lineWidth: 2).opacity(selected ? 0 : 1)
+                    if selected {
+                        Circle().fill(WaqarPalette.forest)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .heavy))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: 21, height: 21)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(WaqarPalette.ink)
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(WaqarPalette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var automaticDescription: String {
         switch session.placeStatus {
-        case .notSet: return "اختر مدينتك أو اسمح بتحديد موقعك."
+        case .notSet: return "اسمح بتحديد موقعك لعرض المواقيت."
         case .locating: return "جاري تحديد المدينة…"
         case .lastKnown: return "يُستخدم آخر موقع موثوق محفوظ."
         case .unavailable(let message): return message
-        case .resolved:
-            return session.locationMode == .automatic ?
-                "يُستخدم موقعك الحالي ضمن الدقة المناسبة للمواقيت." :
-                "مدينة مختارة يدويًا، ولن تتغير وحدها أثناء السفر."
+        case .resolved: return "يُحدَّد من موقعك، بدقة المدينة"
         }
+    }
+}
+
+/// The top of a location card: decorative contour rings (not a map) behind a round glyph.
+private struct PrayerLocationField: View {
+    let symbol: String
+
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [WaqarPalette.sageSoft, WaqarPalette.cream], startPoint: .top, endPoint: .bottom)
+            Canvas { context, size in
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                for step in 1...6 {
+                    let width = CGFloat(step) * size.width * 0.16
+                    let height = CGFloat(step) * size.height * 0.30
+                    let ring = Path(ellipseIn: CGRect(x: center.x - width / 2, y: center.y - height / 2,
+                                                      width: width, height: height))
+                    context.stroke(ring, with: .color(WaqarPalette.forest.opacity(0.20)), lineWidth: 1.2)
+                }
+            }
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 40)
+                .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+                .shadow(color: Color(hex: 0x1F4A35).opacity(0.35), radius: 6, y: 4)
+        }
+        .frame(height: 96)
+        .clipped()
+        .accessibilityHidden(true)
     }
 }
 
