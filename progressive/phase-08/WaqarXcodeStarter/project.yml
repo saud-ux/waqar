@@ -135,6 +135,8 @@ targets:
       buildPhase: resources
     - path: App/Resources/Audio/mp3quran_verified_tracks.json
       buildPhase: resources
+    - path: App/Resources/Audio/waqar_adhan.caf
+      buildPhase: resources
     - path: App/Resources/Cities/waqar_cities.json
       buildPhase: resources
     # Official KACST Umm al-Qura reference (progressive/phase-07/tools/fetch_umq_reference.py).

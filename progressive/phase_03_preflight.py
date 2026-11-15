@@ -21,6 +21,10 @@ protected=json.loads((R/'progressive/PHASE_03_PRESERVED_ASSET_SHA256.json').read
 for name,digest in protected.items():
  f=R/name
  chk(f.exists() and hashlib.sha256(f.read_bytes()).hexdigest()==digest,'Protected content unchanged: '+name)
-chk(not list(R.rglob('*.mp3')) and not list(R.rglob('*.m4a')) and not list(R.rglob('*.caf')), 'No uncleared recordings bundled')
+# A recording is cleared only when config/WAQAR_CONTENT_SOURCES.json pins it by path and SHA-256 (D59).
+cleared=json.loads((R/'config/WAQAR_CONTENT_SOURCES.json').read_text(encoding='utf-8')).get('bundled_files',{})
+uncleared=[str(f.relative_to(R)) for ext in ('*.mp3','*.m4a','*.caf') for f in R.rglob(ext)
+           if cleared.get(f.relative_to(R).as_posix())!=hashlib.sha256(f.read_bytes()).hexdigest()]
+chk(not uncleared, 'No uncleared recordings bundled'+(': '+', '.join(uncleared[:3]) if uncleared else ''))
 print(f'PHASE 03 preflight: {checks-len(errs)}/{checks} checks passed')
 if errs: sys.exit(1)

@@ -33,10 +33,10 @@ public final class WaqarLocalNotificationAdapter {
         try await center.requestAuthorization(options: [.alert, .badge, .sound])
     }
 
-    /// The adhan notice plays `waqar_adhan.caf` only when a build ships that file; otherwise, and
-    /// for every other notice, the system sound. **No recording is bundled today:** the rights
-    /// gate for adhan audio (config/WAQAR_CONTENT_SOURCES.json, `adhan_voices`) is still closed and
-    /// the CI preflights reject bundled recordings. iOS caps a notification sound at 30 seconds.
+    /// The adhan notice plays `waqar_adhan.caf`: the first 24 seconds of the owner's own adhan
+    /// recording (D59; pinned in config/WAQAR_CONTENT_SOURCES.json as `adhan_owner_recording`).
+    /// iOS caps a notification sound at 30 seconds, so the full adhan cannot play from a notice.
+    /// Every other notice, and a build without the file, uses the system sound.
     private static let adhanSound: UNNotificationSound = {
         guard Bundle.main.url(forResource: "waqar_adhan", withExtension: "caf") != nil else { return .default }
         return UNNotificationSound(named: UNNotificationSoundName("waqar_adhan.caf"))

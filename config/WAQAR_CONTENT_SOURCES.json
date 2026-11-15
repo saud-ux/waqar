@@ -86,13 +86,25 @@
       "preferred_voices": ["ناصر القطامي", "ياسر الدوسري"],
       "license_evidence": null,
       "gates": {"source_verified": false, "content_integrity_verified": false, "rights_verified": false, "human_review_approved": "not_applicable", "ready_for_release": false},
-      "note": "Separate from Quran reciters. No adhan audio bundled; notifications use the system sound (Phase 06)."
+      "note": "Separate from Quran reciters. These two voices stay unbundled until their rights are documented. The adhan notice uses the owner's own recording below (D59)."
+    },
+    {
+      "id": "adhan_owner_recording",
+      "content_type": "adhan_notification_clip",
+      "performer": "the app owner (his own voice and his own recording)",
+      "original_file_sha256": "83cdb65dcfad2860f5d3d1eb73707ca2d2c0d9204c81abbdf0e7c020840bea5c",
+      "original_duration_seconds": 127.5,
+      "bundled_clip": "the first 24.3 seconds (to the first pause after the opening takbirs) with a 0.7 s fade-out; mono 44.1 kHz IMA4 in CAF, because iOS plays at most 30 seconds as a notification sound",
+      "license_evidence": "Owner's statement in the working session of 2026-11-15: «هذا صوتي انا». The owner is the performer, the rights holder and the approver of record.",
+      "gates": {"source_verified": "owner_supplied", "content_integrity_verified": true, "rights_verified": "owner_is_the_performer", "human_review_approved": "owner_to_confirm_the_cut_by_ear", "ready_for_release": "internal_beta"},
+      "note": "Used only as the sound of the adhan notice. The full recording is not in the repository."
     }
   ],
   "bundled_files": {
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite": "0a1c9bbe075e913a033948d069b751a12f6f8e31b7d0b015ecedbd4d77399d34",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/kfgqpc_hafs_v30.ttf": "9ccd82324319bfe9e57efd34c830770ce86655f01661ca06b50e3b0c20073c57",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/KFGQPC_FONT_LICENSE.txt": "c8ef88fcc58f0f04be40fd3036eeef7e2a9881f07eff5b64af5e16aee76f1d0a",
-    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Cities/waqar_cities.json": "3984c7db7b121fe4acad17d467bb328a18c1dc522e77e2e521b8a8950e3f71f8"
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Cities/waqar_cities.json": "3984c7db7b121fe4acad17d467bb328a18c1dc522e77e2e521b8a8950e3f71f8",
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_adhan.caf": "066a8cb38dfe60882b618d75e73c3e4af9819947a04d9fda4fbb98be814c6351"
   }
 }

@@ -45,8 +45,13 @@ try:
 except Exception as exc: errors.append(f'Cannot inspect approved notification copy: {exc}')
 
 media_exts={'.mp3','.m4a','.aac','.caf','.aiff','.wav','.ogg','.flac'}
-shipped_media=[str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.suffix.lower() in media_exts]
-check(not shipped_media, f'Unreviewed media detected (this research pack must ship none): {shipped_media}')
+# Media is reviewed only when config/WAQAR_CONTENT_SOURCES.json pins it by path and SHA-256 (D59).
+import hashlib
+try: cleared_media=json.loads((root/'config/WAQAR_CONTENT_SOURCES.json').read_text(encoding='utf-8')).get('bundled_files',{})
+except Exception: cleared_media={}
+shipped_media=[str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p.suffix.lower() in media_exts
+               and cleared_media.get(p.relative_to(root).as_posix())!=hashlib.sha256(p.read_bytes()).hexdigest()]
+check(not shipped_media, f'Unreviewed media detected (only media pinned in the content sources may ship): {shipped_media}')
 
 try:
     with (root/'research/CONTENT_CLEARANCE_TEMPLATE.csv').open(newline='',encoding='utf-8-sig') as f:

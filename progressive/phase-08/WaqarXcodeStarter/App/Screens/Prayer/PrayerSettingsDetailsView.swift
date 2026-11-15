@@ -760,19 +760,19 @@ struct PrayerFocusGuideView: View {
     }
 }
 
-/// Sound rights gate is already present in notification settings. Do not present
-/// unlicensed full adhan recordings as available sound choices.
+/// The adhan notice plays a 24-second clip of the owner's own recording (D59). Do not present
+/// other, unlicensed adhan recordings as available sound choices, or claim a full adhan.
 struct PrayerSoundInfoView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("الصوت المتاح حاليًا", systemImage: "speaker.wave.2")
+                    Label("صوت إشعار الأذان", systemImage: "speaker.wave.2")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(WaqarPalette.sand)
-                    Text("صوت إشعار النظام")
+                    Text("مقطع من أول الأذان")
                         .font(.title2.bold())
-                    Text("يستخدم وقار صوت إشعارات iOS؛ لا يشغّل الإشعار أذانًا كاملًا.")
+                    Text("يُشغَّل مع إشعار الأذان، ومدته نحو 24 ثانية. بقية الإشعارات بصوت تنبيه النظام.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.85))
                 }
@@ -795,9 +795,9 @@ struct PrayerSoundInfoView: View {
                 .accessibilityIdentifier("settings.soundNotifications")
 
                 PrayerSettingsInfoPanel(
-                    title: "التلاوات الصوتية للأذان",
-                    bodyText: "التسجيلات المفضلة لناصر القطامي وياسر الدوسري ليست متاحة للإشعارات حتى يكتمل توثيق حقوق الاستخدام. لن يعرض وقار خيار تشغيل غير متاح.",
-                    symbol: "checkmark.shield")
+                    title: "لماذا ليس الأذان كاملًا؟",
+                    bodyText: "لا يسمح iOS بصوت إشعار أطول من 30 ثانية، ولا يشغّل التطبيق صوتًا وهو مغلق إلا مع الإشعار. لا يُسمع الصوت إذا كان الجوال على الصامت أو في وضع تركيز.",
+                    symbol: "info.circle")
             }
             .padding(16)
         }
