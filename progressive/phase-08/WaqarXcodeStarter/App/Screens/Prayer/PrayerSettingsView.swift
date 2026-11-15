@@ -38,7 +38,7 @@ struct PrayerSettingsView: View {
                     .accessibilityIdentifier("settings.focus")
                     divider
                     NavigationLink { PrayerSoundInfoView() } label: {
-                        row("صوت الأذان", detail: "الصوت المتاح", symbol: "speaker.wave.2", top: 0x58B0AC, bottom: 0x27727A)
+                        row("صوت الأذان", detail: session.adhanSound.arabicName, symbol: "speaker.wave.2", top: 0x58B0AC, bottom: 0x27727A)
                     }
                     .accessibilityIdentifier("settings.sound")
                     divider

@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 import WaqarPrayerCore
@@ -760,9 +761,13 @@ struct PrayerFocusGuideView: View {
     }
 }
 
-/// The adhan notice plays a 24-second clip of the owner's own recording (D59). Do not present
-/// other, unlicensed adhan recordings as available sound choices, or claim a full adhan.
+/// The sound of the adhan notice (D59, D60): two bundled clips, each from a recording the owner
+/// supplied, or the system sound. Tapping a clip selects it and plays it once as a preview.
+/// Do not present other, unlicensed adhan recordings as choices, or claim a full adhan.
 struct PrayerSoundInfoView: View {
+    @EnvironmentObject private var session: WaqarSession
+    @StateObject private var preview = WaqarAdhanPreview()
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
@@ -770,11 +775,12 @@ struct PrayerSoundInfoView: View {
                     Label("صوت إشعار الأذان", systemImage: "speaker.wave.2")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(WaqarPalette.sand)
-                    Text("مقطع من أول الأذان")
+                    Text(session.adhanSound.arabicName)
                         .font(.title2.bold())
-                    Text("يُشغَّل مع إشعار الأذان، ومدته نحو 24 ثانية. بقية الإشعارات بصوت تنبيه النظام.")
+                    Text("يُشغَّل مع إشعار الأذان عند دخول وقت الصلاة. بقية الإشعارات بصوت تنبيه النظام.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -782,6 +788,18 @@ struct PrayerSoundInfoView: View {
                 .background(LinearGradient(colors: [WaqarPalette.forest, WaqarPalette.forestDeep],
                                            startPoint: .topLeading, endPoint: .bottomTrailing),
                             in: RoundedRectangle(cornerRadius: 22))
+
+                Text("اختر الصوت")
+                    .font(.headline)
+                    .foregroundStyle(WaqarPalette.ink)
+
+                VStack(spacing: 0) {
+                    ForEach(WaqarAdhanSound.allCases, id: \.self) { sound in
+                        soundRow(sound)
+                        if sound != WaqarAdhanSound.allCases.last { Divider().padding(.leading, 14) }
+                    }
+                }
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 NavigationLink {
                     NotificationSettingsView()
@@ -804,5 +822,88 @@ struct PrayerSoundInfoView: View {
         .background(WaqarPalette.ivory.ignoresSafeArea())
         .navigationTitle("صوت الأذان")
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { preview.stop() }
+    }
+
+    private func soundRow(_ sound: WaqarAdhanSound) -> some View {
+        let selected = session.adhanSound == sound
+        let playing = preview.playing == sound
+        return Button {
+            session.setAdhanSound(sound)
+            preview.toggle(sound)
+        } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().stroke(WaqarPalette.sand, lineWidth: 2).opacity(selected ? 0 : 1)
+                    if selected {
+                        Circle().fill(WaqarPalette.forest)
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .heavy))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: 22, height: 22)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(sound.arabicName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(WaqarPalette.ink)
+                    Text(sound.arabicDetail)
+                        .font(.caption)
+                        .foregroundStyle(WaqarPalette.muted)
+                }
+                Spacer(minLength: 8)
+                if sound.resourceName != nil {
+                    Image(systemName: playing ? "stop.fill" : "play.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(WaqarPalette.forest)
+                        .frame(width: 36, height: 36)
+                        .background(WaqarPalette.sageSoft, in: Circle())
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings.adhanSound.\(sound.rawValue)")
+        .accessibilityLabel(sound.arabicName)
+        .accessibilityValue(sound.arabicDetail + (selected ? "، المختار" : ""))
+        .accessibilityHint(sound.resourceName == nil ? "يختار هذا الصوت" : "يختار هذا الصوت ويشغّله للمعاينة")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Plays a bundled adhan clip once inside the app, so the user hears a choice before the next
+/// prayer. It never changes what a notification plays.
+@MainActor
+final class WaqarAdhanPreview: ObservableObject {
+    @Published private(set) var playing: WaqarAdhanSound?
+    private var player: AVAudioPlayer?
+    private var finish: Task<Void, Never>?
+
+    /// Starts `sound`, or stops it when it is the one playing. The system sound has no clip.
+    func toggle(_ sound: WaqarAdhanSound) {
+        let wasPlaying = playing == sound
+        stop()
+        guard !wasPlaying, let url = sound.bundledURL, let next = try? AVAudioPlayer(contentsOf: url) else { return }
+        player = next
+        guard next.play() else { player = nil; return }
+        playing = sound
+        let seconds = next.duration
+        finish = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64((seconds + 0.2) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.stop()
+        }
+    }
+
+    func stop() {
+        finish?.cancel()
+        finish = nil
+        player?.stop()
+        player = nil
+        playing = nil
     }
 }

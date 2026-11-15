@@ -106,3 +106,4 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | A1 | Rights of the supplied adhan recording | **Resolved** (D59): the owner stated it is his own voice; the clip is pinned in `config/WAQAR_CONTENT_SOURCES.json` |
 | A2 | iOS plays at most 30 seconds as a notification sound | Accepted: the first 24.3 seconds are bundled; the full adhan cannot play from a notification |
 | A3 | The cut point was chosen from the pauses in the waveform, not by ear; the sound was never played on a device | Owner listens to the clip; test on an iPhone with the ringer on |
+| A4 | The second adhan clip (D60) is stated by the owner to be his brother's voice; the brother's own consent is not on record | Owner records it before a public release |
