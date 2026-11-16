@@ -13,6 +13,7 @@ struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
+    @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
@@ -108,6 +109,13 @@ struct MoreScreen: View {
                     top: 0x5B5FA3, bottom: 0x2D2F66)
             }
             .accessibilityIdentifier("more.ramadan")
+            divider
+            // D55: the Umrah steps with the tawaf and sa'i round counter.
+            NavigationLink { UmrahScreen() } label: {
+                row("العمرة", detail: umrahDetail, symbol: "figure.walk",
+                    top: 0xD6A954, bottom: 0xA5742C)
+            }
+            .accessibilityIdentifier("more.umrah")
             divider
             // The page exists and already opens from Home, so it is a real link here too.
             NavigationLink { WaqarNearbyMosquesView() } label: {
@@ -215,6 +223,17 @@ struct MoreScreen: View {
         }
         guard let until = WaqarRamadan.untilRamadan(now: .now, timeZone: zone) else { return "عدّاد الإفطار وخطة الختمة" }
         return "رمضان \(WaqarHijriCalendar.distance(until.days)) · خطة الختمة"
+    }
+
+    /// The saved Umrah position, so the row says where a tap resumes.
+    private var umrahDetail: String {
+        let progress = WaqarUmrahProgress(rawValue: umrahProgress) ?? WaqarUmrahProgress()
+        if progress.finished { return "تمّت العمرة" }
+        if progress == WaqarUmrahProgress() { return "خطوات العمرة وعدّاد أشواط الطواف والسعي" }
+        if let round = progress.currentRound {
+            return "\(progress.step.fullName) · الشوط \(WaqarArabic.digits(round)) من 7"
+        }
+        return "متابعة: \(progress.step.fullName)"
     }
 
     private var notificationStatus: String {
