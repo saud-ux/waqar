@@ -98,3 +98,14 @@ Consolidated from the Phase 00 forensic inventory (`docs/phases/PHASE_00_REPORT.
 | S2 | The removed plaintext token was valid (`repo, workflow, gist`), so it should be rotated | Owner action after the Phase 01 PR (see Phase 01 report) |
 | S3 | Branch protection / rulesets for private repos are not available on the GitHub Free plan | Accepted. PR-per-phase discipline (D7) instead; no paid upgrade |
 | S4 | Shell scripts were committed without the executable bit | **Fixed** Phase 01 |
+
+## G. Adhan notification sound (2026-11-15)
+
+| # | Point | Status |
+|---|---|---|
+| A1 | Rights of the supplied adhan recording | **Resolved** (D59): the owner stated it is his own voice; the clip is pinned in `config/WAQAR_CONTENT_SOURCES.json` |
+| A2 | iOS plays at most 30 seconds as a notification sound | Accepted: the first 24.3 seconds are bundled; the full adhan cannot play from a notification |
+| A3 | The cut point was chosen from the pauses in the waveform, not by ear; the sound was never played on a device | Owner listens to the clip; test on an iPhone with the ringer on |
+| A4 | The second adhan clip (D60) is stated by the owner to be his brother's voice | **Resolved on the owner's statement** (2026-11-15): «اخوي موافق», and the clip approved. No written consent from the brother is kept in the repository |
+| A5 | A third recording was supplied as «صوت اخي الكبير». Its file name reads `July_6_2012__Sheikh_Ali_Mullah_in_Malaysia_-_Isha_Adhaan.mp3` (3:52; SHA-256 `d22c642f…f4ed2`), which names a public muezzin and a recorded event, and it carries the tags of a converted online video. **Not bundled**: the rights gate needs the performer's or the publisher's permission on record | Owner then said he renamed the file by mistake. Still not bundled: the name matches a published video title and the file carries online-video tags. Owner provides the permission, or a recording made for the app |
+| A6 | The first two recordings (D59, D60) were converted with the same tool; the second carries the same online-video tags. They are recorded as the owner's and his brother's voices on the owner's statement only | **Resolved on the owner's statement** (2026-11-15) for both clips |

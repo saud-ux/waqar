@@ -127,6 +127,8 @@ targets:
     - path: App/Components/WaqarRTLTextField.swift
     # Phase 07: the widget snapshot the app writes (shared data contract with the extension).
     - path: App/Services/WaqarWidgetSnapshotBuilder.swift
+    # D61: the Umrah step and round state machine (no UI, Foundation only).
+    - path: App/Screens/Umrah/WaqarUmrahProgress.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite
@@ -134,6 +136,10 @@ targets:
     - path: App/Resources/Audio/mp3quran_approved_reciters_snapshot.json
       buildPhase: resources
     - path: App/Resources/Audio/mp3quran_verified_tracks.json
+      buildPhase: resources
+    - path: App/Resources/Audio/waqar_adhan.caf
+      buildPhase: resources
+    - path: App/Resources/Audio/waqar_adhan_2.caf
       buildPhase: resources
     - path: App/Resources/Cities/waqar_cities.json
       buildPhase: resources

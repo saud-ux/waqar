@@ -1,9 +1,57 @@
 // iOS UserNotifications adapter. Local notifications only, no push server.
-// Uses the system sound: no adhan recording is licensed yet (decision record: docs/DECISIONS.md),
-// and iOS plays at most 30 seconds of a custom notification sound anyway.
+// The adhan notice plays the clip the user chose (D59, D60); every other notice uses the system
+// sound. iOS plays at most 30 seconds of a custom notification sound.
 import Foundation
 import UserNotifications
 import WaqarPrayerCore
+
+/// The sound of the adhan notice (D60). Each recording is a clip of at most 30 seconds, pinned by
+/// checksum in config/WAQAR_CONTENT_SOURCES.json; no other recording may be offered here.
+public enum WaqarAdhanSound: String, CaseIterable, Sendable {
+    /// The owner's own recording (D59).
+    case first
+    /// The owner's brother's recording (D60).
+    case second
+    /// The iOS notification sound.
+    case system
+
+    public static let fallback = WaqarAdhanSound.first
+
+    public var arabicName: String {
+        switch self {
+        case .first: return "الأذان الأول"
+        case .second: return "الأذان الثاني"
+        case .system: return "صوت تنبيه النظام"
+        }
+    }
+
+    public var arabicDetail: String {
+        switch self {
+        case .first: return "مقطع من أول الأذان، نحو 24 ثانية"
+        case .second: return "مقطع من أول الأذان، نحو 21 ثانية"
+        case .system: return "بدون أذان"
+        }
+    }
+
+    /// The bundled clip, without its extension; nil for the system sound.
+    public var resourceName: String? {
+        switch self {
+        case .first: return "waqar_adhan"
+        case .second: return "waqar_adhan_2"
+        case .system: return nil
+        }
+    }
+
+    public var bundledURL: URL? {
+        resourceName.flatMap { Bundle.main.url(forResource: $0, withExtension: "caf") }
+    }
+
+    /// The system sound when the choice is the system sound or the build does not ship the clip.
+    var notificationSound: UNNotificationSound {
+        guard let name = resourceName, bundledURL != nil else { return .default }
+        return UNNotificationSound(named: UNNotificationSoundName(name + ".caf"))
+    }
+}
 
 @MainActor
 public final class WaqarLocalNotificationAdapter {
@@ -37,7 +85,8 @@ public final class WaqarLocalNotificationAdapter {
     /// Identifiers are deterministic (day, kind, prayer), so a replan never duplicates a reminder.
     /// Returns the number scheduled; 0 when permission is missing (then nothing of ours stays pending).
     @discardableResult
-    public func replacePlan(_ plan: [WaqarPlannedNotice], zone: TimeZone) async throws -> Int {
+    public func replacePlan(_ plan: [WaqarPlannedNotice], zone: TimeZone,
+                            adhanSound: WaqarAdhanSound = .fallback) async throws -> Int {
         let pending = await center.pendingNotificationRequests()
         let ours = pending.filter { $0.identifier.hasPrefix(WaqarNoticePlanner.ownedPrefix) }.map(\.identifier)
         center.removePendingNotificationRequests(withIdentifiers: ours)
@@ -49,7 +98,8 @@ public final class WaqarLocalNotificationAdapter {
             let body = UNMutableNotificationContent()
             body.title = item.title
             body.body = item.body
-            body.sound = .default
+            // Only the adhan notice carries the chosen adhan clip (D59, D60).
+            body.sound = item.kind == .adhan ? adhanSound.notificationSound : .default
             body.threadIdentifier = "waqar.\(item.kind.rawValue)"
             // Absolute moment, expressed in the prayer location's zone. iOS delivers it close to
             // that time but does not guarantee to-the-second delivery in every system state.

@@ -247,6 +247,46 @@ final class WaqarUITests: XCTestCase {
         snapshot("35-more-dark")
     }
 
+    /// D61: «المزيد ← العمرة» walks the five steps; the large button counts the tawaf rounds, «تراجع»
+    /// takes one back, and the position survives a relaunch.
+    func testUmrahStepsAndRoundCounter() {
+        launch(extraArguments: ["-waqar.uitest.resetUmrah", "YES"])
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let row = app.buttons["more.umrah"]
+        reveal(row)
+        row.tap()
+        let stepLine = element("umrah.stepLine")
+        XCTAssertTrue(stepLine.waitForExistence(timeout: 10))
+        XCTAssertEqual(plain(stepLine.label), "الخطوة 1 من 5 · الإحرام والنية")
+        let big = app.buttons["umrah.tap"]
+        XCTAssertFalse(app.buttons["umrah.undo"].isEnabled, "nothing to take back at the start")
+        big.tap()
+        XCTAssertEqual(plain(stepLine.label), "الخطوة 2 من 5 · الطواف")
+        XCTAssertTrue(plain(big.label).contains("الشوط 1 من 7"), big.label)
+        big.tap()
+        big.tap()
+        XCTAssertTrue(plain(big.label).contains("الشوط 3 من 7"), big.label)
+        app.buttons["umrah.undo"].tap()
+        XCTAssertTrue(plain(big.label).contains("الشوط 2 من 7"), big.label)
+        snapshot("40-umrah-tawaf")
+
+        app.terminate()
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        reveal(app.buttons["more.umrah"])
+        app.buttons["more.umrah"].tap()
+        XCTAssertTrue(big.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(big.label).contains("الشوط 2 من 7"), "the round is saved: \(big.label)")
+        // Sa'i names the direction of the round being walked.
+        app.buttons["umrah.step.4"].tap()
+        XCTAssertTrue(plain(big.label).contains("إلى المروة"), big.label)
+        big.tap()
+        XCTAssertTrue(plain(big.label).contains("إلى الصفا"), big.label)
+        snapshot("41-umrah-sai")
+    }
+
     /// D30: «المزيد ← رمضان» counts down to Ramadan outside the month; with a preview Ramadan day the
     /// Home card and the fasting board appear (Debug launch argument).
     func testRamadanBeforeAndDuringTheMonth() {
@@ -808,6 +848,12 @@ final class WaqarUITests: XCTestCase {
         reveal(times)
         times.tap()
         XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        // The calculation method and the Asr rule live in the advanced settings (D56).
+        let advanced = app.buttons["settings.advanced"]
+        reveal(advanced)
+        advanced.tap()
+        XCTAssertTrue(app.navigationBars["إعدادات متقدمة"].waitForExistence(timeout: 5))
         XCTAssertTrue(element("settings.method").exists)
         XCTAssertTrue(element("settings.asr").exists)
         app.navigationBars.buttons.firstMatch.tap()

@@ -45,6 +45,8 @@ final class WaqarSession: ObservableObject {
     /// The sun does not rise or set at this place today: no times can be computed.
     @Published private(set) var calculationUnavailable = false
     @Published private(set) var enabledNoticeKinds: Set<WaqarNoticeKind> = []
+    /// The sound of the adhan notice, chosen in «صوت الأذان» (D60).
+    @Published private(set) var adhanSound: WaqarAdhanSound = .fallback
     @Published private(set) var notificationAuthorization: WaqarNotificationAuthorization = .notDetermined
     @Published private(set) var iqamaRules: [WaqarPrayer: WaqarIqamaRule] = [:]
     @Published private(set) var reminderOptions = WaqarReminderOptions()
@@ -79,17 +81,19 @@ final class WaqarSession: ObservableObject {
         static let iqama = "waqar.iqama.rules"
         static let options = "waqar.reminders.options"
         static let fasting = "waqar.fasting.days"
+        static let adhanSound = "waqar.adhan.sound"
         /// UI tests pass `-waqar.uitest.resetPrayerSettings YES` to start from a clean state.
         static let uiTestReset = "waqar.uitest.resetPrayerSettings"
     }
 
     init() {
         if defaults.bool(forKey: Key.uiTestReset) {
-            for key in [Key.enabledKinds, Key.locationMode, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting] {
+            for key in [Key.enabledKinds, Key.locationMode, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting, Key.adhanSound] {
                 defaults.removeObject(forKey: key)
             }
         }
         enabledNoticeKinds = Set((savedKinds() ?? []))
+        adhanSound = defaults.string(forKey: Key.adhanSound).flatMap(WaqarAdhanSound.init(rawValue:)) ?? .fallback
         locationMode = decode(WaqarLocationMode.self, Key.locationMode) ?? .automatic
         calculationSettings = decode(WaqarCalculationSettings.self, Key.calculation) ?? WaqarCalculationSettings()
         reminderOptions = decode(WaqarReminderOptions.self, Key.options) ?? WaqarReminderOptions()
@@ -599,6 +603,14 @@ final class WaqarSession: ObservableObject {
         }
     }
 
+    /// Saves the adhan sound and reschedules, so pending adhan notices carry the new sound.
+    func setAdhanSound(_ sound: WaqarAdhanSound) {
+        guard sound != adhanSound else { return }
+        adhanSound = sound
+        defaults.set(sound.rawValue, forKey: Key.adhanSound)
+        Task { await rescheduleNotifications() }
+    }
+
     /// Replaces WAQAR's pending notifications with a plan built from verified, current days only.
     /// Without permission or without a verified schedule, every pending WAQAR reminder is removed.
     func rescheduleNotifications() async {
@@ -624,7 +636,7 @@ final class WaqarSession: ObservableObject {
             prefs.quranResume = WaqarQuranResume(surah: name, page: position.pageNumber)
         }
         let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true, now: Date())
-        do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone) }
+        do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone, adhanSound: adhanSound) }
         catch { errorMessage = "تعذّرت إعادة جدولة الإشعارات." }
     }
 
