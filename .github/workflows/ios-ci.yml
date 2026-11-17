@@ -66,7 +66,7 @@ jobs:
     # Paid macOS validation runs only after the Linux static preflight succeeds.
     # Release-candidate PR #44 has passed its Linux gate; macOS is now owner-authorized.
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
