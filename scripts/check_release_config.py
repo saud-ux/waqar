@@ -19,7 +19,8 @@ Checks, failing with a non-zero exit code on any violation:
      (manual signed archive, no Apple upload), `signing-diagnostic.yml` (manual certificate check),
      and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` / `home-ufuq-testflight-upload.yml` /
      `testflight-5-1-upload.yml` / `testflight-6-1-upload.yml` / `testflight-7-1-upload.yml` /
-     `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml` / `testflight-10-1-upload.yml`
+     `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml` / `testflight-10-1-upload.yml` /
+     `testflight-13-1-upload.yml`
      (all manual, explicit confirmation, pinned signed IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
@@ -89,6 +90,7 @@ BUILD_7_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-7-1-upload.yml'
 BUILD_8_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-8-1-upload.yml'
 BUILD_9_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-9-1-upload.yml'
 BUILD_10_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-10-1-upload.yml'
+BUILD_13_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-13-1-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -136,6 +138,11 @@ PINNED_UPLOADS = {
         'bb9e20ad74642b06261c480f6c82e400263c6d75af06b567f40a650cac12c5f0',
         "source_id = 41841925958", "artifact_id = 13329132569", 'waqar-10.1-ipa',
         "run.get('run_number') == 10", "str(app['CFBundleVersion']) == '10.1'")),
+    BUILD_13_1_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_13_1_TO_TESTFLIGHT', (
+        '44140662224', '14354676672', 'a6d97dc29c6c96036128cf760cd95d6cf50bca0a',
+        '41d25f7923e35971d215dfbaa474f3b4f75e4d46905ff08e08a7e2e8c9516f5c',
+        "source_id = 44140662224", "artifact_id = 14354676672", 'waqar-13.1-ipa',
+        "run.get('run_number') == 13", "str(app['CFBundleVersion']) == '13.1'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
