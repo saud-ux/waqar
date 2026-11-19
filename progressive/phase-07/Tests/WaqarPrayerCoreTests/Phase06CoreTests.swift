@@ -143,18 +143,13 @@ final class Phase06CoreTests: XCTestCase {
         return try WaqarCityCatalog(data: Data(contentsOf: url))
     }
 
-    func testBundledDatasetCoversSaudiArabiaGCCAndInternationalCities() throws {
+    /// D67: Saudi Arabia only, every populated place GeoNames lists there (towns and villages).
+    func testBundledDatasetIsEverySaudiPlaceAndNothingElse() throws {
         let catalog = try bundledCatalog()
-        XCTAssertGreaterThanOrEqual(catalog.cities.count, 1500)
+        XCTAssertGreaterThanOrEqual(catalog.cities.count, 3000)
         XCTAssertEqual(catalog.rejectedCount, 0, "every time zone and coordinate is valid on this platform")
-        let countries = Set(catalog.cities.map(\.countryCode))
-        XCTAssertTrue(["SA", "AE", "KW", "QA", "BH", "OM", "GB", "US", "JP", "EG", "TR"].allSatisfy(countries.contains))
-        XCTAssertGreaterThanOrEqual(catalog.cities.filter { $0.countryCode == "SA" }.count, 150)
-        let expected = ["SA": "Asia/Riyadh", "AE": "Asia/Dubai", "KW": "Asia/Kuwait", "QA": "Asia/Qatar",
-                        "BH": "Asia/Bahrain", "OM": "Asia/Muscat"]
-        for city in catalog.cities {
-            if let zone = expected[city.countryCode] { XCTAssertEqual(city.timeZoneIdentifier, zone, city.nameEnglish) }
-        }
+        XCTAssertEqual(Set(catalog.cities.map(\.countryCode)), ["SA"])
+        XCTAssertTrue(catalog.cities.allSatisfy { $0.timeZoneIdentifier == "Asia/Riyadh" })
         XCTAssertFalse(catalog.attribution.isEmpty)
     }
 
@@ -167,9 +162,8 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertEqual(catalog.search("جده").first?.id, 105343, "ة/ه folding")
         XCTAssertEqual(catalog.search("مكه").first?.id, 104515)
         XCTAssertEqual(catalog.search("Riyadh").first?.id, 108410)
-        XCTAssertEqual(catalog.search("دبي").first?.countryCode, "AE")
-        XCTAssertEqual(catalog.search("لندن").first?.timeZoneIdentifier, "Europe/London")
-        XCTAssertEqual(catalog.search("new york").first?.timeZoneIdentifier, "America/New_York")
+        XCTAssertTrue(catalog.search("دبي").allSatisfy { $0.countryCode == "SA" }, "no other country is listed")
+        XCTAssertTrue(catalog.search("لندن").isEmpty)
         let jubail = catalog.search("الجبيل").filter { $0.nameArabic == "الجبيل" }
         XCTAssertEqual(jubail.count, 2, "duplicate names are kept")
         XCTAssertEqual(jubail.first?.id, 109435, "the larger city first")

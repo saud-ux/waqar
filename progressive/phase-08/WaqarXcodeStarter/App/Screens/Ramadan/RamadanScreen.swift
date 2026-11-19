@@ -225,7 +225,7 @@ struct RamadanScreen: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
-            // المصدر يُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
+            // المصدر يُعرض في «الحقوق والتراخيص» فقط (owner, 2026-11-04).
         }
         .frame(maxWidth: .infinity)
         .padding(16)

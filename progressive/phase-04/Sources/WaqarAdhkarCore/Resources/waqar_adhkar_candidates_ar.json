@@ -775,14 +775,14 @@
    "publishApproved": true
   },
   {
-   "id": "AFTER_PRAYER_H69",
+   "id": "AFTER_PRAYER_H69_1",
    "categoryId": "after_prayer",
-   "titleAr": "سبحان الله والحمد لله والله أكبر…",
+   "titleAr": "التسبيح",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
     {
-     "text": "((سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين) لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ))."
+     "text": "سُبْحَانَ اللَّهِ"
     }
    ],
    "repeatCount": 33,
@@ -805,7 +805,109 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "الأذكار بعد السلام من الصلاة — hisnmuslim.com item 69",
+   "notes": "الأذكار بعد السلام من الصلاة — hisnmuslim.com item 69 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "AFTER_PRAYER_H69_2",
+   "categoryId": "after_prayer",
+   "titleAr": "التحميد",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "الْحَمْدُ لِلَّهِ"
+    }
+   ],
+   "repeatCount": 33,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 25,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/25",
+    "onlineItemId": 69
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الأذكار بعد السلام من الصلاة — hisnmuslim.com item 69 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "AFTER_PRAYER_H69_3",
+   "categoryId": "after_prayer",
+   "titleAr": "التكبير",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللَّهُ أَكْبَرُ"
+    }
+   ],
+   "repeatCount": 33,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 25,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/25",
+    "onlineItemId": 69
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الأذكار بعد السلام من الصلاة — hisnmuslim.com item 69 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "AFTER_PRAYER_H69_4",
+   "categoryId": "after_prayer",
+   "titleAr": "التهليل",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 25,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/25",
+    "onlineItemId": 69
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الأذكار بعد السلام من الصلاة — hisnmuslim.com item 69 (one part of the item, owner decisions D65/D66)",
    "publishApproved": true
   },
   {
@@ -1026,9 +1128,9 @@
    "publishApproved": true
   },
   {
-   "id": "MORNING_H76",
+   "id": "MORNING_H76_112",
    "categoryId": "morning",
-   "titleAr": "سورة الإخلاص وسورة الفلق وسورة الناس",
+   "titleAr": "سورة الإخلاص",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
@@ -1043,7 +1145,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "MORNING_H76_113",
+   "categoryId": "morning",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1053,7 +1189,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "MORNING_H76_114",
+   "categoryId": "morning",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1086,7 +1256,7 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76",
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
    "publishApproved": true
   },
   {
@@ -1848,9 +2018,9 @@
    "publishApproved": true
   },
   {
-   "id": "EVENING_H76",
+   "id": "EVENING_H76_112",
    "categoryId": "evening",
-   "titleAr": "سورة الإخلاص وسورة الفلق وسورة الناس",
+   "titleAr": "سورة الإخلاص",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
@@ -1865,7 +2035,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "EVENING_H76_113",
+   "categoryId": "evening",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1875,7 +2079,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "EVENING_H76_114",
+   "categoryId": "evening",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1908,7 +2146,7 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76",
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one part of the item, owner decisions D65/D66)",
    "publishApproved": true
   },
   {
@@ -2942,17 +3180,17 @@
    "publishApproved": true
   },
   {
-   "id": "SLEEP_H106",
+   "id": "SLEEP_H106_1",
    "categoryId": "sleep",
-   "titleAr": "سبحان الله والحمد لله والله أكبر…",
+   "titleAr": "التسبيح",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
     {
-     "text": "((سُبْحَانَ اللَّهِ (ثلاثاً وثلاثين) وَالْحَمْدُ لِلَّهِ (ثلاثاً وثلاثين) وَاللَّهُ أَكْبَرُ (أربعاً وثلاثينَ)))."
+     "text": "سُبْحَانَ اللَّهِ"
     }
    ],
-   "repeatCount": 1,
+   "repeatCount": 33,
    "source": {
     "work": "حصن المسلم من أذكار الكتاب والسنة",
     "author": "سعيد بن علي بن وهف القحطاني",
@@ -2972,7 +3210,75 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "أذكار النوم — hisnmuslim.com item 106",
+   "notes": "أذكار النوم — hisnmuslim.com item 106 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "SLEEP_H106_2",
+   "categoryId": "sleep",
+   "titleAr": "التحميد",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "الْحَمْدُ لِلَّهِ"
+    }
+   ],
+   "repeatCount": 33,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 28,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/28",
+    "onlineItemId": 106
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار النوم — hisnmuslim.com item 106 (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "SLEEP_H106_3",
+   "categoryId": "sleep",
+   "titleAr": "التكبير",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللَّهُ أَكْبَرُ"
+    }
+   ],
+   "repeatCount": 34,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 28,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/28",
+    "onlineItemId": 106
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار النوم — hisnmuslim.com item 106 (one part of the item, owner decisions D65/D66)",
    "publishApproved": true
   },
   {

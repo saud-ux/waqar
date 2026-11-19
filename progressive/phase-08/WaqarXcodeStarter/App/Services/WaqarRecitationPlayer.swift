@@ -216,7 +216,8 @@ final class WaqarRecitationPlayer: ObservableObject {
 }
 
 /// AVPlayer-backed transport. Handles audio-session interruptions (calls, other apps) and
-/// headphone removal by pausing; never resumes on its own. Background audio is NOT enabled.
+/// headphone removal by pausing; never resumes on its own. The `.playback` session with the
+/// app's `audio` background mode keeps a recitation going after leaving the app or locking the phone.
 @MainActor
 final class WaqarAVPlayerTransport: WaqarAudioTransport {
     var onEvent: ((WaqarTransportEvent) -> Void)?

@@ -101,7 +101,6 @@ struct QuranReaderView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     sheet(verses).id("page-top")
-                    pageNote
                 }
                 .padding(.horizontal, 10)
                 .padding(.top, 6)
@@ -311,14 +310,6 @@ struct QuranReaderView: View {
         let target = page + (forward ? 1 : -1)
         guard (1...604).contains(target) else { return }
         page = target
-    }
-
-    private var pageNote: some View {
-        Text("تقسيم الأسطر يتبع عرض الشاشة، فلا يطابق أسطر مصحف المدينة المطبوع. اضغط على آية لإظهار خياراتها، واسحب يمينًا أو يسارًا لتقليب الصفحات.")
-            .font(.caption2)
-            .foregroundStyle(Self.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 6)
     }
 
     // MARK: - Tools

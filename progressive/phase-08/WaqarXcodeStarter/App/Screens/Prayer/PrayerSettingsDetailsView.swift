@@ -399,10 +399,24 @@ struct PrayerTimesSettingsView: View {
                 }
                 .padding(16)
             } else {
-                WaqarEmptyState(symbol: "clock.badge.questionmark",
-                                title: "المواقيت غير متاحة",
-                                explanation: "حدّد موقعك أولًا، واختر طريقة الحساب من الإعدادات المتقدمة إن لزم.")
-                    .padding(16)
+                VStack(spacing: 12) {
+                    WaqarEmptyState(symbol: "clock.badge.questionmark",
+                                    title: "المواقيت غير متاحة",
+                                    explanation: WaqarPrayerEmptyMessage.text(for: session))
+                    // The only ways in once «أُدّيت» and «إعدادات متقدمة» left «المزيد» (D69, D71).
+                    if session.place == nil {
+                        NavigationLink("حدّد موقعك أو مدينتك") { PrayerLocationSettingsView() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(WaqarPalette.forest)
+                            .accessibilityIdentifier("times.setLocation")
+                    } else if case .needsUserChoice = session.methodResolution {
+                        NavigationLink("اختر طريقة الحساب") { PrayerAdvancedSettingsView() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(WaqarPalette.forest)
+                            .accessibilityIdentifier("times.chooseMethod")
+                    }
+                }
+                .padding(16)
             }
         }
         .background(WaqarPalette.ivory.ignoresSafeArea())
@@ -811,11 +825,6 @@ struct PrayerSoundInfoView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.soundNotifications")
-
-                PrayerSettingsInfoPanel(
-                    title: "لماذا ليس الأذان كاملًا؟",
-                    bodyText: "لا يسمح iOS بصوت إشعار أطول من 30 ثانية، ولا يشغّل التطبيق صوتًا وهو مغلق إلا مع الإشعار. لا يُسمع الصوت إذا كان الجوال على الصامت أو في وضع تركيز.",
-                    symbol: "info.circle")
             }
             .padding(16)
         }

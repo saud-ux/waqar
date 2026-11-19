@@ -1,5 +1,7 @@
 import Combine
 import Foundation
+import MediaPlayer
+import UIKit
 import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
 
@@ -29,8 +31,9 @@ enum WaqarAudioStorage {
 /// One listening session for the whole app (owner, 2026-11-04, the «التلاوات» listening home).
 /// The Quran tab's «متابعة الاستماع», the reciters list, the surah index and the mini players all
 /// drive this one player, so a recitation keeps playing while the user moves between screens.
-/// Playback stays foreground-only (the app declares no background audio mode) and every track
-/// still needs a verified grant (D28). Where the user stopped and the favourite surahs are kept on
+/// It also keeps playing when the user leaves the app or locks the phone (background audio, owner
+/// 2026-11-19), with the surah, reciter and controls on the Lock Screen and Control Center. Every
+/// track still needs a verified grant (D28). Where the user stopped and the favourite surahs are kept on
 /// this device only.
 @MainActor
 final class WaqarListening: ObservableObject {
@@ -46,6 +49,8 @@ final class WaqarListening: ObservableObject {
     let player = WaqarRecitationPlayer(transport: WaqarAVPlayerTransport(),
                                        grantProvider: WaqarAudioGrantRegistry.grant)
     @Published private(set) var resume: Resume?
+    /// The surah's Arabic name for the Lock Screen, set by the app from the official Quran index.
+    var surahName: (Int) -> String? = { _ in nil }
     @Published private(set) var favorites: [Int]
 
     private enum Key {
@@ -83,6 +88,105 @@ final class WaqarListening: ObservableObject {
                 if state == .paused || state == .finished { self?.save(force: true) }
             }
             .store(in: &subscriptions)
+        // Lock Screen and Control Center: refresh on every change except the half-second ticks
+        // (the system advances the elapsed time itself from the rate).
+        player.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.updateNowPlaying() }
+            .store(in: &subscriptions)
+        setUpRemoteCommands()
+    }
+
+    // MARK: - Lock Screen and Control Center
+
+    private var nowPlayingKey = ""
+    private var nowPlayingPublished = (position: 0.0, at: Date.distantPast)
+
+    private func updateNowPlaying() {
+        let center = MPNowPlayingInfoCenter.default()
+        guard let track = currentTrack else {
+            if !nowPlayingKey.isEmpty { center.nowPlayingInfo = nil; nowPlayingKey = "" }
+            return
+        }
+        let rate: Double = player.state == .playing ? 1 : 0
+        // Ticks only move the position; re-publish when anything else changes, or after a seek.
+        let key = "\(track.id)|\(rate)|\(Int(player.duration))"
+        let expected = nowPlayingPublished.position + Date().timeIntervalSince(nowPlayingPublished.at) * rate
+        if key == nowPlayingKey, abs(expected - player.position) < 2 { return }
+        nowPlayingKey = key
+        nowPlayingPublished = (player.position, Date())
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: surahName(track.surahNumber).map { "سورة " + $0 } ?? "",
+            MPMediaItemPropertyArtist: WaqarAudioStorage.reciterName(track.reciterKey),
+            MPMediaItemPropertyAlbumTitle: "وقار",
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: player.position,
+            MPNowPlayingInfoPropertyPlaybackRate: rate,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
+        ]
+        if player.duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = player.duration }
+        if let image = UIImage(named: "Reciter-" + track.reciterKey) {
+            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+        }
+        center.nowPlayingInfo = info
+    }
+
+    /// The system calls these handlers on the main thread.
+    private func setUpRemoteCommands() {
+        let commands = MPRemoteCommandCenter.shared()
+        commands.playCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { () -> MPRemoteCommandHandlerStatus in
+                guard let self, self.currentTrack != nil else { return .noActionableNowPlayingItem }
+                if !self.isPlaying { self.togglePause() }
+                return .success
+            }
+        }
+        commands.pauseCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { () -> MPRemoteCommandHandlerStatus in
+                guard let self, self.currentTrack != nil else { return .noActionableNowPlayingItem }
+                if self.isPlaying { self.player.pause() }
+                return .success
+            }
+        }
+        commands.togglePlayPauseCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { () -> MPRemoteCommandHandlerStatus in
+                guard let self, self.currentTrack != nil else { return .noActionableNowPlayingItem }
+                self.togglePause()
+                return .success
+            }
+        }
+        commands.changePlaybackPositionCommand.addTarget { [weak self] event in
+            let seconds = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime
+            return MainActor.assumeIsolated { () -> MPRemoteCommandHandlerStatus in
+                guard let self, let seconds else { return .commandFailed }
+                self.player.seek(to: seconds)
+                self.nowPlayingKey = ""
+                self.updateNowPlaying()
+                return .success
+            }
+        }
+        commands.nextTrackCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.step(1) ?? .commandFailed }
+        }
+        commands.previousTrackCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.step(-1) ?? .commandFailed }
+        }
+    }
+
+    /// The reciter's next or previous verified surah, from the Lock Screen.
+    private func step(_ direction: Int) -> MPRemoteCommandHandlerStatus {
+        guard let track = currentTrack,
+              let reciter = WaqarAudioStorage.reciters.first(where: { $0.ownerKey == track.reciterKey }) else {
+            return .noActionableNowPlayingItem
+        }
+        let ordered = reciter.availableSurahs.filter {
+            WaqarAudioGrantRegistry.track(reciterKey: reciter.ownerKey, surah: $0) != nil
+        }
+        guard let index = ordered.firstIndex(of: track.surahNumber), ordered.indices.contains(index + direction) else {
+            return .noSuchContent
+        }
+        let target = ordered[index + direction]
+        Task { await play(reciterKey: reciter.ownerKey, surah: target) }
+        return .success
     }
 
     // MARK: - What is playing

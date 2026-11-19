@@ -30,6 +30,8 @@ struct WaqarApp: App {
                     // The daily-Quran reminder names the resume point with the official surah name.
                     let library = quran
                     session.surahName = { number in library.surah(number)?.nameArabic }
+                    // The Lock Screen names the surah being recited.
+                    listening.surahName = { number in library.surah(number)?.nameArabic }
                     // «دعاء اليوم» and «آية اليوم» widgets read ayat from the official mushaf.
                     session.verseText = { key in library.verse(key) }
                     await session.loadPersistedData()

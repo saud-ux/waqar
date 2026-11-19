@@ -82,7 +82,7 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
     @MainActor
     func testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve() throws {
         let catalog = try XCTUnwrap(WaqarContentCatalogs.adhkar())
-        XCTAssertEqual(catalog.entries.count, 94)
+        XCTAssertEqual(catalog.entries.count, 103)
         for section in WaqarAdhkarSection.allCases {
             // Editorial approval is necessary but not sufficient: the presentation
             // policy excludes three documented morning-only items mirrored in the
@@ -94,7 +94,7 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
             XCTAssertEqual(catalog.releasedItems(in: section, verifiedQuranCorpus: true).count,
                            suitable.count, "\(section)")
             if section == .evening {
-                XCTAssertEqual(suitable.count, 21, "24 candidates include three morning-only entries")
+                XCTAssertEqual(suitable.count, 23, "26 candidates include three morning-only entries")
                 XCTAssertEqual(Set(candidates.map(\.id)).subtracting(suitable.map(\.id)),
                                Set(["EVENING_H93", "EVENING_H94", "EVENING_H95"]))
             }

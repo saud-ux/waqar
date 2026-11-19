@@ -97,7 +97,7 @@ struct WaqarNearbyMosquesView: View {
                         ForEach(results) { mosque in
                             mosqueCard(mosque)
                         }
-                        Text("المسافات تقديرية بخط مستقيم، وليست مسافة أو مدة الطريق. بيانات الأماكن من خرائط Apple وقد تتغير.")
+                        Text("المسافات تقديرية بخط مستقيم، وليست مسافة أو مدة الطريق، وبيانات الأماكن قد تتغير.")
                             .font(.caption2)
                             .foregroundStyle(WaqarPalette.muted)
                     }

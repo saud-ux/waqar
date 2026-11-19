@@ -375,10 +375,13 @@ struct AdhkarScreen: View {
         // exactly viewport-height and leaves a separate dock clearance at the bottom.
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
-                Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
-                    .accessibilityLabel(WaqarDhikrPresentation.title(for: item, in: selected))
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
+                // Only a Quran passage gets a caption (its surah or «آية الكرسي»): other titles are
+                // the dhikr's first words, and the position is already in «الذكر n/m» above.
+                if item.segments?.contains(where: { $0.quran != nil }) == true || item.quranRef != nil {
+                    Text(WaqarDhikrPresentation.title(for: item, in: selected))
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                }
                 if index == 0, selected == .morning || selected == .evening {
                     Text("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده")
                         .font(.subheadline)
@@ -395,30 +398,6 @@ struct AdhkarScreen: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(P.accent)
                             .accessibilityIdentifier("adhkar.istighfarPhase")
-                    }
-                } else if item.id == "AFTER_PRAYER_H69" {
-                    let step = WaqarDhikrPresentation.afterPrayerTasbihStep(at: count(of: item))
-                    VStack(spacing: 10) {
-                        Text(step.text)
-                            .font(.title2)
-                            .lineSpacing(9)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(P.accent)
-                            .accessibilityIdentifier("adhkar.tasbihPhase")
-                    }
-                } else if item.id == "SLEEP_H106" {
-                    let step = WaqarDhikrPresentation.beforeSleepTasbihStep(at: count(of: item))
-                    VStack(spacing: 10) {
-                        Text(step.text)
-                            .font(.title2)
-                            .lineSpacing(9)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(P.accent)
-                            .accessibilityIdentifier("adhkar.bedtimeTasbihPhase")
                     }
                 } else {
                     WaqarDhikrText(item: item, section: selected)
@@ -457,15 +436,7 @@ struct AdhkarScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
                 }
-                Text(item.id == "AFTER_PRAYER_H66" ?
-                     "الاستغفار ثلاث مرات، ثم «اللهم أنت السلام» مرة" :
-                     item.id == "AFTER_PRAYER_H69" ?
-                     "33 تسبيحًا، 33 تحميدًا، 33 تكبيرًا، ثم التهليل مرة" :
-                     item.id == "SLEEP_H106" ?
-                     "33 تسبيحًا، 33 تحميدًا، 34 تكبيرًا" :
-                     Self.repeatText(item.repeatCount))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(P.muted)
+                // No «ثلاث مرات» line: the counter below already shows «من n» (owner, 2026-11-19).
             }
             .foregroundStyle(P.ink)
             .multilineTextAlignment(.center)
@@ -480,7 +451,7 @@ struct AdhkarScreen: View {
 
     /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
     /// board of every released section with its progress — and a button to the next unfinished list.
-    /// No source here: rights live only in «المصادر والتراخيص».
+    /// No source here: rights live only in «الحقوق والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
         let allDone = items.allSatisfy { count(of: $0) >= targetCount(for: $0) }
         let available = max(height - Self.dockClearance, 120)
@@ -744,8 +715,6 @@ struct AdhkarScreen: View {
     private func targetCount(for item: AdhkarItem) -> Int {
         switch item.id {
         case "AFTER_PRAYER_H66": return WaqarDhikrPresentation.afterPrayerIstighfarTarget
-        case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
-        case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
         case "AFTER_PRAYER_H70":
             return selectedPrayerContext.map { WaqarDhikrPresentation.afterPrayerRepetitionTarget(item, prayer: $0) }
                 ?? item.repeatCount
@@ -806,15 +775,6 @@ struct AdhkarScreen: View {
     }
 
     // MARK: - Texts
-
-    static func repeatText(_ count: Int) -> String {
-        switch count {
-        case 1: return "مرة واحدة"
-        case 2: return "مرتان"
-        case 3...10: return "\(WaqarArabic.digits(count)) مرات"
-        default: return "\(WaqarArabic.digits(count)) مرة"
-        }
-    }
 
     /// Shown only if a section has nothing that passes the gate (e.g. the Quran text is missing).
     private var gateCard: some View {

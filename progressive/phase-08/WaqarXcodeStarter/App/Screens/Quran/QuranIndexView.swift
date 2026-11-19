@@ -2,12 +2,10 @@ import SwiftUI
 import WaqarQuranCore
 import WaqarPresentationCore
 
-/// Surah and juz' index plus "go to verse", all from the official dataset metadata.
+/// Surah and juz' index, all from the official dataset metadata.
 struct QuranIndexView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @State private var mode = 0
-    @State private var goSurah = 1
-    @State private var goAyah = 1
 
     var body: some View {
         List {
@@ -55,16 +53,6 @@ struct QuranIndexView: View {
                         }
                         .accessibilityIdentifier("juz.\(juz.juz)")
                     }
-                }
-            }
-            Section("الانتقال إلى آية") {
-                Stepper("السورة \(WaqarArabic.digits(goSurah))", value: $goSurah, in: 1...114)
-                    .onChange(of: goSurah) { _, _ in goAyah = 1 }
-                Stepper("الآية \(WaqarArabic.digits(goAyah))", value: $goAyah,
-                        in: 1...(library.surah(goSurah)?.ayahCount ?? 1))
-                if let verse = library.verse(WaqarVerseKey(surah: goSurah, ayah: goAyah)) {
-                    NavigationLink("افتح \(library.surahTitle(goSurah)) الآية \(WaqarArabic.digits(goAyah))",
-                                   value: QuranRoute.reader(page: verse.page, focus: verse.key))
                 }
             }
         }

@@ -103,8 +103,9 @@ final class CityCatalogOnDeviceTests: XCTestCase {
     func testBundledCityListLoadsAndEveryZoneIsKnownToIOS() throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "waqar_cities", withExtension: "json"))
         let catalog = try WaqarCityCatalog(data: Data(contentsOf: url))
-        XCTAssertGreaterThanOrEqual(catalog.cities.count, 1500)
+        XCTAssertGreaterThanOrEqual(catalog.cities.count, 3000, "every Saudi town and village (D67)")
         XCTAssertEqual(catalog.rejectedCount, 0)
+        XCTAssertTrue(catalog.cities.allSatisfy { $0.countryCode == "SA" })
         XCTAssertTrue(catalog.cities.allSatisfy { TimeZone(identifier: $0.timeZoneIdentifier) != nil })
         XCTAssertEqual(catalog.search("الرياض").first?.timeZoneIdentifier, "Asia/Riyadh")
         XCTAssertEqual(catalog.search("ابها").first?.countryCode, "SA", "hamza folding finds أبها")

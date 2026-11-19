@@ -46,10 +46,12 @@ public enum WaqarDhikrPresentation {
     }
 
     /// Text segments only; Quran segments are rendered separately, unchanged.
-    /// Sections other than morning/evening retain their original editorial source text.
+    /// Morning, evening and after-prayer show only the words to recite: the source's notes on how
+    /// many times or after which prayer repeat what the counter and the usage note already say
+    /// (owner, 2026-11-19: no repeated instructions). Other sections keep the source text.
     public static func recitation(from raw: String, itemID: String,
                                   section: WaqarAdhkarSection) -> String {
-        guard section == .morning || section == .evening else { return raw }
+        guard section == .morning || section == .evening || section == .afterPrayer else { return raw }
 
         // H78/H89 record their COMPLETE evening wording after «وإذا أمسى قال».
         // Use the source's own full alternative rather than reconstructing a prayer.
@@ -69,9 +71,12 @@ public enum WaqarDhikrPresentation {
             spoken = raw
         }
         var result = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
-        if result == "." || result == "،" { return "" }
-        // A Quran separator may be prefixed with a full stop from the source export.
-        if result.hasPrefix(". ") { result.removeFirst(2) }
+        if result == "." || result == "،" || isRepetitionNote(result) { return "" }
+        // A Quran separator may be prefixed with a full stop or comma from the source export.
+        if result.hasPrefix(". ") || result.hasPrefix("، ") { result.removeFirst(2) }
+        if result.hasPrefix("،") { result.removeFirst() }
+        // H70's closing «بعد كل صلاة»: the after-prayer note already says when, and how often.
+        if section == .afterPrayer, itemID == "AFTER_PRAYER_H70", !result.contains("بسم") { return "" }
 
         guard section == .evening else { return result }
         // Only the variants explicitly signalled by the same source notes are
@@ -95,6 +100,15 @@ public enum WaqarDhikrPresentation {
         default: break
         }
         return result
+    }
+
+    /// A segment that only says how many times, e.g. «(ثلاثَ مرَّاتٍ).»: the counter shows that.
+    public static func isRepetitionNote(_ text: String) -> Bool {
+        let bare = String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            !(0x064B...0x0652).contains($0.value) && $0.value != 0x0670
+        }))
+        return bare.range(of: #"^\(\s*(ثلاث|سبع|عشر|أربع|مائة|مئة)\s*مر(ات|ة|تين)\s*\)\.?$"#,
+                          options: .regularExpression) != nil
     }
 
     /// A single daily Dhikr H96 target spans the morning AND evening display.
@@ -150,39 +164,8 @@ public enum WaqarDhikrPresentation {
                 "دعاء ما بعد الاستغفار", min(completed - 3, 1), 1)
     }
 
-    /// Official Hisn post-prayer tasbih (chapter 25): three DIFFERENT remembrances,
-    /// each 33 times, followed by one closing tahlil. A single 33-step counter for the
-    /// concatenated source paragraph would be religiously and functionally misleading.
-    public static let afterPrayerTasbihTarget = 100
-
-    public static func afterPrayerTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
-        switch max(0, completed) {
-        case 0..<33:
-            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
-        case 33..<66:
-            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
-        case 66..<99:
-            return ("اللَّهُ أَكْبَرُ", "التكبير", completed - 66, 33)
-        default:
-            return ("لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-                    "التهليل الختامي", min(max(completed - 99, 0), 1), 1)
-        }
-    }
-
-    /// Hisn chapter 28, H106: 33 tasbih + 33 tahmid + 34 takbir, not
-    /// one repetition of the whole paragraph (100 individual taps).
-    public static let beforeSleepTasbihTarget = 100
-
-    public static func beforeSleepTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
-        switch max(0, completed) {
-        case 0..<33:
-            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
-        case 33..<66:
-            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
-        default:
-            return ("اللَّهُ أَكْبَرُ", "التكبير", min(completed - 66, 34), 34)
-        }
-    }
+    // Tasbih, tahmid and takbir are separate dhikr pages in the data (D66), each with its own
+    // count, so no staged 100-step counter is needed for them here.
 
     /// Notes taken from the same official Hisn sections, not extra supplications.
     /// They distinguish an internally repeated phrase from a whole-card counter.
@@ -190,10 +173,6 @@ public enum WaqarDhikrPresentation {
         switch itemID {
         case "AFTER_PRAYER_H66":
             return "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
-        case "AFTER_PRAYER_H69":
-            return "يحسب العداد التسبيح 33 مرة، ثم التحميد 33 مرة، ثم التكبير 33 مرة، ثم التهليل مرة واحدة."
-        case "SLEEP_H106":
-            return "قبل النوم: 33 تسبيحة، ثم 33 تحميدة، ثم 34 تكبيرة. يتغير النص المعروض تلقائيًا عند نهاية كل مرحلة."
         case "AFTER_PRAYER_H72":
             return "خاص بما بعد صلاتَي الفجر والمغرب."
         case "AFTER_PRAYER_H73":

@@ -11,7 +11,7 @@ import WaqarQuranCore
 /// that shrinks to one line while the surahs scroll. Surahs are grouped by the juz they start in,
 /// with search, «المنزّلة» and «جزء عمّ» filters, a juz index, «شغّل الجزء», and a full player
 /// (repeat, sleep timer, previous/next). Availability still comes only from the bundled MP3Quran
-/// snapshot and verified grants (D28); playback stays foreground-only.
+/// snapshot and verified grants (D28); playback continues in the background (D63).
 struct RecitationsView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var listening: WaqarListening
@@ -175,45 +175,116 @@ struct RecitationsView: View {
         return parts.last.map(String.init) ?? name
     }
 
-    private func hero(_ reciter: ResolvedReciter) -> some View {
+    @ViewBuilder private func hero(_ reciter: ResolvedReciter) -> some View {
+        if compactHero { compactCard(reciter) } else { fullHero(reciter) }
+    }
+
+    /// The card once the surah list scrolls under it: a small player for this reciter's surah,
+    /// with how much is left and a progress line (design option «هـ», 2026-11-19).
+    private func compactCard(_ reciter: ResolvedReciter) -> some View {
+        let current = player.currentTrackID.flatMap(trackFromID).flatMap { $0.reciterKey == reciter.ownerKey ? $0 : nil }
+        let last = lastSurah(for: reciter)
+        let surah = current?.surahNumber ?? last ?? firstSurah(reciter)
+        // Where it stopped: the live player, else the saved resume point for this surah.
+        let saved = listening.resume.flatMap { $0.reciterKey == reciter.ownerKey && $0.surah == surah ? $0 : nil }
+        let position = current != nil ? player.position : (saved?.position ?? 0)
+        let duration = current != nil ? player.duration : (saved?.duration ?? 0)
+        let playing = current != nil && (player.state == .playing || player.state == .buffering || player.state == .loading)
+        var subtitle = reciter.nameArabic
+        if duration > 0, position > 0 { subtitle += " · بقي " + clock(max(0, duration - position)) }
+        return VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Group {
+                    if let image = photo(reciter.ownerKey) {
+                        image.resizable().scaledToFill()
+                    } else {
+                        LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)
+                    }
+                }
+                .frame(width: 46, height: 46)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(library.surahTitle(surah))
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 18, relativeTo: .subheadline))
+                        .lineLimit(1)
+                    Text(subtitle).font(.caption).opacity(0.82).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    if current != nil {
+                        switch player.state {
+                        case .playing, .buffering, .loading: player.pause()
+                        case .paused: player.resume()
+                        default: play(surah)
+                        }
+                    } else if saved != nil {
+                        remember(surah, for: reciter.ownerKey)
+                        Task { await listening.resumeLast() }
+                    } else {
+                        play(surah)
+                    }
+                } label: {
+                    Image(systemName: playing ? "pause.fill" : "play.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(Color(hex: 0x1A1407))
+                        .frame(width: 44, height: 44)
+                        .background(Color(hex: 0xD9B56E), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(playing ? "إيقاف مؤقت" : "تابع " + plainName(surah))
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 68)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(P.onHero.opacity(0.18))
+                    Rectangle().fill(Color(hex: 0xD9B56E))
+                        .frame(width: duration > 0 ? geo.size.width * min(1, position / duration) : 0)
+                }
+            }
+            .frame(height: 4)
+            .opacity(duration > 0 && position > 0 ? 1 : 0)
+            .accessibilityHidden(true)
+        }
+        .foregroundStyle(P.onHero)
+        .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("recitations.reciterCard")
+    }
+
+    private func fullHero(_ reciter: ResolvedReciter) -> some View {
         let last = lastSurah(for: reciter)
         return HStack(spacing: 10) {
             if let image = photo(reciter.ownerKey) {
                 image.resizable().scaledToFill()
-                    .frame(width: compactHero ? 54 : 100)
+                    .frame(width: 100)
                     .frame(maxHeight: .infinity)
                     .clipped()
                     .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .leading, endPoint: .trailing) }
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
-                if compactHero {
-                    HStack {
-                        Text(reciter.nameArabic).font(.subheadline.weight(.bold))
-                        Spacer(minLength: 6)
-                        heroButton(last.map { "تابع: " + plainName($0) } ?? "ابدأ من الفاتحة", primary: true) { play(last ?? firstSurah(reciter)) }
-                    }
-                } else {
-                    Text(reciter.nameArabic).font(.headline.weight(.bold))
-                    Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
-                        .font(.caption).opacity(0.82)
-                    HStack(spacing: 6) {
-                        if let last {
-                            heroButton("تابع: " + plainName(last), primary: true) { play(last) }
-                            heroButton("ابدأ من الفاتحة", primary: false) { play(firstSurah(reciter)) }
-                        } else {
-                            heroButton("ابدأ الاستماع", primary: true) { play(firstSurah(reciter)) }
-                        }
+                Text(reciter.nameArabic).font(.headline.weight(.bold))
+                Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
+                    .font(.caption).opacity(0.82)
+                HStack(spacing: 6) {
+                    if let last {
+                        heroButton("تابع: " + plainName(last), primary: true) { play(last) }
+                        heroButton("ابدأ من الفاتحة", primary: false) { play(firstSurah(reciter)) }
+                    } else {
+                        heroButton("ابدأ الاستماع", primary: true) { play(firstSurah(reciter)) }
                     }
                 }
             }
-            .padding(.vertical, compactHero ? 8 : 12)
+            .padding(.vertical, 12)
             .padding(.trailing, 12)
             .padding(.leading, photo(reciter.ownerKey) == nil ? 12 : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(P.onHero)
-        .frame(minHeight: compactHero ? 56 : 112)
+        .frame(minHeight: 112)
         .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .contain)
@@ -313,7 +384,6 @@ struct RecitationsView: View {
                                 .frame(maxWidth: .infinity).padding(.vertical, 40)
                         }
                         ForEach(groups) { group in juzSection(group).id("juz-\(group.juz)") }
-                        footnote.padding(.top, 18)
                     }
                     .padding(.leading, 30)
                     .padding(.trailing, 14)
@@ -576,18 +646,8 @@ struct RecitationsView: View {
         let track = player.currentTrackID.flatMap(trackFromID)
         let name = track.flatMap { t in reciters.first { $0.ownerKey == t.reciterKey }?.nameArabic } ?? ""
         let surah = track.flatMap { library.surah($0.surahNumber) }
-        return ZStack {
-            Group {
-                if let key = track?.reciterKey, let image = photo(key) {
-                    image.resizable().scaledToFill().blur(radius: 30).brightness(-0.35).saturation(1.1)
-                } else {
-                    LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
-            Color.black.opacity(0.15).ignoresSafeArea()
-            VStack(spacing: 16) {
+        let timing = track.flatMap { WaqarAyahTimings.timings(reciterKey: $0.reciterKey, moshaf: $0.mushafID, surah: $0.surahNumber) }
+        return VStack(spacing: 16) {
                 HStack {
                     Text(name).font(.footnote.weight(.semibold))
                     Spacer()
@@ -595,11 +655,15 @@ struct RecitationsView: View {
                 }
                 .opacity(0.85)
                 .padding(.top, 8)
-                if let key = track?.reciterKey { reciterThumb(key, width: 150, height: 176)
-                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 75, bottomLeadingRadius: 30,
-                                                    bottomTrailingRadius: 30, topTrailingRadius: 75, style: .continuous)
-                        .strokeBorder(Color(hex: 0xD9B56E), lineWidth: 3))
-                    .shadow(color: .black.opacity(0.35), radius: 16, y: 10) }
+                if let key = track?.reciterKey {
+                    // Smaller when the verses follow the recitation, so they get the room.
+                    let width: CGFloat = timing == nil ? 150 : 96
+                    reciterThumb(key, width: width, height: width * 1.17)
+                        .overlay(UnevenRoundedRectangle(topLeadingRadius: width / 2, bottomLeadingRadius: width / 5,
+                                                        bottomTrailingRadius: width / 5, topTrailingRadius: width / 2, style: .continuous)
+                            .strokeBorder(Color(hex: 0xD9B56E), lineWidth: 3))
+                        .shadow(color: .black.opacity(0.35), radius: 16, y: 10)
+                }
                 if let surah {
                     VStack(spacing: 2) {
                         Text(library.surahTitle(surah.number))
@@ -608,7 +672,11 @@ struct RecitationsView: View {
                              + " · من الصفحة " + WaqarArabic.digits(surah.firstPage))
                             .font(.caption).opacity(0.8)
                     }
-                    openingCard(surah.number)
+                    if let timing {
+                        liveVerses(surah.number, timing: timing)
+                    } else {
+                        openingCard(surah.number)
+                    }
                 }
                 VStack(spacing: 4) {
                     if player.duration > 0 {
@@ -667,13 +735,103 @@ struct RecitationsView: View {
                     Text("يتوقف بعد " + sleep.label).font(.caption).opacity(0.8)
                 }
                 Spacer(minLength: 0)
+        }
+        .foregroundStyle(P.onHero)
+        .padding(.horizontal, 22)
+        .padding(.top, 18)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A background, not a ZStack layer: the filled photo must never widen the screen's layout.
+        .background {
+            ZStack {
+                if let key = track?.reciterKey, let image = photo(key) {
+                    image.resizable().scaledToFill().blur(radius: 30).brightness(-0.35).saturation(1.1)
+                } else {
+                    LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
+                }
+                Color.black.opacity(0.15)
             }
-            .foregroundStyle(P.onHero)
-            .padding(.horizontal, 22)
-            .padding(.top, 18)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
         }
         .presentationDragIndicator(.visible)
         .accessibilityIdentifier("recitation.fullPlayer")
+    }
+
+    /// The surah with the recitation, flowing like a mushaf page (owner's choice, 2026-11-19), from
+    /// published per-ayah timings only. Each ayah is appended when the reciter reaches it and the
+    /// ones already recited stay exactly where they are: the text is start-aligned, so adding an
+    /// ayah never moves the words before it. The ayah being recited has a gold highlight; tapping a
+    /// recited ayah plays from it.
+    private func liveVerses(_ surah: Int, timing: WaqarAyahTimings.Surah) -> some View {
+        let current = WaqarAyahTimings.ayah(at: player.position, in: timing)
+        return ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 6) {
+                    Text(library.surahTitle(surah))
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 16, relativeTo: .footnote))
+                        .foregroundStyle(Color(hex: 0x6E5530))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 2)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
+                    if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
+                        Text(basmala).font(.custom(WaqarQuranLibrary.fontName, size: 20, relativeTo: .body))
+                    }
+                    if let current {
+                        Text(recitedText(surah, through: current))
+                            .font(.custom(WaqarQuranLibrary.fontName, size: 21, relativeTo: .body))
+                            .lineSpacing(10)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .tint(Color(hex: 0x16302A))
+                            .environment(\.openURL, OpenURLAction { url in
+                                guard url.scheme == "waqar-ayah", let ayah = Int(url.lastPathComponent),
+                                      timing.starts.indices.contains(ayah - 1) else { return .discarded }
+                                player.seek(to: Double(timing.starts[ayah - 1]) / 1000 + 0.05)
+                                if player.state == .paused { player.resume() }
+                                return .handled
+                            })
+                            .accessibilityLabel(recitedSpoken(surah, through: current))
+                            .accessibilityHint("اضغط آية لتشغيل التلاوة منها")
+                    } else {
+                        Text("تظهر كل آية حين يبدأ القارئ بها")
+                            .font(.caption).foregroundStyle(Color(hex: 0x5A6F68))
+                    }
+                    Color.clear.frame(height: 1).id("live-end")
+                }
+                .foregroundStyle(Color(hex: 0x16302A))
+                .padding(14)
+            }
+            .defaultScrollAnchor(.bottom)
+            .onAppear { proxy.scrollTo("live-end", anchor: .bottom) }
+            .onChange(of: current) { _, _ in
+                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo("live-end", anchor: .bottom) }
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: 0xE7D7B2), lineWidth: 1.5))
+        .environment(\.colorScheme, .light)
+        .accessibilityIdentifier("recitation.liveVerses")
+    }
+
+    /// Ayahs 1 through `current` as one paragraph; each ayah is a link (tap to play from it) and the
+    /// current one carries the gold highlight.
+    private func recitedText(_ surah: Int, through current: Int) -> AttributedString {
+        var text = AttributedString()
+        for ayah in 1...current {
+            guard let verse = library.verse(WaqarVerseKey(surah: surah, ayah: ayah)) else { continue }
+            var part = AttributedString(WaqarQuranLibrary.displayText(verse.uthmaniText))
+            part.link = URL(string: "waqar-ayah://ayah/\(ayah)")
+            if ayah == current { part.backgroundColor = Color(hex: 0xD9B56E).opacity(0.38) }
+            text += part
+            text += AttributedString(" ")
+        }
+        return text
+    }
+
+    private func recitedSpoken(_ surah: Int, through current: Int) -> String {
+        (1...current).compactMap { library.verse(WaqarVerseKey(surah: surah, ayah: $0))?.imlaeiText }.joined(separator: "، ")
     }
 
     /// The surah's opening in the official text: the Basmala heading (not for al-Tawbah) and ayah 1.
@@ -771,18 +929,6 @@ struct RecitationsView: View {
         queue = []
         setSleep(.off)
         player.stop()
-    }
-
-    private var footnote: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("التلاوات من موقع MP3Quran.net، الذي يتيح استخدام موادّه لكل مطوّر. تُبث من روابطه الموثّقة، ويمكن تنزيل السورة للاستماع دون اتصال داخل التطبيق فقط.")
-            if let retrieved = snapshot?.retrievedUTC {
-                Text("تاريخ لقطة الفهرس: " + WaqarArabic.digits(String(retrieved.prefix(10))))
-            }
-        }
-        .font(.caption2)
-        .foregroundStyle(P.muted)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func statusLine(_ track: WaqarAudioTrack) -> String {

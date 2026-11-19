@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Owner-chosen typeface for Home numbers (D19, 2026-11-03): Noto Kufi Arabic Regular, Medium and
 /// Bold, bundled in App/Resources/NotoKufiArabic/ under the SIL Open Font License 1.1 (notice in
-/// NOTO_KUFI_ARABIC_OFL.txt, shown in «المصادر والتراخيص»). It replaces «خط ثمانية» (D15), whose
+/// NOTO_KUFI_ARABIC_OFL.txt, shown in «الحقوق والتراخيص»). It replaces «خط ثمانية» (D15), whose
 /// files could not be added to the build. If the files are ever missing, every call returns the
 /// system fallback. PostScript names are read from the files, never hard-coded.
 enum WaqarBrandFont {

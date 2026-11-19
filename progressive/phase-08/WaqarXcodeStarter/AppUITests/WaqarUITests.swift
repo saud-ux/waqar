@@ -152,7 +152,7 @@ final class WaqarUITests: XCTestCase {
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         // D27 hub: the riwaya pill in the header. Source and rights lines live only in
-        // «المصادر والتراخيص» (D37), so none is shown here.
+        // «الحقوق والتراخيص» (D37), so none is shown here.
         XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
         XCTAssertTrue(text("الختمة").exists, "khatma card")
         snapshot("02-quran")
@@ -182,17 +182,17 @@ final class WaqarUITests: XCTestCase {
         snapshot("03-adhkar")
 
         openTab("الصلاة")
-        // D33: the prayer screen opens on the city row and the sky; there is no «مواقيت اليوم» title.
-        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["أُدّيت صلاة الفجر"].exists, "the five prayers keep «أُدّيت»")
-        XCTAssertGreaterThan(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0,
-                             "no prayer times are invented without a location")
+        // D71: «مواقيت الصلاة» is today's times with the sunnah rawatib; with no location it invents
+        // nothing and offers to set one.
+        XCTAssertTrue(app.buttons["times.setLocation"].waitForExistence(timeout: 10),
+                      "no prayer times are invented without a location")
+        XCTAssertFalse(app.buttons["أُدّيت صلاة الفجر"].exists, "«أُدّيت» was removed (D71)")
         snapshot("04-prayer")
 
         openTab("المزيد")
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
-        XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
+        XCTAssertTrue(app.buttons["settings.location"].exists, "prayer settings are listed in «المزيد» (D68)")
         // D51: the nearby-mosques page exists, so «المزيد» links to it instead of marking it «قريبًا».
         reveal(app.buttons["more.mosques"])
         XCTAssertTrue(app.buttons["more.mosques"].exists, "nearby mosques is a working link")
@@ -350,28 +350,6 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10), "adhkar focus mode (D22)")
     }
 
-    /// Records a prayer through the real UI, relaunches, and checks it survived; then undoes it.
-    func testPerformedPrayerPersistsAcrossRelaunch() {
-        launch()
-        openTab("الصلاة")
-        let fajr = app.buttons["أُدّيت صلاة الفجر"]
-        reveal(fajr)
-        if fajr.isSelected { fajr.tap() }   // normalize leftover state from an earlier run
-        XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: false, timeout: 5))
-        fajr.tap()
-        XCTAssertTrue(fajr.wait(for: \.isSelected, toEqual: true, timeout: 5))
-        XCTAssertTrue(plain(app.staticTexts["prayer.performedSummary"].label).contains("1"), "summary uses Arabic-Indic digits")
-
-        app.terminate()
-        launch()
-        openTab("الصلاة")
-        let restored = app.buttons["أُدّيت صلاة الفجر"]
-        reveal(restored)
-        XCTAssertTrue(restored.isSelected, "performed state survived relaunch")
-        restored.tap()
-        XCTAssertTrue(restored.wait(for: \.isSelected, toEqual: false, timeout: 5), "correction (undo) works")
-    }
-
     /// Confirms a khatma page through the real UI, relaunches, verifies it, then undoes it.
     func testKhatmaConfirmationPersistsAndCanBeUndone() {
         launch()
@@ -424,7 +402,7 @@ final class WaqarUITests: XCTestCase {
         reveal(confirm.exists ? confirm : app.buttons["التراجع عن تأكيد الصفحة"])
         snapshot("08-quran-accessibility-xxxl")
         openTab("الصلاة")
-        reveal(app.buttons["أُدّيت صلاة العشاء"])
+        reveal(app.buttons["times.setLocation"])
         snapshot("09-prayer-accessibility-xxxl")
     }
 
@@ -441,11 +419,11 @@ final class WaqarUITests: XCTestCase {
                       "manual prayer selection can be reversed")
         XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
         let fajrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(fajrProgress.contains("8") || fajrProgress.contains("8"),
-                      "Fajr includes both special H72 and H73")
+        XCTAssertTrue(fajrProgress.contains("11"),
+                      "Fajr includes both special H72 and H73 (the tasbih is four pages, D66)")
         app.buttons["adhkar.afterPrayer.dhuhr"].tap()
         let dhuhrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(dhuhrProgress.contains("6") || dhuhrProgress.contains("6"),
+        XCTAssertTrue(dhuhrProgress.contains("9"),
                       "Dhuhr excludes H72 and H73")
     }
 
@@ -472,13 +450,13 @@ final class WaqarUITests: XCTestCase {
 
         let position = app.staticTexts["adhkar.currentPosition"]
         XCTAssertTrue(position.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("21"),
-                      "starts with current dhikr 1/21, separate from completed count")
+        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("23"),
+                      "starts with current dhikr 1/23, separate from completed count")
 
         let first = app.buttons["adhkar.counter.EVENING_H75"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "first source-approved evening dhikr")
         first.tap() // one repeat; the dock auto-advances and aligns the next full page
-        let next = app.buttons["adhkar.counter.EVENING_H76"]
+        let next = app.buttons["adhkar.counter.EVENING_H76_112"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
         let moved = NSPredicate(format: "label CONTAINS %@", "2")
         expectation(for: moved, evaluatedWith: position)
@@ -733,8 +711,6 @@ final class WaqarUITests: XCTestCase {
             ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["adhkar.sectionPicker"]),
-            // The Qibla row left the prayer screen on 2026-11-10; the last row is Isha.
-            ("الصلاة", app.buttons["أُدّيت صلاة العشاء"], app.buttons["أُدّيت صلاة المغرب"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
         ]
         for item in cases {
@@ -769,8 +745,13 @@ final class WaqarUITests: XCTestCase {
     func testManualCityOfflineSearchShowsTimesAndSurvivesRelaunch() {
         launch()
         openTab("الصلاة")
-        XCTAssertGreaterThan(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0)
-        let choose = app.buttons["prayer.chooseCity"]
+        let setLocation = app.buttons["times.setLocation"]
+        XCTAssertTrue(setLocation.waitForExistence(timeout: 10), "no times before a location")
+        setLocation.tap()
+        let way = app.buttons["settings.way.city"]
+        reveal(way)
+        way.tap()
+        let choose = app.buttons["settings.chooseCity"]
         reveal(choose)
         choose.tap()
         let field = app.textFields["city.search"]
@@ -786,12 +767,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(plain(result.label).contains("السعودية"), "country shown with each city")
         snapshot("15-city-picker")
         result.tap()
-        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"))
-        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", "غير متاح حتى تحديد الموقع")).count, 0,
-                       "times are computed for the chosen city")
-        XCTAssertTrue(plain(element("prayer.methodLine").label).contains("أم القرى"), "Saudi default method disclosed")
-        XCTAssertTrue(element("next.countdown").exists, "next prayer countdown")
+        openTab("الصلاة")
+        XCTAssertTrue(app.buttons["settings.time.fajr"].waitForExistence(timeout: 10), "times are computed for the chosen city")
+        XCTAssertFalse(app.buttons["times.setLocation"].exists)
         snapshot("16-prayer-jeddah")
         openTab("الرئيسية")
         XCTAssertTrue(element("next.prayerName").waitForExistence(timeout: 10))
@@ -811,70 +789,39 @@ final class WaqarUITests: XCTestCase {
 
         app.terminate()
         launch(resetPrayerSettings: false)
-        openTab("الصلاة")
-        XCTAssertTrue(element("prayer.city").waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(element("prayer.city").label).contains("جدة"), "manual city survives relaunch")
+        openTab("الرئيسية")
+        XCTAssertTrue(element("home.city").waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(element("home.city").label).contains("جدة"), "manual city survives relaunch")
     }
 
     /// D43: One premium home with six unique destinations, not both shortcuts and a
     /// duplicated navigation list. Today's times are a DATA preview, never fake clocks.
-    func testApprovedPrayerSettingsShowsSixUniqueShortcuts() {
+    func testMoreListsEachPrayerSettingOnce() {
         launch()
         openTab("المزيد")
-        let entry = app.buttons["more.prayerSettings"]
-        reveal(entry)
-        entry.tap()
-
-        let ids = ["settings.location", "settings.prayerTimes", "settings.notifications",
-                   "settings.focus", "settings.sound", "settings.advanced"]
+        // D68/D69: the prayer entries sit in «المزيد» itself; no «الصلاة والموقع» page in between.
+        let ids = ["more.prayerTimes", "settings.location", "more.notifications", "settings.sound"]
         for id in ids {
             let shortcut = app.buttons[id]
             reveal(shortcut)
             XCTAssertTrue(shortcut.exists, "\(id) must be a unique functional destination")
         }
-        XCTAssertTrue(element("settings.placeSummary").exists)
-        XCTAssertTrue(element("settings.todayPreview").exists)
-        XCTAssertFalse(app.buttons["settings.iqama"].exists,
-                       "Iqama belongs to Advanced, not to a second overview list")
+        XCTAssertFalse(app.buttons["more.prayerSettings"].exists)
+        XCTAssertFalse(app.buttons["settings.focus"].exists, "removed (D69)")
+        XCTAssertFalse(app.buttons["settings.advanced"].exists, "removed (D69)")
+        XCTAssertFalse(app.buttons["settings.prayerTimes"].exists, "one «مواقيت الصلاة» only")
         snapshot("29-prayer-settings-approved-overview")
-    }
-
-    func testPrayerSettingsCalculationAndHonestSystemFocus() {
-        launch()
-        openTab("المزيد")
-        reveal(app.buttons["more.prayerSettings"])
-        app.buttons["more.prayerSettings"].tap()
-        let times = app.buttons["settings.prayerTimes"]
-        reveal(times)
-        times.tap()
-        XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
-        // The calculation method and the Asr rule live in the advanced settings (D56).
-        let advanced = app.buttons["settings.advanced"]
-        reveal(advanced)
-        advanced.tap()
-        XCTAssertTrue(app.navigationBars["إعدادات متقدمة"].waitForExistence(timeout: 5))
-        XCTAssertTrue(element("settings.method").exists)
-        XCTAssertTrue(element("settings.asr").exists)
-        app.navigationBars.buttons.firstMatch.tap()
-        let focus = app.buttons["settings.focus"]
-        reveal(focus)
-        focus.tap()
-        XCTAssertTrue(app.navigationBars["وضع التركيز"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط."].exists)
     }
 
     /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
         openTab("المزيد")
-        let settings = app.buttons["more.prayerSettings"]
-        reveal(settings)
-        settings.tap()
-        let advanced = app.buttons["settings.advanced"]
-        reveal(advanced)
-        advanced.tap()
-        let iqama = app.buttons["settings.iqama"]
+        // D69: iqama is set from «التنبيهات» → «تحديد مواعيد الإقامة».
+        let notices = app.buttons["more.notifications"]
+        reveal(notices)
+        notices.tap()
+        let iqama = app.buttons["notice.iqamaSettings"]
         reveal(iqama)
         iqama.tap()
         let fajr = app.switches["iqama.toggle.fajr"]
@@ -887,12 +834,10 @@ final class WaqarUITests: XCTestCase {
         app.terminate()
         launch(resetPrayerSettings: false)
         openTab("المزيد")
-        reveal(app.buttons["more.prayerSettings"])
-        app.buttons["more.prayerSettings"].tap()
-        reveal(app.buttons["settings.advanced"])
-        app.buttons["settings.advanced"].tap()
-        reveal(app.buttons["settings.iqama"])
-        app.buttons["settings.iqama"].tap()
+        reveal(app.buttons["more.notifications"])
+        app.buttons["more.notifications"].tap()
+        reveal(app.buttons["notice.iqamaSettings"])
+        app.buttons["notice.iqamaSettings"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
         XCTAssertTrue(restored.waitForExistence(timeout: 10))
         XCTAssertEqual(restored.value as? String, "1", "configured iqama survived relaunch")
@@ -924,8 +869,14 @@ final class WaqarUITests: XCTestCase {
         launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 2), "no prompt before a choice")
-        openTab("الصلاة")
-        let use = app.buttons["prayer.useLocation"]
+        openTab("المزيد")
+        let location = app.buttons["settings.location"]
+        reveal(location)
+        location.tap()
+        let automatic = app.buttons["settings.way.automatic"]
+        reveal(automatic)
+        automatic.tap()
+        let use = app.buttons["settings.locationWhenInUse"]
         reveal(use)
         use.tap()
         let alert = springboard.alerts.firstMatch
@@ -933,12 +884,6 @@ final class WaqarUITests: XCTestCase {
         let deny = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Don", "عدم")).firstMatch
         XCTAssertTrue(deny.exists)
         deny.tap()
-        let settings = app.buttons["prayer.settings"]
-        reveal(settings)
-        settings.tap()
-        let location = app.buttons["settings.location"]
-        reveal(location)
-        location.tap()
         XCTAssertTrue(app.buttons["settings.openSystemSettings"].waitForExistence(timeout: 10), "iOS Settings path offered")
         app.buttons["settings.locationWhenInUse"].tap()
         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 3), "no repeated prompt after denial")

@@ -104,18 +104,6 @@ struct WaqarApprovedPrayerWidgetView: View {
             .font(.system(size: compact ? 11 : 13))
             .foregroundStyle(muted)
 
-            if let day = facts.today?.localDay {
-                if facts.entry.isSample {
-                    confirmationLabel
-                } else {
-                    Button(intent: WaqarConfirmPrayerIntent(prayerName: prayer.name, localDay: day)) {
-                        confirmationLabel
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("widget.approvedPrayer.confirm")
-                    .accessibilityHint("يسجل أنك أديت الصلاة، دون فتح التطبيق")
-                }
-            }
             if let next {
                 Text("التالية: \(next.name) \(facts.clock(next.time) ?? "")")
                     .font(.system(size: compact ? 10 : 12))
@@ -125,19 +113,6 @@ struct WaqarApprovedPrayerWidgetView: View {
             }
             Spacer(minLength: 0)
         }
-    }
-
-    private var confirmationLabel: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "xmark.circle.fill")
-                .foregroundStyle(Color(red: 0.72, green: 0.42, blue: 0.39))
-            Text("صليتها؟").font(.system(size: 15, weight: .bold))
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, compact ? 10 : 16)
-        .frame(maxWidth: .infinity, minHeight: 43)
-        .background(pill, in: Capsule())
-        .contentShape(Capsule())
     }
 
     private func confirmed(_ current: WaqarPrayerWidgetTime,
