@@ -9,31 +9,31 @@ struct RamadanScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @ObservedObject private var store = WaqarRamadanStore.shared
     private typealias P = WaqarHorizonPalette
+    private typealias R = WaqarRamadanTheme
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 14) {
+                WaqarRamadanBand(height: 54)
+                    .padding(.horizontal, -16)
                 if let ramadan = WaqarRamadan.day(now: .now, timeZone: session.currentTimeZone) {
                     fastingBoard(day: ramadan.day)
-                    plan(day: ramadan.day, year: ramadan.year)
                     checklist(day: ramadan.day, year: ramadan.year)
+                    plan(day: ramadan.day, year: ramadan.year)
                 } else {
                     beforeRamadan
                     plan(day: nil, year: nil)
                 }
                 if let dua = WaqarRamadan.iftarDua { duaCard(dua) }
-                Text("لا يوجد وقت «إمساك» رسمي في تقويم أم القرى؛ السحور ينتهي بأذان الفجر. المواقيت محسوبة لمدينتك.")
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .fixedSize(horizontal: false, vertical: true)
+                WaqarRamadanBand(height: 38, bottom: true)
+                    .padding(.horizontal, -16)
             }
-            .foregroundStyle(P.ink)
+            .foregroundStyle(R.ink)
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.bottom, 0)
         }
-        .background(P.page.ignoresSafeArea())
+        .background { WaqarRamadanPaper().ignoresSafeArea() }
+        .environment(\.colorScheme, .light)
         .navigationTitle("رمضان")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -41,75 +41,82 @@ struct RamadanScreen: View {
     // MARK: - Countdown
 
     @ViewBuilder private func fastingBoard(day: Int) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            if let phase = WaqarRamadan.phase(now: context.date, days: session.days, timeZone: session.currentTimeZone) {
-                WaqarRamadanNight {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("رمضان · اليوم \(WaqarArabic.digits(day)) · \(phase.title)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color(hex: 0xE3C995))
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+        WaqarRamadanArch(title: "رمضان مبارك", subtitle: "اليوم \(WaqarArabic.digits(day)) من رمضان") {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                if let phase = WaqarRamadan.phase(now: context.date, days: session.days, timeZone: session.currentTimeZone) {
+                    VStack(spacing: 4) {
+                        Text(phase.countdownLabel)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(R.goldLight)
                         Text(WaqarRamadan.countdown(to: phase.target, now: context.date))
-                            .font(WaqarBrandFont.numbers(size: 44, relativeTo: .largeTitle, weight: .bold,
-                                                         fallback: .system(size: 44, weight: .bold)))
+                            .font(WaqarBrandFont.numbers(size: 38, relativeTo: .largeTitle, weight: .bold,
+                                                         fallback: .system(size: 38, weight: .bold)))
                             .environment(\.layoutDirection, .leftToRight)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
                             .accessibilityIdentifier("ramadan.countdown")
-                        Text(phase.countdownLabel).font(.subheadline).opacity(0.9)
-                        HStack(spacing: 8) {
-                            timeBox("السحور ينتهي (الفجر)", session.today?.times[.fajr])
-                            timeBox("الإفطار (المغرب)", session.today?.times[.maghrib])
-                        }
                         if let fraction = phase.fastFraction {
                             ProgressView(value: fraction)
-                                .tint(Color(hex: 0xE3C995))
+                                .tint(R.gold)
+                                .padding(.horizontal, 8)
                                 .accessibilityLabel("مضى من الصيام")
                                 .accessibilityValue(WaqarArabic.digits(Int(fraction * 100)) + "%")
                         }
+                        HStack {
+                            Text("الفجر " + clock(session.today?.times[.fajr]))
+                            Spacer()
+                            Text("المغرب " + clock(session.today?.times[.maghrib]))
+                        }
+                        .font(.caption2)
+                        .opacity(0.85)
+                        .padding(.horizontal, 8)
                     }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    Text(WaqarPrayerEmptyMessage.text(for: session))
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
                 }
-                .accessibilityElement(children: .combine)
-            } else {
-                Text(WaqarPrayerEmptyMessage.text(for: session))
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .waqarHorizonCard(radius: 22)
             }
         }
     }
 
-    private func timeBox(_ title: String, _ time: Date?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption2).opacity(0.8)
-            Text(time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "—")
-                .font(.title3.weight(.bold))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
-        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    private func clock(_ time: Date?) -> String {
+        time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "—"
     }
 
     @ViewBuilder private var beforeRamadan: some View {
         if let until = WaqarRamadan.untilRamadan(now: .now, timeZone: session.currentTimeZone) {
-            WaqarRamadanNight {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("رمضان \(WaqarArabic.digits(until.start.year)) هـ")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color(hex: 0xE3C995))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    Text(WaqarHijriCalendar.distance(until.days))
-                        .font(.largeTitle.weight(.bold))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    Text("يبدأ \(WaqarHijriCalendar(timeZone: session.currentTimeZone).gregorianText(until.start.date)) وفق تقويم أم القرى. عند دخوله يظهر هنا عدّاد الإفطار وقائمة اليوم، وتتحوّل الرئيسية.")
-                        .font(.footnote)
-                        .opacity(0.9)
-                        .fixedSize(horizontal: false, vertical: true)
+            let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
+            WaqarRamadanArch(title: "رمضان كريم",
+                             subtitle: "رمضان \(WaqarArabic.digits(until.start.year)) هـ · يبدأ \(model.gregorianText(until.start.date))") {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let left = max(0, Int(model.calendar.startOfDay(for: until.start.date).timeIntervalSince(context.date)))
+                    HStack(spacing: 6) {
+                        unit(left / 86_400, "يوم")
+                        unit(left / 3_600 % 24, "ساعة")
+                        unit(left / 60 % 60, "دقيقة")
+                        unit(left % 60, "ثانية")
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
                 }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityLabel("رمضان بعد " + WaqarHijriCalendar.distance(until.days))
             .accessibilityIdentifier("ramadan.until")
         }
+    }
+
+    private func unit(_ value: Int, _ label: String) -> some View {
+        VStack(spacing: 0) {
+            Text(WaqarArabic.digits(value))
+                .font(WaqarBrandFont.numbers(size: 20, relativeTo: .title3, weight: .bold,
+                                             fallback: .system(size: 20, weight: .bold)))
+                .foregroundStyle(R.goldLight)
+            Text(label).font(.caption2).opacity(0.85)
+        }
+        .frame(width: 54)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(R.gold.opacity(0.6), lineWidth: 1))
     }
 
     // MARK: - Khatma plan
@@ -118,7 +125,7 @@ struct RamadanScreen: View {
         let per = WaqarRamadan.pagesPerDay(plan: store.plan)
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("خطة الختمة").font(.headline)
+                Text("✿ خطة الختمة").font(.headline).foregroundStyle(R.blueDeep)
                 Spacer()
                 Text("\(WaqarArabic.digits(Int(per.rounded()))) صفحة يوميًا").font(.caption).foregroundStyle(P.muted)
             }
@@ -149,16 +156,16 @@ struct RamadanScreen: View {
                     } label: {
                         Text("ابدأ")
                             .font(.subheadline.weight(.bold))
-                            .foregroundStyle(P.onAccent)
+                            .foregroundStyle(R.cream)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
-                            .background(P.accent, in: Capsule())
+                            .background(R.blue, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("ابدأ ورد اليوم من الصفحة \(WaqarArabic.digits(wird.from))")
                 }
                 ProgressView(value: min(1, Double(doneDays) / 30))
-                    .tint(P.accent)
+                    .tint(R.blue)
                     .accessibilityLabel("أيام الورد المكتملة")
                     .accessibilityValue("\(WaqarArabic.digits(doneDays)) من 30")
             } else {
@@ -169,7 +176,7 @@ struct RamadanScreen: View {
             }
         }
         .padding(16)
-        .waqarHorizonCard(radius: 22)
+        .waqarRamadanCard()
     }
 
     // MARK: - Today
@@ -177,7 +184,7 @@ struct RamadanScreen: View {
     private func checklist(day: Int, year: Int) -> some View {
         let todayKey = WaqarPrayerDay.dayString(for: .now, timeZone: session.currentTimeZone)
         return VStack(alignment: .leading, spacing: 0) {
-            Text("يومك").font(.headline).padding(.bottom, 6)
+            Text("✿ يومك").font(.headline).foregroundStyle(R.blueDeep).padding(.bottom, 6)
             checkRow("صيام اليوم", detail: "يُستخدم لتذكير الإفطار إن فعّلته",
                      isOn: session.fastingDays.contains(todayKey), id: "ramadan.fasting") {
                 session.setFasting(!session.fastingDays.contains(todayKey), onLocalDay: todayKey)
@@ -192,7 +199,7 @@ struct RamadanScreen: View {
             }
         }
         .padding(16)
-        .waqarHorizonCard(radius: 22)
+        .waqarRamadanCard()
     }
 
     private func checkRow(_ title: String, detail: String, isOn: Bool, id: String, action: @escaping () -> Void) -> some View {
@@ -200,7 +207,7 @@ struct RamadanScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.title2)
-                    .foregroundStyle(isOn ? P.accent : Color(hex: 0xC9D6D1))
+                    .foregroundStyle(isOn ? R.blue : R.gold.opacity(0.6))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.body.weight(.semibold))
                     Text(detail).font(.caption).foregroundStyle(P.muted)
@@ -217,21 +224,30 @@ struct RamadanScreen: View {
     }
 
     private func duaCard(_ text: String) -> some View {
-        VStack(spacing: 6) {
-            Text("دعاء الإفطار").font(.caption.weight(.bold)).foregroundStyle(P.goldInk)
+        VStack(spacing: 8) {
+            Image(systemName: "moon.stars.fill")
+                .font(.title3)
+                .foregroundStyle(R.gold)
+                .padding(.top, 16)
+                .accessibilityHidden(true)
+            Text("✿ دعاء الإفطار ✿").font(.caption.weight(.bold)).foregroundStyle(R.goldLight)
             Text(text)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(Color(light: 0x173B32, dark: 0xEEE8DF))
+                .foregroundStyle(R.cream)
                 .multilineTextAlignment(.center)
                 .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
             // المصدر يُعرض في «الحقوق والتراخيص» فقط (owner, 2026-11-04).
         }
         .frame(maxWidth: .infinity)
-        .padding(16)
-        .background(LinearGradient(colors: [Color(light: 0xFBF6E8, dark: 0x2A251D), Color(light: 0xF0E5CB, dark: 0x221E18)],
-                                   startPoint: .top, endPoint: .bottom),
-                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 18)
+        .background(R.blue, in: UnevenRoundedRectangle(topLeadingRadius: 120, bottomLeadingRadius: 18,
+                                                        bottomTrailingRadius: 18, topTrailingRadius: 120, style: .continuous))
+        .padding(4)
+        .overlay(UnevenRoundedRectangle(topLeadingRadius: 124, bottomLeadingRadius: 22,
+                                        bottomTrailingRadius: 22, topTrailingRadius: 124, style: .continuous)
+            .strokeBorder(R.gold, lineWidth: 2))
         .accessibilityElement(children: .combine)
     }
 }

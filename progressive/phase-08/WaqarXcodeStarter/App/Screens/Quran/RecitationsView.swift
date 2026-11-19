@@ -15,6 +15,7 @@ import WaqarQuranCore
 struct RecitationsView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var listening: WaqarListening
+    @EnvironmentObject private var router: WaqarRouter
     /// One playback session across Quran Home, reciters, favourites, downloads and this index.
     /// A second StateObject player would lose the active recitation on navigation.
     private var player: WaqarRecitationPlayer { listening.player }
@@ -79,7 +80,11 @@ struct RecitationsView: View {
         .sheet(isPresented: $showFullPlayer) { fullPlayer }
         .task { await loadDownloads() }
         // Leaving the index must not stop playback from the Quran Home/shared player.
-        .onDisappear { sleepTask?.cancel() }
+        .onAppear { router.presentPlayerHere = { showFullPlayer = true } }
+        .onDisappear {
+            sleepTask?.cancel()
+            router.presentPlayerHere = nil
+        }
         .onChange(of: player.state) { _, state in if state == .finished { playbackFinished() } }
         .alert("تعذّر التنزيل", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("حسنًا", role: .cancel) { }
@@ -574,7 +579,7 @@ struct RecitationsView: View {
     // MARK: - Mini player
 
     @ViewBuilder private var miniPlayer: some View {
-        if let id = player.currentTrackID, let track = trackFromID(id) {
+        if !WaqarTabAccessory.isAvailable, let id = player.currentTrackID, let track = trackFromID(id) {
             VStack(spacing: 6) {
                 if player.duration > 0 {
                     ProgressView(value: min(player.position, player.duration), total: player.duration)
