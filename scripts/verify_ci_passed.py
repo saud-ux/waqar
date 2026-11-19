@@ -26,8 +26,9 @@ import urllib.request
 
 REPO = os.environ.get('GITHUB_REPOSITORY', 'saud-ux/waqar')
 WORKFLOW = 'ios-ci.yml'
-# Upload-only workflows (testflight-<n>-upload.yml) send an already-built archive and change no app code.
-DOCS_ONLY = ('docs/', 'README.md', '.github/workflows/testflight-')
+# Upload-only workflows (testflight-<n>-upload.yml) send an already-built archive and change no app code;
+# their pins live in scripts/check_release_config.py.
+DOCS_ONLY = ('docs/', 'README.md', '.github/workflows/testflight-', 'scripts/check_release_config.py')
 
 
 def git(*args: str) -> str:
