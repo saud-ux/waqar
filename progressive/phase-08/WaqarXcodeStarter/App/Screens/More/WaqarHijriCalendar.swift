@@ -42,10 +42,9 @@ struct WaqarHijriCalendar {
 
     static let offsetKey = "waqar.hijri.dayOffset"
     static let offsetRange = -2...2
-    /// The saved correction, clamped; 0 means «حسب تقويم أم القرى».
-    static var savedOffset: Int {
-        min(max(UserDefaults.standard.integer(forKey: offsetKey), offsetRange.lowerBound), offsetRange.upperBound)
-    }
+    /// Always 0: every Hijri date follows the Umm al-Qura calendar. The manual «ضبط التاريخ الهجري»
+    /// correction was removed (owner, 2026-11-19, D72), so a correction saved before is ignored.
+    static var savedOffset: Int { 0 }
 
     init(timeZone: TimeZone, dayOffset: Int = WaqarHijriCalendar.savedOffset) {
         self.dayOffset = dayOffset
@@ -155,11 +154,10 @@ struct WaqarHijriCalendarView: View {
     @EnvironmentObject private var session: WaqarSession
     @State private var offset = 0
     @State private var selected: WaqarHijriCalendar.Day?
-    @AppStorage(WaqarHijriCalendar.offsetKey) private var hijriOffset = 0
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
-        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone, dayOffset: hijriOffset)
+        let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
         let today = model.day(.now)
         let month = model.month(containing: .now, offset: offset)
         let pick = selected ?? today
@@ -169,13 +167,6 @@ struct WaqarHijriCalendarView: View {
                 grid(model, month, today: today)
                 dayInfo(model, pick, today: today)
                 upcoming(model)
-                adjustment
-                Text("وفق تقويم أم القرى. قد تختلف بداية الشهر بيوم عن إعلان رؤية الهلال، خصوصًا رمضان والعيدين.")
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 12)
             }
             .foregroundStyle(P.ink)
             .padding(.horizontal, 14)
@@ -185,31 +176,6 @@ struct WaqarHijriCalendarView: View {
         .navigationTitle("التقويم الهجري")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.easeOut(duration: 0.25), value: offset)
-    }
-
-    /// D29: one correction for every Hijri date in the app, for when the announced sighting differs.
-    private var adjustment: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("ضبط التاريخ الهجري").font(.headline).accessibilityAddTraits(.isHeader)
-            Picker("ضبط التاريخ الهجري", selection: Binding(
-                get: { min(max(hijriOffset, -1), 1) },
-                set: { value in withAnimation(.easeOut(duration: 0.25)) { hijriOffset = value; selected = nil } })) {
-                Text("يوم قبل").tag(-1)
-                Text("أم القرى").tag(0)
-                Text("يوم بعد").tag(1)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("calendar.offset")
-            Text(hijriOffset == 0
-                 ? "إذا أُعلنت رؤية الهلال بخلاف تقويم أم القرى، عدّل التاريخ هنا. يُطبَّق على كل التطبيق."
-                 : "التاريخ معدّل \(hijriOffset > 0 ? "بيوم بعد" : "بيوم قبل") تقويم أم القرى في كل التطبيق. أرجعه إلى «أم القرى» بعد نهاية الشهر إن لزم.")
-                .font(.caption)
-                .foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .waqarHorizonCard(radius: 22)
     }
 
     private func monthHeader(_ model: WaqarHijriCalendar, _ month: WaqarHijriCalendar.Month) -> some View {
