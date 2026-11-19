@@ -825,11 +825,6 @@ struct PrayerSoundInfoView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.soundNotifications")
-
-                PrayerSettingsInfoPanel(
-                    title: "لماذا ليس الأذان كاملًا؟",
-                    bodyText: "لا يسمح iOS بصوت إشعار أطول من 30 ثانية، ولا يشغّل التطبيق صوتًا وهو مغلق إلا مع الإشعار. لا يُسمع الصوت إذا كان الجوال على الصامت أو في وضع تركيز.",
-                    symbol: "info.circle")
             }
             .padding(16)
         }
