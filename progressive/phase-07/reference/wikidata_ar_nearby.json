@@ -660,7 +660,7055 @@
   "100345": [],
   "100347": [],
   "100353": [],
-  "100357": []
+  "100357": [],
+  "100363": [],
+  "100375": [],
+  "100385": [
+   {
+    "qid": "Q97291607",
+    "ar": "ظهران الجنوب",
+    "en": "Dhahran Al Janub",
+    "distance_km": 1.24
+   },
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 3.29
+   }
+  ],
+  "100386": [
+   {
+    "qid": "Q25059012",
+    "ar": "جبل نطفاء",
+    "en": "Jabal Natfa'",
+    "distance_km": 1.75
+   },
+   {
+    "qid": "Q125421896",
+    "ar": "جبل فرواع",
+    "en": "Jabal Ferwa",
+    "distance_km": 2.84
+   },
+   {
+    "qid": "Q125421896",
+    "ar": "جبل فرواع",
+    "en": "Jabal Ferwa",
+    "distance_km": 2.84
+   },
+   {
+    "qid": "Q20381318",
+    "ar": "جبل مشرف",
+    "en": "Jabal Moushref",
+    "distance_km": 2.88
+   }
+  ],
+  "100396": [],
+  "100407": [
+   {
+    "qid": "Q30279834",
+    "ar": "مستشفى عسير المركزي",
+    "en": "Asir Central Hospital",
+    "distance_km": 2.1
+   },
+   {
+    "qid": "Q138055610",
+    "ar": "جامع زيد بن ثابت",
+    "en": "Zaid Ibn Thabit Mosque",
+    "distance_km": 2.38
+   },
+   {
+    "qid": "Q190948",
+    "ar": "أبها",
+    "en": "Abha",
+    "distance_km": 3.52
+   },
+   {
+    "qid": "Q22689176",
+    "ar": "قرية المفتاحة",
+    "en": "Al-Muftaha Village",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q111458826",
+    "ar": "أويو 595 أعالي للوحدات السكنية",
+    "en": "Aali For Residental Units",
+    "distance_km": 4.32
+   },
+   {
+    "qid": "Q20411175",
+    "ar": "جامعة الملك خالد",
+    "en": "Jāmiʻat al-Malik Khālid",
+    "distance_km": 4.59
+   },
+   {
+    "qid": "Q4120210",
+    "ar": "مدينة الأمير محمد بن عبد العزيز الرياضية",
+    "en": "Prince Mohammed bin Abdul Aziz Stadium",
+    "distance_km": 4.62
+   }
+  ],
+  "100413": [],
+  "100418": [],
+  "100419": [],
+  "100423": [
+   {
+    "qid": "Q138111199",
+    "ar": "مسجد أبو بكر الصديق",
+    "en": "Abu baker Assedek Mosque",
+    "distance_km": 1.41
+   },
+   {
+    "qid": "Q64729502",
+    "ar": "آل عليان",
+    "en": "Al Olayyan (Al-Alian)",
+    "distance_km": 2.04
+   }
+  ],
+  "100463": [],
+  "100494": [],
+  "100508": [],
+  "100529": [],
+  "100530": [],
+  "100631": [],
+  "100642": [],
+  "100649": [],
+  "100669": [],
+  "100696": [
+   {
+    "qid": "Q8076331",
+    "ar": "عروة",
+    "en": "`Urwah",
+    "distance_km": 1.52
+   },
+   {
+    "qid": "Q71663817",
+    "ar": "بستان المستظل",
+    "en": "Boustan Mostazal",
+    "distance_km": 2.86
+   },
+   {
+    "qid": "Q12242782",
+    "ar": "مسجد المنارتين",
+    "en": "Manartain mosque",
+    "distance_km": 2.94
+   },
+   {
+    "qid": "Q276569",
+    "ar": "مسجد قباء",
+    "en": "Quba Mosque",
+    "distance_km": 2.99
+   },
+   {
+    "qid": "Q14921963",
+    "ar": "مسجد الجمعة",
+    "en": "Al Jum'ah Mosque",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q16125703",
+    "ar": "مسجد عتبان بن مالك",
+    "en": "Mosque of Atban Bin Malik",
+    "distance_km": 3.22
+   },
+   {
+    "qid": "Q138078570",
+    "ar": "عالیة مول مسجد",
+    "en": "Aliat Mall Masjid",
+    "distance_km": 3.51
+   },
+   {
+    "qid": "Q4705033",
+    "ar": "العوالي",
+    "en": "Al `Awali",
+    "distance_km": 3.57
+   },
+   {
+    "qid": "Q138056712",
+    "ar": "مسجد السقيا",
+    "en": "Masjid al-Suqyā ( )",
+    "distance_km": 3.66
+   },
+   {
+    "qid": "Q12242742",
+    "ar": "مسجد السقيا",
+    "en": "Mosque of Al-Saqiya",
+    "distance_km": 3.72
+   },
+   {
+    "qid": "Q12183415",
+    "ar": "محطة المدينة المنورة",
+    "en": "Medina railway station",
+    "distance_km": 3.75
+   },
+   {
+    "qid": "Q5701241",
+    "ar": "متحف سكة الحجاز",
+    "en": "Hejaz Railway Museum",
+    "distance_km": 3.75
+   },
+   {
+    "qid": "Q16122194",
+    "ar": "باب العنبرية",
+    "en": "Bab al-Anbariyya",
+    "distance_km": 3.79
+   },
+   {
+    "qid": "Q12242767",
+    "ar": "مسجد العنبرية",
+    "en": "Amberiye Mosque",
+    "distance_km": 3.79
+   },
+   {
+    "qid": "Q65121306",
+    "ar": "متحف المدينة المنورة",
+    "en": "Al-Madinah Museum",
+    "distance_km": 3.8
+   },
+   {
+    "qid": "Q20413031",
+    "ar": "جبل الأصيفرين",
+    "en": "Alasytrayn",
+    "distance_km": 3.88
+   },
+   {
+    "qid": "Q12195487",
+    "ar": "بئر غرس",
+    "en": "Gharas Well",
+    "distance_km": 4.19
+   },
+   {
+    "qid": "Q67173013",
+    "ar": "مسجد عمر بن الخطاب",
+    "en": "Omar Bin Al-Khattab Mosque",
+    "distance_km": 4.25
+   },
+   {
+    "qid": "Q4670723",
+    "ar": "أبيار علي,المدينة المنورة",
+    "en": "Abyar 'Ali",
+    "distance_km": 4.26
+   },
+   {
+    "qid": "Q2089011",
+    "ar": "حصار المدينة المنورة خلال الحرب العالمية الأولى",
+    "en": "Siege of Medina",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q3079892",
+    "ar": "غزوة بني قينقاع",
+    "en": "Invasion of Banu Qaynuqa",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q3656325",
+    "ar": "معركة المدينة المنورة",
+    "en": "Battle of Medina",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q826083",
+    "ar": "غزوة الخندق",
+    "en": "Battle of the Trench",
+    "distance_km": 4.29
+   },
+   {
+    "qid": "Q138061218",
+    "ar": "المسجد الأبيض",
+    "en": "The White Mosque",
+    "distance_km": 4.3
+   },
+   {
+    "qid": "Q138075445",
+    "ar": "الشیخ محمد امین ،مسجد عبد الرحیم عویضۃ",
+    "en": "Masjid Abdul-Rahim Awaiza, AL Shaikh Muhammad Amin",
+    "distance_km": 4.33
+   },
+   {
+    "qid": "Q12242769",
+    "ar": "مسجد الغمامة",
+    "en": "Mosque of Al-Ghamama",
+    "distance_km": 4.42
+   },
+   {
+    "qid": "Q53825710",
+    "ar": "مسجد أبي بكر الصديق",
+    "en": "Abu Bakr Mosque",
+    "distance_km": 4.43
+   },
+   {
+    "qid": "Q138059900",
+    "ar": "المسجد الأحمر",
+    "en": "The Red Masjid",
+    "distance_km": 4.48
+   },
+   {
+    "qid": "Q16125593",
+    "ar": "مسجد بني بياضة",
+    "en": "Bani Bayadhah Mosque",
+    "distance_km": 4.48
+   },
+   {
+    "qid": "Q107213383",
+    "ar": "المعرض والمتحف الدولي للسيرة النبوية والحضارة الإسلامية",
+    "en": "The International Fair and Museum of the Prophet's Biography and Islamic Civilization",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q138069374",
+    "ar": "مسجد الجربوع",
+    "en": "AL JARBOU MOSQUE",
+    "distance_km": 4.64
+   },
+   {
+    "qid": "Q138085789",
+    "ar": "مسجد الهدى",
+    "en": "(masjid al huda)",
+    "distance_km": 4.66
+   },
+   {
+    "qid": "Q138054545",
+    "ar": "مسجد الرضوان",
+    "en": "Radwan Mosque",
+    "distance_km": 4.66
+   },
+   {
+    "qid": "Q18020657",
+    "ar": "مسجد الفقير",
+    "en": "Al-Fuqair Mosque",
+    "distance_km": 4.67
+   },
+   {
+    "qid": "Q12204887",
+    "ar": "جبل عير",
+    "en": "Ayr Mountain",
+    "distance_km": 4.7
+   },
+   {
+    "qid": "Q138061997",
+    "ar": "مسجد الرفاعي",
+    "en": "Masjed Alrefaei",
+    "distance_km": 4.76
+   },
+   {
+    "qid": "Q12244806",
+    "ar": "مكتبة عارف حكمت",
+    "en": "Maktabat ʻĀrif Ḥikmat",
+    "distance_km": 4.76
+   },
+   {
+    "qid": "Q22687972",
+    "ar": "دار أبو أيوب الأنصاري",
+    "en": "Abu Ayyub al-Ansari house",
+    "distance_km": 4.76
+   },
+   {
+    "qid": "Q12186187",
+    "ar": "الحجرة الشريفة",
+    "en": "Sacred Prophetic Chamber",
+    "distance_km": 4.79
+   },
+   {
+    "qid": "Q727042",
+    "ar": "القبة الخضراء",
+    "en": "Green Dome",
+    "distance_km": 4.79
+   },
+   {
+    "qid": "Q12244788",
+    "ar": "مكتبة المسجد النبوي",
+    "en": "Maktabat al-Masjid al-Nabawī al-Sharīf",
+    "distance_km": 4.82
+   },
+   {
+    "qid": "Q486080",
+    "ar": "المسجد النبوي",
+    "en": "Prophet's Mosque",
+    "distance_km": 4.84
+   },
+   {
+    "qid": "Q16125601",
+    "ar": "مسجد بني حرام",
+    "en": "Mosque of Bani Haram",
+    "distance_km": 4.93
+   },
+   {
+    "qid": "Q35484",
+    "ar": "المدينة المنورة",
+    "en": "Medina",
+    "distance_km": 4.97
+   },
+   {
+    "qid": "Q154204",
+    "ar": "البقيع",
+    "en": "Al-Baqi'",
+    "distance_km": 4.98
+   }
+  ],
+  "100697": [],
+  "100741": [],
+  "100742": [],
+  "100743": [
+   {
+    "qid": "Q4703525",
+    "ar": "البديع والقرفي",
+    "en": "Al Badi'",
+    "distance_km": 2.97
+   },
+   {
+    "qid": "Q119477862",
+    "ar": "الخضراء الجنوبية",
+    "en": "Al Khadra al Janubiyah",
+    "distance_km": 4.67
+   },
+   {
+    "qid": "Q97290977",
+    "ar": "أبو عريش",
+    "en": "Abu `Arish",
+    "distance_km": 4.89
+   }
+  ],
+  "100795": [],
+  "100813": [],
+  "100831": [],
+  "100848": [],
+  "100886": [],
+  "100887": [],
+  "100909": [],
+  "100940": [],
+  "100966": [],
+  "100985": [],
+  "100991": [
+   {
+    "qid": "Q12185747",
+    "ar": "محافظة الجموم",
+    "en": "Al Jumum governorate",
+    "distance_km": 1.35
+   },
+   {
+    "qid": "Q4670358",
+    "ar": "أبو شعيب",
+    "en": "Abu Shu`ayb",
+    "distance_km": 2.36
+   },
+   {
+    "qid": "Q97291599",
+    "ar": "الجموم",
+    "en": "Al Jumum",
+    "distance_km": 2.52
+   },
+   {
+    "qid": "Q4804460",
+    "ar": "الشميسي (الحديبية)",
+    "en": "Ash Shumaysi",
+    "distance_km": 2.9
+   },
+   {
+    "qid": "Q4704644",
+    "ar": "القرشان",
+    "en": "Al Qirshan",
+    "distance_km": 4.21
+   }
+  ],
+  "101023": [],
+  "101032": [],
+  "101033": [
+   {
+    "qid": "Q32214082",
+    "ar": "وادي وساع",
+    "en": "Wādī Wasah",
+    "distance_km": 4.95
+   }
+  ],
+  "101069": [],
+  "101075": [
+   {
+    "qid": "Q12250506",
+    "ar": "وادي الصفراء",
+    "en": "As Safra'",
+    "distance_km": 2.84
+   }
+  ],
+  "101084": [
+   {
+    "qid": "Q4704215",
+    "ar": "شعب الخرابة",
+    "en": "Al Kharabah",
+    "distance_km": 3.25
+   }
+  ],
+  "101091": [
+   {
+    "qid": "Q138110704",
+    "ar": "مسجد الميز",
+    "en": "Masjid Al Muizz",
+    "distance_km": 4.91
+   }
+  ],
+  "101100": [
+   {
+    "qid": "Q12200639",
+    "ar": "محافظة بيش",
+    "en": "Baish governorate",
+    "distance_km": 3.54
+   }
+  ],
+  "101115": [],
+  "101130": [
+   {
+    "qid": "Q68040993",
+    "ar": "ﻏﺪﻳﺮ ﺧﻢ",
+    "en": "Ghadir Khumm",
+    "distance_km": 4.71
+   }
+  ],
+  "101131": [
+   {
+    "qid": "Q138052910",
+    "ar": "جامع بن سيف",
+    "en": "masjid mosque",
+    "distance_km": 2.09
+   },
+   {
+    "qid": "Q4703953",
+    "ar": "الحلقة",
+    "en": "Al Halaqah",
+    "distance_km": 2.93
+   },
+   {
+    "qid": "Q138098633",
+    "ar": "مسجد نورة آل مقبل",
+    "en": "Noura AlMuqbil Mosque Masjid",
+    "distance_km": 3.04
+   },
+   {
+    "qid": "Q138299146",
+    "ar": "نادي عكاظ الرياضي",
+    "en": "Okadh Sport Club Stadium",
+    "distance_km": 4.06
+   }
+  ],
+  "101145": [],
+  "101147": [],
+  "101180": [
+   {
+    "qid": "Q65040812",
+    "ar": "محافظة الحرث",
+    "en": "Al Harth governorate",
+    "distance_km": 4.15
+   }
+  ],
+  "101190": [],
+  "101193": [],
+  "101194": [
+   {
+    "qid": "Q32206909",
+    "ar": "وادي جيزان",
+    "en": "Wādī Jīzān",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q4704184",
+    "ar": "الكواهلة (جيزان)",
+    "en": "Al Kawahilah",
+    "distance_km": 3.36
+   },
+   {
+    "qid": "Q4704944",
+    "ar": "الواصلي",
+    "en": "Al Wasili",
+    "distance_km": 3.68
+   },
+   {
+    "qid": "Q4704411",
+    "ar": "الموسم (جازان)",
+    "en": "Al Mayasam",
+    "distance_km": 4.26
+   }
+  ],
+  "101208": [
+   {
+    "qid": "Q4802979",
+    "ar": "السيل الصغير",
+    "en": "As Sayl as Saghir",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q7675935",
+    "ar": "قاعدة الملك فهد الجوية",
+    "en": "Taif Air Base",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q2876136",
+    "ar": "مطار الطائف الدولي",
+    "en": "Ta’if Regional Airport",
+    "distance_km": 4.6
+   },
+   {
+    "qid": "Q4120519",
+    "ar": "الحوية",
+    "en": "Al Hawiyah",
+    "distance_km": 4.7
+   },
+   {
+    "qid": "Q4120519",
+    "ar": "الحوية",
+    "en": "Al Hawiyah",
+    "distance_km": 4.7
+   }
+  ],
+  "101209": [],
+  "101280": [
+   {
+    "qid": "Q138056761",
+    "ar": "جامع أبي ذر الغفاري",
+    "en": "Mosque of Abu Zarr Al-Ghafari",
+    "distance_km": 0.14
+   },
+   {
+    "qid": "Q6722077",
+    "ar": "التويثير",
+    "en": "At-Tuwaitheer",
+    "distance_km": 0.7
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 0.91
+   },
+   {
+    "qid": "Q6757027",
+    "ar": "جبل الشعبة",
+    "en": "Al-Shu'ba Mountain",
+    "distance_km": 0.91
+   },
+   {
+    "qid": "Q12204761",
+    "ar": "جبل القارة",
+    "en": "Al-Qarah Mountain",
+    "distance_km": 0.91
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 1.67
+   },
+   {
+    "qid": "Q138057837",
+    "ar": "جامع السيدة الزهراء",
+    "en": "Al-Sayeda Al-Zahra Mosque",
+    "distance_km": 3.1
+   },
+   {
+    "qid": "Q138061703",
+    "ar": "جامع أبو بكر الصديق",
+    "en": "Abu Bakr Al-Siddiq Mosque",
+    "distance_km": 3.96
+   },
+   {
+    "qid": "Q7379131",
+    "ar": "الرميلة",
+    "en": "Rumailah",
+    "distance_km": 4.61
+   }
+  ],
+  "101287": [],
+  "101335": [],
+  "101363": [],
+  "101381": [],
+  "101389": [],
+  "101390": [],
+  "101399": [],
+  "101412": [
+   {
+    "qid": "Q138055110",
+    "ar": "محطة البستان",
+    "en": "Al Bustan Gas Station",
+    "distance_km": 2.18
+   },
+   {
+    "qid": "Q97291227",
+    "ar": "المذنب",
+    "en": "Al Mithnab",
+    "distance_km": 2.91
+   },
+   {
+    "qid": "Q31875194",
+    "ar": "محافظة المذنب",
+    "en": "Al Mithnab governorate",
+    "distance_km": 3.03
+   }
+  ],
+  "101433": [
+   {
+    "qid": "Q4831984",
+    "ar": "الزلال",
+    "en": "Az Zilal",
+    "distance_km": 1.86
+   },
+   {
+    "qid": "Q4703969",
+    "ar": "الحميمة",
+    "en": "Al Hamimah",
+    "distance_km": 3.43
+   },
+   {
+    "qid": "Q4703969",
+    "ar": "الحميمة",
+    "en": "Al Hamimah",
+    "distance_km": 3.44
+   },
+   {
+    "qid": "Q4703545",
+    "ar": "البرابر",
+    "en": "Al Barabir",
+    "distance_km": 3.56
+   }
+  ],
+  "101441": [
+   {
+    "qid": "Q12202068",
+    "ar": "تبالة",
+    "en": "Tabalah",
+    "distance_km": 3.07
+   }
+  ],
+  "101468": [],
+  "101487": [
+   {
+    "qid": "Q32195970",
+    "ar": "وادي الخنقة",
+    "en": "Wādī al Khanaqah",
+    "distance_km": 0.87
+   }
+  ],
+  "101496": [
+   {
+    "qid": "Q9355235",
+    "ar": "طيب اسم",
+    "en": "Tayyib Al-Ism",
+    "distance_km": 0.35
+   }
+  ],
+  "101537": [
+   {
+    "qid": "Q16122321",
+    "ar": "جبل مرير",
+    "en": "Jabal Mareer",
+    "distance_km": 4.29
+   },
+   {
+    "qid": "Q56155567",
+    "ar": "جبل سميعة",
+    "en": "Jabal Same`iaah",
+    "distance_km": 4.78
+   }
+  ],
+  "101538": [
+   {
+    "qid": "Q20381318",
+    "ar": "جبل مشرف",
+    "en": "Jabal Moushref",
+    "distance_km": 3.6
+   }
+  ],
+  "101545": [],
+  "101557": [],
+  "101558": [
+   {
+    "qid": "Q32138663",
+    "ar": "شعيب مليح",
+    "en": "Malaḩ",
+    "distance_km": 3.48
+   }
+  ],
+  "101574": [],
+  "101603": [
+   {
+    "qid": "Q138095061",
+    "ar": "مسجد زميع رحمه الله",
+    "en": "Zeemeigh mosque",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q730673",
+    "ar": "جبال عسير",
+    "en": "Asir Mountains",
+    "distance_km": 4.88
+   }
+  ],
+  "101610": [
+   {
+    "qid": "Q85760574",
+    "ar": "سد فروان",
+    "en": "Farwan dam",
+    "distance_km": 4.9
+   }
+  ],
+  "101615": [],
+  "101617": [
+   {
+    "qid": "Q119478263",
+    "ar": "القمري",
+    "en": "Alqumri",
+    "distance_km": 4.61
+   }
+  ],
+  "101637": [],
+  "101640": [],
+  "101641": [],
+  "101668": [],
+  "101671": [],
+  "101689": [],
+  "101701": [],
+  "101705": [],
+  "101708": [],
+  "101713": [],
+  "101714": [],
+  "101716": [],
+  "101718": [
+   {
+    "qid": "Q4704618",
+    "ar": "القائم",
+    "en": "Al Qa'im",
+    "distance_km": 1.79
+   },
+   {
+    "qid": "Q138075642",
+    "ar": "مسجد العمارة",
+    "en": "Qamboura Mosque /",
+    "distance_km": 3.11
+   },
+   {
+    "qid": "Q4694901",
+    "ar": "محافظة أحد المسارحة",
+    "en": "Ahad al Masarihah governorate",
+    "distance_km": 4.18
+   }
+  ],
+  "101719": [],
+  "101721": [],
+  "101722": [
+   {
+    "qid": "Q16826687",
+    "ar": "آل عيشي",
+    "en": "Al-Ishy",
+    "distance_km": 1.41
+   },
+   {
+    "qid": "Q15178975",
+    "ar": "القهبة",
+    "en": "Al Qahab",
+    "distance_km": 1.5
+   },
+   {
+    "qid": "Q7265810",
+    "ar": "القفيل",
+    "en": "Qafeel",
+    "distance_km": 2.38
+   },
+   {
+    "qid": "Q2884439",
+    "ar": "بارق",
+    "en": "Bareq",
+    "distance_km": 2.4
+   },
+   {
+    "qid": "Q5357924",
+    "ar": "قرية ساحل",
+    "en": "Sahil",
+    "distance_km": 2.66
+   },
+   {
+    "qid": "Q12204895",
+    "ar": "جبل فقعة",
+    "en": "Faqah",
+    "distance_km": 4.04
+   },
+   {
+    "qid": "Q6843982",
+    "ar": "الميفاء",
+    "en": "Mifa",
+    "distance_km": 4.64
+   }
+  ],
+  "101723": [],
+  "101724": [
+   {
+    "qid": "Q6411791",
+    "ar": "جامعة الملك خالد",
+    "en": "King Khalid University",
+    "distance_km": 4.64
+   }
+  ],
+  "101725": [
+   {
+    "qid": "Q15236772",
+    "ar": "الخوش",
+    "en": "Khawsh",
+    "distance_km": 4.56
+   }
+  ],
+  "101726": [],
+  "101727": [
+   {
+    "qid": "Q97291025",
+    "ar": "أحد رفيدة",
+    "en": "Ahad Rafidah",
+    "distance_km": 2.98
+   },
+   {
+    "qid": "Q138100903",
+    "ar": "الصلاة",
+    "en": "Masjid Al",
+    "distance_km": 3.73
+   },
+   {
+    "qid": "Q399837",
+    "ar": "محافظة أحد رفيدة",
+    "en": "Ahad Rafidah governorate",
+    "distance_km": 4.18
+   }
+  ],
+  "101729": [
+   {
+    "qid": "Q25059036",
+    "ar": "جبال السقى",
+    "en": "Jebal As-Seqaa",
+    "distance_km": 0.28
+   }
+  ],
+  "101742": [
+   {
+    "qid": "Q32168174",
+    "ar": "شعيب المريوي",
+    "en": "Sha‘īb al Muraywī",
+    "distance_km": 3.64
+   }
+  ],
+  "101744": [
+   {
+    "qid": "Q138105288",
+    "ar": "ﻣَﺴﺠِﺪ",
+    "en": "masjid",
+    "distance_km": 3.51
+   },
+   {
+    "qid": "Q22931560",
+    "ar": "حي الجناح (عنيزة)",
+    "en": "Al Janah Neighbourhood",
+    "distance_km": 4.95
+   }
+  ],
+  "101756": [],
+  "101762": [],
+  "101770": [],
+  "101773": [],
+  "101778": [],
+  "101810": [
+   {
+    "qid": "Q27135",
+    "ar": "بيشة",
+    "en": "Bisha governorate",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q97290752",
+    "ar": "بيشة",
+    "en": "Bisha",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q598699",
+    "ar": "مطار بيشة المحلي",
+    "en": "Bisha Domestic Airport",
+    "distance_km": 2.18
+   }
+  ],
+  "101815": [],
+  "101840": [],
+  "101874": [
+   {
+    "qid": "Q20411175",
+    "ar": "جامعة الملك خالد",
+    "en": "Jāmiʻat al-Malik Khālid",
+    "distance_km": 4.62
+   }
+  ],
+  "101883": [
+   {
+    "qid": "Q4802998",
+    "ar": "السر",
+    "en": "As Sirr",
+    "distance_km": 0.0
+   }
+  ],
+  "101927": [
+   {
+    "qid": "Q79354137",
+    "ar": "جامع سيد الشهداء",
+    "en": "Sayyid Ash-Shuhada Mosque",
+    "distance_km": 0.44
+   },
+   {
+    "qid": "Q1436040",
+    "ar": "جبل أحد",
+    "en": "Mount Uhud",
+    "distance_km": 0.5
+   },
+   {
+    "qid": "Q488278",
+    "ar": "غزوة أحد",
+    "en": "Battle of Uhud",
+    "distance_km": 0.53
+   },
+   {
+    "qid": "Q16125443",
+    "ar": "مسجد الفسح",
+    "en": "Fas'h mosque",
+    "distance_km": 0.55
+   },
+   {
+    "qid": "Q12204742",
+    "ar": "جبل الرماة",
+    "en": "Al Romat Mountain",
+    "distance_km": 0.57
+   },
+   {
+    "qid": "Q19728965",
+    "ar": "مسجد بني حارثة",
+    "en": "Bani Haritsah Mosque",
+    "distance_km": 1.7
+   },
+   {
+    "qid": "Q138058926",
+    "ar": "مسجد الروضة",
+    "en": "Masjid Al Rawdha",
+    "distance_km": 1.98
+   },
+   {
+    "qid": "Q1436040",
+    "ar": "جبل أحد",
+    "en": "Mount Uhud",
+    "distance_km": 1.98
+   },
+   {
+    "qid": "Q52823962",
+    "ar": "مسجد الدرع",
+    "en": "Al-Deraa Mosque",
+    "distance_km": 2.03
+   },
+   {
+    "qid": "Q138064662",
+    "ar": "مسجد رمضان",
+    "en": "Masjid Ramdhan",
+    "distance_km": 2.22
+   },
+   {
+    "qid": "Q86495513",
+    "ar": "جمعية البر بالمدينة المنورة",
+    "en": "Bir al-Medina",
+    "distance_km": 2.63
+   },
+   {
+    "qid": "Q16125362",
+    "ar": "مسجد السجدة",
+    "en": "As-Sajadah Mosque",
+    "distance_km": 3.11
+   },
+   {
+    "qid": "Q18093374",
+    "ar": "مسجد الراية",
+    "en": "Al-Rayah Mosque",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q7636782",
+    "ar": "سلطانة",
+    "en": "Sultanah",
+    "distance_km": 3.37
+   },
+   {
+    "qid": "Q138092453",
+    "ar": "مسجد الحارثي",
+    "en": "Masjid alharthy",
+    "distance_km": 3.58
+   },
+   {
+    "qid": "Q12242695",
+    "ar": "مسجد الإجابة",
+    "en": "Al-Ijabah Mosque",
+    "distance_km": 3.81
+   },
+   {
+    "qid": "Q7447382",
+    "ar": "جبل سلع",
+    "en": "Sela",
+    "distance_km": 3.84
+   },
+   {
+    "qid": "Q12192912",
+    "ar": "المساجد السبعة",
+    "en": "The Seven Mosques",
+    "distance_km": 3.85
+   },
+   {
+    "qid": "Q35484",
+    "ar": "المدينة المنورة",
+    "en": "Medina",
+    "distance_km": 4.06
+   },
+   {
+    "qid": "Q16125601",
+    "ar": "مسجد بني حرام",
+    "en": "Mosque of Bani Haram",
+    "distance_km": 4.13
+   },
+   {
+    "qid": "Q7182798",
+    "ar": "بئر رومة",
+    "en": "Bir Rumah",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q12244788",
+    "ar": "مكتبة المسجد النبوي",
+    "en": "Maktabat al-Masjid al-Nabawī al-Sharīf",
+    "distance_km": 4.2
+   },
+   {
+    "qid": "Q108198259",
+    "ar": "جمعية الرعاية الصحية الخيرية بالمدينة المنورة",
+    "en": "Charitable Health Care Society",
+    "distance_km": 4.23
+   },
+   {
+    "qid": "Q486080",
+    "ar": "المسجد النبوي",
+    "en": "Prophet's Mosque",
+    "distance_km": 4.24
+   },
+   {
+    "qid": "Q727042",
+    "ar": "القبة الخضراء",
+    "en": "Green Dome",
+    "distance_km": 4.31
+   },
+   {
+    "qid": "Q12186187",
+    "ar": "الحجرة الشريفة",
+    "en": "Sacred Prophetic Chamber",
+    "distance_km": 4.31
+   },
+   {
+    "qid": "Q12244806",
+    "ar": "مكتبة عارف حكمت",
+    "en": "Maktabat ʻĀrif Ḥikmat",
+    "distance_km": 4.35
+   },
+   {
+    "qid": "Q22687972",
+    "ar": "دار أبو أيوب الأنصاري",
+    "en": "Abu Ayyub al-Ansari house",
+    "distance_km": 4.35
+   },
+   {
+    "qid": "Q154204",
+    "ar": "البقيع",
+    "en": "Al-Baqi'",
+    "distance_km": 4.36
+   },
+   {
+    "qid": "Q138092474",
+    "ar": "ساحات مسجد القبلتين",
+    "en": "Courtyards of the Al-Qiblatain Mosque",
+    "distance_km": 4.42
+   },
+   {
+    "qid": "Q2334553",
+    "ar": "مسجد القبلتين",
+    "en": "Masjid al-Qiblatain",
+    "distance_km": 4.48
+   },
+   {
+    "qid": "Q107213383",
+    "ar": "المعرض والمتحف الدولي للسيرة النبوية والحضارة الإسلامية",
+    "en": "The International Fair and Museum of the Prophet's Biography and Islamic Civilization",
+    "distance_km": 4.53
+   },
+   {
+    "qid": "Q53825710",
+    "ar": "مسجد أبي بكر الصديق",
+    "en": "Abu Bakr Mosque",
+    "distance_km": 4.55
+   },
+   {
+    "qid": "Q12242769",
+    "ar": "مسجد الغمامة",
+    "en": "Mosque of Al-Ghamama",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q138075445",
+    "ar": "الشیخ محمد امین ،مسجد عبد الرحیم عویضۃ",
+    "en": "Masjid Abdul-Rahim Awaiza, AL Shaikh Muhammad Amin",
+    "distance_km": 4.64
+   },
+   {
+    "qid": "Q826083",
+    "ar": "غزوة الخندق",
+    "en": "Battle of the Trench",
+    "distance_km": 4.67
+   },
+   {
+    "qid": "Q3079892",
+    "ar": "غزوة بني قينقاع",
+    "en": "Invasion of Banu Qaynuqa",
+    "distance_km": 4.68
+   },
+   {
+    "qid": "Q2089011",
+    "ar": "حصار المدينة المنورة خلال الحرب العالمية الأولى",
+    "en": "Siege of Medina",
+    "distance_km": 4.68
+   },
+   {
+    "qid": "Q3656325",
+    "ar": "معركة المدينة المنورة",
+    "en": "Battle of Medina",
+    "distance_km": 4.68
+   },
+   {
+    "qid": "Q514382",
+    "ar": "وقعة الحرة",
+    "en": "Battle of al-Harrah",
+    "distance_km": 4.73
+   },
+   {
+    "qid": "Q67173013",
+    "ar": "مسجد عمر بن الخطاب",
+    "en": "Omar Bin Al-Khattab Mosque",
+    "distance_km": 4.75
+   },
+   {
+    "qid": "Q138069374",
+    "ar": "مسجد الجربوع",
+    "en": "AL JARBOU MOSQUE",
+    "distance_km": 4.94
+   }
+  ],
+  "101943": [
+   {
+    "qid": "Q7403534",
+    "ar": "قرية سلامة الدراج",
+    "en": "Salamah Al-darag",
+    "distance_km": 2.61
+   },
+   {
+    "qid": "Q4704411",
+    "ar": "الموسم (جازان)",
+    "en": "Al Mayasam",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q4703525",
+    "ar": "البديع والقرفي",
+    "en": "Al Badi'",
+    "distance_km": 4.36
+   }
+  ],
+  "101976": [
+   {
+    "qid": "Q32224417",
+    "ar": "عين الجيم",
+    "en": "‘Ayn al Jaym",
+    "distance_km": 4.73
+   }
+  ],
+  "101986": [],
+  "102002": [],
+  "102013": [],
+  "102018": [],
+  "102041": [
+   {
+    "qid": "Q4872507",
+    "ar": "معركة الطرفية",
+    "en": "Battle of Tarafiyah",
+    "distance_km": 1.77
+   },
+   {
+    "qid": "Q30263727",
+    "ar": "بريدة كليات",
+    "en": "Buraydah Colleges",
+    "distance_km": 1.78
+   },
+   {
+    "qid": "Q1105411",
+    "ar": "منطقة القصيم",
+    "en": "Al-Qassim",
+    "distance_km": 2.15
+   },
+   {
+    "qid": "Q138067432",
+    "ar": "مسجد المنصور",
+    "en": "Masjid Al mansur ( )",
+    "distance_km": 2.3
+   },
+   {
+    "qid": "Q138083034",
+    "ar": "مسجد الدخيل",
+    "en": "AlDakhil Mosque",
+    "distance_km": 2.31
+   },
+   {
+    "qid": "Q259253",
+    "ar": "بريدة",
+    "en": "Burayda",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q20401626",
+    "ar": "متحف بريدة",
+    "en": "Buraydah Museum",
+    "distance_km": 2.56
+   },
+   {
+    "qid": "Q138054785",
+    "ar": "الخريصي",
+    "en": "Abdullah Ibn Abbas Grand Mosque ( )",
+    "distance_km": 2.64
+   },
+   {
+    "qid": "Q4998085",
+    "ar": "الكلية التقنية ببريدة",
+    "en": "Buraidah College of Technology",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q138091470",
+    "ar": "المسجد الأخضر",
+    "en": "The Green Mosque ( )",
+    "distance_km": 4.34
+   },
+   {
+    "qid": "Q4119060",
+    "ar": "ملعب مدينة الملك عبد الله الرياضية",
+    "en": "King Abdullah Sport City Stadium",
+    "distance_km": 4.78
+   }
+  ],
+  "102046": [
+   {
+    "qid": "Q97291227",
+    "ar": "المذنب",
+    "en": "Al Mithnab",
+    "distance_km": 1.18
+   },
+   {
+    "qid": "Q31875194",
+    "ar": "محافظة المذنب",
+    "en": "Al Mithnab governorate",
+    "distance_km": 1.26
+   },
+   {
+    "qid": "Q138055110",
+    "ar": "محطة البستان",
+    "en": "Al Bustan Gas Station",
+    "distance_km": 2.47
+   }
+  ],
+  "102069": [
+   {
+    "qid": "Q107527228",
+    "ar": "الطوال",
+    "en": "At Tuwal",
+    "distance_km": 2.07
+   },
+   {
+    "qid": "Q4812432",
+    "ar": "محافظة الطوال",
+    "en": "At Tuwal",
+    "distance_km": 2.35
+   },
+   {
+    "qid": "Q4702924",
+    "ar": "المباركية",
+    "en": "Al-Mubarakah",
+    "distance_km": 4.14
+   },
+   {
+    "qid": "Q4750152",
+    "ar": "النجامية",
+    "en": "An Najamiyah",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q4704199",
+    "ar": "الخضراء",
+    "en": "Al Khadra",
+    "distance_km": 4.65
+   }
+  ],
+  "102097": [],
+  "102107": [],
+  "102136": [],
+  "102140": [
+   {
+    "qid": "Q12200639",
+    "ar": "محافظة بيش",
+    "en": "Baish governorate",
+    "distance_km": 4.72
+   }
+  ],
+  "102174": [],
+  "102209": [],
+  "102228": [
+   {
+    "qid": "Q32178986",
+    "ar": "وادي العمارية",
+    "en": "Sha‘īb Muzayri'ah",
+    "distance_km": 3.49
+   },
+   {
+    "qid": "Q127690284",
+    "ar": "ملعب المربَّع",
+    "en": "Al-Murabba Stadium",
+    "distance_km": 4.93
+   }
+  ],
+  "102229": [
+   {
+    "qid": "Q127690284",
+    "ar": "ملعب المربَّع",
+    "en": "Al-Murabba Stadium",
+    "distance_km": 1.12
+   },
+   {
+    "qid": "Q32178986",
+    "ar": "وادي العمارية",
+    "en": "Sha‘īb Muzayri'ah",
+    "distance_km": 1.44
+   },
+   {
+    "qid": "Q117743248",
+    "ar": "المربع الجديد",
+    "en": "New Murabba",
+    "distance_km": 2.78
+   },
+   {
+    "qid": "Q117289908",
+    "ar": "المكعب",
+    "en": "Mukaab",
+    "distance_km": 3.26
+   }
+  ],
+  "102253": [
+   {
+    "qid": "Q138059319",
+    "ar": "مسجد الافغاني",
+    "en": "Masjid Of Al-Afghani",
+    "distance_km": 2.29
+   },
+   {
+    "qid": "Q12215319",
+    "ar": "سبت العلاية",
+    "en": "Sabt Al Alaya",
+    "distance_km": 2.65
+   },
+   {
+    "qid": "Q64681816",
+    "ar": "مسجد المدهون",
+    "en": "Al Qantara Mosque",
+    "distance_km": 3.65
+   },
+   {
+    "qid": "Q182640",
+    "ar": "الطائف",
+    "en": "Ta'if",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q3087968",
+    "ar": "غزوة الطائف",
+    "en": "Siege of Ta'if",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q3695659",
+    "ar": "معركة الطائف",
+    "en": "Battle of Taif",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q64681832",
+    "ar": "مسجد عداس",
+    "en": "Addas Mosque",
+    "distance_km": 3.8
+   },
+   {
+    "qid": "Q80684728",
+    "ar": "سد عردة",
+    "en": "Arda dam",
+    "distance_km": 4.11
+   },
+   {
+    "qid": "Q12242830",
+    "ar": "مسجد عبد الله بن عباس بالطائف",
+    "en": "Abdullah Ibn Abbas Mosque, Ta'if",
+    "distance_km": 4.21
+   },
+   {
+    "qid": "Q85776037",
+    "ar": "سد وادي ليه",
+    "en": "Laya dam",
+    "distance_km": 4.35
+   },
+   {
+    "qid": "Q138072326",
+    "ar": "مسجد ابو محمود",
+    "en": "Abu mahmood mousqe",
+    "distance_km": 4.4
+   }
+  ],
+  "102285": [
+   {
+    "qid": "Q4703587",
+    "ar": "البعار",
+    "en": "Al Bi'ar",
+    "distance_km": 4.53
+   }
+  ],
+  "102286": [
+   {
+    "qid": "Q85760574",
+    "ar": "سد فروان",
+    "en": "Farwan dam",
+    "distance_km": 4.15
+   }
+  ],
+  "102289": [
+   {
+    "qid": "Q4703874",
+    "ar": "الغولاء",
+    "en": "Al Ghulah",
+    "distance_km": 1.39
+   },
+   {
+    "qid": "Q48727199",
+    "ar": "قلعة عسفان",
+    "en": "The Qishla of Asfan",
+    "distance_km": 4.03
+   }
+  ],
+  "102295": [],
+  "102303": [],
+  "102309": [],
+  "102337": [],
+  "102351": [
+   {
+    "qid": "Q1261892",
+    "ar": "السودة",
+    "en": "Jabal Sawda",
+    "distance_km": 0.66
+   },
+   {
+    "qid": "Q2466169",
+    "ar": "جبال السروات",
+    "en": "Sarawat Mountains",
+    "distance_km": 0.66
+   },
+   {
+    "qid": "Q208299",
+    "ar": "الصحراء العربية",
+    "en": "Arabian Desert",
+    "distance_km": 0.66
+   },
+   {
+    "qid": "Q138055241",
+    "ar": "جامع السودة",
+    "en": "Soudah Grand Mosque",
+    "distance_km": 0.77
+   },
+   {
+    "qid": "Q138095061",
+    "ar": "مسجد زميع رحمه الله",
+    "en": "Zeemeigh mosque",
+    "distance_km": 4.61
+   },
+   {
+    "qid": "Q730673",
+    "ar": "جبال عسير",
+    "en": "Asir Mountains",
+    "distance_km": 4.65
+   },
+   {
+    "qid": "Q21074636",
+    "ar": "منتزه عسير الوطني",
+    "en": "Asir National Park",
+    "distance_km": 4.87
+   }
+  ],
+  "102355": [],
+  "102361": [],
+  "102375": [],
+  "102408": [],
+  "102413": [],
+  "102416": [],
+  "102458": [],
+  "102465": [],
+  "102474": [],
+  "102493": [
+   {
+    "qid": "Q97290972",
+    "ar": "صبيا",
+    "en": "Sabya",
+    "distance_km": 2.79
+   },
+   {
+    "qid": "Q1020805",
+    "ar": "محافظة صبيا",
+    "en": "Sabya governorate",
+    "distance_km": 3.23
+   }
+  ],
+  "102499": [],
+  "102507": [
+   {
+    "qid": "Q97460874",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 0.33
+   }
+  ],
+  "102508": [],
+  "102513": [],
+  "102532": [
+   {
+    "qid": "Q4116643",
+    "ar": "جزيرة السقيد",
+    "en": "Sajid Island",
+    "distance_km": 3.03
+   }
+  ],
+  "102544": [],
+  "102548": [
+   {
+    "qid": "Q138111199",
+    "ar": "مسجد أبو بكر الصديق",
+    "en": "Abu baker Assedek Mosque",
+    "distance_km": 4.14
+   },
+   {
+    "qid": "Q64729502",
+    "ar": "آل عليان",
+    "en": "Al Olayyan (Al-Alian)",
+    "distance_km": 4.78
+   }
+  ],
+  "102549": [],
+  "102556": [
+   {
+    "qid": "Q4120210",
+    "ar": "مدينة الأمير محمد بن عبد العزيز الرياضية",
+    "en": "Prince Mohammed bin Abdul Aziz Stadium",
+    "distance_km": 4.62
+   }
+  ],
+  "102560": [],
+  "102568": [],
+  "102583": [],
+  "102614": [],
+  "102615": [],
+  "102633": [],
+  "102637": [],
+  "102665": [
+   {
+    "qid": "Q7396092",
+    "ar": "سبيل",
+    "en": "Sabil",
+    "distance_km": 0.7
+   },
+   {
+    "qid": "Q6794357",
+    "ar": "مورة",
+    "en": "Mawarah",
+    "distance_km": 4.08
+   }
+  ],
+  "102666": [],
+  "102667": [],
+  "102671": [],
+  "102672": [
+   {
+    "qid": "Q138058533",
+    "ar": "مسجد سفار",
+    "en": "Masjid Saffar",
+    "distance_km": 1.95
+   },
+   {
+    "qid": "Q138071459",
+    "ar": "مسجد سلطان",
+    "en": "Masjid Sulthan",
+    "distance_km": 2.0
+   },
+   {
+    "qid": "Q3181510",
+    "ar": "محافظة وادي الدواسر",
+    "en": "Wadi ad-Dawasir governorate",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q97290701",
+    "ar": "وادي الدواسر",
+    "en": "Wadi ad-Dawasir",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q23048667",
+    "ar": "الخماسين",
+    "en": "Al Khamasin",
+    "distance_km": 3.47
+   }
+  ],
+  "102681": [],
+  "102705": [],
+  "102719": [
+   {
+    "qid": "Q97292819",
+    "ar": "المندق",
+    "en": "Al Mandaq",
+    "distance_km": 3.94
+   }
+  ],
+  "102725": [],
+  "102755": [],
+  "102773": [
+   {
+    "qid": "Q12233039",
+    "ar": "قصر محمد بن عبد الوهاب الفيحاني",
+    "en": "Al Faihani Palace",
+    "distance_km": 0.95
+   },
+   {
+    "qid": "Q6877684",
+    "ar": "ميناء دارين",
+    "en": "Port of Darin",
+    "distance_km": 1.1
+   },
+   {
+    "qid": "Q25463285",
+    "ar": "مسجد الخضر",
+    "en": "Al-Khidr Mosque",
+    "distance_km": 1.55
+   },
+   {
+    "qid": "Q3134340",
+    "ar": "تاروت",
+    "en": "Tarout Island",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q16119944",
+    "ar": "قلعة تاروت",
+    "en": "Tarout Castle",
+    "distance_km": 2.61
+   },
+   {
+    "qid": "Q138051987",
+    "ar": "مسجد المحروس",
+    "en": "Al-Mahroos Mosque",
+    "distance_km": 4.34
+   },
+   {
+    "qid": "Q32135124",
+    "ar": "خليج تاروت",
+    "en": "Khalīj Tārūt",
+    "distance_km": 4.99
+   }
+  ],
+  "102783": [],
+  "102790": [],
+  "102793": [
+   {
+    "qid": "Q4704234",
+    "ar": "الخوبة",
+    "en": "Al Khubah",
+    "distance_km": 3.93
+   },
+   {
+    "qid": "Q65040812",
+    "ar": "محافظة الحرث",
+    "en": "Al Harth governorate",
+    "distance_km": 4.07
+   },
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 4.52
+   }
+  ],
+  "102794": [
+   {
+    "qid": "Q119478263",
+    "ar": "القمري",
+    "en": "Alqumri",
+    "distance_km": 2.32
+   },
+   {
+    "qid": "Q119477724",
+    "ar": "الخضراء الشمالية",
+    "en": "Al Khadra ash Shamaliyah",
+    "distance_km": 2.46
+   },
+   {
+    "qid": "Q119477862",
+    "ar": "الخضراء الجنوبية",
+    "en": "Al Khadra al Janubiyah",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q6109911",
+    "ar": "جبل يار",
+    "en": "Jabal Yar",
+    "distance_km": 4.58
+   }
+  ],
+  "102802": [
+   {
+    "qid": "Q140673868",
+    "ar": "مستشفى الليث العام",
+    "en": "Al-Lith General Hospital",
+    "distance_km": 1.94
+   }
+  ],
+  "102825": [],
+  "102856": [
+   {
+    "qid": "Q138072519",
+    "ar": "مسجد الأسمري",
+    "en": "(Al-Asmari Mosqur)",
+    "distance_km": 4.76
+   }
+  ],
+  "102868": [],
+  "102872": [],
+  "102940": [
+   {
+    "qid": "Q4704618",
+    "ar": "القائم",
+    "en": "Al Qa'im",
+    "distance_km": 1.7
+   },
+   {
+    "qid": "Q4704215",
+    "ar": "شعب الخرابة",
+    "en": "Al Kharabah",
+    "distance_km": 2.98
+   },
+   {
+    "qid": "Q4694901",
+    "ar": "محافظة أحد المسارحة",
+    "en": "Ahad al Masarihah governorate",
+    "distance_km": 3.05
+   }
+  ],
+  "102941": [],
+  "102943": [],
+  "102962": [],
+  "102964": [],
+  "102975": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 0.56
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 0.99
+   },
+   {
+    "qid": "Q85756722",
+    "ar": "سد الضحيان",
+    "en": "Dhuaian dam",
+    "distance_km": 4.34
+   }
+  ],
+  "102982": [],
+  "103000": [],
+  "103002": [
+   {
+    "qid": "Q7499716",
+    "ar": "محطة الشعيبة لتحلية المياه المالحة وتوليد الطاقة الكهربائية",
+    "en": "Shoaiba Power and Desalination Plants",
+    "distance_km": 1.64
+   }
+  ],
+  "103004": [],
+  "103006": [
+   {
+    "qid": "Q27176",
+    "ar": "الباحة",
+    "en": "Al Bahah",
+    "distance_km": 3.19
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 3.7
+   },
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.81
+   }
+  ],
+  "103044": [],
+  "103045": [],
+  "103053": [
+   {
+    "qid": "Q4802998",
+    "ar": "السر",
+    "en": "As Sirr",
+    "distance_km": 1.51
+   }
+  ],
+  "103054": [
+   {
+    "qid": "Q7297005",
+    "ar": "المريخية",
+    "en": "Al Marrekheiah",
+    "distance_km": 2.35
+   },
+   {
+    "qid": "Q7403534",
+    "ar": "قرية سلامة الدراج",
+    "en": "Salamah Al-darag",
+    "distance_km": 3.02
+   },
+   {
+    "qid": "Q4703525",
+    "ar": "البديع والقرفي",
+    "en": "Al Badi'",
+    "distance_km": 3.13
+   }
+  ],
+  "103055": [],
+  "103057": [],
+  "103066": [],
+  "103071": [],
+  "103076": [
+   {
+    "qid": "Q138063374",
+    "ar": "مسجد الحبيس",
+    "en": "Al-Habis Mosque",
+    "distance_km": 1.55
+   },
+   {
+    "qid": "Q4116151",
+    "ar": "الزلفي",
+    "en": "Al-Zulfi",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q3543321",
+    "ar": "محافظة الزلفي",
+    "en": "Al Zulfi governorate",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q110647460",
+    "ar": "ملعب نادي الزلفي",
+    "en": "Zulfi Club Stadium",
+    "distance_km": 3.75
+   }
+  ],
+  "103116": [],
+  "103124": [
+   {
+    "qid": "Q7272928",
+    "ar": "القريحاء",
+    "en": "Qurayha",
+    "distance_km": 0.35
+   },
+   {
+    "qid": "Q15615624",
+    "ar": "حبية",
+    "en": "Hubayah",
+    "distance_km": 1.48
+   },
+   {
+    "qid": "Q16841912",
+    "ar": "بلاد آل موسى",
+    "en": "Bilad al-Musa",
+    "distance_km": 2.35
+   },
+   {
+    "qid": "Q16250389",
+    "ar": "الفرعة",
+    "en": "Al Farah",
+    "distance_km": 2.43
+   },
+   {
+    "qid": "Q12204895",
+    "ar": "جبل فقعة",
+    "en": "Faqah",
+    "distance_km": 4.54
+   },
+   {
+    "qid": "Q15243285",
+    "ar": "العيرية",
+    "en": "Ma`riyah",
+    "distance_km": 4.96
+   }
+  ],
+  "103129": [
+   {
+    "qid": "Q12186538",
+    "ar": "الحقو",
+    "en": "Al Haqw",
+    "distance_km": 1.97
+   }
+  ],
+  "103164": [
+   {
+    "qid": "Q138055110",
+    "ar": "محطة البستان",
+    "en": "Al Bustan Gas Station",
+    "distance_km": 1.36
+   },
+   {
+    "qid": "Q97291227",
+    "ar": "المذنب",
+    "en": "Al Mithnab",
+    "distance_km": 1.41
+   },
+   {
+    "qid": "Q31875194",
+    "ar": "محافظة المذنب",
+    "en": "Al Mithnab governorate",
+    "distance_km": 1.58
+   }
+  ],
+  "103176": [],
+  "103177": [],
+  "103182": [],
+  "103185": [],
+  "103210": [],
+  "103211": [
+   {
+    "qid": "Q7267913",
+    "ar": "قران",
+    "en": "Qiran",
+    "distance_km": 0.88
+   }
+  ],
+  "103225": [],
+  "103245": [],
+  "103247": [
+   {
+    "qid": "Q32172144",
+    "ar": "شعيب الريمة",
+    "en": "Sha‘īb ar Rīmah",
+    "distance_km": 2.0
+   },
+   {
+    "qid": "Q32170347",
+    "ar": "شعيب العنبري",
+    "en": "Sha‘īb al ‘Anbarī",
+    "distance_km": 2.76
+   },
+   {
+    "qid": "Q100328322",
+    "ar": "مرقب الحسين",
+    "en": "Murqib Al-Hussain",
+    "distance_km": 3.06
+   },
+   {
+    "qid": "Q27473",
+    "ar": "محافظة شقراء",
+    "en": "Shaqra governorate",
+    "distance_km": 3.69
+   },
+   {
+    "qid": "Q64729469",
+    "ar": "قصر السبيعي",
+    "en": "Al-Subaie Palace",
+    "distance_km": 3.69
+   },
+   {
+    "qid": "Q97291341",
+    "ar": "شقراء",
+    "en": "Shaqra",
+    "distance_km": 3.69
+   },
+   {
+    "qid": "Q32165485",
+    "ar": "شعيب الفرغ",
+    "en": "Sha‘īb al Fargh",
+    "distance_km": 3.74
+   }
+  ],
+  "103248": [],
+  "103249": [],
+  "103250": [],
+  "103253": [],
+  "103254": [],
+  "103256": [],
+  "103258": [],
+  "103260": [
+   {
+    "qid": "Q7125608",
+    "ar": "المدرسة الباكستانية الدولية",
+    "en": "Pakistan International School, Riyadh",
+    "distance_km": 0.78
+   },
+   {
+    "qid": "Q138059286",
+    "ar": "جامع الأمير محمد بن عبدالعزيز 3",
+    "en": "Prince Muhammad bin Abdulaziz Mosque",
+    "distance_km": 1.03
+   },
+   {
+    "qid": "Q4118882",
+    "ar": "جامعة الفيصل",
+    "en": "Alfaisal University",
+    "distance_km": 1.12
+   },
+   {
+    "qid": "Q127868077",
+    "ar": "بوابة الناصرية",
+    "en": "Nasiriyah Gate",
+    "distance_km": 1.35
+   },
+   {
+    "qid": "Q28716583",
+    "ar": "معهد الأمير سعود الفيصل للدراسات الدبلوماسية",
+    "en": "Prince Saud Al-Faisal Institute for Diplomatic Studies",
+    "distance_km": 1.69
+   },
+   {
+    "qid": "Q6856599",
+    "ar": "مستشفى الملك فيصل التخصصي",
+    "en": "King Faisal Specialist Hospital and Research Centre",
+    "distance_km": 1.99
+   },
+   {
+    "qid": "Q1407325",
+    "ar": "برج تلفزيون الرياض السعودية",
+    "en": "Riyadh TV Tower",
+    "distance_km": 2.05
+   },
+   {
+    "qid": "Q124540202",
+    "ar": "الوشام",
+    "en": "Al Wisham",
+    "distance_km": 2.24
+   },
+   {
+    "qid": "Q30265720",
+    "ar": "الجمعية الكيميائية السعودية",
+    "en": "Saudi Chemical Society",
+    "distance_km": 2.48
+   },
+   {
+    "qid": "Q138053229",
+    "ar": "جامع الأمير فيصل بن سعد",
+    "en": "Prince Faisal bin Saad Mosque",
+    "distance_km": 2.51
+   },
+   {
+    "qid": "Q112299899",
+    "ar": "حي عليشة",
+    "en": "Ulaysha",
+    "distance_km": 2.51
+   },
+   {
+    "qid": "Q138114190",
+    "ar": "مسجد ويقام فيه الجمعة جامع",
+    "en": "( ) - - Mosque - Masjid",
+    "distance_km": 2.52
+   },
+   {
+    "qid": "Q120402086",
+    "ar": "الجوازات",
+    "en": "Passport Department",
+    "distance_km": 2.57
+   },
+   {
+    "qid": "Q120402071",
+    "ar": "المربع",
+    "en": "Al Mourabba",
+    "distance_km": 2.58
+   },
+   {
+    "qid": "Q8076324",
+    "ar": "سجن عليشة",
+    "en": "`Ulaysha Prison",
+    "distance_km": 2.66
+   },
+   {
+    "qid": "Q120402030",
+    "ar": "وزارة الداخلية",
+    "en": "Ministry of Interior",
+    "distance_km": 2.71
+   },
+   {
+    "qid": "Q138098118",
+    "ar": "مسجد عمر بن الخطاب",
+    "en": "Omar Ibn Alkhattab Mosque",
+    "distance_km": 2.9
+   },
+   {
+    "qid": "Q119795459",
+    "ar": "دار القاسم",
+    "en": "Dar Al-Qasim",
+    "distance_km": 2.92
+   },
+   {
+    "qid": "Q75971164",
+    "ar": "هيلتون جاردن إن الرياض العليا",
+    "en": "Hilton Garden Inn Riyadh Olaya",
+    "distance_km": 2.94
+   },
+   {
+    "qid": "Q33038478",
+    "ar": "قمة مجموعة العشرين الرياض 2020",
+    "en": "2020 G20 Riyadh summit",
+    "distance_km": 3.12
+   },
+   {
+    "qid": "Q20385807",
+    "ar": "حي أم سليم",
+    "en": "Umm Salim",
+    "distance_km": 3.12
+   },
+   {
+    "qid": "Q16250443",
+    "ar": "قصر المربع",
+    "en": "Murabba Palace",
+    "distance_km": 3.13
+   },
+   {
+    "qid": "Q6412025",
+    "ar": "مدينة الملك سعود الطبية",
+    "en": "King Saud Medical Complex",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q131686934",
+    "ar": "مسجد الملك عبد العزيز (الرياض)",
+    "en": "King Abdulaziz Mosque",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q136439225",
+    "ar": "مؤتمر الاستثمار الثقافي",
+    "en": "Cultural Investment Conference",
+    "distance_km": 3.18
+   },
+   {
+    "qid": "Q114243447",
+    "ar": "حي المربع",
+    "en": "Al Murabba",
+    "distance_km": 3.21
+   },
+   {
+    "qid": "Q6411199",
+    "ar": "مركز الملك عبد العزيز التاريخي",
+    "en": "King Abdul Aziz Historical Centre",
+    "distance_km": 3.26
+   },
+   {
+    "qid": "Q116257232",
+    "ar": "الفوطة",
+    "en": "Al Fouta",
+    "distance_km": 3.27
+   },
+   {
+    "qid": "Q56810471",
+    "ar": "الاتحاد السعودي للريشة الطائرة",
+    "en": "Saudi Badminton Federation",
+    "distance_km": 3.37
+   },
+   {
+    "qid": "Q131686938",
+    "ar": "مسجد المدي",
+    "en": "Al Madi Mosque",
+    "distance_km": 3.4
+   },
+   {
+    "qid": "Q126621368",
+    "ar": "قصرالشمسية",
+    "en": "Qaṣr ash-Shamsīyyah",
+    "distance_km": 3.46
+   },
+   {
+    "qid": "Q127782513",
+    "ar": "قصر الأمير فيصل بن سعد",
+    "en": "Qaṣr al-ʿĀmir Fayṣal bin Saʿad",
+    "distance_km": 3.46
+   },
+   {
+    "qid": "Q22932999",
+    "ar": "برج مياه الرياض",
+    "en": "Riyadh Water Tower",
+    "distance_km": 3.46
+   },
+   {
+    "qid": "Q120402031",
+    "ar": "مركز الملك عبد العزيز التاريخي",
+    "en": "M King Abdulaziz Historical Center",
+    "distance_km": 3.54
+   },
+   {
+    "qid": "Q32162182",
+    "ar": "وادي لبن",
+    "en": "Sha‘ib Liban",
+    "distance_km": 3.55
+   },
+   {
+    "qid": "Q620803",
+    "ar": "مكتبة الملك فهد الوطنية",
+    "en": "King Fahd National Library",
+    "distance_km": 3.58
+   },
+   {
+    "qid": "Q114257522",
+    "ar": "حارة الوزارات",
+    "en": "Al Wizarat",
+    "distance_km": 3.61
+   },
+   {
+    "qid": "Q113851347",
+    "ar": "مكتبة المعارف للنشر والتوزيع",
+    "en": "Maktabat al-Maʻārif",
+    "distance_km": 3.65
+   },
+   {
+    "qid": "Q123280699",
+    "ar": "متحف العملات بالبنك المركزي السعودي",
+    "en": "SAMA Money Museum",
+    "distance_km": 3.69
+   },
+   {
+    "qid": "Q4702280",
+    "ar": "البطحاء",
+    "en": "Al-Bathaa",
+    "distance_km": 3.72
+   },
+   {
+    "qid": "Q124550842",
+    "ar": "وسط الرياض",
+    "en": "Downtown Riyadh",
+    "distance_km": 3.72
+   },
+   {
+    "qid": "Q138054953",
+    "ar": "مسجد الداخلة",
+    "en": "Masjid Aldakhlah",
+    "distance_km": 3.73
+   },
+   {
+    "qid": "Q120402057",
+    "ar": "وزارة المالية",
+    "en": "Wizarat al-Maliyyah",
+    "distance_km": 3.74
+   },
+   {
+    "qid": "Q122212507",
+    "ar": "فندق مينا جراند الخالدية",
+    "en": "Four Points by Sheraton Riyadh Khaldia",
+    "distance_km": 3.78
+   },
+   {
+    "qid": "Q124693303",
+    "ar": "حوطة خالد",
+    "en": "Hotat Khalid",
+    "distance_km": 3.78
+   },
+   {
+    "qid": "Q5254669",
+    "ar": "مدارس دلتا",
+    "en": "Delta International School",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q16123520",
+    "ar": "مدينة الأمير سلطان الطبية العسكرية",
+    "en": "Riyadh Military Hospital",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q4855318",
+    "ar": "المدرسة الدولية البنجلاديشية القسم الإنجليزي الرياض",
+    "en": "Bangladesh International School, English Section, Riyadh",
+    "distance_km": 3.86
+   },
+   {
+    "qid": "Q138067173",
+    "ar": "جامع المنتزه الجديد",
+    "en": "Masjid Al Muntaza Jadeed",
+    "distance_km": 3.87
+   },
+   {
+    "qid": "Q138058975",
+    "ar": "مسجد الحساني",
+    "en": "Al-Hasaani Mosque",
+    "distance_km": 3.87
+   },
+   {
+    "qid": "Q138053873",
+    "ar": "جامع الغامدي",
+    "en": "Masjid Al Ghamdi",
+    "distance_km": 3.87
+   },
+   {
+    "qid": "Q122199238",
+    "ar": "الشميسي",
+    "en": "Al Shumaisi",
+    "distance_km": 3.88
+   },
+   {
+    "qid": "Q120402058",
+    "ar": "وزتره البيئة والمياه والزراعة",
+    "en": "MEW&A",
+    "distance_km": 3.91
+   },
+   {
+    "qid": "Q3692",
+    "ar": "الرياض",
+    "en": "Riyadh",
+    "distance_km": 4.0
+   },
+   {
+    "qid": "Q120402029",
+    "ar": "مكتبة الملك فهد",
+    "en": "King Fahad Library",
+    "distance_km": 4.0
+   },
+   {
+    "qid": "Q2303314",
+    "ar": "برج الفيصلية",
+    "en": "Al Faisaliah Centre",
+    "distance_km": 4.04
+   },
+   {
+    "qid": "Q124328611",
+    "ar": "مندرين أورينتال الفيصلية",
+    "en": "Mandarin Oriental Al Faisaliah, Riyadh",
+    "distance_km": 4.05
+   },
+   {
+    "qid": "Q120402047",
+    "ar": "البطحاء",
+    "en": "Al Bat'ha",
+    "distance_km": 4.06
+   },
+   {
+    "qid": "Q111914853",
+    "ar": "حي البديعة",
+    "en": "Al Badiah",
+    "distance_km": 4.07
+   },
+   {
+    "qid": "Q55614335",
+    "ar": "جامع الإمام تركي بن عبد الله",
+    "en": "Imam Turki bin Abdullah Mosque",
+    "distance_km": 4.1
+   },
+   {
+    "qid": "Q124661305",
+    "ar": "حلة المريقب",
+    "en": "Muraighib",
+    "distance_km": 4.11
+   },
+   {
+    "qid": "Q124669042",
+    "ar": "مقبرة شلقا",
+    "en": "Shalaga cemetery",
+    "distance_km": 4.12
+   },
+   {
+    "qid": "Q131717264",
+    "ar": "متحف الفيصل للفن العربي الإسلامي",
+    "en": "Al-Faisal Museum for Arab-Islamic Art",
+    "distance_km": 4.13
+   },
+   {
+    "qid": "Q17621052",
+    "ar": "قصر اليمامة",
+    "en": "Palace of Yamamah",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q20396425",
+    "ar": "قصر الحكم",
+    "en": "Palace of Government",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q3704686",
+    "ar": "ساحة الصفاة",
+    "en": "Deera Square",
+    "distance_km": 4.18
+   },
+   {
+    "qid": "Q120402060",
+    "ar": "وزارة الدفاع",
+    "en": "Ministry of Defence",
+    "distance_km": 4.19
+   },
+   {
+    "qid": "Q124117023",
+    "ar": "برج حمد",
+    "en": "Hamad Tower",
+    "distance_km": 4.2
+   },
+   {
+    "qid": "Q131538437",
+    "ar": "سوق الديرة",
+    "en": "Al Deira Market",
+    "distance_km": 4.22
+   },
+   {
+    "qid": "Q120012492",
+    "ar": "برج ساعة الصفاة",
+    "en": "Al Deerah Tower",
+    "distance_km": 4.23
+   },
+   {
+    "qid": "Q139661657",
+    "ar": "آيرونوود للحلول",
+    "en": "Ironwood Solutions",
+    "distance_km": 4.26
+   },
+   {
+    "qid": "Q751987",
+    "ar": "قصر المصمك",
+    "en": "Masmak Fort",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q123280699",
+    "ar": "متحف العملات بالبنك المركزي السعودي",
+    "en": "SAMA Money Museum",
+    "distance_km": 4.3
+   },
+   {
+    "qid": "Q138098141",
+    "ar": "مسجد آل خميس",
+    "en": "Al Khamis mosque",
+    "distance_km": 4.31
+   },
+   {
+    "qid": "Q122423284",
+    "ar": "حلة الأجناب",
+    "en": "Al Ajnab",
+    "distance_km": 4.34
+   },
+   {
+    "qid": "Q85766196",
+    "ar": "سد حلوة",
+    "en": "Helwah dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q85775902",
+    "ar": "سد لصاد",
+    "en": "Lasad dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q22933002",
+    "ar": "سدود الحائر",
+    "en": "Haeer dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q68171085",
+    "ar": "سد العلب",
+    "en": "Al-Alab dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q85765597",
+    "ar": "سد حنابج",
+    "en": "Hanabej dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q85765745",
+    "ar": "سد الحريق",
+    "en": "Hareeq Dam",
+    "distance_km": 4.37
+   },
+   {
+    "qid": "Q124661332",
+    "ar": "حلة الشرقية",
+    "en": "Hillat Al Sharqiyah",
+    "distance_km": 4.4
+   },
+   {
+    "qid": "Q120402074",
+    "ar": "محطة الجرادية",
+    "en": "Al Jarradiyah",
+    "distance_km": 4.41
+   },
+   {
+    "qid": "Q120402019",
+    "ar": "محطة سلطانة",
+    "en": "Sultanah",
+    "distance_km": 4.44
+   },
+   {
+    "qid": "Q124570967",
+    "ar": "حلة القديمة",
+    "en": "Al Gadimah",
+    "distance_km": 4.44
+   },
+   {
+    "qid": "Q124650631",
+    "ar": "حلة دخنة",
+    "en": "Dakhna",
+    "distance_km": 4.44
+   },
+   {
+    "qid": "Q124661337",
+    "ar": "حلة القناعي",
+    "en": "Al Ghanaiy",
+    "distance_km": 4.44
+   },
+   {
+    "qid": "Q6411562",
+    "ar": "مدينة الملك فهد الطبية",
+    "en": "King Fahad Medical City",
+    "distance_km": 4.51
+   },
+   {
+    "qid": "Q120402068",
+    "ar": "مجمع المحاكم",
+    "en": "Courts Complex",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q120402056",
+    "ar": "الوزارات",
+    "en": "Al Wizarat",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q12209399",
+    "ar": "حي العليا",
+    "en": "Olaya",
+    "distance_km": 4.6
+   },
+   {
+    "qid": "Q120497699",
+    "ar": "العمل",
+    "en": "Al Amal",
+    "distance_km": 4.62
+   },
+   {
+    "qid": "Q131538356",
+    "ar": "فندق وسبا نارسيسوس الرياض",
+    "en": "Narcissus Hotel and Spa Riyadh",
+    "distance_km": 4.64
+   },
+   {
+    "qid": "Q120402032",
+    "ar": "محطة قصر الحكم",
+    "en": "Qasr al Hokm",
+    "distance_km": 4.66
+   },
+   {
+    "qid": "Q111914642",
+    "ar": "القري",
+    "en": "Al Qari",
+    "distance_km": 4.67
+   },
+   {
+    "qid": "Q106936047",
+    "ar": "مركز الشعلة التجاري",
+    "en": "Shola Shopping Center",
+    "distance_km": 4.67
+   },
+   {
+    "qid": "Q32222541",
+    "ar": "حديقة الوطن",
+    "en": "Ḩadīqat al Waţan",
+    "distance_km": 4.7
+   },
+   {
+    "qid": "Q120402042",
+    "ar": "بنك البلاد",
+    "en": "Al Bilad Bank",
+    "distance_km": 4.71
+   },
+   {
+    "qid": "Q131125164",
+    "ar": "مسجد سلام",
+    "en": "Salam Mosque",
+    "distance_km": 4.72
+   },
+   {
+    "qid": "Q110078358",
+    "ar": "منتزه سلام",
+    "en": "Salam Park",
+    "distance_km": 4.73
+   },
+   {
+    "qid": "Q63121607",
+    "ar": "قصر البديعة",
+    "en": "Qaṣr al-Badi'a",
+    "distance_km": 4.73
+   },
+   {
+    "qid": "Q107751040",
+    "ar": "الإمام محمد بن سعود الإسلامية فرع البطحاء",
+    "en": "Imam Mohammad Ibn Saud Islamic University Al Batha Campus",
+    "distance_km": 4.75
+   },
+   {
+    "qid": "Q110664415",
+    "ar": "مدرسة يارا العالمية",
+    "en": "Yara International School",
+    "distance_km": 4.75
+   },
+   {
+    "qid": "Q5514361",
+    "ar": "ملعب الرئاسة العامة لرعاية الشباب الداخلي",
+    "en": "GPYW Indoor Stadium",
+    "distance_km": 4.75
+   },
+   {
+    "qid": "Q138058972",
+    "ar": "مسجد السبتي",
+    "en": "Al-Sabti Mosque",
+    "distance_km": 4.78
+   },
+   {
+    "qid": "Q134384301",
+    "ar": "منتدى الاستثمار السعودي الأمريكي 2025",
+    "en": "Saudi-U.S. Investment Forum 2025",
+    "distance_km": 4.88
+   },
+   {
+    "qid": "Q134544447",
+    "ar": "منتدى تورايز",
+    "en": "Tourise",
+    "distance_km": 4.88
+   },
+   {
+    "qid": "Q109927558",
+    "ar": "حي الدوبية",
+    "en": "Al Dubiyah",
+    "distance_km": 4.91
+   },
+   {
+    "qid": "Q120402012",
+    "ar": "الحلة",
+    "en": "Al Hilla",
+    "distance_km": 4.93
+   },
+   {
+    "qid": "Q116205349",
+    "ar": "معكال",
+    "en": "Miʼkal",
+    "distance_km": 5.0
+   }
+  ],
+  "103287": [],
+  "103290": [
+   {
+    "qid": "Q4704017",
+    "ar": "ملعب نادي الحزم",
+    "en": "Al-Hazem Club Stadium",
+    "distance_km": 1.16
+   },
+   {
+    "qid": "Q1878991",
+    "ar": "الرس",
+    "en": "Ar Rass",
+    "distance_km": 1.85
+   }
+  ],
+  "103292": [
+   {
+    "qid": "Q4704234",
+    "ar": "الخوبة",
+    "en": "Al Khubah",
+    "distance_km": 2.15
+   },
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 2.84
+   },
+   {
+    "qid": "Q6109924",
+    "ar": "جبل الدخان",
+    "en": "Jabal al-Dukhan",
+    "distance_km": 4.56
+   }
+  ],
+  "103293": [],
+  "103300": [],
+  "103312": [],
+  "103313": [
+   {
+    "qid": "Q138076261",
+    "ar": "مسجد القحطاني",
+    "en": "Alqahtani Mosque",
+    "distance_km": 2.31
+   },
+   {
+    "qid": "Q31868833",
+    "ar": "الدرب",
+    "en": "Ad Darb",
+    "distance_km": 3.04
+   },
+   {
+    "qid": "Q65040819",
+    "ar": "محافظة الدرب",
+    "en": "Al Darb governorate",
+    "distance_km": 3.71
+   }
+  ],
+  "103337": [],
+  "103358": [],
+  "103364": [],
+  "103376": [],
+  "103378": [],
+  "103382": [
+   {
+    "qid": "Q30279834",
+    "ar": "مستشفى عسير المركزي",
+    "en": "Asir Central Hospital",
+    "distance_km": 2.1
+   },
+   {
+    "qid": "Q138055610",
+    "ar": "جامع زيد بن ثابت",
+    "en": "Zaid Ibn Thabit Mosque",
+    "distance_km": 2.38
+   },
+   {
+    "qid": "Q190948",
+    "ar": "أبها",
+    "en": "Abha",
+    "distance_km": 3.52
+   },
+   {
+    "qid": "Q22689176",
+    "ar": "قرية المفتاحة",
+    "en": "Al-Muftaha Village",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q111458826",
+    "ar": "أويو 595 أعالي للوحدات السكنية",
+    "en": "Aali For Residental Units",
+    "distance_km": 4.32
+   },
+   {
+    "qid": "Q20411175",
+    "ar": "جامعة الملك خالد",
+    "en": "Jāmiʻat al-Malik Khālid",
+    "distance_km": 4.59
+   },
+   {
+    "qid": "Q4120210",
+    "ar": "مدينة الأمير محمد بن عبد العزيز الرياضية",
+    "en": "Prince Mohammed bin Abdul Aziz Stadium",
+    "distance_km": 4.62
+   }
+  ],
+  "103393": [],
+  "103414": [],
+  "103419": [],
+  "103467": [
+   {
+    "qid": "Q4804460",
+    "ar": "الشميسي (الحديبية)",
+    "en": "Ash Shumaysi",
+    "distance_km": 1.86
+   },
+   {
+    "qid": "Q4670358",
+    "ar": "أبو شعيب",
+    "en": "Abu Shu`ayb",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q12185747",
+    "ar": "محافظة الجموم",
+    "en": "Al Jumum governorate",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q97291599",
+    "ar": "الجموم",
+    "en": "Al Jumum",
+    "distance_km": 3.62
+   },
+   {
+    "qid": "Q4704644",
+    "ar": "القرشان",
+    "en": "Al Qirshan",
+    "distance_km": 4.08
+   }
+  ],
+  "103472": [
+   {
+    "qid": "Q4704234",
+    "ar": "الخوبة",
+    "en": "Al Khubah",
+    "distance_km": 1.91
+   },
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 1.94
+   }
+  ],
+  "103484": [],
+  "103486": [],
+  "103487": [],
+  "103494": [],
+  "103500": [
+   {
+    "qid": "Q22929373",
+    "ar": "جامعة بيشة",
+    "en": "University of Bisha",
+    "distance_km": 1.96
+   }
+  ],
+  "103508": [],
+  "103518": [
+   {
+    "qid": "Q4703969",
+    "ar": "الحميمة",
+    "en": "Al Hamimah",
+    "distance_km": 0.0
+   },
+   {
+    "qid": "Q4703969",
+    "ar": "الحميمة",
+    "en": "Al Hamimah",
+    "distance_km": 0.01
+   },
+   {
+    "qid": "Q4703545",
+    "ar": "البرابر",
+    "en": "Al Barabir",
+    "distance_km": 0.41
+   },
+   {
+    "qid": "Q4678127",
+    "ar": "الدوح الكبير",
+    "en": "Ad Dawh al Kabir",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q4678128",
+    "ar": "الدوح الصغير",
+    "en": "Ad Dawh as Saghir",
+    "distance_km": 4.09
+   }
+  ],
+  "103533": [
+   {
+    "qid": "Q27135",
+    "ar": "بيشة",
+    "en": "Bisha governorate",
+    "distance_km": 0.0
+   },
+   {
+    "qid": "Q97290752",
+    "ar": "بيشة",
+    "en": "Bisha",
+    "distance_km": 0.0
+   },
+   {
+    "qid": "Q598699",
+    "ar": "مطار بيشة المحلي",
+    "en": "Bisha Domestic Airport",
+    "distance_km": 2.78
+   },
+   {
+    "qid": "Q22929373",
+    "ar": "جامعة بيشة",
+    "en": "University of Bisha",
+    "distance_km": 3.5
+   }
+  ],
+  "103548": [],
+  "103586": [
+   {
+    "qid": "Q16122321",
+    "ar": "جبل مرير",
+    "en": "Jabal Mareer",
+    "distance_km": 1.08
+   }
+  ],
+  "103599": [],
+  "103602": [
+   {
+    "qid": "Q138055110",
+    "ar": "محطة البستان",
+    "en": "Al Bustan Gas Station",
+    "distance_km": 2.95
+   }
+  ],
+  "103609": [],
+  "103610": [],
+  "103612": [],
+  "103619": [],
+  "103620": [
+   {
+    "qid": "Q12184496",
+    "ar": "البصر",
+    "en": "ِAlbosor",
+    "distance_km": 3.39
+   },
+   {
+    "qid": "Q115869241",
+    "ar": "خب الحلوة",
+    "en": "Khibb Al Hilwah",
+    "distance_km": 4.79
+   }
+  ],
+  "103633": [],
+  "103637": [],
+  "103639": [],
+  "103665": [
+   {
+    "qid": "Q138076261",
+    "ar": "مسجد القحطاني",
+    "en": "Alqahtani Mosque",
+    "distance_km": 0.99
+   },
+   {
+    "qid": "Q31868833",
+    "ar": "الدرب",
+    "en": "Ad Darb",
+    "distance_km": 1.2
+   },
+   {
+    "qid": "Q65040819",
+    "ar": "محافظة الدرب",
+    "en": "Al Darb governorate",
+    "distance_km": 1.85
+   }
+  ],
+  "103675": [
+   {
+    "qid": "Q4116241",
+    "ar": "جامعة الملك فهد للبترول والمعادن",
+    "en": "King Fahd University of Petroleum and Minerals",
+    "distance_km": 0.65
+   },
+   {
+    "qid": "Q138078175",
+    "ar": "مسجد مستشفى أرامكو",
+    "en": "JHAH Hospital Mosque",
+    "distance_km": 1.31
+   },
+   {
+    "qid": "Q138060031",
+    "ar": "مسجد الرحمن",
+    "en": "AlRahman Mosque",
+    "distance_km": 1.62
+   },
+   {
+    "qid": "Q138060928",
+    "ar": "مسجد حصة بنت عبدالله الناصر",
+    "en": "Mosque Hasat bint Abdullah",
+    "distance_km": 1.78
+   },
+   {
+    "qid": "Q6109905",
+    "ar": "جبل أم الرؤوس",
+    "en": "Jabal Umm al Ru'us",
+    "distance_km": 1.91
+   },
+   {
+    "qid": "Q12195463",
+    "ar": "بئر الدمام رقم 7",
+    "en": "Prosperity Well No. 7",
+    "distance_km": 2.17
+   },
+   {
+    "qid": "Q7427120",
+    "ar": "معسكر أرامكو السعودية السكني في الظهران",
+    "en": "Saudi Aramco Residential Camp in Dhahran",
+    "distance_km": 2.2
+   },
+   {
+    "qid": "Q50036990",
+    "ar": "مستشفى بروكار ريايا",
+    "en": "Procare Riaya Hospital",
+    "distance_km": 2.74
+   },
+   {
+    "qid": "Q138050435",
+    "ar": "جامع ابراهيم العجمي",
+    "en": "Masjid Ibrahim Al-Ajami",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q131514424",
+    "ar": "شواهد العز",
+    "en": "Shawahed AlEzz",
+    "distance_km": 3.59
+   },
+   {
+    "qid": "Q28155053",
+    "ar": "مركز إثراء",
+    "en": "Ithra",
+    "distance_km": 3.62
+   },
+   {
+    "qid": "Q4704690",
+    "ar": "مجمع الراشد",
+    "en": "Al Rashid Mall",
+    "distance_km": 4.19
+   },
+   {
+    "qid": "Q138061381",
+    "ar": "مسجد عبدالرحمن بن حسين العرفج",
+    "en": "(A. H. AL-ARFAJ)",
+    "distance_km": 4.2
+   },
+   {
+    "qid": "Q138110492",
+    "ar": "مسجد المدرا",
+    "en": "Midra mosque",
+    "distance_km": 4.24
+   },
+   {
+    "qid": "Q1658031",
+    "ar": "قاعدة الملك عبد العزيز الجوية",
+    "en": "King Abdulaziz Air Base",
+    "distance_km": 4.47
+   },
+   {
+    "qid": "Q4118103",
+    "ar": "هجوم الخبر",
+    "en": "2004 Khobar massacre",
+    "distance_km": 4.5
+   }
+  ],
+  "103712": [],
+  "103717": [
+   {
+    "qid": "Q6831243",
+    "ar": "قرية الأحمر",
+    "en": "Alahmar",
+    "distance_km": 3.57
+   }
+  ],
+  "103746": [],
+  "103748": [
+   {
+    "qid": "Q23049818",
+    "ar": "عين البراحة",
+    "en": "Ain AlBaraha",
+    "distance_km": 1.2
+   },
+   {
+    "qid": "Q20394853",
+    "ar": "عين البراحة",
+    "en": "Ain AlBaraha",
+    "distance_km": 1.74
+   }
+  ],
+  "103749": [
+   {
+    "qid": "Q138058533",
+    "ar": "مسجد سفار",
+    "en": "Masjid Saffar",
+    "distance_km": 1.95
+   },
+   {
+    "qid": "Q138071459",
+    "ar": "مسجد سلطان",
+    "en": "Masjid Sulthan",
+    "distance_km": 2.0
+   },
+   {
+    "qid": "Q3181510",
+    "ar": "محافظة وادي الدواسر",
+    "en": "Wadi ad-Dawasir governorate",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q97290701",
+    "ar": "وادي الدواسر",
+    "en": "Wadi ad-Dawasir",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q23048667",
+    "ar": "الخماسين",
+    "en": "Al Khamasin",
+    "distance_km": 3.47
+   }
+  ],
+  "103750": [],
+  "103751": [],
+  "103768": [
+   {
+    "qid": "Q138108340",
+    "ar": "مسجد الصحانة سنايا",
+    "en": "Masjid Al Sahana Sanaya",
+    "distance_km": 2.13
+   }
+  ],
+  "103789": [],
+  "103793": [
+   {
+    "qid": "Q65040829",
+    "ar": "محافظة المندق",
+    "en": "Al Mandaq governorate",
+    "distance_km": 4.22
+   }
+  ],
+  "103820": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q85756722",
+    "ar": "سد الضحيان",
+    "en": "Dhuaian dam",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 4.58
+   }
+  ],
+  "103822": [],
+  "103888": [],
+  "103889": [],
+  "103890": [
+   {
+    "qid": "Q3181510",
+    "ar": "محافظة وادي الدواسر",
+    "en": "Wadi ad-Dawasir governorate",
+    "distance_km": 4.81
+   },
+   {
+    "qid": "Q97290701",
+    "ar": "وادي الدواسر",
+    "en": "Wadi ad-Dawasir",
+    "distance_km": 4.81
+   },
+   {
+    "qid": "Q138058533",
+    "ar": "مسجد سفار",
+    "en": "Masjid Saffar",
+    "distance_km": 4.91
+   }
+  ],
+  "103903": [],
+  "103904": [
+   {
+    "qid": "Q32200516",
+    "ar": "وادي النساء",
+    "en": "Wādī an Nisā'",
+    "distance_km": 4.2
+   }
+  ],
+  "103920": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.55
+   }
+  ],
+  "103934": [
+   {
+    "qid": "Q4682447",
+    "ar": "الدغارير",
+    "en": "Adh Dhagharir",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q119825378",
+    "ar": "متحف العالية",
+    "en": "Al-Aliyah Museum",
+    "distance_km": 3.0
+   },
+   {
+    "qid": "Q6304998",
+    "ar": "قرية جحا",
+    "en": "Juha",
+    "distance_km": 4.85
+   }
+  ],
+  "103946": [],
+  "103967": [
+   {
+    "qid": "Q4783078",
+    "ar": "الركوبة",
+    "en": "Ar Rukubah",
+    "distance_km": 2.89
+   },
+   {
+    "qid": "Q4704199",
+    "ar": "الخضراء",
+    "en": "Al Khadra",
+    "distance_km": 3.74
+   },
+   {
+    "qid": "Q4704098",
+    "ar": "الجاضع",
+    "en": "Al Jadi",
+    "distance_km": 4.18
+   },
+   {
+    "qid": "Q6933393",
+    "ar": "المكنبل",
+    "en": "Mukambal",
+    "distance_km": 4.82
+   }
+  ],
+  "103973": [],
+  "103984": [
+   {
+    "qid": "Q138071964",
+    "ar": "جامع جزالا",
+    "en": "Ijzala Mosque",
+    "distance_km": 4.24
+   }
+  ],
+  "103987": [],
+  "104009": [],
+  "104017": [],
+  "104054": [],
+  "104078": [],
+  "104082": [
+   {
+    "qid": "Q107652304",
+    "ar": "فيفاء",
+    "en": "Fayfa",
+    "distance_km": 2.05
+   }
+  ],
+  "104124": [],
+  "104127": [
+   {
+    "qid": "Q4670193",
+    "ar": "أبو حجر الأعلى",
+    "en": "Abu Hajar al A'la",
+    "distance_km": 3.67
+   },
+   {
+    "qid": "Q138075642",
+    "ar": "مسجد العمارة",
+    "en": "Qamboura Mosque /",
+    "distance_km": 4.07
+   }
+  ],
+  "104162": [
+   {
+    "qid": "Q97291683",
+    "ar": "رنية",
+    "en": "Ranyah",
+    "distance_km": 4.47
+   }
+  ],
+  "104168": [],
+  "104177": [],
+  "104192": [
+   {
+    "qid": "Q97291607",
+    "ar": "ظهران الجنوب",
+    "en": "Dhahran Al Janub",
+    "distance_km": 1.25
+   },
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 4.78
+   }
+  ],
+  "104213": [
+   {
+    "qid": "Q138129621",
+    "ar": "مسجد الموان",
+    "en": "Masjid Al Mawan",
+    "distance_km": 0.15
+   },
+   {
+    "qid": "Q138129622",
+    "ar": "مسجد أل جاتني جمة مسجد",
+    "en": "Masjid Al Gatani Jumma Masjid",
+    "distance_km": 0.34
+   }
+  ],
+  "104228": [
+   {
+    "qid": "Q138064023",
+    "ar": "جامع الفتح",
+    "en": "Al Fat'h Mosque",
+    "distance_km": 2.53
+   }
+  ],
+  "104238": [],
+  "104242": [],
+  "104246": [
+   {
+    "qid": "Q12243005",
+    "ar": "مسلية",
+    "en": "Mislīyah",
+    "distance_km": 3.7
+   }
+  ],
+  "104250": [],
+  "104259": [],
+  "104265": [],
+  "104266": [
+   {
+    "qid": "Q23049949",
+    "ar": "المصلوم",
+    "en": "Maslum",
+    "distance_km": 0.0
+   }
+  ],
+  "104270": [],
+  "104275": [
+   {
+    "qid": "Q12241893",
+    "ar": "طريب",
+    "en": "Tarib",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q112716275",
+    "ar": "محافظة طريب",
+    "en": "Tarib Governorate",
+    "distance_km": 3.95
+   }
+  ],
+  "104277": [],
+  "104314": [],
+  "104316": [
+   {
+    "qid": "Q12231710",
+    "ar": "جبال فيفاء",
+    "en": "Fifa Mountains",
+    "distance_km": 2.74
+   },
+   {
+    "qid": "Q107652304",
+    "ar": "فيفاء",
+    "en": "Fayfa",
+    "distance_km": 3.23
+   },
+   {
+    "qid": "Q65040815",
+    "ar": "محافظة الدائر",
+    "en": "Al ddayer governorate",
+    "distance_km": 4.67
+   }
+  ],
+  "104318": [
+   {
+    "qid": "Q32206909",
+    "ar": "وادي جيزان",
+    "en": "Wādī Jīzān",
+    "distance_km": 2.23
+   },
+   {
+    "qid": "Q4704944",
+    "ar": "الواصلي",
+    "en": "Al Wasili",
+    "distance_km": 2.43
+   },
+   {
+    "qid": "Q4704184",
+    "ar": "الكواهلة (جيزان)",
+    "en": "Al Kawahilah",
+    "distance_km": 2.98
+   },
+   {
+    "qid": "Q4704411",
+    "ar": "الموسم (جازان)",
+    "en": "Al Mayasam",
+    "distance_km": 3.07
+   }
+  ],
+  "104324": [],
+  "104348": [
+   {
+    "qid": "Q32195970",
+    "ar": "وادي الخنقة",
+    "en": "Wādī al Khanaqah",
+    "distance_km": 2.45
+   }
+  ],
+  "104377": [
+   {
+    "qid": "Q4704098",
+    "ar": "الجاضع",
+    "en": "Al Jadi",
+    "distance_km": 2.23
+   },
+   {
+    "qid": "Q138075642",
+    "ar": "مسجد العمارة",
+    "en": "Qamboura Mosque /",
+    "distance_km": 3.03
+   },
+   {
+    "qid": "Q4670193",
+    "ar": "أبو حجر الأعلى",
+    "en": "Abu Hajar al A'la",
+    "distance_km": 3.18
+   },
+   {
+    "qid": "Q119825378",
+    "ar": "متحف العالية",
+    "en": "Al-Aliyah Museum",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q4682447",
+    "ar": "الدغارير",
+    "en": "Adh Dhagharir",
+    "distance_km": 4.19
+   },
+   {
+    "qid": "Q4704316",
+    "ar": "اللقية",
+    "en": "Al Luqiyah",
+    "distance_km": 4.69
+   }
+  ],
+  "104387": [],
+  "104398": [
+   {
+    "qid": "Q970317",
+    "ar": "مقنا",
+    "en": "Makna",
+    "distance_km": 0.44
+   },
+   {
+    "qid": "Q970317",
+    "ar": "مقنا",
+    "en": "Makna",
+    "distance_km": 1.27
+   }
+  ],
+  "104412": [],
+  "104413": [],
+  "104414": [
+   {
+    "qid": "Q3543321",
+    "ar": "محافظة الزلفي",
+    "en": "Al Zulfi governorate",
+    "distance_km": 3.06
+   },
+   {
+    "qid": "Q4116151",
+    "ar": "الزلفي",
+    "en": "Al-Zulfi",
+    "distance_km": 4.91
+   }
+  ],
+  "104416": [
+   {
+    "qid": "Q16001431",
+    "ar": "حقل بقيق",
+    "en": "Abqaiq oil field",
+    "distance_km": 1.67
+   },
+   {
+    "qid": "Q27177",
+    "ar": "بقيق",
+    "en": "Abqaiq",
+    "distance_km": 1.73
+   },
+   {
+    "qid": "Q67527355",
+    "ar": "هجمات منشآت أرامكو السعودية",
+    "en": "2019 Abqaiq-Khurais attack",
+    "distance_km": 1.82
+   },
+   {
+    "qid": "Q138071832",
+    "ar": "مسجد التقوى",
+    "en": "Masjid Al-Taqwa",
+    "distance_km": 2.71
+   }
+  ],
+  "104417": [],
+  "104427": [
+   {
+    "qid": "Q12208634",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 3.38
+   }
+  ],
+  "104431": [],
+  "104462": [
+   {
+    "qid": "Q138105288",
+    "ar": "ﻣَﺴﺠِﺪ",
+    "en": "masjid",
+    "distance_km": 0.55
+   },
+   {
+    "qid": "Q22931560",
+    "ar": "حي الجناح (عنيزة)",
+    "en": "Al Janah Neighbourhood",
+    "distance_km": 2.46
+   },
+   {
+    "qid": "Q20409687",
+    "ar": "جامع ابن عثيمين",
+    "en": "Mohammed Ibn Uthaymeen Mosque",
+    "distance_km": 3.48
+   },
+   {
+    "qid": "Q20393446",
+    "ar": "بيت البسام",
+    "en": "Al Bassam Heritage House",
+    "distance_km": 3.49
+   },
+   {
+    "qid": "Q138093648",
+    "ar": "مسجد النخبة",
+    "en": "Al Nokbah Mosque",
+    "distance_km": 4.81
+   },
+   {
+    "qid": "Q32191261",
+    "ar": "مطار عنيزة",
+    "en": "Unayzah Airport",
+    "distance_km": 4.89
+   }
+  ],
+  "104480": [
+   {
+    "qid": "Q97291683",
+    "ar": "رنية",
+    "en": "Ranyah",
+    "distance_km": 3.38
+   }
+  ],
+  "104481": [
+   {
+    "qid": "Q4704184",
+    "ar": "الكواهلة (جيزان)",
+    "en": "Al Kawahilah",
+    "distance_km": 4.05
+   },
+   {
+    "qid": "Q32206909",
+    "ar": "وادي جيزان",
+    "en": "Wādī Jīzān",
+    "distance_km": 4.92
+   }
+  ],
+  "104484": [
+   {
+    "qid": "Q30341320",
+    "ar": "الجبل الأحمر يقعةفي وادي مقسى تحديدا وادي فلح في منتصف الجبل يوجد قرية أثرية",
+    "en": "Red Mountain is located in Wadi Maqsi, specifically Wadi Falah. In the middle of the mountain there is an archaeological village",
+    "distance_km": 4.79
+   }
+  ],
+  "104489": [
+   {
+    "qid": "Q6798398",
+    "ar": "سد وادي جازان",
+    "en": "Jizan Dam",
+    "distance_km": 0.41
+   }
+  ],
+  "104492": [
+   {
+    "qid": "Q6742976",
+    "ar": "برج الشنانة",
+    "en": "Al Shinana Tower",
+    "distance_km": 2.32
+   },
+   {
+    "qid": "Q4872369",
+    "ar": "معركة الشنانة",
+    "en": "Battle of Shinanah",
+    "distance_km": 3.74
+   },
+   {
+    "qid": "Q138123850",
+    "ar": "ماراناوا مسجد",
+    "en": "(mranaw misque",
+    "distance_km": 4.39
+   }
+  ],
+  "104507": [
+   {
+    "qid": "Q25059036",
+    "ar": "جبال السقى",
+    "en": "Jebal As-Seqaa",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q730673",
+    "ar": "جبال عسير",
+    "en": "Asir Mountains",
+    "distance_km": 3.71
+   }
+  ],
+  "104518": [],
+  "104538": [
+   {
+    "qid": "Q12241380",
+    "ar": "محمية جزر أم القماري",
+    "en": "Umm al-Qamari islands in Saudi Arabia",
+    "distance_km": 3.87
+   }
+  ],
+  "104544": [],
+  "104554": [
+   {
+    "qid": "Q32210361",
+    "ar": "وادي قسي",
+    "en": "Wādī Qissī",
+    "distance_km": 3.09
+   }
+  ],
+  "104559": [],
+  "104569": [
+   {
+    "qid": "Q4116876",
+    "ar": "مدينة الأمير سلطان بن عبد العزيز الرياضية",
+    "en": "Prince Sultan bin Abdulaziz Sports City",
+    "distance_km": 1.97
+   }
+  ],
+  "104571": [],
+  "104573": [],
+  "104580": [
+   {
+    "qid": "Q119479958",
+    "ar": "الحصن",
+    "en": "Al Hesen",
+    "distance_km": 4.41
+   }
+  ],
+  "104608": [],
+  "104613": [
+   {
+    "qid": "Q138103723",
+    "ar": "مسجد الشافعي",
+    "en": "Mosjed",
+    "distance_km": 2.06
+   },
+   {
+    "qid": "Q12239284",
+    "ar": "محافظة محايل عسير",
+    "en": "Muhayil Asir governorate",
+    "distance_km": 2.79
+   },
+   {
+    "qid": "Q111731341",
+    "ar": "محايل عسير",
+    "en": "Mahayel Asir",
+    "distance_km": 2.79
+   }
+  ],
+  "104618": [
+   {
+    "qid": "Q4802961",
+    "ar": "الصدر (مكة)",
+    "en": "As Sadr",
+    "distance_km": 2.19
+   },
+   {
+    "qid": "Q4783045",
+    "ar": "الرافة",
+    "en": "Ar Rafah",
+    "distance_km": 2.5
+   }
+  ],
+  "104638": [],
+  "104652": [],
+  "104656": [
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 1.8
+   },
+   {
+    "qid": "Q85742571",
+    "ar": "سد عرار",
+    "en": "Araer dam",
+    "distance_km": 1.87
+   }
+  ],
+  "104691": [],
+  "104747": [
+   {
+    "qid": "Q16122321",
+    "ar": "جبل مرير",
+    "en": "Jabal Mareer",
+    "distance_km": 1.9
+   }
+  ],
+  "104776": [],
+  "104794": [],
+  "104797": [],
+  "104800": [],
+  "104805": [],
+  "104806": [
+   {
+    "qid": "Q12215611",
+    "ar": "سد وادي حلي",
+    "en": "Hali Dam",
+    "distance_km": 4.66
+   }
+  ],
+  "104809": [],
+  "104816": [
+   {
+    "qid": "Q64729502",
+    "ar": "آل عليان",
+    "en": "Al Olayyan (Al-Alian)",
+    "distance_km": 2.56
+   },
+   {
+    "qid": "Q138111199",
+    "ar": "مسجد أبو بكر الصديق",
+    "en": "Abu baker Assedek Mosque",
+    "distance_km": 2.82
+   }
+  ],
+  "104818": [
+   {
+    "qid": "Q12208634",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 4.17
+   }
+  ],
+  "104840": [],
+  "104852": [
+   {
+    "qid": "Q12180371",
+    "ar": "أم الحمام",
+    "en": "Umm Al-Hamam",
+    "distance_km": 0.58
+   },
+   {
+    "qid": "Q12208683",
+    "ar": "حمام أبو لوزة",
+    "en": "Hammam Abu Loza",
+    "distance_km": 1.12
+   },
+   {
+    "qid": "Q3551040",
+    "ar": "ام الساهك",
+    "en": "Um Al-Sahek",
+    "distance_km": 1.16
+   },
+   {
+    "qid": "Q2880505",
+    "ar": "الجارودية",
+    "en": "Al-Jaroudiya",
+    "distance_km": 1.25
+   },
+   {
+    "qid": "Q12233402",
+    "ar": "قلعة القطيف",
+    "en": "Qatif Castle",
+    "distance_km": 1.68
+   },
+   {
+    "qid": "Q847660",
+    "ar": "محافظة القطيف",
+    "en": "Qatif governorate",
+    "distance_km": 2.61
+   },
+   {
+    "qid": "Q12191403",
+    "ar": "القطيف",
+    "en": "Qatif",
+    "distance_km": 2.71
+   },
+   {
+    "qid": "Q120060873",
+    "ar": "إمارة آل عياش",
+    "en": "Emirate of Ayash",
+    "distance_km": 2.83
+   },
+   {
+    "qid": "Q138059914",
+    "ar": "مسجد المرتضى القوع",
+    "en": "Almurtadha Mosque",
+    "distance_km": 2.92
+   },
+   {
+    "qid": "Q288287",
+    "ar": "العوامية",
+    "en": "Al-Awamiyah",
+    "distance_km": 3.63
+   },
+   {
+    "qid": "Q28717299",
+    "ar": "جزيرة سوق السمك",
+    "en": "Fish Market Island",
+    "distance_km": 3.81
+   },
+   {
+    "qid": "Q6856592",
+    "ar": "مستشفى القطيف المركزي",
+    "en": "Qatif Central Hospital",
+    "distance_km": 3.92
+   },
+   {
+    "qid": "Q85875023",
+    "ar": "مستشفى الأمير محمد بن فهد العام وأمراض الدم الوراثية",
+    "en": "Prince Muhammad Bin Fahd General Hospital and Hereditary Blood Diseases",
+    "distance_km": 3.96
+   },
+   {
+    "qid": "Q4164621",
+    "ar": "الاوجام",
+    "en": "Al-Awjam",
+    "distance_km": 4.1
+   },
+   {
+    "qid": "Q31875721",
+    "ar": "القطيف",
+    "en": "Al Qaţīf",
+    "distance_km": 4.78
+   }
+  ],
+  "104862": [],
+  "104866": [],
+  "104901": [
+   {
+    "qid": "Q1051781",
+    "ar": "الأبواء",
+    "en": "Al-Abwa",
+    "distance_km": 1.52
+   }
+  ],
+  "104909": [
+   {
+    "qid": "Q4704384",
+    "ar": "المرابي",
+    "en": "Al Marabi",
+    "distance_km": 2.82
+   }
+  ],
+  "104933": [],
+  "104934": [],
+  "104943": [
+   {
+    "qid": "Q119478263",
+    "ar": "القمري",
+    "en": "Alqumri",
+    "distance_km": 3.92
+   },
+   {
+    "qid": "Q65040813",
+    "ar": "محافظة ضمد",
+    "en": "Damad governorate",
+    "distance_km": 4.24
+   }
+  ],
+  "104962": [
+   {
+    "qid": "Q32153850",
+    "ar": "رأس الحسين",
+    "en": "Ra's al Ḩusayn",
+    "distance_km": 0.15
+   },
+   {
+    "qid": "Q20406978",
+    "ar": "القلعة العثمانية",
+    "en": "Ottoman Fort (Great Farasan Island)",
+    "distance_km": 4.68
+   },
+   {
+    "qid": "Q20425043",
+    "ar": "مسجد النجدي",
+    "en": "Al-Najdi Mosque",
+    "distance_km": 4.89
+   }
+  ],
+  "104964": [
+   {
+    "qid": "Q4704656",
+    "ar": "القفل",
+    "en": "Al Quful",
+    "distance_km": 2.5
+   }
+  ],
+  "104976": [],
+  "104977": [],
+  "104983": [
+   {
+    "qid": "Q12208634",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 0.43
+   }
+  ],
+  "104993": [],
+  "104995": [
+   {
+    "qid": "Q97290972",
+    "ar": "صبيا",
+    "en": "Sabya",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q1020805",
+    "ar": "محافظة صبيا",
+    "en": "Sabya governorate",
+    "distance_km": 2.56
+   },
+   {
+    "qid": "Q138064023",
+    "ar": "جامع الفتح",
+    "en": "Al Fat'h Mosque",
+    "distance_km": 4.58
+   }
+  ],
+  "105004": [],
+  "105016": [
+   {
+    "qid": "Q16122321",
+    "ar": "جبل مرير",
+    "en": "Jabal Mareer",
+    "distance_km": 3.93
+   }
+  ],
+  "105026": [],
+  "105056": [],
+  "105074": [],
+  "105075": [],
+  "105079": [
+   {
+    "qid": "Q138059914",
+    "ar": "مسجد المرتضى القوع",
+    "en": "Almurtadha Mosque",
+    "distance_km": 0.4
+   },
+   {
+    "qid": "Q2880505",
+    "ar": "الجارودية",
+    "en": "Al-Jaroudiya",
+    "distance_km": 2.21
+   },
+   {
+    "qid": "Q31875721",
+    "ar": "القطيف",
+    "en": "Al Qaţīf",
+    "distance_km": 2.45
+   },
+   {
+    "qid": "Q3551040",
+    "ar": "ام الساهك",
+    "en": "Um Al-Sahek",
+    "distance_km": 2.48
+   },
+   {
+    "qid": "Q123631778",
+    "ar": "مدينة الأمير نايف بن عبد العزيز الرياضية",
+    "en": "Prince Nayef bin Abdulaziz Sports City",
+    "distance_km": 2.72
+   },
+   {
+    "qid": "Q12180371",
+    "ar": "أم الحمام",
+    "en": "Umm Al-Hamam",
+    "distance_km": 2.96
+   },
+   {
+    "qid": "Q6856592",
+    "ar": "مستشفى القطيف المركزي",
+    "en": "Qatif Central Hospital",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q12233402",
+    "ar": "قلعة القطيف",
+    "en": "Qatif Castle",
+    "distance_km": 4.1
+   },
+   {
+    "qid": "Q12208683",
+    "ar": "حمام أبو لوزة",
+    "en": "Hammam Abu Loza",
+    "distance_km": 4.33
+   },
+   {
+    "qid": "Q28717299",
+    "ar": "جزيرة سوق السمك",
+    "en": "Fish Market Island",
+    "distance_km": 4.34
+   }
+  ],
+  "105092": [],
+  "105100": [],
+  "105110": [],
+  "105116": [
+   {
+    "qid": "Q16122321",
+    "ar": "جبل مرير",
+    "en": "Jabal Mareer",
+    "distance_km": 4.89
+   }
+  ],
+  "105120": [],
+  "105129": [],
+  "105132": [
+   {
+    "qid": "Q7403534",
+    "ar": "قرية سلامة الدراج",
+    "en": "Salamah Al-darag",
+    "distance_km": 3.59
+   },
+   {
+    "qid": "Q4703525",
+    "ar": "البديع والقرفي",
+    "en": "Al Badi'",
+    "distance_km": 4.37
+   }
+  ],
+  "105153": [
+   {
+    "qid": "Q4704221",
+    "ar": "الخشابية",
+    "en": "Al Khashabiyah",
+    "distance_km": 1.5
+   },
+   {
+    "qid": "Q4704218",
+    "ar": "الخرادلة",
+    "en": "Al Kharadilah",
+    "distance_km": 2.64
+   },
+   {
+    "qid": "Q4704184",
+    "ar": "الكواهلة (جيزان)",
+    "en": "Al Kawahilah",
+    "distance_km": 4.36
+   }
+  ],
+  "105161": [
+   {
+    "qid": "Q85756722",
+    "ar": "سد الضحيان",
+    "en": "Dhuaian dam",
+    "distance_km": 1.06
+   },
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 4.01
+   }
+  ],
+  "105178": [
+   {
+    "qid": "Q7397951",
+    "ar": "السادلية",
+    "en": "Sadiliyah",
+    "distance_km": 3.66
+   }
+  ],
+  "105193": [
+   {
+    "qid": "Q12208634",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 0.58
+   }
+  ],
+  "105197": [
+   {
+    "qid": "Q12200639",
+    "ar": "محافظة بيش",
+    "en": "Baish governorate",
+    "distance_km": 4.65
+   }
+  ],
+  "105199": [],
+  "105238": [],
+  "105246": [
+   {
+    "qid": "Q22929373",
+    "ar": "جامعة بيشة",
+    "en": "University of Bisha",
+    "distance_km": 4.4
+   }
+  ],
+  "105250": [],
+  "105263": [
+   {
+    "qid": "Q138064023",
+    "ar": "جامع الفتح",
+    "en": "Al Fat'h Mosque",
+    "distance_km": 4.48
+   }
+  ],
+  "105276": [
+   {
+    "qid": "Q138052910",
+    "ar": "جامع بن سيف",
+    "en": "masjid mosque",
+    "distance_km": 1.39
+   },
+   {
+    "qid": "Q4703953",
+    "ar": "الحلقة",
+    "en": "Al Halaqah",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q138098633",
+    "ar": "مسجد نورة آل مقبل",
+    "en": "Noura AlMuqbil Mosque Masjid",
+    "distance_km": 2.7
+   },
+   {
+    "qid": "Q138299146",
+    "ar": "نادي عكاظ الرياضي",
+    "en": "Okadh Sport Club Stadium",
+    "distance_km": 3.77
+   }
+  ],
+  "105304": [
+   {
+    "qid": "Q4703935",
+    "ar": "الهدا",
+    "en": "Al Hada",
+    "distance_km": 1.88
+   }
+  ],
+  "105326": [
+   {
+    "qid": "Q2197824",
+    "ar": "محافظة بلجرشي",
+    "en": "Baljurashi governorate",
+    "distance_km": 1.45
+   },
+   {
+    "qid": "Q97291158",
+    "ar": "بلجرشي",
+    "en": "Baljurashi",
+    "distance_km": 1.45
+   },
+   {
+    "qid": "Q138121252",
+    "ar": "المشهد مصلى عيد البركة",
+    "en": "\\\" \\\" Eaid Prayer Place",
+    "distance_km": 2.65
+   },
+   {
+    "qid": "Q138109711",
+    "ar": "مشهد العيد",
+    "en": "Eid Prayer Place",
+    "distance_km": 3.74
+   }
+  ],
+  "105337": [],
+  "105346": [
+   {
+    "qid": "Q23773622",
+    "ar": "نادي العين السعودي",
+    "en": "Al-Ain FC",
+    "distance_km": 4.41
+   },
+   {
+    "qid": "Q99228374",
+    "ar": "مدينة الملك سعود الرياضية",
+    "en": "King Saud Sport City",
+    "distance_km": 4.57
+   }
+  ],
+  "105347": [],
+  "105351": [
+   {
+    "qid": "Q598699",
+    "ar": "مطار بيشة المحلي",
+    "en": "Bisha Domestic Airport",
+    "distance_km": 2.94
+   },
+   {
+    "qid": "Q27135",
+    "ar": "بيشة",
+    "en": "Bisha governorate",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q97290752",
+    "ar": "بيشة",
+    "en": "Bisha",
+    "distance_km": 3.71
+   }
+  ],
+  "105357": [],
+  "105358": [],
+  "105367": [],
+  "105368": [
+   {
+    "qid": "Q25059036",
+    "ar": "جبال السقى",
+    "en": "Jebal As-Seqaa",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q730673",
+    "ar": "جبال عسير",
+    "en": "Asir Mountains",
+    "distance_km": 3.71
+   }
+  ],
+  "105389": [
+   {
+    "qid": "Q4704098",
+    "ar": "الجاضع",
+    "en": "Al Jadi",
+    "distance_km": 0.54
+   },
+   {
+    "qid": "Q4783078",
+    "ar": "الركوبة",
+    "en": "Ar Rukubah",
+    "distance_km": 3.55
+   },
+   {
+    "qid": "Q119825378",
+    "ar": "متحف العالية",
+    "en": "Al-Aliyah Museum",
+    "distance_km": 4.54
+   },
+   {
+    "qid": "Q4682447",
+    "ar": "الدغارير",
+    "en": "Adh Dhagharir",
+    "distance_km": 4.81
+   }
+  ],
+  "105391": [],
+  "105394": [
+   {
+    "qid": "Q3551040",
+    "ar": "ام الساهك",
+    "en": "Um Al-Sahek",
+    "distance_km": 0.2
+   },
+   {
+    "qid": "Q2880505",
+    "ar": "الجارودية",
+    "en": "Al-Jaroudiya",
+    "distance_km": 0.48
+   },
+   {
+    "qid": "Q12180371",
+    "ar": "أم الحمام",
+    "en": "Umm Al-Hamam",
+    "distance_km": 1.43
+   },
+   {
+    "qid": "Q138059914",
+    "ar": "مسجد المرتضى القوع",
+    "en": "Almurtadha Mosque",
+    "distance_km": 2.17
+   },
+   {
+    "qid": "Q12208683",
+    "ar": "حمام أبو لوزة",
+    "en": "Hammam Abu Loza",
+    "distance_km": 2.37
+   },
+   {
+    "qid": "Q6856592",
+    "ar": "مستشفى القطيف المركزي",
+    "en": "Qatif Central Hospital",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q12233402",
+    "ar": "قلعة القطيف",
+    "en": "Qatif Castle",
+    "distance_km": 2.85
+   },
+   {
+    "qid": "Q847660",
+    "ar": "محافظة القطيف",
+    "en": "Qatif governorate",
+    "distance_km": 3.85
+   },
+   {
+    "qid": "Q4164621",
+    "ar": "الاوجام",
+    "en": "Al-Awjam",
+    "distance_km": 3.91
+   },
+   {
+    "qid": "Q123631778",
+    "ar": "مدينة الأمير نايف بن عبد العزيز الرياضية",
+    "en": "Prince Nayef bin Abdulaziz Sports City",
+    "distance_km": 3.92
+   },
+   {
+    "qid": "Q12191403",
+    "ar": "القطيف",
+    "en": "Qatif",
+    "distance_km": 3.94
+   },
+   {
+    "qid": "Q120060873",
+    "ar": "إمارة آل عياش",
+    "en": "Emirate of Ayash",
+    "distance_km": 4.08
+   },
+   {
+    "qid": "Q28717299",
+    "ar": "جزيرة سوق السمك",
+    "en": "Fish Market Island",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q31875721",
+    "ar": "القطيف",
+    "en": "Al Qaţīf",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q288287",
+    "ar": "العوامية",
+    "en": "Al-Awamiyah",
+    "distance_km": 4.67
+   }
+  ],
+  "105408": [
+   {
+    "qid": "Q4803017",
+    "ar": "السودة (الطائف)",
+    "en": "As Suwadah",
+    "distance_km": 2.46
+   }
+  ],
+  "105418": [
+   {
+    "qid": "Q12241893",
+    "ar": "طريب",
+    "en": "Tarib",
+    "distance_km": 2.76
+   },
+   {
+    "qid": "Q112716275",
+    "ar": "محافظة طريب",
+    "en": "Tarib Governorate",
+    "distance_km": 2.76
+   }
+  ],
+  "105425": [],
+  "105426": [
+   {
+    "qid": "Q12231710",
+    "ar": "جبال فيفاء",
+    "en": "Fifa Mountains",
+    "distance_km": 1.6
+   },
+   {
+    "qid": "Q107652304",
+    "ar": "فيفاء",
+    "en": "Fayfa",
+    "distance_km": 3.98
+   },
+   {
+    "qid": "Q138110634",
+    "ar": "مسجد منتزہ قرضة",
+    "en": "Park Mosque",
+    "distance_km": 4.81
+   }
+  ],
+  "105432": [],
+  "105452": [],
+  "105460": [],
+  "105520": [
+   {
+    "qid": "Q138071964",
+    "ar": "جامع جزالا",
+    "en": "Ijzala Mosque",
+    "distance_km": 4.99
+   }
+  ],
+  "105567": [],
+  "105603": [
+   {
+    "qid": "Q31875721",
+    "ar": "القطيف",
+    "en": "Al Qaţīf",
+    "distance_km": 1.55
+   },
+   {
+    "qid": "Q138059914",
+    "ar": "مسجد المرتضى القوع",
+    "en": "Almurtadha Mosque",
+    "distance_km": 2.06
+   },
+   {
+    "qid": "Q28717299",
+    "ar": "جزيرة سوق السمك",
+    "en": "Fish Market Island",
+    "distance_km": 2.39
+   },
+   {
+    "qid": "Q12180371",
+    "ar": "أم الحمام",
+    "en": "Umm Al-Hamam",
+    "distance_km": 2.75
+   },
+   {
+    "qid": "Q2880505",
+    "ar": "الجارودية",
+    "en": "Al-Jaroudiya",
+    "distance_km": 2.89
+   },
+   {
+    "qid": "Q12233402",
+    "ar": "قلعة القطيف",
+    "en": "Qatif Castle",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q3551040",
+    "ar": "ام الساهك",
+    "en": "Um Al-Sahek",
+    "distance_km": 3.19
+   },
+   {
+    "qid": "Q138051987",
+    "ar": "مسجد المحروس",
+    "en": "Al-Mahroos Mosque",
+    "distance_km": 3.89
+   },
+   {
+    "qid": "Q12208683",
+    "ar": "حمام أبو لوزة",
+    "en": "Hammam Abu Loza",
+    "distance_km": 3.94
+   },
+   {
+    "qid": "Q847660",
+    "ar": "محافظة القطيف",
+    "en": "Qatif governorate",
+    "distance_km": 4.02
+   },
+   {
+    "qid": "Q123631778",
+    "ar": "مدينة الأمير نايف بن عبد العزيز الرياضية",
+    "en": "Prince Nayef bin Abdulaziz Sports City",
+    "distance_km": 4.78
+   },
+   {
+    "qid": "Q6139119",
+    "ar": "تاروت",
+    "en": "Tārūt",
+    "distance_km": 4.88
+   }
+  ],
+  "105609": [
+   {
+    "qid": "Q115869241",
+    "ar": "خب الحلوة",
+    "en": "Khibb Al Hilwah",
+    "distance_km": 2.98
+   },
+   {
+    "qid": "Q12184496",
+    "ar": "البصر",
+    "en": "ِAlbosor",
+    "distance_km": 3.08
+   }
+  ],
+  "105611": [
+   {
+    "qid": "Q32178986",
+    "ar": "وادي العمارية",
+    "en": "Sha‘īb Muzayri'ah",
+    "distance_km": 1.99
+   },
+   {
+    "qid": "Q127690284",
+    "ar": "ملعب المربَّع",
+    "en": "Al-Murabba Stadium",
+    "distance_km": 3.37
+   },
+   {
+    "qid": "Q98162662",
+    "ar": "ظهرة العودة",
+    "en": "Dhahrat Al Awdah",
+    "distance_km": 3.67
+   },
+   {
+    "qid": "Q117743248",
+    "ar": "المربع الجديد",
+    "en": "New Murabba",
+    "distance_km": 4.27
+   },
+   {
+    "qid": "Q117289908",
+    "ar": "المكعب",
+    "en": "Mukaab",
+    "distance_km": 4.55
+   }
+  ],
+  "105635": [
+   {
+    "qid": "Q138071964",
+    "ar": "جامع جزالا",
+    "en": "Ijzala Mosque",
+    "distance_km": 3.59
+   }
+  ],
+  "105644": [
+   {
+    "qid": "Q4872507",
+    "ar": "معركة الطرفية",
+    "en": "Battle of Tarafiyah",
+    "distance_km": 1.77
+   },
+   {
+    "qid": "Q30263727",
+    "ar": "بريدة كليات",
+    "en": "Buraydah Colleges",
+    "distance_km": 1.78
+   },
+   {
+    "qid": "Q1105411",
+    "ar": "منطقة القصيم",
+    "en": "Al-Qassim",
+    "distance_km": 2.15
+   },
+   {
+    "qid": "Q138067432",
+    "ar": "مسجد المنصور",
+    "en": "Masjid Al mansur ( )",
+    "distance_km": 2.3
+   },
+   {
+    "qid": "Q138083034",
+    "ar": "مسجد الدخيل",
+    "en": "AlDakhil Mosque",
+    "distance_km": 2.31
+   },
+   {
+    "qid": "Q259253",
+    "ar": "بريدة",
+    "en": "Burayda",
+    "distance_km": 2.49
+   },
+   {
+    "qid": "Q20401626",
+    "ar": "متحف بريدة",
+    "en": "Buraydah Museum",
+    "distance_km": 2.56
+   },
+   {
+    "qid": "Q138054785",
+    "ar": "الخريصي",
+    "en": "Abdullah Ibn Abbas Grand Mosque ( )",
+    "distance_km": 2.64
+   },
+   {
+    "qid": "Q4998085",
+    "ar": "الكلية التقنية ببريدة",
+    "en": "Buraidah College of Technology",
+    "distance_km": 3.16
+   },
+   {
+    "qid": "Q138091470",
+    "ar": "المسجد الأخضر",
+    "en": "The Green Mosque ( )",
+    "distance_km": 4.34
+   },
+   {
+    "qid": "Q4119060",
+    "ar": "ملعب مدينة الملك عبد الله الرياضية",
+    "en": "King Abdullah Sport City Stadium",
+    "distance_km": 4.78
+   }
+  ],
+  "105656": [
+   {
+    "qid": "Q97291683",
+    "ar": "رنية",
+    "en": "Ranyah",
+    "distance_km": 1.9
+   }
+  ],
+  "105660": [
+   {
+    "qid": "Q32168174",
+    "ar": "شعيب المريوي",
+    "en": "Sha‘īb al Muraywī",
+    "distance_km": 1.35
+   }
+  ],
+  "105686": [],
+  "105706": [],
+  "105721": [
+   {
+    "qid": "Q138109711",
+    "ar": "مشهد العيد",
+    "en": "Eid Prayer Place",
+    "distance_km": 3.54
+   }
+  ],
+  "105725": [],
+  "105764": [],
+  "105766": [],
+  "105771": [],
+  "105774": [],
+  "105775": [
+   {
+    "qid": "Q65040789",
+    "ar": "محافظة الخرمة",
+    "en": "Al Khurmah governorate",
+    "distance_km": 3.71
+   }
+  ],
+  "105776": [],
+  "105777": [
+   {
+    "qid": "Q107527228",
+    "ar": "الطوال",
+    "en": "At Tuwal",
+    "distance_km": 3.94
+   },
+   {
+    "qid": "Q4812432",
+    "ar": "محافظة الطوال",
+    "en": "At Tuwal",
+    "distance_km": 4.97
+   }
+  ],
+  "105782": [],
+  "105790": [],
+  "105791": [],
+  "105798": [],
+  "105807": [],
+  "105815": [],
+  "105819": [],
+  "105848": [
+   {
+    "qid": "Q32206626",
+    "ar": "وادي جورة",
+    "en": "Wādī Jawrah",
+    "distance_km": 4.72
+   }
+  ],
+  "105892": [
+   {
+    "qid": "Q32188864",
+    "ar": "ساجر",
+    "en": "Sajer",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q32188864",
+    "ar": "ساجر",
+    "en": "Sajer",
+    "distance_km": 4.17
+   }
+  ],
+  "105922": [
+   {
+    "qid": "Q2336295",
+    "ar": "جزر فرسان",
+    "en": "Farasan Islands",
+    "distance_km": 4.11
+   }
+  ],
+  "105924": [],
+  "105961": [
+   {
+    "qid": "Q138059319",
+    "ar": "مسجد الافغاني",
+    "en": "Masjid Of Al-Afghani",
+    "distance_km": 0.75
+   },
+   {
+    "qid": "Q12215319",
+    "ar": "سبت العلاية",
+    "en": "Sabt Al Alaya",
+    "distance_km": 1.01
+   },
+   {
+    "qid": "Q182640",
+    "ar": "الطائف",
+    "en": "Ta'if",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q3087968",
+    "ar": "غزوة الطائف",
+    "en": "Siege of Ta'if",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q3695659",
+    "ar": "معركة الطائف",
+    "en": "Battle of Taif",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q80684728",
+    "ar": "سد عردة",
+    "en": "Arda dam",
+    "distance_km": 2.26
+   },
+   {
+    "qid": "Q12242830",
+    "ar": "مسجد عبد الله بن عباس بالطائف",
+    "en": "Abdullah Ibn Abbas Mosque, Ta'if",
+    "distance_km": 2.42
+   },
+   {
+    "qid": "Q64681816",
+    "ar": "مسجد المدهون",
+    "en": "Al Qantara Mosque",
+    "distance_km": 2.71
+   },
+   {
+    "qid": "Q138072326",
+    "ar": "مسجد ابو محمود",
+    "en": "Abu mahmood mousqe",
+    "distance_km": 2.75
+   },
+   {
+    "qid": "Q64681832",
+    "ar": "مسجد عداس",
+    "en": "Addas Mosque",
+    "distance_km": 2.8
+   },
+   {
+    "qid": "Q138053636",
+    "ar": "جامع طارق بن زياد",
+    "en": "Masjid of Tariq ibn Ziyad",
+    "distance_km": 3.78
+   },
+   {
+    "qid": "Q15178969",
+    "ar": "المثناه",
+    "en": "Al Mathnah",
+    "distance_km": 3.92
+   },
+   {
+    "qid": "Q12233048",
+    "ar": "قصر شبرا",
+    "en": "Shubra palace",
+    "distance_km": 4.05
+   },
+   {
+    "qid": "Q106462652",
+    "ar": "قصر شبرا (الطائف)",
+    "en": "Shubra Palace",
+    "distance_km": 4.05
+   }
+  ],
+  "105971": [],
+  "105995": [],
+  "106004": [
+   {
+    "qid": "Q119825378",
+    "ar": "متحف العالية",
+    "en": "Al-Aliyah Museum",
+    "distance_km": 1.83
+   },
+   {
+    "qid": "Q4682447",
+    "ar": "الدغارير",
+    "en": "Adh Dhagharir",
+    "distance_km": 2.18
+   },
+   {
+    "qid": "Q138075642",
+    "ar": "مسجد العمارة",
+    "en": "Qamboura Mosque /",
+    "distance_km": 2.77
+   },
+   {
+    "qid": "Q4694901",
+    "ar": "محافظة أحد المسارحة",
+    "en": "Ahad al Masarihah governorate",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q4704618",
+    "ar": "القائم",
+    "en": "Al Qa'im",
+    "distance_km": 4.1
+   },
+   {
+    "qid": "Q4670193",
+    "ar": "أبو حجر الأعلى",
+    "en": "Abu Hajar al A'la",
+    "distance_km": 4.49
+   },
+   {
+    "qid": "Q4704098",
+    "ar": "الجاضع",
+    "en": "Al Jadi",
+    "distance_km": 4.51
+   }
+  ],
+  "106019": [],
+  "106039": [
+   {
+    "qid": "Q4865330",
+    "ar": "برطية",
+    "en": "Bartiyah",
+    "distance_km": 0.01
+   },
+   {
+    "qid": "Q6401091",
+    "ar": "خيف فاضل",
+    "en": "Khayf Fadil",
+    "distance_km": 2.5
+   },
+   {
+    "qid": "Q3809954",
+    "ar": "فجي",
+    "en": "Fiji",
+    "distance_km": 2.51
+   }
+  ],
+  "106049": [],
+  "106064": [],
+  "106066": [],
+  "106071": [],
+  "106073": [],
+  "106074": [],
+  "106087": [],
+  "106098": [],
+  "106101": [],
+  "106124": [],
+  "106135": [],
+  "106155": [],
+  "106173": [],
+  "106174": [],
+  "106181": [],
+  "106182": [],
+  "106183": [],
+  "106184": [
+   {
+    "qid": "Q4704215",
+    "ar": "شعب الخرابة",
+    "en": "Al Kharabah",
+    "distance_km": 3.53
+   },
+   {
+    "qid": "Q4802998",
+    "ar": "السر",
+    "en": "As Sirr",
+    "distance_km": 3.78
+   }
+  ],
+  "106202": [
+   {
+    "qid": "Q138058097",
+    "ar": "مسجد محطة نبراس",
+    "en": "Masjid nebras station",
+    "distance_km": 1.41
+   }
+  ],
+  "106217": [
+   {
+    "qid": "Q2880505",
+    "ar": "الجارودية",
+    "en": "Al-Jaroudiya",
+    "distance_km": 1.02
+   },
+   {
+    "qid": "Q12180371",
+    "ar": "أم الحمام",
+    "en": "Umm Al-Hamam",
+    "distance_km": 1.19
+   },
+   {
+    "qid": "Q3551040",
+    "ar": "ام الساهك",
+    "en": "Um Al-Sahek",
+    "distance_km": 1.31
+   },
+   {
+    "qid": "Q138059914",
+    "ar": "مسجد المرتضى القوع",
+    "en": "Almurtadha Mosque",
+    "distance_km": 1.44
+   },
+   {
+    "qid": "Q12233402",
+    "ar": "قلعة القطيف",
+    "en": "Qatif Castle",
+    "distance_km": 2.35
+   },
+   {
+    "qid": "Q12208683",
+    "ar": "حمام أبو لوزة",
+    "en": "Hammam Abu Loza",
+    "distance_km": 2.56
+   },
+   {
+    "qid": "Q31875721",
+    "ar": "القطيف",
+    "en": "Al Qaţīf",
+    "distance_km": 3.21
+   },
+   {
+    "qid": "Q28717299",
+    "ar": "جزيرة سوق السمك",
+    "en": "Fish Market Island",
+    "distance_km": 3.29
+   },
+   {
+    "qid": "Q847660",
+    "ar": "محافظة القطيف",
+    "en": "Qatif governorate",
+    "distance_km": 3.42
+   },
+   {
+    "qid": "Q6856592",
+    "ar": "مستشفى القطيف المركزي",
+    "en": "Qatif Central Hospital",
+    "distance_km": 3.7
+   },
+   {
+    "qid": "Q12191403",
+    "ar": "القطيف",
+    "en": "Qatif",
+    "distance_km": 4.04
+   },
+   {
+    "qid": "Q120060873",
+    "ar": "إمارة آل عياش",
+    "en": "Emirate of Ayash",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q123631778",
+    "ar": "مدينة الأمير نايف بن عبد العزيز الرياضية",
+    "en": "Prince Nayef bin Abdulaziz Sports City",
+    "distance_km": 4.11
+   },
+   {
+    "qid": "Q138051987",
+    "ar": "مسجد المحروس",
+    "en": "Al-Mahroos Mosque",
+    "distance_km": 4.83
+   }
+  ],
+  "106232": [],
+  "106243": [],
+  "106261": [
+   {
+    "qid": "Q2743319",
+    "ar": "مطار أبها الدولي",
+    "en": "Abha International Airport",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q64590680",
+    "ar": "قصف مطار أبها الدولي",
+    "en": "Abha International Airport attacks",
+    "distance_km": 2.68
+   }
+  ],
+  "106269": [
+   {
+    "qid": "Q19309809",
+    "ar": "سد وادي المرواني",
+    "en": "Murwani Dam",
+    "distance_km": 3.91
+   }
+  ],
+  "106270": [],
+  "106271": [],
+  "106273": [],
+  "106277": [],
+  "106286": [],
+  "106288": [],
+  "106294": [],
+  "106303": [
+   {
+    "qid": "Q30263727",
+    "ar": "بريدة كليات",
+    "en": "Buraydah Colleges",
+    "distance_km": 0.48
+   },
+   {
+    "qid": "Q4872507",
+    "ar": "معركة الطرفية",
+    "en": "Battle of Tarafiyah",
+    "distance_km": 0.74
+   },
+   {
+    "qid": "Q1105411",
+    "ar": "منطقة القصيم",
+    "en": "Al-Qassim",
+    "distance_km": 1.84
+   },
+   {
+    "qid": "Q20401626",
+    "ar": "متحف بريدة",
+    "en": "Buraydah Museum",
+    "distance_km": 3.14
+   },
+   {
+    "qid": "Q138091470",
+    "ar": "المسجد الأخضر",
+    "en": "The Green Mosque ( )",
+    "distance_km": 3.25
+   },
+   {
+    "qid": "Q4119060",
+    "ar": "ملعب مدينة الملك عبد الله الرياضية",
+    "en": "King Abdullah Sport City Stadium",
+    "distance_km": 3.79
+   },
+   {
+    "qid": "Q138083034",
+    "ar": "مسجد الدخيل",
+    "en": "AlDakhil Mosque",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q138067432",
+    "ar": "مسجد المنصور",
+    "en": "Masjid Al mansur ( )",
+    "distance_km": 4.0
+   },
+   {
+    "qid": "Q4998085",
+    "ar": "الكلية التقنية ببريدة",
+    "en": "Buraidah College of Technology",
+    "distance_km": 4.02
+   },
+   {
+    "qid": "Q259253",
+    "ar": "بريدة",
+    "en": "Burayda",
+    "distance_km": 4.06
+   },
+   {
+    "qid": "Q138054785",
+    "ar": "الخريصي",
+    "en": "Abdullah Ibn Abbas Grand Mosque ( )",
+    "distance_km": 4.18
+   }
+  ],
+  "106304": [],
+  "106305": [
+   {
+    "qid": "Q65040829",
+    "ar": "محافظة المندق",
+    "en": "Al Mandaq governorate",
+    "distance_km": 3.71
+   }
+  ],
+  "106308": [
+   {
+    "qid": "Q4704215",
+    "ar": "شعب الخرابة",
+    "en": "Al Kharabah",
+    "distance_km": 4.32
+   }
+  ],
+  "106320": [
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 1.06
+   },
+   {
+    "qid": "Q85742571",
+    "ar": "سد عرار",
+    "en": "Araer dam",
+    "distance_km": 2.47
+   }
+  ],
+  "106338": [],
+  "106357": [],
+  "106358": [],
+  "106361": [],
+  "106362": [
+   {
+    "qid": "Q138099315",
+    "ar": "مسجد المداثه",
+    "en": "Mosque Madath",
+    "distance_km": 1.22
+   }
+  ],
+  "106368": [],
+  "106384": [
+   {
+    "qid": "Q20381362",
+    "ar": "جبل مومة",
+    "en": "Jabal Maomah",
+    "distance_km": 2.94
+   }
+  ],
+  "106386": [],
+  "106409": [],
+  "106435": [],
+  "106438": [],
+  "106468": [],
+  "106469": [],
+  "106479": [
+   {
+    "qid": "Q85760574",
+    "ar": "سد فروان",
+    "en": "Farwan dam",
+    "distance_km": 1.22
+   }
+  ],
+  "106481": [],
+  "106482": [
+   {
+    "qid": "Q12186538",
+    "ar": "الحقو",
+    "en": "Al Haqw",
+    "distance_km": 2.14
+   }
+  ],
+  "106486": [],
+  "106495": [
+   {
+    "qid": "Q26958",
+    "ar": "الخرفة",
+    "en": "Layla",
+    "distance_km": 2.06
+   },
+   {
+    "qid": "Q85870241",
+    "ar": "محافظة الأفلاج",
+    "en": "Al-Aflaj",
+    "distance_km": 2.07
+   },
+   {
+    "qid": "Q138103232",
+    "ar": "مسجد الباکستانی",
+    "en": "Pakistani Masjid",
+    "distance_km": 2.15
+   },
+   {
+    "qid": "Q138112195",
+    "ar": "مسجد مبعوثة",
+    "en": "Masjid e mab3ootha",
+    "distance_km": 2.22
+   },
+   {
+    "qid": "Q138088805",
+    "ar": "مسجد الفالح",
+    "en": "Masjid Al Faleh",
+    "distance_km": 2.47
+   },
+   {
+    "qid": "Q23049815",
+    "ar": "العمار",
+    "en": "Al-Ammar",
+    "distance_km": 2.63
+   },
+   {
+    "qid": "Q113177878",
+    "ar": "مسجد الحزيمي",
+    "en": "al-Huzaimi Mosque",
+    "distance_km": 2.7
+   },
+   {
+    "qid": "Q138069369",
+    "ar": "مسجد الإحسان",
+    "en": "Alahsan Mosque",
+    "distance_km": 3.17
+   }
+  ],
+  "106510": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.41
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 4.08
+   },
+   {
+    "qid": "Q27176",
+    "ar": "الباحة",
+    "en": "Al Bahah",
+    "distance_km": 4.52
+   }
+  ],
+  "106537": [],
+  "106556": [],
+  "106567": [
+   {
+    "qid": "Q32206626",
+    "ar": "وادي جورة",
+    "en": "Wādī Jawrah",
+    "distance_km": 3.64
+   }
+  ],
+  "106577": [],
+  "106578": [],
+  "106586": [],
+  "106587": [],
+  "106618": [
+   {
+    "qid": "Q4704218",
+    "ar": "الخرادلة",
+    "en": "Al Kharadilah",
+    "distance_km": 1.56
+   },
+   {
+    "qid": "Q4849388",
+    "ar": "بخشة يمني",
+    "en": "Bakhshat Yamani",
+    "distance_km": 2.76
+   },
+   {
+    "qid": "Q2672950",
+    "ar": "مطار الملك عبد الله الدولي",
+    "en": "Jizan Regional Airport",
+    "distance_km": 3.71
+   },
+   {
+    "qid": "Q4704221",
+    "ar": "الخشابية",
+    "en": "Al Khashabiyah",
+    "distance_km": 3.85
+   }
+  ],
+  "106627": [],
+  "106649": [
+   {
+    "qid": "Q12193226",
+    "ar": "المصانع",
+    "en": "Al Masaniʽ",
+    "distance_km": 1.05
+   },
+   {
+    "qid": "Q122235157",
+    "ar": "مسجد القبلي",
+    "en": "Al-Qibli Mosque",
+    "distance_km": 3.29
+   },
+   {
+    "qid": "Q2051873",
+    "ar": "منفوحة",
+    "en": "Manfuha",
+    "distance_km": 3.31
+   },
+   {
+    "qid": "Q32209673",
+    "ar": "وادي نمار",
+    "en": "Wādī Namār",
+    "distance_km": 3.39
+   },
+   {
+    "qid": "Q100261125",
+    "ar": "مركز النقل العام",
+    "en": "Transportation Center",
+    "distance_km": 3.56
+   },
+   {
+    "qid": "Q3595382",
+    "ar": "وادي حنيفة",
+    "en": "Wadi Hanifa",
+    "distance_km": 3.65
+   },
+   {
+    "qid": "Q120402043",
+    "ar": "محطة العزيزية",
+    "en": "Al Azizia",
+    "distance_km": 3.66
+   },
+   {
+    "qid": "Q31175053",
+    "ar": "حي اليمامة",
+    "en": "Al Yamamah (Riyadh)",
+    "distance_km": 3.67
+   },
+   {
+    "qid": "Q120402017",
+    "ar": "محطة النقل العام",
+    "en": "Transportation Center",
+    "distance_km": 3.74
+   },
+   {
+    "qid": "Q120402073",
+    "ar": "محطة مستشفى الإيمان",
+    "en": "Al Iman Hospital",
+    "distance_km": 3.78
+   },
+   {
+    "qid": "Q138054312",
+    "ar": "مسجد الخضرمة",
+    "en": "At Tif",
+    "distance_km": 3.85
+   },
+   {
+    "qid": "Q138054955",
+    "ar": "مسجد بن دايل",
+    "en": "Masjid Bin Dayel",
+    "distance_km": 3.91
+   },
+   {
+    "qid": "Q120402044",
+    "ar": "محطة الدار البيضاء",
+    "en": "Ad dar Al baedha",
+    "distance_km": 4.49
+   },
+   {
+    "qid": "Q138071206",
+    "ar": "مسجد الراجحي",
+    "en": "Grand Mosque .",
+    "distance_km": 4.51
+   },
+   {
+    "qid": "Q109252858",
+    "ar": "العزيزية",
+    "en": "Al Aziziyah, Riyadh",
+    "distance_km": 4.61
+   },
+   {
+    "qid": "Q138052148",
+    "ar": "مسجد الحقان",
+    "en": "Masjid Al Haqan",
+    "distance_km": 4.69
+   },
+   {
+    "qid": "Q111937634",
+    "ar": "المنصورة",
+    "en": "Al Mansurah",
+    "distance_km": 4.82
+   },
+   {
+    "qid": "Q120402034",
+    "ar": "محطة منفوحة",
+    "en": "Manfouhah",
+    "distance_km": 4.88
+   }
+  ],
+  "106674": [],
+  "106693": [
+   {
+    "qid": "Q85760574",
+    "ar": "سد فروان",
+    "en": "Farwan dam",
+    "distance_km": 1.02
+   }
+  ],
+  "106703": [],
+  "106753": [
+   {
+    "qid": "Q23048667",
+    "ar": "الخماسين",
+    "en": "Al Khamasin",
+    "distance_km": 4.26
+   }
+  ],
+  "106758": [],
+  "106770": [],
+  "106787": [
+   {
+    "qid": "Q1878991",
+    "ar": "الرس",
+    "en": "Ar Rass",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q4704017",
+    "ar": "ملعب نادي الحزم",
+    "en": "Al-Hazem Club Stadium",
+    "distance_km": 2.57
+   }
+  ],
+  "106806": [],
+  "106838": [],
+  "106866": [],
+  "106868": [],
+  "106894": [],
+  "106901": [
+   {
+    "qid": "Q32181590",
+    "ar": "شعيب تلهي",
+    "en": "Sha‘īb Talahi",
+    "distance_km": 1.72
+   },
+   {
+    "qid": "Q65040789",
+    "ar": "محافظة الخرمة",
+    "en": "Al Khurmah governorate",
+    "distance_km": 3.91
+   },
+   {
+    "qid": "Q97291287",
+    "ar": "الخرمة",
+    "en": "Al Khurmah, Makkah",
+    "distance_km": 4.99
+   }
+  ],
+  "106912": [],
+  "106920": [
+   {
+    "qid": "Q12239284",
+    "ar": "محافظة محايل عسير",
+    "en": "Muhayil Asir governorate",
+    "distance_km": 3.27
+   },
+   {
+    "qid": "Q111731341",
+    "ar": "محايل عسير",
+    "en": "Mahayel Asir",
+    "distance_km": 3.27
+   },
+   {
+    "qid": "Q138103723",
+    "ar": "مسجد الشافعي",
+    "en": "Mosjed",
+    "distance_km": 3.61
+   }
+  ],
+  "106986": [],
+  "106991": [],
+  "107014": [
+   {
+    "qid": "Q4704234",
+    "ar": "الخوبة",
+    "en": "Al Khubah",
+    "distance_km": 2.33
+   },
+   {
+    "qid": "Q6109924",
+    "ar": "جبل الدخان",
+    "en": "Jabal al-Dukhan",
+    "distance_km": 3.05
+   },
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 3.38
+   }
+  ],
+  "107037": [],
+  "107038": [],
+  "107045": [],
+  "107071": [],
+  "107073": [
+   {
+    "qid": "Q138100903",
+    "ar": "الصلاة",
+    "en": "Masjid Al",
+    "distance_km": 3.01
+   }
+  ],
+  "107075": [],
+  "107076": [
+   {
+    "qid": "Q138109711",
+    "ar": "مشهد العيد",
+    "en": "Eid Prayer Place",
+    "distance_km": 3.93
+   },
+   {
+    "qid": "Q2197824",
+    "ar": "محافظة بلجرشي",
+    "en": "Baljurashi governorate",
+    "distance_km": 4.02
+   },
+   {
+    "qid": "Q97291158",
+    "ar": "بلجرشي",
+    "en": "Baljurashi",
+    "distance_km": 4.03
+   }
+  ],
+  "107077": [],
+  "107079": [
+   {
+    "qid": "Q97291607",
+    "ar": "ظهران الجنوب",
+    "en": "Dhahran Al Janub",
+    "distance_km": 1.55
+   },
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 2.48
+   }
+  ],
+  "107098": [],
+  "107099": [],
+  "107123": [],
+  "107133": [],
+  "107158": [],
+  "107167": [],
+  "107183": [],
+  "107185": [
+   {
+    "qid": "Q15227083",
+    "ar": "الحسينية",
+    "en": "Husayniyah",
+    "distance_km": 0.2
+   },
+   {
+    "qid": "Q7972673",
+    "ar": "الواسطة",
+    "en": "Wasitah",
+    "distance_km": 1.94
+   },
+   {
+    "qid": "Q4704219",
+    "ar": "الخرماء",
+    "en": "Al Kharma'",
+    "distance_km": 3.79
+   }
+  ],
+  "107191": [],
+  "107258": [
+   {
+    "qid": "Q4704234",
+    "ar": "الخوبة",
+    "en": "Al Khubah",
+    "distance_km": 3.01
+   },
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 3.29
+   }
+  ],
+  "107262": [],
+  "107267": [
+   {
+    "qid": "Q4803014",
+    "ar": "الصور (مكة)",
+    "en": "As Sur",
+    "distance_km": 1.33
+   }
+  ],
+  "107271": [
+   {
+    "qid": "Q4704230",
+    "ar": "الخيف",
+    "en": "Al Khayf",
+    "distance_km": 2.52
+   },
+   {
+    "qid": "Q4670431",
+    "ar": "أبي عروة",
+    "en": "Abu `Urwah",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q4802968",
+    "ar": "الصمد الشمالي",
+    "en": "As Samd ash Shamali",
+    "distance_km": 3.57
+   },
+   {
+    "qid": "Q97291599",
+    "ar": "الجموم",
+    "en": "Al Jumum",
+    "distance_km": 4.64
+   },
+   {
+    "qid": "Q4704488",
+    "ar": "المندسة",
+    "en": "Al Mundassah",
+    "distance_km": 4.96
+   }
+  ],
+  "107314": [],
+  "107325": [],
+  "107330": [],
+  "107332": [
+   {
+    "qid": "Q138109711",
+    "ar": "مشهد العيد",
+    "en": "Eid Prayer Place",
+    "distance_km": 1.75
+   },
+   {
+    "qid": "Q97291158",
+    "ar": "بلجرشي",
+    "en": "Baljurashi",
+    "distance_km": 4.58
+   },
+   {
+    "qid": "Q2197824",
+    "ar": "محافظة بلجرشي",
+    "en": "Baljurashi governorate",
+    "distance_km": 4.58
+   }
+  ],
+  "107343": [],
+  "107347": [],
+  "107364": [],
+  "107385": [
+   {
+    "qid": "Q111458629",
+    "ar": "أويو 590 ديالا للوحدات السكنية",
+    "en": "Diala Furnished Apartments",
+    "distance_km": 2.94
+   },
+   {
+    "qid": "Q759381",
+    "ar": "خميس مشيط",
+    "en": "Khamis Mushait",
+    "distance_km": 4.1
+   }
+  ],
+  "107392": [
+   {
+    "qid": "Q111458629",
+    "ar": "أويو 590 ديالا للوحدات السكنية",
+    "en": "Diala Furnished Apartments",
+    "distance_km": 1.67
+   }
+  ],
+  "107409": [],
+  "107415": [],
+  "107417": [],
+  "107418": [],
+  "107422": [],
+  "107424": [],
+  "107425": [],
+  "107428": [],
+  "107436": [],
+  "107437": [],
+  "107442": [
+   {
+    "qid": "Q4703017",
+    "ar": "محافظة النماص",
+    "en": "Al-Namas governorate",
+    "distance_km": 4.78
+   },
+   {
+    "qid": "Q97291289",
+    "ar": "النماص",
+    "en": "Al-Namas",
+    "distance_km": 4.78
+   }
+  ],
+  "107443": [
+   {
+    "qid": "Q85776037",
+    "ar": "سد وادي ليه",
+    "en": "Laya dam",
+    "distance_km": 2.91
+   }
+  ],
+  "107445": [
+   {
+    "qid": "Q27221",
+    "ar": "محافظة السليل",
+    "en": "As Sulayyil governorate",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q97291345",
+    "ar": "السليل",
+    "en": "As-Sulayyil",
+    "distance_km": 4.57
+   }
+  ],
+  "107455": [
+   {
+    "qid": "Q4116850",
+    "ar": "ملعب نادي الشعلة",
+    "en": "Al-Shoalah Club Stadium",
+    "distance_km": 1.47
+   },
+   {
+    "qid": "Q138108398",
+    "ar": "مسجد ابوجعفر المنصور",
+    "en": "Masjid Abu Ja`afar Mansoor",
+    "distance_km": 2.67
+   },
+   {
+    "qid": "Q12248676",
+    "ar": "مدينة نعجان",
+    "en": "Najan",
+    "distance_km": 3.25
+   }
+  ],
+  "107465": [
+   {
+    "qid": "Q32141037",
+    "ar": "مزهرة",
+    "en": "Mizhirah",
+    "distance_km": 1.63
+   },
+   {
+    "qid": "Q32207396",
+    "ar": "وادي الخمس",
+    "en": "Wādī Khums",
+    "distance_km": 3.13
+   },
+   {
+    "qid": "Q4704336",
+    "ar": "المضايا",
+    "en": "Al Madaya",
+    "distance_km": 4.65
+   }
+  ],
+  "107466": [
+   {
+    "qid": "Q4704618",
+    "ar": "القائم",
+    "en": "Al Qa'im",
+    "distance_km": 0.42
+   },
+   {
+    "qid": "Q4694901",
+    "ar": "محافظة أحد المسارحة",
+    "en": "Ahad al Masarihah governorate",
+    "distance_km": 2.15
+   },
+   {
+    "qid": "Q138075642",
+    "ar": "مسجد العمارة",
+    "en": "Qamboura Mosque /",
+    "distance_km": 4.46
+   },
+   {
+    "qid": "Q4704215",
+    "ar": "شعب الخرابة",
+    "en": "Al Kharabah",
+    "distance_km": 4.55
+   },
+   {
+    "qid": "Q119825378",
+    "ar": "متحف العالية",
+    "en": "Al-Aliyah Museum",
+    "distance_km": 4.71
+   },
+   {
+    "qid": "Q4682447",
+    "ar": "الدغارير",
+    "en": "Adh Dhagharir",
+    "distance_km": 4.78
+   }
+  ],
+  "107469": [
+   {
+    "qid": "Q18810476",
+    "ar": "الرونة",
+    "en": "Rownah",
+    "distance_km": 1.18
+   }
+  ],
+  "107472": [
+   {
+    "qid": "Q97460874",
+    "ar": "حلي",
+    "en": "Hali",
+    "distance_km": 2.99
+   }
+  ],
+  "107520": [],
+  "107552": [
+   {
+    "qid": "Q6794357",
+    "ar": "مورة",
+    "en": "Mawarah",
+    "distance_km": 2.51
+   }
+  ],
+  "107567": [],
+  "107576": [],
+  "107578": [],
+  "107587": [],
+  "107598": [
+   {
+    "qid": "Q138121252",
+    "ar": "المشهد مصلى عيد البركة",
+    "en": "\\\" \\\" Eaid Prayer Place",
+    "distance_km": 1.74
+   },
+   {
+    "qid": "Q97291158",
+    "ar": "بلجرشي",
+    "en": "Baljurashi",
+    "distance_km": 2.73
+   },
+   {
+    "qid": "Q2197824",
+    "ar": "محافظة بلجرشي",
+    "en": "Baljurashi governorate",
+    "distance_km": 2.74
+   }
+  ],
+  "107601": [],
+  "107607": [],
+  "107610": [],
+  "107629": [
+   {
+    "qid": "Q138073623",
+    "ar": "جامع محمد بن حسن الجبر",
+    "en": "Mosque of Muhammad Al-Jabr",
+    "distance_km": 2.69
+   },
+   {
+    "qid": "Q22949094",
+    "ar": "مستشفى حسين العلي",
+    "en": "Hussein Al-Ali Hospital",
+    "distance_km": 3.13
+   },
+   {
+    "qid": "Q4702167",
+    "ar": "محافظة الأحساء",
+    "en": "Al-Ahsa governorate",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q4702718",
+    "ar": "الكلابية",
+    "en": "Al-Kilabiyah",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q12233066",
+    "ar": "قصر محيرس",
+    "en": "Muhaires Castle",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q138057837",
+    "ar": "جامع السيدة الزهراء",
+    "en": "Al-Sayeda Al-Zahra Mosque",
+    "distance_km": 3.38
+   },
+   {
+    "qid": "Q20402331",
+    "ar": "متحف عبد الرزاق العرب",
+    "en": "Abdul Razzaq al-Arab Museum",
+    "distance_km": 3.63
+   },
+   {
+    "qid": "Q138072729",
+    "ar": "مسجد مستشفى الملك فيصل",
+    "en": "King Faisal Hospital Mosque",
+    "distance_km": 3.93
+   },
+   {
+    "qid": "Q4702579",
+    "ar": "الجفر",
+    "en": "Al-Jafr",
+    "distance_km": 4.07
+   },
+   {
+    "qid": "Q138117934",
+    "ar": "مسجد الجنوبي",
+    "en": "Al-Janoubi Mosque",
+    "distance_km": 4.21
+   },
+   {
+    "qid": "Q27136",
+    "ar": "الهفوف",
+    "en": "Hofuf",
+    "distance_km": 4.21
+   },
+   {
+    "qid": "Q138066764",
+    "ar": "المسجد الفوقي",
+    "en": "Al-Foqi Mosque",
+    "distance_km": 4.39
+   },
+   {
+    "qid": "Q138062138",
+    "ar": "حسينية بو خمسين",
+    "en": "Bu Khamseen Mosque",
+    "distance_km": 4.5
+   },
+   {
+    "qid": "Q16121126",
+    "ar": "سوق القيصرية",
+    "en": "Al-Qaisaryah Market",
+    "distance_km": 4.54
+   },
+   {
+    "qid": "Q12232963",
+    "ar": "قصر إبراهيم",
+    "en": "Qasr Ibrahim",
+    "distance_km": 4.7
+   },
+   {
+    "qid": "Q99689415",
+    "ar": "مدرسة القبة الشرعية",
+    "en": "Qubba Madrasa",
+    "distance_km": 4.79
+   },
+   {
+    "qid": "Q138133756",
+    "ar": "مسجد الشيخ محمد بن عبدالله ابونقا",
+    "en": "Historic mosque",
+    "distance_km": 4.8
+   },
+   {
+    "qid": "Q138072540",
+    "ar": "مسجد الشيخ محمد بن أبي بكر الملا المسجد الشرقي",
+    "en": "Sheikh Muhammad bin Abi Bakr Al Mulla Mosque - Eastern Mosque",
+    "distance_km": 4.85
+   },
+   {
+    "qid": "Q99677807",
+    "ar": "بيت البيعة",
+    "en": "House of Allegiance",
+    "distance_km": 4.92
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 5.0
+   }
+  ],
+  "107638": [],
+  "107639": [
+   {
+    "qid": "Q4116876",
+    "ar": "مدينة الأمير سلطان بن عبد العزيز الرياضية",
+    "en": "Prince Sultan bin Abdulaziz Sports City",
+    "distance_km": 3.96
+   },
+   {
+    "qid": "Q20411175",
+    "ar": "جامعة الملك خالد",
+    "en": "Jāmiʻat al-Malik Khālid",
+    "distance_km": 4.76
+   }
+  ],
+  "107654": [],
+  "107658": [],
+  "107661": [],
+  "107673": [
+   {
+    "qid": "Q7379131",
+    "ar": "الرميلة",
+    "en": "Rumailah",
+    "distance_km": 2.58
+   },
+   {
+    "qid": "Q6722077",
+    "ar": "التويثير",
+    "en": "At-Tuwaitheer",
+    "distance_km": 3.4
+   },
+   {
+    "qid": "Q138056761",
+    "ar": "جامع أبي ذر الغفاري",
+    "en": "Mosque of Abu Zarr Al-Ghafari",
+    "distance_km": 3.69
+   },
+   {
+    "qid": "Q6757027",
+    "ar": "جبل الشعبة",
+    "en": "Al-Shu'ba Mountain",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q12204761",
+    "ar": "جبل القارة",
+    "en": "Al-Qarah Mountain",
+    "distance_km": 3.83
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 3.84
+   }
+  ],
+  "107713": [],
+  "107722": [],
+  "107723": [],
+  "107731": [],
+  "107789": [
+   {
+    "qid": "Q97292819",
+    "ar": "المندق",
+    "en": "Al Mandaq",
+    "distance_km": 0.98
+   }
+  ],
+  "107792": [],
+  "107796": [
+   {
+    "qid": "Q80615509",
+    "ar": "سد الحفاة",
+    "en": "Al-Hifah dam",
+    "distance_km": 2.78
+   }
+  ],
+  "107799": [
+   {
+    "qid": "Q4670431",
+    "ar": "أبي عروة",
+    "en": "Abu `Urwah",
+    "distance_km": 1.72
+   },
+   {
+    "qid": "Q97291599",
+    "ar": "الجموم",
+    "en": "Al Jumum",
+    "distance_km": 2.92
+   },
+   {
+    "qid": "Q4704488",
+    "ar": "المندسة",
+    "en": "Al Mundassah",
+    "distance_km": 3.79
+   },
+   {
+    "qid": "Q4704230",
+    "ar": "الخيف",
+    "en": "Al Khayf",
+    "distance_km": 4.08
+   },
+   {
+    "qid": "Q12185747",
+    "ar": "محافظة الجموم",
+    "en": "Al Jumum governorate",
+    "distance_km": 4.08
+   },
+   {
+    "qid": "Q4802968",
+    "ar": "الصمد الشمالي",
+    "en": "As Samd ash Shamali",
+    "distance_km": 4.43
+   }
+  ],
+  "107802": [
+   {
+    "qid": "Q138090446",
+    "ar": "مسجد المدربي",
+    "en": "Almodarbi mosque",
+    "distance_km": 1.49
+   },
+   {
+    "qid": "Q12182511",
+    "ar": "إمارة الظفير",
+    "en": "Az Zafir",
+    "distance_km": 2.05
+   },
+   {
+    "qid": "Q852774",
+    "ar": "منطقة الباحة",
+    "en": "Al-Baha Province",
+    "distance_km": 3.7
+   },
+   {
+    "qid": "Q85783771",
+    "ar": "سد المرباة",
+    "en": "Marbaa dam",
+    "distance_km": 3.7
+   },
+   {
+    "qid": "Q85784118",
+    "ar": "سد مرزوق",
+    "en": "Marzoq dam",
+    "distance_km": 3.7
+   }
+  ],
+  "107812": [
+   {
+    "qid": "Q25059036",
+    "ar": "جبال السقى",
+    "en": "Jebal As-Seqaa",
+    "distance_km": 3.78
+   }
+  ],
+  "107822": [],
+  "107823": [],
+  "107833": [
+   {
+    "qid": "Q3237114",
+    "ar": "لوكي كومي",
+    "en": "Leuke Kome",
+    "distance_km": 0.0
+   },
+   {
+    "qid": "Q65232321",
+    "ar": "عينونة",
+    "en": "Ainunah",
+    "distance_km": 0.0
+   }
+  ],
+  "107837": [],
+  "107893": [
+   {
+    "qid": "Q98162662",
+    "ar": "ظهرة العودة",
+    "en": "Dhahrat Al Awdah",
+    "distance_km": 2.38
+   },
+   {
+    "qid": "Q138059532",
+    "ar": "جامع معاذ بن جبل رضي الله عنه",
+    "en": "Grand Mosque Muath Bin Jabal",
+    "distance_km": 3.95
+   },
+   {
+    "qid": "Q50379244",
+    "ar": "الجامعة العربية المفتوحة",
+    "en": "Arab Open University",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q106306878",
+    "ar": "المتحف السعودي للفن المعاصر",
+    "en": "Saudi Arabia Museum of Contemporary Art",
+    "distance_km": 4.28
+   },
+   {
+    "qid": "Q32178986",
+    "ar": "وادي العمارية",
+    "en": "Sha‘īb Muzayri'ah",
+    "distance_km": 4.44
+   },
+   {
+    "qid": "Q22689218",
+    "ar": "قصر سلوى",
+    "en": "Salwa Palace",
+    "distance_km": 4.45
+   },
+   {
+    "qid": "Q277505",
+    "ar": "الدرعية",
+    "en": "Diriyah",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q3656346",
+    "ar": "حصار الدرعية",
+    "en": "Siege of Diriyah",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q146871",
+    "ar": "الدولة السعودية الأولى",
+    "en": "First Saudi State",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q10729198",
+    "ar": "محافظة الدرعية",
+    "en": "Diriyah governorate",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q22687629",
+    "ar": "حي الطريف",
+    "en": "At-Turaif District",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q56885910",
+    "ar": "إمارة الدرعية الأولى",
+    "en": "Emirate of Diriyah",
+    "distance_km": 4.52
+   },
+   {
+    "qid": "Q59772440",
+    "ar": "حلبة شارع الرياض",
+    "en": "Riyadh Street Circuit",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q32214586",
+    "ar": "وادي صفار",
+    "en": "Wadi Safar",
+    "distance_km": 4.57
+   },
+   {
+    "qid": "Q127690284",
+    "ar": "ملعب المربَّع",
+    "en": "Al-Murabba Stadium",
+    "distance_km": 4.94
+   },
+   {
+    "qid": "Q117743248",
+    "ar": "المربع الجديد",
+    "en": "New Murabba",
+    "distance_km": 4.96
+   }
+  ],
+  "107901": [],
+  "107913": [],
+  "107925": [
+   {
+    "qid": "Q138057837",
+    "ar": "جامع السيدة الزهراء",
+    "en": "Al-Sayeda Al-Zahra Mosque",
+    "distance_km": 1.47
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 1.85
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 2.46
+   },
+   {
+    "qid": "Q6757027",
+    "ar": "جبل الشعبة",
+    "en": "Al-Shu'ba Mountain",
+    "distance_km": 2.46
+   },
+   {
+    "qid": "Q12204761",
+    "ar": "جبل القارة",
+    "en": "Al-Qarah Mountain",
+    "distance_km": 2.46
+   },
+   {
+    "qid": "Q138056761",
+    "ar": "جامع أبي ذر الغفاري",
+    "en": "Mosque of Abu Zarr Al-Ghafari",
+    "distance_km": 2.62
+   },
+   {
+    "qid": "Q6722077",
+    "ar": "التويثير",
+    "en": "At-Tuwaitheer",
+    "distance_km": 3.13
+   },
+   {
+    "qid": "Q138061703",
+    "ar": "جامع أبو بكر الصديق",
+    "en": "Abu Bakr Al-Siddiq Mosque",
+    "distance_km": 4.77
+   },
+   {
+    "qid": "Q12184505",
+    "ar": "البطالية",
+    "en": "Al-Bataliyah (Al-Ahsa)",
+    "distance_km": 5.0
+   }
+  ],
+  "107931": [],
+  "107946": [],
+  "107947": [],
+  "107978": [],
+  "107984": [],
+  "107994": [],
+  "108013": [],
+  "108016": [],
+  "108018": [],
+  "108020": [
+   {
+    "qid": "Q97291607",
+    "ar": "ظهران الجنوب",
+    "en": "Dhahran Al Janub",
+    "distance_km": 1.55
+   },
+   {
+    "qid": "Q12239261",
+    "ar": "محافظة ظهران الجنوب",
+    "en": "Dhahran Al Janub governorate",
+    "distance_km": 2.48
+   }
+  ],
+  "108040": [
+   {
+    "qid": "Q65040789",
+    "ar": "محافظة الخرمة",
+    "en": "Al Khurmah governorate",
+    "distance_km": 2.9
+   },
+   {
+    "qid": "Q32181590",
+    "ar": "شعيب تلهي",
+    "en": "Sha‘īb Talahi",
+    "distance_km": 3.67
+   },
+   {
+    "qid": "Q97291287",
+    "ar": "الخرمة",
+    "en": "Al Khurmah, Makkah",
+    "distance_km": 4.96
+   }
+  ],
+  "108057": [
+   {
+    "qid": "Q2197824",
+    "ar": "محافظة بلجرشي",
+    "en": "Baljurashi governorate",
+    "distance_km": 1.29
+   },
+   {
+    "qid": "Q97291158",
+    "ar": "بلجرشي",
+    "en": "Baljurashi",
+    "distance_km": 1.29
+   },
+   {
+    "qid": "Q138121252",
+    "ar": "المشهد مصلى عيد البركة",
+    "en": "\\\" \\\" Eaid Prayer Place",
+    "distance_km": 1.92
+   }
+  ],
+  "108061": [
+   {
+    "qid": "Q97292819",
+    "ar": "المندق",
+    "en": "Al Mandaq",
+    "distance_km": 1.95
+   }
+  ],
+  "108062": [],
+  "108064": [],
+  "108070": [],
+  "108072": [],
+  "108081": [
+   {
+    "qid": "Q4802991",
+    "ar": "السدر",
+    "en": "As Sidr",
+    "distance_km": 0.72
+   }
+  ],
+  "108086": [],
+  "108090": [],
+  "108110": [],
+  "108125": [],
+  "108132": [],
+  "108133": [],
+  "108153": [],
+  "108156": [
+   {
+    "qid": "Q31873138",
+    "ar": "الجفر",
+    "en": "Al Jafr",
+    "distance_km": 0.99
+   },
+   {
+    "qid": "Q20381582",
+    "ar": "الطرف",
+    "en": "At Taraf",
+    "distance_km": 2.9
+   },
+   {
+    "qid": "Q4702632",
+    "ar": "الجشة",
+    "en": "Al-Jeshah",
+    "distance_km": 3.35
+   },
+   {
+    "qid": "Q7379131",
+    "ar": "الرميلة",
+    "en": "Rumailah",
+    "distance_km": 3.52
+   },
+   {
+    "qid": "Q6757027",
+    "ar": "جبل الشعبة",
+    "en": "Al-Shu'ba Mountain",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q12204761",
+    "ar": "جبل القارة",
+    "en": "Al-Qarah Mountain",
+    "distance_km": 4.09
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 4.1
+   },
+   {
+    "qid": "Q138056761",
+    "ar": "جامع أبي ذر الغفاري",
+    "en": "Mosque of Abu Zarr Al-Ghafari",
+    "distance_km": 4.94
+   }
+  ],
+  "108157": [
+   {
+    "qid": "Q138073563",
+    "ar": "وادي زيد رفيده قحطان",
+    "en": "Wadi Zaid",
+    "distance_km": 3.8
+   }
+  ],
+  "108166": [
+   {
+    "qid": "Q32188864",
+    "ar": "ساجر",
+    "en": "Sajer",
+    "distance_km": 4.16
+   },
+   {
+    "qid": "Q32188864",
+    "ar": "ساجر",
+    "en": "Sajer",
+    "distance_km": 4.17
+   }
+  ],
+  "108184": [
+   {
+    "qid": "Q4804460",
+    "ar": "الشميسي (الحديبية)",
+    "en": "Ash Shumaysi",
+    "distance_km": 0.01
+   },
+   {
+    "qid": "Q4670358",
+    "ar": "أبو شعيب",
+    "en": "Abu Shu`ayb",
+    "distance_km": 1.72
+   },
+   {
+    "qid": "Q4704644",
+    "ar": "القرشان",
+    "en": "Al Qirshan",
+    "distance_km": 2.53
+   },
+   {
+    "qid": "Q12185747",
+    "ar": "محافظة الجموم",
+    "en": "Al Jumum governorate",
+    "distance_km": 4.09
+   }
+  ],
+  "108187": [],
+  "108190": [
+   {
+    "qid": "Q27125",
+    "ar": "خيبر",
+    "en": "Khaybar",
+    "distance_km": 1.39
+   },
+   {
+    "qid": "Q7266432",
+    "ar": "حصن القموص",
+    "en": "Qamus",
+    "distance_km": 2.98
+   }
+  ],
+  "108193": [
+   {
+    "qid": "Q23773622",
+    "ar": "نادي العين السعودي",
+    "en": "Al-Ain FC",
+    "distance_km": 3.47
+   },
+   {
+    "qid": "Q99228374",
+    "ar": "مدينة الملك سعود الرياضية",
+    "en": "King Saud Sport City",
+    "distance_km": 3.54
+   }
+  ],
+  "108197": [
+   {
+    "qid": "Q138056088",
+    "ar": "جامع السيدة فاطمة الزهراء عليها السلام",
+    "en": "Al Zahara Mosque",
+    "distance_km": 3.4
+   },
+   {
+    "qid": "Q138051101",
+    "ar": "مسجد النور بوخمسين",
+    "en": "( ) Al Noor Mosque (Bukhamseen)",
+    "distance_km": 4.23
+   },
+   {
+    "qid": "Q12193329",
+    "ar": "المطيرفي",
+    "en": "Al-Mutayrifi",
+    "distance_km": 4.28
+   }
+  ],
+  "108210": [],
+  "108211": [],
+  "108218": [],
+  "108227": [
+   {
+    "qid": "Q138111199",
+    "ar": "مسجد أبو بكر الصديق",
+    "en": "Abu baker Assedek Mosque",
+    "distance_km": 3.15
+   },
+   {
+    "qid": "Q64729502",
+    "ar": "آل عليان",
+    "en": "Al Olayyan (Al-Alian)",
+    "distance_km": 4.01
+   }
+  ],
+  "108230": [
+   {
+    "qid": "Q80569883",
+    "ar": "سد وادي عياش",
+    "en": "Aayash Dam",
+    "distance_km": 2.97
+   }
+  ],
+  "108231": [
+   {
+    "qid": "Q1878991",
+    "ar": "الرس",
+    "en": "Ar Rass",
+    "distance_km": 3.33
+   },
+   {
+    "qid": "Q4704017",
+    "ar": "ملعب نادي الحزم",
+    "en": "Al-Hazem Club Stadium",
+    "distance_km": 3.63
+   },
+   {
+    "qid": "Q6742976",
+    "ar": "برج الشنانة",
+    "en": "Al Shinana Tower",
+    "distance_km": 4.51
+   }
+  ],
+  "108235": [],
+  "108238": [
+   {
+    "qid": "Q85756722",
+    "ar": "سد الضحيان",
+    "en": "Dhuaian dam",
+    "distance_km": 4.21
+   }
+  ],
+  "108247": [],
+  "108249": [],
+  "108252": [],
+  "108253": [],
+  "108271": [],
+  "108276": [
+   {
+    "qid": "Q4703805",
+    "ar": "الفقير",
+    "en": "Al Faqirah",
+    "distance_km": 3.61
+   }
+  ],
+  "108277": [
+   {
+    "qid": "Q138057837",
+    "ar": "جامع السيدة الزهراء",
+    "en": "Al-Sayeda Al-Zahra Mosque",
+    "distance_km": 2.68
+   },
+   {
+    "qid": "Q138073623",
+    "ar": "جامع محمد بن حسن الجبر",
+    "en": "Mosque of Muhammad Al-Jabr",
+    "distance_km": 3.68
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 4.07
+   },
+   {
+    "qid": "Q22949094",
+    "ar": "مستشفى حسين العلي",
+    "en": "Hussein Al-Ali Hospital",
+    "distance_km": 4.73
+   },
+   {
+    "qid": "Q4702412",
+    "ar": "القارة",
+    "en": "Al-Qarah",
+    "distance_km": 4.87
+   },
+   {
+    "qid": "Q6757027",
+    "ar": "جبل الشعبة",
+    "en": "Al-Shu'ba Mountain",
+    "distance_km": 4.88
+   },
+   {
+    "qid": "Q12204761",
+    "ar": "جبل القارة",
+    "en": "Al-Qarah Mountain",
+    "distance_km": 4.88
+   },
+   {
+    "qid": "Q20402331",
+    "ar": "متحف عبد الرزاق العرب",
+    "en": "Abdul Razzaq al-Arab Museum",
+    "distance_km": 4.95
+   },
+   {
+    "qid": "Q4702579",
+    "ar": "الجفر",
+    "en": "Al-Jafr",
+    "distance_km": 5.0
+   }
+  ],
+  "108279": [
+   {
+    "qid": "Q730673",
+    "ar": "جبال عسير",
+    "en": "Asir Mountains",
+    "distance_km": 3.52
+   },
+   {
+    "qid": "Q138095061",
+    "ar": "مسجد زميع رحمه الله",
+    "en": "Zeemeigh mosque",
+    "distance_km": 4.63
+   }
+  ],
+  "108282": [],
+  "108283": [
+   {
+    "qid": "Q85756722",
+    "ar": "سد الضحيان",
+    "en": "Dhuaian dam",
+    "distance_km": 3.86
+   }
+  ],
+  "108303": [
+   {
+    "qid": "Q99767263",
+    "ar": "قرية آل خلف",
+    "en": "Al-Khalaf",
+    "distance_km": 4.04
+   }
+  ],
+  "108308": [],
+  "108335": [],
+  "108346": [
+   {
+    "qid": "Q2743319",
+    "ar": "مطار أبها الدولي",
+    "en": "Abha International Airport",
+    "distance_km": 3.73
+   },
+   {
+    "qid": "Q64590680",
+    "ar": "قصف مطار أبها الدولي",
+    "en": "Abha International Airport attacks",
+    "distance_km": 3.73
+   }
+  ],
+  "108348": [],
+  "108350": [
+   {
+    "qid": "Q65040817",
+    "ar": "محافظة العيدابي",
+    "en": "Al Edabi governorate",
+    "distance_km": 2.16
+   }
+  ],
+  "108352": [
+   {
+    "qid": "Q6815879",
+    "ar": "عروى",
+    "en": "Arwa",
+    "distance_km": 0.1
+   }
+  ],
+  "108369": [],
+  "108374": [
+   {
+    "qid": "Q399837",
+    "ar": "محافظة أحد رفيدة",
+    "en": "Ahad Rafidah governorate",
+    "distance_km": 1.86
+   },
+   {
+    "qid": "Q97291025",
+    "ar": "أحد رفيدة",
+    "en": "Ahad Rafidah",
+    "distance_km": 3.06
+   },
+   {
+    "qid": "Q138100903",
+    "ar": "الصلاة",
+    "en": "Masjid Al",
+    "distance_km": 4.48
+   },
+   {
+    "qid": "Q111458629",
+    "ar": "أويو 590 ديالا للوحدات السكنية",
+    "en": "Diala Furnished Apartments",
+    "distance_km": 4.99
+   }
+  ],
+  "108380": [],
+  "108381": [
+   {
+    "qid": "Q12203313",
+    "ar": "تندحة",
+    "en": "Tandhah",
+    "distance_km": 2.42
+   }
+  ],
+  "108383": [
+   {
+    "qid": "Q20422526",
+    "ar": "منفذ الرقعي",
+    "en": "Raqa'i port",
+    "distance_km": 0.48
+   }
+  ],
+  "108384": [
+   {
+    "qid": "Q138067796",
+    "ar": "مسجد القحاطين بالرقيقة",
+    "en": "Al-Qahatin Mosque in Roqaiqa",
+    "distance_km": 0.93
+   },
+   {
+    "qid": "Q111822288",
+    "ar": "الإمارة الخالدية الثانية",
+    "en": "Second Bani Khalid Emirate",
+    "distance_km": 2.65
+   },
+   {
+    "qid": "Q138133756",
+    "ar": "مسجد الشيخ محمد بن عبدالله ابونقا",
+    "en": "Historic mosque",
+    "distance_km": 3.28
+   },
+   {
+    "qid": "Q3070702",
+    "ar": "جامعة الملك فيصل",
+    "en": "King Faisal University",
+    "distance_km": 3.31
+   },
+   {
+    "qid": "Q99677807",
+    "ar": "بيت البيعة",
+    "en": "House of Allegiance",
+    "distance_km": 3.49
+   },
+   {
+    "qid": "Q27136",
+    "ar": "الهفوف",
+    "en": "Hofuf",
+    "distance_km": 3.53
+   },
+   {
+    "qid": "Q138062138",
+    "ar": "حسينية بو خمسين",
+    "en": "Bu Khamseen Mosque",
+    "distance_km": 3.57
+   },
+   {
+    "qid": "Q138072540",
+    "ar": "مسجد الشيخ محمد بن أبي بكر الملا المسجد الشرقي",
+    "en": "Sheikh Muhammad bin Abi Bakr Al Mulla Mosque - Eastern Mosque",
+    "distance_km": 3.58
+   },
+   {
+    "qid": "Q138117934",
+    "ar": "مسجد الجنوبي",
+    "en": "Al-Janoubi Mosque",
+    "distance_km": 3.58
+   },
+   {
+    "qid": "Q16121126",
+    "ar": "سوق القيصرية",
+    "en": "Al-Qaisaryah Market",
+    "distance_km": 3.62
+   },
+   {
+    "qid": "Q99689415",
+    "ar": "مدرسة القبة الشرعية",
+    "en": "Qubba Madrasa",
+    "distance_km": 3.65
+   },
+   {
+    "qid": "Q138066764",
+    "ar": "المسجد الفوقي",
+    "en": "Al-Foqi Mosque",
+    "distance_km": 3.74
+   },
+   {
+    "qid": "Q12232963",
+    "ar": "قصر إبراهيم",
+    "en": "Qasr Ibrahim",
+    "distance_km": 3.8
+   },
+   {
+    "qid": "Q138117912",
+    "ar": "مسجد ديار الحسا",
+    "en": "F3",
+    "distance_km": 4.23
+   },
+   {
+    "qid": "Q20402331",
+    "ar": "متحف عبد الرزاق العرب",
+    "en": "Abdul Razzaq al-Arab Museum",
+    "distance_km": 4.3
+   },
+   {
+    "qid": "Q138072729",
+    "ar": "مسجد مستشفى الملك فيصل",
+    "en": "King Faisal Hospital Mosque",
+    "distance_km": 4.98
+   },
+   {
+    "qid": "Q4702167",
+    "ar": "محافظة الأحساء",
+    "en": "Al-Ahsa governorate",
+    "distance_km": 5.0
+   },
+   {
+    "qid": "Q4702718",
+    "ar": "الكلابية",
+    "en": "Al-Kilabiyah",
+    "distance_km": 5.0
+   },
+   {
+    "qid": "Q12233066",
+    "ar": "قصر محيرس",
+    "en": "Muhaires Castle",
+    "distance_km": 5.0
+   }
+  ],
+  "108389": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 3.55
+   }
+  ],
+  "108403": [
+   {
+    "qid": "Q138100149",
+    "ar": "مسجد ابراهيم",
+    "en": "Masque ibrahim",
+    "distance_km": 2.08
+   },
+   {
+    "qid": "Q48774006",
+    "ar": "جبل لوعس",
+    "en": "Jabal Lawa's",
+    "distance_km": 3.52
+   }
+  ],
+  "108415": [],
+  "108420": [],
+  "108422": [
+   {
+    "qid": "Q22929373",
+    "ar": "جامعة بيشة",
+    "en": "University of Bisha",
+    "distance_km": 1.18
+   },
+   {
+    "qid": "Q27135",
+    "ar": "بيشة",
+    "en": "Bisha governorate",
+    "distance_km": 2.75
+   },
+   {
+    "qid": "Q97290752",
+    "ar": "بيشة",
+    "en": "Bisha",
+    "distance_km": 2.75
+   },
+   {
+    "qid": "Q598699",
+    "ar": "مطار بيشة المحلي",
+    "en": "Bisha Domestic Airport",
+    "distance_km": 3.87
+   }
+  ],
+  "108423": [],
+  "108424": [
+   {
+    "qid": "Q99983739",
+    "ar": "مسجد مشرفة",
+    "en": "Mushrifa Mosque",
+    "distance_km": 0.51
+   }
+  ],
+  "108426": [],
+  "108427": [
+   {
+    "qid": "Q4704230",
+    "ar": "الخيف",
+    "en": "Al Khayf",
+    "distance_km": 1.72
+   },
+   {
+    "qid": "Q4802968",
+    "ar": "الصمد الشمالي",
+    "en": "As Samd ash Shamali",
+    "distance_km": 3.57
+   },
+   {
+    "qid": "Q4670431",
+    "ar": "أبي عروة",
+    "en": "Abu `Urwah",
+    "distance_km": 4.09
+   }
+  ],
+  "108433": []
  },
  "source": "Wikidata (CC0 1.0): items in Saudi Arabia within 5 km of each place",
  "endpoint": "https://query.wikidata.org/sparql",
