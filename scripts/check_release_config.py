@@ -11,7 +11,7 @@ Checks, failing with a non-zero exit code on any violation:
      data, only allowed reason codes, and every required-reason API category found in the
      sources each target links (WAQAR code only; the remote Adhan package is not scanned).
   3. project.yml copies both manifests as resources.
-  4. Info.plist: location usage strings present, no UIBackgroundModes, no tracking prompt,
+  4. Info.plist: location usage strings present, no background mode but «audio» (D63), no tracking prompt,
      ITSAppUsesNonExemptEncryption = NO (owner decision X9), portrait only with
      UIRequiresFullScreen (owner decision D13).
   5. No credential files tracked or anywhere in Git history; .gitignore covers them.
@@ -241,7 +241,10 @@ def check_info_plists() -> None:
     info = plist(STARTER / 'App/Info.plist')
     for key in ('NSLocationWhenInUseUsageDescription', 'NSLocationAlwaysAndWhenInUseUsageDescription'):
         check(bool(str(info.get(key, '')).strip()), f'App/Info.plist: {key} present')
-    check('UIBackgroundModes' not in info, 'App/Info.plist: no UIBackgroundModes (no continuous background location)')
+    # D63 (owner, 2026-11-19): recitations keep playing in the background, so «audio» is the one
+    # allowed mode; location and every other background mode stay forbidden.
+    check(info.get('UIBackgroundModes', []) in ([], ['audio']),
+          'App/Info.plist: UIBackgroundModes is at most «audio» (no continuous background location)')
     check('NSUserTrackingUsageDescription' not in info, 'App/Info.plist: no tracking permission prompt')
     widget = plist(STARTER / 'Widgets/Info.plist')
     check(widget.get('NSExtension', {}).get('NSExtensionPointIdentifier') == 'com.apple.widgetkit-extension',
