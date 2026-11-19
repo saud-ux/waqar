@@ -775,112 +775,278 @@ struct PrayerFocusGuideView: View {
     }
 }
 
-/// The sound of the adhan notice (D59, D60): two bundled clips, each from a recording the owner
-/// supplied, or the system sound. Tapping a clip selects it and plays it once as a preview.
-/// Do not present other, unlicensed adhan recordings as choices, or claim a full adhan.
+/// «صوت الأذان», design «٣ مطوّر» of the 2026-11-19 canvas (owner, D73): a Lock Screen, each sound
+/// shown as the adhan notification it would arrive with. Tap a notification to choose it, ▶ to hear
+/// it (the waveform follows the clip), and «جرّب الإشعار الآن» drops the notification in with the
+/// chosen sound. Night blue or day cream from the ☀︎/☾ button; the clock is in Rubik.
 struct PrayerSoundInfoView: View {
     @EnvironmentObject private var session: WaqarSession
     @StateObject private var preview = WaqarAdhanPreview()
+    @AppStorage("waqar.adhanSound.night") private var night = true
+    @State private var prayer: WaqarPrayer = .dhuhr
+    @State private var showBanner = false
+    @State private var bannerTask: Task<Void, Never>?
+
+    private static let bars: [CGFloat] = [8, 14, 22, 12, 18, 26, 16, 10, 20, 24, 14, 9, 18, 22, 12, 20, 26, 15, 10, 19, 23, 13, 8, 16, 21, 11, 17, 9]
+    private var ink: Color { night ? .white : Color(hex: 0x16302A) }
+    private var gold: Color { night ? Color(hex: 0xD9B56E) : Color(hex: 0xB5873F) }
+    private var sky: LinearGradient {
+        night
+            ? LinearGradient(colors: [Color(hex: 0x3A4F7A), Color(hex: 0x24345A), Color(hex: 0x1D2A45)], startPoint: .top, endPoint: .bottom)
+            : LinearGradient(colors: [Color(hex: 0xFFF7E6), Color(hex: 0xF1E6CC), Color(hex: 0xE6D7B4)], startPoint: .top, endPoint: .bottom)
+    }
+    private var title: String { "حان وقت صلاة " + prayer.arabicName }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 15) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("صوت إشعار الأذان", systemImage: "speaker.wave.2")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(WaqarPalette.sand)
-                    Text(session.adhanSound.arabicName)
-                        .font(.title2.bold())
-                    Text("يُشغَّل مع إشعار الأذان عند دخول وقت الصلاة. بقية الإشعارات بصوت تنبيه النظام.")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 12) {
+                lockClock
+                prayerChips
+                ForEach(WaqarAdhanSound.allCases, id: \.self) { notificationCard($0) }
+                Button(action: tryNow) {
+                    Label("جرّب الإشعار الآن", systemImage: "bell")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(Color(hex: 0xFFF9EC))
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Color(hex: 0x1F4A32), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .background(LinearGradient(colors: [WaqarPalette.forest, WaqarPalette.forestDeep],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 22))
-
-                Text("اختر الصوت")
-                    .font(.headline)
-                    .foregroundStyle(WaqarPalette.ink)
-
-                VStack(spacing: 0) {
-                    ForEach(WaqarAdhanSound.allCases, id: \.self) { sound in
-                        soundRow(sound)
-                        if sound != WaqarAdhanSound.allCases.last { Divider().padding(.leading, 14) }
-                    }
-                }
-                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-
+                .buttonStyle(.plain)
+                .padding(.top, 6)
+                .accessibilityIdentifier("settings.adhanSound.try")
                 NavigationLink {
                     NotificationSettingsView()
                 } label: {
-                    PrayerSettingsRouteRow(
-                        title: "إعدادات التنبيهات",
-                        detail: "تحكّم في الأذان والإقامة وتوقيت الإشعارات",
-                        symbol: "bell")
+                    HStack {
+                        Text("إعدادات التنبيهات").font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Image(systemName: "chevron.left").font(.footnote.weight(.semibold)).opacity(0.6)
+                    }
+                    .foregroundStyle(ink)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 48)
+                    .background(night ? Color.white.opacity(0.12) : Color.white.opacity(0.6),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.soundNotifications")
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
         }
-        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .foregroundStyle(ink)
+        .background(sky.ignoresSafeArea())
+        .overlay(alignment: .top) {
+            if showBanner {
+                banner
+                    .padding(.horizontal, 12)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: showBanner)
+        .animation(.easeInOut(duration: 0.4), value: night)
         .navigationTitle("صوت الأذان")
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { preview.stop() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { night.toggle() } label: {
+                    Image(systemName: night ? "sun.max" : "moon")
+                }
+                .accessibilityLabel(night ? "خلفية فاتحة" : "خلفية داكنة")
+                .accessibilityIdentifier("settings.adhanSound.theme")
+            }
+        }
+        .onAppear { prayer = nextPrayer() }
+        .onDisappear {
+            preview.stop()
+            bannerTask?.cancel()
+        }
     }
 
-    private func soundRow(_ sound: WaqarAdhanSound) -> some View {
-        let selected = session.adhanSound == sound
+    // MARK: Lock Screen
+
+    private var lockClock: some View {
+        VStack(spacing: 0) {
+            Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+                .font(.subheadline)
+                .opacity(0.8)
+            Text(clock(for: prayer))
+                .font(WaqarBrandFont.time(size: 70, relativeTo: .largeTitle, weight: .bold,
+                                          fallback: .system(size: 70, weight: .semibold)))
+                .monospacedDigit()
+                .environment(\.layoutDirection, .leftToRight)
+                .accessibilityLabel("وقت " + prayer.arabicName)
+        }
+        .padding(.top, 8)
+    }
+
+    private var prayerChips: some View {
+        HStack(spacing: 6) {
+            ForEach(WaqarPrayer.allCases, id: \.self) { item in
+                let on = item == prayer
+                Button { prayer = item } label: {
+                    Text(item.arabicName)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 11)
+                        .frame(minHeight: 30)
+                        .foregroundStyle(on ? (night ? Color(hex: 0x16302A) : Color(hex: 0xFFF9EC)) : ink)
+                        .background(on ? (night ? Color(hex: 0xFFF9EC) : Color(hex: 0x16302A))
+                                       : (night ? Color.white.opacity(0.14) : Color(hex: 0x16302A).opacity(0.08)),
+                                    in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.bottom, 4)
+    }
+
+    // MARK: Notifications
+
+    private func notificationCard(_ sound: WaqarAdhanSound) -> some View {
+        let chosen = session.adhanSound == sound
         let playing = preview.playing == sound
-        return Button {
-            session.setAdhanSound(sound)
-            preview.toggle(sound)
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().stroke(WaqarPalette.sand, lineWidth: 2).opacity(selected ? 0 : 1)
-                    if selected {
-                        Circle().fill(WaqarPalette.forest)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .heavy))
-                            .foregroundStyle(.white)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                appIcon
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack {
+                        Text("وقار")
+                        Spacer()
+                        Text("الآن")
                     }
-                }
-                .frame(width: 22, height: 22)
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sound.arabicName)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(WaqarPalette.ink)
-                    Text(sound.arabicDetail)
+                    .font(.caption2)
+                    .opacity(0.6)
+                    Text(title).font(.subheadline.weight(.bold))
+                    Text(sound.resourceName == nil ? "صوت تنبيه النظام · بدون أذان" : sound.arabicName + " · " + sound.arabicDetail)
                         .font(.caption)
-                        .foregroundStyle(WaqarPalette.muted)
+                        .opacity(0.75)
+                        .lineLimit(1)
                 }
-                Spacer(minLength: 8)
                 if sound.resourceName != nil {
-                    Image(systemName: playing ? "stop.fill" : "play.fill")
-                        .font(.system(size: 13))
-                        .foregroundStyle(WaqarPalette.forest)
-                        .frame(width: 36, height: 36)
-                        .background(WaqarPalette.sageSoft, in: Circle())
-                        .accessibilityHidden(true)
+                    Button { preview.toggle(sound) } label: {
+                        Image(systemName: playing ? "pause.fill" : "play.fill")
+                            .font(.system(size: 13))
+                            .foregroundStyle(playing || chosen ? Color(hex: 0xFFF9EC) : Color(hex: 0x1F4A32))
+                            .frame(width: 36, height: 36)
+                            .background(playing || chosen ? Color(hex: 0x1F4A32) : Color(hex: 0xE3EEE6), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(playing ? "إيقاف" : "استماع إلى " + sound.arabicName)
+                    .accessibilityIdentifier("settings.adhanSound.play.\(sound.rawValue)")
                 }
             }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .contentShape(Rectangle())
+            if sound.resourceName != nil && (chosen || playing) {
+                waveform(playing: playing)
+            }
+            if chosen {
+                Text("✓ هذا اللي يوصلك")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Color(hex: 0x8A6A2E))
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings.adhanSound.\(sound.rawValue)")
+        .foregroundStyle(Color(hex: 0x16302A))
+        .padding(12)
+        .background(Color.white.opacity(chosen ? 0.96 : 0.72), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(gold, lineWidth: chosen ? 3 : 0))
+        .shadow(color: .black.opacity(chosen ? 0.18 : 0.06), radius: chosen ? 12 : 4, y: chosen ? 6 : 2)
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .onTapGesture { session.setAdhanSound(sound) }
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(sound.arabicName)
-        .accessibilityValue(sound.arabicDetail + (selected ? "، المختار" : ""))
-        .accessibilityHint(sound.resourceName == nil ? "يختار هذا الصوت" : "يختار هذا الصوت ويشغّله للمعاينة")
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(chosen ? "المختار" : "")
+        .accessibilityAddTraits(chosen ? [.isSelected, .isButton] : .isButton)
+        .accessibilityIdentifier("settings.adhanSound.\(sound.rawValue)")
+        .animation(.easeInOut(duration: 0.25), value: chosen)
+    }
+
+    /// The bars fill gold as the preview plays; idle, they show the clip's shape.
+    private func waveform(playing: Bool) -> some View {
+        TimelineView(.animation(minimumInterval: 0.1, paused: !playing)) { _ in
+            let fraction = playing ? preview.fraction : 0
+            HStack(spacing: 10) {
+                HStack(alignment: .center, spacing: 0) {
+                    ForEach(Array(Self.bars.enumerated()), id: \.offset) { index, height in
+                        let on = playing && Double(index) / Double(Self.bars.count) <= fraction
+                        Capsule()
+                            .fill(on ? Color(hex: 0xB5873F) : Color(hex: 0x16302A).opacity(0.16))
+                            .frame(width: 3, height: height)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: 28)
+                Text(WaqarArabic.digits(String(format: "0:%02d", Int(preview.elapsed))))
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .frame(minWidth: 32)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var appIcon: some View {
+        Image(systemName: "building.columns")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(Color(hex: 0xFFF9EC))
+            .frame(width: 34, height: 34)
+            .background(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x183F29)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    /// How the notification arrives: it drops in from the top with the chosen sound (in the app).
+    private var banner: some View {
+        HStack(spacing: 10) {
+            appIcon
+            VStack(alignment: .leading, spacing: 1) {
+                HStack {
+                    Text("وقار")
+                    Spacer()
+                    Text("الآن")
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                Text(title).font(.subheadline.weight(.bold))
+                Text(session.adhanSound.resourceName == nil ? "صوت تنبيه النظام" : "🔊 " + session.adhanSound.arabicName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .foregroundStyle(Color(hex: 0x111111))
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
+        .environment(\.colorScheme, .light)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("settings.adhanSound.banner")
+    }
+
+    private func tryNow() {
+        bannerTask?.cancel()
+        preview.stop()
+        showBanner = true
+        if session.adhanSound.resourceName != nil { preview.toggle(session.adhanSound) }
+        bannerTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            guard !Task.isCancelled else { return }
+            showBanner = false
+        }
+    }
+
+    // MARK: Times
+
+    private func nextPrayer() -> WaqarPrayer {
+        guard let day = session.today else { return .dhuhr }
+        return WaqarPrayer.allCases.first { (day.times[$0] ?? .distantPast) > Date() } ?? .fajr
+    }
+
+    private func clock(for prayer: WaqarPrayer) -> String {
+        guard let time = session.today?.times[prayer] else { return "—:—" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = session.currentTimeZone
+        formatter.dateFormat = "h:mm"
+        return formatter.string(from: time)
     }
 }
 
@@ -907,6 +1073,13 @@ final class WaqarAdhanPreview: ObservableObject {
             self?.stop()
         }
     }
+
+    /// How far the playing clip is, 0…1, and its seconds so far (for the waveform).
+    var fraction: Double {
+        guard let player, player.duration > 0 else { return 0 }
+        return min(1, player.currentTime / player.duration)
+    }
+    var elapsed: Double { player?.currentTime ?? 0 }
 
     func stop() {
         finish?.cancel()
