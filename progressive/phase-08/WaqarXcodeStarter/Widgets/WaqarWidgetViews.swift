@@ -301,22 +301,16 @@ struct DailySummaryLargeView: View {
                 VStack(spacing: 4) {
                     ForEach(today.prayers, id: \.name) { prayer in
                         HStack {
-                            Image(systemName: isPerformed(prayer.name) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(isPerformed(prayer.name) ? WidgetColors.forest : WidgetColors.sage)
-                                .accessibilityHidden(true)
                             Text(prayer.name).font(.subheadline.weight(prayer.time == facts.next?.time ? .bold : .regular))
                             Spacer()
                             Text(facts.clock(prayer.time) ?? "—").font(.subheadline.monospacedDigit())
                         }
                         .foregroundStyle(WidgetColors.ink)
                         .accessibilityElement(children: .combine)
-                        .accessibilityValue(isPerformed(prayer.name) ? "أُدّيت" : "")
                     }
                 }
                 .padding(10)
                 .background(WidgetColors.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
-                Text("أُدّيت اليوم: " + WaqarArabic.digits(facts.performed?.count ?? 0) + " من 5")
-                    .font(.caption.weight(.semibold)).foregroundStyle(WidgetColors.forest)
             } else {
                 Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
                 EmptyHint(text: "افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.")
@@ -340,7 +334,6 @@ struct DailySummaryLargeView: View {
         }
     }
 
-    private func isPerformed(_ name: String) -> Bool { facts.performed?.contains(name) ?? false }
 }
 
 // MARK: - Lock Screen (system accessory rendering; no forced colours)

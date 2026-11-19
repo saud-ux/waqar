@@ -58,7 +58,7 @@ struct MoreScreen: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $router.showPrayerTimes) {
-                PrayerScreen(embedded: true)
+                PrayerTimesSettingsView()
             }
         }
     }
@@ -81,9 +81,9 @@ struct MoreScreen: View {
     /// from the prayer screen's «اختر طريقة الحساب» card when one must be chosen.
     private var prayerGroup: some View {
         VStack(spacing: 0) {
-            // The prayer screen (times, «أُدّيت») opens from here since the Home shortcut was removed.
-            NavigationLink { PrayerScreen(embedded: true) } label: {
-                row("مواقيت الصلاة", detail: "صلوات اليوم وتسجيل الأداء", symbol: "clock.fill",
+            // Today's times with the sunnah rawatib (owner, 2026-11-19, D71; replaces the «أُدّيت» screen).
+            NavigationLink { PrayerTimesSettingsView() } label: {
+                row("مواقيت الصلاة", detail: "أوقات اليوم والسنن الرواتب", symbol: "clock.fill",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.prayerTimes")

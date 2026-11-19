@@ -82,7 +82,7 @@ struct HomeScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .tabBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
-                PrayerScreen(embedded: true)
+                PrayerTimesSettingsView()
             }
             .navigationDestination(isPresented: $showNearbyMosques) {
                 WaqarNearbyMosquesView()
@@ -230,9 +230,9 @@ struct HomeScreen: View {
     private var nextPrayer: some View {
         TimelineView(.periodic(from: .now, by: 15)) { timeline in
             let entered = WaqarPrayerTimeline.current(in: session.days, now: timeline.date)
+            // D71: no «أُدّيت»/«صليتها؟» any more; the entered prayer simply shows for 30 minutes.
             let recent = entered.flatMap { $0.time <= timeline.date &&
-                timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow &&
-                !session.prayerPerformed($0.prayer) ? $0 : nil }
+                timeline.date.timeIntervalSince($0.time) < Self.enteredPrayerWindow ? $0 : nil }
             VStack(spacing: 0) {
                 if let recent {
                     // «أ» of docs/design-proposals/2026-11-15-home-elapsed/ (D58): the prayer and the
@@ -266,19 +266,6 @@ struct HomeScreen: View {
                         }
                     }
                     .padding(.top, 6)
-                    Button {
-                        Task { await session.setPrayerPerformed(true, prayer: recent.prayer) }
-                    } label: {
-                        Label("صليتها؟", systemImage: "checkmark.circle")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(C.ivory)
-                            .padding(.horizontal, 22)
-                            .frame(minHeight: 44)
-                            .background(C.heroForest, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 12)
-                    .accessibilityHint("يؤكد أنك أدّيت هذه الصلاة، ويمكن التراجع من صفحة المواقيت")
                 } else {
                     Text("الصلاة القادمة")
                         .font(.system(size: 13, weight: .medium))
@@ -339,11 +326,6 @@ struct HomeScreen: View {
                                                           fallback: .system(size: 13, weight: .semibold).monospacedDigit()))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.68)
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 8, weight: .heavy))
-                                .foregroundStyle(entry.isNext ? C.ivory : C.forest)
-                                .opacity(entry.isPerformed ? 1 : 0)
-                                .accessibilityHidden(true)
                         }
                         .foregroundStyle(entry.isNext ? C.ivory : (passed ? C.muted : C.ink))
                         .frame(maxWidth: .infinity, minHeight: 60)
@@ -377,7 +359,6 @@ struct HomeScreen: View {
     private func stripAccessibilityValue(_ entry: WaqarDayTimeEntry) -> String {
         var parts = [entry.time.map { WaqarDates.time($0, timeZone: timeZone) } ?? "الوقت غير متاح"]
         if entry.isNext { parts.append("الصلاة القادمة") }
-        if entry.isPerformed { parts.append("أُدّيت") }
         return parts.joined(separator: "، ")
     }
 

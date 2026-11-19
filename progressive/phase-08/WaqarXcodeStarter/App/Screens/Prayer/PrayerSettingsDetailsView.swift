@@ -399,10 +399,24 @@ struct PrayerTimesSettingsView: View {
                 }
                 .padding(16)
             } else {
-                WaqarEmptyState(symbol: "clock.badge.questionmark",
-                                title: "المواقيت غير متاحة",
-                                explanation: "حدّد موقعك أولًا، واختر طريقة الحساب من الإعدادات المتقدمة إن لزم.")
-                    .padding(16)
+                VStack(spacing: 12) {
+                    WaqarEmptyState(symbol: "clock.badge.questionmark",
+                                    title: "المواقيت غير متاحة",
+                                    explanation: WaqarPrayerEmptyMessage.text(for: session))
+                    // The only ways in once «أُدّيت» and «إعدادات متقدمة» left «المزيد» (D69, D71).
+                    if session.place == nil {
+                        NavigationLink("حدّد موقعك أو مدينتك") { PrayerLocationSettingsView() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(WaqarPalette.forest)
+                            .accessibilityIdentifier("times.setLocation")
+                    } else if case .needsUserChoice = session.methodResolution {
+                        NavigationLink("اختر طريقة الحساب") { PrayerAdvancedSettingsView() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(WaqarPalette.forest)
+                            .accessibilityIdentifier("times.chooseMethod")
+                    }
+                }
+                .padding(16)
             }
         }
         .background(WaqarPalette.ivory.ignoresSafeArea())
