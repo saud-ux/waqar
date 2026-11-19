@@ -441,11 +441,11 @@ final class WaqarUITests: XCTestCase {
                       "manual prayer selection can be reversed")
         XCTAssertTrue(app.buttons["adhkar.counter.AFTER_PRAYER_H66"].waitForExistence(timeout: 5))
         let fajrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(fajrProgress.contains("8") || fajrProgress.contains("8"),
-                      "Fajr includes both special H72 and H73")
+        XCTAssertTrue(fajrProgress.contains("11"),
+                      "Fajr includes both special H72 and H73 (the tasbih is four pages, D66)")
         app.buttons["adhkar.afterPrayer.dhuhr"].tap()
         let dhuhrProgress = app.staticTexts["adhkar.progress"].label
-        XCTAssertTrue(dhuhrProgress.contains("6") || dhuhrProgress.contains("6"),
+        XCTAssertTrue(dhuhrProgress.contains("9"),
                       "Dhuhr excludes H72 and H73")
     }
 
