@@ -67,6 +67,7 @@ struct WaqarRootView: View {
                 .tabItem { Label("المزيد", systemImage: "square.grid.2x2.fill") }.tag(WaqarTab.more)
         }
         .background(WaqarPalette.ivory)
+        .modifier(WaqarTabBarPlayer { router.openPlayer() })
         .onAppear {
             // The Quran tab opens on the mushaf at the last reading position (D21).
             router.quranTabHome = { [library, session] in

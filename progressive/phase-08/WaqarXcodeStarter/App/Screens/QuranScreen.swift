@@ -68,6 +68,7 @@ struct QuranScreen: View {
                 .toolbar(.hidden, for: .navigationBar)
             }
             .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
+            .onChange(of: router.playerRequest) { _, _ in openPlayer = true }
             .navigationDestination(for: QuranRoute.self) { route in destination(route) }
             // Widget deep links (waqar://quran/resume, waqar://quran/page/N) push the reader once.
             .navigationDestination(item: $router.quranRoute) { route in destination(route) }

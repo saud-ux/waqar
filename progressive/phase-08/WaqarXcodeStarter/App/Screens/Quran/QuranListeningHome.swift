@@ -427,7 +427,7 @@ struct WaqarListeningBar: View {
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
-        if let track = listening.currentTrack {
+        if !WaqarTabAccessory.isAvailable, let track = listening.currentTrack {
             HStack(spacing: 12) {
                 Button(action: onOpen) {
                     HStack(spacing: 12) {

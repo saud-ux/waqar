@@ -27,6 +27,16 @@ final class WaqarRouter: ObservableObject {
     var quranTabHome: (() -> QuranRoute?)?
     /// Bumped when the Home tab is tapped while open: Home closes the pushed prayer screen.
     @Published var homeReselected = 0
+    /// Bumped to open the full recitation player from the tab bar player (D78): the Quran tab opens it.
+    @Published var playerRequest = 0
+    /// Set while the recitations index is on screen: it shows its own full player instead.
+    var presentPlayerHere: (() -> Void)?
+
+    func openPlayer() {
+        if let present = presentPlayerHere { present(); return }
+        tab = .quran
+        playerRequest += 1
+    }
 
     /// Opening the Quran tab yourself (tab bar or a Home shortcut) lands on the mushaf at the last
     /// reading position, unless a reader is already open there. Pushed without animation: the tab
