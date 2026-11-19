@@ -759,20 +759,22 @@ struct RecitationsView: View {
         .accessibilityIdentifier("recitation.fullPlayer")
     }
 
-    /// The surah verse after verse with the recitation (published per-ayah timings only): the ayah
-    /// being recited is large and centred, the others fade; tapping an ayah plays from it.
+    /// The surah verse after verse with the recitation (published per-ayah timings only): each ayah
+    /// appears when the reciter reaches it and the ones already recited stay above it; the ayah
+    /// being recited is the largest. Tapping a recited ayah plays from it again.
     private func liveVerses(_ surah: Int, timing: WaqarAyahTimings.Surah) -> some View {
         let current = WaqarAyahTimings.ayah(at: player.position, in: timing)
+        let shown = current ?? 0
         return ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
                     if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
                         Text(basmala)
                             .font(.custom(WaqarQuranLibrary.fontName, size: 19, relativeTo: .body))
-                            .opacity(current == nil ? 1 : 0.4)
+                            .opacity(current == nil ? 1 : 0.75)
                             .id(0)
                     }
-                    ForEach(1...timing.starts.count, id: \.self) { ayah in
+                    ForEach(Array(stride(from: 1, through: shown, by: 1)), id: \.self) { ayah in
                         if let verse = library.verse(WaqarVerseKey(surah: surah, ayah: ayah)) {
                             let isCurrent = ayah == current
                             Button { player.seek(to: Double(timing.starts[ayah - 1]) / 1000 + 0.05) } label: {
@@ -780,7 +782,7 @@ struct RecitationsView: View {
                                     .font(.custom(WaqarQuranLibrary.fontName, size: isCurrent ? 25 : 19, relativeTo: .body))
                                     .multilineTextAlignment(.center)
                                     .lineSpacing(6)
-                                    .opacity(isCurrent ? 1 : 0.4)
+                                    .opacity(isCurrent ? 1 : 0.75)
                                     .frame(maxWidth: .infinity)
                                     .contentShape(Rectangle())
                             }
@@ -790,21 +792,25 @@ struct RecitationsView: View {
                             .accessibilityValue("الآية " + WaqarArabic.digits(ayah))
                             .accessibilityHint("يشغّل التلاوة من هذه الآية")
                             .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
                         }
                     }
                 }
-                .padding(.vertical, 60)
-                .animation(.easeInOut(duration: 0.35), value: current)
+                .padding(.top, 60)
+                .padding(.bottom, 24)
+                .animation(.easeInOut(duration: 0.4), value: current)
             }
-            .onAppear { proxy.scrollTo(current ?? 0, anchor: .center) }
+            // The newest ayah sits at the bottom; earlier ones stay above it and can be scrolled back to.
+            .defaultScrollAnchor(.bottom)
+            .onAppear { proxy.scrollTo(current ?? 0, anchor: .bottom) }
             .onChange(of: current) { _, ayah in
-                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(ayah ?? 0, anchor: .center) }
+                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(ayah ?? 0, anchor: .bottom) }
             }
         }
         .frame(maxHeight: .infinity)
         .mask {
             LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
-                                   .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                   .init(color: .black, location: 1)],
                            startPoint: .top, endPoint: .bottom)
         }
         .accessibilityIdentifier("recitation.liveVerses")
