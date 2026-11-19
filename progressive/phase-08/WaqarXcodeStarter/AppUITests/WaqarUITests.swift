@@ -46,6 +46,12 @@ final class WaqarUITests: XCTestCase {
             app.buttons["home.tab.\(id)"].tap()
         } else {
             let button = app.tabBars.buttons[title]
+            // D78: on iOS 26.1+ the tab bar shrinks to the selected tab after a scroll down; as a
+            // user would, scroll back up so it expands again before choosing another tab.
+            if !button.waitForExistence(timeout: 2) {
+                app.swipeDown()
+                if !button.waitForExistence(timeout: 2) { app.swipeDown() }
+            }
             XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
             button.tap()
         }
