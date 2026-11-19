@@ -11,7 +11,7 @@ import WaqarQuranCore
 /// that shrinks to one line while the surahs scroll. Surahs are grouped by the juz they start in,
 /// with search, «المنزّلة» and «جزء عمّ» filters, a juz index, «شغّل الجزء», and a full player
 /// (repeat, sleep timer, previous/next). Availability still comes only from the bundled MP3Quran
-/// snapshot and verified grants (D28); playback stays foreground-only.
+/// snapshot and verified grants (D28); playback continues in the background (D63).
 struct RecitationsView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var listening: WaqarListening
@@ -384,7 +384,6 @@ struct RecitationsView: View {
                                 .frame(maxWidth: .infinity).padding(.vertical, 40)
                         }
                         ForEach(groups) { group in juzSection(group).id("juz-\(group.juz)") }
-                        footnote.padding(.top, 18)
                     }
                     .padding(.leading, 30)
                     .padding(.trailing, 14)
@@ -930,18 +929,6 @@ struct RecitationsView: View {
         queue = []
         setSleep(.off)
         player.stop()
-    }
-
-    private var footnote: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("التلاوات من موقع MP3Quran.net، الذي يتيح استخدام موادّه لكل مطوّر. تُبث من روابطه الموثّقة، ويمكن تنزيل السورة للاستماع دون اتصال داخل التطبيق فقط.")
-            if let retrieved = snapshot?.retrievedUTC {
-                Text("تاريخ لقطة الفهرس: " + WaqarArabic.digits(String(retrieved.prefix(10))))
-            }
-        }
-        .font(.caption2)
-        .foregroundStyle(P.muted)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func statusLine(_ track: WaqarAudioTrack) -> String {
