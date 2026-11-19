@@ -91,7 +91,7 @@ struct NextPrayerSmallView: View {
                     .font(.title2.weight(.bold))
                     .foregroundStyle(WidgetColors.forest)
                 if let clock = facts.clock(next.time) {
-                    Text(clock).font(.subheadline.weight(.semibold))
+                    Text(clock).font(.subheadline.weight(.semibold)).foregroundStyle(WidgetColors.ink)
                 }
                 Countdown(to: next.time, font: .footnote)
                     .foregroundStyle(WidgetColors.muted)
@@ -148,22 +148,48 @@ struct KhatmaBar: View {
     }
 }
 
-/// No adhkar text has passed scholarly review and rights yet: the widget shows the gate honestly.
+/// «أذكار اليوم» (owner, 2026-11-19, D80): which adhkar fit now, morning or evening, by the clock of
+/// the prayer location, and a tap opens the Adhkar tab. No count is shown: the app does not store one.
 struct AdhkarSmallView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
+        let now = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
         VStack(alignment: .leading, spacing: 6) {
             HStack { WidgetHeader(title: "أذكار اليوم", symbol: "hands.sparkles.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
             Spacer(minLength: 0)
-            if facts.adhkarReleased {
-                Text("الصباح: " + WaqarArabic.digits(facts.snapshot?.morningDhikrCompleted ?? 0)).font(.subheadline)
-                Text("المساء: " + WaqarArabic.digits(facts.snapshot?.eveningDhikrCompleted ?? 0)).font(.subheadline)
-            } else {
-                Text("بانتظار الاعتماد")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(WidgetColors.forest)
-                EmptyHint(text: "تظهر الأذكار بعد مراجعة النصوص والتحقق من إذن نشرها.")
-            }
+            Image(systemName: now.symbol)
+                .font(.title)
+                .foregroundStyle(WidgetColors.forest)
+                .accessibilityHidden(true)
+            Text(now.title)
+                .font(.headline)
+                .foregroundStyle(WidgetColors.forest)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(now.hint)
+                .font(.caption)
+                .foregroundStyle(WidgetColors.muted)
+                .lineLimit(2)
+        }
+    }
+}
+
+/// Morning from midnight to noon, evening from 3 pm, both in between; in the prayer location's zone.
+struct WaqarAdhkarMoment {
+    let title: String
+    let hint: String
+    let symbol: String
+
+    init(date: Date, zone: TimeZone?) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone ?? .current
+        let hour = calendar.component(.hour, from: date)
+        if hour < 12 {
+            title = "أذكار الصباح"; hint = "اضغط لتبدأها في وقار"; symbol = "sun.horizon.fill"
+        } else if hour >= 15 {
+            title = "أذكار المساء"; hint = "اضغط لتبدأها في وقار"; symbol = "moon.stars.fill"
+        } else {
+            title = "أذكارك"; hint = "الصباح والمساء وبعد الصلاة"; symbol = "hands.sparkles.fill"
         }
     }
 }
@@ -179,7 +205,7 @@ struct QiblaSmallView: View {
                 .font(.largeTitle)
                 .foregroundStyle(WidgetColors.forest)
                 .accessibilityHidden(true)
-            Text("افتح القبلة في وقار").font(.subheadline.weight(.semibold))
+            Text("افتح القبلة في وقار").font(.subheadline.weight(.semibold)).foregroundStyle(WidgetColors.ink)
             EmptyHint(text: "الاتجاه يُعرض داخل التطبيق فقط.")
         }
     }
@@ -260,13 +286,9 @@ struct DailyWirdMediumView: View {
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     Text("الأذكار").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    if facts.adhkarReleased {
-                        Text("الصباح: " + WaqarArabic.digits(facts.snapshot?.morningDhikrCompleted ?? 0)).font(.caption)
-                        Text("المساء: " + WaqarArabic.digits(facts.snapshot?.eveningDhikrCompleted ?? 0)).font(.caption)
-                    } else {
-                        Text("بانتظار الاعتماد").font(.caption.weight(.semibold))
-                        EmptyHint(text: "بعد المراجعة الشرعية.")
-                    }
+                    let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
+                    Label(moment.title, systemImage: moment.symbol).font(.caption.weight(.semibold))
+                    EmptyHint(text: moment.hint)
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -326,7 +348,7 @@ struct DailySummaryLargeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: 4) {
                     Label("الأذكار", systemImage: "hands.sparkles.fill").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    Text(facts.adhkarReleased ? "متاحة في التطبيق" : "بانتظار الاعتماد").font(.caption).foregroundStyle(WidgetColors.ink)
+                    Text(WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone).title).font(.caption).foregroundStyle(WidgetColors.ink)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
