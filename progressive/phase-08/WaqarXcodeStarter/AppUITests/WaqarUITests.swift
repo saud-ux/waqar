@@ -822,11 +822,16 @@ final class WaqarUITests: XCTestCase {
         let iqama = app.buttons["notice.iqamaSettings"]
         reveal(iqama)
         iqama.tap()
+        // D77: one prayer at a time; its chip shows its switch.
+        let fajrChip = app.buttons["iqama.prayer.fajr"]
+        XCTAssertTrue(fajrChip.waitForExistence(timeout: 10))
+        fajrChip.tap()
         let fajr = app.switches["iqama.toggle.fajr"]
         XCTAssertTrue(fajr.waitForExistence(timeout: 10))
         XCTAssertEqual(fajr.value as? String, "0", "off until the user configures it")
         fajr.switches.firstMatch.tap()
-        XCTAssertTrue(app.steppers["iqama.minutes.fajr"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["iqama.minutes.fajr"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["iqama.try"].exists)
         snapshot("18-iqama-settings")
 
         app.terminate()
@@ -836,6 +841,8 @@ final class WaqarUITests: XCTestCase {
         app.buttons["more.notifications"].tap()
         reveal(app.buttons["notice.iqamaSettings"])
         app.buttons["notice.iqamaSettings"].tap()
+        XCTAssertTrue(app.buttons["iqama.prayer.fajr"].waitForExistence(timeout: 10))
+        app.buttons["iqama.prayer.fajr"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
         XCTAssertTrue(restored.waitForExistence(timeout: 10))
         XCTAssertEqual(restored.value as? String, "1", "configured iqama survived relaunch")
