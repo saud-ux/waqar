@@ -324,7 +324,7 @@ struct WaqarCalendarLeaf: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Self.deep)
                 .fixedSize(horizontal: false, vertical: true)
-            // المصدر يُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
+            // المصدر يُعرض في «الحقوق والتراخيص» فقط (owner, 2026-11-04).
         }
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

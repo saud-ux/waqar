@@ -153,7 +153,7 @@ struct MoreScreen: View {
 
     private var appGroup: some View {
         NavigationLink { SourcesView() } label: {
-            row("المصادر والتراخيص", detail: "القرآن، الأذكار، المدن والخطوط",
+            row("الحقوق والتراخيص", detail: "القرآن، التلاوات، الأذكار، المدن والخطوط",
                 symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
         }
         .buttonStyle(.plain)

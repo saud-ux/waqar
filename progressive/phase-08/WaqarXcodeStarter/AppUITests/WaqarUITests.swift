@@ -152,7 +152,7 @@ final class WaqarUITests: XCTestCase {
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         // D27 hub: the riwaya pill in the header. Source and rights lines live only in
-        // «المصادر والتراخيص» (D37), so none is shown here.
+        // «الحقوق والتراخيص» (D37), so none is shown here.
         XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
         XCTAssertTrue(text("الختمة").exists, "khatma card")
         snapshot("02-quran")

@@ -48,7 +48,7 @@ struct QuranScreen: View {
                             khatmaSection.id("khatma")
                             readingDailyVerse
                         }
-                        // حقوق النص والخط تُعرض في «المصادر والتراخيص» فقط (owner, 2026-11-04).
+                        // حقوق النص والخط تُعرض في «الحقوق والتراخيص» فقط (owner, 2026-11-04).
                     }
                     .foregroundStyle(P.ink)
                     .padding(.horizontal, 16)

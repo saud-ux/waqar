@@ -51,6 +51,13 @@ struct SourcesView: View {
             Section("التلاوات") {
                 Text("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط. القارئ عمر بن ضياء غير متوفر في المصدر.")
                     .font(.subheadline)
+                Text("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان.")
+                    .font(.subheadline)
+                Link("MP3Quran.net", destination: URL(string: "https://www.mp3quran.net/ar/privacy")!)
+            }
+            Section("المساجد القريبة") {
+                Text("بيانات المساجد والخريطة من خرائط Apple.")
+                    .font(.subheadline)
             }
             Section("الأذكار") {
                 Text("حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد.")
@@ -59,7 +66,7 @@ struct SourcesView: View {
         }
         .scrollContentBackground(.hidden)
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("المصادر والتراخيص")
+        .navigationTitle("الحقوق والتراخيص")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

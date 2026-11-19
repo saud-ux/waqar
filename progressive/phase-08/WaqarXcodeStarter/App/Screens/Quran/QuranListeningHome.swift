@@ -15,7 +15,7 @@ enum QuranMode: String {
 /// The listening side of the Quran tab: «متابعة الاستماع» with where the user stopped, four tiles
 /// (فهرس السور · قائمة القراء · المفضلة · التنزيلات) and a verse about the Quran from the official
 /// text. Every recitation still needs a verified grant (D28); no source or rights line here, those
-/// live in «المصادر والتراخيص».
+/// live in «الحقوق والتراخيص».
 struct QuranListeningHome: View {
     @EnvironmentObject private var listening: WaqarListening
     @EnvironmentObject private var library: WaqarQuranLibrary

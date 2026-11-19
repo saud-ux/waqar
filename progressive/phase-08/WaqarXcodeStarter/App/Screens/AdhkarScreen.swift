@@ -480,7 +480,7 @@ struct AdhkarScreen: View {
 
     /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
     /// board of every released section with its progress — and a button to the next unfinished list.
-    /// No source here: rights live only in «المصادر والتراخيص».
+    /// No source here: rights live only in «الحقوق والتراخيص».
     private func endPage(_ items: [AdhkarItem], height: CGFloat) -> some View {
         let allDone = items.allSatisfy { count(of: $0) >= targetCount(for: $0) }
         let available = max(height - Self.dockClearance, 120)
