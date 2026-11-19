@@ -73,36 +73,6 @@ struct NotificationSettingsView: View {
                 }
                 .padding(16)
                 .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
-
-                Text("معلومات مهمة")
-                    .font(.headline)
-                    .foregroundStyle(WaqarPalette.ink)
-
-                WaqarSurface {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("آلية الإشعارات", systemImage: "bell.badge")
-                            .font(.subheadline.weight(.semibold))
-                        Text("بعد منح الإذن تُفعَّل ثلاثة: قبل الصلاة، والأذان، والإقامة (تصل الإقامة للصلوات التي حدّدت مواعيد إقامتها فقط). بقية الأنواع لا تُفعَّل إلا باختيارك. لا تُجدول إشعارات المواقيت قبل تحديد موقع موثوق.")
-                        Divider()
-                        Text("لا يفترض وقار أيام الصيام من التقويم. يصل تذكير الإفطار عند المغرب فقط في الأيام التي تختارها هنا مع تفعيل «الإفطار».")
-                        Divider()
-                        Label("صوت إشعار الأذان", systemImage: "speaker.wave.2")
-                            .font(.subheadline.weight(.semibold))
-                        Text("يُشغَّل مع إشعار الأذان مقطع من أول الأذان بالصوت الذي تختاره من «صوت الأذان» في إعدادات الصلاة، وبقية الإشعارات بصوت تنبيه النظام. لا يسمح iOS بصوت إشعار أطول من 30 ثانية، فلا يُشغَّل الأذان كاملًا. لا يُسمع الصوت إذا كان الجوال على الصامت أو في وضع تركيز، وقد يتأخر وصول الإشعار قليلًا حسب حالة الجهاز.")
-                        Divider()
-                        NavigationLink {
-                            PrayerFocusGuideView()
-                        } label: {
-                            Label("الهدوء أثناء الصلاة — إرشادات التركيز في iOS",
-                                  systemImage: "moon.stars")
-                                .font(.subheadline.weight(.semibold))
-                        }
-                        .accessibilityIdentifier("notice.focusGuide")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(WaqarPalette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
             }
             .padding(16)
             .padding(.bottom, 12)
