@@ -271,10 +271,19 @@ struct PrayerScreen: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
             : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            if let note = note(for: entry) {
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(onDark ? P.onHero.opacity(0.85) : P.muted)
+            VStack(alignment: .leading, spacing: 3) {
+                if let note = note(for: entry) {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(onDark ? P.onHero.opacity(0.85) : P.muted)
+                }
+                if let prayer = entry.prayer, let sunnah = Self.sunnahText(prayer) {
+                    Label(sunnah, systemImage: "plus.circle")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(onDark ? Color(hex: 0xE3C995) : Color(hex: 0x8A6A2E))
+                        .accessibilityLabel("السنة الراتبة: " + sunnah)
+                        .accessibilityIdentifier("prayer.sunnah." + prayer.rawValue)
+                }
             }
             Spacer(minLength: 0)
             if let prayer = entry.prayer {
@@ -309,6 +318,19 @@ struct PrayerScreen: View {
         formatter.timeZone = timeZone
         formatter.dateFormat = format
         return formatter.string(from: date)
+    }
+
+    /// The regular sunnah prayers (السنن الرواتب), twelve rak'ahs a day, as approved by the owner on
+    /// 2026-11-15 and shown on each prayer since 2026-11-19 (D70): 2 before Fajr, 4 before and 2
+    /// after Dhuhr, 2 after Maghrib, 2 after Isha, none for Asr. Display only; nothing is tracked.
+    static func sunnahText(_ prayer: WaqarPrayer) -> String? {
+        switch prayer {
+        case .fajr: return "ركعتان قبلها"
+        case .dhuhr: return WaqarArabic.digits(4) + " ركعات قبلها، وركعتان بعدها"
+        case .asr: return nil
+        case .maghrib: return "ركعتان بعدها"
+        case .isha: return "ركعتان بعدها"
+        }
     }
 
     /// Sunrise is not a prayer; a prayer shows the user's own iqama reminder time when they set one.
