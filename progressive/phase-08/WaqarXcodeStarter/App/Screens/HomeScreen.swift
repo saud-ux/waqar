@@ -267,30 +267,38 @@ struct HomeScreen: View {
                     }
                     .padding(.top, 6)
                 } else {
-                    Text("الصلاة القادمة")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(C.heroInk.opacity(0.82))
-
-                    Text(session.upcoming?.prayer.arabicName ?? "—")
-                        .font(.system(size: 38, weight: .bold))
-                        .foregroundStyle(C.heroForest)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                        .accessibilityIdentifier("next.prayerName")
-
-                    if let next = session.upcoming {
-                        WaqarCountdownText(
-                            target: next.time,
-                            font: WaqarBrandFont.time(size: 40, relativeTo: .largeTitle, weight: .medium,
-                                                      fallback: .system(size: 40, weight: .medium).monospacedDigit()),
-                            western: true)
-                            .foregroundStyle(C.heroForest)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .accessibilityLabel("متبقي للصلاة")
-                            .accessibilityIdentifier("next.countdown")
-
+                    // «أ مطوّر ١» of the 2026-11-19 canvas (owner, D79): the prayer and the time left side
+                    // by side, each under its own word, a fading line between, and under the countdown
+                    // its units and a bar filling from the previous prayer to this one.
+                    HStack(alignment: .center, spacing: 18) {
+                        VStack(spacing: 0) {
+                            Text("الصلاة القادمة")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(C.heroInk.opacity(0.82))
+                            Text(session.upcoming?.prayer.arabicName ?? "—")
+                                .font(.system(size: 38, weight: .bold))
+                                .foregroundStyle(C.heroForest)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.65)
+                                .accessibilityIdentifier("next.prayerName")
+                        }
+                        LinearGradient(colors: [C.heroForest.opacity(0), C.heroForest.opacity(0.35), C.heroForest.opacity(0)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(width: 1.5, height: 70)
+                            .accessibilityHidden(true)
+                        VStack(spacing: 2) {
+                            Text("متبقي")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(C.heroInk.opacity(0.82))
+                                .accessibilityHidden(true)
+                            if let next = session.upcoming {
+                                WaqarNextPrayerCountdown(target: next.time, from: entered?.time)
+                            } else {
+                                Text("—").font(.system(size: 38, weight: .bold)).foregroundStyle(C.heroForest)
+                            }
+                        }
                     }
+                    .padding(.top, 10)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -947,5 +955,71 @@ private struct WaqarApprovedDunes: View {
             context.fill(near, with: .color(Color(hex: 0x092719).opacity(0.35)))
         }
         .accessibilityHidden(true)
+    }
+}
+
+
+/// The time left to the next prayer as hours, minutes and seconds, each with its word under it,
+/// and a thin bar that fills from the previous prayer to this one (D79).
+private struct WaqarNextPrayerCountdown: View {
+    let target: Date
+    let from: Date?
+    private typealias C = WaqarApprovedHomeColors
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let left = max(0, Int(target.timeIntervalSince(context.date).rounded(.up)))
+            VStack(spacing: 6) {
+                HStack(alignment: .top, spacing: 2) {
+                    unit(left / 3600, "ساعة", strong: true)
+                    colon
+                    unit(left / 60 % 60, "دقيقة", strong: true)
+                    colon
+                    unit(left % 60, "ثانية", strong: false)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                if let from, target > from {
+                    let fraction = min(1, max(0, context.date.timeIntervalSince(from) / target.timeIntervalSince(from)))
+                    Capsule()
+                        .fill(C.heroForest.opacity(0.12))
+                        .frame(width: 128, height: 4)
+                        // Fills from the right, the way Arabic reads.
+                        .overlay(alignment: .leading) {
+                            Capsule()
+                                .fill(LinearGradient(colors: [C.gold, C.heroForest], startPoint: .leading, endPoint: .trailing))
+                                .frame(width: 128 * fraction, height: 4)
+                        }
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("متبقي للصلاة")
+            .accessibilityValue(WaqarArabic.relativeTime(seconds: left))
+            .accessibilityIdentifier("next.countdown")
+        }
+    }
+
+    private var colon: some View {
+        Text(":")
+            .font(WaqarBrandFont.time(size: 34, relativeTo: .largeTitle, weight: .medium,
+                                      fallback: .system(size: 34, weight: .medium)))
+            .foregroundStyle(C.heroForest.opacity(0.45))
+            .accessibilityHidden(true)
+    }
+
+    private func unit(_ value: Int, _ word: String, strong: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(value < 10 ? "0\(value)" : "\(value)")
+                .font(WaqarBrandFont.time(size: 38, relativeTo: .largeTitle, weight: .medium,
+                                          fallback: .system(size: 38, weight: .medium).monospacedDigit()))
+                .monospacedDigit()
+                .foregroundStyle(strong ? C.heroForest : C.heroForest.opacity(0.6))
+                .contentTransition(.numericText(countsDown: true))
+                .lineLimit(1)
+            Text(word)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(C.heroInk.opacity(strong ? 0.75 : 0.55))
+        }
+        .frame(minWidth: 46)
     }
 }
