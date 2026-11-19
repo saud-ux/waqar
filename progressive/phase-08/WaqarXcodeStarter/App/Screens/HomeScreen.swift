@@ -297,6 +297,7 @@ struct HomeScreen: View {
                                 Text("—").font(.system(size: 38, weight: .bold)).foregroundStyle(C.heroForest)
                             }
                         }
+                        .layoutPriority(1)
                     }
                     .padding(.top, 10)
                 }
@@ -978,6 +979,10 @@ private struct WaqarNextPrayerCountdown: View {
                     unit(left % 60, "ثانية", strong: false)
                 }
                 .environment(\.layoutDirection, .leftToRight)
+                // Owner report 2026-11-19: on a narrow hero the digits were proposed less than their
+                // width and truncated to «…». The clock always keeps its full width; the prayer name
+                // beside it is the one that shrinks (it has a minimum scale factor).
+                .fixedSize()
                 if let from, target > from {
                     let fraction = min(1, max(0, context.date.timeIntervalSince(from) / target.timeIntervalSince(from)))
                     Capsule()

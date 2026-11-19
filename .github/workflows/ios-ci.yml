@@ -7,12 +7,16 @@
 #   * No run on push to `main`: the pull-request run already tested the merge result, and macOS minutes
 #     count 10x on private repositories (owner decision, 2026-10-27). Merge only an up-to-date PR;
 #     run main by hand (workflow_dispatch) if it ever needs re-checking.
+#   * A PR that only uploads an already-built archive (testflight-*-upload.yml) runs no CI at all.
+#   * Quick check (owner decision, 2026-11-19): a PR whose title contains [quick-ci] and that changes at
+#     most 3 app screen files (App/**, plus docs, this file and scripts/verify_ci_passed.py) runs the Linux checks, then on macOS only
+#     the compile-and-smoke gate (~10–15 min instead of ~40). Anything larger gets the full check.
 name: iOS CI
 
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['docs/**', 'README.md']
+    paths-ignore: ['docs/**', 'README.md', '.github/workflows/testflight-*-upload.yml']
   workflow_dispatch:
 
 permissions:
@@ -77,7 +81,28 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - name: Full or quick check
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          scope=full
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [[ "$PR_TITLE" == *"[quick-ci]"* ]]; then
+            # The PR checkout is the merge commit: its first parent is main, so this is the PR's whole change.
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            echo "$changed"
+            app=$(printf '%s\n' "$changed" | grep -c '^progressive/phase-08/WaqarXcodeStarter/App/' || true)
+            other=$(printf '%s\n' "$changed" | grep -v -E '^(progressive/phase-08/WaqarXcodeStarter/App/|docs/|README\.md$|\.github/workflows/ios-ci\.yml$|scripts/verify_ci_passed\.py$)' | grep -c . || true)
+            if [ "$other" -eq 0 ] && [ "$app" -le 3 ]; then
+              scope=quick
+            else
+              echo "::warning::[quick-ci] needs at most 3 files under App/ (plus docs); running the full check."
+            fi
+          fi
+          echo "CI_SCOPE=$scope" >> "$GITHUB_ENV"
+          echo "CI scope: $scope"
 
       - name: Select Xcode
         run: |
@@ -88,6 +113,7 @@ jobs:
           mkdir -p build/logs
 
       - name: Swift package tests (7 packages, macOS host)
+        if: env.CI_SCOPE == 'full'
         run: |
           set -o pipefail
           packages=(progressive/phase-02 progressive/phase-03 progressive/phase-04 progressive/phase-05
@@ -173,6 +199,7 @@ jobs:
             2>&1 | tee build/logs/xcodebuild-smoke.log
 
       - name: Debug build + unit and UI tests on the iOS Simulator
+        if: env.CI_SCOPE == 'full'
         run: |
           set -o pipefail
           xcodebuild test \
@@ -186,6 +213,7 @@ jobs:
             2>&1 | tee build/logs/xcodebuild-test-debug.log
 
       - name: Verify simulator test results and export screenshots
+        if: env.CI_SCOPE == 'full'
         run: |
           xcrun xcresulttool get test-results summary --path build/Waqar-Debug.xcresult --compact > build/logs/test-summary.json
           /usr/bin/python3 - <<'PY'
@@ -220,6 +248,7 @@ jobs:
           ls -la build/screenshots
 
       - name: Upload simulator screenshots
+        if: env.CI_SCOPE == 'full'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: simulator-screenshots
@@ -228,6 +257,7 @@ jobs:
           if-no-files-found: error
 
       - name: Unsigned Release build (generic iOS device)
+        if: env.CI_SCOPE == 'full'
         run: |
           set -o pipefail
           xcodebuild build \
@@ -239,6 +269,7 @@ jobs:
             2>&1 | tee build/logs/xcodebuild-release.log
 
       - name: Privacy manifests inside the Release bundles
+        if: env.CI_SCOPE == 'full'
         run: |
           products=build/DerivedData/Build/Products/Release-iphoneos
           for m in "$products/Waqar.app/PrivacyInfo.xcprivacy" "$products/Waqar.app/PlugIns/WaqarWidgets.appex/PrivacyInfo.xcprivacy"; do
@@ -248,7 +279,7 @@ jobs:
 
       - name: No compiler warnings in WAQAR sources
         run: |
-          warnings=$(cat build/logs/xcodebuild-test-debug.log build/logs/xcodebuild-release.log \
+          warnings=$(cat build/logs/xcodebuild-smoke.log build/logs/xcodebuild-test-debug.log build/logs/xcodebuild-release.log 2>/dev/null \
             | grep -E '/progressive/[^ ]+\.swift:[0-9]+:[0-9]+: warning:' | sort -u || true)
           if [ -n "$warnings" ]; then echo "$warnings"; echo "::error::compiler warnings in WAQAR sources"; exit 1; fi
           echo "0 compiler warnings in WAQAR sources (Debug + Release)"
@@ -257,7 +288,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## WAQAR iOS CI"
+            echo "## WAQAR iOS CI (${CI_SCOPE:-full} check)"
             echo "- Runner: ${ImageOS:-} ${ImageVersion:-} · $(xcodebuild -version | tr '\n' ' ')"
             echo "- Simulator: ${SIM_DESC:-not selected}"
             echo
