@@ -7,7 +7,8 @@ commit whose code was tested green by `ios-ci.yml`, with only docs changes after
 
   * a successful `ios-ci.yml` run (`workflow_dispatch`) on that exact commit, or
   * the commit is the merge of a pull request whose final head has a successful
-    `pull_request` run of `ios-ci.yml` (the PR run tests the merge result).
+    `pull_request` run of `ios-ci.yml` (the PR run tests the merge result). That run may be the
+    quick check (`[quick-ci]` in the PR title), which ios-ci.yml allows only for small App/ changes.
 
 Any change outside `docs/**` and `README.md` before such a commit is reached fails the check, so
 an untested code change can never be signed. It reads GitHub metadata only, through
@@ -25,7 +26,8 @@ import urllib.request
 
 REPO = os.environ.get('GITHUB_REPOSITORY', 'saud-ux/waqar')
 WORKFLOW = 'ios-ci.yml'
-DOCS_ONLY = ('docs/', 'README.md')
+# Upload-only workflows (testflight-<n>-upload.yml) send an already-built archive and change no app code.
+DOCS_ONLY = ('docs/', 'README.md', '.github/workflows/testflight-')
 
 
 def git(*args: str) -> str:
