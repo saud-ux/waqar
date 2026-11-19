@@ -71,6 +71,12 @@ EVENING_ONLY = {97}
 # Both morning and evening use the same reviewed wording and seven repetitions.
 # Evidence: https://risala.prh.gov.sa/ar/content/51
 REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7}
+# Owner decision D65 (2026-11-19): in the morning and evening adhkar, al-Ikhlas, al-Falaq and
+# an-Nas are three dhikr pages, each read three times as the item says, instead of one page.
+# Each page is «بسم الله الرحمن الرحيم», its surah from the official text, and the item's own
+# closing note; ids are «<CATEGORY>_H76_<surah>». The sleep item (read all three, then wipe) and
+# the after-prayer item stay whole, because there the three surahs are one act.
+SPLIT_BY_SURAH = {("morning", 76), ("evening", 76)}
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
 QURAN_KEPT_AS_TEXT = {
@@ -184,6 +190,34 @@ def segments_for(item, surahs, problems):
     return merged
 
 
+def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
+    split = key != str(item["ID"])
+    return {
+        "id": f"{cat_id.upper()}_H{key}",
+        "categoryId": cat_id,
+        "titleAr": title,
+        "bodyAr": None,
+        "quranRef": None,
+        "segments": segments,
+        "repeatCount": REPEAT_OVERRIDES.get((cat_id, int(item["ID"])), int(item["REPEAT"])),
+        "source": {
+            "work": "حصن المسلم من أذكار الكتاب والسنة",
+            "author": "سعيد بن علي بن وهف القحطاني",
+            "chapterNumber": chapter,
+            "governmentReference": RISALA,
+            "secondaryGovernmentReference": MOIA,
+            "onlineSource": f"{SITE}/i/ar/{chapter}",
+            "onlineItemId": item["ID"],
+        },
+        "review": {"textStatus": "approved", "repeatStatus": "approved",
+                   "reviewer": REVIEWER, "reviewDate": REVIEW_DATE},
+        "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
+        "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}"
+                 + (" (one surah of the item, owner decision D65)" if split else ""),
+        "publishApproved": True,
+    }
+
+
 def main() -> int:
     manifest = json.loads((SNAPSHOT / "MANIFEST.json").read_text(encoding="utf-8"))
     for name, digest in manifest["sha256"].items():
@@ -202,35 +236,20 @@ def main() -> int:
                 continue
             segments = segments_for(item, surahs, problems)
             refs = [s["quran"] for s in segments if "quran" in s]
+            if (cat_id, int(item["ID"])) in SPLIT_BY_SURAH:
+                closing = segments[-1] if "text" in segments[-1] else None
+                for ref in refs:
+                    part = [{"text": "بسم الله الرحمن الرحيم"}, {"quran": ref}] + ([closing] if closing else [])
+                    entries.append(entry(cat_id, f"{item['ID']}_{ref['surah']}", passage_title(ref, names),
+                                         part, item, chapter, chapter_title))
+                continue
             if refs:
                 title = " و".join(passage_title(r, names) for r in refs)
             elif len(items) == 1:  # a one-dhikr chapter is named by the chapter
                 title = cat_title
             else:
                 title = text_title(item["ARABIC_TEXT"])
-            entries.append({
-                "id": f"{cat_id.upper()}_H{item['ID']}",
-                "categoryId": cat_id,
-                "titleAr": title,
-                "bodyAr": None,
-                "quranRef": None,
-                "segments": segments,
-                "repeatCount": REPEAT_OVERRIDES.get((cat_id, int(item["ID"])), int(item["REPEAT"])),
-                "source": {
-                    "work": "حصن المسلم من أذكار الكتاب والسنة",
-                    "author": "سعيد بن علي بن وهف القحطاني",
-                    "chapterNumber": chapter,
-                    "governmentReference": RISALA,
-                    "secondaryGovernmentReference": MOIA,
-                    "onlineSource": f"{SITE}/i/ar/{chapter}",
-                    "onlineItemId": item["ID"],
-                },
-                "review": {"textStatus": "approved", "repeatStatus": "approved",
-                           "reviewer": REVIEWER, "reviewDate": REVIEW_DATE},
-                "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
-                "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}",
-                "publishApproved": True,
-            })
+            entries.append(entry(cat_id, str(item["ID"]), title, segments, item, chapter, chapter_title))
     if problems:
         print("FAIL: Quran passages that are not whole official verses:\n  " + "\n  ".join(problems))
         return 1

@@ -1026,9 +1026,9 @@
    "publishApproved": true
   },
   {
-   "id": "MORNING_H76",
+   "id": "MORNING_H76_112",
    "categoryId": "morning",
-   "titleAr": "سورة الإخلاص وسورة الفلق وسورة الناس",
+   "titleAr": "سورة الإخلاص",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
@@ -1043,7 +1043,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
+   "publishApproved": true
+  },
+  {
+   "id": "MORNING_H76_113",
+   "categoryId": "morning",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1053,7 +1087,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
+   "publishApproved": true
+  },
+  {
+   "id": "MORNING_H76_114",
+   "categoryId": "morning",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1086,7 +1154,7 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76",
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
    "publishApproved": true
   },
   {
@@ -1848,9 +1916,9 @@
    "publishApproved": true
   },
   {
-   "id": "EVENING_H76",
+   "id": "EVENING_H76_112",
    "categoryId": "evening",
-   "titleAr": "سورة الإخلاص وسورة الفلق وسورة الناس",
+   "titleAr": "سورة الإخلاص",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
@@ -1865,7 +1933,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
+   "publishApproved": true
+  },
+  {
+   "id": "EVENING_H76_113",
+   "categoryId": "evening",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1875,7 +1977,41 @@
      }
     },
     {
-     "text": ". بسم الله الرحمن الرحيم"
+     "text": "(ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 76
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D16",
+    "reviewDate": "2026-11-02"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
+   "publishApproved": true
+  },
+  {
+   "id": "EVENING_H76_114",
+   "categoryId": "evening",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
     },
     {
      "quran": {
@@ -1908,7 +2044,7 @@
     "status": "cleared_for_app_distribution",
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
-   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76",
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 76 (one surah of the item, owner decision D65)",
    "publishApproved": true
   },
   {

@@ -23,11 +23,11 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 94)
+        XCTAssertEqual(c.entries.count, 98)
         XCTAssertEqual(c.categories.count, 19)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
-        XCTAssertEqual(counts[.morning], 23, "chapter 27 without the evening-only item")
-        XCTAssertEqual(counts[.evening], 24)
+        XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
+        XCTAssertEqual(counts[.evening], 26)
         XCTAssertEqual(counts[.afterPrayer], 8)
         XCTAssertEqual(counts[.sleepAndWaking], 17)
         XCTAssertEqual(counts[.mosque], 3)
@@ -44,7 +44,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testQuranPassagesNeedTheOfficialCorpus() throws {
         let c = try catalog()
         let withQuran = c.entries.filter { $0.segments?.contains { $0.quran != nil } == true }
-        XCTAssertEqual(withQuran.count, 11)
+        XCTAssertEqual(withQuran.count, 15)
         XCTAssertTrue(withQuran.allSatisfy { !$0.mayPublish(verifiedQuranCorpus: false) }, "never the site's spelling instead")
         XCTAssertEqual(c.releasedItems(in: .morning, verifiedQuranCorpus: false).count, 21)
     }
@@ -53,9 +53,19 @@ final class AdhkarCatalogTests: XCTestCase {
         let kursi = try XCTUnwrap(a.first { $0.id == "MORNING_H75" })
         XCTAssertEqual(kursi.segments?.compactMap(\.quran), [QuranPassage(surah: 2, fromAyah: 255, toAyah: 255)])
         XCTAssertEqual(kursi.repeatCount, 1)
-        let quls = try XCTUnwrap(a.first { $0.id == "EVENING_H76" })
-        XCTAssertEqual(quls.segments?.compactMap(\.quran).map(\.surah), [112, 113, 114])
-        XCTAssertEqual(quls.repeatCount, 3)
+        // D65: al-Ikhlas, al-Falaq and an-Nas are three pages, each three times, in the source's order.
+        for section in ["MORNING", "EVENING"] {
+            XCTAssertNil(a.first { $0.id == "\(section)_H76" })
+            let ids = a.filter { $0.id.hasPrefix("\(section)_H76_") }.map(\.id)
+            XCTAssertEqual(ids, ["\(section)_H76_112", "\(section)_H76_113", "\(section)_H76_114"])
+            for surah in [112, 113, 114] {
+                let qul = try XCTUnwrap(a.first { $0.id == "\(section)_H76_\(surah)" })
+                XCTAssertEqual(qul.segments?.compactMap(\.quran).map(\.surah), [surah])
+                XCTAssertEqual(qul.repeatCount, 3)
+            }
+        }
+        XCTAssertEqual(a.first { $0.id == "SLEEP_H99" }?.segments?.compactMap(\.quran).map(\.surah), [112, 113, 114],
+                       "before sleep the three surahs are one act and stay one page")
         // Official Presidency of Religious Affairs / Hisn al-Muslim, ch. 27:
         // «حسبي الله لا إله إلا هو ...» سبع مرات morning AND evening.
         XCTAssertEqual(a.first { $0.id == "MORNING_H83" }?.repeatCount, 7)
@@ -92,7 +102,7 @@ final class AdhkarCatalogTests: XCTestCase {
                        ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 94)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 98)
     }
 
     // MARK: - Recitation-specific source presentation (2026-11-06)
@@ -128,7 +138,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testEveningOnlyUsesEveningAppropriateEntriesAndLabels() throws {
         let c = try catalog()
         let items = c.releasedItems(in: .evening, verifiedQuranCorpus: true)
-        XCTAssertEqual(items.count, 21, "24 source candidates minus three morning-only items")
+        XCTAssertEqual(items.count, 23, "26 source candidates minus three morning-only items")
         for id in ["EVENING_H93", "EVENING_H94", "EVENING_H95"] {
             XCTAssertFalse(items.contains { $0.id == id }, "\(id) is explicitly morning only")
             XCTAssertTrue(c.entries.contains { $0.id == id }, "source remains auditable")

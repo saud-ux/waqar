@@ -472,13 +472,13 @@ final class WaqarUITests: XCTestCase {
 
         let position = app.staticTexts["adhkar.currentPosition"]
         XCTAssertTrue(position.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("21"),
-                      "starts with current dhikr 1/21, separate from completed count")
+        XCTAssertTrue(plain(position.label).contains("1") && plain(position.label).contains("23"),
+                      "starts with current dhikr 1/23, separate from completed count")
 
         let first = app.buttons["adhkar.counter.EVENING_H75"]
         XCTAssertTrue(first.waitForExistence(timeout: 10), "first source-approved evening dhikr")
         first.tap() // one repeat; the dock auto-advances and aligns the next full page
-        let next = app.buttons["adhkar.counter.EVENING_H76"]
+        let next = app.buttons["adhkar.counter.EVENING_H76_112"]
         XCTAssertTrue(next.waitForExistence(timeout: 10), "next dhikr fully selected")
         let moved = NSPredicate(format: "label CONTAINS %@", "2")
         expectation(for: moved, evaluatedWith: position)
