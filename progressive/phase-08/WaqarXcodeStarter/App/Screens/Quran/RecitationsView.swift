@@ -759,61 +759,80 @@ struct RecitationsView: View {
         .accessibilityIdentifier("recitation.fullPlayer")
     }
 
-    /// The surah verse after verse with the recitation (published per-ayah timings only): each ayah
-    /// appears when the reciter reaches it and the ones already recited stay above it; the ayah
-    /// being recited is the largest. Tapping a recited ayah plays from it again.
+    /// The surah with the recitation, flowing like a mushaf page (owner's choice, 2026-11-19), from
+    /// published per-ayah timings only. Each ayah is appended when the reciter reaches it and the
+    /// ones already recited stay exactly where they are: the text is start-aligned, so adding an
+    /// ayah never moves the words before it. The ayah being recited has a gold highlight; tapping a
+    /// recited ayah plays from it.
     private func liveVerses(_ surah: Int, timing: WaqarAyahTimings.Surah) -> some View {
         let current = WaqarAyahTimings.ayah(at: player.position, in: timing)
-        let shown = current ?? 0
         return ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
+                VStack(spacing: 6) {
+                    Text(library.surahTitle(surah))
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 16, relativeTo: .footnote))
+                        .foregroundStyle(Color(hex: 0x6E5530))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 2)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
                     if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
-                        Text(basmala)
-                            .font(.custom(WaqarQuranLibrary.fontName, size: 19, relativeTo: .body))
-                            .opacity(current == nil ? 1 : 0.75)
-                            .id(0)
+                        Text(basmala).font(.custom(WaqarQuranLibrary.fontName, size: 20, relativeTo: .body))
                     }
-                    ForEach(Array(stride(from: 1, through: shown, by: 1)), id: \.self) { ayah in
-                        if let verse = library.verse(WaqarVerseKey(surah: surah, ayah: ayah)) {
-                            let isCurrent = ayah == current
-                            Button { player.seek(to: Double(timing.starts[ayah - 1]) / 1000 + 0.05) } label: {
-                                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                                    .font(.custom(WaqarQuranLibrary.fontName, size: isCurrent ? 25 : 19, relativeTo: .body))
-                                    .multilineTextAlignment(.center)
-                                    .lineSpacing(6)
-                                    .opacity(isCurrent ? 1 : 0.75)
-                                    .frame(maxWidth: .infinity)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .id(ayah)
-                            .accessibilityLabel(verse.imlaeiText)
-                            .accessibilityValue("الآية " + WaqarArabic.digits(ayah))
-                            .accessibilityHint("يشغّل التلاوة من هذه الآية")
-                            .accessibilityAddTraits(isCurrent ? .isSelected : [])
-                            .transition(.opacity.combined(with: .move(edge: .bottom)))
-                        }
+                    if let current {
+                        Text(recitedText(surah, through: current))
+                            .font(.custom(WaqarQuranLibrary.fontName, size: 21, relativeTo: .body))
+                            .lineSpacing(10)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .tint(Color(hex: 0x16302A))
+                            .environment(\.openURL, OpenURLAction { url in
+                                guard url.scheme == "waqar-ayah", let ayah = Int(url.lastPathComponent),
+                                      timing.starts.indices.contains(ayah - 1) else { return .discarded }
+                                player.seek(to: Double(timing.starts[ayah - 1]) / 1000 + 0.05)
+                                if player.state == .paused { player.resume() }
+                                return .handled
+                            })
+                            .accessibilityLabel(recitedSpoken(surah, through: current))
+                            .accessibilityHint("اضغط آية لتشغيل التلاوة منها")
+                    } else {
+                        Text("تظهر كل آية حين يبدأ القارئ بها")
+                            .font(.caption).foregroundStyle(Color(hex: 0x5A6F68))
                     }
+                    Color.clear.frame(height: 1).id("live-end")
                 }
-                .padding(.top, 60)
-                .padding(.bottom, 24)
-                .animation(.easeInOut(duration: 0.4), value: current)
+                .foregroundStyle(Color(hex: 0x16302A))
+                .padding(14)
             }
-            // The newest ayah sits at the bottom; earlier ones stay above it and can be scrolled back to.
             .defaultScrollAnchor(.bottom)
-            .onAppear { proxy.scrollTo(current ?? 0, anchor: .bottom) }
-            .onChange(of: current) { _, ayah in
-                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(ayah ?? 0, anchor: .bottom) }
+            .onAppear { proxy.scrollTo("live-end", anchor: .bottom) }
+            .onChange(of: current) { _, _ in
+                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo("live-end", anchor: .bottom) }
             }
         }
         .frame(maxHeight: .infinity)
-        .mask {
-            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
-                                   .init(color: .black, location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-        }
+        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: 0xE7D7B2), lineWidth: 1.5))
+        .environment(\.colorScheme, .light)
         .accessibilityIdentifier("recitation.liveVerses")
+    }
+
+    /// Ayahs 1 through `current` as one paragraph; each ayah is a link (tap to play from it) and the
+    /// current one carries the gold highlight.
+    private func recitedText(_ surah: Int, through current: Int) -> AttributedString {
+        var text = AttributedString()
+        for ayah in 1...current {
+            guard let verse = library.verse(WaqarVerseKey(surah: surah, ayah: ayah)) else { continue }
+            var part = AttributedString(WaqarQuranLibrary.displayText(verse.uthmaniText))
+            part.link = URL(string: "waqar-ayah://ayah/\(ayah)")
+            if ayah == current { part.backgroundColor = Color(hex: 0xD9B56E).opacity(0.38) }
+            text += part
+            text += AttributedString(" ")
+        }
+        return text
+    }
+
+    private func recitedSpoken(_ surah: Int, through current: Int) -> String {
+        (1...current).compactMap { library.verse(WaqarVerseKey(surah: surah, ayah: $0))?.imlaeiText }.joined(separator: "، ")
     }
 
     /// The surah's opening in the official text: the Basmala heading (not for al-Tawbah) and ayah 1.
