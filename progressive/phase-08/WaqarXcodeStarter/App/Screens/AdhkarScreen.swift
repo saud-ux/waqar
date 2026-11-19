@@ -457,15 +457,13 @@ struct AdhkarScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
                 }
-                Text(item.id == "AFTER_PRAYER_H66" ?
-                     "الاستغفار ثلاث مرات، ثم «اللهم أنت السلام» مرة" :
-                     item.id == "AFTER_PRAYER_H69" ?
-                     "33 تسبيحًا، 33 تحميدًا، 33 تكبيرًا، ثم التهليل مرة" :
-                     item.id == "SLEEP_H106" ?
-                     "33 تسبيحًا، 33 تحميدًا، 34 تكبيرًا" :
-                     Self.repeatText(item.repeatCount))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(P.muted)
+                // The staged adhkar already explain their counts in the usage note above; saying it
+                // again here showed the same instruction twice (owner, 2026-11-19).
+                if !["AFTER_PRAYER_H66", "AFTER_PRAYER_H69", "SLEEP_H106"].contains(item.id) {
+                    Text(Self.repeatText(item.repeatCount))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(P.muted)
+                }
             }
             .foregroundStyle(P.ink)
             .multilineTextAlignment(.center)
