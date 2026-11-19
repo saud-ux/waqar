@@ -107,6 +107,21 @@ final class AdhkarCatalogTests: XCTestCase {
 
     // MARK: - Recitation-specific source presentation (2026-11-06)
 
+    func testNoRepetitionOrTimingNotesInTheRecitedText() throws {
+        let c = try catalog()
+        for section in [WaqarAdhkarSection.morning, .evening, .afterPrayer] {
+            for item in c.releasedItems(in: section, verifiedQuranCorpus: true) {
+                for text in item.segments?.compactMap(\.text) ?? [] {
+                    let recited = WaqarDhikrPresentation.recitation(from: text, itemID: item.id, section: section)
+                    XCTAssertFalse(recited.contains("مرَّاتٍ") || recited.contains("مَرّاتٍ"), "\(item.id): the counter shows the count")
+                    XCTAssertFalse(recited.contains("بَعْدَ صَلاةِ") || recited.contains("مِنْ صَلاَةِ"), "\(item.id): the usage note says which prayer")
+                }
+            }
+        }
+        XCTAssertTrue(WaqarDhikrPresentation.isRepetitionNote("(ثلاثَ مرَّاتٍ)."))
+        XCTAssertFalse(WaqarDhikrPresentation.isRepetitionNote("بسم الله الرحمن الرحيم"))
+    }
+
     func testMorningAndEveningShowOnlyTheWordsToReciteNotNarratorInstructions() throws {
         let c = try catalog()
         for section in [WaqarAdhkarSection.morning, .evening] {

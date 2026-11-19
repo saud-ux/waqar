@@ -375,10 +375,13 @@ struct AdhkarScreen: View {
         // exactly viewport-height and leaves a separate dock clearance at the bottom.
         return ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
-                Text("\(WaqarDhikrPresentation.title(for: item, in: selected)) · \(WaqarArabic.digits(index + 1)) من \(WaqarArabic.digits(total))")
-                    .accessibilityLabel(WaqarDhikrPresentation.title(for: item, in: selected))
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
+                // Only a Quran passage gets a caption (its surah or «آية الكرسي»): other titles are
+                // the dhikr's first words, and the position is already in «الذكر n/m» above.
+                if item.segments?.contains(where: { $0.quran != nil }) == true || item.quranRef != nil {
+                    Text(WaqarDhikrPresentation.title(for: item, in: selected))
+                        .font(.footnote)
+                        .foregroundStyle(P.muted)
+                }
                 if index == 0, selected == .morning || selected == .evening {
                     Text("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده")
                         .font(.subheadline)
@@ -457,13 +460,7 @@ struct AdhkarScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
                 }
-                // The staged adhkar already explain their counts in the usage note above; saying it
-                // again here showed the same instruction twice (owner, 2026-11-19).
-                if !["AFTER_PRAYER_H66", "AFTER_PRAYER_H69", "SLEEP_H106"].contains(item.id) {
-                    Text(Self.repeatText(item.repeatCount))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(P.muted)
-                }
+                // No «ثلاث مرات» line: the counter below already shows «من n» (owner, 2026-11-19).
             }
             .foregroundStyle(P.ink)
             .multilineTextAlignment(.center)
@@ -804,15 +801,6 @@ struct AdhkarScreen: View {
     }
 
     // MARK: - Texts
-
-    static func repeatText(_ count: Int) -> String {
-        switch count {
-        case 1: return "مرة واحدة"
-        case 2: return "مرتان"
-        case 3...10: return "\(WaqarArabic.digits(count)) مرات"
-        default: return "\(WaqarArabic.digits(count)) مرة"
-        }
-    }
 
     /// Shown only if a section has nothing that passes the gate (e.g. the Quran text is missing).
     private var gateCard: some View {

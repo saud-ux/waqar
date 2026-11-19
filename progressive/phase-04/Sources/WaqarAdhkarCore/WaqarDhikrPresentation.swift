@@ -46,10 +46,12 @@ public enum WaqarDhikrPresentation {
     }
 
     /// Text segments only; Quran segments are rendered separately, unchanged.
-    /// Sections other than morning/evening retain their original editorial source text.
+    /// Morning, evening and after-prayer show only the words to recite: the source's notes on how
+    /// many times or after which prayer repeat what the counter and the usage note already say
+    /// (owner, 2026-11-19: no repeated instructions). Other sections keep the source text.
     public static func recitation(from raw: String, itemID: String,
                                   section: WaqarAdhkarSection) -> String {
-        guard section == .morning || section == .evening else { return raw }
+        guard section == .morning || section == .evening || section == .afterPrayer else { return raw }
 
         // H78/H89 record their COMPLETE evening wording after «وإذا أمسى قال».
         // Use the source's own full alternative rather than reconstructing a prayer.
@@ -69,9 +71,12 @@ public enum WaqarDhikrPresentation {
             spoken = raw
         }
         var result = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
-        if result == "." || result == "،" { return "" }
-        // A Quran separator may be prefixed with a full stop from the source export.
-        if result.hasPrefix(". ") { result.removeFirst(2) }
+        if result == "." || result == "،" || isRepetitionNote(result) { return "" }
+        // A Quran separator may be prefixed with a full stop or comma from the source export.
+        if result.hasPrefix(". ") || result.hasPrefix("، ") { result.removeFirst(2) }
+        if result.hasPrefix("،") { result.removeFirst() }
+        // H70's closing «بعد كل صلاة»: the after-prayer note already says when, and how often.
+        if section == .afterPrayer, itemID == "AFTER_PRAYER_H70", !result.contains("بسم") { return "" }
 
         guard section == .evening else { return result }
         // Only the variants explicitly signalled by the same source notes are
@@ -95,6 +100,15 @@ public enum WaqarDhikrPresentation {
         default: break
         }
         return result
+    }
+
+    /// A segment that only says how many times, e.g. «(ثلاثَ مرَّاتٍ).»: the counter shows that.
+    public static func isRepetitionNote(_ text: String) -> Bool {
+        let bare = String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            !(0x064B...0x0652).contains($0.value) && $0.value != 0x0670
+        }))
+        return bare.range(of: #"^\(\s*(ثلاث|سبع|عشر|أربع|مائة|مئة)\s*مر(ات|ة|تين)\s*\)\.?$"#,
+                          options: .regularExpression) != nil
     }
 
     /// A single daily Dhikr H96 target spans the morning AND evening display.
