@@ -821,45 +821,29 @@ final class WaqarUITests: XCTestCase {
     func testMoreListsEachPrayerSettingOnce() {
         launch()
         openTab("المزيد")
-        // D68: the six prayer entries sit in «المزيد» itself; no «الصلاة والموقع» page in between.
-        let ids = ["more.prayerTimes", "settings.location", "more.notifications",
-                   "settings.focus", "settings.sound", "settings.advanced"]
+        // D68/D69: the prayer entries sit in «المزيد» itself; no «الصلاة والموقع» page in between.
+        let ids = ["more.prayerTimes", "settings.location", "more.notifications", "settings.sound"]
         for id in ids {
             let shortcut = app.buttons[id]
             reveal(shortcut)
             XCTAssertTrue(shortcut.exists, "\(id) must be a unique functional destination")
         }
         XCTAssertFalse(app.buttons["more.prayerSettings"].exists)
+        XCTAssertFalse(app.buttons["settings.focus"].exists, "removed (D69)")
+        XCTAssertFalse(app.buttons["settings.advanced"].exists, "removed (D69)")
         XCTAssertFalse(app.buttons["settings.prayerTimes"].exists, "one «مواقيت الصلاة» only")
         snapshot("29-prayer-settings-approved-overview")
-    }
-
-    func testPrayerSettingsCalculationAndHonestSystemFocus() {
-        launch()
-        openTab("المزيد")
-        // The calculation method and the Asr rule live in the advanced settings (D56).
-        let advanced = app.buttons["settings.advanced"]
-        reveal(advanced)
-        advanced.tap()
-        XCTAssertTrue(app.navigationBars["إعدادات متقدمة"].waitForExistence(timeout: 5))
-        XCTAssertTrue(element("settings.method").exists)
-        XCTAssertTrue(element("settings.asr").exists)
-        app.navigationBars.buttons.firstMatch.tap()
-        let focus = app.buttons["settings.focus"]
-        reveal(focus)
-        focus.tap()
-        XCTAssertTrue(app.navigationBars["وضع التركيز"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط."].exists)
     }
 
     /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
         openTab("المزيد")
-        let advanced = app.buttons["settings.advanced"]
-        reveal(advanced)
-        advanced.tap()
-        let iqama = app.buttons["settings.iqama"]
+        // D69: iqama is set from «التنبيهات» → «تحديد مواعيد الإقامة».
+        let notices = app.buttons["more.notifications"]
+        reveal(notices)
+        notices.tap()
+        let iqama = app.buttons["notice.iqamaSettings"]
         reveal(iqama)
         iqama.tap()
         let fajr = app.switches["iqama.toggle.fajr"]
@@ -872,10 +856,10 @@ final class WaqarUITests: XCTestCase {
         app.terminate()
         launch(resetPrayerSettings: false)
         openTab("المزيد")
-        reveal(app.buttons["settings.advanced"])
-        app.buttons["settings.advanced"].tap()
-        reveal(app.buttons["settings.iqama"])
-        app.buttons["settings.iqama"].tap()
+        reveal(app.buttons["more.notifications"])
+        app.buttons["more.notifications"].tap()
+        reveal(app.buttons["notice.iqamaSettings"])
+        app.buttons["notice.iqamaSettings"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
         XCTAssertTrue(restored.waitForExistence(timeout: 10))
         XCTAssertEqual(restored.value as? String, "1", "configured iqama survived relaunch")

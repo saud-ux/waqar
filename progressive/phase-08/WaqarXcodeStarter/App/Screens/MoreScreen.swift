@@ -33,7 +33,6 @@ struct MoreScreen: View {
                     sectionTitle("التطبيق")
                     appearanceCard
                     appGroup
-                    privacy
                     if let message = session.errorMessage {
                         Label(message, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -77,8 +76,9 @@ struct MoreScreen: View {
     }
 
     /// The prayer settings list, shown here directly (owner, 2026-11-19, D68) instead of behind a
-    /// «الصلاة والموقع» page; one row per destination, so «الإشعارات»/«التنبيهات» and the two
-    /// «مواقيت الصلاة» entries are no longer listed twice.
+    /// «الصلاة والموقع» page; one row per destination. «وضع التركيز» and «إعدادات متقدمة» were then
+    /// removed (owner, 2026-11-19, D69): iqama is set from «التنبيهات», and the calculation method
+    /// from the prayer screen's «اختر طريقة الحساب» card when one must be chosen.
     private var prayerGroup: some View {
         VStack(spacing: 0) {
             // The prayer screen (times, «أُدّيت») opens from here since the Home shortcut was removed.
@@ -100,23 +100,11 @@ struct MoreScreen: View {
             }
             .accessibilityIdentifier("more.notifications")
             divider
-            NavigationLink { PrayerFocusGuideView() } label: {
-                row("وضع التركيز", detail: "إرشادات الهدوء وقت الصلاة", symbol: "moon.stars",
-                    top: 0x5B5FA3, bottom: 0x2D2F66)
-            }
-            .accessibilityIdentifier("settings.focus")
-            divider
             NavigationLink { PrayerSoundInfoView() } label: {
                 row("صوت الأذان", detail: session.adhanSound.arabicName, symbol: "speaker.wave.2",
                     top: 0x58B0AC, bottom: 0x27727A)
             }
             .accessibilityIdentifier("settings.sound")
-            divider
-            NavigationLink { PrayerAdvancedSettingsView() } label: {
-                row("إعدادات متقدمة", detail: calculationDetail + " · الإقامة", symbol: "slider.horizontal.3",
-                    top: 0xC39A72, bottom: 0x87592F)
-            }
-            .accessibilityIdentifier("settings.advanced")
         }
         .buttonStyle(.plain)
         .waqarHorizonCard(radius: 22)
@@ -182,26 +170,6 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
-    private var privacy: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.title3)
-                .foregroundStyle(P.accent)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("بياناتك على جهازك فقط").font(.subheadline.weight(.semibold))
-                Text("متابعة القرآن والختمة والصلاة تُحفظ على جهازك. لا حساب ولا إعلانات ولا تتبّع.")
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(P.soft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
     private var divider: some View { Divider().padding(.leading, 64) }
 
     private func icon(_ symbol: String, top: UInt32, bottom: UInt32) -> some View {
@@ -260,13 +228,6 @@ struct MoreScreen: View {
     private var locationDetail: String {
         guard let city = session.city else { return "لم يُحدّد الموقع بعد" }
         return city + " · " + (session.locationMode == .automatic ? "تلقائي" : "مدينة مختارة")
-    }
-
-    private var calculationDetail: String {
-        switch session.methodResolution {
-        case .resolved(let method, _): return method.arabicName
-        case .needsUserChoice: return "يلزم اختيار طريقة الحساب"
-        }
     }
 
     private var notificationStatus: String {
