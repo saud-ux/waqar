@@ -82,7 +82,7 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
     @MainActor
     func testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve() throws {
         let catalog = try XCTUnwrap(WaqarContentCatalogs.adhkar())
-        XCTAssertEqual(catalog.entries.count, 98)
+        XCTAssertEqual(catalog.entries.count, 103)
         for section in WaqarAdhkarSection.allCases {
             // Editorial approval is necessary but not sufficient: the presentation
             // policy excludes three documented morning-only items mirrored in the

@@ -164,39 +164,8 @@ public enum WaqarDhikrPresentation {
                 "دعاء ما بعد الاستغفار", min(completed - 3, 1), 1)
     }
 
-    /// Official Hisn post-prayer tasbih (chapter 25): three DIFFERENT remembrances,
-    /// each 33 times, followed by one closing tahlil. A single 33-step counter for the
-    /// concatenated source paragraph would be religiously and functionally misleading.
-    public static let afterPrayerTasbihTarget = 100
-
-    public static func afterPrayerTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
-        switch max(0, completed) {
-        case 0..<33:
-            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
-        case 33..<66:
-            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
-        case 66..<99:
-            return ("اللَّهُ أَكْبَرُ", "التكبير", completed - 66, 33)
-        default:
-            return ("لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-                    "التهليل الختامي", min(max(completed - 99, 0), 1), 1)
-        }
-    }
-
-    /// Hisn chapter 28, H106: 33 tasbih + 33 tahmid + 34 takbir, not
-    /// one repetition of the whole paragraph (100 individual taps).
-    public static let beforeSleepTasbihTarget = 100
-
-    public static func beforeSleepTasbihStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
-        switch max(0, completed) {
-        case 0..<33:
-            return ("سُبْحَانَ اللَّهِ", "التسبيح", min(completed, 33), 33)
-        case 33..<66:
-            return ("الْحَمْدُ لِلَّهِ", "التحميد", completed - 33, 33)
-        default:
-            return ("اللَّهُ أَكْبَرُ", "التكبير", min(completed - 66, 34), 34)
-        }
-    }
+    // Tasbih, tahmid and takbir are separate dhikr pages in the data (D66), each with its own
+    // count, so no staged 100-step counter is needed for them here.
 
     /// Notes taken from the same official Hisn sections, not extra supplications.
     /// They distinguish an internally repeated phrase from a whole-card counter.
@@ -204,10 +173,6 @@ public enum WaqarDhikrPresentation {
         switch itemID {
         case "AFTER_PRAYER_H66":
             return "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
-        case "AFTER_PRAYER_H69":
-            return "يحسب العداد التسبيح 33 مرة، ثم التحميد 33 مرة، ثم التكبير 33 مرة، ثم التهليل مرة واحدة."
-        case "SLEEP_H106":
-            return "قبل النوم: 33 تسبيحة، ثم 33 تحميدة، ثم 34 تكبيرة. يتغير النص المعروض تلقائيًا عند نهاية كل مرحلة."
         case "AFTER_PRAYER_H72":
             return "خاص بما بعد صلاتَي الفجر والمغرب."
         case "AFTER_PRAYER_H73":

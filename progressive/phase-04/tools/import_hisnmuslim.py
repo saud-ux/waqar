@@ -77,6 +77,16 @@ REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7}
 # closing note; ids are «<CATEGORY>_H76_<surah>». The sleep item (read all three, then wipe) and
 # the after-prayer item stay whole, because there the three surahs are one act.
 SPLIT_BY_SURAH = {("morning", 76), ("evening", 76)}
+# Owner decision D66 (2026-11-19): tasbih, tahmid and takbir are always separate dhikr pages, each
+# with its own count, never one 100-step page. Each phrase is the source's own words (the joining
+# «وَ» dropped) and must appear in the item's text; ids are «<CATEGORY>_H<item>_<n>».
+TAHLIL = "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+SPLIT_PHRASES = {
+    ("after_prayer", 69): [("التسبيح", "سُبْحَانَ اللَّهِ", 33), ("التحميد", "الْحَمْدُ لِلَّهِ", 33),
+                           ("التكبير", "اللَّهُ أَكْبَرُ", 33), ("التهليل", TAHLIL, 1)],
+    ("sleep", 106): [("التسبيح", "سُبْحَانَ اللَّهِ", 33), ("التحميد", "الْحَمْدُ لِلَّهِ", 33),
+                     ("التكبير", "اللَّهُ أَكْبَرُ", 34)],
+}
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
 QURAN_KEPT_AS_TEXT = {
@@ -190,6 +200,21 @@ def segments_for(item, surahs, problems):
     return merged
 
 
+def source_phrase(source: str, phrase: str) -> str | None:
+    """The source's own spelling of `phrase` (same words; mark order and edge punctuation ignored)."""
+    def key(word: str) -> str:
+        return unicodedata.normalize("NFD", word.strip("()،,.")).replace("\u200f", "")
+    words = source.split()
+    want = [key(w) for w in phrase.split()]
+    for start in range(len(words) - len(want) + 1):
+        window = words[start:start + len(want)]
+        # The joining «وَ» before a phrase is not part of it («وَالْحَمْدُ لِلَّهِ» → «الْحَمْدُ لِلَّهِ»).
+        first = window[0].removeprefix("\u0648\u064e")
+        if [key(w) for w in [first] + window[1:]] == want:
+            return " ".join([first] + window[1:]).strip("()،,. ")
+    return None
+
+
 def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
     split = key != str(item["ID"])
     return {
@@ -213,7 +238,7 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
                    "reviewer": REVIEWER, "reviewDate": REVIEW_DATE},
         "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
         "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}"
-                 + (" (one surah of the item, owner decision D65)" if split else ""),
+                 + (" (one part of the item, owner decisions D65/D66)" if split else ""),
         "publishApproved": True,
     }
 
@@ -236,6 +261,17 @@ def main() -> int:
                 continue
             segments = segments_for(item, surahs, problems)
             refs = [s["quran"] for s in segments if "quran" in s]
+            if (cat_id, int(item["ID"])) in SPLIT_PHRASES:
+                source = " ".join(s.get("text", "") for s in segments)
+                for n, (title, phrase, count) in enumerate(SPLIT_PHRASES[(cat_id, int(item["ID"]))], 1):
+                    found = source_phrase(source, phrase)
+                    if found is None:
+                        problems.append(f"{cat_id} {item['ID']}: «{phrase}» is not in the source text")
+                        continue
+                    made = entry(cat_id, f"{item['ID']}_{n}", title, [{"text": found}], item, chapter, chapter_title)
+                    made["repeatCount"] = count
+                    entries.append(made)
+                continue
             if (cat_id, int(item["ID"])) in SPLIT_BY_SURAH:
                 closing = segments[-1] if "text" in segments[-1] else None
                 for ref in refs:

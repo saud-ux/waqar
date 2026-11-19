@@ -399,30 +399,6 @@ struct AdhkarScreen: View {
                             .foregroundStyle(P.accent)
                             .accessibilityIdentifier("adhkar.istighfarPhase")
                     }
-                } else if item.id == "AFTER_PRAYER_H69" {
-                    let step = WaqarDhikrPresentation.afterPrayerTasbihStep(at: count(of: item))
-                    VStack(spacing: 10) {
-                        Text(step.text)
-                            .font(.title2)
-                            .lineSpacing(9)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(P.accent)
-                            .accessibilityIdentifier("adhkar.tasbihPhase")
-                    }
-                } else if item.id == "SLEEP_H106" {
-                    let step = WaqarDhikrPresentation.beforeSleepTasbihStep(at: count(of: item))
-                    VStack(spacing: 10) {
-                        Text(step.text)
-                            .font(.title2)
-                            .lineSpacing(9)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(P.accent)
-                            .accessibilityIdentifier("adhkar.bedtimeTasbihPhase")
-                    }
                 } else {
                     WaqarDhikrText(item: item, section: selected)
                 }
@@ -739,8 +715,6 @@ struct AdhkarScreen: View {
     private func targetCount(for item: AdhkarItem) -> Int {
         switch item.id {
         case "AFTER_PRAYER_H66": return WaqarDhikrPresentation.afterPrayerIstighfarTarget
-        case "AFTER_PRAYER_H69": return WaqarDhikrPresentation.afterPrayerTasbihTarget
-        case "SLEEP_H106": return WaqarDhikrPresentation.beforeSleepTasbihTarget
         case "AFTER_PRAYER_H70":
             return selectedPrayerContext.map { WaqarDhikrPresentation.afterPrayerRepetitionTarget(item, prayer: $0) }
                 ?? item.repeatCount
