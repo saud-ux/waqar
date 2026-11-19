@@ -59,7 +59,8 @@ struct QiblaScreen: View {
         return (deviation > 0 ? "استدر يمينًا " : "استدر يسارًا ") + degrees
     }
 
-    private var statusExplanation: String {
+    /// nil while the live guidance works: the «أمسك الهاتف مستويًا…» card was removed (owner, 2026-11-19, D81).
+    private var statusExplanation: String? {
         guard bearing != nil else { return "اختر مدينتك أو فعّل الموقع من إعدادات الصلاة." }
         if !CLLocationManager.headingAvailable() {
             return "حساس الاتجاه غير متاح. الزاوية محسوبة من المدينة، وليست توجيهًا حيًا."
@@ -68,7 +69,7 @@ struct QiblaScreen: View {
             return "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
         }
         if aligned { return "المحاذاة تقريبية وقد تتأثر بالمجالات المغناطيسية." }
-        return "أمسك الهاتف مستويًا، ثم استدر حتى تصل الكعبة إلى أعلى الحلقة."
+        return nil
     }
 
     var body: some View {
@@ -111,6 +112,7 @@ struct QiblaScreen: View {
                     }
                 }
 
+                if let statusExplanation {
                 HStack(alignment: .center, spacing: 10) {
                     Image(systemName: "iphone")
                         .font(.body.weight(.semibold))
@@ -128,6 +130,7 @@ struct QiblaScreen: View {
                 .padding(12)
                 .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .shadow(color: WaqarHorizonPalette.shadow.opacity(0.07), radius: 8, y: 4)
+                }
 
                 if session.place == nil {
                     NavigationLink {
