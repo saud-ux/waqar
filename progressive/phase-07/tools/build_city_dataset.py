@@ -3,10 +3,10 @@
 
     python -X utf8 progressive/phase-07/tools/build_city_dataset.py <geonames-dir> [--fetch-wikidata]
 
-Places, coordinates and time zones: GeoNames (CC BY 4.0). Download these from
-https://download.geonames.org/export/dump/ into <geonames-dir> (large, never committed):
-  cities1000.zip, SA.zip, AE.zip, KW.zip, QA.zip, BH.zip, OM.zip, countryInfo.txt,
-  admin1CodesASCII.txt, alternateNamesV2.zip (streamed, never extracted)
+Saudi Arabia only (owner, 2026-11-19, D67). Places, coordinates and time zones: GeoNames
+(CC BY 4.0). Download these from https://download.geonames.org/export/dump/ into <geonames-dir>
+(never committed): SA.zip, countryInfo.txt, admin1CodesASCII.txt, and alternatenames/SA.zip saved
+as alternateNamesSA.zip
 
 Arabic display names, in this order:
   1. a GeoNames alternate name tagged "ar" (preferred first; historic and colloquial excluded);
@@ -22,9 +22,9 @@ The official KACST list of Saudi cities and governorates
 (progressive/phase-07/reference/umq_kacst/raw/cities.json) is used ONLY to choose and verify Saudi
 coverage. None of its data is bundled.
 
-Selection: Saudi places with a recorded population, administrative seats and the GeoNames match of
-each KACST entry (same Arabic name or English transliteration within 25 km); GCC places with a
-recorded population plus seats; international capitals and cities with population >= 500,000.
+Selection: every Saudi populated place in GeoNames (cities, towns and villages; never districts,
+historical, abandoned or destroyed places), plus the GeoNames match of each KACST entry (same Arabic
+name or English transliteration within 25 km). No other country is included.
 
 Output: App/Resources/Cities/waqar_cities.json + docs/content/CITY_DATASET_REPORT.md
 """
@@ -36,6 +36,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 import unicodedata
 import zipfile
 import zoneinfo
@@ -112,7 +113,7 @@ def sparql(query):
     out = subprocess.run(["curl", "-sS", "--fail", "-m", "120", "-G", WIKIDATA_ENDPOINT,
                           "--data-urlencode", f"query={query}",
                           "-H", "Accept: application/sparql-results+json",
-                          "-A", "WAQAR-city-dataset-builder/1.0 (github.com/saud-ux/waqar)"],
+                          "-A", "offline-city-dataset-builder/1.0"],
                          check=True, capture_output=True).stdout
     return json.loads(out)["results"]["bindings"]
 
@@ -141,10 +142,23 @@ def fetch_wikidata_nearby(places):
                  f'bd:serviceParam wikibase:radius "{NEARBY_RADIUS_KM}" . bd:serviceParam wikibase:distance ?dist . }} '
                  '?item wdt:P17 wd:Q851 . ?item rdfs:label ?ar FILTER(LANG(?ar) = "ar") '
                  '?item rdfs:label ?en FILTER(LANG(?en) = "en") } ORDER BY ?dist')
+        rows = None
+        for attempt in range(4):   # the public endpoint rate-limits long runs: back off, then skip
+            try:
+                rows = sparql(query)
+                break
+            except subprocess.CalledProcessError:
+                time.sleep(15 * (attempt + 1))
+        if rows is None:
+            print(f"nearby {r['name']}: skipped (endpoint refused)", flush=True)
+            continue
         cache["places"][gid] = [{"qid": b["item"]["value"].rsplit("/", 1)[-1], "ar": b["ar"]["value"],
                                  "en": b["en"]["value"], "distance_km": round(float(b["dist"]["value"]), 2)}
-                                for b in sparql(query)]
-        print(f"nearby {r['name']}: {len(cache['places'][gid])} candidates")
+                                for b in rows]
+        print(f"nearby {r['name']}: {len(cache['places'][gid])} candidates", flush=True)
+        time.sleep(1)
+        if len(cache["places"]) % 50 == 0:   # keep progress if the run stops
+            NEARBY_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     cache.update({"source": f"Wikidata (CC0 1.0): items in Saudi Arabia within {NEARBY_RADIUS_KM} km of each place",
                   "endpoint": WIKIDATA_ENDPOINT,
                   "retrieved_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
@@ -196,8 +210,7 @@ def main() -> int:
         print(__doc__)
         return 2
     src = Path(args[0])
-    files = ["cities1000.zip", "SA.zip", *[f"{c}.zip" for c in GCC], "countryInfo.txt",
-             "admin1CodesASCII.txt", "alternateNamesV2.zip"]
+    files = ["SA.zip", "countryInfo.txt", "admin1CodesASCII.txt", "alternateNamesSA.zip"]
     checksums = {f: sha256(src / f) for f in files}
 
     countries = {}
@@ -218,12 +231,7 @@ def main() -> int:
             selected[row["geonameid"]] = row
             reasons[reason] += 1
 
-    for r in read_dump(src / "cities1000.zip", "cities1000.txt"):
-        if r["feature_class"] != "P" or r["country_code"] in GCC or r["country_code"] == "SA":
-            continue
-        if r["feature_code"] == "PPLC" or int(r["population"] or 0) >= INTERNATIONAL_MIN_POPULATION:
-            take(r, "international")
-    for cc in ["SA", *GCC]:
+    for cc in ["SA"]:
         for r in read_dump(src / f"{cc}.zip", f"{cc}.txt"):
             # Candidates for matching the official KACST list: populated places (including city
             # districts, PPLX) and governorates (ADM2), but never historical or abandoned places.
@@ -232,8 +240,9 @@ def main() -> int:
                 saudi_pool.append(r)
             if r["feature_class"] != "P" or r["feature_code"] in SKIP_CODES:
                 continue
-            if int(r["population"] or 0) > 0 or r["feature_code"] in SEATS:
-                take(r, "saudi" if cc == "SA" else "gcc")
+            if r["feature_code"] == "PPLX":   # a district of a city, not a place of its own
+                continue
+            take(r, "saudi")
 
     country_of = {r["geonameid"]: r["country_code"] for r in list(selected.values()) + saudi_pool}
     wanted = set(country_of) | {c["geonameid"] for c in countries.values()} | {a["geonameid"] for a in admin1.values()}
@@ -241,6 +250,8 @@ def main() -> int:
         fetch_wikidata(wanted)
     if "--fetch-wikidata-new" in sys.argv:   # only IDs never looked up before (districts, governorates)
         fetch_wikidata({r["geonameid"] for r in saudi_pool if r["feature_code"] in ("ADM2", "PPLX")}, merge=True)
+    if "--fetch-wikidata-missing" in sys.argv:   # every selected place with no cached label yet
+        fetch_wikidata(wanted, merge=True)
     wikidata = json.loads(WIKIDATA_CACHE.read_text(encoding="utf-8")) if WIKIDATA_CACHE.exists() else {"labels": {}}
     nearby = {}
 
@@ -248,7 +259,7 @@ def main() -> int:
         return [r["name"], r["asciiname"]] + [n for n in r["alternatenames"].split(",") if n and not ARABIC.search(n)]
 
     geonames_ar = defaultdict(list)
-    with zipfile.ZipFile(src / "alternateNamesV2.zip") as z, z.open("alternateNamesV2.txt") as raw:
+    with zipfile.ZipFile(src / "alternateNamesSA.zip") as z, z.open("SA.txt") as raw:
         for line in io.TextIOWrapper(raw, encoding="utf-8"):
             f = line.rstrip("\n").split("\t")
             if len(f) < 8 or f[2] not in ("ar", "") or f[1] not in wanted or f[6] == "1" or f[7] == "1":

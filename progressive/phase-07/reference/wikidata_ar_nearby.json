@@ -604,7 +604,63 @@
     "en": "(Masjid Al Qursh)",
     "distance_km": 3.3
    }
-  ]
+  ],
+  "34772": [],
+  "34878": [
+   {
+    "qid": "Q138099315",
+    "ar": "مسجد المداثه",
+    "en": "Mosque Madath",
+    "distance_km": 2.39
+   }
+  ],
+  "34906": [
+   {
+    "qid": "Q4670320",
+    "ar": "أبو الرديف",
+    "en": "Abu Radif",
+    "distance_km": 1.92
+   }
+  ],
+  "69869": [
+   {
+    "qid": "Q4670320",
+    "ar": "أبو الرديف",
+    "en": "Abu Radif",
+    "distance_km": 2.42
+   }
+  ],
+  "71647": [
+   {
+    "qid": "Q4704665",
+    "ar": "القوة (جيزان)",
+    "en": "Al Quwah",
+    "distance_km": 3.88
+   }
+  ],
+  "79040": [],
+  "100268": [],
+  "100271": [],
+  "100277": [
+   {
+    "qid": "Q4870874",
+    "ar": "معركة الدلم",
+    "en": "Battle of Dilam",
+    "distance_km": 3.06
+   },
+   {
+    "qid": "Q7174030",
+    "ar": "محافظة الدلم",
+    "en": "Ad-Dilam",
+    "distance_km": 3.73
+   }
+  ],
+  "100308": [],
+  "100318": [],
+  "100345": [],
+  "100347": [],
+  "100353": [],
+  "100357": []
  },
  "source": "Wikidata (CC0 1.0): items in Saudi Arabia within 5 km of each place",
  "endpoint": "https://query.wikidata.org/sparql",
