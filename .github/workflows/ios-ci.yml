@@ -7,7 +7,8 @@
 #   * No run on push to `main`: the pull-request run already tested the merge result, and macOS minutes
 #     count 10x on private repositories (owner decision, 2026-10-27). Merge only an up-to-date PR;
 #     run main by hand (workflow_dispatch) if it ever needs re-checking.
-#   * A PR that only uploads an already-built archive (testflight-*-upload.yml) runs no CI at all.
+#   * A PR that only uploads an already-built archive (testflight-<n>-1-upload.yml, its pin in
+#     scripts/check_release_config.py, docs) runs the Linux checks only; the macOS job is skipped.
 #   * Quick check (owner decision, 2026-11-19): a PR whose title contains [quick-ci] and that changes at
 #     most 3 app screen files (App/**, plus docs, this file and scripts/verify_ci_passed.py) runs the Linux checks, then on macOS only
 #     the compile-and-smoke gate (~10–15 min instead of ~40). Anything larger gets the full check.
@@ -31,11 +32,41 @@ jobs:
     name: Static checks (Linux)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+
+      - name: Full, quick or no macOS check
+        id: scope
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          scope=full
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The PR checkout is the merge commit: its first parent is main, so this is the PR's whole change.
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            echo "$changed"
+            # Only a pinned upload of an already-built archive (plus its release-config pin and docs):
+            # nothing in the app changes, so the Linux checks above are the whole check.
+            if ! printf '%s\n' "$changed" | grep -v -E '^(\.github/workflows/testflight-[0-9]+-[0-9]+-upload\.yml|scripts/check_release_config\.py|docs/.*|README\.md)$' | grep -q .; then
+              scope=none
+            elif [[ "$PR_TITLE" == *"[quick-ci]"* ]]; then
+              app=$(printf '%s\n' "$changed" | grep -c '^progressive/phase-08/WaqarXcodeStarter/App/' || true)
+              other=$(printf '%s\n' "$changed" | grep -v -E '^(progressive/phase-08/WaqarXcodeStarter/App/|docs/|README\.md$|\.github/workflows/ios-ci\.yml$|scripts/verify_ci_passed\.py$|\.github/workflows/testflight-[0-9]+-[0-9]+-upload\.yml$|scripts/check_release_config\.py$)' | grep -c . || true)
+              if [ "$other" -eq 0 ] && [ "$app" -le 3 ]; then
+                scope=quick
+              else
+                echo "::warning::[quick-ci] needs at most 3 files under App/ (plus docs); running the full check."
+              fi
+            fi
+          fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "CI scope: $scope"
 
       - name: Protected assets, notification copy, secrets, identifiers
         run: python3 scripts/check_repo_hygiene.py
@@ -67,11 +98,13 @@ jobs:
   ios:
     name: Swift packages, simulator tests, Debug + Release builds (macOS)
     needs: static
+    if: needs.static.outputs.scope != 'none'
     # Paid macOS validation runs only after the Linux static preflight succeeds.
     # Release-candidate PR #44 has passed its Linux gate; macOS is now owner-authorized.
     runs-on: macos-26
     timeout-minutes: 60
     env:
+      CI_SCOPE: ${{ needs.static.outputs.scope }}
       XCODE_APP: /Applications/Xcode_26.6.app
       PROJECT: progressive/phase-08/WaqarXcodeStarter/Waqar.xcodeproj
       # Minimum executed-test counts. A drop (removed/skipped suite) fails CI; raise them as tests are added.
@@ -81,28 +114,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
           persist-credentials: false
-
-      - name: Full or quick check
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          scope=full
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [[ "$PR_TITLE" == *"[quick-ci]"* ]]; then
-            # The PR checkout is the merge commit: its first parent is main, so this is the PR's whole change.
-            changed=$(git diff --name-only HEAD^1 HEAD)
-            echo "$changed"
-            app=$(printf '%s\n' "$changed" | grep -c '^progressive/phase-08/WaqarXcodeStarter/App/' || true)
-            other=$(printf '%s\n' "$changed" | grep -v -E '^(progressive/phase-08/WaqarXcodeStarter/App/|docs/|README\.md$|\.github/workflows/ios-ci\.yml$|scripts/verify_ci_passed\.py$)' | grep -c . || true)
-            if [ "$other" -eq 0 ] && [ "$app" -le 3 ]; then
-              scope=quick
-            else
-              echo "::warning::[quick-ci] needs at most 3 files under App/ (plus docs); running the full check."
-            fi
-          fi
-          echo "CI_SCOPE=$scope" >> "$GITHUB_ENV"
-          echo "CI scope: $scope"
 
       - name: Select Xcode
         run: |

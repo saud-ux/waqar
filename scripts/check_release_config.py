@@ -20,7 +20,8 @@ Checks, failing with a non-zero exit code on any violation:
      and `first-testflight-upload.yml` / `qibla-testflight-upload.yml` / `home-ufuq-testflight-upload.yml` /
      `testflight-5-1-upload.yml` / `testflight-6-1-upload.yml` / `testflight-7-1-upload.yml` /
      `testflight-8-1-upload.yml` / `testflight-9-1-upload.yml` / `testflight-10-1-upload.yml` /
-     `testflight-13-1-upload.yml` / `testflight-14-1-upload.yml` / `testflight-15-1-upload.yml`
+     `testflight-13-1-upload.yml` / `testflight-14-1-upload.yml` / `testflight-15-1-upload.yml` /
+     `testflight-16-1-upload.yml`
      (all manual, explicit confirmation, pinned signed IPA).
 
 Optional --github: lists repository and `testflight` environment secret NAMES (never values)
@@ -93,6 +94,7 @@ BUILD_10_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-10-1-upload.yml'
 BUILD_13_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-13-1-upload.yml'
 BUILD_14_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-14-1-upload.yml'
 BUILD_15_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-15-1-upload.yml'
+BUILD_16_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-16-1-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -155,6 +157,11 @@ PINNED_UPLOADS = {
         '649a0e82fd7ab7d9f6cc545945863da0e4bd916736e7b0eff4140d93d31f7502',
         "source_id = 44617184889", "artifact_id = 14576390991", 'waqar-15.1-ipa',
         "run.get('run_number') == 15", "str(app['CFBundleVersion']) == '15.1'")),
+    BUILD_16_1_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_16_1_TO_TESTFLIGHT', (
+        '44633355183', '14583380293', '6c00abbfbf32d5ebdb8bcdf630bcde9b7f30a1e3',
+        '418e8a1ce604e4cb238eaba12672f90e4d3be8d66aaed23c8e929801c35022c8',
+        "source_id = 44633355183", "artifact_id = 14583380293", 'waqar-16.1-ipa',
+        "run.get('run_number') == 16", "str(app['CFBundleVersion']) == '16.1'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
