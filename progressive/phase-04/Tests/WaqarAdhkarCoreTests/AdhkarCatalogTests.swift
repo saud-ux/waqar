@@ -248,9 +248,9 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .fajr))
         XCTAssertFalse(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrOnly, prayer: .maghrib))
         XCTAssertTrue(WaqarDhikrPresentation.isSuitableAfterPrayer(fajrMaghrib, prayer: .maghrib))
-        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .fajr) }.count, 8)
-        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .maghrib) }.count, 7)
-        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .dhuhr) }.count, 6)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .fajr) }.count, 11, "the tasbih is four pages (D66)")
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .maghrib) }.count, 10)
+        XCTAssertEqual(entries.filter { WaqarDhikrPresentation.isSuitableAfterPrayer($0, prayer: .dhuhr) }.count, 9)
     }
 
 
