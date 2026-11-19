@@ -647,18 +647,8 @@ struct RecitationsView: View {
         let track = player.currentTrackID.flatMap(trackFromID)
         let name = track.flatMap { t in reciters.first { $0.ownerKey == t.reciterKey }?.nameArabic } ?? ""
         let surah = track.flatMap { library.surah($0.surahNumber) }
-        return ZStack {
-            Group {
-                if let key = track?.reciterKey, let image = photo(key) {
-                    image.resizable().scaledToFill().blur(radius: 30).brightness(-0.35).saturation(1.1)
-                } else {
-                    LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
-                }
-            }
-            .ignoresSafeArea()
-            .accessibilityHidden(true)
-            Color.black.opacity(0.15).ignoresSafeArea()
-            VStack(spacing: 16) {
+        let timing = track.flatMap { WaqarAyahTimings.timings(reciterKey: $0.reciterKey, moshaf: $0.mushafID, surah: $0.surahNumber) }
+        return VStack(spacing: 16) {
                 HStack {
                     Text(name).font(.footnote.weight(.semibold))
                     Spacer()
@@ -666,11 +656,15 @@ struct RecitationsView: View {
                 }
                 .opacity(0.85)
                 .padding(.top, 8)
-                if let key = track?.reciterKey { reciterThumb(key, width: 150, height: 176)
-                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 75, bottomLeadingRadius: 30,
-                                                    bottomTrailingRadius: 30, topTrailingRadius: 75, style: .continuous)
-                        .strokeBorder(Color(hex: 0xD9B56E), lineWidth: 3))
-                    .shadow(color: .black.opacity(0.35), radius: 16, y: 10) }
+                if let key = track?.reciterKey {
+                    // Smaller when the verses follow the recitation, so they get the room.
+                    let width: CGFloat = timing == nil ? 150 : 96
+                    reciterThumb(key, width: width, height: width * 1.17)
+                        .overlay(UnevenRoundedRectangle(topLeadingRadius: width / 2, bottomLeadingRadius: width / 5,
+                                                        bottomTrailingRadius: width / 5, topTrailingRadius: width / 2, style: .continuous)
+                            .strokeBorder(Color(hex: 0xD9B56E), lineWidth: 3))
+                        .shadow(color: .black.opacity(0.35), radius: 16, y: 10)
+                }
                 if let surah {
                     VStack(spacing: 2) {
                         Text(library.surahTitle(surah.number))
@@ -679,7 +673,11 @@ struct RecitationsView: View {
                              + " · من الصفحة " + WaqarArabic.digits(surah.firstPage))
                             .font(.caption).opacity(0.8)
                     }
-                    openingCard(surah.number)
+                    if let timing {
+                        liveVerses(surah.number, timing: timing)
+                    } else {
+                        openingCard(surah.number)
+                    }
                 }
                 VStack(spacing: 4) {
                     if player.duration > 0 {
@@ -738,13 +736,78 @@ struct RecitationsView: View {
                     Text("يتوقف بعد " + sleep.label).font(.caption).opacity(0.8)
                 }
                 Spacer(minLength: 0)
+        }
+        .foregroundStyle(P.onHero)
+        .padding(.horizontal, 22)
+        .padding(.top, 18)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A background, not a ZStack layer: the filled photo must never widen the screen's layout.
+        .background {
+            ZStack {
+                if let key = track?.reciterKey, let image = photo(key) {
+                    image.resizable().scaledToFill().blur(radius: 30).brightness(-0.35).saturation(1.1)
+                } else {
+                    LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom)
+                }
+                Color.black.opacity(0.15)
             }
-            .foregroundStyle(P.onHero)
-            .padding(.horizontal, 22)
-            .padding(.top, 18)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
         }
         .presentationDragIndicator(.visible)
         .accessibilityIdentifier("recitation.fullPlayer")
+    }
+
+    /// The surah verse after verse with the recitation (published per-ayah timings only): the ayah
+    /// being recited is large and centred, the others fade; tapping an ayah plays from it.
+    private func liveVerses(_ surah: Int, timing: WaqarAyahTimings.Surah) -> some View {
+        let current = WaqarAyahTimings.ayah(at: player.position, in: timing)
+        return ScrollViewReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 18) {
+                    if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
+                        Text(basmala)
+                            .font(.custom(WaqarQuranLibrary.fontName, size: 19, relativeTo: .body))
+                            .opacity(current == nil ? 1 : 0.4)
+                            .id(0)
+                    }
+                    ForEach(1...timing.starts.count, id: \.self) { ayah in
+                        if let verse = library.verse(WaqarVerseKey(surah: surah, ayah: ayah)) {
+                            let isCurrent = ayah == current
+                            Button { player.seek(to: Double(timing.starts[ayah - 1]) / 1000 + 0.05) } label: {
+                                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
+                                    .font(.custom(WaqarQuranLibrary.fontName, size: isCurrent ? 25 : 19, relativeTo: .body))
+                                    .multilineTextAlignment(.center)
+                                    .lineSpacing(6)
+                                    .opacity(isCurrent ? 1 : 0.4)
+                                    .frame(maxWidth: .infinity)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .id(ayah)
+                            .accessibilityLabel(verse.imlaeiText)
+                            .accessibilityValue("الآية " + WaqarArabic.digits(ayah))
+                            .accessibilityHint("يشغّل التلاوة من هذه الآية")
+                            .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                        }
+                    }
+                }
+                .padding(.vertical, 60)
+                .animation(.easeInOut(duration: 0.35), value: current)
+            }
+            .onAppear { proxy.scrollTo(current ?? 0, anchor: .center) }
+            .onChange(of: current) { _, ayah in
+                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(ayah ?? 0, anchor: .center) }
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .mask {
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
+                                   .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .accessibilityIdentifier("recitation.liveVerses")
     }
 
     /// The surah's opening in the official text: the Basmala heading (not for al-Tawbah) and ayah 1.
