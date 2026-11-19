@@ -57,17 +57,6 @@ struct PrayerScreen: View {
                         .font(.footnote).foregroundStyle(P.muted)
                 }
                 Spacer(minLength: 8)
-                NavigationLink { PrayerSettingsView() } label: {
-                    Label("الإعدادات", systemImage: "slider.horizontal.3")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(P.accent)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(P.card, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("إعدادات الصلاة")
-                .accessibilityIdentifier("prayer.settings")
             }
             if session.highLatitudeApproximation {
                 Label("في خط العرض هذا يُقدَّر الفجر أو العشاء بقاعدة خطوط العرض العليا، فهو تقريبي.", systemImage: "exclamationmark.circle")
@@ -110,7 +99,7 @@ struct PrayerScreen: View {
     }
 
     private var methodCard: some View {
-        NavigationLink { PrayerSettingsView() } label: {
+        NavigationLink { PrayerAdvancedSettingsView() } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Label("اختر طريقة الحساب", systemImage: "list.bullet.rectangle").font(.headline)
                 Text("خارج المملكة لا يفترض وقار طريقة حساب. اختر الطريقة المعتمدة في بلدك لعرض المواقيت.")

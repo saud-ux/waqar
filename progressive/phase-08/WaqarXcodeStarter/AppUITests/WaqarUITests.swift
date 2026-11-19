@@ -192,7 +192,7 @@ final class WaqarUITests: XCTestCase {
         openTab("المزيد")
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
-        XCTAssertTrue(app.buttons["more.prayerSettings"].exists)
+        XCTAssertTrue(app.buttons["settings.location"].exists, "prayer settings are listed in «المزيد» (D68)")
         // D51: the nearby-mosques page exists, so «المزيد» links to it instead of marking it «قريبًا».
         reveal(app.buttons["more.mosques"])
         XCTAssertTrue(app.buttons["more.mosques"].exists, "nearby mosques is a working link")
@@ -818,37 +818,25 @@ final class WaqarUITests: XCTestCase {
 
     /// D43: One premium home with six unique destinations, not both shortcuts and a
     /// duplicated navigation list. Today's times are a DATA preview, never fake clocks.
-    func testApprovedPrayerSettingsShowsSixUniqueShortcuts() {
+    func testMoreListsEachPrayerSettingOnce() {
         launch()
         openTab("المزيد")
-        let entry = app.buttons["more.prayerSettings"]
-        reveal(entry)
-        entry.tap()
-
-        let ids = ["settings.location", "settings.prayerTimes", "settings.notifications",
+        // D68: the six prayer entries sit in «المزيد» itself; no «الصلاة والموقع» page in between.
+        let ids = ["more.prayerTimes", "settings.location", "more.notifications",
                    "settings.focus", "settings.sound", "settings.advanced"]
         for id in ids {
             let shortcut = app.buttons[id]
             reveal(shortcut)
             XCTAssertTrue(shortcut.exists, "\(id) must be a unique functional destination")
         }
-        XCTAssertTrue(element("settings.placeSummary").exists)
-        XCTAssertTrue(element("settings.todayPreview").exists)
-        XCTAssertFalse(app.buttons["settings.iqama"].exists,
-                       "Iqama belongs to Advanced, not to a second overview list")
+        XCTAssertFalse(app.buttons["more.prayerSettings"].exists)
+        XCTAssertFalse(app.buttons["settings.prayerTimes"].exists, "one «مواقيت الصلاة» only")
         snapshot("29-prayer-settings-approved-overview")
     }
 
     func testPrayerSettingsCalculationAndHonestSystemFocus() {
         launch()
         openTab("المزيد")
-        reveal(app.buttons["more.prayerSettings"])
-        app.buttons["more.prayerSettings"].tap()
-        let times = app.buttons["settings.prayerTimes"]
-        reveal(times)
-        times.tap()
-        XCTAssertTrue(app.navigationBars["مواقيت الصلاة"].waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
         // The calculation method and the Asr rule live in the advanced settings (D56).
         let advanced = app.buttons["settings.advanced"]
         reveal(advanced)
@@ -868,9 +856,6 @@ final class WaqarUITests: XCTestCase {
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
         openTab("المزيد")
-        let settings = app.buttons["more.prayerSettings"]
-        reveal(settings)
-        settings.tap()
         let advanced = app.buttons["settings.advanced"]
         reveal(advanced)
         advanced.tap()
@@ -887,8 +872,6 @@ final class WaqarUITests: XCTestCase {
         app.terminate()
         launch(resetPrayerSettings: false)
         openTab("المزيد")
-        reveal(app.buttons["more.prayerSettings"])
-        app.buttons["more.prayerSettings"].tap()
         reveal(app.buttons["settings.advanced"])
         app.buttons["settings.advanced"].tap()
         reveal(app.buttons["settings.iqama"])
@@ -933,9 +916,7 @@ final class WaqarUITests: XCTestCase {
         let deny = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Don", "عدم")).firstMatch
         XCTAssertTrue(deny.exists)
         deny.tap()
-        let settings = app.buttons["prayer.settings"]
-        reveal(settings)
-        settings.tap()
+        app.navigationBars.buttons.firstMatch.tap()   // back to «المزيد», where the location row is (D68)
         let location = app.buttons["settings.location"]
         reveal(location)
         location.tap()

@@ -76,6 +76,9 @@ struct MoreScreen: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    /// The prayer settings list, shown here directly (owner, 2026-11-19, D68) instead of behind a
+    /// «الصلاة والموقع» page; one row per destination, so «الإشعارات»/«التنبيهات» and the two
+    /// «مواقيت الصلاة» entries are no longer listed twice.
     private var prayerGroup: some View {
         VStack(spacing: 0) {
             // The prayer screen (times, «أُدّيت») opens from here since the Home shortcut was removed.
@@ -85,17 +88,35 @@ struct MoreScreen: View {
             }
             .accessibilityIdentifier("more.prayerTimes")
             divider
-            NavigationLink { PrayerSettingsView() } label: {
-                row("الصلاة والموقع", detail: session.city ?? "لم يُحدّد الموقع بعد",
-                    symbol: "location.fill", top: 0x3F8A63, bottom: 0x1F4A35)
+            NavigationLink { PrayerLocationSettingsView() } label: {
+                row("الموقع", detail: locationDetail, symbol: "mappin.and.ellipse",
+                    top: 0x3F8A63, bottom: 0x1F4A35)
             }
-            .accessibilityIdentifier("more.prayerSettings")
+            .accessibilityIdentifier("settings.location")
             divider
             NavigationLink { NotificationSettingsView() } label: {
-                row("الإشعارات", detail: notificationStatus, symbol: "bell.fill",
+                row("التنبيهات", detail: notificationStatus, symbol: "bell.fill",
                     top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.notifications")
+            divider
+            NavigationLink { PrayerFocusGuideView() } label: {
+                row("وضع التركيز", detail: "إرشادات الهدوء وقت الصلاة", symbol: "moon.stars",
+                    top: 0x5B5FA3, bottom: 0x2D2F66)
+            }
+            .accessibilityIdentifier("settings.focus")
+            divider
+            NavigationLink { PrayerSoundInfoView() } label: {
+                row("صوت الأذان", detail: session.adhanSound.arabicName, symbol: "speaker.wave.2",
+                    top: 0x58B0AC, bottom: 0x27727A)
+            }
+            .accessibilityIdentifier("settings.sound")
+            divider
+            NavigationLink { PrayerAdvancedSettingsView() } label: {
+                row("إعدادات متقدمة", detail: calculationDetail + " · الإقامة", symbol: "slider.horizontal.3",
+                    top: 0xC39A72, bottom: 0x87592F)
+            }
+            .accessibilityIdentifier("settings.advanced")
         }
         .buttonStyle(.plain)
         .waqarHorizonCard(radius: 22)
@@ -234,6 +255,18 @@ struct MoreScreen: View {
             return "\(progress.step.fullName) · الشوط \(WaqarArabic.digits(round)) من 7"
         }
         return "متابعة: \(progress.step.fullName)"
+    }
+
+    private var locationDetail: String {
+        guard let city = session.city else { return "لم يُحدّد الموقع بعد" }
+        return city + " · " + (session.locationMode == .automatic ? "تلقائي" : "مدينة مختارة")
+    }
+
+    private var calculationDetail: String {
+        switch session.methodResolution {
+        case .resolved(let method, _): return method.arabicName
+        case .needsUserChoice: return "يلزم اختيار طريقة الحساب"
+        }
     }
 
     private var notificationStatus: String {
