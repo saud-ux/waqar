@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 
 /// The shared recitation player above the tab bar (owner, 2026-11-19, D78): on iOS 26.1 and later
 /// it is the system tab bar accessory, a glass capsule the system keeps clear of every page's
