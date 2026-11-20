@@ -100,6 +100,19 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertEqual(catalog.search("ر", limit: 1).count, 1)
     }
 
+    func testRegionNameListsItsPlacesAfterAPopulatedExactMatch() {
+        let catalog = WaqarCityCatalog(cities: [
+            city(1, "الجوف", "Al Jawf", region: "عسير", lat: 18.2, lon: 43.2, population: 0),
+            city(2, "سكاكا", "Sakakah", region: "الجوف", lat: 29.97, lon: 40.2, population: 128_000),
+            city(3, "دومة الجندل", "Dawmat al Jandal", region: "الجوف", lat: 29.81, lon: 39.86, population: 0),
+            city(4, "قرية", "Village", region: "الجوف", lat: 29.9, lon: 40.0, population: 0),
+        ], reviewed: [3])
+        XCTAssertEqual(catalog.search("الجوف").map(\.id), [2, 3, 1, 4],
+                       "populated first, then reviewed, then by Arabic name and ID")
+        XCTAssertEqual(catalog.search("سكاكا").map(\.id), [2])
+        XCTAssertTrue(catalog.search("جو").allSatisfy { $0.id == 1 }, "a short query never matches a region")
+    }
+
     func testDuplicateCityNamesAreBothReturnedAndDistinguishable() {
         let results = syntheticCatalog.search("تربه")
         XCTAssertEqual(Set(results.map(\.id)), [3, 4])
@@ -178,6 +191,19 @@ final class Phase06CoreTests: XCTestCase {
         for name in ["حريملاء", "حوطة بني تميم", "ضرماء", "رفحاء", "ضباء", "الخرمة", "البدائع"] {
             XCTAssertEqual(catalog.search(name).first?.nameArabic, name, name)
         }
+    }
+
+    /// D84: typing a region lists its places, populated towns first, then the reviewed towns.
+    func testBundledDatasetRegionSearchAlJouf() throws {
+        let catalog = try bundledCatalog()
+        let jouf = catalog.search("الجوف", limit: 60)
+        XCTAssertEqual(jouf.first?.id, 102527, "سكاكا first")
+        let top = Array(jouf.prefix(20).map(\.id))
+        for id in [108648, 101631, 400461] { XCTAssertTrue(top.contains(id), "\(id) among the first results") }
+        XCTAssertEqual(catalog.search("Al Jawf").first?.id, 102527)
+        XCTAssertEqual(catalog.city(id: 400461)?.nameArabic, "دومة الجندل")
+        XCTAssertEqual(catalog.search("مكة المكرمة").first?.id, 104515, "the city before the rest of its region")
+        XCTAssertEqual(catalog.search("المدينة المنورة").first?.id, 109223)
     }
 
     // MARK: Time-zone resolution (never the device's zone)
