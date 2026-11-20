@@ -63,6 +63,19 @@ ARAB_LEAGUE = {"SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "JO", "LB", "SY",
 INVISIBLE = re.compile(r"[‎‏‪-‮⁦-⁩؜﻿]")
 HARAKAT = re.compile(r"[ً-ٰٟـ]")
 ARABIC_NAME = re.compile(r"^[ء-غف-ي ]+$")  # Arabic letters and spaces only
+# Owner review of the city picker (D83, 2026-11-20). OWNER_EXCLUDE: GeoNames entries left out of the
+# list. OWNER_NAMES: the Arabic name shown for a GeoNames place, used before every other source
+# (recorded as source "o"). Coordinates, time zones and population still come from GeoNames.
+OWNER_EXCLUDE = {
+    "101760",  # «سلطانة»: a district of Madinah that GeoNames lists with the whole city's population
+}
+OWNER_NAMES = {
+    "109223": "المدينة المنورة", "105703": "حريملاء", "13631408": "حوطة بني تميم", "106837": "ضرماء",
+    "104716": "ليلى", "109306": "الخرمة", "400320": "العيص", "107065": "ضرية", "292758": "العديد",
+    "106085": "الحرجة", "106909": "ضباء", "109966": "البدع", "108051": "السليمي", "106468": "الغزالة",
+    "108791": "العويقلية", "103012": "رفحاء", "110235": "أحد المسارحة", "109121": "المخواة",
+    "392753": "صوير", "109563": "الحلوة", "397833": "البدائع",
+}
 COLUMNS = ["geonameid", "name", "asciiname", "alternatenames", "latitude", "longitude", "feature_class",
            "feature_code", "country_code", "cc2", "admin1", "admin2", "admin3", "admin4", "population",
            "elevation", "dem", "timezone", "modified"]
@@ -227,6 +240,8 @@ def main() -> int:
     selected, reasons, saudi_pool = {}, Counter(), []
 
     def take(row, reason):
+        if row["geonameid"] in OWNER_EXCLUDE:
+            return
         if row["geonameid"] not in selected:
             selected[row["geonameid"]] = row
             reasons[reason] += 1
@@ -283,6 +298,8 @@ def main() -> int:
         return sorted(out, key=lambda c: c[0])
 
     def arabic_name(gid, place=True):
+        if place and gid in OWNER_NAMES:
+            return (OWNER_NAMES[gid], "o")
         c = candidates(gid)
         if not c:
             return ("", "")
@@ -406,7 +423,7 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
           f"- **Size:** {n} places in {len(payload['countries'])} countries; {len(payload['zones'])} IANA time zones.",
           "- **Per country:** " + ", ".join(f"{cc} {by_country[cc]}" for cc in ["SA", "AE", "KW", "QA", "BH", "OM"]) + ".",
           f"- **Selection:** {dict(reasons)}.",
-          f"- **Arabic name source:** GeoNames `ar` {sources['g']}, Wikidata by GeoNames ID {sources['w']}, Wikidata by location + English name {sources['n']}, GeoNames untagged (Arab League) {sources['u']}.",
+          f"- **Arabic name source:** GeoNames `ar` {sources['g']}, Wikidata by GeoNames ID {sources['w']}, Wikidata by location + English name {sources['n']}, GeoNames untagged (Arab League) {sources['u']}, owner review (D83) {sources['o']}.",
           f"- **No Arabic name:** {sources['none']} places show the English name.",
           f"- **Same name twice in one country:** {len(duplicates)}. The picker tells them apart by region. Examples: {', '.join(duplicates[:10]) or 'none'}.",
           "", "## Validation", "",

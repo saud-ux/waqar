@@ -24,11 +24,12 @@ Attribution is shown in the app under المزيد ← المصادر والتر
 
 ## Contents
 
-- **Size:** 4564 places in 1 countries; 1 IANA time zones.
+- **Size:** 4563 places in 1 countries; 1 IANA time zones.
 - **Per country:** SA 4564, AE 0, KW 0, QA 0, BH 0, OM 0.
 - **Selection:** {'saudi': 4553, 'saudi_official_governorate_25km': 11, 'saudi_official_place_25km': 1}.
-- **Arabic name source:** GeoNames `ar` 2913, Wikidata by GeoNames ID 156, Wikidata by location + English name 22, GeoNames untagged (Arab League) 1.
-- **No Arabic name:** 1472 places show the English name.
+- **Arabic name source:** GeoNames `ar` 2905, Wikidata by GeoNames ID 154, Wikidata by location + English name 22, GeoNames untagged (Arab League) 1, owner review (D83) 21.
+- **No Arabic name:** 1460 places show the English name.
+- **Owner review (D83, 2026-11-20):** «سلطانة» (GeoNames 101760, a Madinah district listed with the whole city's population) is left out; 21 places get the Arabic name the owner gave, among them المدينة المنورة، حريملاء، حوطة بني تميم، ضرماء، ليلى، الخرمة، رفحاء، ضباء، البدائع. The list is `OWNER_EXCLUDE` / `OWNER_NAMES` in the build script.
 - **Same name twice in one country:** 327. The picker tells them apart by region. Examples: Abū Shawk (SA), Ad Darb (SA), Al Ashrāf (SA), Al Bad‘ (SA), Al Faraḩ (SA), Al Farshah (SA), Al Far‘ah (SA), Al Fayḑ (SA), Al Fayḑah (SA), Al Ghabrā’ (SA).
 
 ## Validation

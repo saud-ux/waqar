@@ -169,6 +169,17 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertEqual(jubail.first?.id, 109435, "the larger city first")
     }
 
+    /// D83: owner review of the picker. «سلطانة» is gone; these places show their Arabic names.
+    func testBundledDatasetOwnerReview() throws {
+        let catalog = try bundledCatalog()
+        XCTAssertNil(catalog.city(id: 101760), "«سلطانة» is not listed")
+        XCTAssertTrue(catalog.search("سلطانة").allSatisfy { $0.id != 101760 })
+        XCTAssertEqual(catalog.search("المدينة المنورة").first?.id, 109223)
+        for name in ["حريملاء", "حوطة بني تميم", "ضرماء", "رفحاء", "ضباء", "الخرمة", "البدائع"] {
+            XCTAssertEqual(catalog.search(name).first?.nameArabic, name, name)
+        }
+    }
+
     // MARK: Time-zone resolution (never the device's zone)
 
     private func resolve(_ lat: Double, _ lon: Double, zone: String? = nil, nearby: [(city: WaqarCity, distanceKm: Double)],
