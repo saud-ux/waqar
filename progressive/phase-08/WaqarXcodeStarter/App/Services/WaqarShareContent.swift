@@ -44,9 +44,21 @@ enum WaqarShareContent {
                            "MORNING_H95", "MORNING_H96", "MORNING_H98", "EVENING_H97", "SLEEP_H104",
                            "SLEEP_H105", "SLEEP_H108"]
 
-    /// Friday: the salawat, the dua of the people of the cave, then the Quran duas.
+    /// Friday (owner, 2026-11-21, D103): only texts tied to the day. The salawat from Hisn al-Muslim,
+    /// then the command to send salawat, al-Jumu'ah, and ayat from al-Kahf.
     static let fridayDhikrID = "MORNING_H98"
     static let kahfDua = WaqarVerseKey(surah: 18, ayah: 10)
+    static let fridayVerses: [WaqarVerseKey] = [
+        WaqarVerseKey(surah: 33, ayah: 56),   // إن الله وملائكته يصلون على النبي
+        WaqarVerseKey(surah: 62, ayah: 9),    // إذا نودي للصلاة من يوم الجمعة
+        WaqarVerseKey(surah: 62, ayah: 10),   // فإذا قضيت الصلاة فانتشروا
+        WaqarVerseKey(surah: 62, ayah: 1),    // يسبح لله ما في السماوات
+        kahfDua,                              // ربنا آتنا من لدنك رحمة
+        WaqarVerseKey(surah: 18, ayah: 46),   // والباقيات الصالحات خير
+        WaqarVerseKey(surah: 18, ayah: 109),  // لو كان البحر مدادا
+        WaqarVerseKey(surah: 18, ayah: 1),    // الحمد لله الذي أنزل على عبده الكتاب
+        WaqarVerseKey(surah: 18, ayah: 107),  // جنات الفردوس نزلا
+    ]
 
     @MainActor
     static func items(for kind: WaqarShareKind, library: WaqarQuranLibrary, adhkar: AdhkarCatalog?) -> [WaqarShareItem] {
@@ -68,7 +80,7 @@ enum WaqarShareContent {
         switch kind {
         case .ayah: return quran(WaqarDailyContent.verses)
         case .dua: return quran(WaqarDailyContent.quranDuas) + hisn(duaIDs)
-        case .friday: return hisn([fridayDhikrID]) + quran([kahfDua] + WaqarDailyContent.quranDuas)
+        case .friday: return hisn([fridayDhikrID]) + quran(fridayVerses)
         case .dhikr: return hisn(dhikrIDs)
         }
     }

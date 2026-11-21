@@ -19,7 +19,9 @@ final class ShareContentTests: XCTestCase {
     func testEveryChosenTextIsAvailable() {
         XCTAssertEqual(items(.ayah).count, WaqarDailyContent.verses.count)
         XCTAssertEqual(items(.dua).count, WaqarDailyContent.quranDuas.count + WaqarShareContent.duaIDs.count)
-        XCTAssertEqual(items(.friday).count, 2 + WaqarDailyContent.quranDuas.count)
+        XCTAssertEqual(items(.friday).count, 1 + WaqarShareContent.fridayVerses.count)
+        XCTAssertTrue(items(.friday).contains { $0.id == "62:9" }, "al-Jumu'ah 9 is on the Friday cards")
+        XCTAssertFalse(items(.friday).contains { $0.id == "37:100" }, "general duas stay out of Friday (D103)")
         XCTAssertEqual(items(.dhikr).count, WaqarShareContent.dhikrIDs.count)
     }
 
