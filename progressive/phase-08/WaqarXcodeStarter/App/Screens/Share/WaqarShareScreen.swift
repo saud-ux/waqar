@@ -10,6 +10,7 @@ struct WaqarShareScreen: View {
     @State private var kind: WaqarShareKind = .ayah
     @AppStorage(WaqarShareFont.storageKey) private var fontChoice = WaqarShareFont.system.rawValue
     @State private var offset = 0
+    @State private var group: WaqarShareTemplate.Group = .waqar
     @State private var templateID = WaqarShareTemplates.available.first?.id
     @State private var sheetImage: WaqarSheetImage?
     @State private var notice: String?
@@ -58,6 +59,9 @@ struct WaqarShareScreen: View {
         .navigationTitle("بطاقات للمشاركة")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: kind) { offset = 0 }
+        .onChange(of: group) {
+            if let first = templates.first(where: { $0.group == group }) { templateID = first.id }
+        }
         .sheet(item: $sheetImage) { WaqarActivitySheet(image: $0.image).ignoresSafeArea() }
         .overlay(alignment: .bottom) {
             if let notice {
@@ -101,28 +105,44 @@ struct WaqarShareScreen: View {
         .accessibilityLabel(label)
     }
 
+    /// The groups this build has templates for.
+    private var groups: [WaqarShareTemplate.Group] {
+        WaqarShareTemplate.Group.allCases.filter { g in templates.contains { $0.group == g } }
+    }
+
+    /// D92: «ثيم وقار» (the owner's designs) and «صور عامة» (photos), one strip at a time.
     private func templateStrip(item: WaqarShareItem) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(templates) { option in
-                    Button { templateID = option.id } label: {
-                        WaqarShareCard(template: option, item: item, kind: kind, width: 58, textFont: shareFont)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(P.accent, lineWidth: option.id == template?.id ? 2.5 : 0)
-                                    .padding(-3)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(option.name)
-                    .accessibilityAddTraits(option.id == template?.id ? .isSelected : [])
+        let shown = groups.contains(group) ? group : (groups.first ?? .photos)
+        return VStack(spacing: 8) {
+            if groups.count > 1 {
+                Picker("القوالب", selection: $group) {
+                    ForEach(groups) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("share.group")
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 6)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(templates.filter { $0.group == shown }) { option in
+                        Button { templateID = option.id } label: {
+                            WaqarShareCard(template: option, item: item, kind: kind, width: 58, textFont: shareFont)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(P.accent, lineWidth: option.id == template?.id ? 2.5 : 0)
+                                        .padding(-3)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(option.name)
+                        .accessibilityAddTraits(option.id == template?.id ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 6)
+            }
+            .accessibilityIdentifier("share.templates")
         }
-        .accessibilityIdentifier("share.templates")
     }
 
     /// D91: the typeface for duas and adhkar, each name written in its own font.

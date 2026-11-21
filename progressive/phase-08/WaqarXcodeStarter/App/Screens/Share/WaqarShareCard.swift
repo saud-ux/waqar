@@ -22,6 +22,9 @@ struct WaqarShareCard: View {
             if !template.veil.isEmpty {
                 LinearGradient(stops: template.veil, startPoint: .top, endPoint: .bottom)
             }
+            if let glow = template.glow {
+                glowView(glow)
+            }
             textBlock
                 .padding(.top, w(template.box.top))
                 .padding(.bottom, w(template.box.bottom))
@@ -114,7 +117,22 @@ struct WaqarShareCard: View {
             .opacity(0.85)
             .shadow(color: .black.opacity(template.brandShadow ? 0.5 : 0), radius: w(1), x: 0, y: w(0.3))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, w(17))
+            .padding(.bottom, w(template.brandBottom))
+    }
+
+    /// An elliptical soft patch, drawn as a stretched radial gradient.
+    private func glowView(_ glow: WaqarShareTemplate.Glow) -> some View {
+        let radiusX = glow.radiusX * width
+        let radiusY = glow.radiusY * height
+        let color = Color(hex: glow.rgb)
+        return Circle()
+            .fill(RadialGradient(colors: [color.opacity(glow.opacity), color.opacity(0)],
+                                 center: .center, startRadius: 0, endRadius: radiusX))
+            .frame(width: radiusX * 2, height: radiusX * 2)
+            .scaleEffect(x: 1, y: radiusY / radiusX)
+            .position(x: glow.x * width, y: glow.y * height)
+            .frame(width: width, height: height)
+            .environment(\.layoutDirection, .leftToRight)
     }
 }
 

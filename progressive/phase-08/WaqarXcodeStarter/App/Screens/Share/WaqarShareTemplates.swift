@@ -12,12 +12,24 @@ struct WaqarShareTemplate: Identifiable {
         case top(height: CGFloat, fill: UInt32)
     }
 
+    /// «ثيم وقار» are the owner's drawn designs in the app's colours; «صور عامة» are photos.
+    enum Group: String, CaseIterable, Identifiable {
+        case waqar, photos
+        var id: String { rawValue }
+        var title: String { self == .waqar ? "ثيم وقار" : "صور عامة" }
+    }
+
     struct TextBox { let top: CGFloat; let bottom: CGFloat; let start: CGFloat; let end: CGFloat }
+
+    /// A soft light patch behind the text, as a share of the card's width (x, radiusX) and height.
+    struct Glow { let x: CGFloat; let y: CGFloat; let radiusX: CGFloat; let radiusY: CGFloat; let rgb: UInt32; let opacity: Double }
 
     let id: String
     let name: String
+    var group: Group = .photos
     var backdrop: Backdrop = .cover(x: 0.5)
     var veil: [Gradient.Stop] = []
+    var glow: Glow?
     let box: TextBox
     let base: Double
     let ink: UInt32
@@ -26,6 +38,8 @@ struct WaqarShareTemplate: Identifiable {
     var bigKicker = false
     var textShadow = true
     var brandShadow = false
+    /// Distance of «وقار» from the bottom, as a share of the card width.
+    var brandBottom: CGFloat = 17
     /// False until the owner confirms the photo's source and rights (D85). App Store builds hide
     /// such templates; Debug and TestFlight builds show them for review.
     var rightsConfirmed = false
@@ -43,8 +57,18 @@ enum WaqarShareTemplates {
         Gradient.Stop(color: Color(hex: rgb).opacity(opacity), location: location)
     }
 
-    /// In the order the owner approved them.
+    /// In the order the owner approved them; the app shows «ثيم وقار» first.
     static let all: [WaqarShareTemplate] = [
+        WaqarShareTemplate(id: "20-wall-shadow", name: "الجدار والظل", group: .waqar,
+                           glow: .init(x: 0.47, y: 0.44, radiusX: 0.44, radiusY: 0.2, rgb: 0xFAF0E0, opacity: 0.62),
+                           box: .init(top: 50, bottom: 70, start: 18, end: 14), base: 5,
+                           ink: green, referenceInk: brown, brandInk: brown, textShadow: false),
+        WaqarShareTemplate(id: "21-arch-mosque", name: "القوس والمسجد", group: .waqar,
+                           box: .init(top: 56, bottom: 54, start: 14, end: 14), base: 5.2,
+                           ink: green, referenceInk: brown, brandInk: brown, textShadow: false, brandBottom: 40),
+        WaqarShareTemplate(id: "22-gold-arch", name: "القوس الذهبي", group: .waqar,
+                           box: .init(top: 50, bottom: 52, start: 14, end: 14), base: 5.2,
+                           ink: green, referenceInk: 0x8A6A3C, brandInk: 0x8A6A3C, textShadow: false),
         WaqarShareTemplate(id: "01-mosque-interior", name: "المسجد من الداخل",
                            veil: [shade(0x0A1214, 0, 0.44), shade(0x0A1214, 0.8, 0.56), shade(0x0A1214, 0.92, 1)],
                            box: .init(top: 112, bottom: 24, start: 8, end: 8), base: 5,
@@ -104,6 +128,16 @@ enum WaqarShareTemplates {
         WaqarShareTemplate(id: "16-clock-tower-night", name: "برج الساعة ليلًا",
                            box: .init(top: 20, bottom: 118, start: 6, end: 36), base: 4.8,
                            ink: cream, referenceInk: gold, brandInk: cream),
+        WaqarShareTemplate(id: "17-desert-moon", name: "الصحراء والقمر",
+                           veil: [shade(0x080A10, 0, 0.34), shade(0x080A10, 0.45, 0.46), shade(0x080A10, 0.45, 0.56), shade(0x080A10, 0, 0.64)],
+                           box: .init(top: 80, bottom: 74, start: 8, end: 8), base: 5,
+                           ink: cream, referenceInk: gold, brandInk: gold),
+        WaqarShareTemplate(id: "18-dunes-stars", name: "الكثبان تحت النجوم",
+                           box: .init(top: 44, bottom: 84, start: 9, end: 9), base: 5.4,
+                           ink: cream, referenceInk: gold, brandInk: gold),
+        WaqarShareTemplate(id: "19-mountains-stars", name: "الجبال تحت النجوم",
+                           box: .init(top: 48, bottom: 66, start: 9, end: 9), base: 5.6,
+                           ink: cream, referenceInk: gold, brandInk: gold),
     ]
 
     /// What this build may show (D85).
