@@ -364,6 +364,7 @@ final class WaqarUITests: XCTestCase {
             snapshot(name)
         }
         // D91: duas and adhkar can use one of the bundled typefaces.
+        app.segmentedControls["share.panel"].buttons["الخط"].tap()
         let amiri = app.buttons["share.font.amiri"]
         XCTAssertTrue(amiri.waitForExistence(timeout: 5))
         amiri.tap()
