@@ -44,9 +44,8 @@ enum WaqarShareContent {
                            "MORNING_H95", "MORNING_H96", "MORNING_H98", "EVENING_H97", "SLEEP_H104",
                            "SLEEP_H105", "SLEEP_H108"]
 
-    /// Friday (owner, 2026-11-21, D103): only texts tied to the day. The salawat from Hisn al-Muslim,
-    /// then the command to send salawat, al-Jumu'ah, and ayat from al-Kahf.
-    static let fridayDhikrID = "MORNING_H98"
+    /// Friday (owner, 2026-11-21, D103, D104): only texts tied to the day. The command to send salawat
+    /// (al-Ahzab 56) comes first, in place of the Hisn al-Muslim salawat; then al-Jumu'ah and al-Kahf.
     static let kahfDua = WaqarVerseKey(surah: 18, ayah: 10)
     static let fridayVerses: [WaqarVerseKey] = [
         WaqarVerseKey(surah: 33, ayah: 56),   // إن الله وملائكته يصلون على النبي
@@ -80,7 +79,7 @@ enum WaqarShareContent {
         switch kind {
         case .ayah: return quran(WaqarDailyContent.verses)
         case .dua: return quran(WaqarDailyContent.quranDuas) + hisn(duaIDs)
-        case .friday: return hisn([fridayDhikrID]) + quran(fridayVerses)
+        case .friday: return quran(fridayVerses)
         case .dhikr: return hisn(dhikrIDs)
         }
     }

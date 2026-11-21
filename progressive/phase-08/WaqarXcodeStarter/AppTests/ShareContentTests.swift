@@ -19,7 +19,8 @@ final class ShareContentTests: XCTestCase {
     func testEveryChosenTextIsAvailable() {
         XCTAssertEqual(items(.ayah).count, WaqarDailyContent.verses.count)
         XCTAssertEqual(items(.dua).count, WaqarDailyContent.quranDuas.count + WaqarShareContent.duaIDs.count)
-        XCTAssertEqual(items(.friday).count, 1 + WaqarShareContent.fridayVerses.count)
+        XCTAssertEqual(items(.friday).count, WaqarShareContent.fridayVerses.count)
+        XCTAssertEqual(items(.friday).first?.id, "33:56", "al-Ahzab 56 is the first Friday card (D104)")
         XCTAssertTrue(items(.friday).contains { $0.id == "62:9" }, "al-Jumu'ah 9 is on the Friday cards")
         XCTAssertFalse(items(.friday).contains { $0.id == "37:100" }, "general duas stay out of Friday (D103)")
         XCTAssertEqual(items(.dhikr).count, WaqarShareContent.dhikrIDs.count)
@@ -36,7 +37,6 @@ final class ShareContentTests: XCTestCase {
         }
         let wake = try XCTUnwrap(items(.dhikr).first { $0.id == "WAKE_H1" })
         XCTAssertEqual(wake.text, "الحمد لله الذي أحيانا بعد ما أماتنا، وإليه النشور")
-        XCTAssertEqual(items(.friday).first?.text, "اللهم صل وسلم على نبينا محمد")
     }
 
     func testQuranTextIsTheOfficialStringWithItsReference() throws {
