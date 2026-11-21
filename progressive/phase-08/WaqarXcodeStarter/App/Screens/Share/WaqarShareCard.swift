@@ -74,13 +74,6 @@ struct WaqarShareCard: View {
 
     private var textBlock: some View {
         VStack(spacing: w(3.2)) {
-            if let kicker = kind.kicker {
-                Text(kicker)
-                    .font(.system(size: template.bigKicker ? w(7.4) : w(3.2),
-                                  weight: template.bigKicker ? .medium : .semibold))
-                    .tracking(template.bigKicker ? 0 : w(0.2))
-                    .opacity(template.bigKicker ? 1 : 0.85)
-            }
             Text(item.text)
                 .font(item.isQuran ? Font.custom(WaqarQuranLibrary.fontName, fixedSize: textSize)
                                    : textFont.font(size: textSize))

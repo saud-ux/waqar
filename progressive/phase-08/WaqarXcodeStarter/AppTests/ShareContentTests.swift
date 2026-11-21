@@ -2,7 +2,7 @@ import XCTest
 import WaqarAdhkarCore
 
 /// D90: the share cards say only approved content, in the owner's form (2026-11-21): ayat from the
-/// official mushaf with their reference, Hisn al-Muslim texts without harakat, heading or source.
+/// official mushaf with their reference, Hisn al-Muslim texts without harakat or source, and no headings.
 @MainActor
 final class ShareContentTests: XCTestCase {
     private var library: WaqarQuranLibrary { WaqarQuranLibrary(bundle: Bundle(for: ShareContentTests.self)) }
@@ -47,13 +47,6 @@ final class ShareContentTests: XCTestCase {
         let kahf = try XCTUnwrap(items(.friday).first { $0.id == "18:10" })
         let verse = try XCTUnwrap(library.verse(WaqarShareContent.kahfDua))
         XCTAssertEqual(kahf.text, WaqarQuranLibrary.displayText(verse.uthmaniText))
-    }
-
-    func testHeadingsOnlyForAyahAndFriday() {
-        XCTAssertEqual(WaqarShareKind.ayah.kicker, "آية اليوم")
-        XCTAssertEqual(WaqarShareKind.friday.kicker, "في يوم الجمعة")
-        XCTAssertNil(WaqarShareKind.dua.kicker)
-        XCTAssertNil(WaqarShareKind.dhikr.kicker)
     }
 
     func testFridayNoteIsTheApprovedReminder() throws {

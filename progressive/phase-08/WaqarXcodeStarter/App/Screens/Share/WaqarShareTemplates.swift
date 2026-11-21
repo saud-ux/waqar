@@ -35,7 +35,6 @@ struct WaqarShareTemplate: Identifiable {
     let ink: UInt32
     let referenceInk: UInt32
     let brandInk: UInt32
-    var bigKicker = false
     var textShadow = true
     var brandShadow = false
     /// Distance of «وقار» from the bottom, as a share of the card width.
@@ -72,7 +71,7 @@ enum WaqarShareTemplates {
         WaqarShareTemplate(id: "01-mosque-interior", name: "المسجد من الداخل",
                            veil: [shade(0x0A1214, 0, 0.44), shade(0x0A1214, 0.8, 0.56), shade(0x0A1214, 0.92, 1)],
                            box: .init(top: 112, bottom: 24, start: 8, end: 8), base: 5,
-                           ink: cream, referenceInk: gold, brandInk: gold, bigKicker: true),
+                           ink: cream, referenceInk: gold, brandInk: gold),
         WaqarShareTemplate(id: "02-clock-tower", name: "برج الساعة",
                            veil: [shade(0x141E2D, 0.35, 0), shade(0x141E2D, 0, 0.45)],
                            box: .init(top: 20, bottom: 104, start: 8, end: 8), base: 5.4,
@@ -82,7 +81,7 @@ enum WaqarShareTemplates {
                            ink: 0xEAF0F2, referenceInk: 0xA9C2CC, brandInk: 0xA9C2CC, textShadow: false),
         WaqarShareTemplate(id: "04-palm-wall", name: "الجدار والنخلة",
                            box: .init(top: 44, bottom: 52, start: 13, end: 13), base: 5.4,
-                           ink: green, referenceInk: brown, brandInk: brown, bigKicker: true, textShadow: false),
+                           ink: green, referenceInk: brown, brandInk: brown, textShadow: false),
         WaqarShareTemplate(id: "05-flowers-moon", name: "الورد والقمر",
                            veil: [shade(0x0A0C10, 0.45, 0), shade(0x0A0C10, 0, 0.4)],
                            box: .init(top: 20, bottom: 110, start: 9, end: 9), base: 5.4,
@@ -90,7 +89,7 @@ enum WaqarShareTemplates {
         WaqarShareTemplate(id: "06-prayer-room-window", name: "مصلى ونافذة",
                            veil: [shade(0x140C08, 0, 0.44), shade(0x140C08, 0.8, 0.56), shade(0x140C08, 0.92, 1)],
                            box: .init(top: 112, bottom: 24, start: 8, end: 8), base: 5,
-                           ink: cream, referenceInk: gold, brandInk: gold, bigKicker: true),
+                           ink: cream, referenceInk: gold, brandInk: gold),
         WaqarShareTemplate(id: "07-river-trees", name: "النهر والشجر",
                            veil: [shade(0x080E0A, 0.55, 0), shade(0x080E0A, 0.35, 0.45), shade(0x080E0A, 0, 0.6)],
                            box: .init(top: 20, bottom: 100, start: 9, end: 9), base: 5.2,

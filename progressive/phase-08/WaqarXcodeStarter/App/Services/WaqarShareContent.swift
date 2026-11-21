@@ -6,7 +6,7 @@ import WaqarPresentationCore
 /// from approved content at run time, as on the review pages in
 /// docs/design-proposals/2026-11-20-share-cards/: ayat from the official mushaf with their surah and
 /// number, and Hisn al-Muslim texts only once they pass the release gate (D9), shown without
-/// harakat, heading or source (owner, 2026-11-21).
+/// harakat or source, and no card has a heading (owner, 2026-11-21).
 enum WaqarShareKind: String, CaseIterable, Identifiable {
     case ayah, dua, friday, dhikr
 
@@ -18,15 +18,6 @@ enum WaqarShareKind: String, CaseIterable, Identifiable {
         case .dua: return "دعاء"
         case .friday: return "يوم الجمعة"
         case .dhikr: return "ذكر"
-        }
-    }
-
-    /// The small heading above the text; duas and adhkar have none.
-    var kicker: String? {
-        switch self {
-        case .ayah: return "آية اليوم"
-        case .friday: return "في يوم الجمعة"
-        case .dua, .dhikr: return nil
         }
     }
 }
