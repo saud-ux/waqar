@@ -31,6 +31,13 @@ struct HomeScreen: View {
 
     private var timeZone: TimeZone { session.currentTimeZone }
 
+    /// Friday in the prayer location's time zone.
+    private var isFriday: Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.component(.weekday, from: session.clock) == 6
+    }
+
     private var localHour: Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -56,6 +63,10 @@ struct HomeScreen: View {
                             .padding(.horizontal, 6)
                             .padding(.top, 4)
                             .accessibilityAddTraits(.isHeader)
+                        // D102: on Fridays, a ready Friday card to send («ب٢»).
+                        if isFriday {
+                            WaqarFridayHomeCard(dayIndex: WaqarDailyContent.dayIndex(session.clock, timeZone: timeZone))
+                        }
                         readingCard
                         dailyProgress
                         dailyVerseCard
@@ -861,7 +872,7 @@ private struct WaqarElapsedText: View {
 
 /// Local design tokens keep the new Home visual isolated from Quran, Adhkar,
 /// Qibla and the existing widgets.
-private enum WaqarApprovedHomeColors {
+enum WaqarApprovedHomeColors {
     // Page and card are the app-wide tokens, so Home and the other tabs share one ground (D48).
     static let page = WaqarHorizonPalette.page
     static let card = WaqarHorizonPalette.card
