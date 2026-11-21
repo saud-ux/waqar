@@ -2,6 +2,12 @@ import SwiftUI
 import WaqarLocalStateCore
 import WaqarPresentationCore
 
+/// What the share page opens on (D99, D101).
+struct WaqarShareRequest: Hashable {
+    let kind: WaqarShareKind
+    let pinned: WaqarShareItem?
+}
+
 /// Identifies the exact snapshot day selected from the daily dua widget.
 struct WaqarDuaSelection: Identifiable {
     let day: String
@@ -22,8 +28,11 @@ final class WaqarRouter: ObservableObject {
     @Published var showPrayerTimes = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
     @Published var dailyDuaSelection: WaqarDuaSelection?
-    /// A share page opened from outside More, e.g. the Friday reminder's button (D99).
-    @Published var shareRequest: WaqarShareKind?
+    /// A share page opened from outside More: the Friday reminder (D99), «آية اليوم» on Home and the
+    /// adhkar page (D101).
+    @Published var shareRequest: WaqarShareRequest?
+    /// The dhikr on the adhkar page that can be shared now; nil for Quran passages or other tabs.
+    @Published var adhkarShareItem: WaqarShareItem?
     /// The mushaf route the Quran tab opens on (D21), from the saved reading position; nil while the
     /// official text is unavailable. Set by the root view, which owns the session and the library.
     var quranTabHome: (() -> QuranRoute?)?
@@ -51,11 +60,11 @@ final class WaqarRouter: ObservableObject {
         withTransaction(transaction) { quranRoute = route }
     }
 
-    /// Opens «بطاقات للمشاركة» in More with `kind` chosen.
-    func openShare(_ kind: WaqarShareKind) {
+    /// Opens «بطاقات للمشاركة» in More with `kind` chosen, and `pinned` as the card's text if given.
+    func openShare(_ kind: WaqarShareKind, pinned: WaqarShareItem? = nil) {
         tab = .more
         showPrayerTimes = false
-        shareRequest = kind
+        shareRequest = WaqarShareRequest(kind: kind, pinned: pinned)
     }
 
     /// Opens the mushaf at `route` in the Quran tab.

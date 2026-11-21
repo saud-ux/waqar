@@ -22,7 +22,7 @@ enum WaqarShareKind: String, CaseIterable, Identifiable {
     }
 }
 
-struct WaqarShareItem: Equatable, Identifiable {
+struct WaqarShareItem: Hashable, Identifiable {
     let id: String
     let text: String
     /// Surah and ayah number, for Quran text only.
@@ -73,6 +73,26 @@ enum WaqarShareContent {
         }
     }
 
+    /// The dhikr shown on the adhkar page, as a card (D101): the same words the page shows for
+    /// `section` (evening wording included), without harakat. Nil for entries with Quran passages,
+    /// which keep the mushaf text and are not offered for sharing.
+    static func item(for entry: AdhkarItem, section: WaqarAdhkarSection) -> WaqarShareItem? {
+        guard entry.mayPublish(verifiedQuranCorpus: false) else { return nil }
+        let parts: [String]
+        if let body = entry.bodyAr {
+            parts = [body]
+        } else if let segments = entry.segments, segments.allSatisfy({ $0.text != nil }) {
+            parts = segments.compactMap(\.text)
+        } else {
+            return nil
+        }
+        let spoken = parts.map { WaqarDhikrPresentation.recitation(from: $0, itemID: entry.id, section: section) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        guard let text = cleaned(spoken) else { return nil }
+        return WaqarShareItem(id: entry.id, text: text, reference: nil, isQuran: false)
+    }
+
     /// The words to say, without harakat, or nil when the entry may not be shown.
     /// Keeps only what is inside the source's (( )) markers, so notes on how many times stay out.
     static func spokenText(_ item: AdhkarItem) -> String? {
@@ -85,6 +105,11 @@ enum WaqarShareContent {
         } else {
             return nil
         }
+        return cleaned(raw)
+    }
+
+    /// Keeps what is inside (( )), drops wrapping brackets and stray spaces, and removes harakat.
+    private static func cleaned(_ raw: String) -> String? {
         var text = raw
         if let open = raw.range(of: "(("),
            let close = raw.range(of: "))", range: open.upperBound..<raw.endIndex) {
@@ -127,6 +152,8 @@ struct WaqarRecentShare: Codable, Equatable, Identifiable {
     let itemID: String
     let templateID: String
     let font: String
+    /// The card's text when it came from the adhkar page and is not in the share lists (D101).
+    var text: String? = nil
 
     var id: String { [kind, itemID, templateID, font].joined(separator: "|") }
 }

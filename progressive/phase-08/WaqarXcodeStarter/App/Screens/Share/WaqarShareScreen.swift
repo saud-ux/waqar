@@ -33,8 +33,12 @@ struct WaqarShareScreen: View {
     @State private var notice: String?
     private typealias P = WaqarHorizonPalette
 
-    init(initialKind: WaqarShareKind = .ayah) {
+    /// A text chosen elsewhere (the dhikr on the adhkar page), shown until another text is picked.
+    @State private var pinned: WaqarShareItem?
+
+    init(initialKind: WaqarShareKind = .ayah, pinned: WaqarShareItem? = nil) {
         _kind = State(initialValue: initialKind)
+        _pinned = State(initialValue: pinned)
     }
 
     private var templates: [WaqarShareTemplate] { WaqarShareTemplates.available }
@@ -49,7 +53,7 @@ struct WaqarShareScreen: View {
         let start = WaqarShareContent.todayIndex(count: count, now: .now, timeZone: session.currentTimeZone)
         return (((start + offset) % count + count) % count, count)
     }
-    private var item: WaqarShareItem? { position.map { items[$0.index] } }
+    private var item: WaqarShareItem? { pinned ?? position.map { items[$0.index] } }
 
     var body: some View {
         ScrollView {
@@ -85,7 +89,8 @@ struct WaqarShareScreen: View {
             if let template, let item { dock(template: template, item: item) }
         }
         .onAppear { if let template { group = template.group } }
-        .onChange(of: kind) { offset = 0 }
+        .onChange(of: kind) { offset = 0; pinned = nil }
+        .onChange(of: offset) { pinned = nil }
         .sheet(item: $sheetImage) { WaqarActivitySheet(image: $0.image).ignoresSafeArea() }
         .overlay(alignment: .bottom) {
             if let notice {
@@ -250,7 +255,8 @@ struct WaqarShareScreen: View {
         recent.compactMap { share in
             guard let kind = WaqarShareKind(rawValue: share.kind),
                   let item = WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
-                    .first(where: { $0.id == share.itemID }),
+                    .first(where: { $0.id == share.itemID })
+                    ?? share.text.map({ WaqarShareItem(id: share.itemID, text: $0, reference: nil, isQuran: false) }),
                   let template = templates.first(where: { $0.id == share.templateID }) else { return nil }
             return RecentCard(share: share, kind: kind, item: item, template: template)
         }
@@ -278,7 +284,18 @@ struct WaqarShareScreen: View {
     /// Puts the card back exactly: its kind, text, template and font.
     private func restore(_ share: WaqarRecentShare, kind newKind: WaqarShareKind) {
         let list = WaqarShareContent.items(for: newKind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
-        guard let target = list.firstIndex(where: { $0.id == share.itemID }) else { return }
+        guard let target = list.firstIndex(where: { $0.id == share.itemID }) else {
+            // A dhikr shared from the adhkar page: show its saved text again.
+            guard let text = share.text else { return }
+            kind = newKind
+            templateID = share.templateID
+            fontChoice = share.font
+            if let template { group = template.group }
+            DispatchQueue.main.async {
+                pinned = WaqarShareItem(id: share.itemID, text: text, reference: nil, isQuran: false)
+            }
+            return
+        }
         let start = WaqarShareContent.todayIndex(count: list.count, now: .now, timeZone: session.currentTimeZone)
         kind = newKind
         templateID = share.templateID
@@ -289,7 +306,8 @@ struct WaqarShareScreen: View {
     }
 
     private func remember(_ item: WaqarShareItem, template: WaqarShareTemplate) {
-        let share = WaqarRecentShare(kind: kind.rawValue, itemID: item.id, templateID: template.id, font: shareFont.rawValue)
+        let share = WaqarRecentShare(kind: kind.rawValue, itemID: item.id, templateID: template.id, font: shareFont.rawValue,
+                                     text: pinned == nil ? nil : item.text)
         recentRaw = WaqarRecentShares.encode(WaqarRecentShares.adding(share, to: recent))
     }
 

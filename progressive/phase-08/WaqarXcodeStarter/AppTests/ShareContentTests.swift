@@ -57,6 +57,17 @@ final class ShareContentTests: XCTestCase {
         XCTAssertEqual(file.notifications.first { $0.id == "friday" }?.body, WaqarShareContent.fridayNote)
     }
 
+    func testAdhkarPageCardKeepsTheSectionWordingWithoutHarakat() throws {
+        let entries = try XCTUnwrap(adhkar?.entries)
+        let evening = try XCTUnwrap(entries.first { $0.id == "EVENING_H77" })
+        let card = try XCTUnwrap(WaqarShareContent.item(for: evening, section: .evening))
+        XCTAssertTrue(card.text.hasPrefix("أمسينا وأمسى الملك لله"), card.text)
+        XCTAssertFalse(hasHarakat(card.text))
+        XCTAssertFalse(card.isQuran)
+        let kursi = try XCTUnwrap(entries.first { $0.id == "MORNING_H75" })
+        XCTAssertNil(WaqarShareContent.item(for: kursi, section: .morning), "Quran passages are not shared as dhikr cards")
+    }
+
     func testTextSizeShrinksForLongTextsWithinBounds() {
         let short = WaqarShareItem(id: "s", text: String(repeating: "ب", count: 10), reference: nil, isQuran: false)
         let long = WaqarShareItem(id: "l", text: String(repeating: "ب", count: 400), reference: nil, isQuran: false)

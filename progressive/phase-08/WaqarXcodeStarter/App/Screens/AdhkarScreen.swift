@@ -14,6 +14,7 @@ import WaqarPresentationCore
 struct AdhkarScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var router: WaqarRouter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: WaqarAdhkarSection = .morning
     /// Time-based suggestion from verified prayer schedule. This NEVER marks a prayer performed.
@@ -60,6 +61,7 @@ struct AdhkarScreen: View {
         .onAppear {
             resetIfNewDay()
             if selected == .afterPrayer { refreshAfterPrayerSuggestion(force: true) }
+            publishShareItem()
         }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
@@ -73,16 +75,19 @@ struct AdhkarScreen: View {
             } else {
                 currentID = lastPositionBySection[newSection]
             }
+            publishShareItem()
         }
         .onChange(of: selectedPrayerContext) { _, _ in
             if selected == .afterPrayer {
                 currentID = nil
                 lastPositionBySection[.afterPrayer] = nil
             }
+            publishShareItem()
         }
         // Remember where the user is in the current list, to resume it when they come back.
         .onChange(of: currentID) { _, newID in
             lastPositionBySection[selected] = newID
+            publishShareItem()
         }
         // Session clock advances at prayer transitions and local midnight, not on a polling timer.
         // It also changes when the calculation/location is refreshed.
@@ -90,6 +95,15 @@ struct AdhkarScreen: View {
             resetIfNewDay()
             if selected == .afterPrayer { refreshAfterPrayerSuggestion() }
         }
+    }
+
+    /// Tells the tab bar which dhikr «مشاركة» shares (D101): the one on screen, unless it is a Quran
+    /// passage, the closing page, or the after-prayer list before a prayer is chosen.
+    private func publishShareItem() {
+        let items = visibleItems(in: selected)
+        let showing = selected != .afterPrayer || selectedPrayerContext != nil
+        let current = currentID == Self.endID ? nil : (items.first { $0.id == currentID } ?? items.first)
+        router.adhkarShareItem = showing ? current.flatMap { WaqarShareContent.item(for: $0, section: selected) } : nil
     }
 
     /// Clears the in-memory counters and the per-section positions when the local day changes, so the
@@ -156,6 +170,19 @@ struct AdhkarScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("adhkar.title")
                 Spacer(minLength: 8)
+                // D101: before iOS 26.1 there is no tab bar slot for «مشاركة», so it sits here.
+                if !WaqarTabAccessory.isAvailable, let item = router.adhkarShareItem {
+                    Button { router.openShare(.dhikr, pinned: item) } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .background(P.card, in: Circle())
+                            .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("شارك هذا الذكر")
+                    .accessibilityIdentifier("adhkar.share")
+                }
                 sectionPicker
             }
             if selected == .afterPrayer {
