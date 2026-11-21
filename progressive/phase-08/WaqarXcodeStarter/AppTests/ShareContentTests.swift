@@ -72,3 +72,26 @@ final class ShareContentTests: XCTestCase {
         XCTAssertEqual(WaqarShareContent.todayIndex(count: 0, now: .now, timeZone: .current), 0)
     }
 }
+
+final class RecentSharesTests: XCTestCase {
+    private func share(_ n: Int) -> WaqarRecentShare {
+        WaqarRecentShare(kind: "dua", itemID: "id\(n)", templateID: "20-wall-shadow", font: "amiri")
+    }
+
+    func testNewestFirstWithoutDuplicatesAndCapped() {
+        var list: [WaqarRecentShare] = []
+        for n in 0..<10 { list = WaqarRecentShares.adding(share(n), to: list) }
+        XCTAssertEqual(list.count, WaqarRecentShares.limit)
+        XCTAssertEqual(list.first, share(9))
+        list = WaqarRecentShares.adding(share(5), to: list)
+        XCTAssertEqual(list.first, share(5))
+        XCTAssertEqual(list.filter { $0 == share(5) }.count, 1)
+    }
+
+    func testRoundTripsAndToleratesBadData() {
+        let list = [share(1), share(2)]
+        XCTAssertEqual(WaqarRecentShares.decode(WaqarRecentShares.encode(list)), list)
+        XCTAssertEqual(WaqarRecentShares.decode("not json"), [])
+        XCTAssertEqual(WaqarRecentShares.decode(""), [])
+    }
+}

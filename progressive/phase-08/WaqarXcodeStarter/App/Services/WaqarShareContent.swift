@@ -120,3 +120,35 @@ enum WaqarShareContent {
         return WaqarDailyContent.dayIndex(now, timeZone: timeZone) % count
     }
 }
+
+/// One card the user shared (D98, «آخر ما شاركت»): enough to rebuild it exactly.
+struct WaqarRecentShare: Codable, Equatable, Identifiable {
+    let kind: String
+    let itemID: String
+    let templateID: String
+    let font: String
+
+    var id: String { [kind, itemID, templateID, font].joined(separator: "|") }
+}
+
+/// The recent list, newest first, kept on the device as JSON in `UserDefaults`.
+enum WaqarRecentShares {
+    static let storageKey = "waqar.share.recent"
+    static let limit = 8
+
+    static func decode(_ raw: String) -> [WaqarRecentShare] {
+        guard let data = raw.data(using: .utf8),
+              let list = try? JSONDecoder().decode([WaqarRecentShare].self, from: data) else { return [] }
+        return list
+    }
+
+    static func encode(_ list: [WaqarRecentShare]) -> String {
+        guard let data = try? JSONEncoder().encode(list) else { return "[]" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Puts `share` first, drops an identical older entry, and keeps at most `limit`.
+    static func adding(_ share: WaqarRecentShare, to list: [WaqarRecentShare]) -> [WaqarRecentShare] {
+        Array(([share] + list.filter { $0 != share }).prefix(limit))
+    }
+}
