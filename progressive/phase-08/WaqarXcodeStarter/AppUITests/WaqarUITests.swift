@@ -357,7 +357,9 @@ final class WaqarUITests: XCTestCase {
         row.tap()
         let preview = element("share.preview")
         XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["share.templates"].exists, "the template strip opens first")
         snapshot("50-share-ayah")
+        app.segmentedControls["share.panel"].buttons["النص"].tap()
         for (title, name) in [("دعاء", "51-share-dua"), ("يوم الجمعة", "52-share-friday"), ("ذكر", "53-share-dhikr")] {
             app.segmentedControls["share.kind"].buttons[title].tap()
             XCTAssertTrue(preview.waitForExistence(timeout: 5), title)

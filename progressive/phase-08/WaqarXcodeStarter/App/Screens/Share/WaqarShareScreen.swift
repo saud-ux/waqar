@@ -3,11 +3,11 @@ import UIKit
 import WaqarPresentationCore
 
 /// «بطاقات للمشاركة» in More (owner, 2026-11-21, D90, layout «ب» D95): a large card with today's
-/// text, one panel under it at a time («النص · القالب · الخط»), and the share buttons fixed at the
+/// text, one panel under it at a time («القالب · النص · الخط», the template first), and the share buttons fixed at the
 /// bottom. The last template and font are remembered, so a returning user shares in one tap.
 struct WaqarShareScreen: View {
     enum Panel: String, CaseIterable, Identifiable {
-        case text, template, font
+        case template, text, font
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -24,7 +24,8 @@ struct WaqarShareScreen: View {
     @AppStorage("waqar.share.template") private var templateID = WaqarShareTemplates.available.first?.id ?? ""
     @State private var kind: WaqarShareKind = .ayah
     @State private var offset = 0
-    @State private var panel: Panel = .text
+    /// The template is what the owner cares about most (2026-11-21, D96), so it opens first.
+    @State private var panel: Panel = .template
     @State private var group: WaqarShareTemplate.Group = .waqar
     @State private var sheetImage: WaqarSheetImage?
     @State private var notice: String?
@@ -55,8 +56,8 @@ struct WaqarShareScreen: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("share.panel")
                     switch panel {
-                    case .text: textPanel
                     case .template: templatePanel(item: item)
+                    case .text: textPanel
                     case .font: fontPanel(isQuran: item.isQuran)
                     }
                 } else {
@@ -97,7 +98,7 @@ struct WaqarShareScreen: View {
 
     /// Swipe the card sideways for the next or previous text.
     private func preview(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
-        WaqarShareCard(template: template, item: item, kind: kind, width: 212, textFont: shareFont)
+        WaqarShareCard(template: template, item: item, kind: kind, width: 196, textFont: shareFont)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
             .frame(maxWidth: .infinity)
@@ -167,7 +168,7 @@ struct WaqarShareScreen: View {
                 HStack(spacing: 10) {
                     ForEach(templates.filter { $0.group == shown }) { option in
                         Button { templateID = option.id } label: {
-                            WaqarShareCard(template: option, item: item, kind: kind, width: 64, textFont: shareFont)
+                            WaqarShareCard(template: option, item: item, kind: kind, width: 74, textFont: shareFont)
                                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 9, style: .continuous)
