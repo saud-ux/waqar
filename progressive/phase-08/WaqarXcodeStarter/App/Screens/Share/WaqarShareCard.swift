@@ -81,12 +81,6 @@ struct WaqarShareCard: View {
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.45)
                 .layoutPriority(1)
-            if let reference = item.reference {
-                Text(reference)
-                    .font(.system(size: w(2.8), weight: .medium))
-                    .foregroundStyle(Color(hex: template.referenceInk))
-                    .opacity(0.8)
-            }
             if kind == .friday {
                 Text(WaqarShareContent.fridayNote)
                     .font(.system(size: w(2.8), weight: .medium))
