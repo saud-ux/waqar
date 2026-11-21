@@ -41,8 +41,8 @@ struct WaqarShareScreen: View {
 
                 if let template, let item {
                     preview(template: template, item: item)
+                    fontStrip(isQuran: item.isQuran)
                     templateStrip(item: item)
-                    if !item.isQuran { fontStrip }
                     actions(template: template, item: item)
                 } else {
                     Text(templates.isEmpty ? "القوالب تحت المراجعة، وبتتوفر قريبًا." : "المحتوى غير متاح الآن.")
@@ -146,27 +146,37 @@ struct WaqarShareScreen: View {
     }
 
     /// D91: the typeface for duas and adhkar, each name written in its own font.
-    private var fontStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(WaqarShareFont.allCases) { option in
-                    let selected = option == shareFont
-                    Button { fontChoice = option.rawValue } label: {
-                        Text(option.title)
-                            .font(option.font(size: 17))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .foregroundStyle(selected ? P.onAccent : P.ink)
-                            .background(selected ? P.accent : P.card, in: Capsule())
+    /// Always shown under the card so it is easy to find; with an ayah it is dimmed, since ayat
+    /// keep the mushaf font.
+    private func fontStrip(isQuran: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(isQuran ? "الخط: الآيات بخط المصحف، والخط يتغيّر للأدعية والأذكار" : "الخط")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(P.muted)
+                .padding(.horizontal, 6)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(WaqarShareFont.allCases) { option in
+                        let selected = option == shareFont
+                        Button { fontChoice = option.rawValue } label: {
+                            Text(option.title)
+                                .font(option.font(size: 17))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .foregroundStyle(selected ? P.onAccent : P.ink)
+                                .background(selected ? P.accent : P.card, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .accessibilityIdentifier("share.font." + option.rawValue)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("share.font." + option.rawValue)
                 }
+                .padding(.horizontal, 4)
             }
-            .padding(.horizontal, 4)
+            .disabled(isQuran)
+            .opacity(isQuran ? 0.45 : 1)
+            .accessibilityIdentifier("share.fonts")
         }
-        .accessibilityIdentifier("share.fonts")
     }
 
     private func actions(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
