@@ -8,6 +8,8 @@ struct WaqarShareCard: View {
     let item: WaqarShareItem
     let kind: WaqarShareKind
     let width: CGFloat
+    /// The user's choice for duas and adhkar; ayat keep the mushaf font.
+    var textFont: WaqarShareFont = .system
 
     private var height: CGFloat { width * 16 / 9 }
 
@@ -78,7 +80,7 @@ struct WaqarShareCard: View {
             }
             Text(item.text)
                 .font(item.isQuran ? Font.custom(WaqarQuranLibrary.fontName, fixedSize: textSize)
-                                   : Font.system(size: textSize, weight: .medium))
+                                   : textFont.font(size: textSize))
                 .lineSpacing(textSize * (item.isQuran ? 0.55 : 0.45))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.45)
@@ -120,7 +122,7 @@ extension WaqarShareCard {
     /// The card as a 1080×1920 image for Instagram, the share sheet and Photos.
     @MainActor
     func storyImage() -> UIImage? {
-        let renderer = ImageRenderer(content: WaqarShareCard(template: template, item: item, kind: kind, width: 360))
+        let renderer = ImageRenderer(content: WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: textFont))
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage

@@ -8,6 +8,7 @@ struct WaqarShareScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
     @State private var kind: WaqarShareKind = .ayah
+    @AppStorage(WaqarShareFont.storageKey) private var fontChoice = WaqarShareFont.system.rawValue
     @State private var offset = 0
     @State private var templateID = WaqarShareTemplates.available.first?.id
     @State private var sheetImage: WaqarSheetImage?
@@ -15,6 +16,7 @@ struct WaqarShareScreen: View {
     private typealias P = WaqarHorizonPalette
 
     private var templates: [WaqarShareTemplate] { WaqarShareTemplates.available }
+    private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     private var template: WaqarShareTemplate? { templates.first { $0.id == templateID } ?? templates.first }
     private var items: [WaqarShareItem] {
         WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
@@ -39,6 +41,7 @@ struct WaqarShareScreen: View {
                 if let template, let item {
                     preview(template: template, item: item)
                     templateStrip(item: item)
+                    if !item.isQuran { fontStrip }
                     actions(template: template, item: item)
                 } else {
                     Text(templates.isEmpty ? "القوالب تحت المراجعة، وبتتوفر قريبًا." : "المحتوى غير متاح الآن.")
@@ -75,7 +78,7 @@ struct WaqarShareScreen: View {
     private func preview(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
         HStack(spacing: 10) {
             stepButton("chevron.right", label: "النص السابق") { offset -= 1 }
-            WaqarShareCard(template: template, item: item, kind: kind, width: 220)
+            WaqarShareCard(template: template, item: item, kind: kind, width: 220, textFont: shareFont)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .shadow(color: P.shadow.opacity(0.22), radius: 14, y: 8)
                 .accessibilityElement(children: .ignore)
@@ -103,7 +106,7 @@ struct WaqarShareScreen: View {
             HStack(spacing: 10) {
                 ForEach(templates) { option in
                     Button { templateID = option.id } label: {
-                        WaqarShareCard(template: option, item: item, kind: kind, width: 58)
+                        WaqarShareCard(template: option, item: item, kind: kind, width: 58, textFont: shareFont)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -122,8 +125,32 @@ struct WaqarShareScreen: View {
         .accessibilityIdentifier("share.templates")
     }
 
+    /// D91: the typeface for duas and adhkar, each name written in its own font.
+    private var fontStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(WaqarShareFont.allCases) { option in
+                    let selected = option == shareFont
+                    Button { fontChoice = option.rawValue } label: {
+                        Text(option.title)
+                            .font(option.font(size: 17))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .foregroundStyle(selected ? P.onAccent : P.ink)
+                            .background(selected ? P.accent : P.card, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("share.font." + option.rawValue)
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+        .accessibilityIdentifier("share.fonts")
+    }
+
     private func actions(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
-        let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360)
+        let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont)
         return VStack(spacing: 10) {
             if WaqarInstagramStories.isAvailable {
                 actionButton("ستوري إنستقرام", symbol: "camera.circle.fill", prominent: true, id: "share.instagram") {

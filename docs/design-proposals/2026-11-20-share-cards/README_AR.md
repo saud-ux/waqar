@@ -164,5 +164,22 @@
 - رابط App Store في `WaqarShareLinks.appStoreURL` لما ينشر التطبيق.
 - Facebook App ID من حساب مطوّر ميتا.
 - سناب برابط تلقائي: تسجيل «وقار» في Snap Kit وإضافة مكتبة Creative Kit.
-- الخط: الأدعية والأذكار بخط النظام، لأن خط Amiri اللي في صفحات المراجعة مو موجود في التطبيق.
+
+## خط الأدعية والأذكار (المالك، 2026-11-21، D91)
+
+تحت شريط القوالب شريط خطوط، كل اسم مكتوب بخطه. يطلع بس لما يكون النص دعاء أو ذكر، لأن الآيات بخط المصحف دايمًا.
+
+| الخط | الملف في `App/Resources/ShareFonts/` |
+|---|---|
+| خط الجوال (الافتراضي) | — |
+| أميري | `Amiri-Regular.ttf` |
+| مركزي | `MarkaziText-Variable.ttf` |
+| المسيري | `ElMessiri-Variable.ttf` |
+| ريم كوفي | `ReemKufi-Variable.ttf` |
+| بلكس | `IBMPlexSansArabic-Medium.ttf` |
+| ريدكس | `ReadexPro-Variable.ttf` |
+| تجوال | `Tajawal-Medium.ttf` |
+| عارف رقعة | `ArefRuqaa-Bold.ttf` |
+
+المصدر: github.com/google/fonts (مجلد ofl)، والترخيص SIL Open Font License 1.1، ونصه جنب كل خط وفي «الحقوق والتراخيص».
 

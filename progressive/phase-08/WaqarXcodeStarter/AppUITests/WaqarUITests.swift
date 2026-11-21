@@ -363,6 +363,13 @@ final class WaqarUITests: XCTestCase {
             XCTAssertTrue(preview.waitForExistence(timeout: 5), title)
             snapshot(name)
         }
+        // D91: duas and adhkar can use one of the bundled typefaces.
+        let amiri = app.buttons["share.font.amiri"]
+        XCTAssertTrue(amiri.waitForExistence(timeout: 5))
+        amiri.tap()
+        XCTAssertTrue(amiri.isSelected)
+        snapshot("54-share-font-amiri")
+        app.buttons["share.font.system"].tap()
         XCTAssertTrue(app.buttons["share.sheet"].exists)
         XCTAssertTrue(app.buttons["share.copy"].exists)
         XCTAssertFalse(app.buttons["share.instagram"].exists, "hidden until the Meta App ID is set")
