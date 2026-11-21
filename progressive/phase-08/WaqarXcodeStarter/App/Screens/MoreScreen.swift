@@ -161,12 +161,21 @@ struct MoreScreen: View {
     }
 
     private var appGroup: some View {
-        NavigationLink { SourcesView() } label: {
-            row("الحقوق والتراخيص", detail: "القرآن، التلاوات، الأذكار، المدن والخطوط",
-                symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
+        VStack(spacing: 0) {
+            // D90: story cards of an ayah, dua or dhikr on the owner's photo templates.
+            NavigationLink { WaqarShareScreen() } label: {
+                row("بطاقات للمشاركة", detail: "آية أو دعاء أو ذكر بصورة للستوري", symbol: "square.and.arrow.up.fill",
+                    top: 0xE0858A, bottom: 0xB04E63)
+            }
+            .accessibilityIdentifier("more.shareCards")
+            divider
+            NavigationLink { SourcesView() } label: {
+                row("الحقوق والتراخيص", detail: "القرآن، التلاوات، الأذكار، المدن والخطوط",
+                    symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
+            }
+            .accessibilityIdentifier("more.sources")
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("more.sources")
         .waqarHorizonCard(radius: 22)
     }
 

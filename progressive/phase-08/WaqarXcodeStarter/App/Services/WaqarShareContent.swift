@@ -1,0 +1,131 @@
+import Foundation
+import WaqarAdhkarCore
+import WaqarPresentationCore
+
+/// «بطاقات للمشاركة» (owner, 2026-11-21, D85–D90): what a story card can say. Every text is read
+/// from approved content at run time, as on the review pages in
+/// docs/design-proposals/2026-11-20-share-cards/: ayat from the official mushaf with their surah and
+/// number, and Hisn al-Muslim texts only once they pass the release gate (D9), shown without
+/// harakat, heading or source (owner, 2026-11-21).
+enum WaqarShareKind: String, CaseIterable, Identifiable {
+    case ayah, dua, friday, dhikr
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .ayah: return "آية اليوم"
+        case .dua: return "دعاء"
+        case .friday: return "يوم الجمعة"
+        case .dhikr: return "ذكر"
+        }
+    }
+
+    /// The small heading above the text; duas and adhkar have none.
+    var kicker: String? {
+        switch self {
+        case .ayah: return "آية اليوم"
+        case .friday: return "في يوم الجمعة"
+        case .dua, .dhikr: return nil
+        }
+    }
+}
+
+struct WaqarShareItem: Equatable, Identifiable {
+    let id: String
+    let text: String
+    /// Surah and ayah number, for Quran text only.
+    let reference: String?
+    let isQuran: Bool
+}
+
+enum WaqarShareContent {
+    /// The approved «يوم الجمعة» reminder (config/WAQAR_NOTIFICATION_COPY_AR.json, id "friday").
+    static let fridayNote = "اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."
+
+    /// Hisn al-Muslim duas chosen for the cards, after the Quran duas.
+    static let duaIDs = ["WUDU_AFTER_H14", "MOSQUE_ENTRY_H20", "DISTRESS_H123", "DISTRESS_H124",
+                         "DISTRESS_H125", "RAIN_H172", "IFTAR_H176", "IFTAR_H177"]
+
+    static let dhikrIDs = ["WAKE_H1", "WAKE_H3", "AFTER_PRAYER_H69_4", "AFTER_PRAYER_H72", "AFTER_PRAYER_H73",
+                           "MORNING_H78", "MORNING_H81", "MORNING_H83", "MORNING_H86", "MORNING_H87",
+                           "MORNING_H88", "MORNING_H91", "MORNING_H92", "MORNING_H93", "MORNING_H94",
+                           "MORNING_H95", "MORNING_H96", "MORNING_H98", "EVENING_H97", "SLEEP_H104",
+                           "SLEEP_H105", "SLEEP_H108"]
+
+    /// Friday: the salawat, the dua of the people of the cave, then the Quran duas.
+    static let fridayDhikrID = "MORNING_H98"
+    static let kahfDua = WaqarVerseKey(surah: 18, ayah: 10)
+
+    @MainActor
+    static func items(for kind: WaqarShareKind, library: WaqarQuranLibrary, adhkar: AdhkarCatalog?) -> [WaqarShareItem] {
+        let byID = Dictionary((adhkar?.entries ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func hisn(_ ids: [String]) -> [WaqarShareItem] {
+            ids.compactMap { id in
+                byID[id].flatMap(spokenText).map { WaqarShareItem(id: id, text: $0, reference: nil, isQuran: false) }
+            }
+        }
+        func quran(_ keys: [WaqarVerseKey]) -> [WaqarShareItem] {
+            keys.compactMap { key in
+                guard let verse = library.verse(key) else { return nil }
+                return WaqarShareItem(id: "\(key.surah):\(key.ayah)",
+                                      text: WaqarQuranLibrary.displayText(verse.uthmaniText),
+                                      reference: "\(library.surahTitle(key.surah)) · \(WaqarArabic.digits(key.ayah))",
+                                      isQuran: true)
+            }
+        }
+        switch kind {
+        case .ayah: return quran(WaqarDailyContent.verses)
+        case .dua: return quran(WaqarDailyContent.quranDuas) + hisn(duaIDs)
+        case .friday: return hisn([fridayDhikrID]) + quran([kahfDua] + WaqarDailyContent.quranDuas)
+        case .dhikr: return hisn(dhikrIDs)
+        }
+    }
+
+    /// The words to say, without harakat, or nil when the entry may not be shown.
+    /// Keeps only what is inside the source's (( )) markers, so notes on how many times stay out.
+    static func spokenText(_ item: AdhkarItem) -> String? {
+        guard item.mayPublish(verifiedQuranCorpus: false) else { return nil }
+        let raw: String
+        if let body = item.bodyAr {
+            raw = body
+        } else if let segments = item.segments, segments.allSatisfy({ $0.text != nil }) {
+            raw = segments.compactMap(\.text).joined(separator: " ")
+        } else {
+            return nil
+        }
+        var text = raw
+        if let open = raw.range(of: "(("),
+           let close = raw.range(of: "))", range: open.upperBound..<raw.endIndex) {
+            text = String(raw[open.upperBound..<close.lowerBound])
+        }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("("), text.hasSuffix(")") {
+            text = String(text.dropFirst().dropLast()).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        text = text.replacingOccurrences(of: #"\s+،"#, with: "،", options: .regularExpression)
+        text = text.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+        return text.isEmpty ? nil : withoutHarakat(text)
+    }
+
+    /// Removes the harakat, tanween, sukun and dagger alif (U+064B–U+0652, U+0670).
+    static func withoutHarakat(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            !(0x064B...0x0652).contains($0.value) && $0.value != 0x0670
+        }))
+    }
+
+    /// The text size as a share of the card width: shorter texts are larger, Quran text is larger
+    /// because the mushaf font is small. Counts UTF-16 units like the review pages did.
+    static func textSize(for item: WaqarShareItem, base: Double) -> Double {
+        let fit = max(0.6, min(1.4, (42.0 / Double(max(item.text.utf16.count, 1))).squareRoot()))
+        return base * 1.15 * fit * (item.isQuran ? 1.45 : 1) / 100
+    }
+
+    /// Where the list starts today: the same day rotation as «آية اليوم».
+    @MainActor
+    static func todayIndex(count: Int, now: Date, timeZone: TimeZone) -> Int {
+        guard count > 0 else { return 0 }
+        return WaqarDailyContent.dayIndex(now, timeZone: timeZone) % count
+    }
+}

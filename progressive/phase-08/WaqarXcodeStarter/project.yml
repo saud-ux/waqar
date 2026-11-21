@@ -129,6 +129,9 @@ targets:
     - path: App/Services/WaqarWidgetSnapshotBuilder.swift
     # D61: the Umrah step and round state machine (no UI, Foundation only).
     - path: App/Screens/Umrah/WaqarUmrahProgress.swift
+    # D90: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
+    - path: App/Services/WaqarDailyContent.swift
+    - path: App/Services/WaqarShareContent.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite

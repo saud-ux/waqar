@@ -347,6 +347,27 @@ final class WaqarUITests: XCTestCase {
         XCTAssertFalse(app.segmentedControls["calendar.offset"].exists)
     }
 
+    /// D90: «المزيد ← بطاقات للمشاركة» shows a story card for each kind, with the share actions.
+    func testShareCardsShowEachKindWithShareActions() {
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let row = app.buttons["more.shareCards"]
+        reveal(row)
+        row.tap()
+        let preview = element("share.preview")
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        snapshot("50-share-ayah")
+        for (title, name) in [("دعاء", "51-share-dua"), ("يوم الجمعة", "52-share-friday"), ("ذكر", "53-share-dhikr")] {
+            app.segmentedControls["share.kind"].buttons[title].tap()
+            XCTAssertTrue(preview.waitForExistence(timeout: 5), title)
+            snapshot(name)
+        }
+        XCTAssertTrue(app.buttons["share.sheet"].exists)
+        XCTAssertTrue(app.buttons["share.copy"].exists)
+        XCTAssertFalse(app.buttons["share.instagram"].exists, "hidden until the Meta App ID is set")
+    }
+
     func testWidgetDeepLinksOpenTheirTabs() {
         launch()
         XCTAssertTrue(navigationIsReady())
