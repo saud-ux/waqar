@@ -22,6 +22,8 @@ final class WaqarRouter: ObservableObject {
     @Published var showPrayerTimes = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
     @Published var dailyDuaSelection: WaqarDuaSelection?
+    /// A share page opened from outside More, e.g. the Friday reminder's button (D99).
+    @Published var shareRequest: WaqarShareKind?
     /// The mushaf route the Quran tab opens on (D21), from the saved reading position; nil while the
     /// official text is unavailable. Set by the root view, which owns the session and the library.
     var quranTabHome: (() -> QuranRoute?)?
@@ -47,6 +49,19 @@ final class WaqarRouter: ObservableObject {
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { quranRoute = route }
+    }
+
+    /// Opens «بطاقات للمشاركة» in More with `kind` chosen.
+    func openShare(_ kind: WaqarShareKind) {
+        tab = .more
+        showPrayerTimes = false
+        shareRequest = kind
+    }
+
+    /// Opens the mushaf at `route` in the Quran tab.
+    func openQuran(_ route: QuranRoute) {
+        tab = .quran
+        quranRoute = route
     }
 
     func open(_ url: URL, readingPosition: WaqarQuranReadingPosition?) {

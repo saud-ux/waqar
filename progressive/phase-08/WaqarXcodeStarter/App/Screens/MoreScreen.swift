@@ -60,6 +60,9 @@ struct MoreScreen: View {
             .navigationDestination(isPresented: $router.showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
+            .navigationDestination(item: $router.shareRequest) { kind in
+                WaqarShareScreen(initialKind: kind)
+            }
         }
     }
 

@@ -24,7 +24,7 @@ struct WaqarShareScreen: View {
     @AppStorage(WaqarShareFont.storageKey) private var fontChoice = WaqarShareFont.system.rawValue
     @AppStorage("waqar.share.template") private var templateID = WaqarShareTemplates.available.first?.id ?? ""
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
-    @State private var kind: WaqarShareKind = .ayah
+    @State private var kind: WaqarShareKind
     @State private var offset = 0
     /// The template is what the owner cares about most (2026-11-21, D96), so it opens first.
     @State private var panel: Panel = .template
@@ -32,6 +32,10 @@ struct WaqarShareScreen: View {
     @State private var sheetImage: WaqarSheetImage?
     @State private var notice: String?
     private typealias P = WaqarHorizonPalette
+
+    init(initialKind: WaqarShareKind = .ayah) {
+        _kind = State(initialValue: initialKind)
+    }
 
     private var templates: [WaqarShareTemplate] { WaqarShareTemplates.available }
     private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }

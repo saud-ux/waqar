@@ -101,6 +101,8 @@ public final class WaqarLocalNotificationAdapter {
             // Only the adhan notice carries the chosen adhan clip (D59, D60).
             body.sound = item.kind == .adhan ? adhanSound.notificationSound : .default
             body.threadIdentifier = "waqar.\(item.kind.rawValue)"
+            // D99: the Friday reminder offers «شارك بطاقة الجمعة» and «افتح سورة الكهف».
+            if item.kind == .friday { body.categoryIdentifier = WaqarNotificationIDs.fridayCategory }
             // Absolute moment, expressed in the prayer location's zone. iOS delivers it close to
             // that time but does not guarantee to-the-second delivery in every system state.
             var components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: item.date)
@@ -118,4 +120,11 @@ public final class WaqarLocalNotificationAdapter {
             $0.identifier.hasPrefix(WaqarNoticePlanner.ownedPrefix)
         }.map(\.identifier))
     }
+}
+
+/// Identifiers of the notification buttons (D99). The app registers them at launch.
+enum WaqarNotificationIDs {
+    static let fridayCategory = "waqar.friday"
+    static let shareFridayCard = "waqar.friday.share"
+    static let openKahf = "waqar.friday.kahf"
 }
