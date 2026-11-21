@@ -353,7 +353,7 @@ struct WaqarShareScreen: View {
             }
             iconButton("doc.on.doc", label: "نسخ النص", id: "share.copy") {
                 UIPasteboard.general.string = [item.text, item.reference].compactMap { $0 }.joined(separator: "\n")
-                show("انتسخ النص")
+                show("تم نسخ النص")
             }
         }
         .padding(.horizontal, 16)
