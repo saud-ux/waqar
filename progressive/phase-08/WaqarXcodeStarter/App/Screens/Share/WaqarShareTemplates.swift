@@ -38,9 +38,10 @@ struct WaqarShareTemplate: Identifiable {
     var brandShadow = false
     /// Distance of «وقار» from the bottom, as a share of the card width.
     var brandBottom: CGFloat = 17
-    /// False until the owner confirms the photo's source and rights (D85). App Store builds hide
-    /// such templates; Debug and TestFlight builds show them for review.
-    var rightsConfirmed = false
+    /// The owner owns the rights to every current photo (D107), so this defaults to true. A future
+    /// template from an unconfirmed source must set it false: App Store builds hide those, while
+    /// Debug and TestFlight builds show them for review.
+    var rightsConfirmed = true
 
     var imageName: String { "ShareBackground-" + id }
 }
