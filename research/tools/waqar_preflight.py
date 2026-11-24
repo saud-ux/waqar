@@ -40,7 +40,7 @@ except Exception as exc: errors.append(f'Cannot inspect audio catalog: {exc}')
 
 try:
     data = (root/'14_APPROVED_NOTIFICATIONS_AR.md').read_text(encoding='utf-8-sig')
-    check('حان موعد الإقامة، الصلاة الصلاة.' in data, 'Iqama wording not final')
+    check('حان موعد إقامة الصلاة' in data, 'Iqama wording not final')
     check('إقامة صلاة {prayer_name}' in data, 'Iqama title not final')
 except Exception as exc: errors.append(f'Cannot inspect approved notification copy: {exc}')
 

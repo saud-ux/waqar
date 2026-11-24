@@ -11,7 +11,7 @@ import Foundation
         precondition(renderer.catalog.notifications.count == 10)
         let iqama = try renderer.render(id: "iqama", fields: ["prayer_name":"المغرب"])
         precondition(iqama.title == "إقامة صلاة المغرب")
-        precondition(iqama.body == "حان موعد الإقامة، الصلاة الصلاة.")
+        precondition(iqama.body == "حان موعد إقامة الصلاة")
         let adhan = try renderer.render(id: "adhan", fields: ["prayer_name":"الفجر", "city_name":"الرياض"])
         precondition(adhan.body == "دخل وقت الصلاة في الرياض. تقبّل الله طاعتك.")
         let unknownCity = try renderer.render(id: "iftar", fields: [:])

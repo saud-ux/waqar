@@ -74,7 +74,7 @@ final class NotificationCopyOnDeviceTests: XCTestCase {
 
     func testIqamaCopyIsExactAndHasNoSettingsWording() throws {
         let iqama = try XCTUnwrap(try plan().first { $0.kind == .iqama })
-        XCTAssertEqual(iqama.body, "حان موعد الإقامة، الصلاة الصلاة.")
+        XCTAssertEqual(iqama.body, "حان موعد إقامة الصلاة")
         XCTAssertTrue(iqama.title.hasPrefix("إقامة صلاة "))
         XCTAssertFalse(iqama.body.contains("إعداداتك"))
     }

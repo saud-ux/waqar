@@ -1,7 +1,7 @@
 ﻿id,النوع,العنوان,النص,السبب/الوقت
 adhan,الأذان,حان وقت صلاة {prayer_name},دخل وقت الصلاة في {city_name}. تقبّل الله طاعتك.,event:prayer_entry
 before_prayer,قبل الصلاة,اقترب وقت صلاة {prayer_name},تبقّى {time_remaining} على الأذان.,offset_before_prayer
-iqama,الإقامة,إقامة صلاة {prayer_name},حان موعد الإقامة، الصلاة الصلاة.,user_configured_iqama
+iqama,الإقامة,إقامة صلاة {prayer_name},حان موعد إقامة الصلاة,user_configured_iqama
 after_prayer,بعد الصلاة,أذكار بعد الصلاة,تذكير بأذكار ما بعد صلاة {prayer_name}.,offset_after_prayer_entry
 morning_adhkar,أذكار الصباح,أذكار الصباح,ابدأ يومك بذكر الله وقراءة أذكار الصباح.,preferred_morning_window
 evening_adhkar,أذكار المساء,أذكار المساء,خصّص وقتًا لذكر الله هذا المساء.,preferred_evening_window

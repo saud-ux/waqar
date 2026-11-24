@@ -88,7 +88,7 @@ Do not move `progressive/` folders. `project.yml` references `../../phase-02` �
 python -X utf8 scripts/check_repo_hygiene.py
 ```
 
-The 10 Arabic notification texts are used **verbatim**. For example, the iqama notification has title `إقامة صلاة {prayer_name}` and body `حان موعد الإقامة، الصلاة الصلاة.`
+The 10 Arabic notification texts are used **verbatim**. For example, the iqama notification has title `إقامة صلاة {prayer_name}` and body `حان موعد إقامة الصلاة`
 
 ## Branches in flight (stacked, not merged)
 

@@ -28,7 +28,7 @@ check(len(n)==10 and len(set(x.get('id') for x in n))==10,'Exactly 10 distinct a
 expected_ids=['adhan','before_prayer','iqama','after_prayer','morning_adhkar','evening_adhkar','daily_quran','last_third','friday','iftar']
 check([x.get('id') for x in n]==expected_ids,'Notification IDs and sequence stable')
 by_id={x.get('id'):x for x in n}
-check(by_id.get('iqama',{}).get('title')=='إقامة صلاة {prayer_name}' and by_id.get('iqama',{}).get('body')=='حان موعد الإقامة، الصلاة الصلاة.','Approved iqama copy exact')
+check(by_id.get('iqama',{}).get('title')=='إقامة صلاة {prayer_name}' and by_id.get('iqama',{}).get('body')=='حان موعد إقامة الصلاة','Approved iqama copy exact')
 check('إعداداتك' not in str(by_id.get('iqama',{})), 'No technical configuration language in Iqama message')
 for x in n:
     try:

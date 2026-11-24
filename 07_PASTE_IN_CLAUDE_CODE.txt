@@ -31,7 +31,7 @@ Carry out the master prompt; don't stop at planning or aesthetic mockups. Implem
 
 All original PNG/JPEG/SVG images are physically included in the same project folder. Open 00_OPEN_FIRST_VISUAL_GUIDE.md and inspect referenced image files, rather than guessing their contents.
 
-IMPORTANT latest owner decisions: initial Home shown immediately; two-stage permission path While Using/Always + manual city; five named Quran reciters and two named adhan voices; per-day adhkar reset with retained history; user-confirmed khatma only; one performed-only prayer tracking field; offline core and optional audio downloads; exact ten notification copies with Iqama body “حان موعد الإقامة، الصلاة الصلاة.” Read both config JSON files, implement and test them. Do not alter the approved C Light icon/colors/screens.
+IMPORTANT latest owner decisions: initial Home shown immediately; two-stage permission path While Using/Always + manual city; five named Quran reciters and two named adhan voices; per-day adhkar reset with retained history; user-confirmed khatma only; one performed-only prayer tracking field; offline core and optional audio downloads; exact ten notification copies with Iqama body “حان موعد إقامة الصلاة” Read both config JSON files, implement and test them. Do not alter the approved C Light icon/colors/screens.
 
 
 NEW VERIFIED SOURCE RESEARCH (2026-10-26): Before any Quran/adhan/adhkar/prayer-data implementation read research/WAQAR_RESEARCH_SOURCES_AR.md, research/CLAUDE_CODE_SOURCE_INTEGRATION_EN.md, research/WAQAR_AUDIO_SOURCE_CATALOG.json and research/CONTENT_CLEARANCE_TEMPLATE.csv. Treat missing license clearance as blocking media inclusion. Do not assume an available website download permits app redistribution. No MP3 assets are included.

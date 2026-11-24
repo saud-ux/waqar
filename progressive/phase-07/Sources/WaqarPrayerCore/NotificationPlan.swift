@@ -129,7 +129,7 @@ public struct WaqarNoticePlanner: Sendable {
         case .beforePrayer:
             return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.preAdhanMinutes)) على الأذان.")
         case .iqama:
-            return ("إقامة صلاة \(p)", "حان موعد الإقامة، الصلاة الصلاة.")
+            return ("إقامة صلاة \(p)", "حان موعد إقامة الصلاة")
         case .afterPrayer:
             return ("أذكار بعد الصلاة", "تذكير بأذكار ما بعد صلاة \(p).")
         case .morningAdhkar:

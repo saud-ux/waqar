@@ -49,7 +49,7 @@
       "id": "iqama",
       "category_ar": "الإقامة",
       "title": "إقامة صلاة {prayer_name}",
-      "body": "حان موعد الإقامة، الصلاة الصلاة.",
+      "body": "حان موعد إقامة الصلاة",
       "trigger": "user_configured_iqama",
       "variables": [
         "prayer_name"

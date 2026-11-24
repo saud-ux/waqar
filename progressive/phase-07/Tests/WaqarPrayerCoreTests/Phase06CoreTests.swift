@@ -302,7 +302,7 @@ final class Phase06CoreTests: XCTestCase {
                                                 notificationsAuthorized: true, now: clock("2026-10-26", 0, 0, riyadh))
         XCTAssertEqual(notices.map(\.date), [clock("2026-10-26", 12, 25, riyadh), clock("2026-10-26", 15, 30, riyadh)])
         XCTAssertEqual(notices.map(\.title), ["إقامة صلاة الظهر", "إقامة صلاة العصر"])
-        XCTAssertTrue(notices.allSatisfy { $0.body == "حان موعد الإقامة، الصلاة الصلاة." && !$0.body.contains("حسب إعداداتك") })
+        XCTAssertTrue(notices.allSatisfy { $0.body == "حان موعد إقامة الصلاة" && !$0.body.contains("حسب إعداداتك") })
     }
 
     // MARK: Notification authorization and the adhan-only default (F1, F2)

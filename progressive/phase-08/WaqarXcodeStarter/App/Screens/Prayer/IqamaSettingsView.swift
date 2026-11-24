@@ -129,7 +129,7 @@ struct IqamaSettingsView: View {
                 .foregroundStyle(Color(hex: 0x6B6B6B))
                 Text(rule == nil ? "لن يصلك إشعار لـ" + prayer.arabicName : "إقامة صلاة " + prayer.arabicName)
                     .font(.subheadline.weight(.bold))
-                Text(rule == nil ? "شغّل التذكير من تحت" : "حان موعد الإقامة، الصلاة الصلاة.")
+                Text(rule == nil ? "شغّل التذكير من تحت" : "حان موعد إقامة الصلاة")
                     .font(.footnote)
                     .foregroundStyle(Color(hex: 0x333333))
             }
@@ -159,7 +159,7 @@ struct IqamaSettingsView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("إقامة صلاة " + prayer.arabicName).font(.subheadline.weight(.bold))
-                Text("حان موعد الإقامة، الصلاة الصلاة.").font(.caption).opacity(0.7)
+                Text("حان موعد إقامة الصلاة").font(.caption).opacity(0.7)
             }
             Spacer(minLength: 4)
             Text(time(iqama(prayer)))

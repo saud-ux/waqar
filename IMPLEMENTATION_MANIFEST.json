@@ -15,7 +15,7 @@
   "entrypoint": "START_HERE.md",
   "developer_handoff": "07_PASTE_IN_CLAUDE_CODE.txt",
   "logic_tests": "bash progressive/run_phase_05_checks.sh",
-  "approved_adhan_copy": "حان موعد الإقامة، الصلاة الصلاة.",
+  "approved_adhan_copy": "حان موعد إقامة الصلاة",
   "new_contents": [
     "progressive/PHASED_ROADMAP.json",
     "progressive/phase_01_preflight.py",
