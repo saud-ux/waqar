@@ -59,7 +59,8 @@ struct QiblaScreen: View {
         return (deviation > 0 ? "استدر يمينًا " : "استدر يسارًا ") + degrees
     }
 
-    /// nil while the live guidance works: the «أمسك الهاتف مستويًا…» card was removed (owner, 2026-11-19, D81).
+    /// nil while the live guidance works: the «أمسك الهاتف مستويًا…» card was removed (owner, 2026-11-19, D81),
+    /// and so was «المحاذاة تقريبية…» once aligned (owner, 2026-11-24, D84).
     private var statusExplanation: String? {
         guard bearing != nil else { return "اختر مدينتك أو فعّل الموقع من إعدادات الصلاة." }
         if !CLLocationManager.headingAvailable() {
@@ -68,7 +69,6 @@ struct QiblaScreen: View {
         if accurateHeading == nil {
             return "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
         }
-        if aligned { return "المحاذاة تقريبية وقد تتأثر بالمجالات المغناطيسية." }
         return nil
     }
 
