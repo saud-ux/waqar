@@ -121,9 +121,16 @@ final class WaqarUITests: XCTestCase {
         let quranButton = app.buttons["home.tab.quran"]
         XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "floating Quran tab accessible")
         quranButton.tap()
+        // The Quran tab opens on the mushaf (D21), which keeps the tab bar out of the page (D83);
+        // its menu button leads to the Quran hub, where the native tab bar returns.
+        let hub = app.buttons["reader.hub"]
+        XCTAssertTrue(hub.waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
+        let hiddenTab = app.tabBars.buttons["الأذكار"]
+        XCTAssertFalse(hiddenTab.exists && hiddenTab.isHittable, "the mushaf hides the tab bar (D83)")
+        hub.tap()
         let adhkarTab = app.tabBars.buttons["الأذكار"]
         XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10),
-                      "native tab bar returns on Quran screen")
+                      "native tab bar returns on the Quran hub")
         adhkarTab.tap()
         XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10),
                       "native tab switches to adhkar")
