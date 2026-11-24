@@ -1,0 +1,326 @@
+<title>وقار — رمضان خلال الشهر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700;800&family=Rubik:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap">
+<style>
+/* Layout: brief, then the approved before-Ramadan screen and four during-Ramadan options as scrollable phone frames. */
+
+
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;--chip:#E2DACB;
+ --navy:#0F1630;--navy2:#141D42;--sky:#24346B;--cream:#FFF6E2;--soft:#C9BFA8;--gold:#E9C97E;--gold2:#C9A25A;--line:rgba(227,201,149,.16);
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif;--naskh:"Amiri","Geeza Pro",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1720px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,34px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:68ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.mode{display:inline-flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px;align-self:flex-start}
+.mode button{font:600 15px var(--text);border:0;background:transparent;color:var(--fg);padding:8px 18px;border-radius:10px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--pick);color:var(--pick-on)}
+.mode button:focus-visible{outline:3px solid #C9A25A;outline-offset:2px}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 22px;max-width:1060px;margin:0 auto}
+figure{margin:0;width:316px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figcaption span.now{background:var(--chip);color:var(--fg)}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center;max-width:300px}
+
+/* phone + shared night look */
+.ph{width:300px;max-width:100%;height:640px;border-radius:42px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(20,25,50,.3);position:relative;font-size:12px;line-height:1.5;background:var(--navy);color:var(--cream)}
+.scr{height:100%;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;position:relative;background:radial-gradient(140% 45% at 50% 0%,var(--sky) 0%,var(--navy2) 50%,var(--navy) 85%)}
+.scr::-webkit-scrollbar{display:none}
+.scr>*{flex-shrink:0;position:relative}
+.sb{direction:ltr;display:flex;justify-content:space-between;align-items:center;padding:12px 24px 2px;font:600 13px var(--num)}
+.sb i{font-style:normal;letter-spacing:1px;font-size:11px}
+.nav{display:flex;align-items:center;padding:2px 12px 6px}
+.nav b{position:absolute;left:0;right:0;text-align:center;font-size:14px;pointer-events:none}
+.bk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:rgba(255,255,255,.1)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 6%,#fff 50%,transparent),radial-gradient(1px 1px at 30% 3%,#fff 50%,transparent),radial-gradient(1.4px 1.4px at 72% 5%,#F6E4B5 50%,transparent),radial-gradient(1px 1px at 88% 12%,#fff 50%,transparent),radial-gradient(1px 1px at 52% 1.5%,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 8% 16%,#F6E4B5 50%,transparent),radial-gradient(1px 1px at 92% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 20% 28%,#fff 50%,transparent),radial-gradient(1px 1px at 80% 30%,#F6E4B5 50%,transparent);opacity:.75}
+.hero{text-align:center;padding:14px 10px 16px}
+.crescent{border-radius:50%;margin:0 auto;box-shadow:-14px 6px 0 0 var(--gold);transform:translateX(10px);filter:drop-shadow(0 0 14px rgba(233,201,126,.45))}
+h2{font:800 30px/1.3 var(--head);margin:0;color:var(--cream)}
+.sub{font-size:11px;color:var(--soft);margin-top:2px}
+.units{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.u{width:54px;padding:6px 0;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(227,201,149,.35)}
+.u b{display:block;font:600 20px var(--num);color:var(--gold)}.u small{font-size:10px;color:var(--soft)}
+.lbl{font:700 11px var(--text);color:var(--gold);margin-top:10px}
+.big{font:600 40px/1.1 var(--num);color:var(--cream);direction:ltr;margin-top:4px}
+.bar{height:5px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.1)}.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);padding:6px 6px 0}
+.body{display:flex;flex-direction:column;gap:12px;padding:0 12px 22px}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(227,201,149,.2);border-radius:20px;padding:14px;position:relative}
+.ttl{font:700 14px var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--gold)}
+.ttl small{font:500 11px var(--text);color:var(--soft)}
+.seg{display:flex;border-radius:10px;padding:3px;gap:3px;background:rgba(255,255,255,.07);margin-top:10px}
+.seg span{flex:1;text-align:center;padding:4px 0;border-radius:8px;font-weight:600;font-size:11.5px}
+.seg span.on{background:var(--gold);color:var(--navy2)}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 0}
+.ck+.ck{border-top:1px solid var(--line)}
+.bx{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700;border:1.5px solid rgba(227,201,149,.5)}
+.bx.on{background:var(--gold);border-color:var(--gold);color:var(--navy2)}
+.ck b{display:block;font-size:12.5px}.ck small{font-size:10.5px;color:var(--soft)}
+.wd{display:flex;align-items:center;gap:10px;margin-top:12px}.wd>div{flex:1}.wd b{display:block;font-size:12.5px}.wd small{font-size:10.5px;color:var(--soft)}
+.btn{font:700 12px var(--text);padding:6px 16px;border-radius:999px;flex:none;background:var(--gold);color:var(--navy2)}
+.note-s{font-size:11px;color:var(--soft);margin-top:10px}
+.duaC{text-align:center;padding:18px 14px;border-radius:20px;background:linear-gradient(180deg,rgba(233,201,126,.12),rgba(233,201,126,.03));border:1px solid rgba(227,201,149,.3)}
+.duaC small{display:block;font:700 11px var(--text);color:var(--gold);margin-bottom:2px}
+.dua{font:700 15.5px/2 var(--naskh);color:var(--cream)}
+.during .pre{display:none!important}
+body:not(.during) .dur{display:none!important}
+svg{display:block}
+
+/* a1: deeper sky with a mosque skyline and one big count */
+.a1 .hero{padding:10px 10px 0}
+.a1 .crescent{width:84px;height:84px;box-shadow:-18px 8px 0 0 var(--gold);transform:translateX(12px)}
+.a1 .hero .glow{position:absolute;top:10px;left:50%;width:180px;height:180px;margin-left:-90px;border-radius:50%;background:radial-gradient(circle,rgba(233,201,126,.22),rgba(233,201,126,0) 65%)}
+.a1 .count{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:10px}
+.a1 .count b{font:700 56px/1 var(--num);color:var(--gold)}
+.a1 .count span{font:700 15px var(--head)}
+.a1 .count2{font:500 12px var(--num);color:var(--soft);direction:rtl}
+.a1 .skyline{margin-top:14px;width:100%}
+
+
+.wall{max-width:1060px;margin:0 auto}
+.mini{font-size:10px;color:var(--soft)}
+.skyline{display:block}
+.hero2{text-align:center;padding:8px 10px 0;position:relative}
+.hero2 .crescent{width:48px;height:48px;box-shadow:-11px 5px 0 0 var(--gold);transform:translateX(8px);margin-bottom:6px}
+.hero2 h2{font-size:24px}
+.cd{margin-top:8px}
+.cd .lbl{margin-top:0}
+.cd .big{font-size:38px}
+.tag{display:inline-block;font:700 9px var(--text);border-radius:6px;padding:0 5px;line-height:1.6}
+.tag.g{background:var(--gold);color:var(--navy2)}
+.tag.o{border:1px solid rgba(227,201,149,.5);color:var(--gold)}
+
+/* B1: one row of prayer chips under the countdown */
+.chips{display:flex;gap:4px;margin:12px 0 0}
+.chip{flex:1;border-radius:12px;padding:5px 0 6px;background:rgba(255,255,255,.06);border:1px solid rgba(227,201,149,.18);text-align:center;position:relative}
+.chip b{display:block;font:600 10.5px var(--text);color:var(--soft)}
+.chip span{display:block;font:600 12px var(--num);color:var(--cream)}
+.chip i{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.chip.key{border-color:rgba(233,201,126,.55)}
+.chip.next{background:var(--gold);border-color:var(--gold)}
+.chip.next b,.chip.next span{color:var(--navy2)}
+.track{position:relative;height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin:12px 6px 0}
+.track i{position:absolute;inset:0 0 0 auto;border-radius:5px;background:linear-gradient(270deg,var(--gold),var(--gold2))}
+.track em{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px -6.5px 0 0;border-radius:50%;background:#FFE3A6;box-shadow:0 0 10px rgba(255,227,166,.8)}
+
+/* B2: the day as an arc */
+.arcbox{position:relative;margin:4px 0 0}
+.arcbox svg{width:100%;height:auto}
+.arcbox .mid{position:absolute;left:0;right:0;top:70px;text-align:center}
+
+/* B3: prayer list card */
+.plist .row{display:flex;align-items:center;gap:8px;padding:7px 4px}
+.plist .row+.row{border-top:1px solid var(--line)}
+.plist .row b{font-size:12.5px;flex:1;display:flex;align-items:center;gap:6px}
+.plist .row>span{font:600 13px var(--num)}
+.plist .row.next{background:rgba(233,201,126,.12);border-radius:10px;border-top-color:transparent}
+.plist .row.next b,.plist .row.next>span{color:var(--gold)}
+.plist .row.next+.row{border-top-color:transparent}
+.plist .row.past b,.plist .row.past>span{opacity:.55}
+.plist .row b .tag{font:700 9px var(--text)}
+
+/* B4: suhoor and iftar tiles */
+.tiles{display:flex;gap:8px;margin-top:12px}
+.tile{flex:1;border-radius:18px;padding:10px 10px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(227,201,149,.2);text-align:start}
+.tile.on{background:linear-gradient(160deg,rgba(233,201,126,.22),rgba(233,201,126,.06));border-color:rgba(233,201,126,.6)}
+.tile small{display:block;font:600 10.5px var(--text);color:var(--soft)}
+.tile b{display:block;font:600 22px var(--num);color:var(--cream);margin-top:2px}
+.tile .cdn{font:600 12px var(--num);color:var(--gold);direction:ltr;text-align:right}
+.strip{display:flex;justify-content:space-between;margin-top:10px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.04)}
+.strip div{text-align:center;flex:1}
+.strip div b{display:block;font:600 10px var(--text);color:var(--soft)}
+.strip div span{font:600 11.5px var(--num)}
+.strip div.next b,.strip div.next span{color:var(--gold)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="sky" viewBox="0 0 300 54"><path d="M0 54 V40 H34 V32 H46 V40 H64 V28 C64 20 74 14 80 12 C86 14 96 20 96 28 V40 H112 V16 H116 V6 L118 2 L120 6 V16 H124 V40 H150 V30 C150 20 162 14 170 12 C178 14 190 20 190 30 V40 H214 V34 H228 V40 H254 V22 H258 V12 L260 8 L262 12 V22 H266 V40 H300 V54 Z" fill="#0A1026"/><g fill="#FFE7A8" opacity=".7"><rect x="76" y="30" width="3" height="5"/><rect x="82" y="30" width="3" height="5"/><rect x="166" y="32" width="3" height="5"/><rect x="172" y="32" width="3" height="5"/></g></symbol>
+ </defs>
+</svg>
+
+<template id="top"><div class="sb"><span>2:20</span><i>●●● 5G ▮</i></div><div class="nav"><span class="bk">›</span><b>رمضان</b></div></template>
+<template id="skyline"><svg class="skyline" viewBox="0 0 300 54" preserveAspectRatio="none" width="100%" height="54" aria-hidden="true"><use href="#sky"/></svg></template>
+<template id="title"><div class="crescent"></div><h2>رمضان مبارك</h2><div class="sub">اليوم <span class="num">١٢</span> من رمضان</div></template>
+<template id="cards">
+ <div class="card">
+  <div class="ttl">يومك</div>
+  <div class="ck"><span class="bx on">✓</span><div><b>صيام اليوم</b><small>يُستخدم لتذكير الإفطار</small></div></div>
+  <div class="ck"><span class="bx"></span><div><b>صلاة التراويح</b><small>تسجيل لك فقط</small></div></div>
+  <div class="ck"><span class="bx"></span><div><b>ورد اليوم من القرآن</b><small>يحسب في خطة الختمة</small></div></div>
+ </div>
+ <div class="card">
+  <div class="ttl">خطة الختمة<small><span class="num">٢٠</span> صفحة يوميًا</small></div>
+  <div class="seg"><span class="on">ختمة</span><span>ختمتان</span><span>ثلاث</span></div>
+  <div class="wd"><div><b>ورد اليوم: الصفحات <span class="num">٢٢١–٢٤٠</span></b><small>أنت على الخطة، بارك الله فيك.</small></div><span class="btn">ابدأ</span></div>
+  <div class="bar" style="margin-top:10px"><i style="width:37%"></i></div>
+ </div>
+ <div class="duaC"><small>دعاء الإفطار</small><div class="dua">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div></div>
+</template>
+
+<div class="wrap" dir="rtl" lang="ar">
+ <header>
+  <h1>رمضان: خلال الشهر</h1>
+  <p>«أ١» معتمد لما قبل رمضان. هذي أربعة تصاميم لصفحة رمضان خلال الشهر بنفس أسلوبه (الهلال والمساجد والذهبي)، وكلها فيها عدّاد الصيام والصلوات الخمس. المثال الساعة ٢:٢٠ العصر في اليوم ١٢، يعني الصلاة الجاية العصر والإفطار بعد ٣ ساعات و٤٢ دقيقة.</p>
+ </header>
+
+ <div class="wall">
+  <figure>
+   <figcaption><span class="now">أ١</span>قبل رمضان (معتمد)</figcaption>
+   <div class="ph a1"><div class="scr">
+    <div class="stars"></div>
+    <div class="sb"><span>7:01</span><i>●●● 5G ▮</i></div><div class="nav"><span class="bk">›</span><b>رمضان</b></div>
+    <div class="hero">
+     <div class="glow"></div>
+     <div class="crescent" style="margin-bottom:12px"></div>
+     <h2>رمضان كريم</h2>
+     <div class="sub">رمضان <span class="num">١٤٤٨</span> هـ · يبدأ <span class="num">٨</span> فبراير <span class="num">٢٠٢٧</span></div>
+     <div class="count"><b class="num">٧٥</b><span>يومًا</span></div><div class="count2"><span class="num">٤</span> ساعات · <span class="num">٥٨</span> دقيقة · <span class="num">١٧</span> ثانية</div>
+     <div data-t="skyline"></div>
+    </div>
+    <div class="body" style="background:#0A1026;padding-top:12px">
+     <div class="card"><div class="ttl">خطة الختمة<small><span class="num">٢٠</span> صفحة يوميًا</small></div><div class="seg"><span class="on">ختمة</span><span>ختمتان</span><span>ثلاث</span></div><div class="note-s">يُقسَّم المصحف على أيام رمضان، ويظهر ورد كل يوم هنا عند دخول الشهر.</div></div>
+     <div class="duaC"><small>دعاء الإفطار</small><div class="dua">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div></div>
+    </div>
+   </div></div>
+   <p>اللي اعتمدته، للمرجع.</p>
+  </figure>
+
+  <!-- B1 -->
+  <figure>
+   <figcaption><span>خ١</span>العدّاد وصف الصلوات</figcaption>
+   <div class="ph a1"><div class="scr">
+    <div class="stars"></div>
+    <div data-t="top"></div>
+    <div class="hero2">
+     <div data-t="title"></div>
+     <div class="cd"><div class="lbl">يبقى على الإفطار</div><div class="big num">03:42:15</div></div>
+     <div class="track"><i style="width:68%"></i><em style="right:68%"></em></div>
+     <div style="display:flex;justify-content:space-between" class="mini"><span style="margin:3px 6px 0">السحور انتهى <span class="num">٥:٠٨</span></span><span style="margin:3px 6px 0">الإفطار <span class="num">٦:٠٢</span></span></div>
+     <div class="chips" style="margin-top:16px">
+      <div class="chip key"><i class="tag o">السحور</i><b>الفجر</b><span>٥:٠٨</span></div>
+      <div class="chip"><b>الظهر</b><span>١٢:١٥</span></div>
+      <div class="chip next"><b>العصر</b><span>٣:٣٣</span></div>
+      <div class="chip key"><i class="tag g">الإفطار</i><b>المغرب</b><span>٦:٠٢</span></div>
+      <div class="chip"><b>العشاء</b><span>٧:٣٢</span></div>
+     </div>
+     <div data-t="skyline"></div>
+    </div>
+    <div class="body" style="background:#0A1026;padding-top:12px"><div data-t="cards"></div></div>
+   </div></div>
+   <p>عدّاد الإفطار وتحته شريط الصيام من الفجر للمغرب. بعده صف الصلوات الخمس، والجاية ذهبية، والفجر والمغرب عليهم «السحور» و«الإفطار».</p>
+  </figure>
+
+  <!-- B2 -->
+  <figure>
+   <figcaption><span>خ٢</span>قوس اليوم</figcaption>
+   <div class="ph a1"><div class="scr">
+    <div class="stars"></div>
+    <div data-t="top"></div>
+    <div class="hero2">
+     <div class="crescent" style="width:34px;height:34px;box-shadow:-8px 4px 0 0 var(--gold);transform:translateX(6px)"></div>
+     <h2 style="font-size:21px;margin-top:2px">رمضان مبارك · <span class="num">١٢</span></h2>
+     <div class="arcbox">
+      <svg viewBox="0 0 280 170" aria-hidden="true">
+       <path d="M20 150 A120 120 0 0 1 260 150" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-linecap="round"/>
+       <path d="M260 150 A120 120 0 0 0 167 34" fill="none" stroke="#E9C97E" stroke-width="3" stroke-linecap="round"/>
+       <g font-family="IBM Plex Sans Arabic,sans-serif" font-size="9.5" font-weight="600" text-anchor="middle">
+        <circle cx="260" cy="150" r="5" fill="#E9C97E"/><text x="260" y="166" fill="#E9C97E">الفجر ٥:٠٨</text>
+        <circle cx="225" cy="65" r="4" fill="#E9C97E"/><text x="236" y="58" fill="#C9BFA8">الظهر</text>
+        <circle cx="140" cy="30" r="4.5" fill="none" stroke="#E9C97E" stroke-width="2"/><text x="140" y="21" fill="#FFF6E2">العصر ٣:٣٣</text>
+        <circle cx="55" cy="65" r="5" fill="#FFF6E2"/><text x="44" y="58" fill="#FFF6E2">المغرب</text>
+        <circle cx="20" cy="150" r="4" fill="rgba(255,255,255,.35)"/><text x="22" y="166" fill="#C9BFA8">العشاء ٧:٣٢</text>
+        <circle cx="167" cy="34" r="7" fill="#FFE3A6" style="filter:drop-shadow(0 0 6px rgba(255,227,166,.9))"/>
+       </g>
+      </svg>
+      <div class="mid">
+       <div class="lbl">يبقى على الإفطار</div>
+       <div class="big num" style="font-size:34px">03:42:15</div>
+       <div class="mini">الإفطار مع أذان المغرب <span class="num">٦:٠٢</span></div>
+      </div>
+     </div>
+     <div data-t="skyline"></div>
+    </div>
+    <div class="body" style="background:#0A1026;padding-top:12px"><div data-t="cards"></div></div>
+   </div></div>
+   <p>اليوم قوس في السماء من الفجر للعشاء، والصلوات نقاط عليه، والشمس تمشي عليه مع الوقت. العدّاد في وسط القوس.</p>
+  </figure>
+
+  <!-- B3 -->
+  <figure>
+   <figcaption><span>خ٣</span>قائمة المواقيت</figcaption>
+   <div class="ph a1"><div class="scr">
+    <div class="stars"></div>
+    <div data-t="top"></div>
+    <div class="hero2">
+     <div data-t="title"></div>
+     <div class="cd"><div class="lbl">يبقى على الإفطار</div><div class="big num">03:42:15</div></div>
+     <div class="bar" style="margin:8px 12px 0"><i style="width:68%"></i></div>
+     <div data-t="skyline"></div>
+    </div>
+    <div class="body" style="background:#0A1026;padding-top:12px">
+     <div class="card plist">
+      <div class="ttl" style="margin-bottom:4px">مواقيت اليوم</div>
+      <div class="row past"><b>الفجر <span class="tag o">نهاية السحور</span></b><span>٥:٠٨</span></div>
+      <div class="row past"><b>الظهر</b><span>١٢:١٥</span></div>
+      <div class="row next"><b>العصر <span class="tag g">بعد ١:١٣</span></b><span>٣:٣٣</span></div>
+      <div class="row"><b>المغرب <span class="tag g">الإفطار</span></b><span>٦:٠٢</span></div>
+      <div class="row"><b>العشاء <span class="tag o">التراويح بعدها</span></b><span>٧:٣٢</span></div>
+     </div>
+     <div data-t="cards"></div>
+    </div>
+   </div></div>
+   <p>العدّاد فوق مثل «أ١»، وتحته بطاقة «مواقيت اليوم» فيها الصلوات الخمس. على الفجر «نهاية السحور»، وعلى المغرب «الإفطار»، وعلى العشاء «التراويح بعدها»، والصلاة الجاية مميزة.</p>
+  </figure>
+
+  <!-- B4 -->
+  <figure>
+   <figcaption><span>خ٤</span>السحور والإفطار</figcaption>
+   <div class="ph a1"><div class="scr">
+    <div class="stars"></div>
+    <div data-t="top"></div>
+    <div class="hero2">
+     <div data-t="title"></div>
+     <div class="tiles">
+      <div class="tile"><small>السحور ينتهي</small><b class="num">٥:٠٨</b><div class="mini">انتهى · الفجر</div></div>
+      <div class="tile on"><small>الإفطار</small><b class="num">٦:٠٢</b><div class="cdn num">− 03:42:15</div></div>
+     </div>
+     <div class="bar" style="margin:10px 4px 0"><i style="width:68%"></i></div>
+     <div class="strip">
+      <div><b>الفجر</b><span>٥:٠٨</span></div>
+      <div><b>الظهر</b><span>١٢:١٥</span></div>
+      <div class="next"><b>العصر</b><span>٣:٣٣</span></div>
+      <div><b>المغرب</b><span>٦:٠٢</span></div>
+      <div><b>العشاء</b><span>٧:٣٢</span></div>
+     </div>
+     <div data-t="skyline"></div>
+    </div>
+    <div class="body" style="background:#0A1026;padding-top:12px"><div data-t="cards"></div></div>
+   </div></div>
+   <p>بطاقتين كبار للسحور والإفطار، والنشطة فيهم العدّاد. تحتهم شريط صغير للصلوات الخمس والجاية ذهبية.</p>
+  </figure>
+ </div>
+
+ <div class="note">
+  <span>الأوقات للعرض بس، تقريبية للرياض في فبراير. التطبيق يحسبها لمدينتك، ونهاية السحور هي أذان الفجر لأن أم القرى ما تنشر وقت إمساك.</span>
+  <span>بعد الإفطار يتحوّل العدّاد لأذان الفجر (نهاية السحور)، مثل ما هو الحين.</span>
+ </div>
+</div>
+
+<script>
+(function(){
+  function fill(root){
+    root.querySelectorAll('[data-t]').forEach(function(el){
+      var t=document.getElementById(el.getAttribute('data-t')); if(!t) return;
+      var f=t.content.cloneNode(true); fill(f); el.replaceWith(f);
+    });
+  }
+  fill(document);
+})();
+</script>
