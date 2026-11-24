@@ -191,6 +191,8 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
             WidgetHero.gradient.frame(height: 40)
             WidgetHero.paper
         }
+    case (.qibla, _):
+        QiblaMihrabBackground()
     case (.dailyVerse, _):
         ZStack {
             WidgetHero.paper
