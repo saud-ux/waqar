@@ -6,6 +6,11 @@ import WaqarPrayerCore
 /// A REAL MapKit local search, centred on the place the user already selected for prayer times.
 /// Never requests a second location permission or invents mosque names, distances or hours.
 /// This feature needs network for Apple Maps search; prayer times and Quran stay offline.
+///
+/// One Apple Maps search returns at most about 25 places, so a single «مسجد» search missed most
+/// mosques in a city (owner, 2026-11-24, D91). The area within 10 km is now searched as five parts
+/// (centre and four quarters) with four words («مسجد», «جامع», «mosque», «masjid»), all at once,
+/// and every mosque found is merged, de-duplicated and listed nearest first.
 struct WaqarNearbyMosquesView: View {
     @EnvironmentObject private var session: WaqarSession
     @State private var results: [MosqueResult] = []
@@ -66,7 +71,7 @@ struct WaqarNearbyMosquesView: View {
                         .foregroundStyle(WaqarPalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    if loading {
+                    if loading && results.isEmpty {
                         HStack(spacing: 12) {
                             ProgressView()
                             Text("جاري البحث عن مساجد في خرائط Apple…")
@@ -85,17 +90,31 @@ struct WaqarNearbyMosquesView: View {
                                         explanation: "جرّب تغيير المدينة أو إعادة البحث. لا نعرض مساجد غير متحقّق منها.")
                     } else {
                         HStack {
-                            WaqarSectionTitle(title: "المساجد في المنطقة")
-                            Spacer()
-                            Button {
-                                Task { await search() }
-                            } label: {
-                                Image(systemName: "arrow.clockwise")
+                            VStack(alignment: .leading, spacing: 2) {
+                                WaqarSectionTitle(title: "المساجد في المنطقة")
+                                Text("\(WaqarArabic.digits(results.count)) \(results.count == 1 ? "مسجد" : results.count == 2 ? "مسجدان" : (3...10).contains(results.count) ? "مساجد" : "مسجدًا") ضمن ١٠ كم، الأقرب أولًا")
+                                    .font(.caption)
+                                    .foregroundStyle(WaqarPalette.muted)
+                                    .accessibilityIdentifier("mosques.count")
                             }
-                            .accessibilityLabel("تحديث نتائج المساجد")
+                            Spacer()
+                            if loading {
+                                // More of the area's searches are still arriving.
+                                ProgressView()
+                                    .accessibilityLabel("جاري البحث عن مساجد أخرى")
+                            } else {
+                                Button {
+                                    Task { await search() }
+                                } label: {
+                                    Image(systemName: "arrow.clockwise")
+                                }
+                                .accessibilityLabel("تحديث نتائج المساجد")
+                            }
                         }
-                        ForEach(results) { mosque in
-                            mosqueCard(mosque)
+                        LazyVStack(spacing: 12) {
+                            ForEach(results) { mosque in
+                                mosqueCard(mosque)
+                            }
                         }
                         Text("المسافات تقديرية بخط مستقيم، وليست مسافة أو مدة الطريق، وبيانات الأماكن قد تتغير.")
                             .font(.caption2)
@@ -162,6 +181,22 @@ struct WaqarNearbyMosquesView: View {
         .accessibilityIdentifier("mosques.result")
     }
 
+    /// Words Apple Maps knows mosques by, in Arabic and English.
+    private static let queries = ["مسجد", "جامع", "mosque", "masjid"]
+    /// Searches whose results are kept as they are; the other words must also appear in the name.
+    private static let broadQueries: Set<String> = ["مسجد", "mosque"]
+    private static let mosqueWords = ["مسجد", "جامع", "مصلى", "mosque", "masjid", "masjed", "jami", "musalla"]
+    /// «جامع» also matches «جامعة» (university); those and other look-alikes are dropped.
+    private static let notMosqueWords = ["جامعة", "university", "college", "كلية"]
+    private static let radius: CLLocationDistance = 10_000
+    private static let maxResults = 80
+
+    private static func accepts(_ item: MKMapItem, query: String) -> Bool {
+        guard let name = item.name?.lowercased() else { return false }
+        if notMosqueWords.contains(where: { name.contains($0) }) { return false }
+        return broadQueries.contains(query) || mosqueWords.contains(where: { name.contains($0) })
+    }
+
     @MainActor
     private func search() async {
         guard let place = chosenPlace else {
@@ -171,45 +206,69 @@ struct WaqarNearbyMosquesView: View {
             return
         }
         let center = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
-        let region = MKCoordinateRegion(center: center,
-                                        span: MKCoordinateSpan(latitudeDelta: 0.065, longitudeDelta: 0.065))
-        camera = .region(region)
+        // About 10 km around the centre; longitude degrees shrink away from the equator.
+        let lonScale = max(0.2, cos(place.latitude * .pi / 180))
+        camera = .region(MKCoordinateRegion(center: center,
+                                            span: MKCoordinateSpan(latitudeDelta: 0.12, longitudeDelta: 0.12 / lonScale)))
         loading = true
         errorMessage = nil
         results = []
         defer { loading = false }
 
-        do {
-            let request = MKLocalSearch.Request()
-            request.naturalLanguageQuery = "مسجد"
-            request.region = region
-            request.resultTypes = .pointOfInterest
-            var items = try await MKLocalSearch(request: request).start().mapItems
-            // MapKit's Arabic search terms can return no data outside Arabic locales.
-            // An English fallback improves worldwide coverage without inventing places.
-            if items.isEmpty, !Task.isCancelled {
-                request.naturalLanguageQuery = "mosque"
-                items = try await MKLocalSearch(request: request).start().mapItems
+        // The centre and four quarters, each searched with every word.
+        let offsets: [(lat: Double, lon: Double)] = [(0, 0), (0.045, 0.045), (0.045, -0.045), (-0.045, 0.045), (-0.045, -0.045)]
+        var jobs: [(query: String, region: MKCoordinateRegion)] = []
+        for query in Self.queries {
+            for offset in offsets {
+                let part = CLLocationCoordinate2D(latitude: center.latitude + offset.lat,
+                                                  longitude: center.longitude + offset.lon / lonScale)
+                jobs.append((query, MKCoordinateRegion(center: part,
+                                                       span: MKCoordinateSpan(latitudeDelta: 0.07, longitudeDelta: 0.07 / lonScale))))
             }
-            guard !Task.isCancelled else { return }
-            let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
-            var unique = Set<String>()
-            results = items.compactMap { item -> MosqueResult? in
-                guard let name = item.name, !name.trimmingCharacters(in: .whitespaces).isEmpty,
-                      let position = item.placemark.location else { return nil }
-                let key = "\(name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current))|\(Int(position.coordinate.latitude * 10000))|\(Int(position.coordinate.longitude * 10000))"
-                guard unique.insert(key).inserted else { return nil }
-                let meters = origin.distance(from: position)
-                // The search region is a hint; avoid presenting faraway results as nearby.
-                guard meters <= 12_000 else { return nil }
-                return MosqueResult(id: key, name: name, mapItem: item, meters: meters,
-                                    address: item.placemark.title)
+        }
+
+        let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
+        var byKey: [String: MosqueResult] = [:]
+        var failures = 0
+        await withTaskGroup(of: (items: [MKMapItem], failed: Bool).self) { group in
+            for job in jobs {
+                group.addTask {
+                    let request = MKLocalSearch.Request()
+                    request.naturalLanguageQuery = job.query
+                    request.region = job.region
+                    request.resultTypes = .pointOfInterest
+                    do {
+                        let items = try await MKLocalSearch(request: request).start().mapItems
+                        return (items.filter { Self.accepts($0, query: job.query) }, false)
+                    } catch {
+                        // «No places found» is an answer, not a failure.
+                        let notFound = (error as? MKError)?.code == .placemarkNotFound
+                        return ([], !notFound)
+                    }
+                }
             }
-            .sorted { $0.meters < $1.meters }
-            .prefix(20)
-            .map { $0 }
-        } catch {
-            guard !Task.isCancelled else { return }
+            for await batch in group {
+                guard !Task.isCancelled else { return }
+                if batch.failed { failures += 1 }
+                for item in batch.items {
+                    guard let name = item.name, !name.trimmingCharacters(in: .whitespaces).isEmpty,
+                          let position = item.placemark.location else { continue }
+                    let meters = origin.distance(from: position)
+                    // The search region is a hint; never present faraway places as nearby.
+                    guard meters <= Self.radius else { continue }
+                    // The same mosque from several searches: same name within about 50 m.
+                    let folded = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+                    let key = "\(folded)|\(Int((position.coordinate.latitude * 2000).rounded()))|\(Int((position.coordinate.longitude * 2000).rounded()))"
+                    guard byKey[key] == nil else { continue }
+                    byKey[key] = MosqueResult(id: key, name: name, mapItem: item, meters: meters,
+                                              address: item.placemark.title)
+                }
+                // Show what has arrived so far, nearest first.
+                results = Array(byKey.values.sorted { $0.meters < $1.meters }.prefix(Self.maxResults))
+            }
+        }
+        guard !Task.isCancelled else { return }
+        if results.isEmpty && failures == jobs.count {
             errorMessage = "يحتاج البحث إلى اتصال بالإنترنت وخدمة خرائط Apple. أعد المحاولة عند توفر الاتصال."
         }
     }
