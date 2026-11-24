@@ -182,21 +182,8 @@ struct WaqarNearbyMosquesView: View {
         .accessibilityIdentifier("mosques.result")
     }
 
-    /// Words Apple Maps knows mosques by, in Arabic and English.
-    private static let queries = ["مسجد", "جامع", "mosque", "masjid"]
-    /// Searches whose results are kept as they are; the other words must also appear in the name.
-    private static let broadQueries: Set<String> = ["مسجد", "mosque"]
-    private static let mosqueWords = ["مسجد", "جامع", "مصلى", "mosque", "masjid", "masjed", "jami", "musalla"]
-    /// «جامع» also matches «جامعة» (university); those and other look-alikes are dropped.
-    private static let notMosqueWords = ["جامعة", "university", "college", "كلية"]
     private static let radius: CLLocationDistance = 10_000
     private static let maxResults = 80
-
-    private static func accepts(_ item: MKMapItem, query: String) -> Bool {
-        guard let name = item.name?.lowercased() else { return false }
-        if notMosqueWords.contains(where: { name.contains($0) }) { return false }
-        return broadQueries.contains(query) || mosqueWords.contains(where: { name.contains($0) })
-    }
 
     @MainActor
     private func search() async {
@@ -219,7 +206,7 @@ struct WaqarNearbyMosquesView: View {
         // The centre and four quarters, each searched with every word.
         let offsets: [(lat: Double, lon: Double)] = [(0, 0), (0.045, 0.045), (0.045, -0.045), (-0.045, 0.045), (-0.045, -0.045)]
         var jobs: [(query: String, region: MKCoordinateRegion)] = []
-        for query in Self.queries {
+        for query in MosqueNameFilter.queries {
             for offset in offsets {
                 let part = CLLocationCoordinate2D(latitude: center.latitude + offset.lat,
                                                   longitude: center.longitude + offset.lon / lonScale)
@@ -240,7 +227,7 @@ struct WaqarNearbyMosquesView: View {
                     request.resultTypes = .pointOfInterest
                     do {
                         let items = try await MKLocalSearch(request: request).start().mapItems
-                        return (items.filter { Self.accepts($0, query: job.query) }, false)
+                        return (items.filter { MosqueNameFilter.accepts($0, query: job.query) }, false)
                     } catch {
                         // «No places found» is an answer, not a failure.
                         let notFound = (error as? MKError)?.code == .placemarkNotFound
@@ -272,6 +259,24 @@ struct WaqarNearbyMosquesView: View {
         if results.isEmpty && failures == jobs.count {
             errorMessage = "يحتاج البحث إلى اتصال بالإنترنت وخدمة خرائط Apple. أعد المحاولة عند توفر الاتصال."
         }
+    }
+}
+
+/// Which Apple Maps results count as mosques. Not tied to the main actor: the area's searches run in
+/// parallel and filter their own results.
+private enum MosqueNameFilter {
+    /// Words Apple Maps knows mosques by, in Arabic and English.
+    static let queries = ["مسجد", "جامع", "mosque", "masjid"]
+    /// Searches whose results are kept as they are; the other words must also appear in the name.
+    static let broadQueries: Set<String> = ["مسجد", "mosque"]
+    static let mosqueWords = ["مسجد", "جامع", "مصلى", "mosque", "masjid", "masjed", "jami", "musalla"]
+    /// «جامع» also matches «جامعة» (university); those and other look-alikes are dropped.
+    static let notMosqueWords = ["جامعة", "university", "college", "كلية"]
+
+    static func accepts(_ item: MKMapItem, query: String) -> Bool {
+        guard let name = item.name?.lowercased() else { return false }
+        if notMosqueWords.contains(where: { name.contains($0) }) { return false }
+        return broadQueries.contains(query) || mosqueWords.contains(where: { name.contains($0) })
     }
 }
 
