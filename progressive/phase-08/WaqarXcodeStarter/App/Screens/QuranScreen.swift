@@ -27,7 +27,7 @@ struct QuranScreen: View {
     private static let paperMuted = Color(hex: 0x6B6459)
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $router.quranPath) {
             ScrollViewReader { proxy in
                 ScrollView {
                     // One container INSIDE the NavigationStack so destinations and dialogs register once.
@@ -69,9 +69,8 @@ struct QuranScreen: View {
             }
             .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
             .onChange(of: router.playerRequest) { _, _ in openPlayer = true }
+            // Widget deep links, Home shortcuts and the tab's own mushaf set the path (router.quranRoute).
             .navigationDestination(for: QuranRoute.self) { route in destination(route) }
-            // Widget deep links (waqar://quran/resume, waqar://quran/page/N) push the reader once.
-            .navigationDestination(item: $router.quranRoute) { route in destination(route) }
             .confirmationDialog("هل أتممت قراءة الصفحة \(WaqarArabic.digits(requestedPage)) بالفعل؟",
                                 isPresented: $confirmingPage, titleVisibility: .visible) {
                 Button("نعم، أتممت قراءتها") { Task { await session.confirmKhatma(page: requestedPage) } }

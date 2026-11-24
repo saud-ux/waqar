@@ -599,6 +599,8 @@ final class WaqarUITests: XCTestCase {
         app.buttons["surah.2"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
         let opened = pageLabel()
+        // D83: the mushaf hides the tab bar, so leave it the way a reader does (back to the hub).
+        back(); back()
 
         openTab("الرئيسية")
         openTab("القرآن", quranHub: false)
