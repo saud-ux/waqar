@@ -2,6 +2,7 @@ import SwiftUI
 import MapKit
 import CoreLocation
 import WaqarPrayerCore
+import WaqarPresentationCore
 
 /// A REAL MapKit local search, centred on the place the user already selected for prayer times.
 /// Never requests a second location permission or invents mosque names, distances or hours.
