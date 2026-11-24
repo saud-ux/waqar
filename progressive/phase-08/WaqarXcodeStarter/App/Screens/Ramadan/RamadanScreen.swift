@@ -224,19 +224,24 @@ struct RamadanScreen: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .padding(.top, tag == nil ? 6 : 10)
+                    .padding(.bottom, 6)
                     .background(isNext ? N.gold : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(isNext ? N.gold : N.gold.opacity(tag == nil ? 0.18 : 0.55), lineWidth: 1))
                     .overlay(alignment: .top) {
+                        // A solid pill on the chip's top edge; the chip's text starts below it.
                         if let tag {
+                            let iftar = prayer == .maghrib
                             Text(tag)
                                 .font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(prayer == .maghrib ? N.navy2 : N.gold)
-                                .padding(.horizontal, 5)
-                                .background(prayer == .maghrib ? N.gold : N.navy, in: RoundedRectangle(cornerRadius: 5))
-                                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(N.gold.opacity(0.5), lineWidth: prayer == .maghrib ? 0 : 1))
-                                .offset(y: -7)
+                                .foregroundStyle(iftar ? N.navy2 : N.gold)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(iftar ? N.gold : Color(hex: 0x18224A), in: Capsule())
+                                .overlay(Capsule().strokeBorder(N.gold.opacity(iftar ? 0 : 0.7), lineWidth: 1))
+                                .fixedSize()
+                                .offset(y: -8)
                         }
                     }
                     .accessibilityElement(children: .combine)
