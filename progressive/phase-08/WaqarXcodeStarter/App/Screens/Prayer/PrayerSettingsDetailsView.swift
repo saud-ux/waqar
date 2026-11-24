@@ -1057,16 +1057,8 @@ struct PrayerSoundInfoView: View {
         }
     }
 
-    private var appIcon: some View {
-        Image(systemName: "building.columns")
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFFF9EC))
-            .frame(width: 34, height: 34)
-            .background(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x183F29)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .accessibilityHidden(true)
-    }
+    /// The notification preview shows the app's own icon, as the real notification does (D86).
+    private var appIcon: some View { WaqarAppIconImage(size: 34) }
 
     /// How the notification arrives: it drops in from the top with the chosen sound (in the app).
     private var banner: some View {
