@@ -95,6 +95,7 @@ BUILD_13_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-13-1-upload.yml'
 BUILD_14_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-14-1-upload.yml'
 BUILD_15_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-15-1-upload.yml'
 BUILD_16_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-16-1-upload.yml'
+BUILD_17_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-17-1-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -162,6 +163,11 @@ PINNED_UPLOADS = {
         '418e8a1ce604e4cb238eaba12672f90e4d3be8d66aaed23c8e929801c35022c8',
         "source_id = 44633355183", "artifact_id = 14583380293", 'waqar-16.1-ipa',
         "run.get('run_number') == 16", "str(app['CFBundleVersion']) == '16.1'")),
+    BUILD_17_1_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_17_1_TO_TESTFLIGHT', (
+        '45511301491', '14974714849', '6b9fe5b82b04ecbccfa9ac0a40ca50df6c133d0e',
+        '5995b8a66e5ccd0cec151ff7519f42e424368854a0bf88def6d36650128cdb75',
+        "source_id = 45511301491", "artifact_id = 14974714849", 'waqar-17.1-ipa',
+        "run.get('run_number') == 17", "str(app['CFBundleVersion']) == '17.1'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
