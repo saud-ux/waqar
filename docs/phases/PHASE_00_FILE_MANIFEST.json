@@ -9,7 +9,7 @@
    "bytes": 6613
   },
   "01_PRODUCT_SPEC_AR.md": {
-   "sha256": "f38edc349f13db66ca5d3f5d69de5207077d5a9e932386b8dfac6b2860f54500",
+   "sha256": "fa5e4c2e860e84e03a1b97021dbf9bd4f48fde9e0992cf6115b522dae5078080",
    "bytes": 14859
   },
   "02_CLAUDE_CODE_MASTER_PROMPT_EN.md": {
@@ -61,7 +61,7 @@
    "bytes": 4864
   },
   "14_APPROVED_NOTIFICATIONS_AR.md": {
-   "sha256": "a18e28b78489ad6cc8f8f31c6328bdc56afff9a7867569ab9b5cfd75f40f51e7",
+   "sha256": "96059cb0cea33b3f40a8df9c1ff98ff1affdbe768da6e823064cd768a58741b2",
    "bytes": 3740
   },
   "15_IMPLEMENTATION_UPDATE_EN.md": {
@@ -121,7 +121,7 @@
    "bytes": 2786
   },
   "config/WAQAR_NOTIFICATION_COPY_AR.json": {
-   "sha256": "5eb43feda03994c4ca2a8fd305e9c09c46b1d1e5f4c8bc065420e87079790e16",
+   "sha256": "ae86dc075b708151b5b667b872c224d9626b37f0f82a14d5f4e6d1d58c25d9d8",
    "bytes": 4468
   },
   "docs/PROGRESS.md": {
@@ -141,7 +141,7 @@
    "bytes": 2322
   },
   "notifications/WAQAR_NOTIFICATION_COPY_AR.csv": {
-   "sha256": "514a8a43a2609d142bd1be005bedb5a769507458dd20ca3be9ea39d9a2ef0eb6",
+   "sha256": "1003f8d47478a1fcc3f9c97c91b2b8d18e1b250ebc0934d3f10c0336fec80886",
    "bytes": 1598
   },
   "OPEN_VISUAL_GALLERY.html": {

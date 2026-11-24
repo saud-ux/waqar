@@ -22,6 +22,8 @@ enum QuranRoute: Hashable {
 struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
+    @EnvironmentObject private var router: WaqarRouter
+    @EnvironmentObject private var listening: WaqarListening
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     /// The appearance around the reader; the mushaf page itself always reads as paper (D31).
@@ -36,6 +38,8 @@ struct QuranReaderView: View {
     @State private var actionVerse: WaqarVerse?
     @State private var scrub: Double
     @State private var copied = false
+    /// The page slider above the capsule, opened by tapping the page number.
+    @State private var showScrubber = false
     @AppStorage("waqar.reader.fontScale") private var fontScale = 1.0
 
     private static let paper = Color(hex: 0xFBF6E9)
@@ -45,6 +49,10 @@ struct QuranReaderView: View {
     private static let forest = Color(hex: 0x254D32)
     private static let ink = Color(hex: 0x25372B)
     private static let muted = Color(hex: 0x6B6459)
+    private static let card = Color(hex: 0xFFFAF3)
+    private static let track = Color(hex: 0xEFE6D3)
+    private static let deep = Color(hex: 0x1F4A35)
+    private static let cream = Color(hex: 0xFFF8EA)
     private static let cover = LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x143524)],
                                               startPoint: .topLeading, endPoint: .bottomTrailing)
     private static let sizes: [(title: String, scale: Double)] =
@@ -107,11 +115,13 @@ struct QuranReaderView: View {
                 .padding(.bottom, 16)
             }
             .background(Self.paper.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            // The controls float over the paper; as an inset the last lines still scroll clear of them.
+            .safeAreaInset(edge: .bottom, spacing: 0) { floatingControls }
             .onAppear { reveal(verses, proxy: proxy) }
             .onChange(of: page) { _, newPage in
                 focus = nil
                 actionVerse = nil
+                showScrubber = false
                 scrub = Double(newPage)
                 withAnimation(nil) { proxy.scrollTo("page-top", anchor: .top) }
                 saveFirstVerse()
@@ -120,6 +130,8 @@ struct QuranReaderView: View {
         .navigationTitle("الصفحة \(WaqarArabic.digits(page))")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Self.paper, for: .navigationBar)
+        // The mushaf has its own controls; the tab bar (and its player) stays out of the page.
+        .toolbar(.hidden, for: .tabBar)
         .navigationBarBackButtonHidden(isTabHome)
         .toolbar {
             if isTabHome {
@@ -312,19 +324,182 @@ struct QuranReaderView: View {
         page = target
     }
 
-    // MARK: - Tools
+    // MARK: - Tools (owner, 2026-11-24): capsule «ج» while reading, pill «ب» while listening
 
-    private var bottomBar: some View {
-        VStack(spacing: 8) {
+    private var floatingControls: some View {
+        VStack(spacing: 10) {
             if let verse = actionVerse { verseActions(verse) }
-            scrubber
-            tools
+            if showScrubber { scrubber }
+            if listening.currentTrack != nil { listeningPill }
+            capsule
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 6)
-        .background(Color(hex: 0xFFFAF3))
-        .overlay(alignment: .top) { Rectangle().fill(Self.paperEdge).frame(height: 1) }
+        .animation(.easeInOut(duration: 0.2), value: showScrubber)
+        .animation(.easeInOut(duration: 0.25), value: listening.currentTrack?.id)
+    }
+
+    /// Listen, the page with its arrows, «أتممت», and «⋯» for search and the text size.
+    private var capsule: some View {
+        let confirmed = session.isKhatmaConfirmed(page: page)
+        return HStack(spacing: 2) {
+            Button(action: listen) { capsuleIcon("headphones") }
+                .accessibilityLabel("استماع لسورة هذه الصفحة")
+                .accessibilityIdentifier("reader.tool.listen")
+            HStack(spacing: 0) {
+                Button { page -= 1 } label: {
+                    Image(systemName: "chevron.right").frame(width: 32, height: 44)
+                }
+                .disabled(page <= 1)
+                .accessibilityLabel("الصفحة السابقة")
+                .accessibilityIdentifier("reader.previous")
+                Button { showScrubber.toggle() } label: {
+                    Text(WaqarArabic.digits(page))
+                        .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(Self.ink)
+                        .frame(minWidth: 30, minHeight: 44)
+                }
+                .accessibilityLabel("الصفحة \(WaqarArabic.digits(page))")
+                .accessibilityHint("يفتح شريط الانتقال إلى صفحة")
+                .accessibilityIdentifier("reader.pageJump")
+                Button { page += 1 } label: {
+                    Image(systemName: "chevron.left").frame(width: 32, height: 44)
+                }
+                .disabled(page >= 604)
+                .accessibilityLabel("الصفحة التالية")
+                .accessibilityIdentifier("reader.next")
+            }
+            .font(.subheadline.weight(.semibold))
+            .background(Self.track, in: Capsule())
+            Button {
+                if confirmed { undoing = true } else { confirming = true }
+            } label: {
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(confirmed ? Color.white : Self.forest)
+                    .frame(width: 28, height: 28)
+                    .background {
+                        if confirmed {
+                            Circle().fill(LinearGradient(colors: [Color(hex: 0x3F8A63), Self.deep],
+                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                        } else {
+                            Circle().stroke(Self.forest, lineWidth: 1.8)
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(confirmed ? "الصفحة مؤكدة في الختمة" : "تأكيد إتمام قراءة هذه الصفحة")
+            .accessibilityHint(confirmed ? "اضغط للتراجع عن التأكيد" : "")
+            .accessibilityIdentifier("reader.confirmPage")
+            Menu {
+                Button { router.quranPath.append(.search) } label: {
+                    Label("بحث", systemImage: "magnifyingglass")
+                }
+                .accessibilityIdentifier("reader.tool.search")
+                Menu {
+                    Picker("حجم الخط", selection: $fontScale) {
+                        ForEach(Self.sizes, id: \.scale) { size in
+                            Text(size.title).tag(size.scale)
+                        }
+                    }
+                } label: {
+                    Label("حجم الخط", systemImage: "textformat.size")
+                }
+                .accessibilityIdentifier("reader.tool.fontSize")
+            } label: {
+                capsuleIcon("ellipsis")
+                    .background(Self.track, in: Circle())
+                    .padding(2)
+            }
+            .accessibilityLabel("أدوات أخرى")
+            .accessibilityIdentifier("reader.tool.more")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Self.forest)
+        .padding(4)
+        .background(.ultraThinMaterial, in: Capsule())
+        .background(Self.card.opacity(0.82), in: Capsule())
+        .overlay(Capsule().stroke(Self.paperEdge, lineWidth: 1))
+        .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
+    }
+
+    private func capsuleIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.medium))
+            .frame(width: 40, height: 40)
+            .contentShape(Rectangle())
+    }
+
+    /// The recitation that is playing, as a small dark pill over the paper.
+    @ViewBuilder private var listeningPill: some View {
+        if let track = listening.currentTrack {
+            HStack(spacing: 6) {
+                Button { listening.togglePause() } label: {
+                    Image(systemName: listening.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Self.deep)
+                        .frame(width: 28, height: 28)
+                        .background(Self.cream, in: Circle())
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(listening.isPlaying ? "إيقاف مؤقت" : "متابعة")
+                .accessibilityIdentifier("reader.player.toggle")
+                Button { router.openPlayer() } label: {
+                    HStack(spacing: 8) {
+                        WaqarListeningWave(active: listening.isPlaying)
+                        Text("\(surahName(track.surahNumber)) · \(WaqarAudioStorage.reciterName(track.reciterKey))")
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                    }
+                    .frame(minHeight: 40)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityHint("يفتح شاشة التشغيل الكاملة")
+                .accessibilityIdentifier("reader.player.open")
+                Button { listening.player.stop() } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Self.goldLight)
+                        .frame(width: 34, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("إيقاف التلاوة")
+                .accessibilityIdentifier("reader.player.stop")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Self.cream)
+            .padding(.horizontal, 4)
+            .background(Self.deep.opacity(0.96), in: Capsule())
+            .shadow(color: Self.deep.opacity(0.35), radius: 10, y: 5)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("reader.player")
+        }
+    }
+
+    private func surahName(_ number: Int) -> String {
+        let name = RecitationsView.plain(library.surah(number)?.nameArabic ?? "")
+        return name.isEmpty ? "السورة " + WaqarArabic.digits(number) : "سورة " + name
+    }
+
+    /// «استماع» plays this page's surah right here, with the reciter playing now or listened to last.
+    /// With no reciter chosen yet (or none licensed for this surah) it opens the recitations to pick one.
+    private func listen() {
+        guard let surah = library.page(page).first?.surah else { return }
+        if let track = listening.currentTrack, track.surahNumber == surah {
+            if !listening.isPlaying { listening.togglePause() }
+            return
+        }
+        if let key = listening.currentReciterKey ?? listening.resume?.reciterKey,
+           WaqarAudioGrantRegistry.track(reciterKey: key, surah: surah) != nil {
+            Task { await listening.play(reciterKey: key, surah: surah) }
+        } else {
+            router.quranPath.append(.recitations)
+        }
     }
 
     private func verseActions(_ verse: WaqarVerse) -> some View {
@@ -381,19 +556,13 @@ struct QuranReaderView: View {
             .buttonStyle(.plain)
     }
 
-    /// Arrows and a slider across the 604 pages; the page changes when the finger lifts.
+    /// A slider across the 604 pages; the page changes when the finger lifts.
     private var scrubber: some View {
-        HStack(spacing: 8) {
-            Button { page -= 1 } label: {
-                Image(systemName: "chevron.right").frame(width: 36, height: 36)
-            }
-            .disabled(page <= 1)
-            .accessibilityLabel("الصفحة السابقة")
-            .accessibilityIdentifier("reader.previous")
+        HStack(spacing: 10) {
             Slider(value: $scrub, in: 1...604, step: 1, onEditingChanged: { editing in
                 if !editing { page = Int(scrub) }
             })
-            .tint(Color(hex: 0xB5873F))
+            .tint(Self.gold)
             .accessibilityLabel("الانتقال إلى صفحة")
             .accessibilityValue("الصفحة \(WaqarArabic.digits(Int(scrub)))")
             .accessibilityIdentifier("reader.scrubber")
@@ -403,76 +572,13 @@ struct QuranReaderView: View {
                 .monospacedDigit()
                 .frame(minWidth: 62)
                 .accessibilityHidden(true)
-            Button { page += 1 } label: {
-                Image(systemName: "chevron.left").frame(width: 36, height: 36)
-            }
-            .disabled(page >= 604)
-            .accessibilityLabel("الصفحة التالية")
-            .accessibilityIdentifier("reader.next")
         }
-        .font(.subheadline.weight(.semibold))
-        .tint(Self.forest)
-    }
-
-    private var tools: some View {
-        let confirmed = session.isKhatmaConfirmed(page: page)
-        return HStack(alignment: .bottom, spacing: 0) {
-            NavigationLink(value: QuranRoute.index) { tool("الفهرس", symbol: "list.bullet") }
-                .accessibilityIdentifier("reader.tool.index")
-            NavigationLink(value: QuranRoute.search) { tool("بحث", symbol: "magnifyingglass") }
-                .accessibilityIdentifier("reader.tool.search")
-            Button {
-                if confirmed { undoing = true } else { confirming = true }
-            } label: {
-                VStack(spacing: 3) {
-                    Image(systemName: "checkmark")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(confirmed ? Color.white : Self.forest)
-                        .frame(width: 34, height: 34)
-                        .background {
-                            if confirmed {
-                                Circle().fill(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
-                                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                            } else {
-                                Circle().stroke(Self.forest, lineWidth: 2)
-                            }
-                        }
-                    Text(confirmed ? "مؤكدة" : "أتممت").font(.caption2.weight(.semibold))
-                }
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-            }
-            .accessibilityLabel(confirmed ? "الصفحة مؤكدة في الختمة" : "تأكيد إتمام قراءة هذه الصفحة")
-            .accessibilityHint(confirmed ? "اضغط للتراجع عن التأكيد" : "")
-            .accessibilityIdentifier("reader.confirmPage")
-            NavigationLink(value: QuranRoute.recitations) { tool("استماع", symbol: "headphones") }
-                .accessibilityIdentifier("reader.tool.listen")
-            Menu {
-                Picker("حجم الخط", selection: $fontScale) {
-                    ForEach(Self.sizes, id: \.scale) { size in
-                        Text(size.title).tag(size.scale)
-                    }
-                }
-            } label: {
-                tool("الخط", symbol: "textformat.size")
-            }
-            .accessibilityLabel("حجم الخط")
-            .accessibilityIdentifier("reader.tool.fontSize")
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Self.forest)
-    }
-
-    private func tool(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol)
-                .font(.body.weight(.medium))
-                .frame(height: 34)
-                .accessibilityHidden(true)
-            Text(title).font(.caption2.weight(.semibold))
-        }
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Self.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
+        .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     private func reveal(_ verses: [WaqarVerse], proxy: ScrollViewProxy) {
@@ -533,5 +639,27 @@ struct WaqarSurahPlaque: InsettableShape {
                     startAngle: .degrees(90), endAngle: .degrees(0), clockwise: true)
         path.closeSubpath()
         return path
+    }
+}
+
+/// Four small bars that move while a recitation plays (still with Reduce Motion or when paused).
+private struct WaqarListeningWave: View {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let moving = active && !reduceMotion
+        TimelineView(.animation(minimumInterval: 0.1, paused: !moving)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 2) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule()
+                        .fill(Color(hex: 0xE3C995))
+                        .frame(width: 2, height: moving ? 5 + 8 * abs(sin(t * 4 + Double(i) * 0.9)) : 6)
+                }
+            }
+            .frame(height: 14)
+        }
+        .accessibilityHidden(true)
     }
 }

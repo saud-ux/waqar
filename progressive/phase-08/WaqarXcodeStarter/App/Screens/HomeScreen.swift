@@ -24,6 +24,10 @@ struct HomeScreen: View {
     @State private var showPrayerTimes = false
     @State private var showNearbyMosques = false
     @State private var selectedTimeID: String?
+    /// True once the page has scrolled under the status bar; only then does the status bar get
+    /// its own page-coloured backing. At rest the hero's sky runs up behind the clock.
+    @State private var heroUnderStatusBar = false
+    @Environment(\.colorScheme) private var colorScheme
     /// Frames are captured only for the owner's approved Home shortcut and tab animations (D20).
     @State private var revealFrames = WaqarFrameBox()
 
@@ -64,10 +68,13 @@ struct HomeScreen: View {
                     .padding(.bottom, 18)
                 }
             }
+            .coordinateSpace(.named(Self.scrollSpace))
             .background(C.page.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
+                // The hero is light in both appearances, while the status bar's text follows the
+                // appearance; in dark mode its white text needs the dark backing even at rest.
                 Color.clear.frame(height: 0)
-                    .background(C.page)
+                    .background(C.page.opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0))
                     .accessibilityHidden(true)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -102,6 +109,7 @@ struct HomeScreen: View {
     // MARK: - Hero: city and date in the corner, the next prayer and its countdown on the sky
 
     private static let heroHeight: CGFloat = 348
+    private static let scrollSpace = "home.scroll"
 
     private var hero: some View {
         ZStack(alignment: .top) {
@@ -120,15 +128,7 @@ struct HomeScreen: View {
                         .scaledToFill()
                 }
                 .clipped()
-                .overlay {
-                    // Quiet time-of-day colouring while preserving the photo.
-                    switch WaqarSkyPhase.current(next: session.upcoming) {
-                    case .night: Color(hex: 0x122344).opacity(0.43)
-                    case .day: Color(hex: 0xFFF6DB).opacity(0.10)
-                    case .sunset: Color.clear
-                    case .dusk: Color(hex: 0x31432E).opacity(0.14)
-                    }
-                }
+                .overlay { skyTint }
                 // A light veil over the sky keeps the header and the countdown readable in every
                 // phase and in both appearances; the mosque below it stays clear.
                 .overlay(alignment: .top) {
@@ -141,6 +141,17 @@ struct HomeScreen: View {
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [C.page.opacity(0), C.page], startPoint: .top, endPoint: .bottom)
                         .frame(height: 76)
+                }
+                // The sky continues above the hero, behind the status bar and any pull-down
+                // overscroll, built from the same layers as the photo's top edge so there is no seam.
+                .background(alignment: .top) {
+                    ZStack {
+                        C.heroSkyTop
+                        skyTint
+                        C.heroVeil.opacity(0.94)
+                    }
+                    .frame(height: 400)
+                    .offset(y: -400)
                 }
                 .accessibilityHidden(true)
 
@@ -155,6 +166,21 @@ struct HomeScreen: View {
         }
         .frame(height: Self.heroHeight)
         .accessibilityElement(children: .contain)
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.frame(in: .named(Self.scrollSpace)).minY < -10
+        } action: { under in
+            withAnimation(.easeInOut(duration: 0.2)) { heroUnderStatusBar = under }
+        }
+    }
+
+    /// Quiet time-of-day colouring while preserving the photo.
+    @ViewBuilder private var skyTint: some View {
+        switch WaqarSkyPhase.current(next: session.upcoming) {
+        case .night: Color(hex: 0x122344).opacity(0.43)
+        case .day: Color(hex: 0xFFF6DB).opacity(0.10)
+        case .sunset: Color.clear
+        case .dusk: Color(hex: 0x31432E).opacity(0.14)
+        }
     }
 
     private var heroHeader: some View {
@@ -858,6 +884,8 @@ private enum WaqarApprovedHomeColors {
     static let shadow = Color(hex: 0x4B3620)
     /// The hero photo and its veil are light in both appearances, so the text on it never adapts.
     static let heroVeil = Color(hex: 0xF5E5D8)
+    /// The photo's sky along its top edge (sampled from the bundled hero image).
+    static let heroSkyTop = Color(hex: 0xE8CDC8)
     static let heroInk = Color(hex: 0x25372B)
     static let heroForest = Color(hex: 0x254D32)
     static let alert = Color(hex: 0xB5451F)

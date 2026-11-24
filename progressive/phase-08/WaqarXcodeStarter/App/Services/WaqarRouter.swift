@@ -17,7 +17,16 @@ final class WaqarRouter: ObservableObject {
     /// HomeScreen's daily verse and widget deep links set this before the tab switch, so the
     /// Quran tab's NavigationStack renders with the route already present and pushes the reader
     /// on its first appearance.
-    @Published var quranRoute: QuranRoute?
+    /// The Quran tab's navigation path. Everything in that tab is pushed onto this one path, so a
+    /// page opened from the mushaf (index, search, recitations) lands on top of it. The mushaf used
+    /// to be shown by its own destination above the path, and pages pushed from it then opened
+    /// underneath, out of sight until the mushaf was closed.
+    @Published var quranPath: [QuranRoute] = []
+    /// The page the Quran tab opens on; setting it replaces the tab's path with that one page.
+    var quranRoute: QuranRoute? {
+        get { quranPath.first }
+        set { quranPath = newValue.map { [$0] } ?? [] }
+    }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.

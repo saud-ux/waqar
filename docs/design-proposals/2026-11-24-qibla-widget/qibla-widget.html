@@ -1,0 +1,210 @@
+<title>وقار — ويدجت القبلة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* Layout: brief, then each widget on a slice of home-screen wallpaper, in a wrapping row. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;--chip:#E2DACB;
+ --ivory:#F8F6EF;--ink:#243F31;--muted:#718573;--forest:#294936;--sage:#799481;--sageSoft:#E4EDE5;--gold:#C9A25A;--goldl:#E3C995;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,34px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:66ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 22px}
+figure{margin:0;width:260px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figcaption span.now{background:var(--chip);color:var(--fg)}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+.needs{font:600 12px var(--text);color:var(--mut);background:var(--chip);border-radius:8px;padding:1px 9px}
+
+.wp{width:260px;height:250px;max-width:100%;border-radius:30px;display:grid;place-items:center;
+ background:radial-gradient(120% 90% at 20% 0%,#3A5A9A 0%,#24386E 55%,#1C2C58 100%);box-shadow:0 14px 30px rgba(20,30,60,.25)}
+.w{width:170px;height:170px;border-radius:26px;position:relative;overflow:hidden;padding:14px;display:flex;flex-direction:column;
+ background:var(--ivory);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.hd{display:flex;align-items:center;gap:5px;font:600 11px var(--text);color:var(--muted)}
+.hd i{width:14px;height:14px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:#fff;font-style:normal;font-size:8px}
+.hd .city{margin-inline-start:auto;font-weight:500}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+svg{display:block}
+
+/* current */
+.cur .ic{margin-top:auto;color:var(--forest)}
+.cur b{font-size:13.5px;display:block;margin-top:4px}
+.cur small{font-size:11px;color:var(--muted);line-height:1.45;display:block}
+
+/* A degrees */
+.a .row{display:flex;align-items:center;gap:8px;margin-top:auto}
+.a .deg{font:600 38px/1 var(--num);color:var(--forest);letter-spacing:-1px}
+.a .deg sup{font-size:18px;vertical-align:top;margin-inline-start:1px}
+.a .lbl{font-size:11px;color:var(--muted);line-height:1.4;margin-top:4px}
+.a .dist{margin-top:6px;font:600 11px var(--text);color:var(--ink);display:flex;gap:4px;align-items:center}
+.a .dist em{font-style:normal;color:var(--gold)}
+
+/* B dial */
+.b{background:radial-gradient(circle at 50% 35%,#2F5C42 0%,#1D3D2B 70%,#163022 100%);color:#FFF8EA;padding:10px;align-items:center;justify-content:center}
+.b .c{position:absolute;bottom:9px;left:0;right:0;text-align:center;font:500 10px var(--text);color:rgba(255,248,234,.7)}
+
+/* C arch */
+.c3{align-items:center;text-align:center}
+.c3 .t{font:700 13.5px var(--text);margin-top:6px}
+.c3 small{font-size:10.5px;color:var(--muted)}
+
+/* D distance */
+.d .big{margin-top:auto;display:flex;align-items:baseline;gap:4px}
+.d .big b{font:600 40px/1 var(--num);color:var(--forest);letter-spacing:-1px}
+.d .big span{font:600 13px var(--text);color:var(--muted)}
+.d .to{font:700 13px var(--text);margin-top:2px}
+.d .from{font-size:10.5px;color:var(--muted)}
+.d svg.arc{position:absolute;top:30px;left:12px}
+
+/* E night */
+.e{background:linear-gradient(160deg,#33477C 0%,#22325F 60%,#1B2850 100%);color:#fff}
+.e .hd{color:rgba(255,255,255,.7)}.e .hd i{background:var(--gold);color:#1B2850}
+.e .mid{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.e .deg{font:600 34px/1 var(--num)}
+.e .deg sup{font-size:16px;vertical-align:top}
+.e .lbl{font-size:10.5px;color:var(--goldl);margin-top:3px}
+.e .foot{font:500 10.5px var(--text);color:rgba(255,255,255,.75)}
+
+.note{max-width:78ch;color:var(--mut);font-size:14px;border-top:1px solid var(--rule);padding-top:14px;margin:0;display:flex;flex-direction:column;gap:6px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <!-- Kaaba: black cube with a gold band -->
+  <symbol id="kaaba" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="15" rx="1.6" fill="#1B1A18"/><rect x="2" y="7" width="16" height="2.6" fill="#D6AE5E"/></symbol>
+ </defs>
+</svg>
+
+<div class="wrap" dir="rtl" lang="ar">
+ <header>
+  <h1>ويدجت القبلة</h1>
+  <p>الويدجت الحالي يقول بس «افتح القبلة في وقار». الويدجت ما يقدر يشغّل بوصلة حية، لكنه يقدر يعرض شي ثابت ومفيد: زاوية القبلة من الشمال لمدينتك، والمسافة إلى مكة. هذي خمسة تصاميم، والقيم فيها محسوبة فعلًا للرياض. وفي كلها الضغط على الويدجت يفتح البوصلة الحية في التطبيق.</p>
+ </header>
+
+ <div class="wall">
+  <figure>
+   <figcaption><span class="now">الحالي</span></figcaption>
+   <div class="wp"><div class="w cur">
+    <div class="hd"><i>▲</i>القبلة</div>
+    <svg class="ic" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor" stroke="none"/></svg>
+    <b>افتح القبلة في وقار</b>
+    <small>الاتجاه يُعرض داخل التطبيق فقط.</small>
+   </div></div>
+   <p>اختصار فقط، ما يعطيك أي معلومة.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>أ</span>الزاوية</figcaption>
+   <div class="wp"><div class="w a">
+    <div class="hd"><i>▲</i>القبلة<span class="city">الرياض</span></div>
+    <div class="row">
+     <div>
+      <div class="deg num">٢٤٤<sup>°</sup></div>
+      <div class="lbl">من الشمال<br>باتجاه مكة</div>
+     </div>
+     <svg width="58" height="58" viewBox="0 0 60 60" style="margin-inline-start:auto" aria-hidden="true">
+      <circle cx="30" cy="30" r="26" fill="#E4EDE5"/><circle cx="30" cy="30" r="26" fill="none" stroke="#C9D8CC" stroke-width="1.2"/>
+      <text x="30" y="11.5" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-size="8" font-weight="700" fill="#718573">ش</text>
+      <g transform="rotate(244 30 30)"><path d="M30 30 L30 9" stroke="#294936" stroke-width="2.6" stroke-linecap="round"/><circle cx="30" cy="30" r="3" fill="#294936"/></g>
+      <use href="#kaaba" x="4.5" y="35" width="12" height="12"/>
+     </svg>
+    </div>
+    <div class="dist"><em>●</em><span class="num">٧٩٠</span> كم إلى مكة</div>
+   </div></div>
+   <p>الرقم الكبير هو زاوية القبلة من الشمال لمدينتك، وجنبه رسمة صغيرة ثابتة للاتجاه، وتحته المسافة.</p>
+   <span class="needs">يحتاج موقع أو مدينة</span>
+  </figure>
+
+  <figure>
+   <figcaption><span>ب</span>بوصلة ثابتة</figcaption>
+   <div class="wp"><div class="w b">
+    <svg width="132" height="132" viewBox="0 0 140 140" aria-hidden="true">
+     <circle cx="70" cy="70" r="62" fill="none" stroke="rgba(255,248,234,.18)" stroke-width="1"/>
+     <g stroke="rgba(255,248,234,.45)" stroke-linecap="round">
+      <line x1="70" y1="10" x2="70" y2="18" stroke-width="2"/><line x1="130" y1="70" x2="122" y2="70" stroke-width="1.4"/><line x1="70" y1="130" x2="70" y2="122" stroke-width="1.4"/><line x1="10" y1="70" x2="18" y2="70" stroke-width="1.4"/>
+     </g>
+     <g stroke="rgba(255,248,234,.22)" stroke-width="1">
+      <line x1="112.4" y1="27.6" x2="108.2" y2="31.8"/><line x1="112.4" y1="112.4" x2="108.2" y2="108.2"/><line x1="27.6" y1="112.4" x2="31.8" y2="108.2"/><line x1="27.6" y1="27.6" x2="31.8" y2="31.8"/>
+     </g>
+     <text x="70" y="31" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-size="11" font-weight="700" fill="#E3C995">ش</text>
+     <!-- arc from north to bearing -->
+     <path d="M70 8 A62 62 0 1 1 14.3 97.2" fill="none" stroke="#C9A25A" stroke-width="2" stroke-dasharray="2 4" opacity=".55"/>
+     <g transform="rotate(244 70 70)"><path d="M70 70 L70 20" stroke="#E3C995" stroke-width="3" stroke-linecap="round"/></g>
+     <use href="#kaaba" x="14" y="84" width="22" height="22"/>
+     <circle cx="70" cy="70" r="4" fill="#E3C995"/>
+     <text x="70" y="104" text-anchor="middle" direction="ltr" font-family="Rubik,sans-serif" font-size="16" font-weight="600" fill="#FFF8EA">٢٤٤°</text>
+    </svg>
+    <div class="c">الرياض · ثبّت أعلى الجوال على الشمال</div>
+   </div></div>
+   <p>بوصلة خضراء بالذهبي فيها الشمال والكعبة على زاوية مدينتك. ما تتحرك، هي خريطة للاتجاه.</p>
+   <span class="needs">يحتاج موقع أو مدينة</span>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج</span>القوس</figcaption>
+   <div class="wp"><div class="w c3">
+    <div class="hd" style="align-self:stretch"><i>▲</i>القبلة</div>
+    <svg width="74" height="78" viewBox="0 0 80 84" style="margin-top:auto" aria-hidden="true">
+     <path d="M8 80 V44 C8 26 22 14 40 4 C58 14 72 26 72 44 V80" fill="none" stroke="#294936" stroke-width="4.5" stroke-linecap="round"/>
+     <path d="M20 80 V48 C20 36 28 26 40 19 C52 26 60 36 60 48 V80" fill="none" stroke="#799481" stroke-width="3" stroke-linecap="round"/>
+     <use href="#kaaba" x="29" y="52" width="22" height="22"/>
+     <path d="M14 82 Q40 77 66 82" fill="none" stroke="#D9C9AA" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="t">وجّهني للقبلة</div>
+    <small>اضغط لفتح البوصلة</small>
+   </div></div>
+   <p>قوس شعار وقار وداخله الكعبة. ما فيه أرقام، فيشتغل حتى لو ما حددت مدينتك.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>د</span>المسافة</figcaption>
+   <div class="wp"><div class="w d">
+    <div class="hd"><i>▲</i>القبلة</div>
+    <svg class="arc" width="146" height="54" viewBox="0 0 146 54" aria-hidden="true">
+     <path d="M130 44 C100 4 50 0 22 30" fill="none" stroke="#C9A25A" stroke-width="1.8" stroke-dasharray="3 4" stroke-linecap="round"/>
+     <circle cx="130" cy="44" r="4" fill="#294936"/><circle cx="130" cy="44" r="7.5" fill="none" stroke="#294936" stroke-opacity=".25"/>
+     <use href="#kaaba" x="10" y="24" width="20" height="20"/>
+    </svg>
+    <div class="big"><b class="num">٧٩٠</b><span>كم</span></div>
+    <div class="to">إلى مكة المكرمة</div>
+    <div class="from">من الرياض · الاتجاه <span class="num">٢٤٤°</span></div>
+   </div></div>
+   <p>المسافة إلى مكة هي الرقم الكبير، وخط منقّط من مدينتك للكعبة. الزاوية مكتوبة صغيرة تحت.</p>
+   <span class="needs">يحتاج موقع أو مدينة</span>
+  </figure>
+
+  <figure>
+   <figcaption><span>هـ</span>ليلي</figcaption>
+   <div class="wp"><div class="w e">
+    <div class="hd"><i>▲</i>القبلة</div>
+    <div class="mid">
+     <div>
+      <div class="deg num">٢٤٤<sup>°</sup></div>
+      <div class="lbl">من الشمال</div>
+     </div>
+     <svg width="66" height="66" viewBox="0 0 70 70" aria-hidden="true">
+      <circle cx="35" cy="35" r="29" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5"/>
+      <path d="M35 6 A29 29 0 1 1 8.9 47.7" fill="none" stroke="#C9A25A" stroke-width="5" stroke-linecap="round"/>
+      <use href="#kaaba" x="1" y="40" width="15" height="15"/>
+      <text x="35" y="40" text-anchor="middle" font-family="IBM Plex Sans Arabic,sans-serif" font-size="12" font-weight="700" fill="#E3C995">ش</text>
+     </svg>
+    </div>
+    <div class="foot">الرياض · <span class="num">٧٩٠</span> كم</div>
+   </div></div>
+   <p>بألوان صفحة «مواعيد الإقامة» الليلية. القوس الذهبي يبدأ من الشمال ويوقف عند الكعبة.</p>
+   <span class="needs">يحتاج موقع أو مدينة</span>
+  </figure>
+ </div>
+
+ <div class="note">
+  <span>الزاوية والمسافة محسوبتان للرياض بنفس طريقة التطبيق (٢٤٣٫٨° و٧٩٠ كم)، وفي الويدجت تنحسب لمدينتك أنت.</span>
+  <span>الويدجت ما يعرف وين متّجه جوالك، فالرسمة تبيّن الاتجاه بالنسبة للشمال بس. البوصلة الحية تبقى داخل التطبيق.</span>
+  <span>التصاميم اللي فيها أرقام تحتاج إضافة الزاوية والمسافة لبيانات الويدجت. وإذا ما فيه مدينة، يرجع الويدجت لتصميم «ج».</span>
+ </div>
+</div>

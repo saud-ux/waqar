@@ -129,7 +129,7 @@ struct IqamaSettingsView: View {
                 .foregroundStyle(Color(hex: 0x6B6B6B))
                 Text(rule == nil ? "لن يصلك إشعار لـ" + prayer.arabicName : "إقامة صلاة " + prayer.arabicName)
                     .font(.subheadline.weight(.bold))
-                Text(rule == nil ? "شغّل التذكير من تحت" : "حان موعد الإقامة، الصلاة الصلاة.")
+                Text(rule == nil ? "شغّل التذكير من تحت" : "حان موعد إقامة الصلاة")
                     .font(.footnote)
                     .foregroundStyle(Color(hex: 0x333333))
             }
@@ -144,16 +144,8 @@ struct IqamaSettingsView: View {
         .accessibilityIdentifier("iqama.notification")
     }
 
-    private var appIcon: some View {
-        Image(systemName: "building.columns")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFFF9EC))
-            .frame(width: 38, height: 38)
-            .background(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x183F29)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .accessibilityHidden(true)
-    }
+    /// The notification preview shows the app's own icon, as the real notification does (D86).
+    private var appIcon: some View { WaqarAppIconImage(size: 38) }
 
     /// «جرّب الإشعار الآن»: a black island drops from the top with a ringing bell, then goes away.
     private var islandView: some View {
@@ -167,7 +159,7 @@ struct IqamaSettingsView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("إقامة صلاة " + prayer.arabicName).font(.subheadline.weight(.bold))
-                Text("حان موعد الإقامة، الصلاة الصلاة.").font(.caption).opacity(0.7)
+                Text("حان موعد إقامة الصلاة").font(.caption).opacity(0.7)
             }
             Spacer(minLength: 4)
             Text(time(iqama(prayer)))

@@ -427,7 +427,8 @@ private struct SaudiMap: View {
 /// Prayer times as names and times only (D56, owner 2026-11-15): the five prayers and sunrise.
 /// The prayer whose time it is now is a little larger and filled with its own colour.
 /// Between the name and the time each prayer shows its regular sunnah (D57): one dot per rak'ah
-/// in a «قبلها» column and a «بعدها» column on either side of the obligatory prayer's mark.
+/// in a «قبلها» column and a «بعدها» column on either side of the obligatory prayer's mark. The
+/// «قبلها · الفرض · بعدها» header over those columns was removed (owner, 2026-11-24, D85).
 /// Tapping another prayer outlines it and writes its counts; tapping it again closes it.
 /// The calculation method and the Asr rule moved to «إعدادات متقدمة».
 struct PrayerTimesSettingsView: View {
@@ -439,7 +440,7 @@ struct PrayerTimesSettingsView: View {
     private static let order: [Entry] = [.prayer(.fajr), .sunrise, .prayer(.dhuhr), .prayer(.asr),
                                          .prayer(.maghrib), .prayer(.isha)]
 
-    // One grid for the header and every row, so «قبلها» and «بعدها» stay in their columns.
+    // One grid for every row, so «قبلها» and «بعدها» stay in their columns.
     private static let nameWidth: CGFloat = 70
     private static let sideWidth: CGFloat = 48
     private static let markWidth: CGFloat = 40
@@ -464,7 +465,6 @@ struct PrayerTimesSettingsView: View {
                 TimelineView(.periodic(from: .now, by: 30)) { timeline in
                     let current = currentPrayer(day: day, now: timeline.date)
                     VStack(spacing: 8) {
-                        columnHeader
                         ForEach(Self.order, id: \.self) { entry in
                             switch entry {
                             case .prayer(let prayer):
@@ -522,24 +522,6 @@ struct PrayerTimesSettingsView: View {
         guard let current = WaqarPrayerTimeline.current(in: session.days, now: now)?.prayer else { return nil }
         if current == .fajr, let sunrise = day.sunrise, now >= sunrise { return nil }
         return current
-    }
-
-    /// «السنّة قبلها · الفرض · السنّة بعدها» over the three middle columns.
-    private var columnHeader: some View {
-        HStack(spacing: 8) {
-            Color.clear.frame(width: Self.nameWidth, height: 1)
-            HStack(spacing: 0) {
-                Text("قبلها").frame(width: Self.sideWidth, alignment: .trailing)
-                Text("الفرض").frame(width: Self.markWidth)
-                Text("بعدها").frame(width: Self.sideWidth, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity)
-            Color.clear.frame(width: Self.timeWidth, height: 1)
-        }
-        .font(.system(size: 12, weight: .bold))
-        .foregroundStyle(WaqarPalette.ink)
-        .padding(.horizontal, 16)
-        .accessibilityHidden(true)
     }
 
     /// `isCurrent` fills the row with the prayer's colour; `isSelected` (a tapped prayer) outlines
@@ -1075,16 +1057,8 @@ struct PrayerSoundInfoView: View {
         }
     }
 
-    private var appIcon: some View {
-        Image(systemName: "building.columns")
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFFF9EC))
-            .frame(width: 34, height: 34)
-            .background(LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x183F29)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .accessibilityHidden(true)
-    }
+    /// The notification preview shows the app's own icon, as the real notification does (D86).
+    private var appIcon: some View { WaqarAppIconImage(size: 34) }
 
     /// How the notification arrives: it drops in from the top with the chosen sound (in the app).
     private var banner: some View {

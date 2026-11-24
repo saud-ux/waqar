@@ -1,0 +1,194 @@
+<title>وقار — ويدجت القبلة «ج»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* Layout: brief, then each «ج» variation on a slice of home-screen wallpaper, in a wrapping row; a light/dark wallpaper switch. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--rule:#D6CEC0;--pick:#254D32;--pick-on:#FFF9EE;--chip:#E2DACB;
+ --ivory:#F8F6EF;--ink:#243F31;--muted:#718573;--forest:#294936;--sage:#799481;--gold:#C9A25A;--goldl:#E3C995;--sand:#D9C9AA;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--rule:#2E2A24;--pick:#D9B56E;--pick-on:#1A1407;--chip:#24211D;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,34px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:66ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.mode{display:inline-flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px;align-self:flex-start}
+.mode button{font:600 15px var(--text);border:0;background:transparent;color:var(--fg);padding:8px 18px;border-radius:10px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--pick);color:var(--pick-on)}
+.mode button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 22px}
+figure{margin:0;width:260px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figcaption span.now{background:var(--chip);color:var(--fg)}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+
+.wp{width:260px;height:250px;max-width:100%;border-radius:30px;display:grid;place-items:center;transition:background .3s;
+ background:radial-gradient(120% 90% at 20% 0%,#3A5A9A 0%,#24386E 55%,#1C2C58 100%);box-shadow:0 14px 30px rgba(20,30,60,.25)}
+.light .wp{background:radial-gradient(120% 90% at 20% 0%,#F3D9C4 0%,#E3B99C 55%,#C99A82 100%)}
+.w{width:170px;height:170px;border-radius:26px;position:relative;overflow:hidden;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;
+ background:var(--ivory);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.hd{align-self:stretch;display:flex;align-items:center;gap:5px;font:600 11px var(--text);color:var(--muted)}
+.hd i{width:14px;height:14px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:#fff;font-style:normal;font-size:8px}
+.hd .city{margin-inline-start:auto;font-weight:500}
+.t{font:700 13.5px/1.35 var(--text)}
+.s{font-size:10.5px;color:var(--muted)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+svg{display:block}
+
+/* c0 = the first «ج» */
+.c0 svg{margin-top:auto}
+/* c1 forest */
+.c1{background:radial-gradient(circle at 50% 30%,#305E43 0%,#1E402D 70%,#173325 100%);color:#FFF8EA;justify-content:flex-end;padding-bottom:12px}
+.c1 .s{color:rgba(255,248,234,.7)}
+/* c2 mihrab full-bleed */
+.c2{padding:0;justify-content:flex-end}
+.c2 svg.frame{position:absolute;inset:0}
+.c2 .txt{position:relative;padding:0 14px 16px}
+/* c3 doorway light */
+.c3{padding:0;background:#F3EEE2}
+.c3 svg{position:absolute;inset:0}
+.c3 .txt{position:absolute;bottom:10px;left:0;right:0}
+/* c4 arch + angle */
+.c4 .row{margin-top:auto;display:flex;align-items:flex-end;gap:10px;align-self:stretch}
+.c4 .info{text-align:start;flex:1;padding-bottom:4px}
+.c4 .deg{font:600 30px/1 var(--num);color:var(--forest)}
+.c4 .deg sup{font-size:14px;vertical-align:top}
+/* c5 night gold */
+.c5{background:linear-gradient(160deg,#33477C 0%,#22325F 60%,#1B2850 100%);color:#fff;justify-content:flex-end;padding-bottom:12px}
+.c5 .s{color:var(--goldl)}
+
+.note{max-width:78ch;color:var(--mut);font-size:14px;border-top:1px solid var(--rule);padding-top:14px;margin:0;display:flex;flex-direction:column;gap:6px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="kaaba" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="15" rx="1.4" fill="#1B1A18"/><rect x="2" y="6.6" width="16" height="2.6" fill="#D6AE5E"/><rect x="12.2" y="11.4" width="3" height="6.6" rx=".6" fill="#3A3832"/></symbol>
+  <radialGradient id="glow" cx="50%" cy="62%" r="55%"><stop offset="0" stop-color="#F6DFA8" stop-opacity=".95"/><stop offset=".55" stop-color="#EBCB86" stop-opacity=".35"/><stop offset="1" stop-color="#EBCB86" stop-opacity="0"/></radialGradient>
+  <linearGradient id="goldline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0D59A"/><stop offset="1" stop-color="#B98A3E"/></linearGradient>
+ </defs>
+</svg>
+
+<div class="wrap" dir="rtl" lang="ar">
+ <header>
+  <h1>ويدجت القبلة «ج» مطوّر</h1>
+  <p>«ج» هو القوس من شعار وقار وداخله الكعبة، بدون أرقام، ويشتغل حتى لو ما حددت مدينتك. هذي خمسة اتجاهات تطوّره. بدّل لون الخلفية تحت عشان تشوف كل تصميم على خلفية فاتحة وداكنة.</p>
+ </header>
+
+ <div class="mode" role="group" aria-label="خلفية الشاشة">
+  <button type="button" id="bg-dark" aria-pressed="true">خلفية داكنة</button>
+  <button type="button" id="bg-light" aria-pressed="false">خلفية فاتحة</button>
+ </div>
+
+ <div class="wall">
+  <figure>
+   <figcaption><span class="now">ج</span>الأول</figcaption>
+   <div class="wp"><div class="w c0">
+    <div class="hd"><i>▲</i>القبلة</div>
+    <svg width="74" height="78" viewBox="0 0 80 84" aria-hidden="true">
+     <path d="M8 80 V44 C8 26 22 14 40 4 C58 14 72 26 72 44 V80" fill="none" stroke="#294936" stroke-width="4.5" stroke-linecap="round"/>
+     <path d="M20 80 V48 C20 36 28 26 40 19 C52 26 60 36 60 48 V80" fill="none" stroke="#799481" stroke-width="3" stroke-linecap="round"/>
+     <use href="#kaaba" x="29" y="52" width="22" height="22"/>
+     <path d="M14 82 Q40 77 66 82" fill="none" stroke="#D9C9AA" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="t">وجّهني للقبلة</div>
+    <div class="s">اضغط لفتح البوصلة</div>
+   </div></div>
+   <p>اللي اخترته، للمقارنة.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج١</span>أخضر وذهبي</figcaption>
+   <div class="wp"><div class="w c1">
+    <svg width="86" height="92" viewBox="0 0 80 86" style="margin-bottom:8px" aria-hidden="true">
+     <path d="M8 82 V44 C8 26 22 14 40 4 C58 14 72 26 72 44 V82" fill="none" stroke="url(#goldline)" stroke-width="4" stroke-linecap="round"/>
+     <path d="M20 82 V48 C20 36 28 26 40 19 C52 26 60 36 60 48 V82" fill="none" stroke="rgba(255,248,234,.45)" stroke-width="2.4" stroke-linecap="round"/>
+     <use href="#kaaba" x="29" y="51" width="22" height="22"/>
+    </svg>
+    <div class="t">القبلة</div>
+    <div class="s">المس للبوصلة</div>
+   </div></div>
+   <p>نفس القوس على أخضر وقار، والخط الخارجي ذهبي. يبرز أكثر بين الويدجتس الفاتحة.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج٢</span>محراب كامل</figcaption>
+   <div class="wp"><div class="w c2">
+    <svg class="frame" width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+     <path d="M18 170 V82 C18 50 46 26 85 8 C124 26 152 50 152 82 V170" fill="#EFE8D8" stroke="#294936" stroke-width="5"/>
+     <path d="M34 170 V88 C34 64 54 44 85 28 C116 44 136 64 136 88 V170" fill="#F8F6EF" stroke="#799481" stroke-width="3"/>
+     <use href="#kaaba" x="68" y="56" width="34" height="34"/>
+     <path d="M50 100 Q85 94 120 100" fill="none" stroke="#D9C9AA" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="txt"><div class="t">وجّهني للقبلة</div><div class="s">اضغط لفتح البوصلة</div></div>
+   </div></div>
+   <p>القوس يملأ الويدجت كله مثل المحراب، والكتابة داخله تحت. بدون عنوان «القبلة» فوق.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج٣</span>باب مضيء</figcaption>
+   <div class="wp"><div class="w c3">
+    <svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+     <path d="M40 132 V74 C40 50 60 32 85 20 C110 32 130 50 130 74 V132 Z" fill="#294936"/>
+     <path d="M48 132 V76 C48 56 64 41 85 30 C106 41 122 56 122 76 V132 Z" fill="url(#glow)"/>
+     <path d="M48 132 V76 C48 56 64 41 85 30 C106 41 122 56 122 76 V132" fill="none" stroke="#C9A25A" stroke-width="1.6"/>
+     <use href="#kaaba" x="72" y="96" width="26" height="26"/>
+     <path d="M26 134 H144" stroke="#D9C9AA" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div class="txt"><div class="t" style="font-size:12.5px">وجّهني للقبلة</div></div>
+   </div></div>
+   <p>القوس باب مفتوح، والضوء الذهبي جاي من داخله حيث الكعبة. أهدى وأكثر روحانية.</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج٤</span>القوس والزاوية</figcaption>
+   <div class="wp"><div class="w c4">
+    <div class="hd"><i>▲</i>القبلة<span class="city">الرياض</span></div>
+    <div class="row">
+     <svg width="62" height="70" viewBox="0 0 80 88" aria-hidden="true">
+      <path d="M8 84 V44 C8 26 22 14 40 4 C58 14 72 26 72 44 V84" fill="none" stroke="#294936" stroke-width="5" stroke-linecap="round"/>
+      <path d="M20 84 V48 C20 36 28 26 40 19 C52 26 60 36 60 48 V84" fill="none" stroke="#799481" stroke-width="3.2" stroke-linecap="round"/>
+      <use href="#kaaba" x="28" y="54" width="24" height="24"/>
+     </svg>
+     <div class="info">
+      <div class="deg num">٢٤٤<sup>°</sup></div>
+      <div class="s">من الشمال</div>
+     </div>
+    </div>
+    <div class="s" style="align-self:stretch;text-align:start;margin-top:6px">المس لفتح البوصلة</div>
+   </div></div>
+   <p>القوس نفسه، ولو حددت مدينتك تنضاف زاوية القبلة جنبه. بدون مدينة يصير مثل «ج».</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج٥</span>ليلي ذهبي</figcaption>
+   <div class="wp"><div class="w c5">
+    <svg width="86" height="92" viewBox="0 0 80 86" style="margin-bottom:8px" aria-hidden="true">
+     <circle cx="62" cy="14" r="5" fill="#F0D59A" opacity=".9"/><circle cx="64.5" cy="12.5" r="4.4" fill="#2A3B6C"/>
+     <path d="M8 82 V44 C8 26 22 14 40 4 C58 14 72 26 72 44 V82" fill="none" stroke="url(#goldline)" stroke-width="4" stroke-linecap="round"/>
+     <path d="M20 82 V48 C20 36 28 26 40 19 C52 26 60 36 60 48 V82" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.4" stroke-linecap="round"/>
+     <use href="#kaaba" x="29" y="51" width="22" height="22"/>
+    </svg>
+    <div class="t">القبلة</div>
+    <div class="s">المس للبوصلة</div>
+   </div></div>
+   <p>القوس الذهبي على أزرق «مواعيد الإقامة» مع هلال صغير. يناسب الخلفيات الداكنة.</p>
+  </figure>
+ </div>
+
+ <div class="note">
+  <span>كل التصاميم تفتح البوصلة الحية في التطبيق إذا ضغطت عليها.</span>
+  <span>«ج٤» بس يحتاج يعرف مدينتك عشان الزاوية. الباقي ما يحتاج أي بيانات.</span>
+  <span>رسمة الكعبة هنا مبسّطة للعرض، وفي التطبيق راح ترسم بنفس الأسلوب بخطوط نظيفة.</span>
+ </div>
+</div>
+
+<script>
+(function(){
+  var w=document.querySelector('.wall'),d=document.getElementById('bg-dark'),l=document.getElementById('bg-light');
+  function set(light){w.classList.toggle('light',light);d.setAttribute('aria-pressed',String(!light));l.setAttribute('aria-pressed',String(light));}
+  d.addEventListener('click',function(){set(false)});l.addEventListener('click',function(){set(true)});
+})();
+</script>

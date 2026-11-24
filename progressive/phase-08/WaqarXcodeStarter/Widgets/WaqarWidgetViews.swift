@@ -194,19 +194,104 @@ struct WaqarAdhkarMoment {
     }
 }
 
-/// A shortcut only: no live compass and no direction is drawn in the widget.
+/// A shortcut only: no live compass and no direction is drawn in the widget. Look «ج٢ محراب كامل»
+/// (owner, 2026-11-24, D88): the Waqar arch fills the widget like a mihrab, with the Kaaba inside
+/// (drawn by `QiblaMihrabBackground`), and the words sit inside the arch at the bottom.
 struct QiblaSmallView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack { WidgetHeader(title: "القبلة", symbol: "location.north.circle.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
+        VStack(spacing: 1) {
+            HStack { Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
             Spacer(minLength: 0)
-            Image(systemName: "safari")
-                .font(.largeTitle)
-                .foregroundStyle(WidgetColors.forest)
-                .accessibilityHidden(true)
-            Text("افتح القبلة في وقار").font(.subheadline.weight(.semibold)).foregroundStyle(WidgetColors.ink)
-            EmptyHint(text: "الاتجاه يُعرض داخل التطبيق فقط.")
+            Text("وجّهني للقبلة")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(WidgetColors.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text("اضغط لفتح البوصلة")
+                .font(.caption2)
+                .foregroundStyle(WidgetColors.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("القبلة")
+        .accessibilityHint("يفتح بوصلة القبلة في وقار")
+    }
+}
+
+/// The mihrab behind the Qibla widget, edge to edge: the outer arch in forest green over a sand
+/// fill, the inner arch in sage over ivory, the Kaaba near the top and a sand line under it.
+/// Drawn on a 170-point grid and scaled to the widget, so every small-widget size keeps the look.
+struct QiblaMihrabBackground: View {
+    private static let archFill = Color(red: 239.0/255.0, green: 232.0/255.0, blue: 216.0/255.0)
+
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            let sx = w / 170, sy = h / 170
+            ZStack {
+                WidgetColors.ivory
+                MihrabArch(left: 18, right: 152, top: 8, shoulder: 82).fill(Self.archFill)
+                MihrabArch(left: 18, right: 152, top: 8, shoulder: 82).stroke(WidgetColors.forest, lineWidth: 5 * sx)
+                MihrabArch(left: 34, right: 136, top: 28, shoulder: 88).fill(WidgetColors.ivory)
+                MihrabArch(left: 34, right: 136, top: 28, shoulder: 88).stroke(WidgetColors.sage, lineWidth: 3 * sx)
+                KaabaGlyph()
+                    .frame(width: 30 * sx, height: 28 * sx)
+                    .position(x: w / 2, y: 74 * sy)
+                Path { p in
+                    p.move(to: CGPoint(x: 50 * sx, y: 100 * sy))
+                    p.addQuadCurve(to: CGPoint(x: 120 * sx, y: 100 * sy), control: CGPoint(x: 85 * sx, y: 94 * sy))
+                }
+                .stroke(WidgetColors.sand, style: StrokeStyle(lineWidth: 2.4 * sx, lineCap: .round))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A pointed arch open at the bottom, given in the 170-point grid of `QiblaMihrabBackground`:
+/// straight sides from the bottom up to `shoulder`, then two curves meeting at `top` in the middle.
+private struct MihrabArch: Shape {
+    let left: CGFloat, right: CGFloat, top: CGFloat, shoulder: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 170, sy = rect.height / 170
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy) }
+        let mid: CGFloat = 85
+        let rise = shoulder - top
+        var p = Path()
+        p.move(to: pt(left, 172))
+        p.addLine(to: pt(left, shoulder))
+        p.addCurve(to: pt(mid, top), control1: pt(left, shoulder - rise * 0.43),
+                   control2: pt(left + (mid - left) * 0.42, top + rise * 0.24))
+        p.addCurve(to: pt(right, shoulder), control1: pt(right - (right - mid) * 0.42, top + rise * 0.24),
+                   control2: pt(right, shoulder - rise * 0.43))
+        p.addLine(to: pt(right, 172))
+        return p
+    }
+}
+
+/// The Kaaba: a dark cube with its gold band (kiswa) and door.
+struct KaabaGlyph: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: w * 0.09, style: .continuous)
+                    .fill(Color(red: 27.0/255.0, green: 26.0/255.0, blue: 24.0/255.0))
+                Rectangle()
+                    .fill(Color(red: 214.0/255.0, green: 174.0/255.0, blue: 94.0/255.0))
+                    .frame(width: w, height: h * 0.17)
+                    .offset(y: h * 0.24)
+                RoundedRectangle(cornerRadius: w * 0.04)
+                    .fill(Color(red: 58.0/255.0, green: 56.0/255.0, blue: 50.0/255.0))
+                    .frame(width: w * 0.19, height: h * 0.44)
+                    .offset(x: w * 0.64, y: h * 0.56)
+            }
+            // The widget is right-to-left; the door's offset is measured from the left edge.
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 }

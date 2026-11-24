@@ -50,7 +50,7 @@ check('releasedItems(in: section, verifiedQuranCorpus: library.isAvailable)' in 
 check(widget_sources.count('var previous: WaqarPrayerWidgetTime?')==1,
       'WaqarWidgetFacts.previous must be declared exactly once across widget sources')
 notices=(ROOT/'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')
-check('حان موعد الإقامة، الصلاة الصلاة.' in notices,'approved iqama copy overwritten')
+check('حان موعد إقامة الصلاة' in notices,'approved iqama copy overwritten')
 check('حسب إعداداتك' not in notices,'disallowed iqama copy appears')
 check('readiness' not in ui.lower(),'stub text present')
 check((ROOT/'progressive/phase-05/data/PROVENANCE_STATUS.json').exists(),'missing official Quran provenance gate')
