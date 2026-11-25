@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 /// Where a story card can go (owner, 2026-11-21, D90). Nothing on the card says how to get the app:
 /// the link travels next to the image where the platform allows it.
 enum WaqarShareLinks {
-    /// The App Store page; nil until the app is published. Sent with the image once set.
-    static let appStoreURL: URL? = nil
+    /// The App Store page (live since 2026-11-25, D108). Sent with the image where the platform allows.
+    static let appStoreURL: URL? = URL(string: "https://apps.apple.com/app/id6827076271")
     /// The Meta App ID that Instagram has required for sharing to Stories since January 2023.
     /// nil until the owner registers «وقار» with Meta; the Instagram button stays hidden until then.
     static let facebookAppID: String? = nil
