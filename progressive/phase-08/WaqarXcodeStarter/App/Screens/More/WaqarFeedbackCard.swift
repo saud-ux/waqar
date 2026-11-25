@@ -86,11 +86,6 @@ struct WaqarFeedbackCard: View {
                 if phase == .failed { phase = .editing }
             }
 
-            Text("تُرسل ملاحظتك مع رقم الإصدار ونوع الجهاز فقط، بدون اسمك أو موقعك.")
-                .font(.caption2)
-                .foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-
             if phase == .failed {
                 Label("تعذّر الإرسال. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.",
                       systemImage: "exclamationmark.triangle")
