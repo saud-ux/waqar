@@ -4,12 +4,19 @@ import UIKit
 /// «شاركنا رأيك» in «المزيد» (owner, 2026-11-25, D92): during the beta, people write a suggestion
 /// or describe a problem and send it from here, without leaving the app. See `WaqarFeedbackService`
 /// for where it goes and exactly what is sent.
+///
+/// Sending, option «د» (owner, 2026-11-25): there is no «جارٍ الإرسال» state on the button; the note
+/// itself rises and fades as it is sent, then the thanks slides up in its place. If the send fails,
+/// the note comes back down with the text kept. With Reduce Motion the change is immediate.
 struct WaqarFeedbackCard: View {
     private enum Phase: Equatable { case editing, sending, sent, failed }
 
     @State private var kind: WaqarFeedbackKind = .suggestion
     @State private var message = ""
     @State private var phase: Phase = .editing
+    /// The note box is on its way up (option «د»).
+    @State private var noteLifted = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private typealias P = WaqarHorizonPalette
 
     private var feedback: WaqarFeedback {
@@ -44,8 +51,10 @@ struct WaqarFeedbackCard: View {
 
             if phase == .sent {
                 sentView
+                    .transition(.offset(y: 24).combined(with: .opacity))
             } else {
                 form
+                    .transition(.opacity)
             }
         }
         .foregroundStyle(P.ink)
@@ -53,7 +62,6 @@ struct WaqarFeedbackCard: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .waqarHorizonCard(radius: 22)
-        .animation(.easeInOut(duration: 0.2), value: phase)
     }
 
     private var form: some View {
@@ -82,6 +90,11 @@ struct WaqarFeedbackCard: View {
             }
             .frame(minHeight: 120, maxHeight: 180)
             .background(P.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            // Option «د»: the note rises and fades as it is sent.
+            .scaleEffect(noteLifted ? 0.85 : 1)
+            .offset(y: noteLifted ? -90 : 0)
+            .opacity(noteLifted ? 0 : 1)
+            .zIndex(1)
             .onChange(of: message) { _, _ in
                 if phase == .failed { phase = .editing }
             }
@@ -96,17 +109,12 @@ struct WaqarFeedbackCard: View {
             }
 
             Button(action: send) {
-                HStack(spacing: 8) {
-                    if phase == .sending {
-                        ProgressView().tint(P.onAccent)
-                    }
-                    Text(phase == .sending ? "جارٍ الإرسال…" : "إرسال")
-                        .font(.body.weight(.semibold))
-                }
-                .foregroundStyle(P.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(P.accent.opacity(canSend ? 1 : 0.4),
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text("إرسال")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(P.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .background(P.accent.opacity(canSend ? 1 : 0.4),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
@@ -124,7 +132,7 @@ struct WaqarFeedbackCard: View {
                 .font(.body.weight(.semibold))
                 .accessibilityIdentifier("more.feedback.sent")
             Button("إرسال ملاحظة أخرى") {
-                phase = .editing
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { phase = .editing }
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(P.accent)
@@ -142,14 +150,27 @@ struct WaqarFeedbackCard: View {
         // Close the keyboard so the result is visible.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         phase = .sending
+        let flight = 0.6
+        withAnimation(reduceMotion ? nil : .timingCurve(0.5, 0, 0.75, 0, duration: flight)) { noteLifted = true }
+        let started = Date()
         Task { @MainActor in
             do {
                 try await WaqarFeedbackService.send(outgoing)
+                // Let the note finish leaving before the thanks comes in.
+                let remaining = flight - Date().timeIntervalSince(started)
+                if !reduceMotion, remaining > 0 {
+                    try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+                }
                 message = ""
                 kind = .suggestion
-                phase = .sent
+                withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.72)) { phase = .sent }
+                noteLifted = false
             } catch {
-                phase = .failed
+                // The note comes back with its text, ready to send again.
+                withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7)) {
+                    noteLifted = false
+                    phase = .failed
+                }
             }
         }
     }
