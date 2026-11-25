@@ -129,6 +129,8 @@ targets:
     - path: App/Services/WaqarWidgetSnapshotBuilder.swift
     # D61: the Umrah step and round state machine (no UI, Foundation only).
     - path: App/Screens/Umrah/WaqarUmrahProgress.swift
+    # D92: the beta feedback request (built and checked without sending anything).
+    - path: App/Services/WaqarFeedback.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite

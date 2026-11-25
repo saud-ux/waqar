@@ -264,6 +264,44 @@ final class WaqarUITests: XCTestCase {
         snapshot("35-more-dark")
     }
 
+    /// D92: «المزيد ← شاركنا رأيك». The user writes and sends from the page itself; nothing opens.
+    /// `-waqar.uitest.feedback` stands in for the server, so no test row reaches the real table.
+    func testFeedbackIsWrittenAndSentFromTheMorePage() {
+        launch(extraArguments: ["-waqar.uitest.feedback", "sent"])
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let field = app.textViews["more.feedback.field"]
+        reveal(field)
+        let send = app.buttons["more.feedback.send"]
+        XCTAssertFalse(send.isEnabled, "nothing to send yet")
+        app.segmentedControls["more.feedback.kind"].buttons["مشكلة"].tap()
+        field.tap()
+        field.typeText("التنبيه لم يصل")
+        XCTAssertTrue(send.isEnabled)
+        snapshot("41-more-feedback")
+        send.tap()
+        XCTAssertTrue(app.staticTexts["more.feedback.sent"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.state, .runningForeground, "sent without leaving the app")
+        app.buttons["more.feedback.another"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertFalse(send.isEnabled, "the sent text was cleared")
+    }
+
+    /// D92: a failed send says so and keeps the text for another try.
+    func testFeedbackFailureKeepsTheText() {
+        launch(extraArguments: ["-waqar.uitest.feedback", "failed"])
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let field = app.textViews["more.feedback.field"]
+        reveal(field)
+        field.tap()
+        field.typeText("اقتراح")
+        app.buttons["more.feedback.send"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["more.feedback.error"].waitForExistence(timeout: 10))
+        XCTAssertEqual(field.value as? String, "اقتراح", "the text is kept")
+        XCTAssertTrue(app.buttons["more.feedback.send"].isEnabled, "can try again")
+    }
+
     /// D61: «المزيد ← العمرة» walks the five steps; the large button counts the tawaf rounds, «تراجع»
     /// takes one back, and the position survives a relaunch.
     func testUmrahStepsAndRoundCounter() {
