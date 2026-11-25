@@ -32,6 +32,9 @@ struct MoreScreen: View {
                     seasonsGroup
                     sectionTitle("التطبيق")
                     appearanceCard
+                    // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
+                    // between «المظهر» and «الحقوق والتراخيص».
+                    WaqarFeedbackCard()
                     appGroup
                     if let message = session.errorMessage {
                         Label(message, systemImage: "exclamationmark.triangle")
@@ -52,6 +55,7 @@ struct MoreScreen: View {
                 .padding(.top, 12)
                 .padding(.bottom, 28)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(P.page.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
                 Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)

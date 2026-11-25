@@ -13,6 +13,7 @@ SDK or new data type is added.
 | Prayer tracker, khatma, bookmarks, reading position, settings | Local state; App Group snapshot for the widgets | No (App Group = this app and its widget only) | No |
 | Notifications | Local notifications scheduled on the device | No (no push, no device token) | No |
 | Quran text, font, city list, reciter catalogue | Bundled read-only resources | No | No |
+| Beta feedback (D92): the text the user types in «المزيد ← رأيك يهمّنا», its kind, app version, iOS version, device model | Read by the owner to fix problems and plan features | **Yes, only when the user taps «إرسال»**, to the owner's Supabase project `waqar` (table `feedback`, EU Frankfurt). No name, account, location, identifier or app data is attached; Supabase's API logs see the IP address as for any HTTPS request | Yes: the owner. The key in the app can insert only, not read |
 | Recitation audio | Streaming and downloads are **gated off** (no rights grants, decision G3) | Not today | Not today |
 
 There are no accounts, no login, no analytics, no advertising, no crash-reporting SDK, no tracking and no
@@ -45,6 +46,12 @@ is not collected.
    - remote adhan files;
    - analytics or crash SDKs;
    - any server.
+
+**Beta feedback (D92, 2026-11-25).** Sending a message from «المزيد» is the first data WAQAR itself receives.
+It is optional, user-initiated, infrequent and not part of the app's main functionality, which is Apple's
+"optional disclosure" case for feedback forms, so "Data Not Collected" can stand. **Owner to confirm** in App Store
+Connect; the conservative alternative is to declare "Other User Content" (App Functionality, not linked, no tracking).
+The privacy policy must mention the feedback form, what it sends and where, before external testing.
 
 **Tracking:** none, so no App Tracking Transparency prompt and no `NSUserTrackingUsageDescription`.
 

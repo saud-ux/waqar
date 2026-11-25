@@ -2,7 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   WAQAR app privacy manifest (Phase 08).
-  - No tracking, no tracking domains, no data collected (nothing is sent to a WAQAR server; there is none).
+  - No tracking, no tracking domains, no data collected.
+    Exception reviewed 2026-11-25 (D92): optional beta feedback the user writes and sends from «المزيد» goes to
+    the owner's Supabase project; treated as Apple's optional-disclosure case (APP_PRIVACY_ASSESSMENT.md §2).
   - Required-reason APIs, reasons from Apple's NSPrivacyAccessedAPITypeReasons list:
       UserDefaults  CA92.1  app-only settings (UserDefaults.standard, @AppStorage)
                     1C8F.1  widget snapshot in the App Group group.com.saudux.waqar
