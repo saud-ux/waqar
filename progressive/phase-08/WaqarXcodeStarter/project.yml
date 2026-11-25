@@ -131,6 +131,9 @@ targets:
     - path: App/Screens/Umrah/WaqarUmrahProgress.swift
     # D92: the beta feedback request (built and checked without sending anything).
     - path: App/Services/WaqarFeedback.swift
+    # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
+    - path: App/Services/WaqarDailyContent.swift
+    - path: App/Services/WaqarShareContent.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite

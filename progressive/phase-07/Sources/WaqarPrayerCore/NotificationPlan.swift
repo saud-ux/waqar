@@ -121,7 +121,8 @@ public struct WaqarNoticePlanner: Sendable {
     }
 
     private static func render(kind: WaqarNoticeKind, day: WaqarPrayerDay, prayer: WaqarPrayer?, preferences: WaqarReminderPreferences) -> (title: String, body: String) {
-        let p = prayer?.arabicName ?? ""
+        // Dhuhr on Friday is the Jumu'ah prayer (owner, 2026-11-21, D110).
+        let p = prayer == .dhuhr && day.isFriday ? "الجمعة" : (prayer?.arabicName ?? "")
         let city = preferences.includeCityName ? day.cityName : nil
         switch kind {
         case .adhan:

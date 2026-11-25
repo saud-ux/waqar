@@ -14,18 +14,47 @@ enum WaqarTabAccessory {
 
 struct WaqarTabBarPlayer: ViewModifier {
     @EnvironmentObject private var listening: WaqarListening
+    @EnvironmentObject private var router: WaqarRouter
     let open: () -> Void
+
+    /// D112: on the adhkar tab, with nothing playing, the accessory is «مشاركة» for the dhikr on
+    /// screen: beside the shrunk tab bar, or above it when the bar is full. The player wins the slot.
+    private var shareItem: WaqarShareItem? {
+        router.tab == .adhkar && listening.currentTrack == nil ? router.adhkarShareItem : nil
+    }
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
             content
-                .tabViewBottomAccessory(isEnabled: listening.currentTrack != nil) {
-                    WaqarAccessoryPlayer(open: open)
+                .tabViewBottomAccessory(isEnabled: listening.currentTrack != nil || shareItem != nil) {
+                    if let item = shareItem {
+                        WaqarAccessoryShare { router.openShare(.dhikr, pinned: item) }
+                    } else {
+                        WaqarAccessoryPlayer(open: open)
+                    }
                 }
                 .tabBarMinimizeBehavior(.onScrollDown)
         } else {
             content
         }
+    }
+}
+
+@available(iOS 26.1, *)
+private struct WaqarAccessoryShare: View {
+    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            Label(placement == .inline ? "مشاركة" : "شارك هذا الذكر", systemImage: "square.and.arrow.up")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("يفتح بطاقات للمشاركة والذكر جاهز فيها")
+        .accessibilityIdentifier("adhkar.share.accessory")
     }
 }
 

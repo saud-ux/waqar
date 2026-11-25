@@ -37,12 +37,18 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>يحفظ وقار بطاقة المشاركة في الصور عند الضغط على «حفظ الصورة».</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>kfgqpc_hafs_v30.ttf</string>

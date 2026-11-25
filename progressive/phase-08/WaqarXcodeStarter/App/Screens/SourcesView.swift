@@ -4,6 +4,16 @@ import SwiftUI
 struct SourcesView: View {
     private var fontLicense: String { bundledText("KFGQPC_FONT_LICENSE") }
 
+    private struct FontLicense { let name: String; let file: String }
+
+    private static let shareFontLicenses = [
+        FontLicense(name: "Amiri", file: "AMIRI_OFL"), FontLicense(name: "Markazi Text", file: "MARKAZI_TEXT_OFL"),
+        FontLicense(name: "El Messiri", file: "EL_MESSIRI_OFL"), FontLicense(name: "Reem Kufi", file: "REEM_KUFI_OFL"),
+        FontLicense(name: "IBM Plex Sans Arabic", file: "IBM_PLEX_SANS_ARABIC_OFL"),
+        FontLicense(name: "Readex Pro", file: "READEX_PRO_OFL"), FontLicense(name: "Tajawal", file: "TAJAWAL_OFL"),
+        FontLicense(name: "Aref Ruqaa", file: "AREF_RUQAA_OFL"),
+    ]
+
     private func bundledText(_ name: String) -> String {
         guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
@@ -39,6 +49,19 @@ struct SourcesView: View {
                     .font(.caption2)
                     .environment(\.layoutDirection, .leftToRight)
                     .multilineTextAlignment(.leading)
+            }
+            Section("خطوط بطاقات المشاركة") {
+                Text("الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1.")
+                    .font(.subheadline)
+                ForEach(Self.shareFontLicenses, id: \.file) { license in
+                    DisclosureGroup(license.name) {
+                        Text(bundledText(license.file))
+                            .font(.caption2)
+                            .environment(\.layoutDirection, .leftToRight)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .font(.subheadline)
+                }
             }
             Section("مواقيت الصلاة والمدن") {
                 Text("تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية).")
