@@ -69,6 +69,11 @@ struct WaqarRootView: View {
         .background(WaqarPalette.ivory)
         .modifier(WaqarTabBarPlayer { router.openPlayer() })
         .onAppear {
+            // D110: the Friday reminder's buttons (share the Friday card, open al-Kahf).
+            WaqarNotificationResponder.shared.install(router: router) { [library] in
+                guard library.isAvailable, let kahf = library.surah(18) else { return nil }
+                return .reader(page: kahf.firstPage, focus: WaqarVerseKey(surah: 18, ayah: 1))
+            }
             // The Quran tab opens on the mushaf at the last reading position (D21).
             router.quranTabHome = { [library, session] in
                 guard library.isAvailable else { return nil }

@@ -392,6 +392,65 @@ final class WaqarUITests: XCTestCase {
         XCTAssertFalse(app.segmentedControls["calendar.offset"].exists)
     }
 
+    /// D101: «المزيد ← بطاقات للمشاركة» shows a story card for each kind, with the share actions.
+    /// D120: the logo and the name «وقار» are separate, optional additions under the card's text.
+    func testShareCardBrandIsOptionalAndCanBeStacked() {
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let row = app.buttons["more.shareCards"]
+        reveal(row)
+        row.tap()
+        XCTAssertTrue(element("share.preview").waitForExistence(timeout: 10))
+        let logo = app.buttons["share.brand.logo"]
+        let name = app.buttons["share.brand.name"]
+        XCTAssertTrue(logo.waitForExistence(timeout: 5))
+        XCTAssertTrue(name.exists)
+        let logoWas = logo.isSelected, nameWas = name.isSelected
+        logo.tap()
+        XCTAssertNotEqual(logo.isSelected, logoWas, "the logo toggles on its own")
+        XCTAssertEqual(name.isSelected, nameWas, "the name is a separate choice")
+        if !name.isSelected { name.tap() }
+        if !logo.isSelected { logo.tap() }
+        XCTAssertTrue(logo.isSelected && name.isSelected, "both can be added together")
+        snapshot("55-share-brand-both")
+        // Leave the saved choice as it was for the other tests.
+        if logo.isSelected != logoWas { logo.tap() }
+        if name.isSelected != nameWas { name.tap() }
+        XCTAssertEqual(logo.isSelected, logoWas)
+        XCTAssertEqual(name.isSelected, nameWas)
+    }
+
+    func testShareCardsShowEachKindWithShareActions() {
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        let row = app.buttons["more.shareCards"]
+        reveal(row)
+        row.tap()
+        let preview = element("share.preview")
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["share.templates"].exists, "the template strip opens first")
+        snapshot("50-share-ayah")
+        app.segmentedControls["share.panel"].buttons["النص"].tap()
+        for (title, name) in [("دعاء", "51-share-dua"), ("يوم الجمعة", "52-share-friday"), ("ذكر", "53-share-dhikr")] {
+            app.segmentedControls["share.kind"].buttons[title].tap()
+            XCTAssertTrue(preview.waitForExistence(timeout: 5), title)
+            snapshot(name)
+        }
+        // D102: duas and adhkar can use one of the bundled typefaces.
+        app.segmentedControls["share.panel"].buttons["الخط"].tap()
+        let amiri = app.buttons["share.font.amiri"]
+        XCTAssertTrue(amiri.waitForExistence(timeout: 5))
+        amiri.tap()
+        XCTAssertTrue(amiri.isSelected)
+        snapshot("54-share-font-amiri")
+        app.buttons["share.font.system"].tap()
+        XCTAssertTrue(app.buttons["share.sheet"].exists)
+        XCTAssertTrue(app.buttons["share.copy"].exists)
+        XCTAssertFalse(app.buttons["share.instagram"].exists, "hidden until the Meta App ID is set")
+    }
+
     func testWidgetDeepLinksOpenTheirTabs() {
         launch()
         XCTAssertTrue(navigationIsReady())

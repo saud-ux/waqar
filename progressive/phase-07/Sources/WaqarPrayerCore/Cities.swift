@@ -60,6 +60,12 @@ public struct WaqarCityCatalog: Sendable {
     /// Rows dropped at load because their time zone or coordinates were invalid.
     public let rejectedCount: Int
     private let searchKeys: [[String]]
+    /// Region name per city (Arabic without «منطقة», and English without "Region"/"Province"), so
+    /// that typing a region such as «الجوف» lists the places in it (D95).
+    private let regionKeys: [[String]]
+    /// Places reviewed by the owner (dataset source "o", D94/D95): listed before other places of
+    /// the same population, so a region's towns come before its unnamed hamlets.
+    private let reviewed: Set<Int>
     private let indexByID: [Int: Int]
 
     private struct File: Decodable {
@@ -73,7 +79,7 @@ public struct WaqarCityCatalog: Sendable {
     /// [geonameid, name_ar, name_en, country, region, lat, lon, zone, population, name_ar_source]
     private struct Row: Decodable {
         let id: Int, nameArabic: String, nameEnglish: String, country: String, region: String
-        let latitude: Double, longitude: Double, zone: Int, population: Int
+        let latitude: Double, longitude: Double, zone: Int, population: Int, source: String
         init(from decoder: Decoder) throws {
             var c = try decoder.unkeyedContainer()
             id = try c.decode(Int.self)
@@ -85,12 +91,14 @@ public struct WaqarCityCatalog: Sendable {
             longitude = try c.decode(Double.self)
             zone = try c.decode(Int.self)
             population = try c.decode(Int.self)
+            source = try c.isAtEnd ? "" : c.decode(String.self)
         }
     }
 
     public init(data: Data) throws {
         guard let file = try? JSONDecoder().decode(File.self, from: data) else { throw WaqarCityCatalogError.unreadable }
         var cities: [WaqarCity] = []
+        var reviewed = Set<Int>()
         var rejected = 0
         for row in file.cities {
             guard file.zones.indices.contains(row.zone),
@@ -105,12 +113,13 @@ public struct WaqarCityCatalog: Sendable {
                                     regionArabic: region.first ?? "", regionEnglish: region.last ?? "",
                                     latitude: row.latitude, longitude: row.longitude,
                                     timeZoneIdentifier: file.zones[row.zone], population: row.population))
+            if row.source == "o" { reviewed.insert(row.id) }
         }
         guard !cities.isEmpty else { throw WaqarCityCatalogError.empty }
-        self.init(cities: cities, attribution: file.attribution, rejectedCount: rejected)
+        self.init(cities: cities, attribution: file.attribution, rejectedCount: rejected, reviewed: reviewed)
     }
 
-    public init(cities: [WaqarCity], attribution: String = "", rejectedCount: Int = 0) {
+    public init(cities: [WaqarCity], attribution: String = "", rejectedCount: Int = 0, reviewed: Set<Int> = []) {
         self.cities = cities
         self.attribution = attribution
         self.rejectedCount = rejectedCount
@@ -120,6 +129,14 @@ public struct WaqarCityCatalog: Sendable {
             if let arabic = keys.first, arabic.hasPrefix("ال"), arabic.count > 3 { keys.append(String(arabic.dropFirst(2))) }
             return keys.filter { !$0.isEmpty }
         }
+        self.regionKeys = cities.map { city in
+            var arabic = WaqarSearchNormalizer.key(city.regionArabic)
+            if arabic.hasPrefix("منطقه ") { arabic = String(arabic.dropFirst("منطقه ".count)) }
+            var english = WaqarSearchNormalizer.key(city.regionEnglish)
+            for suffix in [" region", " province"] where english.hasSuffix(suffix) { english = String(english.dropLast(suffix.count)) }
+            return [arabic, english].filter { !$0.isEmpty }
+        }
+        self.reviewed = reviewed
         var index: [Int: Int] = [:]
         for (i, city) in cities.enumerated() where index[city.id] == nil { index[city.id] = i }
         self.indexByID = index
@@ -149,7 +166,9 @@ public struct WaqarCityCatalog: Sendable {
         return found.sorted { $0.distanceKm < $1.distanceKm }
     }
 
-    /// Exact name, then prefix, then word prefix, then substring; ties by population, then ID.
+    /// Exact name of a populated place, then exact name or region, then prefix, then word prefix,
+    /// then substring; ties by population, then owner-reviewed places, then places with an Arabic
+    /// name, then ID.
     public func search(_ query: String, limit: Int = 50) -> [WaqarCity] {
         let q = WaqarSearchNormalizer.key(query)
         guard !q.isEmpty, limit > 0 else { return [] }
@@ -157,17 +176,26 @@ public struct WaqarCityCatalog: Sendable {
         for (i, keys) in searchKeys.enumerated() {
             var rank = Int.max
             for key in keys {
-                if key == q { rank = min(rank, 0) }
-                else if key.hasPrefix(q) { rank = min(rank, 1) }
-                else if key.contains(" " + q) { rank = min(rank, 2) }
-                else if key.contains(q) { rank = min(rank, 3) }
+                // An exact name match of an unpopulated place ranks with the region matches (1),
+                // so «الجوف» lists the region's towns before a hamlet of the same name elsewhere.
+                if key == q { rank = min(rank, cities[i].population > 0 ? 0 : 1) }
+                else if key.hasPrefix(q) { rank = min(rank, 2) }
+                else if key.contains(" " + q) { rank = min(rank, 3) }
+                else if key.contains(q) { rank = min(rank, 4) }
             }
+            // The whole query names the city's region (D95).
+            if q.count >= 3, regionKeys[i].contains(q) { rank = min(rank, 1) }
             if rank != Int.max { scored.append((rank, i)) }
         }
         scored.sort { a, b in
             if a.rank != b.rank { return a.rank < b.rank }
-            let pa = cities[a.index].population, pb = cities[b.index].population
-            return pa != pb ? pa > pb : cities[a.index].id < cities[b.index].id
+            let ca = cities[a.index], cb = cities[b.index]
+            if ca.population != cb.population { return ca.population > cb.population }
+            let ra = reviewed.contains(ca.id), rb = reviewed.contains(cb.id)
+            if ra != rb { return ra }
+            let na = !ca.nameArabic.isEmpty, nb = !cb.nameArabic.isEmpty
+            if na != nb { return na }
+            return ca.id < cb.id
         }
         return scored.prefix(limit).map { cities[$0.index] }
     }

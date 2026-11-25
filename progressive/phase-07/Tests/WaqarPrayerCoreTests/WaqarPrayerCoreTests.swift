@@ -55,6 +55,14 @@ final class WaqarPrayerCoreTests: XCTestCase {
     func testQuranResumeApproved() { var p=WaqarReminderPreferences();p.enabledKinds=[.dailyQuran];p.dailyQuranHour=9;p.dailyQuranMinute=0;p.quranResume = .init(surah:"الكهف",page:293);XCTAssertEqual(plan(p).first?.body,"تابع القراءة من سورة الكهف، صفحة 293.") }
     func testQuranNoMadeUpHour() { var p=WaqarReminderPreferences();p.enabledKinds=[.dailyQuran];XCTAssertTrue(plan(p).isEmpty) }
     func testFridayOnlyOnFriday() { var p=WaqarReminderPreferences();p.enabledKinds=[.friday];p.fridayHour=10;p.fridayMinute=30;XCTAssertTrue(plan(p,day:day()).isEmpty);XCTAssertEqual(plan(p,day:day("2026-10-30")).count,1) }
+    func testFridayDhuhrIsCalledJumuah() {
+        var p=WaqarReminderPreferences();p.enabledKinds=[.adhan,.beforePrayer,.afterPrayer]
+        let friday=plan(p,day:day("2026-10-30")).filter{$0.prayer == .dhuhr}
+        XCTAssertEqual(friday.map(\.title).sorted(),["أذكار بعد الصلاة","اقترب وقت صلاة الجمعة","حان وقت صلاة الجمعة"].sorted())
+        XCTAssertTrue(friday.contains{$0.body=="تذكير بأذكار ما بعد صلاة الجمعة."})
+        XCTAssertTrue(plan(p,day:day()).contains{$0.title=="حان وقت صلاة الظهر"})
+        XCTAssertTrue(plan(p,day:day("2026-10-30")).contains{$0.title=="حان وقت صلاة العصر"})
+    }
     func testIftarRequiresExplicitVerifiedDate() { var p=WaqarReminderPreferences();p.enabledKinds=[.iftar];XCTAssertTrue(plan(p).isEmpty);p.iftarEligibleLocalDays=["2026-10-26"];let n=plan(p);XCTAssertEqual(n.count,1);XCTAssertEqual(n[0].date,time(18));XCTAssertTrue(n[0].body.contains("الرياض")) }
     func testLastThirdMustHaveNextDayFajr() { var p=WaqarReminderPreferences();p.enabledKinds=[.lastThird];XCTAssertTrue(plan(p).isEmpty);let n=WaqarNoticePlanner().plan(days:[day(),day("2026-10-27")],preferences:p,notificationsAuthorized:true,now:time("2026-10-25",0));XCTAssertEqual(n.count,1);XCTAssertEqual(n[0].date,time( "2026-10-27", 1,20)) }
     func testNoPastEvents() { var p=WaqarReminderPreferences();p.enabledKinds=[.adhan];XCTAssertEqual(plan(p,now:time(17)).count,2) }
