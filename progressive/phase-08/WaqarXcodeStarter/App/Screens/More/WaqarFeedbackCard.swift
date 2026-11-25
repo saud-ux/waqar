@@ -99,9 +99,6 @@ struct WaqarFeedbackCard: View {
                 HStack(spacing: 8) {
                     if phase == .sending {
                         ProgressView().tint(P.onAccent)
-                    } else {
-                        Image(systemName: "paperplane.fill")
-                            .environment(\.layoutDirection, .leftToRight)
                     }
                     Text(phase == .sending ? "جارٍ الإرسال…" : "إرسال")
                         .font(.body.weight(.semibold))
