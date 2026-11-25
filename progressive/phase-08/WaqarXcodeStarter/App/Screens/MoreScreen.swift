@@ -32,10 +32,10 @@ struct MoreScreen: View {
                     seasonsGroup
                     sectionTitle("التطبيق")
                     appearanceCard
-                    appGroup
-                    // D92 (owner, 2026-11-25): beta feedback, sent from the page itself.
-                    sectionTitle("رأيك يهمّنا")
+                    // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
+                    // between «المظهر» and «الحقوق والتراخيص».
                     WaqarFeedbackCard()
+                    appGroup
                     if let message = session.errorMessage {
                         Label(message, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
