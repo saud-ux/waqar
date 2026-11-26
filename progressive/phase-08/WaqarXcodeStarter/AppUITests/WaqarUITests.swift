@@ -116,16 +116,12 @@ final class WaqarUITests: XCTestCase {
         let quranButton = app.tabBars.buttons["القرآن"]
         XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "native Quran tab on Home")
         quranButton.tap()
-        // The Quran tab opens on the mushaf (D21), which keeps the tab bar out of the page (D83);
-        // its menu button leads to the Quran hub, where the native tab bar returns.
+        // The Quran tab opens on the mushaf (D21), which now keeps the native tab bar (D123).
         let hub = app.buttons["reader.hub"]
         XCTAssertTrue(hub.waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
-        let hiddenTab = app.tabBars.buttons["الأذكار"]
-        XCTAssertFalse(hiddenTab.exists && hiddenTab.isHittable, "the mushaf hides the tab bar (D83)")
-        hub.tap()
         let adhkarTab = app.tabBars.buttons["الأذكار"]
-        XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10),
-                      "native tab bar returns on the Quran hub")
+        XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10) && adhkarTab.isHittable,
+                      "the mushaf shows the native tab bar (D123)")
         adhkarTab.tap()
         XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10),
                       "native tab switches to adhkar")
@@ -698,7 +694,7 @@ final class WaqarUITests: XCTestCase {
         app.buttons["surah.2"].tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
         let opened = pageLabel()
-        // D83: the mushaf hides the tab bar, so leave it the way a reader does (back to the hub).
+        // Leave the mushaf the way a reader does (back to the hub).
         back(); back()
 
         openTab("الرئيسية")

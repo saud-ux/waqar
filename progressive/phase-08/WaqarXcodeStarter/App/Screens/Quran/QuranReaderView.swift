@@ -117,6 +117,8 @@ struct QuranReaderView: View {
             .background(Self.paper.ignoresSafeArea())
             // The controls float over the paper; as an inset the last lines still scroll clear of them.
             .safeAreaInset(edge: .bottom, spacing: 0) { floatingControls }
+            // D123: page arrows on the paper's two edges, vertically centred.
+            .overlay { edgeArrows }
             .onAppear { reveal(verses, proxy: proxy) }
             .onChange(of: page) { _, newPage in
                 focus = nil
@@ -130,8 +132,8 @@ struct QuranReaderView: View {
         .navigationTitle("الصفحة \(WaqarArabic.digits(page))")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Self.paper, for: .navigationBar)
-        // The mushaf has its own controls; the tab bar (and its player) stays out of the page.
-        .toolbar(.hidden, for: .tabBar)
+        // D123 (2026-11-26): the native tab bar shows in the mushaf like on every other tab, and
+        // on iOS 26.1+ its accessory carries the recitation player (D78).
         .navigationBarBackButtonHidden(isTabHome)
         .toolbar {
             if isTabHome {
@@ -173,18 +175,26 @@ struct QuranReaderView: View {
         Array(Set(verses.map(\.surah))).sorted().map { library.surahTitle($0) }
     }
 
+    /// D123: the title carries the page number; tapping it opens the page slider.
     private func titleView(_ verses: [WaqarVerse]) -> some View {
-        VStack(spacing: 0) {
-            Text(surahNames(verses).joined(separator: " · "))
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text("الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
-                .font(.caption)
-                .foregroundStyle(Self.muted)
+        Button { withAnimation(.easeInOut(duration: 0.2)) { showScrubber.toggle() } } label: {
+            VStack(spacing: 0) {
+                Text(surahNames(verses).joined(separator: " · ") + " · " + WaqarArabic.digits(page))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
+                    .font(.caption)
+                    .foregroundStyle(Self.muted)
+            }
+            .foregroundStyle(Self.ink)
+            .contentShape(Rectangle())
         }
-        .foregroundStyle(Self.ink)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("الصفحة \(WaqarArabic.digits(page))، \(surahNames(verses).joined(separator: " و"))")
+        .accessibilityHint("يفتح شريط الانتقال إلى صفحة")
+        .accessibilityIdentifier("reader.pageJump")
     }
 
     // MARK: - The illuminated page
@@ -324,14 +334,17 @@ struct QuranReaderView: View {
         page = target
     }
 
-    // MARK: - Tools (owner, 2026-11-24): capsule «ج» while reading, pill «ب» while listening
+    // MARK: - Tools (owner, 2026-11-26, D123, option «د»): arrows on the paper's edges and a small
+    // capsule at the side above the native tab bar; the page number sits in the title.
 
     private var floatingControls: some View {
         VStack(spacing: 10) {
             if let verse = actionVerse { verseActions(verse) }
             if showScrubber { scrubber }
-            if listening.currentTrack != nil { listeningPill }
+            // On iOS 26.1+ the player is the tab bar's accessory (D78); earlier systems keep the pill.
+            if listening.currentTrack != nil && !WaqarTabAccessory.isAvailable { listeningPill }
             capsule
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
@@ -340,39 +353,13 @@ struct QuranReaderView: View {
         .animation(.easeInOut(duration: 0.25), value: listening.currentTrack?.id)
     }
 
-    /// Listen, the page with its arrows, «أتممت», and «⋯» for search and the text size.
+    /// Listen, «أتممت», and «⋯» for search and the text size (the page arrows are on the paper, D123).
     private var capsule: some View {
         let confirmed = session.isKhatmaConfirmed(page: page)
         return HStack(spacing: 2) {
             Button(action: listen) { capsuleIcon("headphones") }
                 .accessibilityLabel("استماع لسورة هذه الصفحة")
                 .accessibilityIdentifier("reader.tool.listen")
-            HStack(spacing: 0) {
-                Button { page -= 1 } label: {
-                    Image(systemName: "chevron.right").frame(width: 32, height: 44)
-                }
-                .disabled(page <= 1)
-                .accessibilityLabel("الصفحة السابقة")
-                .accessibilityIdentifier("reader.previous")
-                Button { showScrubber.toggle() } label: {
-                    Text(WaqarArabic.digits(page))
-                        .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(Self.ink)
-                        .frame(minWidth: 30, minHeight: 44)
-                }
-                .accessibilityLabel("الصفحة \(WaqarArabic.digits(page))")
-                .accessibilityHint("يفتح شريط الانتقال إلى صفحة")
-                .accessibilityIdentifier("reader.pageJump")
-                Button { page += 1 } label: {
-                    Image(systemName: "chevron.left").frame(width: 32, height: 44)
-                }
-                .disabled(page >= 604)
-                .accessibilityLabel("الصفحة التالية")
-                .accessibilityIdentifier("reader.next")
-            }
-            .font(.subheadline.weight(.semibold))
-            .background(Self.track, in: Capsule())
             Button {
                 if confirmed { undoing = true } else { confirming = true }
             } label: {
@@ -424,6 +411,35 @@ struct QuranReaderView: View {
         .background(Self.card.opacity(0.82), in: Capsule())
         .overlay(Capsule().stroke(Self.paperEdge, lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
+    }
+
+    /// Previous page on the right edge and next page on the left (RTL), small enough to leave the text clear.
+    private var edgeArrows: some View {
+        HStack {
+            edgeArrow("chevron.right", enabled: page > 1, label: "الصفحة السابقة", id: "reader.previous") { page -= 1 }
+            Spacer(minLength: 0)
+            edgeArrow("chevron.left", enabled: page < 604, label: "الصفحة التالية", id: "reader.next") { page += 1 }
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private func edgeArrow(_ symbol: String, enabled: Bool, label: String, id: String,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Self.forest)
+                .frame(width: 26, height: 44)
+                .background(Self.card.opacity(0.85), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
+                .frame(width: 44, height: 52)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     private func capsuleIcon(_ symbol: String) -> some View {
