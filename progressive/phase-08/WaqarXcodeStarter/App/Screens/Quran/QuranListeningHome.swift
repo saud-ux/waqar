@@ -307,6 +307,9 @@ struct RecitersListView: View {
             reciterKey = key
             openSurahs = true
         }
+        // One element that CONTAINS the ▶ button, so the row's id and traits do not replace the
+        // button's own «reciters.play.<key>».
+        .accessibilityElement(children: .contain)
         .accessibilityAddTraits(highlighted ? [.isSelected, .isButton] : .isButton)
         .accessibilityHint("يفتح السور لاختيار ما تسمعه بصوته")
         .accessibilityIdentifier("reciters.row.\(key)")

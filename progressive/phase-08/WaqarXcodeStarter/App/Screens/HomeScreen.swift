@@ -387,7 +387,12 @@ struct HomeScreen: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    // D131, option «أ»: a small bubble under the tapped time, pointing at it.
+                    .disabled(entry.time == nil)
+                    .accessibilityIdentifier("home.time.\(entry.id)")
+                    .accessibilityLabel(entry.name)
+                    .accessibilityValue(stripAccessibilityValue(entry))
+                    // D131, option «أ»: a small bubble under the tapped time, pointing at it. Added
+                    // after the button's accessibility modifiers so it keeps its own id and label.
                     .overlay(alignment: .bottom) {
                         if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
                             timeBubble(time, name: entry.name).alignmentGuide(.bottom) { $0[.top] - 6 }
@@ -395,10 +400,6 @@ struct HomeScreen: View {
                         }
                     }
                     .zIndex(selectedTimeID == entry.id ? 1 : 0)
-                    .disabled(entry.time == nil)
-                    .accessibilityIdentifier("home.time.\(entry.id)")
-                    .accessibilityLabel(entry.name)
-                    .accessibilityValue(stripAccessibilityValue(entry))
                 }
             }
             // Room for the bubble under the row; at accessibility sizes (two columns) it sits here instead.
