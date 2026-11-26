@@ -6,7 +6,8 @@ import WaqarPresentationCore
 /// «المساجد القريبة» without Apple Maps (owner, 2026-11-26, D139). Mosques come from
 /// OpenStreetMap (every place of worship tagged Muslim within 10 km of the place already chosen
 /// for prayer times), through the public Overpass API, in ONE request: far more complete than the
-/// ~25 places an Apple Maps search returns (D91). No map tiles are shown: each mosque is a row
+/// ~25 places an Apple Maps search returns (D91). D140: distances from the phone's own fix when
+/// location is already allowed, a wider query, duplicate merging, and fallback Overpass servers. No map tiles are shown: each mosque is a row
 /// with its distance and the direction it lies in (a small arrow from north and «شمال شرق»…).
 /// «الاتجاهات» opens Google Maps or Waze. Never requests a second location permission, never
 /// invents a name, distance or hour. OSM credit (ODbL) lives in «الحقوق والتراخيص» (D64).
@@ -19,6 +20,9 @@ struct WaqarNearbyMosquesView: View {
     @State private var showCityPicker = false
     @State private var query = ""
     @State private var showUnnamed = false
+    /// Where distances are measured from: the phone's own fix when iOS already allows it (D140).
+    @State private var origin: MosqueOrigin = .savedPlace
+    @StateObject private var fix = MosqueFixProvider()
 
     private typealias P = WaqarHorizonPalette
     private var chosenPlace: WaqarResolvedPlace? { session.place }
@@ -136,11 +140,18 @@ struct WaqarNearbyMosquesView: View {
                 .foregroundStyle(P.accent)
                 .accessibilityIdentifier("mosques.unnamed")
             }
-            Text("المسافة بخط مستقيم من \(chosenPlace?.source == .manualCity ? "مركز المدينة المختارة" : "موقع المواقيت المحفوظ")، وليست مسافة الطريق.")
+            Text("المسافة بخط مستقيم من \(originName)، وليست مسافة الطريق.")
                 .font(.caption2)
                 .foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("mosques.note")
+        }
+    }
+
+    private var originName: String {
+        switch origin {
+        case .device: return "موقعك الحالي"
+        case .savedPlace: return chosenPlace?.source == .manualCity ? "مركز المدينة المختارة" : "موقع المواقيت المحفوظ"
         }
     }
 
@@ -153,9 +164,10 @@ struct WaqarNearbyMosquesView: View {
                     .foregroundStyle(P.ink)
                     .accessibilityIdentifier("mosques.count")
                 if let nearest {
-                    Text("الأقرب على بعد \(nearest.distanceText)")
+                    Text("الأقرب على بعد \(nearest.distanceText) من \(originName)")
                         .font(.caption)
                         .foregroundStyle(P.muted)
+                        .accessibilityIdentifier("mosques.origin")
                 }
             }
             Spacer()
@@ -243,7 +255,12 @@ struct WaqarNearbyMosquesView: View {
     // MARK: Search
 
     private static let radius: CLLocationDistance = 10_000
-    private static let endpoint = URL(string: "https://overpass-api.de/api/interpreter")!
+    /// Public Overpass instances, tried in order: one busy server no longer means no mosques.
+    private static let endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+    ].compactMap(URL.init(string:))
 
     static func mosques(_ n: Int) -> String {
         n == 1 ? "مسجد" : n == 2 ? "مسجدان" : (3...10).contains(n) ? "مساجد" : "مسجدًا"
@@ -258,36 +275,107 @@ struct WaqarNearbyMosquesView: View {
         loading = true
         errorMessage = nil
         defer { loading = false }
-        // Every Muslim place of worship (point, building or area) within 10 km, with its centre.
+        // A fresh, precise fix only when iOS already allows location; never a new prompt.
+        let here = await fix.currentLocation()
+        guard !Task.isCancelled else { return }
+        let centre: CLLocation
+        if let here {
+            centre = here; origin = .device
+        } else {
+            centre = CLLocation(latitude: place.latitude, longitude: place.longitude); origin = .savedPlace
+        }
+        let around = "(around:\(Int(Self.radius)),\(centre.coordinate.latitude),\(centre.coordinate.longitude))"
+        // Tagged Muslim places of worship, mosque buildings, and places of worship whose name says
+        // مسجد/جامع but lack a religion tag (common in Saudi data). Universities are filtered later.
         let ql = """
         [out:json][timeout:25];
-        nwr["amenity"="place_of_worship"]["religion"="muslim"](around:\(Int(Self.radius)),\(place.latitude),\(place.longitude));
-        out center tags 400;
+        (
+          nwr["amenity"="place_of_worship"]["religion"~"^(muslim|islam|islamic)$"]\(around);
+          nwr["building"="mosque"]\(around);
+          nwr["amenity"="place_of_worship"][!"religion"]["name"~"مسجد|جامع|[Mm]osque|[Mm]asjid"]\(around);
+        );
+        out center tags 600;
         """
-        var request = URLRequest(url: Self.endpoint, timeoutInterval: 30)
-        request.httpMethod = "POST"
-        request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
-        request.setValue("Waqar iOS (mosque finder)", forHTTPHeaderField: "User-Agent")
         var form = URLComponents()
         form.queryItems = [URLQueryItem(name: "data", value: ql)]
-        request.httpBody = form.percentEncodedQuery?.data(using: .utf8)
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard !Task.isCancelled else { return }
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-                throw URLError(.badServerResponse)
-            }
-            let decoded = try JSONDecoder().decode(OverpassResponse.self, from: data)
-            let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
-            results = decoded.elements.compactMap { MosqueResult($0, origin: origin) }
-                .filter { $0.meters <= Self.radius }
-                .sorted { $0.meters < $1.meters }
-        } catch {
-            guard !Task.isCancelled else { return }
-            if results.isEmpty {
-                errorMessage = "يحتاج البحث إلى اتصال بالإنترنت. أعد المحاولة عند توفر الاتصال."
+        let body = form.percentEncodedQuery?.data(using: .utf8)
+        for endpoint in Self.endpoints {
+            var request = URLRequest(url: endpoint, timeoutInterval: 30)
+            request.httpMethod = "POST"
+            request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+            request.setValue("Waqar iOS (mosque finder)", forHTTPHeaderField: "User-Agent")
+            request.httpBody = body
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard !Task.isCancelled else { return }
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { continue }
+                let decoded = try JSONDecoder().decode(OverpassResponse.self, from: data)
+                let found = decoded.elements.compactMap { MosqueResult($0, origin: centre) }
+                    .filter { $0.meters <= Self.radius && !MosqueText.isNotAMosque($0.name) }
+                results = MosqueResult.mergingDuplicates(found).sorted { $0.meters < $1.meters }
+                return
+            } catch {
+                guard !Task.isCancelled else { return }
             }
         }
+        if results.isEmpty {
+            errorMessage = "يحتاج البحث إلى اتصال بالإنترنت. أعد المحاولة عند توفر الاتصال."
+        }
+    }
+}
+
+private enum MosqueOrigin { case device, savedPlace }
+
+/// One precise fix for distances, only when iOS ALREADY allows location (it never asks).
+/// Coordinates stay on the device: they go only into the Overpass query and are never logged.
+@MainActor
+private final class MosqueFixProvider: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private var waiting: CheckedContinuation<CLLocation?, Never>?
+    private var generation = 0
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+
+    func currentLocation() async -> CLLocation? {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: break
+        default: return nil
+        }
+        // A fix from the last two minutes is good enough and costs nothing.
+        if let last = manager.location, -last.timestamp.timeIntervalSinceNow < 120,
+           (0...200).contains(last.horizontalAccuracy) {
+            return last
+        }
+        finish(nil)
+        generation += 1
+        let mine = generation
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            manager.requestLocation()
+            // No fix within 6 s: fall back to the saved place rather than keep the user waiting.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(6))
+                if self?.generation == mine { self?.finish(nil) }
+            }
+        }
+    }
+
+    private func finish(_ location: CLLocation?) {
+        waiting?.resume(returning: location)
+        waiting = nil
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        let best = locations.last { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 500 }
+        finish(best)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        finish(nil)
     }
 }
 
@@ -308,6 +396,12 @@ private struct OverpassResponse: Decodable {
 
 private enum MosqueText {
     /// For search: no harakat, alef forms and taa marbuta folded, lower case.
+    /// «جامعة» (university) and similar are not mosques even when tagged as places of worship.
+    static func isNotAMosque(_ name: String?) -> Bool {
+        guard let name else { return false }
+        return ["جامعة", "جامعه", "University", "university", "كنيسة", "معبد"].contains { name.contains($0) }
+    }
+
     static func fold(_ s: String) -> String {
         var t = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ar"))
         for (a, b) in [("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي")] { t = t.replacingOccurrences(of: a, with: b) }
@@ -329,7 +423,7 @@ private struct MosqueResult: Identifiable {
     init?(_ element: OverpassResponse.Element, origin: CLLocation) {
         guard let lat = element.lat ?? element.center?.lat, let lon = element.lon ?? element.center?.lon else { return nil }
         let tags = element.tags ?? [:]
-        let raw = tags["name:ar"] ?? tags["name"]
+        let raw = tags["name:ar"] ?? tags["name"] ?? tags["official_name"] ?? tags["alt_name:ar"] ?? tags["alt_name"] ?? tags["name:en"]
         let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
         id = "\(element.type)/\(element.id)"
         name = (trimmed?.isEmpty ?? true) ? nil : trimmed
@@ -342,6 +436,26 @@ private struct MosqueResult: Identifiable {
         let y = sin(Δλ) * cos(φ2)
         let x = cos(φ1) * sin(φ2) - sin(φ1) * cos(φ2) * cos(Δλ)
         bearing = (atan2(y, x) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+    }
+
+    /// The same mosque is often both a point and a building outline. Within 60 m, keep one,
+    /// preferring the one with a name (then the outline's centre, which is the building).
+    static func mergingDuplicates(_ all: [MosqueResult]) -> [MosqueResult] {
+        let ordered = all.sorted { a, b in
+            if (a.name != nil) != (b.name != nil) { return a.name != nil }
+            return a.id < b.id
+        }
+        var kept: [MosqueResult] = []
+        for item in ordered {
+            let spot = CLLocation(latitude: item.latitude, longitude: item.longitude)
+            let duplicate = kept.contains { other in
+                let near = spot.distance(from: CLLocation(latitude: other.latitude, longitude: other.longitude)) < 60
+                let sameName = item.name == nil || other.name == nil || MosqueText.fold(item.name!) == MosqueText.fold(other.name!)
+                return near && sameName
+            }
+            if !duplicate { kept.append(item) }
+        }
+        return kept
     }
 
     var distanceText: String {
