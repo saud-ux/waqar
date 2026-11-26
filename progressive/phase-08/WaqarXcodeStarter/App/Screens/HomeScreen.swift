@@ -309,8 +309,11 @@ struct HomeScreen: View {
                     // «أ مطوّر ١» of the 2026-11-19 canvas (owner, D79): the prayer and the time left side
                     // by side, each under its own word, a fading line between, and under the countdown
                     // its units and a bar filling from the previous prayer to this one.
-                    HStack(alignment: .center, spacing: 18) {
-                        VStack(spacing: 0) {
+                    // Owner, 2026-11-26: «الصلاة القادمة» and «متبقي» sit on ONE line (first text
+                    // baselines aligned), so the name sits level with the digits; the countdown's
+                    // units and bar no longer push the prayer name down to the block's middle.
+                    HStack(alignment: .firstTextBaseline, spacing: 18) {
+                        VStack(spacing: 2) {
                             Text("الصلاة القادمة")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
@@ -324,6 +327,8 @@ struct HomeScreen: View {
                         LinearGradient(colors: [C.heroForest.opacity(0), C.heroForest.opacity(0.35), C.heroForest.opacity(0)],
                                        startPoint: .top, endPoint: .bottom)
                             .frame(width: 1.5, height: 70)
+                            // Starts at the labels' line instead of resting on their baseline.
+                            .alignmentGuide(.firstTextBaseline) { _ in 12 }
                             .accessibilityHidden(true)
                         VStack(spacing: 2) {
                             Text("متبقي")
