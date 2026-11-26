@@ -389,9 +389,12 @@ struct HomeScreen: View {
                     .accessibilityValue(stripAccessibilityValue(entry))
                     // D131, option «أ»: a small bubble under the tapped time, pointing at it. Added
                     // after the button's accessibility modifiers so it keeps its own id and label.
+                    // Owner report 2026-11-26: the bubble covered the time. It now has a fixed height
+                    // and is pushed fully below the button (its top 7 pt under the button's edge).
                     .overlay(alignment: .bottom) {
                         if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
-                            timeBubble(time, name: entry.name).alignmentGuide(.bottom) { $0[.top] - 6 }
+                            timeBubble(time, name: entry.name)
+                                .offset(y: Self.bubbleHeight + 7)
                                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
                         }
                     }
@@ -403,7 +406,7 @@ struct HomeScreen: View {
                 if typeSize.isAccessibilitySize {
                     timeBubble(time, name: entry.name).padding(.vertical, 4)
                 } else {
-                    Color.clear.frame(height: 30).accessibilityHidden(true)
+                    Color.clear.frame(height: Self.bubbleHeight + 10).accessibilityHidden(true)
                 }
             }
         }
@@ -413,6 +416,8 @@ struct HomeScreen: View {
     }
 
     /// «قبل 13 ساعة» / «بعد 34 د»: hours (rounded) beyond an hour, minutes under it. Upcoming is gold.
+    private static let bubbleHeight: CGFloat = 24
+
     private func timeBubble(_ time: Date, name: String) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let seconds = time.timeIntervalSince(context.date)
@@ -423,7 +428,7 @@ struct HomeScreen: View {
                 .fixedSize()
                 .foregroundStyle(upcoming ? Color.white : C.card)
                 .padding(.horizontal, 9)
-                .padding(.vertical, 4)
+                .frame(height: Self.bubbleHeight)
                 .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(alignment: .top) {
                     Triangle().fill(upcoming ? C.gold : C.ink)
