@@ -618,9 +618,8 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
         XCTAssertTrue(pageLabel().hasPrefix("الصفحة 2 "), "al-Baqarah starts on page 2: \(pageLabel())")
         snapshot("11-quran-reader-page-2")
-        let next = app.buttons["reader.next"]
-        reveal(next)
-        next.tap()
+        // D123: no arrows; a swipe to the right turns to the next page.
+        app.staticTexts["reader.pageLabel"].swipeRight()
         XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
         back(); back()
         let resume = app.staticTexts["quran.resumeLine"]

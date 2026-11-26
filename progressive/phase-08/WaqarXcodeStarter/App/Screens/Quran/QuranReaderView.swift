@@ -16,7 +16,7 @@ enum QuranRoute: Hashable {
 
 /// Mushaf-page reader over the official KFGQPC Hafs text. Look «4» with tools «5» (owner-approved
 /// 2026-11-10, D53): a green and gold illuminated frame, an ornamental surah plaque, a verse action
-/// bar, a page scrubber and a reading toolbar. Swipe, scrub or use the arrows to turn pages.
+/// bar, a page scrubber and a reading toolbar. Swipe sideways or use the page slider (tap the title) to turn pages.
 /// Line breaks follow the screen, so it is NOT a facsimile of the printed Madinah page layout
 /// (fifteen fixed lines need the KFGQPC word-layout data); this is stated on screen and in the docs.
 struct QuranReaderView: View {
@@ -117,8 +117,8 @@ struct QuranReaderView: View {
             .background(Self.paper.ignoresSafeArea())
             // The controls float over the paper; as an inset the last lines still scroll clear of them.
             .safeAreaInset(edge: .bottom, spacing: 0) { floatingControls }
-            // D123: page arrows on the paper's two edges, vertically centred.
-            .overlay { edgeArrows }
+            // D123: no page arrows; a horizontal swipe turns the page (vertical scrolling is untouched).
+            .simultaneousGesture(pageSwipe)
             .onAppear { reveal(verses, proxy: proxy) }
             .onChange(of: page) { _, newPage in
                 focus = nil
@@ -334,8 +334,8 @@ struct QuranReaderView: View {
         page = target
     }
 
-    // MARK: - Tools (owner, 2026-11-26, D123, option «د»): arrows on the paper's edges and a small
-    // capsule at the side above the native tab bar; the page number sits in the title.
+    // MARK: - Tools (owner, 2026-11-26, D123, option «د» without the arrows): a small capsule at the
+    // side above the native tab bar; the page number sits in the title; swipe to turn pages.
 
     private var floatingControls: some View {
         VStack(spacing: 10) {
@@ -353,7 +353,7 @@ struct QuranReaderView: View {
         .animation(.easeInOut(duration: 0.25), value: listening.currentTrack?.id)
     }
 
-    /// Listen, «أتممت», and «⋯» for search and the text size (the page arrows are on the paper, D123).
+    /// Listen, «أتممت», and «⋯» for search and the text size (pages turn by swiping, D123).
     private var capsule: some View {
         let confirmed = session.isKhatmaConfirmed(page: page)
         return HStack(spacing: 2) {
@@ -413,33 +413,15 @@ struct QuranReaderView: View {
         .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
     }
 
-    /// Previous page on the right edge and next page on the left (RTL), small enough to leave the text clear.
-    private var edgeArrows: some View {
-        HStack {
-            edgeArrow("chevron.right", enabled: page > 1, label: "الصفحة السابقة", id: "reader.previous") { page -= 1 }
-            Spacer(minLength: 0)
-            edgeArrow("chevron.left", enabled: page < 604, label: "الصفحة التالية", id: "reader.next") { page += 1 }
-        }
-        .padding(.horizontal, 2)
-    }
-
-    private func edgeArrow(_ symbol: String, enabled: Bool, label: String, id: String,
-                           action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Self.forest)
-                .frame(width: 26, height: 44)
-                .background(Self.card.opacity(0.85), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
-                .frame(width: 44, height: 52)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.35)
-        .disabled(!enabled)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(id)
+    /// Like turning a mushaf's leaf: drag to the right for the next page, to the left for the previous.
+    /// Only a clearly horizontal drag counts, so reading by scrolling up and down never turns a page.
+    private var pageSwipe: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                let dx = value.translation.width, dy = value.translation.height
+                guard abs(dx) > 60, abs(dx) > abs(dy) * 1.5 else { return }
+                if dx > 0, page < 604 { page += 1 } else if dx < 0, page > 1 { page -= 1 }
+            }
     }
 
     private func capsuleIcon(_ symbol: String) -> some View {
