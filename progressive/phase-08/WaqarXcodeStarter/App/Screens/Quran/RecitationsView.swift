@@ -821,8 +821,10 @@ struct RecitationsView: View {
                 .foregroundStyle(Color(hex: 0x16302A))
                 .padding(14)
             }
-            .defaultScrollAnchor(.bottom)
-            .onAppear { proxy.scrollTo("live-end", anchor: .bottom) }
+            // No bottom anchor: it pushed a short passage (the first ayahs) to the card's foot and left
+            // the top empty (owner, 2026-11-26). Text starts at the top; once it outgrows the card,
+            // scrolling to the end keeps the verse being recited in view.
+            .onAppear { DispatchQueue.main.async { proxy.scrollTo("live-end", anchor: .bottom) } }
             .onChange(of: current) { _, _ in
                 withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo("live-end", anchor: .bottom) }
             }
