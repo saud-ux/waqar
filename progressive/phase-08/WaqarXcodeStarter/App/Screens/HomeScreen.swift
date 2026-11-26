@@ -277,7 +277,7 @@ struct HomeScreen: View {
                     // «أ» of docs/design-proposals/2026-11-15-home-elapsed/ (D58): the prayer and the
                     // live time since it entered sit side by side, each under its own word, so the
                     // block is three lines tall and the button stays clear of the dome.
-                    HStack(alignment: .bottom, spacing: 10) {
+                    HStack(alignment: .bottom, spacing: 14) {
                         VStack(spacing: 0) {
                             Text("دخل وقت")
                                 .font(.system(size: 13, weight: .medium))
@@ -289,7 +289,6 @@ struct HomeScreen: View {
                                 .minimumScaleFactor(0.65)
                                 .accessibilityIdentifier("next.prayerName")
                         }
-                        .frame(maxWidth: .infinity)
                         Rectangle()
                             .fill(C.heroForest.opacity(0.25))
                             .frame(width: 1.5, height: 44)
@@ -304,20 +303,15 @@ struct HomeScreen: View {
                                 .foregroundStyle(C.heroForest)
                                 .accessibilityIdentifier("next.elapsed")
                         }
-                        .frame(maxWidth: .infinity)
                     }
-                    .padding(.top, 6)
+                    // Owner, 2026-11-26: the block sits a little lower, nearer the dome.
+                    .padding(.top, 22)
                 } else {
                     // «أ مطوّر ١» of the 2026-11-19 canvas (owner, D79): the prayer and the time left side
                     // by side, each under its own word, a fading line between, and under the countdown
                     // its units and a bar filling from the previous prayer to this one.
-                    // Owner, 2026-11-26: «الصلاة القادمة» and «متبقي» sit on ONE line (first text
-                    // baselines aligned), so the name sits level with the digits; the countdown's
-                    // units and bar no longer push the prayer name down to the block's middle.
-                    // Each side fills half the width and centres its text in it, so the dividing
-                    // line sits in the middle of the screen (owner, 2026-11-26).
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        VStack(spacing: 2) {
+                    HStack(alignment: .center, spacing: 18) {
+                        VStack(spacing: 0) {
                             Text("الصلاة القادمة")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
@@ -328,12 +322,9 @@ struct HomeScreen: View {
                                 .minimumScaleFactor(0.65)
                                 .accessibilityIdentifier("next.prayerName")
                         }
-                        .frame(maxWidth: .infinity)
                         LinearGradient(colors: [C.heroForest.opacity(0), C.heroForest.opacity(0.35), C.heroForest.opacity(0)],
                                        startPoint: .top, endPoint: .bottom)
                             .frame(width: 1.5, height: 70)
-                            // Starts at the labels' line instead of resting on their baseline.
-                            .alignmentGuide(.firstTextBaseline) { _ in 12 }
                             .accessibilityHidden(true)
                         VStack(spacing: 2) {
                             Text("متبقي")
@@ -346,11 +337,10 @@ struct HomeScreen: View {
                                 Text("—").font(.system(size: 38, weight: .bold)).foregroundStyle(C.heroForest)
                             }
                         }
-                        // The clock keeps its full width on narrow phones; the name side gives way.
-                        .frame(maxWidth: .infinity)
                         .layoutPriority(1)
                     }
-                    .padding(.top, 10)
+                    // Owner, 2026-11-26: the same design, moved a little lower.
+                    .padding(.top, 26)
                 }
             }
             .frame(maxWidth: .infinity)
