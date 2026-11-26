@@ -81,12 +81,23 @@ struct HomeScreen: View {
             }
             .coordinateSpace(.named(Self.scrollSpace))
             .background(C.page.ignoresSafeArea())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                // The hero is light in both appearances, while the status bar's text follows the
-                // appearance; in dark mode its white text needs the dark backing even at rest.
-                Color.clear.frame(height: 0)
-                    .background(C.page.opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0))
-                    .accessibilityHidden(true)
+            // Behind the status bar once the hero scrolls under it (and always in dark mode, where the
+            // bar's white text needs a dark backing): the page colour fading into the photo instead of
+            // a hard band across it (owner, 2026-11-26).
+            .overlay(alignment: .top) {
+                GeometryReader { geo in
+                    let top = geo.safeAreaInsets.top
+                    LinearGradient(stops: [.init(color: C.page, location: 0),
+                                           .init(color: C.page.opacity(0.9), location: top / (top + 44)),
+                                           .init(color: C.page.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: top + 44)
+                        .offset(y: -top)
+                }
+                .frame(height: 0)
+                .opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             // D122: Home uses the same native tab bar as every other tab (no custom floating bar).
             .toolbar(.hidden, for: .navigationBar)
