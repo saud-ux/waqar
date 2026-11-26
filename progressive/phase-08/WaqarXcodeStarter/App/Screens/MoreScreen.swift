@@ -31,6 +31,8 @@ struct MoreScreen: View {
                     sectionTitle("المواسم والأماكن")
                     seasonsGroup
                     sectionTitle("التطبيق")
+                    // Owner, 2026-11-26 (D145): «بطاقات للمشاركة» comes first, above «المظهر».
+                    shareCardsCard
                     appearanceCard
                     // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
                     // between «المظهر» and «الحقوق والتراخيص».
@@ -160,15 +162,19 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
+    /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates.
+    private var shareCardsCard: some View {
+        NavigationLink { WaqarShareScreen() } label: {
+            row("بطاقات للمشاركة", detail: "آية أو دعاء أو ذكر بصورة للستوري", symbol: "square.and.arrow.up.fill",
+                top: 0xE0858A, bottom: 0xB04E63)
+        }
+        .accessibilityIdentifier("more.shareCards")
+        .buttonStyle(.plain)
+        .waqarHorizonCard(radius: 22)
+    }
+
     private var appGroup: some View {
         VStack(spacing: 0) {
-            // D101: story cards of an ayah, dua or dhikr on the owner's photo templates.
-            NavigationLink { WaqarShareScreen() } label: {
-                row("بطاقات للمشاركة", detail: "آية أو دعاء أو ذكر بصورة للستوري", symbol: "square.and.arrow.up.fill",
-                    top: 0xE0858A, bottom: 0xB04E63)
-            }
-            .accessibilityIdentifier("more.shareCards")
-            divider
             NavigationLink { SourcesView() } label: {
                 row("الحقوق والتراخيص", detail: "القرآن، التلاوات، الأذكار، المدن والخطوط",
                     symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
