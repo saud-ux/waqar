@@ -19,18 +19,29 @@ struct NotificationSettingsView: View {
         }
     }
 
+    private var notificationsAllowed: Bool {
+        switch session.notificationAuthorization {
+        case .authorized, .provisional, .ephemeral: return true
+        default: return false
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("إذن الإشعارات")
-                        .font(.headline)
-                        .foregroundStyle(WaqarPalette.ink)
-                    WaqarNotificationPermissionRow()
+                // D124: once notifications are allowed the card has nothing to do, so it is hidden;
+                // it stays while permission is not asked yet or turned off, where it offers the fix.
+                if !notificationsAllowed {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("إذن الإشعارات")
+                            .font(.headline)
+                            .foregroundStyle(WaqarPalette.ink)
+                        WaqarNotificationPermissionRow()
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(WaqarHorizonPalette.soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(WaqarHorizonPalette.soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ما يصلك")
