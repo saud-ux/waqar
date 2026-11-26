@@ -34,6 +34,15 @@ public enum WaqarAdhanSound: String, CaseIterable, Sendable {
     }
 
     /// The bundled clip, without its extension; nil for the system sound.
+    /// Length of the bundled clip in seconds (0 for the system sound), for the «0:06 / 0:24» label.
+    public var clipLength: Double {
+        switch self {
+        case .first: return 24.3
+        case .second: return 20.75
+        case .system: return 0
+        }
+    }
+
     public var resourceName: String? {
         switch self {
         case .first: return "waqar_adhan"
