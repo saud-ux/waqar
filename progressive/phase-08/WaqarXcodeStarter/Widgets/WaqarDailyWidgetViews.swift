@@ -159,12 +159,13 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
     case (.approvedPrayer, _):
         WaqarApprovedPrayerBackground()
     case (.dailyDua, .systemMedium):
+        // Owner, 2026-11-26 (D146): no star lattice behind; the mihrab starts lower so «دعاء اليوم»
+        // sits clearly above its apex instead of touching it.
         ZStack {
             WidgetHero.gradient
-            StarLattice(color: WidgetHero.lightGold, opacity: 0.10)
-            ArchShape(topInset: 30, sideInset: 34).stroke(WidgetHero.lightGold.opacity(0.45), lineWidth: 1.3)
-            ArchShape(topInset: 39, sideInset: 44).stroke(WidgetHero.lightGold.opacity(0.2), lineWidth: 1)
-            VStack { Lantern().frame(width: 16, height: 24).padding(.top, 31); Spacer() }
+            ArchShape(topInset: 42, sideInset: 34).stroke(WidgetHero.lightGold.opacity(0.45), lineWidth: 1.3)
+            ArchShape(topInset: 51, sideInset: 44).stroke(WidgetHero.lightGold.opacity(0.2), lineWidth: 1)
+            VStack { Lantern().frame(width: 16, height: 24).padding(.top, 43); Spacer() }
         }
     case (.dailyDua, _):
         ZStack {
@@ -432,7 +433,7 @@ struct DailyDuaView: View {
                 DuaText(text: dua, isQuran: text.duaIsQuran, size: 20)
                     .foregroundStyle(WidgetHero.cream)
                     .padding(.horizontal, 22)
-                    .padding(.top, 16)
+                    .padding(.top, 24)
                 if let reference = text.duaReference {
                     Text(reference).font(.system(size: 10.5)).foregroundStyle(WidgetHero.goldSoft.opacity(0.8)).lineLimit(1)
                 }
@@ -524,8 +525,10 @@ struct PrayerRingView: View {
                     ring(sky.ring)
                     VStack(spacing: 0) {
                         Text(next.name).font(.system(size: 20, weight: .bold)).minimumScaleFactor(0.7)
-                        Countdown(to: next.time, font: .system(size: 11))
-                            .multilineTextAlignment(.center)
+                        // Owner report 2026-11-26: the time sat right of centre (the timer was
+                        // leading-aligned in its reserved width, which is the right side in Arabic).
+                        Countdown(to: next.time, font: .system(size: 11), alignment: .center)
+                            .frame(maxWidth: .infinity)
                             .opacity(0.85)
                     }
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)

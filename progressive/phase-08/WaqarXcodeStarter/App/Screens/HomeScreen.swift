@@ -22,7 +22,6 @@ struct HomeScreen: View {
     @State private var showCityPicker = false
     @State private var showNotifications = false
     @State private var showPrayerTimes = false
-    @State private var showNearbyMosques = false
     @State private var selectedTimeID: String?
     /// True once the page has scrolled under the status bar; only then does the status bar get
     /// its own page-coloured backing. At rest the hero's sky runs up behind the clock.
@@ -103,9 +102,6 @@ struct HomeScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
-            }
-            .navigationDestination(isPresented: $showNearbyMosques) {
-                WaqarNearbyMosquesView()
             }
             .sheet(isPresented: $showCityPicker) {
                 NavigationStack { CityPickerView() }
@@ -393,9 +389,12 @@ struct HomeScreen: View {
                     .accessibilityValue(stripAccessibilityValue(entry))
                     // D131, option «أ»: a small bubble under the tapped time, pointing at it. Added
                     // after the button's accessibility modifiers so it keeps its own id and label.
+                    // Owner report 2026-11-26: the bubble covered the time. It now has a fixed height
+                    // and is pushed fully below the button (its top 7 pt under the button's edge).
                     .overlay(alignment: .bottom) {
                         if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
-                            timeBubble(time, name: entry.name).alignmentGuide(.bottom) { $0[.top] - 6 }
+                            timeBubble(time, name: entry.name)
+                                .offset(y: Self.bubbleHeight + 7)
                                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
                         }
                     }
@@ -407,7 +406,7 @@ struct HomeScreen: View {
                 if typeSize.isAccessibilitySize {
                     timeBubble(time, name: entry.name).padding(.vertical, 4)
                 } else {
-                    Color.clear.frame(height: 30).accessibilityHidden(true)
+                    Color.clear.frame(height: Self.bubbleHeight + 10).accessibilityHidden(true)
                 }
             }
         }
@@ -417,6 +416,8 @@ struct HomeScreen: View {
     }
 
     /// «قبل 13 ساعة» / «بعد 34 د»: hours (rounded) beyond an hour, minutes under it. Upcoming is gold.
+    private static let bubbleHeight: CGFloat = 24
+
     private func timeBubble(_ time: Date, name: String) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let seconds = time.timeIntervalSince(context.date)
@@ -427,7 +428,7 @@ struct HomeScreen: View {
                 .fixedSize()
                 .foregroundStyle(upcoming ? Color.white : C.card)
                 .padding(.horizontal, 9)
-                .padding(.vertical, 4)
+                .frame(height: Self.bubbleHeight)
                 .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(alignment: .top) {
                     Triangle().fill(upcoming ? C.gold : C.ink)
@@ -488,10 +489,11 @@ struct HomeScreen: View {
         })
     }
 
-    // MARK: - Four coloured shortcut tiles (option «أ», palette «أخضر وذهب»)
+    // MARK: - Coloured shortcut tiles (option «أ», palette «أخضر وذهب»)
 
     /// Use eager stacks, not LazyVGrid, so VoiceOver finds each shortcut below the fold.
-    /// Normal text sizes: the four equal tiles in one row. Accessibility: stacked.
+    /// Normal text sizes: equal tiles in one row. Accessibility: stacked.
+    /// «المساجد» was removed with the nearby-mosques feature (owner, 2026-11-26, D144).
     private var quickActions: some View {
         Group {
             if typeSize.isAccessibilitySize {
@@ -499,14 +501,12 @@ struct HomeScreen: View {
                     quranQuickTile
                     adhkarQuickTile
                     qiblaQuickTile
-                    mosquesQuickTile
                 }
             } else {
                 HStack(spacing: 9) {
                     quranQuickTile
                     adhkarQuickTile
                     qiblaQuickTile
-                    mosquesQuickTile
                 }
             }
         }
@@ -541,13 +541,6 @@ struct HomeScreen: View {
             open(.qibla, shortcut: "القبلة", symbol: "location.north.circle")
         }
         .accessibilityIdentifier("home.qibla")
-    }
-
-    private var mosquesQuickTile: some View {
-        quickTile("المساجد", top: 0xC39A72, bottom: 0x87592F) {
-            WaqarMosqueGlyph()
-                .fill(Color.white)
-        } action: { openNearbyMosques() }
     }
 
     /// One tile: its own gradient, two soft highlights, a white glyph and the name.
@@ -591,13 +584,7 @@ struct HomeScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(name)
-        .accessibilityHint(name == "المساجد"
-            ? "يفتح صفحة المساجد القريبة داخل وقار"
-            : "يفتح قسم \(name)")
-    }
-
-    private func openNearbyMosques() {
-        showNearbyMosques = true
+        .accessibilityHint("يفتح قسم \(name)")
     }
 
     // MARK: - «يومك»: continue reading, then daily adhkar and the khatma
@@ -961,35 +948,6 @@ private struct WaqarBeadsGlyph: View {
             tassel.addLine(to: CGPoint(x: center.x, y: center.y + radius + side * 0.26))
             context.stroke(tassel, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: side * 0.06, lineCap: .round))
         }
-    }
-}
-
-/// A dome between two minarets: the nearby-mosques shortcut's glyph (an original drawing).
-private struct WaqarMosqueGlyph: Shape {
-    func path(in rect: CGRect) -> Path {
-        let w = rect.width, h = rect.height
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * w, y: rect.minY + y * h) }
-        var path = Path()
-        // Dome.
-        path.move(to: point(0.27, 0.56))
-        path.addQuadCurve(to: point(0.5, 0.2), control: point(0.27, 0.3))
-        path.addQuadCurve(to: point(0.73, 0.56), control: point(0.73, 0.3))
-        path.closeSubpath()
-        // Finial.
-        path.addRect(CGRect(x: rect.minX + 0.485 * w, y: rect.minY + 0.08 * h, width: 0.03 * w, height: 0.14 * h))
-        // Hall.
-        path.addRoundedRect(in: CGRect(x: rect.minX + 0.22 * w, y: rect.minY + 0.56 * h, width: 0.56 * w, height: 0.32 * h),
-                            cornerSize: CGSize(width: 0.03 * w, height: 0.03 * w))
-        // Minarets with pointed caps.
-        for x in [0.06, 0.84] as [CGFloat] {
-            path.move(to: point(x, 0.88))
-            path.addLine(to: point(x, 0.34))
-            path.addLine(to: point(x + 0.05, 0.22))
-            path.addLine(to: point(x + 0.1, 0.34))
-            path.addLine(to: point(x + 0.1, 0.88))
-            path.closeSubpath()
-        }
-        return path
     }
 }
 

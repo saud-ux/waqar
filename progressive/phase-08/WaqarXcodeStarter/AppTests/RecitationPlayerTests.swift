@@ -50,6 +50,14 @@ final class RecitationPlayerTests: XCTestCase {
         let minshawi = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "muhammad_alminshawi", surah: 1))
         XCTAssertEqual(minshawi.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/001.mp3")
         XCTAssertEqual(minshawi.mushafID, 112, "Hafs murattal")
+        // Every verified reciter must pass the playback authorization (build 21.1 blocked المنشاوي
+        // because the package still listed عمر بن ضياء's key).
+        for key in Set(WaqarAudioGrantRegistry.verified?.tracks.map(\.reciter) ?? []) {
+            let surah = try XCTUnwrap(WaqarAudioGrantRegistry.verified?.tracks.first { $0.reciter == key }?.surah)
+            let track = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: key, surah: surah))
+            XCTAssertNoThrow(try WaqarAudioAuthorization.validate(track, grant: WaqarAudioGrantRegistry.grant(for: track),
+                                                                 scope: .streaming), "\(key) streams")
+        }
         let fatiha = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "yasser_aldossary", surah: 1))
         XCTAssertEqual(fatiha.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/yasser-dosari/r1/001.mp3")
         let transport = FakeTransport()

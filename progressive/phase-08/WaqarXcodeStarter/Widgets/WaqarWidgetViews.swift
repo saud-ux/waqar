@@ -72,10 +72,12 @@ struct EmptyHint: View {
 struct Countdown: View {
     let to: Date
     var font: Font = .headline
+    /// A timer text reserves the width of its longest value; the alignment places the digits in it.
+    var alignment: TextAlignment = .leading
     var body: some View {
         Text(to, style: .timer)
             .font(font.monospacedDigit())
-            .multilineTextAlignment(.leading)
+            .multilineTextAlignment(alignment)
     }
 }
 
