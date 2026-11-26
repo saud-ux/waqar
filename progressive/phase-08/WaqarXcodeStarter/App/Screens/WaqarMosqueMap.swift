@@ -18,6 +18,9 @@ struct WaqarMosqueMap: UIViewRepresentable {
     /// Changes when the user taps «موقعي»: the map follows the blue dot again.
     let followToken: Int
     let dark: Bool
+    /// The parts of the map covered by the floating title (top) and the list panel (bottom):
+    /// centring and the MapLibre logo/attribution stay inside the visible part (D142).
+    var insets: UIEdgeInsets = .zero
 
     static let lightStyle = URL(string: "https://tiles.openfreemap.org/styles/positron")!
     static let darkStyle = URL(string: "https://tiles.openfreemap.org/styles/dark")!
@@ -28,15 +31,19 @@ struct WaqarMosqueMap: UIViewRepresentable {
         let map = MLNMapView(frame: .zero, styleURL: dark ? Self.darkStyle : Self.lightStyle)
         map.delegate = context.coordinator
         map.automaticallyAdjustsContentInset = false
-        map.allowsRotating = true
+        // North stays up: there is no room for a compass between the title and the panel.
+        map.allowsRotating = false
         map.allowsTilting = false
-        map.compassView.compassVisibility = .adaptive
+        map.compassView.compassVisibility = .hidden
+        map.showsUserHeadingIndicator = true
+        map.contentInset = insets
         map.setCenter(centre, zoomLevel: 14, animated: false)
         map.showsUserLocation = showsUser
         map.accessibilityIdentifier = "mosques.map"
         context.coordinator.dark = dark
         context.coordinator.centre = centre
         context.coordinator.followToken = followToken
+        context.coordinator.insets = insets
         context.coordinator.sync(map, mosques: mosques)
         return map
     }
@@ -54,6 +61,16 @@ struct WaqarMosqueMap: UIViewRepresentable {
             c.selectedID = nil
         }
         if map.showsUserLocation != showsUser { map.showsUserLocation = showsUser }
+        if c.insets != insets {
+            c.insets = insets
+            map.contentInset = insets
+        }
+        // Logo and «i» sit just above the panel's resting edge (ODbL credit stays visible).
+        let above = CGPoint(x: 10, y: max(8, insets.bottom - map.safeAreaInsets.bottom + 8))
+        if map.logoViewMargins != above {
+            map.logoViewMargins = above
+            map.attributionButtonMargins = above
+        }
         if c.centre.latitude != centre.latitude || c.centre.longitude != centre.longitude {
             c.centre = centre
             map.setCenter(centre, zoomLevel: max(map.zoomLevel, 13.5), animated: true)
@@ -64,7 +81,7 @@ struct WaqarMosqueMap: UIViewRepresentable {
             if let here = map.userLocation?.location?.coordinate, CLLocationCoordinate2DIsValid(here) {
                 map.setCenter(here, zoomLevel: max(map.zoomLevel, 15), animated: true)
             }
-            map.userTrackingMode = .followWithHeading
+            map.userTrackingMode = .follow
         }
         if c.selectedID != selectedID {
             c.selectedID = selectedID
@@ -90,6 +107,7 @@ struct WaqarMosqueMap: UIViewRepresentable {
         var centre = CLLocationCoordinate2D()
         var followToken = 0
         var selectedID: String?
+        var insets: UIEdgeInsets = .zero
 
         init(_ parent: WaqarMosqueMap) { self.parent = parent }
 

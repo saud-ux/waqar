@@ -9,11 +9,11 @@ import WaqarPresentationCore
 /// for prayer times), through the public Overpass API, in ONE request: far more complete than the
 /// ~25 places an Apple Maps search returns (D91). D140: distances from the phone's own fix when
 /// location is already allowed, a wider query, duplicate merging, and fallback Overpass servers.
-/// D141: a MapLibre map (OpenFreeMap tiles, see WaqarMosqueMap) above the list, with a pin per
+/// D141: a MapLibre map (OpenFreeMap tiles, see WaqarMosqueMap) with a pin per
 /// mosque and the blue dot of the phone's exact position; each row also keeps its distance and
 /// the direction it lies in. «الاتجاهات» opens Google Maps or Waze. Location is asked for only
 /// when the user taps «موقعي». Never invents a name, distance or hour. OSM credit (ODbL) lives in
-/// «الحقوق والتراخيص» (D64).
+/// «الحقوق والتراخيص» (D64). D142: the map fills the screen and the list is a bottom panel.
 struct WaqarNearbyMosquesView: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.openURL) private var openURL
@@ -31,6 +31,8 @@ struct WaqarNearbyMosquesView: View {
     @State private var centre: CLLocationCoordinate2D?
     @State private var selectedID: String?
     @State private var followToken = 0
+    @State private var panel: PanelStop = .peek
+    @GestureState private var panelDrag: CGFloat = 0
 
     private typealias P = WaqarHorizonPalette
     private var chosenPlace: WaqarResolvedPlace? { session.place }
@@ -55,39 +57,38 @@ struct WaqarNearbyMosquesView: View {
     }
 
     var body: some View {
-        ScrollViewReader { reader in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                header
-                if chosenPlace != nil {
-                    mapSection.id("map")
-                    content
-                        .onChange(of: selectedID) { _, id in
-                            if id != nil { withAnimation(.easeInOut(duration: 0.3)) { reader.scrollTo("map", anchor: .top) } }
-                        }
-                } else {
+        Group {
+            if chosenPlace != nil {
+                mapPage
+            } else {
+                VStack(spacing: 14) {
                     WaqarEmptyState(symbol: "location.slash", title: "الموقع غير محدد",
                                     explanation: "اختر مدينتك أولًا من وقار. لن نطلب إذن الموقع تلقائيًا.")
                     Button("اختيار المدينة") { showCityPicker = true }
                         .buttonStyle(.borderedProminent)
                         .tint(P.accent)
+                        .accessibilityIdentifier("mosques.changeCity")
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(P.page.ignoresSafeArea())
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 24)
         }
-        }
-        .background(P.page.ignoresSafeArea())
         .navigationTitle("المساجد القريبة")
         .navigationBarTitleDisplayMode(.inline)
         // The Home art hides its own bar; a pushed discovery screen needs a visible back button.
         .toolbar(.visible, for: .navigationBar)
+        // D142: the map runs under a see-through bar; a soft fade keeps the title readable.
+        .toolbarBackground(.hidden, for: .navigationBar)
         .task(id: searchKey) { await search() }
         // After the user allows location from «موقعي», search again around the exact position.
         .onChange(of: fix.authorized) { _, allowed in
             if allowed { Task { await search() } }
         }
-        .refreshable { await search() }
+        .onChange(of: selectedID) { _, id in
+            // A chosen mosque shows its card in the panel's first rows.
+            if id != nil, panel == .full { withAnimation(.spring(duration: 0.35)) { panel = .peek } }
+        }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
                 .environment(\.layoutDirection, .rightToLeft)
@@ -96,70 +97,151 @@ struct WaqarNearbyMosquesView: View {
 
     // MARK: Parts
 
-    /// The map with its «موقعي» button and the selected mosque's card over its lower edge.
-    @ViewBuilder private var mapSection: some View {
-        let start = centre ?? chosenPlace.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-        if let start {
+    /// Option «د» (owner, 2026-11-26, D142): the map fills the screen; the title and the city
+    /// pill float over it; the list is a panel dragged up from the bottom (peek, half, full).
+    private enum PanelStop { case peek, half, full }
+    private static let peekHeight: CGFloat = 250
+
+    private var mapPage: some View {
+        GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            let total = geo.size.height + top + geo.safeAreaInsets.bottom
+            let heights: [PanelStop: CGFloat] = [
+                .peek: Self.peekHeight + geo.safeAreaInsets.bottom,
+                .half: total * 0.52,
+                .full: total - top - 64,
+            ]
+            let resting = heights[panel] ?? Self.peekHeight
+            let panelHeight = min(max(resting - panelDrag, heights[.peek]! - 40), heights[.full]!)
             ZStack(alignment: .bottom) {
-                WaqarMosqueMap(mosques: showUnnamed ? results : named, centre: start, selectedID: $selectedID,
-                               showsUser: fix.authorized, followToken: followToken, dark: colorScheme == .dark)
-                    .frame(height: selected == nil ? 340 : 400)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .overlay(alignment: .topTrailing) {
-                        Button {
-                            if fix.authorized { followToken += 1 } else { fix.requestPermission() }
-                        } label: {
-                            Image(systemName: fix.authorized ? "location.fill" : "location")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(P.accent)
-                                .frame(width: 44, height: 44)
-                                .background(P.card, in: Circle())
-                                .shadow(color: P.shadow.opacity(0.18), radius: 6, y: 2)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(12)
-                        .accessibilityLabel("موقعي")
-                        .accessibilityHint(fix.authorized ? "يعيد الخريطة إلى موقعك" : "يطلب إذن الموقع لإظهار مكانك بالضبط")
-                        .accessibilityIdentifier("mosques.locate")
-                    }
-                if let selected {
-                    row(selected)
-                        .shadow(color: P.shadow.opacity(0.2), radius: 10, y: 3)
-                        .padding(10)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .accessibilityIdentifier("mosques.selected")
+                mapLayer(bottomInset: heights[.peek]!, topInset: top + 56)
+                    .ignoresSafeArea()
+                // Fade under the see-through navigation bar.
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [P.page, P.page.opacity(0.85), P.page.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: top + 70)
+                    Spacer()
                 }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                VStack(spacing: 0) {
+                    cityPill.padding(.top, 6)
+                    HStack {
+                        Spacer()
+                        locateButton
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.top, 10)
+                    Spacer()
+                }
+                panelView(height: panelHeight, heights: heights)
+                    .ignoresSafeArea(edges: .bottom)
             }
-            .animation(.easeInOut(duration: 0.25), value: selectedID)
         }
+        .background(P.page.ignoresSafeArea())
     }
 
-    /// The page title lives only in the navigation bar (owner, 2026-11-26: it was shown twice);
-    /// this row only says which city the search is around.
-    private var header: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "mappin.and.ellipse")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(P.accent)
-                .accessibilityHidden(true)
-            Text(chosenPlace?.cityName ?? "حدّد مدينتك لعرض المساجد")
-                .font(.headline)
-                .foregroundStyle(P.ink)
-            Spacer(minLength: 8)
-            Button { showCityPicker = true } label: {
-                Label("المدينة", systemImage: "location")
-                    .font(.caption.bold())
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 34)
-                    .background(P.card, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(P.accent)
-            .accessibilityLabel("تغيير المدينة")
-            .accessibilityIdentifier("mosques.changeCity")
-        }
-        .padding(.top, 8)
+    private func mapLayer(bottomInset: CGFloat, topInset: CGFloat) -> some View {
+        let start = centre ?? chosenPlace.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+            ?? CLLocationCoordinate2D(latitude: 21.4225, longitude: 39.8262)
+        return WaqarMosqueMap(mosques: showUnnamed ? results : named, centre: start, selectedID: $selectedID,
+                              showsUser: fix.authorized, followToken: followToken, dark: colorScheme == .dark,
+                              insets: UIEdgeInsets(top: topInset, left: 0, bottom: bottomInset, right: 0))
     }
+
+    /// «الرياض · تغيير»: which city the search is around, and the way to change it.
+    private var cityPill: some View {
+        Button { showCityPicker = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "mappin.and.ellipse").foregroundStyle(P.accent)
+                Text(chosenPlace?.cityName ?? "المدينة").foregroundStyle(P.ink)
+                Text("· تغيير").foregroundStyle(P.muted)
+            }
+            .font(.subheadline.weight(.bold))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 38)
+            .background(P.card, in: Capsule())
+            .shadow(color: P.shadow.opacity(0.16), radius: 8, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("تغيير المدينة، الحالية \(chosenPlace?.cityName ?? "غير محددة")")
+        .accessibilityIdentifier("mosques.changeCity")
+    }
+
+    private var locateButton: some View {
+        Button {
+            if fix.authorized { followToken += 1 } else { fix.requestPermission() }
+        } label: {
+            Image(systemName: fix.authorized ? "location.fill" : "location")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(P.accent)
+                .frame(width: 46, height: 46)
+                .background(P.card, in: Circle())
+                .shadow(color: P.shadow.opacity(0.18), radius: 6, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("موقعي")
+        .accessibilityHint(fix.authorized ? "يعيد الخريطة إلى موقعك" : "يطلب إذن الموقع لإظهار مكانك بالضبط")
+        .accessibilityIdentifier("mosques.locate")
+    }
+
+    private func panelView(height: CGFloat, heights: [PanelStop: CGFloat]) -> some View {
+        VStack(spacing: 0) {
+            // Handle: drag between the three stops, or tap to step up.
+            Capsule()
+                .fill(P.track)
+                .frame(width: 40, height: 5)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    withAnimation(.spring(duration: 0.35)) { panel = panel == .peek ? .half : panel == .half ? .full : .peek }
+                }
+                .accessibilityElement()
+                .accessibilityLabel("قائمة المساجد")
+                .accessibilityHint("اضغط لتكبير القائمة أو تصغيرها")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("mosques.panelHandle")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let selected {
+                        HStack {
+                            Text("المسجد المختار").font(.caption.weight(.bold)).foregroundStyle(P.muted)
+                            Spacer()
+                            Button { selectedID = nil } label: {
+                                Image(systemName: "xmark.circle.fill").font(.title3).foregroundStyle(P.muted)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("إلغاء الاختيار")
+                        }
+                        row(selected).accessibilityIdentifier("mosques.selected")
+                    }
+                    content
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+            .scrollDisabled(panel == .peek && panelDrag == 0)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height, alignment: .top)
+        .background(P.page, in: UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous))
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.15), radius: 14, y: -4)
+        .gesture(
+            DragGesture(minimumDistance: 8)
+                .updating($panelDrag) { value, state, _ in state = value.translation.height }
+                .onEnded { value in
+                    let current = (heights[panel] ?? 0) - value.predictedEndTranslation.height
+                    let nearest = heights.min { abs($0.value - current) < abs($1.value - current) }?.key ?? .peek
+                    withAnimation(.spring(duration: 0.35)) { panel = nearest }
+                },
+            including: panel == .full ? .subviews : .all
+        )
+    }
+
 
     @ViewBuilder private var content: some View {
         if loading && results.isEmpty {
