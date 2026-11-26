@@ -145,11 +145,9 @@ struct HomeScreen: View {
                 // A light veil over the sky keeps the header and the countdown readable in every
                 // phase and in both appearances; the mosque below it stays clear.
                 .overlay(alignment: .top) {
-                    // Reaches a little lower since the countdown moved down (2026-11-26), so it
-                    // still reads on the veil; it clears before the dome.
                     LinearGradient(stops: [.init(color: C.heroVeil.opacity(0.94), location: 0),
-                                           .init(color: C.heroVeil.opacity(0.78), location: 0.56),
-                                           .init(color: C.heroVeil.opacity(0), location: 0.78)],
+                                           .init(color: C.heroVeil.opacity(0.78), location: 0.46),
+                                           .init(color: C.heroVeil.opacity(0), location: 0.7)],
                                    startPoint: .top, endPoint: .bottom)
                 }
                 // The photo melts into the page instead of ending on a hard edge.
@@ -306,8 +304,7 @@ struct HomeScreen: View {
                                 .accessibilityIdentifier("next.elapsed")
                         }
                     }
-                    // Owner, 2026-11-26: the block sits lower, just above the dome (the box he marked).
-                    .padding(.top, 66)
+                    .padding(.top, 6)
                 } else {
                     // «أ مطوّر ١» of the 2026-11-19 canvas (owner, D79): the prayer and the time left side
                     // by side, each under its own word, a fading line between, and under the countdown
@@ -341,8 +338,7 @@ struct HomeScreen: View {
                         }
                         .layoutPriority(1)
                     }
-                    // Owner, 2026-11-26: the same design, lower, just above the dome (the box he marked).
-                    .padding(.top, 70)
+                    .padding(.top, 10)
                 }
             }
             .frame(maxWidth: .infinity)
