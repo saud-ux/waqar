@@ -316,12 +316,40 @@ struct WaqarHorizonRing<Center: View>: View {
     }
 }
 
+/// D129 «زيتوني»: the dark appearance in the olive night of the settings pages (D126). Each warm
+/// charcoal tone of «فحمي دافئ» has its olive counterpart; text and accents stay as they are, with
+/// the cream text a touch warmer, so contrast holds.
+enum WaqarOlive {
+    static func night(for charcoal: UInt32) -> UInt32 {
+        switch charcoal {
+        case 0x121110: return 0x1C2620   // page
+        case 0x1C1A17: return 0x252F28   // card
+        case 0x1E1B17: return 0x18221C   // hero bottom
+        case 0x24211D: return 0x29332B   // chip
+        case 0x2A2620: return 0x2F3A31   // soft
+        case 0x2B2722: return 0x2E382F   // track
+        case 0x3A3226: return 0x33402F   // hero top, gold chip
+        case 0x494237: return 0x3F4A3A
+        case 0x4D3D34: return 0x46473A
+        case 0x1A1407: return 0x1C2620   // text on the gold accent
+        case 0xEEE8DF, 0xF2EBDF: return 0xF1EBDD
+        case 0xABA294: return 0xB3AE9C   // muted, about 5:1 on the olive page
+        case 0xC2B8A8: return 0xC5C0AE
+        case 0x8A7A5E: return 0x8C8A62
+        case 0x8C8476: return 0x8E9078
+        default: return charcoal
+        }
+    }
+}
+
 extension Color {
-    /// A colour for light and one for dark appearance (D31).
+    /// A colour for light and one for dark appearance (D31); dark follows «زيتوني» when chosen (D129).
     init(light: UInt32, dark: UInt32) {
         // Only the two numbers are captured, so the provider closure stays Sendable-clean.
         self.init(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            let hex = traits.userInterfaceStyle == .dark
+                ? (WaqarAppearance.oliveIsChosen ? WaqarOlive.night(for: dark) : dark)
+                : light
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         })

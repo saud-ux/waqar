@@ -255,6 +255,19 @@ final class WaqarUITests: XCTestCase {
         snapshot("35-more-dark")
     }
 
+    /// D129: «زيتوني» is a fourth appearance choice and the app runs in it.
+    func testOliveAppearanceRunsTheMainScreens() {
+        launch(extraArguments: ["-waqar.appearance", "olive"])
+        XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
+        snapshot("36-home-olive")
+        openTab("المزيد")
+        let appearance = app.segmentedControls["more.appearance"]
+        reveal(appearance)
+        XCTAssertTrue(appearance.waitForExistence(timeout: 10))
+        XCTAssertTrue(appearance.buttons["زيتوني"].isSelected, "the saved choice is shown")
+        snapshot("37-more-olive")
+    }
+
     /// D92: «المزيد ← شاركنا رأيك». The user writes and sends from the page itself; nothing opens.
     /// `-waqar.uitest.feedback` stands in for the server, so no test row reaches the real table.
     func testFeedbackIsWrittenAndSentFromTheMorePage() {
