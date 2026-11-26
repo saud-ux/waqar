@@ -298,8 +298,12 @@ final class WaqarQiblaHeadingProvider: NSObject, ObservableObject, @preconcurren
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
+    /// Always a clean restart: a second start without a stop can leave iOS sending nothing until
+    /// the heading changes by more than the filter, so the dial looked frozen on opening.
     func start() {
         guard CLLocationManager.headingAvailable() else { return }
+        manager.stopUpdatingHeading()
+        manager.stopUpdatingLocation()
         manager.startUpdatingHeading()
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways: manager.startUpdatingLocation()
