@@ -1,297 +1,359 @@
 import SwiftUI
-import MapKit
 import CoreLocation
 import WaqarPrayerCore
 import WaqarPresentationCore
 
-/// A REAL MapKit local search, centred on the place the user already selected for prayer times.
-/// Never requests a second location permission or invents mosque names, distances or hours.
-/// This feature needs network for Apple Maps search; prayer times and Quran stay offline.
-///
-/// One Apple Maps search returns at most about 25 places, so a single «مسجد» search missed most
-/// mosques in a city (owner, 2026-11-24, D91). The area within 10 km is now searched as five parts
-/// (centre and four quarters) with four words («مسجد», «جامع», «mosque», «masjid»), all at once,
-/// and every mosque found is merged, de-duplicated and listed nearest first.
+/// «المساجد القريبة» without Apple Maps (owner, 2026-11-26, D139). Mosques come from
+/// OpenStreetMap (every place of worship tagged Muslim within 10 km of the place already chosen
+/// for prayer times), through the public Overpass API, in ONE request: far more complete than the
+/// ~25 places an Apple Maps search returns (D91). No map tiles are shown: each mosque is a row
+/// with its distance and the direction it lies in (a small arrow from north and «شمال شرق»…).
+/// «الاتجاهات» opens Google Maps or Waze. Never requests a second location permission, never
+/// invents a name, distance or hour. OSM credit (ODbL) lives in «الحقوق والتراخيص» (D64).
 struct WaqarNearbyMosquesView: View {
     @EnvironmentObject private var session: WaqarSession
+    @Environment(\.openURL) private var openURL
     @State private var results: [MosqueResult] = []
     @State private var loading = false
     @State private var errorMessage: String?
-    @State private var camera: MapCameraPosition = .automatic
     @State private var showCityPicker = false
+    @State private var query = ""
+    @State private var showUnnamed = false
 
+    private typealias P = WaqarHorizonPalette
     private var chosenPlace: WaqarResolvedPlace? { session.place }
     private var searchKey: String {
         guard let place = chosenPlace else { return "no-place" }
         return "\(place.latitude),\(place.longitude)"
     }
 
+    private var named: [MosqueResult] { results.filter { $0.name != nil } }
+    private var unnamedCount: Int { results.count - named.count }
+    private var shown: [MosqueResult] {
+        let base = showUnnamed ? results : named
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return base }
+        let needle = MosqueText.fold(q)
+        return base.filter { MosqueText.fold($0.name ?? "") .contains(needle) }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Image(systemName: "building.columns.fill")
-                        .font(.title2)
-                        .foregroundStyle(WaqarPalette.forest)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("المساجد القريبة")
-                            .font(.title2.bold())
-                            .foregroundStyle(WaqarPalette.ink)
-                        Text(chosenPlace?.cityName ?? "حدّد مدينتك لعرض المساجد")
-                            .font(.footnote)
-                            .foregroundStyle(WaqarPalette.muted)
-                    }
-                    Spacer()
-                    Button {
-                        showCityPicker = true
-                    } label: {
-                        Label("تغيير المدينة", systemImage: "location")
-                            .font(.caption.bold())
-                    }
-                    .accessibilityIdentifier("mosques.changeCity")
-                }
-                .padding(.top, 12)
-
-                if let place = chosenPlace {
-                    Map(position: $camera) {
-                        ForEach(results) { mosque in
-                            Marker(mosque.name, coordinate: mosque.coordinate)
-                                .tint(WaqarPalette.forest)
-                        }
-                    }
-                    .frame(height: 260)
-                    .clipShape(RoundedRectangle(cornerRadius: 22))
-                    .accessibilityIdentifier("mosques.map")
-                    .overlay(RoundedRectangle(cornerRadius: 22)
-                        .stroke(WaqarPalette.sage.opacity(0.2)))
-
-                    Text(place.source == .manualCity
-                         ? "البحث حول مركز المدينة المختارة، وليس موقعك الحالي."
-                         : "النتائج حول موقع المواقيت المحفوظ. قد يختلف موقعك الحالي.")
-                        .font(.caption)
-                        .foregroundStyle(WaqarPalette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if loading && results.isEmpty {
-                        HStack(spacing: 12) {
-                            ProgressView()
-                            Text("جاري البحث عن مساجد في خرائط Apple…")
-                                .foregroundStyle(WaqarPalette.muted)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(22)
-                    } else if let errorMessage {
-                        WaqarEmptyState(symbol: "wifi.exclamationmark", title: "تعذّر البحث",
-                                        explanation: errorMessage)
-                        Button("إعادة المحاولة") { Task { await search() } }
-                            .buttonStyle(.borderedProminent)
-                            .tint(WaqarPalette.forest)
-                    } else if results.isEmpty {
-                        WaqarEmptyState(symbol: "mappin.slash", title: "لا توجد نتائج في هذه المنطقة",
-                                        explanation: "جرّب تغيير المدينة أو إعادة البحث. لا نعرض مساجد غير متحقّق منها.")
-                    } else {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                WaqarSectionTitle(title: "المساجد في المنطقة")
-                                Text("\(WaqarArabic.digits(results.count)) \(results.count == 1 ? "مسجد" : results.count == 2 ? "مسجدان" : (3...10).contains(results.count) ? "مساجد" : "مسجدًا") ضمن ١٠ كم، الأقرب أولًا")
-                                    .font(.caption)
-                                    .foregroundStyle(WaqarPalette.muted)
-                                    .accessibilityIdentifier("mosques.count")
-                            }
-                            Spacer()
-                            if loading {
-                                // More of the area's searches are still arriving.
-                                ProgressView()
-                                    .accessibilityLabel("جاري البحث عن مساجد أخرى")
-                            } else {
-                                Button {
-                                    Task { await search() }
-                                } label: {
-                                    Image(systemName: "arrow.clockwise")
-                                }
-                                .accessibilityLabel("تحديث نتائج المساجد")
-                            }
-                        }
-                        LazyVStack(spacing: 12) {
-                            ForEach(results) { mosque in
-                                mosqueCard(mosque)
-                            }
-                        }
-                        Text("المسافات تقديرية بخط مستقيم، وليست مسافة أو مدة الطريق، وبيانات الأماكن قد تتغير.")
-                            .font(.caption2)
-                            .foregroundStyle(WaqarPalette.muted)
-                    }
+                header
+                if chosenPlace != nil {
+                    content
                 } else {
                     WaqarEmptyState(symbol: "location.slash", title: "الموقع غير محدد",
                                     explanation: "اختر مدينتك أولًا من وقار. لن نطلب إذن الموقع تلقائيًا.")
                     Button("اختيار المدينة") { showCityPicker = true }
                         .buttonStyle(.borderedProminent)
-                        .tint(WaqarPalette.forest)
+                        .tint(P.accent)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
-        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .background(P.page.ignoresSafeArea())
         .navigationTitle("المساجد القريبة")
         .navigationBarTitleDisplayMode(.inline)
         // The Home art hides its own bar; a pushed discovery screen needs a visible back button.
         .toolbar(.visible, for: .navigationBar)
         .task(id: searchKey) { await search() }
+        .refreshable { await search() }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
                 .environment(\.layoutDirection, .rightToLeft)
         }
     }
 
-    private func mosqueCard(_ mosque: MosqueResult) -> some View {
-        WaqarSurface(padding: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "building.columns")
-                    .font(.title3)
-                    .foregroundStyle(WaqarPalette.forest)
-                    .frame(width: 36, height: 36)
-                    .background(WaqarPalette.sageSoft, in: RoundedRectangle(cornerRadius: 11))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(mosque.name)
-                        .font(.headline)
-                        .foregroundStyle(WaqarPalette.ink)
-                    if let address = mosque.address, !address.isEmpty {
-                        Text(address)
-                            .font(.caption)
-                            .foregroundStyle(WaqarPalette.muted)
-                            .lineLimit(2)
-                    }
-                    Text(mosque.distanceDescription)
-                        .font(.caption)
-                        .foregroundStyle(WaqarPalette.muted)
-                    Button {
-                        mosque.mapItem.openInMaps(launchOptions: [
-                            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking
-                        ])
-                    } label: {
-                        Label("الاتجاهات", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .accessibilityIdentifier("mosques.directions")
-                }
-                Spacer(minLength: 0)
+    // MARK: Parts
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "building.columns.fill")
+                .font(.title3)
+                .foregroundStyle(P.onAccent)
+                .frame(width: 46, height: 46)
+                .background(P.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("المساجد القريبة").font(.title2.bold()).foregroundStyle(P.ink)
+                Text(chosenPlace?.cityName ?? "حدّد مدينتك لعرض المساجد")
+                    .font(.footnote).foregroundStyle(P.muted)
             }
+            Spacer(minLength: 8)
+            Button { showCityPicker = true } label: {
+                Label("المدينة", systemImage: "location")
+                    .font(.caption.bold())
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 34)
+                    .background(P.card, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(P.accent)
+            .accessibilityLabel("تغيير المدينة")
+            .accessibilityIdentifier("mosques.changeCity")
         }
+        .padding(.top, 12)
+    }
+
+    @ViewBuilder private var content: some View {
+        if loading && results.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(0..<5, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(P.card)
+                        .frame(height: 74)
+                        .redacted(reason: .placeholder)
+                }
+            }
+            .accessibilityLabel("جاري البحث عن المساجد")
+        } else if let errorMessage {
+            WaqarEmptyState(symbol: "wifi.exclamationmark", title: "تعذّر البحث", explanation: errorMessage)
+            Button("إعادة المحاولة") { Task { await search() } }
+                .buttonStyle(.borderedProminent)
+                .tint(P.accent)
+        } else if results.isEmpty {
+            WaqarEmptyState(symbol: "mappin.slash", title: "ما لقينا مساجد مسجّلة هنا",
+                            explanation: "جرّب مدينة ثانية أو أعد البحث لاحقًا. لا نعرض مساجد غير موجودة في المصدر.")
+        } else {
+            summary
+            searchField
+            LazyVStack(spacing: 10) {
+                ForEach(shown) { mosque in row(mosque) }
+            }
+            if unnamedCount > 0 {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { showUnnamed.toggle() }
+                } label: {
+                    Text(showUnnamed ? "إخفاء المساجد بلا اسم"
+                                     : "إظهار \(WaqarArabic.digits(unnamedCount)) \(Self.mosques(unnamedCount)) بلا اسم في الخريطة")
+                        .font(.footnote.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(P.accent)
+                .accessibilityIdentifier("mosques.unnamed")
+            }
+            Text("المسافة بخط مستقيم من \(chosenPlace?.source == .manualCity ? "مركز المدينة المختارة" : "موقع المواقيت المحفوظ")، وليست مسافة الطريق.")
+                .font(.caption2)
+                .foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("mosques.note")
+        }
+    }
+
+    private var summary: some View {
+        let nearest = named.first ?? results.first
+        return HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(WaqarArabic.digits(named.count)) \(Self.mosques(named.count)) ضمن ١٠ كم")
+                    .font(.headline)
+                    .foregroundStyle(P.ink)
+                    .accessibilityIdentifier("mosques.count")
+                if let nearest {
+                    Text("الأقرب على بعد \(nearest.distanceText)")
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                }
+            }
+            Spacer()
+            if loading { ProgressView().accessibilityLabel("جاري التحديث") }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(P.muted).accessibilityHidden(true)
+            TextField("ابحث باسم المسجد", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("mosques.search")
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(P.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func row(_ mosque: MosqueResult) -> some View {
+        HStack(spacing: 12) {
+            // The direction the mosque lies in from the search centre, north at the top.
+            VStack(spacing: 2) {
+                Image(systemName: "location.north.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .rotationEffect(.degrees(mosque.bearing))
+                    .foregroundStyle(P.accent)
+                    .frame(width: 34, height: 34)
+                    .background(P.soft, in: Circle())
+                Text(mosque.distanceShort)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(P.muted)
+            }
+            .frame(width: 52)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(mosque.name ?? "مسجد بلا اسم في الخريطة")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(mosque.name == nil ? P.muted : P.ink)
+                    .lineLimit(2)
+                Text(([mosque.directionName] + [mosque.street].compactMap { $0 }).joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(P.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            Menu {
+                Button { open(mosque, app: .google) } label: { Label("خرائط Google", systemImage: "map") }
+                Button { open(mosque, app: .waze) } label: { Label("Waze", systemImage: "car") }
+            } label: {
+                Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                    .font(.title3)
+                    .foregroundStyle(P.onAccent)
+                    .frame(width: 42, height: 42)
+                    .background(P.accent, in: Circle())
+            }
+            .accessibilityLabel("الاتجاهات إلى " + (mosque.name ?? "المسجد"))
+            .accessibilityIdentifier("mosques.directions")
+        }
+        .padding(12)
+        .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel((mosque.name ?? "مسجد بلا اسم") + "، " + mosque.distanceText + "، " + mosque.directionName)
         .accessibilityIdentifier("mosques.result")
     }
 
+    // MARK: Directions (no Apple Maps)
+
+    private enum NavApp { case google, waze }
+
+    /// Universal links: they open the app when installed and the website otherwise.
+    private func open(_ mosque: MosqueResult, app: NavApp) {
+        let lat = mosque.latitude, lon = mosque.longitude
+        let link: String
+        switch app {
+        case .google:
+            link = "https://www.google.com/maps/dir/?api=1&destination=\(lat),\(lon)&travelmode=walking"
+        case .waze:
+            link = "https://waze.com/ul?ll=\(lat),\(lon)&navigate=yes"
+        }
+        if let url = URL(string: link) { openURL(url) }
+    }
+
+    // MARK: Search
+
     private static let radius: CLLocationDistance = 10_000
-    private static let maxResults = 80
+    private static let endpoint = URL(string: "https://overpass-api.de/api/interpreter")!
+
+    static func mosques(_ n: Int) -> String {
+        n == 1 ? "مسجد" : n == 2 ? "مسجدان" : (3...10).contains(n) ? "مساجد" : "مسجدًا"
+    }
 
     @MainActor
     private func search() async {
         guard let place = chosenPlace else {
-            results = []
-            errorMessage = nil
-            loading = false
+            results = []; errorMessage = nil; loading = false
             return
         }
-        let center = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
-        // About 10 km around the centre; longitude degrees shrink away from the equator.
-        let lonScale = max(0.2, cos(place.latitude * .pi / 180))
-        camera = .region(MKCoordinateRegion(center: center,
-                                            span: MKCoordinateSpan(latitudeDelta: 0.12, longitudeDelta: 0.12 / lonScale)))
         loading = true
         errorMessage = nil
-        results = []
         defer { loading = false }
-
-        // The centre and four quarters, each searched with every word.
-        let offsets: [(lat: Double, lon: Double)] = [(0, 0), (0.045, 0.045), (0.045, -0.045), (-0.045, 0.045), (-0.045, -0.045)]
-        var jobs: [(query: String, region: MKCoordinateRegion)] = []
-        for query in MosqueNameFilter.queries {
-            for offset in offsets {
-                let part = CLLocationCoordinate2D(latitude: center.latitude + offset.lat,
-                                                  longitude: center.longitude + offset.lon / lonScale)
-                jobs.append((query, MKCoordinateRegion(center: part,
-                                                       span: MKCoordinateSpan(latitudeDelta: 0.07, longitudeDelta: 0.07 / lonScale))))
+        // Every Muslim place of worship (point, building or area) within 10 km, with its centre.
+        let ql = """
+        [out:json][timeout:25];
+        nwr["amenity"="place_of_worship"]["religion"="muslim"](around:\(Int(Self.radius)),\(place.latitude),\(place.longitude));
+        out center tags 400;
+        """
+        var request = URLRequest(url: Self.endpoint, timeoutInterval: 30)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.setValue("Waqar iOS (mosque finder)", forHTTPHeaderField: "User-Agent")
+        var form = URLComponents()
+        form.queryItems = [URLQueryItem(name: "data", value: ql)]
+        request.httpBody = form.percentEncodedQuery?.data(using: .utf8)
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard !Task.isCancelled else { return }
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                throw URLError(.badServerResponse)
             }
-        }
-
-        let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
-        var byKey: [String: MosqueResult] = [:]
-        var failures = 0
-        await withTaskGroup(of: (items: [MKMapItem], failed: Bool).self) { group in
-            for job in jobs {
-                group.addTask {
-                    let request = MKLocalSearch.Request()
-                    request.naturalLanguageQuery = job.query
-                    request.region = job.region
-                    request.resultTypes = .pointOfInterest
-                    do {
-                        let items = try await MKLocalSearch(request: request).start().mapItems
-                        return (items.filter { MosqueNameFilter.accepts($0, query: job.query) }, false)
-                    } catch {
-                        // «No places found» is an answer, not a failure.
-                        let notFound = (error as? MKError)?.code == .placemarkNotFound
-                        return ([], !notFound)
-                    }
-                }
+            let decoded = try JSONDecoder().decode(OverpassResponse.self, from: data)
+            let origin = CLLocation(latitude: place.latitude, longitude: place.longitude)
+            results = decoded.elements.compactMap { MosqueResult($0, origin: origin) }
+                .filter { $0.meters <= Self.radius }
+                .sorted { $0.meters < $1.meters }
+        } catch {
+            guard !Task.isCancelled else { return }
+            if results.isEmpty {
+                errorMessage = "يحتاج البحث إلى اتصال بالإنترنت. أعد المحاولة عند توفر الاتصال."
             }
-            for await batch in group {
-                guard !Task.isCancelled else { return }
-                if batch.failed { failures += 1 }
-                for item in batch.items {
-                    guard let name = item.name, !name.trimmingCharacters(in: .whitespaces).isEmpty,
-                          let position = item.placemark.location else { continue }
-                    let meters = origin.distance(from: position)
-                    // The search region is a hint; never present faraway places as nearby.
-                    guard meters <= Self.radius else { continue }
-                    // The same mosque from several searches: same name within about 50 m.
-                    let folded = name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
-                    let key = "\(folded)|\(Int((position.coordinate.latitude * 2000).rounded()))|\(Int((position.coordinate.longitude * 2000).rounded()))"
-                    guard byKey[key] == nil else { continue }
-                    byKey[key] = MosqueResult(id: key, name: name, mapItem: item, meters: meters,
-                                              address: item.placemark.title)
-                }
-                // Show what has arrived so far, nearest first.
-                results = Array(byKey.values.sorted { $0.meters < $1.meters }.prefix(Self.maxResults))
-            }
-        }
-        guard !Task.isCancelled else { return }
-        if results.isEmpty && failures == jobs.count {
-            errorMessage = "يحتاج البحث إلى اتصال بالإنترنت وخدمة خرائط Apple. أعد المحاولة عند توفر الاتصال."
         }
     }
 }
 
-/// Which Apple Maps results count as mosques. Not tied to the main actor: the area's searches run in
-/// parallel and filter their own results.
-private enum MosqueNameFilter {
-    /// Words Apple Maps knows mosques by, in Arabic and English.
-    static let queries = ["مسجد", "جامع", "mosque", "masjid"]
-    /// Searches whose results are kept as they are; the other words must also appear in the name.
-    static let broadQueries: Set<String> = ["مسجد", "mosque"]
-    static let mosqueWords = ["مسجد", "جامع", "مصلى", "mosque", "masjid", "masjed", "jami", "musalla"]
-    /// «جامع» also matches «جامعة» (university); those and other look-alikes are dropped.
-    static let notMosqueWords = ["جامعة", "university", "college", "كلية"]
+// MARK: - Data
 
-    static func accepts(_ item: MKMapItem, query: String) -> Bool {
-        guard let name = item.name?.lowercased() else { return false }
-        if notMosqueWords.contains(where: { name.contains($0) }) { return false }
-        return broadQueries.contains(query) || mosqueWords.contains(where: { name.contains($0) })
+private struct OverpassResponse: Decodable {
+    struct Element: Decodable {
+        struct Center: Decodable { let lat: Double; let lon: Double }
+        let type: String
+        let id: Int
+        let lat: Double?
+        let lon: Double?
+        let center: Center?
+        let tags: [String: String]?
+    }
+    let elements: [Element]
+}
+
+private enum MosqueText {
+    /// For search: no harakat, alef forms and taa marbuta folded, lower case.
+    static func fold(_ s: String) -> String {
+        var t = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ar"))
+        for (a, b) in [("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي")] { t = t.replacingOccurrences(of: a, with: b) }
+        return t
     }
 }
 
 private struct MosqueResult: Identifiable {
     let id: String
-    let name: String
-    let mapItem: MKMapItem
+    /// The Arabic name when tagged, else the local name; nil when the map has none (never invented).
+    let name: String?
+    let street: String?
+    let latitude: Double
+    let longitude: Double
     let meters: CLLocationDistance
-    let address: String?
-    var coordinate: CLLocationCoordinate2D { mapItem.placemark.coordinate }
+    /// Degrees from north, clockwise, from the search centre.
+    let bearing: Double
 
-    var distanceDescription: String {
-        let distance = meters < 1000
-            ? "\(Int(meters.rounded())) متر تقريبًا"
-            : String(format: "%.1f كم تقريبًا", meters / 1000)
-        return distance
+    init?(_ element: OverpassResponse.Element, origin: CLLocation) {
+        guard let lat = element.lat ?? element.center?.lat, let lon = element.lon ?? element.center?.lon else { return nil }
+        let tags = element.tags ?? [:]
+        let raw = tags["name:ar"] ?? tags["name"]
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
+        id = "\(element.type)/\(element.id)"
+        name = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        street = tags["addr:street"]
+        latitude = lat
+        longitude = lon
+        meters = origin.distance(from: CLLocation(latitude: lat, longitude: lon))
+        let φ1 = origin.coordinate.latitude * .pi / 180, φ2 = lat * .pi / 180
+        let Δλ = (lon - origin.coordinate.longitude) * .pi / 180
+        let y = sin(Δλ) * cos(φ2)
+        let x = cos(φ1) * sin(φ2) - sin(φ1) * cos(φ2) * cos(Δλ)
+        bearing = (atan2(y, x) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+    }
+
+    var distanceText: String {
+        meters < 1000 ? "\(Int((meters / 10).rounded() * 10)) متر" : String(format: "%.1f كم", meters / 1000)
+    }
+
+    var distanceShort: String {
+        meters < 1000 ? "\(Int((meters / 10).rounded() * 10)) م" : String(format: "%.1f كم", meters / 1000)
+    }
+
+    var directionName: String {
+        let names = ["شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب"]
+        return names[Int((bearing + 22.5) / 45) % 8]
     }
 }

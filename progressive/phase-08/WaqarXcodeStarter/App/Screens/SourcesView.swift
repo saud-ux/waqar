@@ -79,8 +79,9 @@ struct SourcesView: View {
                 Link("MP3Quran.net", destination: URL(string: "https://www.mp3quran.net/ar/privacy")!)
             }
             Section("المساجد القريبة") {
-                Text("بيانات المساجد والخريطة من خرائط Apple.")
+                Text("بيانات المساجد من OpenStreetMap © مساهمو OpenStreetMap، بترخيص قاعدة البيانات المفتوحة (ODbL)، عبر Overpass API.")
                     .font(.subheadline)
+                Link("OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
             }
             Section("الأذكار") {
                 Text("حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد.")
