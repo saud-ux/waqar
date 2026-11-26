@@ -69,16 +69,18 @@ private struct PrayerSettingsInfoPanel: View {
     }
 }
 
-/// Night blue or day cream, shared by «الموقع» and «صوت الأذان» (owner, 2026-11-19, D73/D74).
+/// Dark green-olive night or day cream, shared by «الموقع» and «صوت الأذان» (owner, 2026-11-19, D73/D74).
+/// D126 (2026-11-26): the dark look is a deep green-olive night (from the «صوت الأذان» prototype)
+/// with cream text, in place of the earlier night blue; the light look is unchanged.
 enum WaqarSettingsSky {
     static let nightKey = "waqar.settingsPages.night"
 
     static func gradient(night: Bool) -> LinearGradient {
         night
-            ? LinearGradient(colors: [Color(hex: 0x3A4F7A), Color(hex: 0x24345A), Color(hex: 0x1D2A45)], startPoint: .top, endPoint: .bottom)
+            ? LinearGradient(colors: [Color(hex: 0x1C2620), Color(hex: 0x2C2A1F)], startPoint: .top, endPoint: .bottom)
             : LinearGradient(colors: [Color(hex: 0xFFF7E6), Color(hex: 0xF1E6CC), Color(hex: 0xE6D7B4)], startPoint: .top, endPoint: .bottom)
     }
-    static func ink(night: Bool) -> Color { night ? .white : Color(hex: 0x16302A) }
+    static func ink(night: Bool) -> Color { night ? Color(hex: 0xF1EBDD) : Color(hex: 0x16302A) }
     static func gold(night: Bool) -> Color { night ? Color(hex: 0xD9B56E) : Color(hex: 0xB5873F) }
     static func soft(night: Bool) -> Color { night ? Color.white.opacity(0.10) : Color.white.opacity(0.65) }
 }
@@ -862,13 +864,9 @@ struct PrayerSoundInfoView: View {
     @State private var bannerTask: Task<Void, Never>?
 
     private static let bars: [CGFloat] = [8, 14, 22, 12, 18, 26, 16, 10, 20, 24, 14, 9, 18, 22, 12, 20, 26, 15, 10, 19, 23, 13, 8, 16, 21, 11, 17, 9]
-    private var ink: Color { night ? .white : Color(hex: 0x16302A) }
-    private var gold: Color { night ? Color(hex: 0xD9B56E) : Color(hex: 0xB5873F) }
-    private var sky: LinearGradient {
-        night
-            ? LinearGradient(colors: [Color(hex: 0x3A4F7A), Color(hex: 0x24345A), Color(hex: 0x1D2A45)], startPoint: .top, endPoint: .bottom)
-            : LinearGradient(colors: [Color(hex: 0xFFF7E6), Color(hex: 0xF1E6CC), Color(hex: 0xE6D7B4)], startPoint: .top, endPoint: .bottom)
-    }
+    private var ink: Color { WaqarSettingsSky.ink(night: night) }
+    private var gold: Color { WaqarSettingsSky.gold(night: night) }
+    private var sky: LinearGradient { WaqarSettingsSky.gradient(night: night) }
     private var title: String { "حان وقت صلاة " + prayer.arabicName }
 
     var body: some View {
