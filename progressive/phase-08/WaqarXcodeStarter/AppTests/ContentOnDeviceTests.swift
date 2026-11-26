@@ -67,9 +67,10 @@ final class ContentCatalogsOnDeviceTests: XCTestCase {
         let result = try XCTUnwrap(WaqarContentCatalogs.reciters(bundle: Bundle(for: ContentCatalogsOnDeviceTests.self)))
         let byKey = Dictionary(uniqueKeysWithValues: result.reciters.map { ($0.ownerKey, $0) })
         XCTAssertEqual(result.reciters.map(\.nameArabic),
-                       ["ياسر الدوسري", "عمر بن ضياء", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان"])
+                       ["ياسر الدوسري", "محمد صديق المنشاوي", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان"])
         XCTAssertEqual(byKey["yasser_aldossary"]?.availableSurahs.count, 114)
-        XCTAssertEqual(byKey["omar_bin_diya"]?.status, .missingFromCatalog, "never substituted by a similar name")
+        XCTAssertEqual(byKey["muhammad_alminshawi"]?.availableSurahs.count, 114)
+        XCTAssertEqual(byKey["muhammad_alminshawi"]?.providerMoshafID, 112, "Hafs murattal recording (D132)")
         XCTAssertEqual(byKey["hazza_albalushi"]?.availableSurahs.count, 91)
         XCTAssertEqual(byKey["hazza_albalushi"]?.offersSurah(2), false, "missing surahs are not offered")
         XCTAssertEqual(byKey["maher_almuaiqly"]?.providerMoshafID, 102, "Hafs murattal recording")

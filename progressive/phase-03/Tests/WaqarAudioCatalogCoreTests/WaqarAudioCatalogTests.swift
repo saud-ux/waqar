@@ -3,7 +3,7 @@ import XCTest
 @testable import WaqarAudioCatalogCore
 
 final class WaqarAudioCatalogTests: XCTestCase {
-    let names = ["ياسر الدوسري", "عمر بن ضياء", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان"]
+    let names = ["ياسر الدوسري", "محمد صديق المنشاوي", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان"]
     private func moshaf(_ id: Int = 1, _ name: String = "حفص عن عاصم - مرتل", _ surahs: String? = "1,2,18", _ server: String? = "https://server11.mp3quran.net/hazza/", total: Int? = 3) -> ProviderMoshaf {
         ProviderMoshaf(id: id, name: name, server: server, surah_total: total, surah_list: surahs, moshaf_type: 11)
     }

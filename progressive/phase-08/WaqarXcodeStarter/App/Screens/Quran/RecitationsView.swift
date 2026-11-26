@@ -173,7 +173,7 @@ struct RecitationsView: View {
         .accessibilityIdentifier("reciter.\(reciter.ownerKey)")
     }
 
-    /// «الدوسري» from «ياسر الدوسري»; «ابن ضياء» from «عمر بن ضياء».
+    /// «الدوسري» from «ياسر الدوسري», «المنشاوي» from «محمد صديق المنشاوي»; «ابن X» for «… بن X».
     private func shortName(_ name: String) -> String {
         let parts = name.split(separator: " ")
         if parts.count >= 3, parts[parts.count - 2] == "بن" { return "ابن " + parts[parts.count - 1] }
@@ -259,38 +259,61 @@ struct RecitationsView: View {
         .accessibilityIdentifier("recitations.reciterCard")
     }
 
+    /// D137, option «ز» (owner, 2026-11-26): the reciter's own photo, blurred and darkened, as the
+    /// card's ground (like the full player); the photo itself sharp in the middle, the name, and one
+    /// gold button: «تابع: …» for the last surah, or «ابدأ الاستماع». «من الفاتحة» stays as a small
+    /// link only when the last surah is another one, so the card never shows two buttons that say the
+    /// same thing.
     private func fullHero(_ reciter: ResolvedReciter) -> some View {
         let last = lastSurah(for: reciter)
-        return HStack(spacing: 10) {
-            if let image = photo(reciter.ownerKey) {
+        let first = firstSurah(reciter)
+        let image = photo(reciter.ownerKey)
+        return VStack(spacing: 3) {
+            if let image {
                 image.resizable().scaledToFill()
-                    .frame(width: 100)
-                    .frame(maxHeight: .infinity)
-                    .clipped()
-                    .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .leading, endPoint: .trailing) }
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
+                    .padding(.bottom, 5)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(reciter.nameArabic).font(.headline.weight(.bold))
-                Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
-                    .font(.caption).opacity(0.82)
-                HStack(spacing: 6) {
-                    if let last {
-                        heroButton("تابع: " + plainName(last), primary: true) { play(last) }
-                        heroButton("ابدأ من الفاتحة", primary: false) { play(firstSurah(reciter)) }
-                    } else {
-                        heroButton("ابدأ الاستماع", primary: true) { play(firstSurah(reciter)) }
+            Text(reciter.nameArabic).font(.title3.weight(.bold))
+            Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
+                .font(.caption).opacity(0.78)
+            if let last {
+                heroButton("تابع: " + plainName(last), primary: true) { play(last) }
+                    .padding(.top, 9)
+                if last != first {
+                    Button { play(first) } label: {
+                        Text("أو ابدأ من " + plainName(first))
+                            .font(.caption.weight(.semibold))
+                            .opacity(0.8)
+                            .frame(minHeight: 28)
                     }
+                    .buttonStyle(.plain)
                 }
+            } else {
+                heroButton("ابدأ الاستماع", primary: true) { play(first) }
+                    .padding(.top, 9)
             }
-            .padding(.vertical, 12)
-            .padding(.trailing, 12)
-            .padding(.leading, photo(reciter.ownerKey) == nil ? 12 : 0)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .multilineTextAlignment(.center)
         .foregroundStyle(P.onHero)
-        .frame(minHeight: 112)
-        .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background {
+            if let image {
+                image.resizable().scaledToFill()
+                    .blur(radius: 24)
+                    .brightness(-0.3)
+                    .saturation(1.15)
+                    .overlay(Color.black.opacity(0.12))
+            } else {
+                LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recitations.reciterCard")
@@ -699,16 +722,20 @@ struct RecitationsView: View {
                         Text(statusLine(track)).font(.caption).opacity(0.8)
                     }
                 }
+                // D135, option «د» made compact (owner, 2026-11-26): one row of five — previous surah,
+                // 5 s back, play, 5 s forward, next surah — and under it two small labelled pills,
+                // repeat and the sleep timer, so the verses get the room.
                 HStack {
-                    Button { repeatOne.toggle() } label: {
-                        Image(systemName: repeatOne ? "repeat.1" : "repeat").frame(width: 44, height: 44)
-                    }
-                    .foregroundStyle(repeatOne ? Color(hex: 0xD9B56E) : P.onHero)
-                    .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
-                    Spacer()
-                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 44, height: 44) }
+                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 40, height: 40) }
                         .accessibilityLabel("السورة السابقة")
-                    Spacer()
+                    Spacer(minLength: 0)
+                    Button { player.seek(to: player.position - 5) } label: {
+                        Image(systemName: "gobackward.5").frame(width: 40, height: 40)
+                    }
+                    .disabled(player.duration <= 0)
+                    .accessibilityLabel("رجوع ٥ ثوانٍ")
+                    .accessibilityIdentifier("player.back5")
+                    Spacer(minLength: 0)
                     Button {
                         switch player.state {
                         case .paused: player.resume()
@@ -717,27 +744,37 @@ struct RecitationsView: View {
                         }
                     } label: {
                         Image(systemName: player.state == .paused || player.state == .finished ? "play.fill" : "pause.fill")
-                            .font(.title2)
+                            .font(.title3)
                             .foregroundStyle(P.heroBottom)
-                            .frame(width: 66, height: 66)
+                            .frame(width: 54, height: 54)
                             .background(Color(hex: 0xFFF9EC), in: Circle())
                     }
                     .accessibilityLabel(player.state == .paused ? "متابعة" : "إيقاف مؤقت")
-                    Spacer()
-                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
-                        .accessibilityLabel("السورة التالية")
-                    Spacer()
-                    Button { setSleep(sleep.next) } label: {
-                        Image(systemName: sleep == .off ? "moon" : "moon.fill").frame(width: 44, height: 44)
+                    Spacer(minLength: 0)
+                    Button { player.seek(to: player.position + 5) } label: {
+                        Image(systemName: "goforward.5").frame(width: 40, height: 40)
                     }
-                    .foregroundStyle(sleep == .off ? P.onHero : Color(hex: 0xD9B56E))
-                    .accessibilityLabel("مؤقت الإيقاف")
-                    .accessibilityValue(sleep == .off ? "متوقف" : sleep.label)
+                    .disabled(player.duration <= 0)
+                    .accessibilityLabel("تقديم ٥ ثوانٍ")
+                    .accessibilityIdentifier("player.forward5")
+                    Spacer(minLength: 0)
+                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 40, height: 40) }
+                        .accessibilityLabel("السورة التالية")
                 }
                 .font(.title3)
+                .padding(.horizontal, 6)
                 .environment(\.layoutDirection, .leftToRight)
-                if sleep != .off {
-                    Text("يتوقف بعد " + sleep.label).font(.caption).opacity(0.8)
+                HStack(spacing: 10) {
+                    playerPill(repeatOne ? "تكرار السورة" : "تكرار", symbol: repeatOne ? "repeat.1" : "repeat", on: repeatOne) {
+                        repeatOne.toggle()
+                    }
+                    .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
+                    playerPill(sleep == .off ? "مؤقت" : "يتوقف بعد " + sleep.label,
+                               symbol: sleep == .off ? "moon" : "moon.fill", on: sleep != .off) {
+                        setSleep(sleep.next)
+                    }
+                    .accessibilityLabel("مؤقت الإيقاف")
+                    .accessibilityValue(sleep == .off ? "متوقف" : sleep.label)
                 }
                 Spacer(minLength: 0)
         }
@@ -807,8 +844,10 @@ struct RecitationsView: View {
                 .foregroundStyle(Color(hex: 0x16302A))
                 .padding(14)
             }
-            .defaultScrollAnchor(.bottom)
-            .onAppear { proxy.scrollTo("live-end", anchor: .bottom) }
+            // No bottom anchor: it pushed a short passage (the first ayahs) to the card's foot and left
+            // the top empty (owner, 2026-11-26). Text starts at the top; once it outgrows the card,
+            // scrolling to the end keeps the verse being recited in view.
+            .onAppear { DispatchQueue.main.async { proxy.scrollTo("live-end", anchor: .bottom) } }
             .onChange(of: current) { _, _ in
                 withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo("live-end", anchor: .bottom) }
             }
@@ -947,6 +986,19 @@ struct RecitationsView: View {
             guard player.duration > 0 else { return name }
             return name + " · " + clock(player.position) + " / " + clock(player.duration)
         }
+    }
+
+    /// A small labelled pill under the transport row (repeat, sleep timer); gold when on.
+    private func playerPill(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(on ? Color(hex: 0xD9B56E) : P.onHero)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.white.opacity(on ? 0.16 : 0.10), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func clock(_ seconds: Double) -> String {

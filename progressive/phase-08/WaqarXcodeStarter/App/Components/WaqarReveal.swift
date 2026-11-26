@@ -33,11 +33,6 @@ enum WaqarReveal {
     /// Home: the next tab change is a shortcut tap (`icon` nil for a card or button without one).
     static func prepareFlight(_ icon: FlyingIcon?) { pendingStyle = .fly(icon) }
 
-    /// The approved Home (2026-11-06) renders its own floating tab bar.
-    /// Use that *visible button's* centre, not the now-hidden native tab item's inferred centre.
-    /// No change to the existing native tab animation on the other screens.
-    static func prepareReveal(from origin: CGPoint?) { pendingStyle = .reveal(from: origin) }
-
     /// The tab bar binding: a tab-bar tap reveals from its tab item; a Home shortcut flies its icon.
     /// Deep links set `router.tab` directly and switch without a transition.
     static func tabSelection(_ router: WaqarRouter) -> Binding<WaqarTab> {

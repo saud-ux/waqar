@@ -85,8 +85,8 @@ enum WaqarShareContent {
     }
 
     /// The dhikr shown on the adhkar page, as a card (D112): the same words the page shows for
-    /// `section` (evening wording included), without harakat. Nil for entries with Quran passages,
-    /// which keep the mushaf text and are not offered for sharing.
+    /// `section` (evening wording included), without harakat. Nil for entries with Quran passages;
+    /// those go through `item(for:section:library:)` (D133).
     static func item(for entry: AdhkarItem, section: WaqarAdhkarSection) -> WaqarShareItem? {
         guard entry.mayPublish(verifiedQuranCorpus: false) else { return nil }
         let parts: [String]
@@ -102,6 +102,41 @@ enum WaqarShareContent {
             .joined(separator: " ")
         guard let text = cleaned(spoken) else { return nil }
         return WaqarShareItem(id: entry.id, text: text, reference: nil, isQuran: false)
+    }
+
+    /// D133 (owner, 2026-11-26): a dhikr with Quran passages (آية الكرسي, the three Quls…) is shared
+    /// too, as only its words: the text before and between the passages (the isti'adha, a basmala)
+    /// and the verses from the official mushaf, exactly as printed. Nothing else: no caption, no
+    /// opening line, no source note after the passage, no surah or ayah reference.
+    @MainActor
+    static func item(for entry: AdhkarItem, section: WaqarAdhkarSection, library: WaqarQuranLibrary) -> WaqarShareItem? {
+        if let plain = item(for: entry, section: section) { return plain }
+        guard library.isAvailable, entry.mayPublish(verifiedQuranCorpus: true),
+              let segments = entry.segments,
+              let last = segments.lastIndex(where: { $0.quran != nil }) else { return nil }
+        var lines: [String] = []
+        for segment in segments[...last] {
+            if let passage = segment.quran {
+                // A passage that starts mid-verse is not shared rather than shared wrongly.
+                guard passage.fromWord == nil, passage.fromAyah <= passage.toAyah else { return nil }
+                var verses: [String] = []
+                for ayah in passage.fromAyah...passage.toAyah {
+                    guard let verse = library.verse(WaqarVerseKey(surah: passage.surah, ayah: ayah)) else { return nil }
+                    verses.append(WaqarQuranLibrary.displayText(verse.uthmaniText))
+                }
+                lines.append(verses.joined(separator: " "))
+            } else if let text = segment.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      text.contains(where: \.isLetter) {
+                lines.append(text)
+            }
+        }
+        guard !lines.isEmpty else { return nil }
+        return WaqarShareItem(id: entry.id, text: lines.joined(separator: "\n"), reference: nil, isQuran: true)
+    }
+
+    /// D134: one step of a staged dhikr, as shown on the page, cleaned like every dhikr card.
+    static func stepItem(id: String, text: String) -> WaqarShareItem? {
+        cleaned(text).map { WaqarShareItem(id: id, text: $0, reference: nil, isQuran: false) }
     }
 
     /// The words to say, without harakat, or nil when the entry may not be shown.

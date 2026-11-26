@@ -1,0 +1,216 @@
+<title>انتقال أوراق التقويم</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&family=Rubik:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: brief, a row of transition choices, then the More page's calendar leaf with its arrows and «اقلب»; the chosen transition plays on every day change. */
+:root{--ground:#F2EEE6;--fg:#22281F;--mut:#6A6459;--chip:#E4DDCF;--pick:#1F3A2E;--pick-on:#FFF9EE;
+  --leaf:#FFFCF5;--ink:#1F3A2E;--gold:#A8803F;--muted:#7A7264;--line:#E3D9C6;--head1:#3A6447;--head2:#25472F;--btn:#FBF7EF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#121110;--fg:#EEE8DF;--mut:#ABA294;--chip:#24211D;--pick:#D9B56E;--pick-on:#1A1407;
+  --leaf:#1C1A17;--ink:#EEE8DF;--gold:#D9B56E;--muted:#ABA294;--line:#2E2A24;--btn:#1C1A17;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#121110;--fg:#EEE8DF;--mut:#ABA294;--chip:#24211D;--pick:#D9B56E;--pick-on:#1A1407;
+  --leaf:#1C1A17;--ink:#EEE8DF;--gold:#D9B56E;--muted:#ABA294;--line:#2E2A24;--btn:#1C1A17;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:"IBM Plex Sans Arabic","Geeza Pro",system-ui,sans-serif;line-height:1.6;margin:0}
+.wrap{max-width:460px;margin:0 auto;padding-block:24px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font:700 26px "Noto Kufi Arabic",sans-serif}
+.brief{margin:0;color:var(--mut);font-size:14.5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{font:600 13px "IBM Plex Sans Arabic";border:0;background:var(--chip);color:var(--fg);padding:7px 12px;border-radius:999px;cursor:pointer}
+.opts button[aria-pressed="true"]{background:var(--pick);color:var(--pick-on)}
+.opts button:focus-visible,.nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.desc{min-height:44px;color:var(--mut);font-size:13.5px;margin:0}
+/* calendar */
+.cal{position:relative;perspective:1400px}
+.head{position:relative;z-index:5;height:66px;border-radius:26px 26px 0 0;background:linear-gradient(var(--head1),var(--head2));color:#FFF9EC;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.head b{font:700 17px "IBM Plex Sans Arabic"}
+.head span{font:600 12px "IBM Plex Sans Arabic";background:rgba(255,255,255,.14);padding:5px 12px;border-radius:999px}
+.rings{position:absolute;left:0;right:0;top:58px;z-index:6;display:flex;justify-content:space-around;padding:0 50px}
+.rings i{width:7px;height:18px;border-radius:4px;background:linear-gradient(90deg,#B8B4AC,#F4F2EE,#B8B4AC);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.stack{position:relative;height:420px}
+.under{position:absolute;inset:0 4px -8px;border-radius:0 0 26px 26px;background:var(--leaf);opacity:.6;filter:brightness(.97);box-shadow:0 6px 14px rgba(60,40,20,.08)}
+.leaf{position:absolute;inset:0;transform-origin:50% 0;transform-style:preserve-3d;will-change:transform,opacity}
+.face{position:absolute;inset:0;border-radius:0 0 26px 26px;background:var(--leaf);box-shadow:0 8px 20px rgba(60,40,20,.10);padding:20px 18px 14px;display:flex;flex-direction:column;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{transform:rotateX(180deg);background:linear-gradient(var(--leaf),var(--leaf)),var(--leaf);filter:brightness(.94)}
+.back.y{transform:rotateY(180deg)}
+.back::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(127,110,80,.05) 22px 23px)}
+.shade{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.18))}
+.cast{position:absolute;inset:0;border-radius:0 0 26px 26px;pointer-events:none;opacity:0;z-index:2;background:linear-gradient(180deg,rgba(20,15,5,.28),rgba(20,15,5,0) 70%)}
+.torn{position:absolute;top:-1px;left:0;right:0;height:10px;opacity:0;background:radial-gradient(circle at 5px 0,transparent 4px,var(--leaf) 4.5px) 0 0/10px 10px repeat-x;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.08))}
+.face::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;background:radial-gradient(circle at 6px -2px,transparent 6px,var(--leaf) 6.5px) 0 0/12px 9px repeat-x}
+.row1{align-self:stretch;display:flex;justify-content:space-between;align-items:flex-start}
+.wd{font:700 21px "Noto Kufi Arabic";color:var(--gold)}
+.greg{border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;text-align:center;line-height:1.25}
+.greg b{display:block;font:700 22px Rubik,sans-serif;color:var(--ink)} .greg small{font:600 11.5px "IBM Plex Sans Arabic";color:var(--gold)}
+.day{font:800 112px/1 Rubik,sans-serif;color:var(--ink);margin-top:18px;font-variant-numeric:tabular-nums}
+.mon{font:700 18px "IBM Plex Sans Arabic";color:var(--ink);margin-top:14px}
+.left{font:600 12.5px "IBM Plex Sans Arabic";color:var(--muted);background:rgba(127,127,127,.08);padding:4px 14px;border-radius:999px;margin-top:6px}
+.times{align-self:stretch;margin-top:auto;border-top:1.5px dashed var(--line);padding-top:10px;display:flex;justify-content:space-between;text-align:center}
+.times span{font:500 10.5px "IBM Plex Sans Arabic";color:var(--muted)} .times b{display:block;font:600 14px Rubik,sans-serif;color:var(--ink)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.nav button{border:0;background:var(--btn);color:var(--fg);box-shadow:0 2px 8px rgba(60,40,20,.10);cursor:pointer;font:600 15px "IBM Plex Sans Arabic"}
+.nav .arr{width:50px;height:50px;border-radius:50%;font-size:20px}
+.nav .flip{padding:10px 22px;border-radius:999px}
+.digit{display:inline-flex;direction:ltr}
+.dg{display:inline-block;position:relative;will-change:transform,filter}
+.day{overflow:hidden;padding:0 6px}
+.under{transition:transform .25s}
+@media (prefers-reduced-motion:reduce){.leaf{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <h1>انتقال أوراق التقويم</h1>
+  <p class="brief">اختر طريقة الانتقال، ثم اضغط الأسهم أو «اقلب» تحت التقويم عشان تشوفها. السهم الأيسر يروح لليوم التالي.</p>
+  <div class="opts" id="opts" role="group" aria-label="طريقة الانتقال"></div>
+  <p class="desc" id="desc"></p>
+
+  <div class="cal">
+    <div class="head"><span>▦ التقويم</span><b id="hm"></b></div>
+    <div class="rings"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="stack" id="stack"><div class="under"></div></div>
+  </div>
+  <div class="nav">
+    <button class="arr" type="button" id="prev" aria-label="اليوم السابق">›</button>
+    <button class="flip" type="button" id="flipBtn">⟳ اقلب</button>
+    <button class="arr" type="button" id="next" aria-label="اليوم التالي">‹</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const OPTS=[
+    {k:"tear",n:"الحالي: تمزيق",d:"الورقة تنشد من الحلقات شوي، تنقطع وطرفها مسنّن، وتطيح وهي تلف وظلها على اللي تحتها. للخلف الورقة تنزل من فوق وتستقر."},
+    {k:"flipup",n:"أ — قلب لفوق",d:"مثل تقويم الحائط: الورقة تنسحب لتحت لحظة، ثم تنقلب لفوق حول الحلقات ويبان ظهرها، وظلها يمر على الورقة اللي تحتها."},
+    {k:"slide",n:"ب — انزلاق",d:"الورقة تصغر وتنزلق جنب، والجديدة تدخل من الجهة الثانية وتهدّي وهي توصل. هادئ وسريع."},
+    {k:"page",n:"ج — صفحة كتاب",d:"الورقة تنطوي حول طرفها مثل صفحة كتاب عربي: تنثني شوي أول، ويغمق طرفها وهي تلف، ويبان ظهرها."},
+    {k:"fly",n:"د — تطير",d:"الورقة ترتفع عن الكومة بظل أعمق، ثم تطير للجنب وهي تميل، والكومة تهتز شوي لما تتخفف."},
+    {k:"count",n:"هـ — الرقم يعدّ",d:"الورقة ما تتحرك. بس الخانة اللي تتغيّر في الرقم الكبير هي اللي تعدّ (من 16 إلى 17 يتحرك الـ 6 بس)، والباقي يتبدّل بهدوء."},
+  ];
+  let mode="flipup"; try{const m=localStorage.getItem("leaf-mode");if(OPTS.some(o=>o.k===m))mode=m}catch(e){}
+  const WD=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const GM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const HM=["جمادى الآخرة","رجب"];
+  const base=new Date(2026,10,26); let off=0, busy=false;
+  function info(o){const d=new Date(base);d.setDate(d.getDate()+o);let h=16+o,mi=0;if(h>29){h-=29;mi=1}if(h<1){h+=30;mi=-1}
+    const mon=mi<0?"جمادى الأولى":HM[mi];const len=mi===0?29:30;
+    return {wd:WD[d.getDay()],g:d.getDate(),gm:GM[d.getMonth()]+" "+d.getFullYear(),h,mon:mon+" 1448 هـ",left:(n=>n===0?`آخر ورقة في ${mon}`:n===1?`باقي ورقة واحدة في ${mon}`:n===2?`باقي ورقتان في ${mon}`:n<=10?`باقي ${n} أوراق في ${mon}`:`باقي ${n} ورقة في ${mon}`)(len-h)}}
+  function leafHTML(o){const i=info(o);return `<div class="row1"><div class="wd">${i.wd}</div><div class="greg"><b>${i.g}</b><small>${i.gm}</small></div></div>
+    <div class="day"><span class="digit">${[...String(i.h)].map(c=>`<span class="dg">${c}</span>`).join("")}</span></div><div class="mon">${i.mon}</div><div class="left">${i.left}</div>
+    <div class="times"><div><span>الفجر</span><b>4:55</b></div><div><span>الشروق</span><b>6:17</b></div><div><span>الظهر</span><b>11:41</b></div><div><span>العصر</span><b>2:44</b></div><div><span>المغرب</span><b>5:04</b></div><div><span>العشاء</span><b>6:34</b></div></div>`}
+  function make(o,z){const el=document.createElement("div");el.className="leaf";el.style.zIndex=z;
+    el.innerHTML=`<div class="face front">${leafHTML(o)}<div class="shade"></div><div class="torn"></div></div><div class="face back${mode==="page"?" y":""}"></div>`;
+    $("stack").appendChild(el);return el}
+  const cast=document.createElement("div");cast.className="cast";$("stack").appendChild(cast);
+  const F=el=>el.querySelector(".front"), S=el=>el.querySelector(".shade");
+  function settle(){$("stack").querySelector(".under").animate([{transform:"translateY(0)"},{transform:"translateY(2px)"},{transform:"translateY(0)"}],{duration:reduce?1:260,easing:"ease-out"})}
+  let cur=make(0,2); $("hm").textContent=info(0).mon;
+  $("opts").innerHTML=OPTS.map(o=>`<button type="button" data-k="${o.k}">${o.n}</button>`).join("");
+  function syncOpts(){[...$("opts").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===mode));$("desc").textContent=OPTS.find(o=>o.k===mode).d}
+  $("opts").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.k;try{localStorage.setItem("leaf-mode",mode)}catch(_){}syncOpts();go(1)};
+  syncOpts();
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const anim=(el,frames,ms,ease)=>el.animate(frames,{duration:reduce?1:ms,easing:ease||"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).finished;
+
+  async function go(dir){
+    if(busy) return; busy=true;
+    const next=off+dir; $("hm").textContent=info(next).mon;
+    const fwd=dir>0;
+    if(mode==="count"){
+      // Only the digits that change roll (16 → 17 moves the 6 alone); the rest of the leaf crossfades.
+      const fr=F(cur), tmp=document.createElement("div"); tmp.innerHTML=leafHTML(next);
+      const oldDay=fr.querySelector(".digit"), newDay=tmp.querySelector(".digit");
+      const oldD=[...oldDay.children].map(x=>x.textContent), newD=[...newDay.children].map(x=>x.textContent);
+      const rest=[...fr.children].filter(c=>!c.classList.contains("day")&&!c.classList.contains("shade")&&!c.classList.contains("torn"));
+      const restNew=[...tmp.children].filter(c=>!c.classList.contains("day"));
+      const ms=reduce?1:1;
+      const fadeOut=rest.map(x=>anim(x,[{opacity:1},{opacity:0}],150,"ease-in"));
+      let rolls=[];
+      if(oldD.length===newD.length){
+        oldD.forEach((c,i)=>{ if(c===newD[i]) return;
+          const span=oldDay.children[i];
+          rolls.push((async()=>{
+            await anim(span,[{transform:"translateY(0)",opacity:1,filter:"blur(0)"},{transform:`translateY(${fwd?-60:60}px)`,opacity:0,filter:"blur(3px)"}],200,"cubic-bezier(.5,0,.9,.5)");
+            span.textContent=newD[i];
+            await anim(span,[{transform:`translateY(${fwd?60:-60}px)`,opacity:0,filter:"blur(3px)"},{transform:"translateY(-5px)",opacity:1,filter:"blur(0)",offset:.7},{transform:"none",opacity:1,filter:"blur(0)"}],420,"cubic-bezier(.2,.8,.3,1)");
+          })());
+        });
+      }else{
+        rolls.push((async()=>{
+          await anim(oldDay,[{transform:"none",opacity:1},{transform:`translateY(${fwd?-60:60}px)`,opacity:0}],200,"ease-in");
+          oldDay.innerHTML=newDay.innerHTML;
+          await anim(oldDay,[{transform:`translateY(${fwd?60:-60}px)`,opacity:0},{transform:"none",opacity:1}],420,"cubic-bezier(.2,.8,.3,1)");
+        })());
+      }
+      await Promise.all(fadeOut);
+      rest.forEach((x,i)=>{x.replaceWith(restNew[i]); anim(restNew[i],[{opacity:0},{opacity:1}],260+i*40);});
+      await Promise.all(rolls);
+      off=next;busy=false;return;
+    }
+    // the leaf that will show sits under (forward) or comes in on top (back)
+    const nu=make(next,fwd?1:3);
+    const castIn=(ms)=>anim(cast,[{opacity:0},{opacity:1,offset:.35},{opacity:0}],ms,"linear");
+    if(mode==="tear"){
+      if(fwd){
+        cur.style.zIndex=4; cur.querySelector(".torn").style.opacity=1;
+        // a small tug at the binding, the tear, then the fall with a slow spin
+        await anim(cur,[{transform:"none"},{transform:"translateY(5px) rotate(-1.2deg)",offset:.18},{transform:"translate(-6px,2px) rotate(-3deg)",offset:.32}],260,"ease-out");
+        castIn(520);
+        await anim(cur,[{transform:"translate(-6px,2px) rotate(-3deg)"},{transform:"translate(-70px,140px) rotate(-14deg)",offset:.45},{transform:"translate(-150px,520px) rotate(-34deg)",opacity:.0}],620,"cubic-bezier(.55,0,.9,.55)");
+        settle();
+      }else{
+        nu.style.opacity="0"; F(nu).style.boxShadow="0 22px 40px rgba(60,40,20,.25)";
+        await anim(nu,[{transform:"translateY(-80px) rotate(1.5deg)",opacity:0},{transform:"translateY(6px)",opacity:1,offset:.7},{transform:"none",opacity:1}],520,"cubic-bezier(.2,.8,.3,1)");
+        F(nu).style.boxShadow=""; settle();
+      }
+    }else if(mode==="flipup"){
+      if(fwd){
+        cur.style.zIndex=4; castIn(640);
+        anim(S(cur),[{opacity:0},{opacity:1}],640,"ease-in");
+        await anim(cur,[{transform:"rotateX(0deg)"},{transform:"rotateX(-8deg)",offset:.12},{transform:"rotateX(178deg)"}],680,"cubic-bezier(.5,.05,.45,1)");
+        settle();
+      }else{
+        nu.style.zIndex=4; nu.style.transform="rotateX(178deg)";
+        S(nu).style.opacity=1; anim(S(nu),[{opacity:1},{opacity:0}],620,"ease-out"); castIn(620);
+        await anim(nu,[{transform:"rotateX(178deg)"},{transform:"rotateX(-6deg)",offset:.85},{transform:"rotateX(0deg)"}],680,"cubic-bezier(.3,.7,.35,1)");
+        settle();
+      }
+    }else if(mode==="slide"){
+      const w=cur.offsetWidth, s=fwd?-1:1; nu.style.zIndex=3;
+      await Promise.all([anim(cur,[{transform:"none",opacity:1},{transform:`translateX(${s*w*0.35}px) scale(.94)`,opacity:0}],360,"cubic-bezier(.4,0,.6,1)"),
+        anim(nu,[{transform:`translateX(${-s*w*0.55}px) scale(.98)`,opacity:0},{transform:"none",opacity:1}],460,"cubic-bezier(.16,1,.3,1)")]);
+    }else if(mode==="page"){
+      cur.querySelector(".back").classList.add("y"); nu.querySelector(".back").classList.add("y");
+      if(fwd){
+        cur.style.transformOrigin="100% 50%"; cur.style.zIndex=4; castIn(700);
+        S(cur).style.background="linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 60%)";
+        anim(S(cur),[{opacity:0},{opacity:1}],700,"ease-in");
+        await anim(cur,[{transform:"perspective(1300px) rotateY(0deg)"},{transform:"perspective(1300px) rotateY(-20deg) skewY(-1deg)",offset:.25},{transform:"perspective(1300px) rotateY(-178deg)"}],760,"cubic-bezier(.45,.05,.4,1)");
+      }else{
+        nu.style.transformOrigin="100% 50%"; nu.style.zIndex=4; castIn(700);
+        S(nu).style.background="linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 60%)"; S(nu).style.opacity=1;
+        anim(S(nu),[{opacity:1},{opacity:0}],700,"ease-out");
+        await anim(nu,[{transform:"perspective(1300px) rotateY(-178deg)"},{transform:"perspective(1300px) rotateY(-12deg)",offset:.8},{transform:"perspective(1300px) rotateY(0deg)"}],760,"cubic-bezier(.3,.7,.35,1)");
+      }
+      settle();
+    }else if(mode==="fly"){
+      if(fwd){
+        cur.style.zIndex=4; F(cur).style.transition="box-shadow .25s"; F(cur).style.boxShadow="0 26px 44px rgba(60,40,20,.28)";
+        await anim(cur,[{transform:"none"},{transform:"translateY(-18px) rotate(-2.5deg) scale(1.02)"}],220,"cubic-bezier(.3,.7,.3,1)");
+        await anim(cur,[{transform:"translateY(-18px) rotate(-2.5deg) scale(1.02)"},{transform:"translate(-520px,-70px) rotate(-22deg) scale(1)",opacity:.3}],460,"cubic-bezier(.55,0,.85,.55)");
+        settle();
+      }else{
+        nu.style.zIndex=4; F(nu).style.boxShadow="0 26px 44px rgba(60,40,20,.28)";
+        await anim(nu,[{transform:"translate(-520px,-70px) rotate(-22deg)",opacity:.3},{transform:"translateY(-14px) rotate(-1.5deg) scale(1.02)",opacity:1,offset:.7},{transform:"none",opacity:1}],620,"cubic-bezier(.2,.8,.3,1)");
+        F(nu).style.boxShadow=""; settle();
+      }
+    }
+    cur.remove(); nu.style.zIndex=2; nu.getAnimations().forEach(a=>a.cancel()); S(nu).getAnimations().forEach(a=>a.cancel());
+    nu.style.transform=""; nu.style.opacity=""; nu.style.transformOrigin=""; S(nu).style.opacity=0; S(nu).style.background="";
+    cur=nu; off=next; busy=false;
+  }
+  $("next").onclick=()=>go(1); $("prev").onclick=()=>go(-1); $("flipBtn").onclick=()=>go(1);
+  // swipe on the leaf (drag right = next, as in the app)
+  let x0=null;$("stack").addEventListener("pointerdown",e=>x0=e.clientX);
+  window.addEventListener("pointerup",e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>50)go(dx>0?1:-1)});
+})();
+</script>

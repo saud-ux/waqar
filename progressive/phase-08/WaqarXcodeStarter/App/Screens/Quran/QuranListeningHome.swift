@@ -202,9 +202,11 @@ struct RecitersListView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("waqar.recitations.reciter") private var reciterKey = "yasser_aldossary"
     @State private var openPlayer = false
+    /// D136: tapping a reciter opens «التلاوات» with that reciter chosen, to pick the surah.
+    @State private var openSurahs = false
     private typealias P = WaqarHorizonPalette
 
-    /// Only reciters with recordings in the source (عمر بن ضياء is not in MP3Quran's catalog).
+    /// Only reciters with recordings in the source; since D132 all five have them.
     private var reciters: [ResolvedReciter] { WaqarAudioStorage.reciters.filter { $0.status == .listed } }
 
     var body: some View {
@@ -236,6 +238,7 @@ struct RecitersListView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .bottom, spacing: 0) { WaqarListeningBar { openPlayer = true } }
         .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
+        .navigationDestination(isPresented: $openSurahs) { RecitationsView() }
     }
 
     private var header: some View {
@@ -299,8 +302,17 @@ struct RecitersListView: View {
         .padding(.vertical, 9)
         .background(highlighted ? P.soft : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(Rectangle())
-        .onTapGesture { reciterKey = key }
-        .accessibilityAddTraits(highlighted ? .isSelected : [])
+        // D136: the row opens the surah list with this reciter chosen; ▶ still plays straight away.
+        .onTapGesture {
+            reciterKey = key
+            openSurahs = true
+        }
+        // One element that CONTAINS the ▶ button, so the row's id and traits do not replace the
+        // button's own «reciters.play.<key>».
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(highlighted ? [.isSelected, .isButton] : .isButton)
+        .accessibilityHint("يفتح السور لاختيار ما تسمعه بصوته")
+        .accessibilityIdentifier("reciters.row.\(key)")
     }
 
     /// The reciter's last surah (or al-Fātiḥah); on the reciter already loaded it pauses or continues.

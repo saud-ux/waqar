@@ -1,0 +1,219 @@
+<title>أدوات المصحف وشريط التبويبات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Rubik:wght@400;500;600&family=Amiri+Quran&display=swap">
+<style>
+/* Layout: brief, then the current reader and four options as phone frames in a wrapping row; each option keeps the native tab bar at the bottom and moves the mushaf tools elsewhere. */
+:root{--ground:#ECE7DE;--fg:#262521;--mut:#6A6459;--chip:#E2DACB;--pick:#254D32;--pick-on:#FFF9EE;
+ --paper:#FBF6E9;--edge:#E3D2A6;--card:#FFFAF3;--ink:#25372B;--muted:#6B6459;--forest:#254D32;--deep:#1F4A35;--gold:#B5873F;--goldl:#E3C995;--track:#E7DFD1;
+ --text:"IBM Plex Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif;--quran:"Amiri Quran","Amiri","Geeza Pro",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--chip:#24211D;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#100F0D;--fg:#EEE8DF;--mut:#ABA294;--chip:#24211D;--pick:#D9B56E;--pick-on:#1A1407;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.7}
+.wrap{max-width:1720px;margin:0 auto;display:flex;flex-direction:column;gap:26px;padding-block:28px 60px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,34px);margin:0;line-height:1.4;text-wrap:balance}
+header p{max-width:70ch;color:var(--mut);margin:8px 0 0;font-size:16px}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 22px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;width:316px;max-width:100%}
+figcaption{font-family:var(--head);font-weight:700;font-size:16px;display:flex;gap:10px;align-items:center;justify-content:center}
+figcaption span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 12px}
+figcaption span.now{background:var(--chip);color:var(--fg)}
+figure p{margin:0;color:var(--mut);font-size:14px;text-align:center;max-width:300px}
+figure ul{margin:0;padding-inline-start:18px;color:var(--mut);font-size:13.5px;max-width:300px}
+
+/* phone */
+.ph{width:300px;max-width:100%;height:620px;border-radius:42px;border:7px solid #1B1A18;overflow:hidden;box-shadow:0 18px 38px rgba(40,30,15,.25);
+ background:var(--paper);color:var(--ink);font-size:12px;line-height:1.5;position:relative;display:flex;flex-direction:column}
+.sb{direction:ltr;display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font:600 13px var(--num);color:#1B1A18;flex:none}
+.nav{display:flex;align-items:center;gap:6px;padding:2px 12px 6px;flex:none;color:var(--forest)}
+.nav .t{flex:1;text-align:center;line-height:1.3}
+.nav .t b{display:block;font-size:13px;color:var(--ink)}
+.nav .t small{font-size:10px;color:var(--muted)}
+.nb{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
+.nb.glass{background:rgba(255,255,255,.7);box-shadow:0 1px 4px rgba(60,40,20,.12)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.f{fill:currentColor;stroke:none}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.paper{flex:1;min-height:0;overflow:hidden;padding:4px 10px 0;position:relative}
+.sheet{border:1.5px solid var(--edge);border-radius:14px;padding:10px 12px 12px;background:var(--paper);box-shadow:inset 0 0 0 4px #FBF6E9,inset 0 0 0 5px #EFE3C3}
+.plq{margin:2px auto 6px;width:72%;text-align:center;background:linear-gradient(140deg,#2B5A3C,#143524);color:var(--goldl);font:700 12px var(--head);padding:5px 0;border-radius:6px;border:1px solid var(--gold)}
+.bas{text-align:center;font:19px/1.9 var(--quran);color:var(--ink)}
+.v{font:18px/2.15 var(--quran);text-align:justify;text-align-last:center;color:var(--ink);margin:0}
+.v em{font-style:normal;color:var(--gold);font-size:15px}
+.pgno{text-align:center;font:500 11px var(--num);color:var(--muted);padding:6px 0 2px}
+.hi{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:4px;background:#1B1A18;margin-bottom:7px;z-index:6}
+
+/* native iOS tab bar (glass capsule) */
+.tabs{position:absolute;left:10px;right:10px;bottom:20px;z-index:5;height:58px;border-radius:30px;display:flex;align-items:center;justify-content:space-around;padding:0 4px;
+ background:rgba(255,253,248,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(60,40,20,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:1px;font:600 9px var(--text);color:#1B1A18;padding:4px 8px;border-radius:22px;min-width:52px}
+.tab svg.i{width:20px;height:20px}
+.tab.on{background:rgba(37,77,50,.12);color:var(--forest)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(rgba(251,246,233,0),var(--paper) 70%);z-index:4;pointer-events:none}
+
+/* shared tool bits */
+.pill{display:flex;align-items:center;background:var(--track);border-radius:999px;color:var(--forest)}
+.pill b{font:600 13px var(--num);color:var(--ink);min-width:30px;text-align:center}
+.ib{width:34px;height:34px;display:grid;place-items:center;color:var(--forest);flex:none}
+.ring{width:26px;height:26px;border:1.8px solid var(--forest);border-radius:50%;display:grid;place-items:center}
+.ring svg.i{width:14px;height:14px}
+.capsule{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(255,250,243,.88);border:1px solid var(--edge);box-shadow:0 6px 14px rgba(75,54,32,.18)}
+
+/* current */
+.cur-float{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;z-index:5}
+/* A: tool row under the title */
+.toolrow{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px 6px;flex:none}
+/* B: accessory above the tab bar */
+.acc{position:absolute;left:10px;right:10px;bottom:86px;z-index:5;height:46px;border-radius:24px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;
+ background:rgba(255,253,248,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(60,40,20,.14),inset 0 0 0 1px rgba(255,255,255,.7)}
+/* C: band at the end of the page */
+.endband{margin-top:8px;border-top:1px solid var(--edge);padding-top:6px;display:flex;align-items:center;justify-content:space-between}
+.done{display:flex;align-items:center;gap:6px;font:600 11px var(--text);color:var(--forest);border:1.5px solid var(--forest);border-radius:999px;padding:3px 10px 3px 8px}
+.done svg.i{width:13px;height:13px}
+/* D: side arrows + small floating pill */
+.edge-arrow{position:absolute;top:46%;z-index:3;width:26px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,250,243,.85);border:1px solid var(--edge);color:var(--forest)}
+.mini{position:absolute;bottom:88px;z-index:5;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,250,243,.9);border:1px solid var(--edge);box-shadow:0 6px 14px rgba(75,54,32,.18)}
+.tag{position:absolute;z-index:7;font:600 10px var(--text);background:#B5451F;color:#fff;border-radius:7px;padding:1px 7px}
+@media (max-width:360px){figure,.ph{width:100%}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h12"/><circle cx="20" cy="6" r=".6"/><circle cx="20" cy="12" r=".6"/><circle cx="20" cy="18" r=".6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></symbol>
+ <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.6"/><rect x="16.5" y="14" width="4" height="6" rx="1.6"/></symbol>
+ <symbol id="i-r" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-l" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="i-bm" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+ <symbol id="t-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="t-book" viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v14H7.5A1.5 1.5 0 0 0 6 19.5zM6 19.5A1.5 1.5 0 0 0 7.5 21H18v-3"/></symbol>
+ <symbol id="t-hands" viewBox="0 0 24 24"><path d="M8 21c-2-2-3-4-3-7V8.5a1.3 1.3 0 0 1 2.6 0V12M7.6 11V5.5a1.3 1.3 0 0 1 2.6 0V11M10.2 10V4.5a1.3 1.3 0 0 1 2.6 0V11M12.8 10.5V6a1.3 1.3 0 0 1 2.6 0v8c0 3-1 5-3 7"/></symbol>
+ <symbol id="t-qibla" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5 15.5 16 12 14l-3.5 2z"/></symbol>
+ <symbol id="t-more" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+</svg>
+
+<template id="sbar"><div class="sb"><span>9:41</span><span>●●● ▮</span></div></template>
+<template id="page">
+ <div class="sheet">
+  <div class="plq">سورة البقرة</div>
+  <div class="bas">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+  <p class="v">الٓمٓ <em>﴿١﴾</em> ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ <em>﴿٢﴾</em> ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ <em>﴿٣﴾</em> وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْءَاخِرَةِ هُمْ يُوقِنُونَ <em>﴿٤﴾</em> أُو۟لَٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ <em>﴿٥﴾</em></p>
+  <div data-slot="end"></div>
+ </div>
+</template>
+<template id="tabs">
+ <div class="fade"></div>
+ <div class="tabs">
+  <div class="tab"><svg class="i f"><use href="#t-home"/></svg>الرئيسية</div>
+  <div class="tab on"><svg class="i f"><use href="#t-book"/></svg>القرآن</div>
+  <div class="tab"><svg class="i"><use href="#t-hands"/></svg>الأذكار</div>
+  <div class="tab"><svg class="i"><use href="#t-qibla"/></svg>القبلة</div>
+  <div class="tab"><svg class="i f"><use href="#t-more"/></svg>المزيد</div>
+ </div>
+</template>
+
+<div class="wrap" dir="rtl" lang="ar">
+ <header>
+  <h1>أدوات المصحف وشريط التبويبات</h1>
+  <p>في كل الخيارات يطلع شريط التبويبات تحت في المصحف، بنفس مكانه وشكله في الرئيسية والأذكار والقبلة والمزيد. الفرق بينها هو المكان اللي تروح له الكبسولة الحالية (استماع، الصفحة وأسهمها، أتممت، وزر «⋯» فيه البحث وحجم الخط).</p>
+ </header>
+
+ <div class="wall">
+  <figure>
+   <figcaption><span class="now">الحالي</span>بدون شريط</figcaption>
+   <div class="ph">
+    <div data-t="sbar"></div>
+    <div class="nav"><span class="nb"><svg class="i"><use href="#i-list"/></svg></span><div class="t"><b>البقرة</b><small>الجزء <span class="num">١</span></small></div><span class="nb"><svg class="i"><use href="#i-bm"/></svg></span></div>
+    <div class="paper"><div data-t="page"></div></div>
+    <div class="cur-float"><div class="capsule">
+     <span class="ib"><svg class="i"><use href="#i-head"/></svg></span>
+     <div class="pill"><span class="ib"><svg class="i"><use href="#i-r"/></svg></span><b>٢</b><span class="ib"><svg class="i"><use href="#i-l"/></svg></span></div>
+     <span class="ib"><span class="ring"><svg class="i"><use href="#i-check"/></svg></span></span>
+     <span class="ib" style="background:var(--track);border-radius:50%"><svg class="i"><use href="#i-more"/></svg></span>
+    </div></div>
+    <div class="hi"></div>
+   </div>
+   <p>الكبسولة تحت، وشريط التبويبات مخفي داخل المصحف (D83).</p>
+  </figure>
+
+  <figure>
+   <figcaption><span>أ</span>الأدوات تحت العنوان</figcaption>
+   <div class="ph">
+    <div data-t="sbar"></div>
+    <div class="nav"><span class="nb"><svg class="i"><use href="#i-list"/></svg></span><div class="t"><b>البقرة</b><small>الجزء <span class="num">١</span></small></div><span class="nb"><svg class="i"><use href="#i-bm"/></svg></span></div>
+    <div class="toolrow"><div class="capsule" style="box-shadow:none">
+     <span class="ib"><svg class="i"><use href="#i-head"/></svg></span>
+     <div class="pill"><span class="ib"><svg class="i"><use href="#i-r"/></svg></span><b>٢</b><span class="ib"><svg class="i"><use href="#i-l"/></svg></span></div>
+     <span class="ib"><span class="ring"><svg class="i"><use href="#i-check"/></svg></span></span>
+     <span class="ib" style="background:var(--track);border-radius:50%"><svg class="i"><use href="#i-more"/></svg></span>
+    </div></div>
+    <div class="paper"><div data-t="page"></div></div>
+    <div data-t="tabs"></div>
+    <div class="hi"></div>
+   </div>
+   <ul><li>نفس الكبسولة بالضبط، بس انتقلت فوق تحت اسم السورة.</li><li>تحت ما فيه إلا شريط التبويبات.</li><li>وقت الاستماع يطلع المشغّل فوق الشريط مثل باقي الصفحات.</li></ul>
+  </figure>
+
+  <figure>
+   <figcaption><span>ب</span>ملحق فوق الشريط</figcaption>
+   <div class="ph">
+    <div data-t="sbar"></div>
+    <div class="nav"><span class="nb"><svg class="i"><use href="#i-list"/></svg></span><div class="t"><b>البقرة</b><small>الجزء <span class="num">١</span></small></div><span class="nb"><svg class="i"><use href="#i-bm"/></svg></span></div>
+    <div class="paper"><div data-t="page"></div></div>
+    <div data-t="tabs"></div>
+    <div class="acc">
+     <span class="ib"><svg class="i"><use href="#i-head"/></svg></span>
+     <div class="pill" style="background:transparent"><span class="ib"><svg class="i"><use href="#i-r"/></svg></span><b>٢</b><span class="ib"><svg class="i"><use href="#i-l"/></svg></span></div>
+     <span class="ib"><span class="ring"><svg class="i"><use href="#i-check"/></svg></span></span>
+     <span class="ib"><svg class="i"><use href="#i-more"/></svg></span>
+    </div>
+    <div class="hi"></div>
+   </div>
+   <ul><li>الأدوات تصير في كبسولة زجاجية فوق الشريط، نفس مكان مشغّل التلاوة في الصفحات الثانية.</li><li>لما تنزل بالصفحة يصغر الشريط وتجي الأدوات جنبه في سطر واحد.</li><li>وقت الاستماع المشغّل ياخذ مكانها، والتقليب يكون بالسحب.</li></ul>
+  </figure>
+
+  <figure>
+   <figcaption><span>ج</span>داخل الورقة</figcaption>
+   <div class="ph">
+    <div data-t="sbar"></div>
+    <div class="nav"><span class="nb"><svg class="i"><use href="#i-list"/></svg></span><span class="nb"><svg class="i"><use href="#i-head"/></svg></span><div class="t"><b>البقرة</b><small>الجزء <span class="num">١</span></small></div><span class="nb"><svg class="i"><use href="#i-bm"/></svg></span><span class="nb"><svg class="i"><use href="#i-more"/></svg></span></div>
+    <div class="paper"><div data-t="page" data-end="c"></div></div>
+    <div data-t="tabs"></div>
+    <div class="hi"></div>
+   </div>
+   <ul><li>استماع و«⋯» انتقلوا للشريط اللي فوق.</li><li>الأسهم ورقم الصفحة وزر «أتممت» صاروا في آخر الورقة، توصلهم لما تخلص قراءة الصفحة.</li><li>التقليب بالسحب مثل الحين.</li></ul>
+  </figure>
+
+  <figure>
+   <figcaption><span>د</span>أسهم على الأطراف</figcaption>
+   <div class="ph">
+    <div data-t="sbar"></div>
+    <div class="nav"><span class="nb"><svg class="i"><use href="#i-list"/></svg></span><div class="t"><b>البقرة · <span class="num">٢</span></b><small>الجزء <span class="num">١</span></small></div><span class="nb"><svg class="i"><use href="#i-bm"/></svg></span></div>
+    <div class="paper"><div data-t="page"></div>
+     <span class="edge-arrow" style="right:2px"><svg class="i"><use href="#i-r"/></svg></span>
+     <span class="edge-arrow" style="left:2px"><svg class="i"><use href="#i-l"/></svg></span>
+    </div>
+    <div class="mini" style="left:14px">
+     <span class="ib"><svg class="i"><use href="#i-head"/></svg></span>
+     <span class="ib"><span class="ring"><svg class="i"><use href="#i-check"/></svg></span></span>
+     <span class="ib"><svg class="i"><use href="#i-more"/></svg></span>
+    </div>
+    <div data-t="tabs"></div>
+    <div class="hi"></div>
+   </div>
+   <ul><li>سهمين صغار على طرفي الورقة للتقليب، ورقم الصفحة في العنوان.</li><li>كبسولة صغيرة فوق الشريط على الجنب، فيها استماع وأتممت و«⋯».</li></ul>
+  </figure>
+ </div>
+</div>
+
+<script>
+(function(){
+  const T=id=>document.getElementById(id).innerHTML;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.outerHTML=T(el.dataset.t).replace(
+    '<div data-slot="end"></div>',
+    el.dataset.end==='c'
+      ? '<div class="endband"><div class="pill"><span class="ib"><svg class="i"><use href="#i-r"/></svg></span><b>٢</b><span class="ib"><svg class="i"><use href="#i-l"/></svg></span></div><span class="done"><svg class="i"><use href="#i-check"/></svg>أتممت الصفحة</span></div>'
+      : '<div class="pgno num">٢</div>')});
+})();
+</script>

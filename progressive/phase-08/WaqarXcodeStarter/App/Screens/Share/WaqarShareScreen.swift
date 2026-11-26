@@ -34,6 +34,12 @@ struct WaqarShareScreen: View {
     @State private var group: WaqarShareTemplate.Group = .waqar
     @State private var sheetImage: WaqarSheetImage?
     @State private var notice: String?
+    /// The text's place on the card (D143): dragged up or down on the preview, kept for this visit.
+    @State private var textShift: CGFloat = 0
+    @GestureState private var liveShift: CGFloat = 0
+    private static let previewWidth: CGFloat = 196
+    private static var previewHeight: CGFloat { previewWidth * 16 / 9 }
+    private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
     private typealias P = WaqarHorizonPalette
 
     /// A text chosen elsewhere (the dhikr on the adhkar page), shown until another text is picked.
@@ -113,21 +119,56 @@ struct WaqarShareScreen: View {
 
     // MARK: - Card
 
-    /// Swipe the card sideways for the next or previous text.
+    /// Swipe the card sideways for the next or previous text; drag up or down to move the text
+    /// itself (owner, 2026-11-26, D143). The shared image uses the same place.
     private func preview(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
-        WaqarShareCard(template: template, item: item, kind: kind, width: 196, textFont: shareFont, brand: brand)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 24).onEnded { drag in
-                if drag.translation.width < -40 { offset += 1 } else if drag.translation.width > 40 { offset -= 1 }
-            })
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(item.text)
-            .accessibilityIdentifier("share.preview")
-            .accessibilityAction(named: "النص التالي") { offset += 1 }
-            .accessibilityAction(named: "النص السابق") { offset -= 1 }
+        VStack(spacing: 8) {
+            WaqarShareCard(template: template, item: item, kind: kind, width: Self.previewWidth,
+                           textFont: shareFont, brand: brand, textShift: shownShift)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 12)
+                        .updating($liveShift) { drag, state, _ in
+                            let t = drag.translation
+                            if abs(t.height) > abs(t.width) { state = t.height / Self.previewHeight }
+                        }
+                        .onEnded { drag in
+                            let t = drag.translation
+                            if abs(t.height) > abs(t.width) {
+                                textShift = WaqarShareCard.clampedShift(textShift + t.height / Self.previewHeight, brand: brand)
+                            } else if t.width < -40 { offset += 1 } else if t.width > 40 { offset -= 1 }
+                        }
+                )
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(item.text)
+                .accessibilityIdentifier("share.preview")
+                .accessibilityAction(named: "النص التالي") { offset += 1 }
+                .accessibilityAction(named: "النص السابق") { offset -= 1 }
+                .accessibilityAction(named: "رفع النص") { moveText(by: -0.05) }
+                .accessibilityAction(named: "إنزال النص") { moveText(by: 0.05) }
+            HStack(spacing: 8) {
+                Text("اسحب النص لفوق أو لتحت")
+                    .font(.caption)
+                    .foregroundStyle(P.muted)
+                if abs(textShift) > 0.005 {
+                    Button("إرجاعه للوسط") {
+                        withAnimation(.easeInOut(duration: 0.2)) { textShift = 0 }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(P.accent)
+                    .accessibilityIdentifier("share.textCenter")
+                }
+            }
+        }
+    }
+
+    private func moveText(by step: CGFloat) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            textShift = WaqarShareCard.clampedShift(textShift + step, brand: brand)
+        }
     }
 
     // MARK: - «أضف للبطاقة»
@@ -249,7 +290,8 @@ struct WaqarShareScreen: View {
                 HStack(spacing: 10) {
                     ForEach(templates.filter { $0.group == shown }) { option in
                         Button { templateID = option.id } label: {
-                            WaqarShareCard(template: option, item: item, kind: kind, width: 74, textFont: shareFont, brand: brand)
+                            WaqarShareCard(template: option, item: item, kind: kind, width: 74, textFont: shareFont, brand: brand,
+                                           textShift: textShift)
                                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -383,7 +425,8 @@ struct WaqarShareScreen: View {
     // MARK: - Share
 
     private func dock(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
-        let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand)
+        let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
+                                  textShift: WaqarShareCard.clampedShift(textShift, brand: brand))
         return HStack(spacing: 10) {
             if WaqarInstagramStories.isAvailable {
                 iconButton("camera", label: "ستوري إنستقرام", id: "share.instagram") {

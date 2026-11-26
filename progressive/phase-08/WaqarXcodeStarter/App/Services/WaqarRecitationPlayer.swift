@@ -5,12 +5,12 @@ import WaqarAudioPlaybackCore
 /// Recorded, evidence-backed audio grants (D28, 2026-11-03). MP3Quran.net states in writing on its
 /// policy page that every visitor or developer may use any of its material or links
 /// (https://www.mp3quran.net/ar/privacy; copy in docs/content/evidence/). The owner approved
-/// streaming and in-app download for the four listed reciters on that basis.
+/// streaming and in-app download for the five listed reciters on that basis.
 ///
 /// Only the tracks in `mp3quran_verified_tracks.json` get a grant: every listed surah of the approved
 /// moshaf, each checked on 2026-11-03 to answer 200 audio/mpeg with NO redirect. An unlisted surah
 /// can redirect to another reciter, so nothing is ever built from a server path and a surah number.
-/// عمر بن ضياء is not in MP3Quran's catalog and gets no grant.
+/// محمد صديق المنشاوي (moshaf 112, murattal) replaced عمر بن ضياء, who was never in the catalog (D132).
 enum WaqarAudioGrantRegistry {
     struct Verified: Decodable {
         struct Track: Decodable {

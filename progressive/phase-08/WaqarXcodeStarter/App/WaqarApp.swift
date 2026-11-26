@@ -11,12 +11,15 @@ struct WaqarApp: App {
     /// One recitation player for the whole app, so listening continues between screens (owner, 2026-11-04).
     @StateObject private var listening = WaqarListening()
     @Environment(\.scenePhase) private var scenePhase
-    /// «تلقائي · فاتح · داكن» (D31); the dark palette is «فحمي دافئ».
+    /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
 
     var body: some Scene {
         WindowGroup {
             WaqarRootView()
+                // D129: «داكن» and «زيتوني» are both the dark appearance, so switching between them
+                // changes no trait; a fresh tree makes every colour resolve to the new palette.
+                .id(WaqarAppearance(rawValue: appearance)?.isOlive == true ? "olive" : "plain")
                 .environmentObject(session)
                 .environmentObject(quran)
                 .environmentObject(router)
@@ -153,23 +156,28 @@ struct WaqarRootView: View {
     }
 }
 
-/// The user's appearance choice (D31): follow the iPhone, or always light, or always dark.
+/// The user's appearance choice (D31): follow the iPhone, or always light, or always dark; and
+/// since D129 «زيتوني», the dark appearance in a deep green-olive instead of warm charcoal.
 enum WaqarAppearance: String, CaseIterable, Identifiable {
-    case system, light, dark
+    case system, light, dark, olive
     static let key = "waqar.appearance"
+    var isOlive: Bool { self == .olive }
+    /// Read by the dynamic colours; safe from any thread.
+    static var oliveIsChosen: Bool { UserDefaults.standard.string(forKey: key) == WaqarAppearance.olive.rawValue }
     var id: String { rawValue }
     var title: String {
         switch self {
         case .system: return "تلقائي"
         case .light: return "فاتح"
         case .dark: return "داكن"
+        case .olive: return "زيتوني"
         }
     }
     var scheme: ColorScheme? {
         switch self {
         case .system: return nil
         case .light: return .light
-        case .dark: return .dark
+        case .dark, .olive: return .dark
         }
     }
 }

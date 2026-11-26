@@ -144,7 +144,7 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
-    /// D31: «تلقائي · فاتح · داكن», chosen on the page; the dark palette is «فحمي دافئ».
+    /// D31, D129: «تلقائي · فاتح · داكن · زيتوني», chosen on the page; «داكن» is «فحمي دافئ», «زيتوني» the olive night.
     private var appearanceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {

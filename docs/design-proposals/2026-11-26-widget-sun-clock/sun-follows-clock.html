@@ -1,0 +1,271 @@
+<title>شمس تتبع الساعة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the problem in one line, a live widget driven by a time-of-day scrubber, then three strips (one per countdown period) showing the sun move while the prayer name stays the same. */
+:root{
+  --bg:#EEF0F4; --fg:#1F2633; --muted:#5E6878; --line:#D5DAE3; --card:#FFFFFF;
+  --home1:#2E4A78; --home2:#1D2C4D; --accent:#2C5E8C; --accent-fg:#FFFFFF;
+  --bad:#B4432F; --good:#2F7A4E;
+  --cream:#FFF9EC; --gold:#D9B56E;
+  --font:"IBM Plex Sans Arabic","SF Arabic","Geeza Pro",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11151D; --fg:#E9ECF2; --muted:#9AA4B5; --line:#272E3B; --card:#191F2A; --home1:#253B62; --home2:#141F38;
+  --accent:#8DB5DE; --accent-fg:#0F1726; --bad:#EE8A76; --good:#7CCB9A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151D; --fg:#E9ECF2; --muted:#9AA4B5; --line:#272E3B; --card:#191F2A; --home1:#253B62; --home2:#141F38;
+  --accent:#8DB5DE; --accent-fg:#0F1726; --bad:#EE8A76; --good:#7CCB9A; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font)}
+.wrap{max-width:920px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:30px}
+header h1{margin:0;font-size:1.75rem;font-weight:700;text-wrap:balance}
+header p{margin:.45rem 0 0;color:var(--muted);line-height:1.75;max-width:66ch}
+section{display:flex;flex-direction:column;gap:12px}
+section h2{margin:0;font-size:1.2rem;font-weight:700}
+section > p{margin:0;color:var(--muted);line-height:1.7;max-width:68ch}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.cmp h3{margin:0;font-size:1rem}
+.cmp.bad h3{color:var(--bad)} .cmp.good h3{color:var(--good)}
+.cmp p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.6}
+@media (max-width:560px){.compare{grid-template-columns:1fr}}
+
+.live{background:radial-gradient(120% 90% at 80% 0%,var(--home1),var(--home2));border-radius:28px;padding:24px 18px;
+  display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
+.ctrl{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px;color:#E8EDF6}
+.ctrl .now{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ctrl .phase{color:#B9C3D6;font-size:.9rem;line-height:1.6}
+.ctrl input[type=range]{width:100%;accent-color:#D9B56E;direction:ltr}
+.ticks{display:flex;justify-content:space-between;font-size:.7rem;color:#9FAAC0;direction:ltr}
+.jumps{display:flex;flex-wrap:wrap;gap:6px}
+.jumps button,.play{font:inherit;font-size:.8rem;font-weight:600;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+  color:#F2F4F8;border-radius:999px;padding:5px 12px;cursor:pointer}
+.jumps button:hover,.play:hover{background:rgba(255,255,255,.16)}
+.play{background:#D9B56E;color:#2E220C;border-color:transparent;align-self:flex-start}
+button:focus-visible,input:focus-visible{outline:2px solid #F2D79B;outline-offset:2px}
+
+.strip{background:radial-gradient(120% 90% at 80% 0%,var(--home1),var(--home2));border-radius:24px;padding:18px 12px;
+  display:flex;flex-wrap:wrap;gap:16px 14px;justify-content:center}
+.slot{display:flex;flex-direction:column;align-items:center;gap:5px}
+.slot b{color:#F2F4F8;font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums}
+.slot small{color:#B9C3D6;font-size:.72rem}
+
+.note{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;line-height:1.8}
+.note ul{margin:.3rem 0 0;padding-inline-start:1.2rem}
+.note code{font-size:.85em}
+
+/* ---- widget (PrayerRingView small) ---- */
+.w{--s:1;width:calc(158px*var(--s));height:calc(158px*var(--s));border-radius:calc(22px*var(--s));
+  position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.28);color:var(--cream);flex:none}
+.w.big{--s:1.45}.w.sm{--s:.9}
+.w .stage{position:absolute;top:0;right:0;width:158px;height:158px;transform:scale(var(--s));transform-origin:top right}
+.w svg.layer{position:absolute;inset:0;width:158px;height:158px}
+.w .content{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.w .head{width:100%;display:flex;justify-content:space-between;align-items:baseline;font-size:11px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.w .head span:first-child{font-weight:600;opacity:.9}
+.w .head span:last-child{font-weight:700}
+.w .ringbox{width:92px;height:92px;position:relative}
+.w .ringbox svg{position:absolute;inset:0;width:92px;height:92px}
+.w .center{position:absolute;inset:0;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.w .name{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap}
+.w .cd{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums;direction:ltr}
+@media (max-width:420px){.w.big{--s:1.3}.w.sm{--s:.78}.strip{gap:12px 8px;padding:14px 6px}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <header>
+    <h1>شمس تتبع الساعة</h1>
+    <p>الويدجت ينتقل إلى «العصر» لحظة أذان الظهر، ويعدّ تنازلياً حتى العصر. لو ربطنا شكل السماء باسم الصلاة القادمة، تطلع شمس العصر النازلة الساعة ١١:٤١ والشمس فعلياً فوق الرأس. الحل: السماء والشمس تتبعان الساعة الفعلية، والاسم والعدّاد يتبعان الصلاة القادمة.</p>
+  </header>
+
+  <section>
+    <h2>نفس اللحظة: بعد أذان الظهر بدقيقة</h2>
+    <div class="compare">
+      <div class="cmp bad"><div id="cmp-old"></div><h3>لو السماء حسب اسم الصلاة</h3><p>الويدجت يقول «العصر» فتنزل الشمس وتصير ذهبية، مع إن الوقت ١١:٤١ ظهراً.</p></div>
+      <div class="cmp good"><div id="cmp-new"></div><h3>السماء حسب الساعة (المقترح)</h3><p>الاسم «العصر» والعدّاد يعدّ له، لكن الشمس فوق لأنها فعلاً فوق.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>جرّب أي وقت في اليوم</h2>
+    <p>حرّك المؤشر أو اضغط «شغّل اليوم». الشمس تطلع من اليسار مع الشروق، توصل فوق وقت الظهر، تنزل وتصير ذهبية بعد العصر، وتغيب يمين مع المغرب.</p>
+    <div class="live">
+      <div id="live"></div>
+      <div class="ctrl">
+        <div class="now" id="now"></div>
+        <div class="phase" id="phase"></div>
+        <label for="t" style="font-size:.8rem;color:#B9C3D6">الوقت</label>
+        <input id="t" type="range" min="0" max="1439" step="1">
+        <div class="ticks"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+        <div class="jumps" id="jumps"></div>
+        <button class="play" id="play" type="button">شغّل اليوم</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>فترة العدّ للظهر</h2>
+    <p>من الفجر حتى أذان الظهر الويدجت يقول «الظهر»، والشمس تطلع وترتفع.</p>
+    <div class="strip" id="s-dhuhr"></div>
+  </section>
+  <section>
+    <h2>فترة العدّ للعصر</h2>
+    <p>من أذان الظهر حتى العصر الويدجت يقول «العصر». تبدأ الشمس فوق وتنزل بالتدريج، ولونها لسه أبيض مصفر.</p>
+    <div class="strip" id="s-asr"></div>
+  </section>
+  <section>
+    <h2>فترة العدّ للمغرب</h2>
+    <p>بعد العصر تنزل الشمس أكثر وتصير ذهبية، والسماء تدفأ من تحت. في آخر دقائق قبل المغرب تقرب من الأفق وتميل للبرتقالي.</p>
+    <div class="strip" id="s-maghrib"></div>
+  </section>
+
+  <div class="note">
+    <strong>للتنفيذ في التطبيق</strong>
+    <ul>
+      <li>بدل <code>WidgetSky(prayer:)</code> تصير <code>WidgetSky(at: date, day:)</code> وتحسب موقع الشمس ولون السماء من الشروق والظهر والمغرب المحفوظة أصلاً في <code>WaqarWidgetPrayerDay</code>.</li>
+      <li>الويدجت ما يتحدث كل ثانية، فنضيف نقاط تحديث للجدول الزمني كل ١٥–٢٠ دقيقة بين الشروق والمغرب حتى تمشي الشمس. هذه نقاط داخل نفس الجدول، ما تستهلك من حصة إعادة التحميل، لكن نحتاج نرفع الحد <code>maximumEntries = 24</code>.</li>
+      <li>العدّاد والحلقة ما يتغيّرون: يبقون حسب الصلاة القادمة ويتحركون بالنظام مثل الحين.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Illustrative day (Zulfi, late November), minutes since midnight
+  const D={fajr:290,sunrise:372,dhuhr:700,asr:882,maghrib:1024,isha:1114};
+  const PR=[["الفجر",D.fajr],["الظهر",D.dhuhr],["العصر",D.asr],["المغرب",D.maghrib],["العشاء",D.isha]];
+  const pad=n=>String(n).padStart(2,"0");
+  const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";h=h%12||12;return h+":"+pad(mm)+" "+ap};
+  const timer=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+pad(m):m)+":"+pad(x)};
+
+  function nextPrev(t){
+    let next=PR.find(p=>p[1]>t), prev=[...PR].reverse().find(p=>p[1]<=t);
+    if(!next) next=["الفجر",D.fajr+1440];
+    if(!prev) prev=["العشاء",D.isha-1440];
+    return {next,prev};
+  }
+
+  // ---- sky keyframes over the day: [minute, 4 gradient stops, city rgba, stars 0..1]
+  const NIGHT=["#0E1630","#1B2B4A","#2E3560","#4A4470"];
+  const K=[
+    [0,NIGHT,[16,22,40,.88],1],
+    [D.fajr,["#0F1A38","#1F2550","#3B3A6A","#5E4E7A"],[22,26,48,.88],.95],
+    [D.sunrise-15,["#0F1A38","#36396A","#9A7896","#E6B097"],[30,36,64,.85],.5],
+    [D.sunrise+25,["#3A73A0","#6FA2C6","#B9D3DF","#EED8B8"],[52,78,72,.78],0],
+    [480,["#2A6896","#4A8BBA","#8FBCD8","#CFE3EA"],[58,90,74,.75],0],
+    [D.asr,["#2E6A96","#5592BE","#9DC2D6","#D9E4DE"],[60,88,72,.75],0],
+    [D.maghrib-45,["#3E719A","#8EA9B4","#DCC88E","#EEC877"],[78,74,52,.78],0],
+    [D.maghrib,["#2A2A4E","#7A4A64","#D7775A","#F2B36E"],[58,42,58,.85],0],
+    [D.maghrib+40,["#1B2B4A","#3B3F6E","#7A5A80","#B07A86"],[24,28,52,.85],.5],
+    [D.isha,["#1B2B4A","#2E3560","#3B3F6E","#8E6A86"],[15,26,46,.85],1],
+    [1440,NIGHT,[16,22,40,.88],1],
+  ];
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+  const rgb=c=>`rgb(${c.map(Math.round).join(",")})`;
+  function sky(t){
+    let i=K.findIndex(k=>k[0]>t); if(i<=0) i=1;
+    const a=K[i-1],b=K[i],f=(t-a[0])/(b[0]-a[0]||1);
+    return {stops:a[1].map((c,j)=>rgb(mix(hex(c),hex(b[1][j]),f))),
+            city:(()=>{const c=mix(a[2],b[2],f);return `rgba(${c.slice(0,3).map(Math.round).join(",")},${c[3].toFixed(2)})`})(),
+            stars:a[3]+(b[3]-a[3])*f};
+  }
+  // ---- sun: rises at the left, peaks over the centre at Dhuhr, sets at the right at Maghrib
+  function sun(t){
+    // Real solar altitude for Zulfi (26.3°N) in late November (declination about -21°), solar noon = Dhuhr.
+    const rad=Math.PI/180, lat=26.3*rad, dec=-21*rad;
+    const alt=m=>Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos((m-D.dhuhr)*0.25*rad))/rad;
+    const a=alt(t), aMax=alt(D.dhuhr);
+    if(a<-1.5) return null;
+    const p=Math.min(1,Math.max(0,(t-D.sunrise)/(D.maghrib-D.sunrise)));
+    const e=Math.max(0,a)/aMax;           // 0 on the horizon, 1 at Dhuhr
+    const x=22+114*p, y=134-e*138;
+    // colour by height and by afternoon: white-yellow high, gold after Asr, orange at the horizon
+    const after=t>D.asr?Math.min(1,(t-D.asr)/(D.maghrib-D.asr)):0;
+    let c=mix(hex("#FFF6D2"),hex("#F8D46A"),Math.min(1,after*1.6));
+    if(e<.18) c=mix(c,hex("#FFA866"),1-e/.18);
+    return {x,y,r:12+5*(1-e),c:rgb(c),glow:28+20*e};
+  }
+  const ringColor=t=>(t>=D.asr+30&&t<D.maghrib+40)?"var(--cream)":"var(--gold)";
+
+  const pts=[[0,18],[12,18],[12,28],[20,28],[20,34],[25,42],[30,34],[30,28],[36,28],[36,18],[50,18],[50,26]];
+  const rest=[[78,18],[92,18],[92,30],[102,30],[102,18],[120,18],[120,24],[128,24],[128,18],[158,18],[158,0]];
+  const B=158,L=a=>a.map(([x,y])=>`L${158-x} ${B-y}`).join(""); // mirrored for RTL, as on device
+  const skyline=`M158 ${B}${L(pts)}A14 14 0 0 0 ${158-78} ${B-26}${L(rest)}Z`;
+  const STARS=[[.13,.19,1.1],[.88,.14,1.3],[.81,.38,.9],[.19,.5,.9],[.55,.08,.8],[.95,.55,.7]];
+  const R=42,C=2*Math.PI*R; let uid=0;
+
+  // mode "clock" = proposal; mode "name" = sky keyed to next prayer's name (the problem)
+  function render(t,{mode="clock"}={}){
+    const {next,prev}=nextPrev(t);
+    let s,sn,ring;
+    if(mode==="name"&&next[0]==="العصر"){ // the earlier golden-Asr design, shown at the wrong moment
+      s={stops:["#3A719C","#7FA6BE","#D9CFA0","#EDCF86"],city:"rgba(78,74,52,.78)",stars:0};
+      sn={x:136,y:98,r:14,c:"#F8D978",glow:38}; ring="var(--cream)";
+    } else { s=sky(t); sn=sun(t); ring=ringColor(t); }
+    const id="g"+(uid++);
+    const stars=s.stars>0.02?STARS.map(([x,y,r])=>`<circle cx="${158-x*158}" cy="${y*158}" r="${r}" fill="#fff" opacity="${(.85*s.stars).toFixed(2)}"/>`).join(""):"";
+    const sunSvg=sn?`<defs><radialGradient id="${id}"><stop offset="0" stop-color="${sn.c}" stop-opacity=".55"/><stop offset="1" stop-color="${sn.c}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="${sn.x}" cy="${sn.y}" r="${sn.glow}" fill="url(#${id})"/><circle cx="${sn.x}" cy="${sn.y}" r="${sn.r}" fill="${sn.c}"/>`:"";
+    const total=(next[1]-prev[1])*60, left=(next[1]-t)*60, f=Math.min(1,Math.max(0,1-left/total));
+    return `<div class="stage">
+      <svg class="layer" viewBox="0 0 158 158" aria-hidden="true">
+        <defs><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1">${s.stops.map((c,i)=>`<stop offset="${i/3}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
+        <rect width="158" height="158" fill="url(#s${id})"/>${stars}${sunSvg}
+        <path d="${skyline}" fill="${s.city}"/>
+      </svg>
+      <div class="content">
+        <div class="head"><span>الصلاة القادمة</span><span>${clock(next[1])}</span></div>
+        <div class="ringbox">
+          <svg viewBox="0 0 92 92" aria-hidden="true">
+            <circle cx="46" cy="46" r="${R}" fill="none" stroke="${ring}" stroke-opacity=".3" stroke-width="8"/>
+            <circle cx="46" cy="46" r="${R}" fill="none" stroke="${ring}" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="${(f*C).toFixed(2)} ${C}" transform="rotate(-90 46 46)"/>
+          </svg>
+          <div class="center"><div class="name">${next[0]}</div><div class="cd">${timer(left)}</div></div>
+        </div>
+      </div></div>`;
+  }
+  const box=(t,cls,opt)=>`<div class="w ${cls}" role="img" aria-label="الساعة ${clock(t)}، الصلاة القادمة ${nextPrev(t).next[0]}">${render(t,opt)}</div>`;
+
+  document.getElementById("cmp-old").innerHTML=box(D.dhuhr+1,"",{mode:"name"});
+  document.getElementById("cmp-new").innerHTML=box(D.dhuhr+1,"");
+
+  const strip=(id,times)=>document.getElementById(id).innerHTML=times.map(([t,l])=>
+    `<div class="slot">${box(t,"sm")}<b>${clock(t)}</b><small>${l}</small></div>`).join("");
+  strip("s-dhuhr",[[D.fajr+20,"قبل الشروق"],[D.sunrise+20,"بعد الشروق"],[540,"الضحى"],[D.dhuhr-25,"قبل الظهر"]]);
+  strip("s-asr",[[D.dhuhr+1,"بعد أذان الظهر"],[760,"بعد الظهر بساعة"],[820,"منتصف الفترة"],[D.asr-15,"قبل العصر"]]);
+  strip("s-maghrib",[[D.asr+1,"بعد أذان العصر"],[940,"العصر"],[985,"قرب الغروب"],[D.maghrib-8,"قبل المغرب"]]);
+
+  // live scrubber
+  const live=document.getElementById("live"), rng=document.getElementById("t"),
+        now=document.getElementById("now"), phase=document.getElementById("phase");
+  function phaseText(t){
+    if(t<D.fajr||t>=D.isha) return "ليل: نجوم، بدون شمس.";
+    if(t<D.sunrise) return "بين الفجر والشروق: سماء الفجر.";
+    if(t<D.dhuhr) return "الشمس تطلع وترتفع.";
+    if(t<D.asr) return "بعد الظهر: الشمس تبدأ من فوق وتنزل بالتدريج.";
+    if(t<D.maghrib) return "بعد العصر: الشمس تنزل وتصير ذهبية.";
+    return "بعد المغرب: شفق ثم ليل.";
+  }
+  function set(t){ t=Math.round(t); rng.value=t; live.innerHTML=box(t,"big");
+    now.textContent=clock(t); phase.textContent=phaseText(t); }
+  rng.addEventListener("input",()=>{stop();set(+rng.value)});
+  document.getElementById("jumps").innerHTML=[["الفجر",D.fajr+1],["الشروق",D.sunrise+5],["بعد الظهر",D.dhuhr+1],["بعد العصر",D.asr+1],["قبل المغرب",D.maghrib-10],["العشاء",D.isha+1]]
+    .map(([l,t])=>`<button type="button" data-t="${t}">${l}</button>`).join("");
+  document.getElementById("jumps").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stop();set(+b.dataset.t)}});
+  let timerId=null; const play=document.getElementById("play");
+  function stop(){ if(timerId){clearInterval(timerId);timerId=null;play.textContent="شغّل اليوم";} }
+  play.addEventListener("click",()=>{
+    if(timerId) return stop();
+    play.textContent="إيقاف"; let t=+rng.value;
+    timerId=setInterval(()=>{t=(t+4)%1440;set(t)},50);
+  });
+  set(D.dhuhr+1);
+})();
+</script>

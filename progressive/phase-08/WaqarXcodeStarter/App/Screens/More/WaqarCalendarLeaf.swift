@@ -8,9 +8,9 @@ import WaqarPresentationCore
 /// - front: weekday, Gregorian date, the large Hijri day, month and year, an occasion / white-days /
 ///   leaves-left tag, and that day's six times computed for the user's place (never invented);
 /// - back («اقلب»): «ذكر اليوم» from the approved Hisn al-Muslim data (D16).
-/// Swiping sideways or the arrows turn the days (a forward turn tears the leaf off, following the
-/// finger while it drags); tapping the leaf
-/// or «التقويم» opens the full calendar. Reduce Motion turns the tear and the flip into plain changes.
+/// Swiping sideways or the arrows turn the days: since D138 only the changed digits of the Hijri day
+/// roll and the rest crossfades (the earlier tear is no longer used); tapping the leaf
+/// or «التقويم» opens the full calendar. Reduce Motion turns the roll and the flip into plain changes.
 struct WaqarCalendarLeaf: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -57,20 +57,9 @@ struct WaqarCalendarLeaf: View {
                 .brightness(scheme == .dark ? -0.08 : 0)
                 .zIndex(2)
                 .accessibilityHidden(true)
-            ZStack(alignment: .top) {
-                // Tomorrow's leaf shows underneath while today's is being torn.
-                if tear > 0, offset < 400 {
-                    let next = model.day(model.calendar.date(byAdding: .day, value: offset + 1, to: today.date) ?? day.date)
-                    paper(front(model, next, left: model.month(containing: next.date).days.count - next.day))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-                leaf(model, day, left: left)
-                    .modifier(WaqarTearEffect(progress: tear))
-                    .id(offset)
-                    .zIndex(Double(-offset))
-                    .transition(forward ? AnyTransition.identity : AnyTransition.waqarDrop)
-            }
+            // D138, option «هـ» (owner, 2026-11-26): the leaf stays put. Only the digits of the Hijri
+            // day that change roll (16 → 17 moves the 6 alone); the other lines crossfade.
+            leaf(model, day, left: left)
             .padding(.bottom, CGFloat(Self.edges(left)) * 5)
             .background(alignment: .bottom) { thickness(left) }
             .padding(.top, -4)
@@ -156,29 +145,9 @@ struct WaqarCalendarLeaf: View {
             // 24 pt, as before: a shorter distance takes the drag from the «المزيد» scroll view, which
             // then stops scrolling (UI tests: More buttons out of reach, PR #31).
             DragGesture(minimumDistance: 24, coordinateSpace: .global)
-                .onChanged { value in
-                    guard !reduceMotion, !tearing, offset < 400 else { return }
-                    let dx = value.translation.width, dy = value.translation.height
-                    // A drag to the right tears the leaf, like turning the page of an Arabic book.
-                    if dx > 0 && abs(dx) > abs(dy) {
-                        if tear == 0 { showBack = false; angle = 0 }
-                        // Starts from the recognition distance so the leaf does not jump.
-                        tear = min(0.6, Double(max(0, dx - 20)) / 300)
-                    } else if tear > 0 {
-                        tear = 0
-                    }
-                }
                 .onEnded { value in
+                    // A drag to the right turns to the next day, like turning a page of an Arabic book.
                     let dx = value.translation.width, dy = value.translation.height
-                    if tear > 0 {
-                        let flick = value.predictedEndTranslation.width - dx > 120
-                        if tear >= 0.3 || flick {
-                            completeTear()
-                        } else {
-                            withAnimation(.spring(duration: 0.25)) { tear = 0 }
-                        }
-                        return
-                    }
                     guard abs(dx) > 40, abs(dx) > abs(dy) * 1.5 else { return }
                     turn(dx > 0 ? 1 : -1)
                 })
@@ -231,6 +200,8 @@ struct WaqarCalendarLeaf: View {
             Text(WaqarArabic.digits(day.day))
                 .font(WaqarBrandFont.numbers(size: 96, relativeTo: .largeTitle, weight: .bold,
                                              fallback: .system(size: 96, weight: .heavy, design: .rounded)))
+                // Rolls only the changed digits: up going forward, down going back (D138).
+                .contentTransition(.numericText(countsDown: !forward))
                 .foregroundStyle(day.occasion == nil ? Self.deep : Self.goldInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -400,12 +371,11 @@ struct WaqarCalendarLeaf: View {
 
     // MARK: - Actions
 
-    /// Moves one day. Forward tears the leaf off (unless Reduce Motion is on); back drops the
-    /// previous leaf in. The direction is set first so the leaf that leaves uses the right transition.
+    /// Moves one day (D138): the changed digits roll, the rest crossfades. The direction is set
+    /// first so the digits roll the right way; Reduce Motion changes the day without animation.
     private func turn(_ step: Int) {
         let target = min(400, max(-90, offset + step))
         guard target != offset, !tearing else { return }
-        if step > 0 && !reduceMotion { completeTear(); return }
         forward = step > 0
         DispatchQueue.main.async {
             showBack = false
@@ -443,7 +413,7 @@ struct WaqarCalendarLeaf: View {
 
     private func turnToToday() {
         guard offset != 0 else { return }
-        forward = false
+        forward = offset < 0
         DispatchQueue.main.async {
             showBack = false
             withAnimation(reduceMotion ? nil : .spring(duration: 0.38)) { offset = 0 }

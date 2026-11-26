@@ -174,11 +174,13 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
             ArchShape(topInset: 28, sideInset: 20).stroke(WidgetColors.sand, lineWidth: 1.4)
         }
     case (.prayerRing, .systemSmall):
-        let sky = WidgetSky(prayer: facts.next?.name)
+        let sky = WidgetSky(facts: facts)
         ZStack(alignment: .bottom) {
             LinearGradient(colors: sky.colors, startPoint: .top, endPoint: .bottom)
-            if sky.stars { StarField() }
-            if sky.sun {
+            if sky.stars > 0.02 { StarField().opacity(sky.stars) }
+            if let sun = sky.clockSun {
+                WidgetSun(sun: sun)
+            } else if sky.sun {
                 Circle().fill(Color(red: 1.0, green: 194.0/255.0, blue: 122.0/255.0).opacity(0.8))
                     .frame(width: 32, height: 32)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -210,16 +212,41 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
     }
 }
 
-/// Sky behind the prayer ring, following the next prayer like the Home sky: dawn before Fajr,
-/// day before Dhuhr and Asr, sunset before Maghrib, night before Isha.
+/// Sky behind the prayer ring. D121 (2026-11-26): the sky and the sun follow the CLOCK through the
+/// day's stored times (`WaqarWidgetSkyClock`), so right after the Dhuhr adhan, while the ring
+/// already counts down to Asr, the sun is still overhead. Without the day's six times it falls
+/// back to the earlier sky keyed to the next prayer's name.
 struct WidgetSky {
     let colors: [Color]
     let city: Color
-    let stars: Bool
+    /// Star opacity, 0 … 1.
+    let stars: Double
+    /// Fallback sky only: the fixed sunset sun.
     let sun: Bool
+    /// D121 sky: the sun at its place for this moment, nil at night.
+    var clockSun: WaqarWidgetSkyClock.Sun? = nil
     /// Text on the sky: dark ink on the bright day sky, cream otherwise.
     let ink: Color
     let ring: Color
+
+    init(facts: WaqarWidgetFacts) {
+        if let zone = facts.zone,
+           let clock = WaqarWidgetSkyClock(at: facts.entry.date, day: facts.today, timeZone: zone) {
+            self.init(clock: clock)
+        } else {
+            self.init(prayer: facts.next?.name)
+        }
+    }
+
+    private init(clock: WaqarWidgetSkyClock) {
+        colors = clock.skyStops.map(\.color)
+        city = clock.city.color
+        stars = clock.stars
+        sun = false
+        clockSun = clock.sun
+        ink = WidgetHero.cream
+        ring = clock.creamRing ? WidgetHero.cream : WidgetHero.lightGold
+    }
 
     init(prayer: String?) {
         func rgb(_ hex: UInt32) -> Color {
@@ -228,21 +255,46 @@ struct WidgetSky {
         switch prayer {
         case "الفجر":
             colors = [rgb(0x0F1A38), rgb(0x36396A), rgb(0x9A7896), rgb(0xE6B097)]
-            city = rgb(0x1E2440).opacity(0.85); stars = true; sun = false
+            city = rgb(0x1E2440).opacity(0.85); stars = 1; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         case "الظهر", "العصر":
             colors = [rgb(0x2A6896), rgb(0x5B9AC3), rgb(0xCFE3EA)]
-            city = rgb(0x3A5A4A).opacity(0.75); stars = false; sun = false
+            city = rgb(0x3A5A4A).opacity(0.75); stars = 0; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         case "المغرب":
             colors = [rgb(0x2A2A4E), rgb(0x7A4A64), rgb(0xD7775A), rgb(0xF2B36E)]
-            city = rgb(0x3A2A3A).opacity(0.85); stars = false; sun = true
+            city = rgb(0x3A2A3A).opacity(0.85); stars = 0; sun = true
             ink = WidgetHero.cream; ring = WidgetHero.cream
         default:
             colors = [rgb(0x1B2B4A), rgb(0x3B3F6E), rgb(0x8E6A86)]
-            city = rgb(0x0F1A2E).opacity(0.85); stars = true; sun = false
+            city = rgb(0x0F1A2E).opacity(0.85); stars = 1; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         }
+    }
+}
+
+extension WaqarWidgetSkyClock.RGB {
+    var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: a) }
+}
+
+/// The D121 sun: a soft glow and a disc, placed in screen terms (Canvas is not mirrored in RTL),
+/// so it rises at the left and sets at the right over the skyline's minaret.
+struct WidgetSun: View {
+    let sun: WaqarWidgetSkyClock.Sun
+    var body: some View {
+        Canvas { context, size in
+            let unit = size.width / 158
+            let c = CGPoint(x: sun.x * size.width, y: sun.y * size.height)
+            let glow = (28 + 20 * sun.height) * unit
+            let disc = (12 + 5 * (1 - sun.height)) * unit
+            context.fill(Path(ellipseIn: CGRect(x: c.x - glow, y: c.y - glow, width: glow * 2, height: glow * 2)),
+                         with: .radialGradient(Gradient(colors: [sun.color.color.opacity(0.55), sun.color.color.opacity(0)]),
+                                               center: c, startRadius: 0, endRadius: glow))
+            context.fill(Path(ellipseIn: CGRect(x: c.x - disc, y: c.y - disc, width: disc * 2, height: disc * 2)),
+                         with: .color(sun.color.color))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -455,7 +507,7 @@ struct PrayerRingView: View {
     }
 
     private var small: some View {
-        let sky = WidgetSky(prayer: facts.next?.name)
+        let sky = WidgetSky(facts: facts)
         return VStack(spacing: 4) {
             HStack {
                 Text("الصلاة القادمة").font(.system(size: 11, weight: .semibold)).opacity(0.85)
@@ -465,6 +517,8 @@ struct PrayerRingView: View {
                     Text(clock).font(.system(size: 11, weight: .bold))
                 }
             }
+            // D121: the sun now passes behind the heading by day, so keep it legible on the glow.
+            .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
             if let next = facts.next {
                 ZStack {
                     ring(sky.ring)
@@ -474,6 +528,7 @@ struct PrayerRingView: View {
                             .multilineTextAlignment(.center)
                             .opacity(0.85)
                     }
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     .padding(.horizontal, 12)
                 }
                 .frame(width: 92, height: 92)

@@ -72,15 +72,19 @@ struct SourcesView: View {
                 Link("GeoNames", destination: URL(string: "https://www.geonames.org/")!)
             }
             Section("التلاوات") {
-                Text("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط. القارئ عمر بن ضياء غير متوفر في المصدر.")
+                Text("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط.")
                     .font(.subheadline)
-                Text("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان.")
+                Text("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي.")
                     .font(.subheadline)
                 Link("MP3Quran.net", destination: URL(string: "https://www.mp3quran.net/ar/privacy")!)
             }
             Section("المساجد القريبة") {
-                Text("بيانات المساجد والخريطة من خرائط Apple.")
+                Text("بيانات المساجد من OpenStreetMap © مساهمو OpenStreetMap، بترخيص قاعدة البيانات المفتوحة (ODbL)، عبر Overpass API.")
                     .font(.subheadline)
+                Text("الخريطة من OpenFreeMap و© OpenMapTiles، ببيانات © مساهمي OpenStreetMap، وتُعرض بمكتبة MapLibre Native (ترخيص BSD).")
+                    .font(.subheadline)
+                Link("OpenStreetMap", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                Link("OpenFreeMap", destination: URL(string: "https://openfreemap.org/")!)
             }
             Section("الأذكار") {
                 Text("حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد.")

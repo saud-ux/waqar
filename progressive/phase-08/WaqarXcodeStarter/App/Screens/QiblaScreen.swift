@@ -17,6 +17,7 @@ struct QiblaScreen: View {
     /// false when Qibla is a tab of its own (D23): there is nothing to go back to.
     var showsBack = true
     @StateObject private var compass = WaqarQiblaHeadingProvider()
+    @Environment(\.scenePhase) private var scenePhase
 
     private typealias P = WaqarHorizonPalette
 
@@ -32,9 +33,11 @@ struct QiblaScreen: View {
         return "\(WaqarArabic.digits(rounded)) كم"
     }
 
+    /// Accepted up to 35° of reported uncertainty: indoors iOS often reports 20–30° while the
+    /// heading is still usable, and a stricter cut-off left the compass blank much of the time.
     private var accurateHeading: Double? {
-        compass.headingAccuracy >= 0 && compass.headingAccuracy <= 20
-            ? compass.trueHeading : nil
+        compass.headingAccuracy >= 0 && compass.headingAccuracy <= 35
+            ? compass.heading : nil
     }
 
     /// Positive: the Kaaba is to the right of where the top of the phone points.
@@ -158,6 +161,11 @@ struct QiblaScreen: View {
         .sensoryFeedback(.success, trigger: aligned) { wasAligned, isAligned in !wasAligned && isAligned }
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
+        // Back from the background (or the Control Centre) the compass is started again, so it
+        // never sits blank until the tab is left and reopened.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { compass.start() } else if phase == .background { compass.stop() }
+        }
     }
 
     /// A coloured fact tile, in the same gradients as Home's shortcut tiles (D45).
@@ -271,11 +279,15 @@ enum WaqarQiblaBearing {
     }
 }
 
-/// Only the compass heading is read. Location authorization is controlled by the existing
-/// WAQAR location settings; this object never prompts or stores device position.
+/// The compass heading for the Qibla. True north needs a location fix, so while the screen is
+/// open and location is ALREADY allowed, a coarse (kilometre) fix is kept running; it never
+/// prompts, and the position is neither stored nor sent. Without a fix iOS reports no true
+/// heading, so the magnetic heading is used instead (a few degrees off in Saudi Arabia, inside the
+/// 5° alignment margin). Before 2026-11-26 the compass waited for a true heading that often never
+/// came (manual city, no recent fix) and stayed blank.
 @MainActor
 final class WaqarQiblaHeadingProvider: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
-    @Published private(set) var trueHeading: Double?
+    @Published private(set) var heading: Double?
     @Published private(set) var headingAccuracy: Double = -1
     private let manager = CLLocationManager()
 
@@ -283,23 +295,44 @@ final class WaqarQiblaHeadingProvider: NSObject, ObservableObject, @preconcurren
         super.init()
         manager.delegate = self
         manager.headingFilter = 1.5
+        manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
+    /// Always a clean restart: a second start without a stop can leave iOS sending nothing until
+    /// the heading changes by more than the filter, so the dial looked frozen on opening.
     func start() {
         guard CLLocationManager.headingAvailable() else { return }
+        manager.stopUpdatingHeading()
+        manager.stopUpdatingLocation()
         manager.startUpdatingHeading()
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: manager.startUpdatingLocation()
+        default: break
+        }
     }
 
     func stop() {
         manager.stopUpdatingHeading()
+        manager.stopUpdatingLocation()
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let accuracy = newHeading.headingAccuracy
         headingAccuracy = accuracy
-        trueHeading = accuracy >= 0 && newHeading.trueHeading >= 0
-            ? WaqarQiblaBearing.normalize(newHeading.trueHeading) : nil
+        guard accuracy >= 0 else { heading = nil; return }
+        if newHeading.trueHeading >= 0 {
+            heading = WaqarQiblaBearing.normalize(newHeading.trueHeading)
+        } else if newHeading.magneticHeading >= 0 {
+            heading = WaqarQiblaBearing.normalize(newHeading.magneticHeading)
+        } else {
+            heading = nil
+        }
     }
+
+    /// The fix only lets iOS turn magnetic north into true north; nothing is kept.
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {}
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 
     func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool {
         true

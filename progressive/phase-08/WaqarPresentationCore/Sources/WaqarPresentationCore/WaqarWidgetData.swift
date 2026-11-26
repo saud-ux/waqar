@@ -90,7 +90,10 @@ public enum WaqarDeepLink: Equatable, Sendable {
 /// Pure timeline logic shared by every widget (tested in the package): which prayer is next at a
 /// given moment, today's list in the PRAYER LOCATION's zone, and when entries must change.
 public enum WaqarWidgetTimeline {
-    public static let maximumEntries = 24
+    public static let maximumEntries = 48
+    /// D121: the ring widget's sun and sky follow the clock, so the timeline also steps every
+    /// 20 minutes across the next six hours (the timeline is reloaded at least every six hours).
+    public static let skyStep: TimeInterval = 20 * 60
 
     public static func timeZone(of snapshot: WaqarWidgetSnapshot) -> TimeZone? {
         snapshot.timeZoneIdentifier.flatMap { TimeZone(identifier: $0) }
@@ -130,7 +133,8 @@ public enum WaqarWidgetTimeline {
     }
 
     /// Entry dates: now, every stored prayer time after now (the "next prayer" changes exactly
-    /// then), 30 minutes before each (relevance), and each local midnight. Sorted, unique, capped.
+    /// then), 30 minutes before each (relevance), each local midnight, and a sky step every
+    /// 20 minutes for six hours (D121). Sorted, unique, capped.
     public static func entryDates(for snapshot: WaqarWidgetSnapshot?, now: Date) -> [Date] {
         var dates: Set<Date> = [now]
         if let snapshot {
@@ -144,6 +148,13 @@ public enum WaqarWidgetTimeline {
                 // even if the app remains closed and a prayer already entered.
                 let cutoff = prayer.time.addingTimeInterval(WaqarApprovedPrayerPolicy.confirmationWindow)
                 if cutoff > now { dates.insert(cutoff) }
+            }
+            if snapshot.days?.isEmpty == false {
+                var step = now.addingTimeInterval(skyStep)
+                while step <= now.addingTimeInterval(6 * 3600) {
+                    dates.insert(step)
+                    step = step.addingTimeInterval(skyStep)
+                }
             }
             if let zone = timeZone(of: snapshot) {
                 var calendar = Calendar(identifier: .gregorian)

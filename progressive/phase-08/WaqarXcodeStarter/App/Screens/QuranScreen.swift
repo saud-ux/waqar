@@ -413,9 +413,12 @@ struct QuranScreen: View {
                     .buttonStyle(.bordered)
                     .tint(P.accent)
             } else {
-                Button("تأكيد إتمام قراءة الصفحة") { confirmingPage = true }
-                    .buttonStyle(.borderedProminent)
-                    .tint(P.accent)
+                // The label colour is set, since iOS chose a dark text on the green fill (owner, 2026-11-26).
+                Button { confirmingPage = true } label: {
+                    Text("تأكيد إتمام قراءة الصفحة").foregroundStyle(P.onAccent)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(P.accent)
             }
             Text("تُحسب الصفحة بتأكيدك فقط؛ لا تُحسب أثناء التمرير، ويمكنك التراجع عن أي تأكيد.")
                 .font(.caption)

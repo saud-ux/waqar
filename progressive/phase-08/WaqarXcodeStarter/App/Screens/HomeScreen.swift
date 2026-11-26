@@ -81,24 +81,26 @@ struct HomeScreen: View {
             }
             .coordinateSpace(.named(Self.scrollSpace))
             .background(C.page.ignoresSafeArea())
-            .safeAreaInset(edge: .top, spacing: 0) {
-                // The hero is light in both appearances, while the status bar's text follows the
-                // appearance; in dark mode its white text needs the dark backing even at rest.
-                Color.clear.frame(height: 0)
-                    .background(C.page.opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0))
-                    .accessibilityHidden(true)
+            // Behind the status bar once the hero scrolls under it (and always in dark mode, where the
+            // bar's white text needs a dark backing): the page colour fading into the photo instead of
+            // a hard band across it (owner, 2026-11-26).
+            .overlay(alignment: .top) {
+                GeometryReader { geo in
+                    let top = geo.safeAreaInsets.top
+                    LinearGradient(stops: [.init(color: C.page, location: 0),
+                                           .init(color: C.page.opacity(0.9), location: top / (top + 44)),
+                                           .init(color: C.page.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: top + 44)
+                        .offset(y: -top)
+                }
+                .frame(height: 0)
+                .opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                approvedTabBar
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 4)
-                    .background(
-                        LinearGradient(colors: [C.page.opacity(0.03), C.page.opacity(0.96)],
-                                       startPoint: .top, endPoint: .bottom)
-                    )
-            }
+            // D122: Home uses the same native tab bar as every other tab (no custom floating bar).
             .toolbar(.hidden, for: .navigationBar)
-            .toolbar(.hidden, for: .tabBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
@@ -377,29 +379,78 @@ struct HomeScreen: View {
                         .frame(maxWidth: .infinity, minHeight: 60)
                         .background(entry.isNext ? C.forest : Color.clear,
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay {
+                            if selectedTimeID == entry.id {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(C.gold, lineWidth: entry.isNext ? 2 : 1.5)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                     .disabled(entry.time == nil)
                     .accessibilityIdentifier("home.time.\(entry.id)")
                     .accessibilityLabel(entry.name)
                     .accessibilityValue(stripAccessibilityValue(entry))
+                    // D131, option «أ»: a small bubble under the tapped time, pointing at it. Added
+                    // after the button's accessibility modifiers so it keeps its own id and label.
+                    .overlay(alignment: .bottom) {
+                        if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
+                            timeBubble(time, name: entry.name).alignmentGuide(.bottom) { $0[.top] - 6 }
+                                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
+                        }
+                    }
+                    .zIndex(selectedTimeID == entry.id ? 1 : 0)
                 }
             }
-            if let entry = entries.first(where: { $0.id == selectedTimeID }),
-               let time = entry.time {
-                TimelineView(.periodic(from: .now, by: 15)) { context in
-                    Text("\(entry.name)، \(Self.western(WaqarArabic.relativeTime(seconds: Int(time.timeIntervalSince(context.date)))))")
-                        .font(.caption)
-                        .foregroundStyle(C.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                        .accessibilityIdentifier("home.timeDetail")
+            // Room for the bubble under the row; at accessibility sizes (two columns) it sits here instead.
+            if let entry = entries.first(where: { $0.id == selectedTimeID }), let time = entry.time {
+                if typeSize.isAccessibilitySize {
+                    timeBubble(time, name: entry.name).padding(.vertical, 4)
+                } else {
+                    Color.clear.frame(height: 30).accessibilityHidden(true)
                 }
             }
         }
         .padding(8)
         .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: C.shadow.opacity(0.12), radius: 10, y: 5)
+    }
+
+    /// «قبل 13 ساعة» / «بعد 34 د»: hours (rounded) beyond an hour, minutes under it. Upcoming is gold.
+    private func timeBubble(_ time: Date, name: String) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            let seconds = time.timeIntervalSince(context.date)
+            let upcoming = seconds >= 0
+            Text(Self.shortRelative(seconds))
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(upcoming ? Color.white : C.card)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay(alignment: .top) {
+                    Triangle().fill(upcoming ? C.gold : C.ink)
+                        .frame(width: 10, height: 5)
+                        .offset(y: -5)
+                }
+                .accessibilityLabel(name + "، " + Self.shortRelative(seconds))
+                .accessibilityIdentifier("home.timeDetail")
+        }
+    }
+
+    private static func shortRelative(_ seconds: Double) -> String {
+        let minutes = Int((abs(seconds) / 60).rounded())
+        guard minutes >= 1 else { return "الحين" }
+        let prefix = seconds >= 0 ? "بعد " : "قبل "
+        if minutes < 60 { return prefix + "\(minutes) د" }
+        let hours = Int((Double(minutes) / 60).rounded())
+        switch hours {
+        case 1: return prefix + "ساعة"
+        case 2: return prefix + "ساعتين"
+        case 3...10: return prefix + "\(hours) ساعات"
+        default: return prefix + "\(hours) ساعة"
+        }
     }
 
     private func stripAccessibilityValue(_ entry: WaqarDayTimeEntry) -> String {
@@ -797,48 +848,6 @@ struct HomeScreen: View {
         open(.quran)
     }
 
-    // MARK: - Home-only custom floating tab bar; native tabs remain in other screens
-
-    private var approvedTabBar: some View {
-        HStack(spacing: 2) {
-            tabButton(.home, title: "الرئيسية", symbol: "house.fill")
-            tabButton(.quran, title: "القرآن", symbol: "book.closed")
-            tabButton(.adhkar, title: "الأذكار", symbol: "hands.sparkles")
-            tabButton(.qibla, title: "القبلة", symbol: "location.north.circle")
-            tabButton(.more, title: "المزيد", symbol: "square.grid.2x2")
-        }
-        .padding(7)
-        .background(C.card.opacity(0.97), in: RoundedRectangle(cornerRadius: 27))
-        .shadow(color: C.shadow.opacity(0.18), radius: 15, y: 7)
-        // Give the navigation group its own accessibility node. Without an explicit
-        // container, SwiftUI propagates this identifier to the child buttons and
-        // hides their individual home.tab.* identifiers from VoiceOver / XCTest.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.tabBar")
-    }
-
-    private func tabButton(_ destination: WaqarTab, title: String, symbol: String) -> some View {
-        Button { selectTab(destination) } label: {
-            VStack(spacing: 3) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22))
-                Text(title)
-                    .font(.system(size: 10, weight: destination == .home ? .bold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            .foregroundStyle(destination == .home ? C.forest : C.ink)
-            .frame(maxWidth: .infinity, minHeight: 53)
-            .background(destination == .home ? C.sageSoft : .clear,
-                        in: RoundedRectangle(cornerRadius: 19))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityIdentifier("home.tab.\(destination.rawValue)")
-        .waqarTrackFrame("home.tab.\(destination.rawValue)", in: revealFrames)
-        .accessibilityAddTraits(destination == .home ? .isSelected : [])
-    }
-
     /// The native tab selection binding still owns the actual transition and Reduce Motion.
     /// Shortcut gestures use the owner's approved icon-flight; card gestures use the fade.
     private func open(_ destination: WaqarTab, shortcut: String? = nil, symbol: String? = nil) {
@@ -849,16 +858,6 @@ struct HomeScreen: View {
             }
         }
         WaqarReveal.prepareFlight(flight)
-        tab = destination
-    }
-
-    /// The Home-only tab bar is floating rather than native, so its circular reveal must start
-    /// at the *actual button* rather than at a hidden native tab-item position.
-    private func selectTab(_ destination: WaqarTab) {
-        guard destination != tab else { tab = destination; return }
-        let origin = revealFrames.frame("home.tab.\(destination.rawValue)")
-            .map { CGPoint(x: $0.midX, y: $0.midY) }
-        WaqarReveal.prepareReveal(from: origin)
         tab = destination
     }
 }
@@ -1086,5 +1085,17 @@ private struct WaqarNextPrayerCountdown: View {
                 .foregroundStyle(C.heroInk.opacity(strong ? 0.75 : 0.55))
         }
         .frame(minWidth: 46)
+    }
+}
+
+/// The bubble's pointer, tip up.
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.closeSubpath()
+        }
     }
 }
