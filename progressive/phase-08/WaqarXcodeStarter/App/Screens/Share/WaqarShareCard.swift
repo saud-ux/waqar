@@ -25,12 +25,20 @@ struct WaqarShareCard: View {
     var textFont: WaqarShareFont = .system
     /// The logo and/or name under the text (D120); none unless the user adds them.
     var brand = WaqarShareBrand()
+    /// How far the user moved the text up (−) or down (+), as a share of the card height
+    /// (owner, 2026-11-26, D143). Clamped so the text stays on the card and above the logo/name.
+    var textShift: CGFloat = 0
 
     /// The text box always ends at least this far from the bottom (in card-width %), so adding the
     /// logo and the name (17 + 7.5 + 1.2 + about 4.4) never moves or covers the text (D120).
     static let minTextBottom: CGFloat = 31
 
     private var height: CGFloat { width * 16 / 9 }
+
+    /// Up to a quarter of the card up; down a quarter, or less when the logo/name sit below.
+    static func clampedShift(_ shift: CGFloat, brand: WaqarShareBrand) -> CGFloat {
+        min(max(shift, -0.25), brand.isEmpty ? 0.25 : 0.12)
+    }
 
     /// A share of the card width (the review pages' cqw unit).
     private func w(_ percent: CGFloat) -> CGFloat { percent * width / 100 }
@@ -49,6 +57,7 @@ struct WaqarShareCard: View {
                 .padding(.bottom, w(max(template.box.bottom, Self.minTextBottom)))
                 .padding(.leading, w(template.box.start))
                 .padding(.trailing, w(template.box.end))
+                .offset(y: Self.clampedShift(textShift, brand: brand) * height)
             if !brand.isEmpty { brandMark }
         }
         .frame(width: width, height: height)
@@ -162,7 +171,7 @@ extension WaqarShareCard {
     @MainActor
     func storyImage() -> UIImage? {
         let renderer = ImageRenderer(content: WaqarShareCard(template: template, item: item, kind: kind, width: 360,
-                                                            textFont: textFont, brand: brand))
+                                                            textFont: textFont, brand: brand, textShift: textShift))
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage
