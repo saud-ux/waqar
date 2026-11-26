@@ -33,7 +33,8 @@ final class AudioPlaybackCoreTests: XCTestCase {
     }
     func testUserApprovedRecitersExactly() {
         XCTAssertEqual(WaqarAudioAuthorization.approvedReciterKeys.count,5)
-        XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("omar_bin_diya"))
+        XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("muhammad_alminshawi"), "D132")
+        XCTAssertFalse(WaqarAudioAuthorization.approvedReciterKeys.contains("omar_bin_diya"), "removed in D132")
     }
     func testURLMustBeHTTPSCorrectDomainNoQuery() {
         XCTAssertTrue(WaqarAudioAuthorization.validURL(sampleURL))

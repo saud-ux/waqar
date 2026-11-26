@@ -48,7 +48,8 @@ public struct WaqarAudioTrack: Codable, Sendable, Equatable {
 
 public enum WaqarAudioAuthorization {
     public static let approvedReciterKeys: Set<String> = [
-        "yasser_aldossary", "omar_bin_diya", "hazza_albalushi",
+        // D132: محمد صديق المنشاوي replaced عمر بن ضياء; the key must match the verified tracks.
+        "yasser_aldossary", "muhammad_alminshawi", "hazza_albalushi",
         "maher_almuaiqly", "abdullah_albuayjan"
     ]
     public static func validURL(_ url: URL) -> Bool {
