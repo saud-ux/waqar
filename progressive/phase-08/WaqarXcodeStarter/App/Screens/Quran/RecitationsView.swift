@@ -267,7 +267,7 @@ struct RecitationsView: View {
                     .frame(width: 100)
                     .frame(maxHeight: .infinity)
                     .clipped()
-                    .mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .leading, endPoint: .trailing) }
+                    // No fade mask (owner, 2026-11-26): in Arabic layout it darkened the photo's outer edge.
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {
