@@ -134,6 +134,11 @@ enum WaqarShareContent {
         return WaqarShareItem(id: entry.id, text: lines.joined(separator: "\n"), reference: nil, isQuran: true)
     }
 
+    /// D134: one step of a staged dhikr, as shown on the page, cleaned like every dhikr card.
+    static func stepItem(id: String, text: String) -> WaqarShareItem? {
+        cleaned(text).map { WaqarShareItem(id: id, text: $0, reference: nil, isQuran: false) }
+    }
+
     /// The words to say, without harakat, or nil when the entry may not be shown.
     /// Keeps only what is inside the source's (( )) markers, so notes on how many times stay out.
     static func spokenText(_ item: AdhkarItem) -> String? {

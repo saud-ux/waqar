@@ -103,7 +103,15 @@ struct AdhkarScreen: View {
         let items = visibleItems(in: selected)
         let showing = selected != .afterPrayer || selectedPrayerContext != nil
         let current = currentID == Self.endID ? nil : (items.first { $0.id == currentID } ?? items.first)
-        router.adhkarShareItem = showing ? current.flatMap { WaqarShareContent.item(for: $0, section: selected, library: library) } : nil
+        router.adhkarShareItem = showing ? current.flatMap { item in
+            // D134: a staged dhikr shares only the words on screen now («أستغفر الله», then
+            // «اللهم أنت السلام…»), never the whole entry with its notes.
+            if item.id == "AFTER_PRAYER_H66" {
+                let step = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: count(of: item))
+                return WaqarShareContent.stepItem(id: item.id, text: step.text)
+            }
+            return WaqarShareContent.item(for: item, section: selected, library: library)
+        } : nil
     }
 
     /// Clears the in-memory counters and the per-section positions when the local day changes, so the
@@ -785,6 +793,8 @@ struct AdhkarScreen: View {
         } else {
             localCounts[localCountKey(for: item, in: selected)] = before + 1
         }
+        // The shared words follow the step shown (D134).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { publishShareItem() }
         guard before + 1 >= targetCount(for: item) else { return }
         celebration += 1
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
