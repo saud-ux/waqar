@@ -204,7 +204,7 @@ struct RecitersListView: View {
     @State private var openPlayer = false
     private typealias P = WaqarHorizonPalette
 
-    /// Only reciters with recordings in the source (عمر بن ضياء is not in MP3Quran's catalog).
+    /// Only reciters with recordings in the source; since D132 all five have them.
     private var reciters: [ResolvedReciter] { WaqarAudioStorage.reciters.filter { $0.status == .listed } }
 
     var body: some View {

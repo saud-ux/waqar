@@ -720,8 +720,8 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
-    /// The five approved reciters stay listed in order; the four in MP3Quran's catalog can play
-    /// (D28), and عمر بن ضياء, absent from the source, cannot.
+    /// The five approved reciters stay listed in order, and all of them can play (D28; D132 put
+    /// محمد صديق المنشاوي in place of عمر بن ضياء, who was never in the source).
     func testRecitersListFiveApprovedNamesAndPlayOnlyVerifiedAudio() {
         launch()
         openTab("القرآن")
@@ -732,10 +732,9 @@ final class WaqarUITests: XCTestCase {
         let index = app.buttons["listen.index"]
         XCTAssertTrue(index.waitForExistence(timeout: 10))
         index.tap()
-        for key in ["yasser_aldossary", "omar_bin_diya", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
+        for key in ["yasser_aldossary", "muhammad_alminshawi", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
             XCTAssertTrue(app.buttons["reciter.\(key)"].waitForExistence(timeout: 10), "reciter \(key) listed")
         }
-        XCTAssertTrue(plain(app.buttons["reciter.omar_bin_diya"].label).contains("غير متوفر في المصدر"))
         app.buttons["reciter.yasser_aldossary"].tap()
         let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "تشغيل")).firstMatch
         XCTAssertTrue(play.waitForExistence(timeout: 10))
@@ -744,7 +743,7 @@ final class WaqarUITests: XCTestCase {
     }
 
     /// D41: the Quran tab's listening side shows «متابعة الاستماع» and the four tiles; «قائمة القراء»
-    /// lists the four reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
+    /// lists the five reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
     /// The mode comes from a launch argument, so the saved choice is never changed by this test.
     func testQuranListeningHomeLeadsToRecitersList() {
         launch(extraArguments: ["-waqar.quran.mode", "listening"])
@@ -755,10 +754,9 @@ final class WaqarUITests: XCTestCase {
         }
         snapshot("26-quran-listening")
         app.buttons["listen.reciters"].tap()
-        for key in ["yasser_aldossary", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
+        for key in ["yasser_aldossary", "muhammad_alminshawi", "hazza_albalushi", "maher_almuaiqly", "abdullah_albuayjan"] {
             XCTAssertTrue(app.buttons["reciters.play.\(key)"].waitForExistence(timeout: 10), "\(key) can be played")
         }
-        XCTAssertFalse(app.buttons["reciters.play.omar_bin_diya"].exists, "no recordings in the source for this reciter")
         XCTAssertTrue(app.buttons["reciters.chooseSurah"].exists, "«اختيار سورة للاستماع»")
         snapshot("27-reciters-list")
     }

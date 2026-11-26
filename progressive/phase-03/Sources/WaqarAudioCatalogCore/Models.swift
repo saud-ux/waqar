@@ -3,9 +3,10 @@ import Foundation
 /// No Quran audio files are bundled; this library manages provider metadata only.
 public enum WaqarApprovedAudio {
     /// Owner-approved order is contractual. Do not silently replace a reciter.
+    /// D132 (owner, 2026-11-26): محمد صديق المنشاوي replaced عمر بن ضياء, who was never in the source.
     public static let reciters: [ApprovedReciter] = [
         .init(key: "yasser_aldossary", nameArabic: "ياسر الدوسري", aliases: ["ياسر الدوسري"]),
-        .init(key: "omar_bin_diya", nameArabic: "عمر بن ضياء", aliases: ["عمر بن ضياء"]),
+        .init(key: "muhammad_alminshawi", nameArabic: "محمد صديق المنشاوي", aliases: ["محمد صديق المنشاوي"]),
         .init(key: "hazza_albalushi", nameArabic: "هزاع البلوشي", aliases: ["هزاع البلوشي"]),
         .init(key: "maher_almuaiqly", nameArabic: "ماهر المعيقلي", aliases: ["ماهر المعيقلي", "ماهر المعيقلى"]),
         .init(key: "abdullah_albuayjan", nameArabic: "عبدالله البعيجان", aliases: ["عبدالله البعيجان", "عبد الله البعيجان"])

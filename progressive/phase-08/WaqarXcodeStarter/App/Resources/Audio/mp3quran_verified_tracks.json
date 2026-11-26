@@ -1,7 +1,7 @@
 {
  "provider": "MP3Quran.net",
  "verified_utc": "2026-11-03T14:10:00Z",
- "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect",
+ "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect; محمد صديق المنشاوي (مرتل، moshaf 112) أضيف 2026-11-26 بنفس الطريقة (D132)",
  "grant_evidence_url": "https://www.mp3quran.net/ar/privacy",
  "grant_evidence_quote": "الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع",
  "grant_evidence_pdf_sha256": "754a0ae13359441e74543fbcd7b1ed0eeaf7dbadf22fa3e32f7d1ac1312876b0",
@@ -3042,6 +3042,804 @@
    "surah": 114,
    "url": "https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/114.mp3",
    "bytes": 541460
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/001.mp3",
+   "bytes": 840426
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/002.mp3",
+   "bytes": 131473974
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/003.mp3",
+   "bytes": 83325503
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/004.mp3",
+   "bytes": 82724895
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/005.mp3",
+   "bytes": 64577947
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/006.mp3",
+   "bytes": 64035432
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/007.mp3",
+   "bytes": 69929911
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/008.mp3",
+   "bytes": 28529382
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/009.mp3",
+   "bytes": 51989420
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/010.mp3",
+   "bytes": 41665833
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/011.mp3",
+   "bytes": 46037684
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/012.mp3",
+   "bytes": 43226075
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/013.mp3",
+   "bytes": 18473700
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/014.mp3",
+   "bytes": 17897334
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/015.mp3",
+   "bytes": 13727773
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/016.mp3",
+   "bytes": 35682751
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/017.mp3",
+   "bytes": 30735368
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/018.mp3",
+   "bytes": 33646454
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/019.mp3",
+   "bytes": 20252532
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/020.mp3",
+   "bytes": 26035413
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/021.mp3",
+   "bytes": 27530463
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/022.mp3",
+   "bytes": 26544492
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/023.mp3",
+   "bytes": 22634074
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/024.mp3",
+   "bytes": 28033260
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/025.mp3",
+   "bytes": 17313449
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/026.mp3",
+   "bytes": 25874513
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/027.mp3",
+   "bytes": 23499241
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/028.mp3",
+   "bytes": 28401486
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/029.mp3",
+   "bytes": 19915667
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/030.mp3",
+   "bytes": 16540639
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/031.mp3",
+   "bytes": 10147533
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/032.mp3",
+   "bytes": 7180865
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/033.mp3",
+   "bytes": 26528193
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/034.mp3",
+   "bytes": 17280840
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/035.mp3",
+   "bytes": 16005229
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/036.mp3",
+   "bytes": 15251650
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/037.mp3",
+   "bytes": 20070308
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/038.mp3",
+   "bytes": 15996030
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/039.mp3",
+   "bytes": 24110299
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/040.mp3",
+   "bytes": 23012735
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/041.mp3",
+   "bytes": 15537539
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/042.mp3",
+   "bytes": 16217978
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/043.mp3",
+   "bytes": 16391015
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/044.mp3",
+   "bytes": 6905430
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/045.mp3",
+   "bytes": 9323325
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/046.mp3",
+   "bytes": 11563583
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/047.mp3",
+   "bytes": 10336037
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/048.mp3",
+   "bytes": 11577791
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/049.mp3",
+   "bytes": 7510218
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/050.mp3",
+   "bytes": 7139893
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/051.mp3",
+   "bytes": 7016191
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/052.mp3",
+   "bytes": 6022263
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/053.mp3",
+   "bytes": 10005641
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/054.mp3",
+   "bytes": 7258591
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/055.mp3",
+   "bytes": 8522920
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/056.mp3",
+   "bytes": 10043875
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/057.mp3",
+   "bytes": 13671757
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/058.mp3",
+   "bytes": 9535235
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/059.mp3",
+   "bytes": 9143599
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/060.mp3",
+   "bytes": 7531958
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/061.mp3",
+   "bytes": 4259744
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/062.mp3",
+   "bytes": 3354868
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/063.mp3",
+   "bytes": 3651205
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/064.mp3",
+   "bytes": 4587432
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/065.mp3",
+   "bytes": 6005561
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/066.mp3",
+   "bytes": 5879758
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/067.mp3",
+   "bytes": 6673458
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/068.mp3",
+   "bytes": 6851929
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/069.mp3",
+   "bytes": 6305240
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/070.mp3",
+   "bytes": 5293781
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/071.mp3",
+   "bytes": 5323444
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/072.mp3",
+   "bytes": 6033145
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/073.mp3",
+   "bytes": 4355885
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/074.mp3",
+   "bytes": 6000140
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/075.mp3",
+   "bytes": 3773245
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/076.mp3",
+   "bytes": 6388412
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/077.mp3",
+   "bytes": 5058890
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/078.mp3",
+   "bytes": 5057630
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/079.mp3",
+   "bytes": 4757539
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/080.mp3",
+   "bytes": 3789120
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/081.mp3",
+   "bytes": 2649351
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/082.mp3",
+   "bytes": 2072152
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/083.mp3",
+   "bytes": 4553999
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/084.mp3",
+   "bytes": 2853319
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/085.mp3",
+   "bytes": 2878809
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/086.mp3",
+   "bytes": 1689715
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/087.mp3",
+   "bytes": 1868181
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/088.mp3",
+   "bytes": 2417390
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/089.mp3",
+   "bytes": 3654121
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/090.mp3",
+   "bytes": 2108092
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/091.mp3",
+   "bytes": 1594840
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/092.mp3",
+   "bytes": 2060443
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/093.mp3",
+   "bytes": 1127976
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/094.mp3",
+   "bytes": 720470
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/095.mp3",
+   "bytes": 912307
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/096.mp3",
+   "bytes": 1808415
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/097.mp3",
+   "bytes": 790683
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/098.mp3",
+   "bytes": 2475902
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/099.mp3",
+   "bytes": 1008865
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/100.mp3",
+   "bytes": 1070721
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/101.mp3",
+   "bytes": 1022238
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/102.mp3",
+   "bytes": 807409
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/103.mp3",
+   "bytes": 447538
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/104.mp3",
+   "bytes": 909807
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/105.mp3",
+   "bytes": 615138
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/106.mp3",
+   "bytes": 551192
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/107.mp3",
+   "bytes": 682851
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/108.mp3",
+   "bytes": 350160
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/109.mp3",
+   "bytes": 742205
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/110.mp3",
+   "bytes": 541997
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/111.mp3",
+   "bytes": 587139
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/112.mp3",
+   "bytes": 311705
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/113.mp3",
+   "bytes": 488500
+  },
+  {
+   "reciter": "muhammad_alminshawi",
+   "moshaf": 112,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/114.mp3",
+   "bytes": 624333
   }
  ]
 }

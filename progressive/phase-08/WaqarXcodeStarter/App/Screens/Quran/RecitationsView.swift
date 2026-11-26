@@ -173,7 +173,7 @@ struct RecitationsView: View {
         .accessibilityIdentifier("reciter.\(reciter.ownerKey)")
     }
 
-    /// «الدوسري» from «ياسر الدوسري»; «ابن ضياء» from «عمر بن ضياء».
+    /// «الدوسري» from «ياسر الدوسري», «المنشاوي» from «محمد صديق المنشاوي»; «ابن X» for «… بن X».
     private func shortName(_ name: String) -> String {
         let parts = name.split(separator: " ")
         if parts.count >= 3, parts[parts.count - 2] == "بن" { return "ابن " + parts[parts.count - 1] }
