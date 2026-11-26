@@ -277,7 +277,7 @@ struct HomeScreen: View {
                     // «أ» of docs/design-proposals/2026-11-15-home-elapsed/ (D58): the prayer and the
                     // live time since it entered sit side by side, each under its own word, so the
                     // block is three lines tall and the button stays clear of the dome.
-                    HStack(alignment: .bottom, spacing: 14) {
+                    HStack(alignment: .bottom, spacing: 10) {
                         VStack(spacing: 0) {
                             Text("دخل وقت")
                                 .font(.system(size: 13, weight: .medium))
@@ -289,6 +289,7 @@ struct HomeScreen: View {
                                 .minimumScaleFactor(0.65)
                                 .accessibilityIdentifier("next.prayerName")
                         }
+                        .frame(maxWidth: .infinity)
                         Rectangle()
                             .fill(C.heroForest.opacity(0.25))
                             .frame(width: 1.5, height: 44)
@@ -303,6 +304,7 @@ struct HomeScreen: View {
                                 .foregroundStyle(C.heroForest)
                                 .accessibilityIdentifier("next.elapsed")
                         }
+                        .frame(maxWidth: .infinity)
                     }
                     .padding(.top, 6)
                 } else {
@@ -312,7 +314,9 @@ struct HomeScreen: View {
                     // Owner, 2026-11-26: «الصلاة القادمة» and «متبقي» sit on ONE line (first text
                     // baselines aligned), so the name sits level with the digits; the countdown's
                     // units and bar no longer push the prayer name down to the block's middle.
-                    HStack(alignment: .firstTextBaseline, spacing: 18) {
+                    // Each side fills half the width and centres its text in it, so the dividing
+                    // line sits in the middle of the screen (owner, 2026-11-26).
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         VStack(spacing: 2) {
                             Text("الصلاة القادمة")
                                 .font(.system(size: 13, weight: .medium))
@@ -324,6 +328,7 @@ struct HomeScreen: View {
                                 .minimumScaleFactor(0.65)
                                 .accessibilityIdentifier("next.prayerName")
                         }
+                        .frame(maxWidth: .infinity)
                         LinearGradient(colors: [C.heroForest.opacity(0), C.heroForest.opacity(0.35), C.heroForest.opacity(0)],
                                        startPoint: .top, endPoint: .bottom)
                             .frame(width: 1.5, height: 70)
@@ -341,6 +346,8 @@ struct HomeScreen: View {
                                 Text("—").font(.system(size: 38, weight: .bold)).foregroundStyle(C.heroForest)
                             }
                         }
+                        // The clock keeps its full width on narrow phones; the name side gives way.
+                        .frame(maxWidth: .infinity)
                         .layoutPriority(1)
                     }
                     .padding(.top, 10)
