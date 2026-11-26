@@ -88,17 +88,8 @@ struct HomeScreen: View {
                     .background(C.page.opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0))
                     .accessibilityHidden(true)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                approvedTabBar
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 4)
-                    .background(
-                        LinearGradient(colors: [C.page.opacity(0.03), C.page.opacity(0.96)],
-                                       startPoint: .top, endPoint: .bottom)
-                    )
-            }
+            // D122: Home uses the same native tab bar as every other tab (no custom floating bar).
             .toolbar(.hidden, for: .navigationBar)
-            .toolbar(.hidden, for: .tabBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
@@ -797,48 +788,6 @@ struct HomeScreen: View {
         open(.quran)
     }
 
-    // MARK: - Home-only custom floating tab bar; native tabs remain in other screens
-
-    private var approvedTabBar: some View {
-        HStack(spacing: 2) {
-            tabButton(.home, title: "الرئيسية", symbol: "house.fill")
-            tabButton(.quran, title: "القرآن", symbol: "book.closed")
-            tabButton(.adhkar, title: "الأذكار", symbol: "hands.sparkles")
-            tabButton(.qibla, title: "القبلة", symbol: "location.north.circle")
-            tabButton(.more, title: "المزيد", symbol: "square.grid.2x2")
-        }
-        .padding(7)
-        .background(C.card.opacity(0.97), in: RoundedRectangle(cornerRadius: 27))
-        .shadow(color: C.shadow.opacity(0.18), radius: 15, y: 7)
-        // Give the navigation group its own accessibility node. Without an explicit
-        // container, SwiftUI propagates this identifier to the child buttons and
-        // hides their individual home.tab.* identifiers from VoiceOver / XCTest.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.tabBar")
-    }
-
-    private func tabButton(_ destination: WaqarTab, title: String, symbol: String) -> some View {
-        Button { selectTab(destination) } label: {
-            VStack(spacing: 3) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22))
-                Text(title)
-                    .font(.system(size: 10, weight: destination == .home ? .bold : .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            .foregroundStyle(destination == .home ? C.forest : C.ink)
-            .frame(maxWidth: .infinity, minHeight: 53)
-            .background(destination == .home ? C.sageSoft : .clear,
-                        in: RoundedRectangle(cornerRadius: 19))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityIdentifier("home.tab.\(destination.rawValue)")
-        .waqarTrackFrame("home.tab.\(destination.rawValue)", in: revealFrames)
-        .accessibilityAddTraits(destination == .home ? .isSelected : [])
-    }
-
     /// The native tab selection binding still owns the actual transition and Reduce Motion.
     /// Shortcut gestures use the owner's approved icon-flight; card gestures use the fade.
     private func open(_ destination: WaqarTab, shortcut: String? = nil, symbol: String? = nil) {
@@ -849,16 +798,6 @@ struct HomeScreen: View {
             }
         }
         WaqarReveal.prepareFlight(flight)
-        tab = destination
-    }
-
-    /// The Home-only tab bar is floating rather than native, so its circular reveal must start
-    /// at the *actual button* rather than at a hidden native tab-item position.
-    private func selectTab(_ destination: WaqarTab) {
-        guard destination != tab else { tab = destination; return }
-        let origin = revealFrames.frame("home.tab.\(destination.rawValue)")
-            .map { CGPoint(x: $0.midX, y: $0.midY) }
-        WaqarReveal.prepareReveal(from: origin)
         tab = destination
     }
 }

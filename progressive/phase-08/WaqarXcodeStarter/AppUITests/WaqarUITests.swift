@@ -40,11 +40,8 @@ final class WaqarUITests: XCTestCase {
             times.tap()
             return
         }
-        let homeIDs = ["الرئيسية": "home", "القرآن": "quran", "الأذكار": "adhkar",
-                       "القبلة": "qibla", "المزيد": "more"]
-        if let id = homeIDs[title], app.buttons["home.tab.\(id)"].exists {
-            app.buttons["home.tab.\(id)"].tap()
-        } else {
+        // D122: Home uses the native tab bar too, so every tab is reached the same way.
+        do {
             let button = app.tabBars.buttons[title]
             // D78: on iOS 26.1+ the tab bar shrinks to the selected tab after a scroll down. As a
             // user would, tap the shrunken bar (or scroll back up) so it expands, then choose.
@@ -82,8 +79,7 @@ final class WaqarUITests: XCTestCase {
 
     /// The approved Home has its own compact floating navigation bar; other tabs are native.
     private func navigationIsReady(timeout: TimeInterval = 30) -> Bool {
-        app.descendants(matching: .any)["home.tabBar"].waitForExistence(timeout: 2) ||
-            app.tabBars.firstMatch.waitForExistence(timeout: timeout)
+        app.tabBars.firstMatch.waitForExistence(timeout: timeout)
     }
 
     private func snapshot(_ name: String) {
@@ -114,12 +110,11 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element.isHittable, "not reachable after scrolling: \(element)", file: file, line: line)
     }
 
-    /// Quick integration smoke: the floating Home controls must each be individually
-    /// accessible and must hand off to native tabs on every other screen.
-    func testHomeFloatingTabSwitchesToNativeNavigation() {
+    /// Quick integration smoke: Home shows the same native tab bar as every other tab (D122).
+    func testHomeNativeTabSwitchesToOtherTabs() {
         launch()
-        let quranButton = app.buttons["home.tab.quran"]
-        XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "floating Quran tab accessible")
+        let quranButton = app.tabBars.buttons["القرآن"]
+        XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "native Quran tab on Home")
         quranButton.tap()
         // The Quran tab opens on the mushaf (D21), which keeps the tab bar out of the page (D83);
         // its menu button leads to the Quran hub, where the native tab bar returns.
@@ -140,8 +135,8 @@ final class WaqarUITests: XCTestCase {
     func testHomeOpensFirstWithTheFiveApprovedTabs() {
         launch()
         XCTAssertTrue(navigationIsReady(), "approved Home navigation")
-        for id in ["home", "quran", "adhkar", "qibla", "more"] {
-            XCTAssertTrue(app.buttons["home.tab.\(id)"].exists, "missing approved Home tab \(id)")
+        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
+            XCTAssertTrue(app.tabBars.buttons[title].exists, "missing Home tab \(title)")
         }
         XCTAssertTrue(text("الصلاة القادمة").exists, "Home is the first screen")
         XCTAssertTrue(app.buttons["home.time.sunrise"].exists, "day strip includes sunrise")
@@ -504,9 +499,9 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("07-home-accessibility-xxxl")
-        for id in ["home", "quran", "adhkar", "qibla", "more"] {
-            let tab = app.buttons["home.tab.\(id)"]
-            XCTAssertTrue(tab.exists && tab.isHittable, "approved Home tab \(id) reachable")
+        for title in ["الرئيسية", "القرآن", "الأذكار", "القبلة", "المزيد"] {
+            let tab = app.tabBars.buttons[title]
+            XCTAssertTrue(tab.exists && tab.isHittable, "Home tab \(title) reachable")
         }
         openTab("القرآن")
         XCTAssertTrue(app.staticTexts["khatma.summary"].waitForExistence(timeout: 10))
@@ -765,9 +760,9 @@ final class WaqarUITests: XCTestCase {
         launch()
         let verseCard = app.buttons["home.dailyVerse"]
         reveal(verseCard)
-        // The card is the last Home row and scrolls under the floating tab bar, where XCTest
+        // The card is the last Home row and can scroll under the tab bar, where XCTest
         // still reports it hittable but the tap lands on the bar. Scroll it clear first.
-        let tabBar = app.descendants(matching: .any)["home.tabBar"]
+        let tabBar = app.tabBars.firstMatch
         var scrolls = 0
         while tabBar.exists && verseCard.frame.maxY > tabBar.frame.minY && scrolls < 5 {
             app.swipeUp()
@@ -840,9 +835,7 @@ final class WaqarUITests: XCTestCase {
             // The adhkar section holds full texts (Ayat al-Kursi, three surahs), so it needs more swipes.
             for _ in 0..<(item.tab == "الأذكار" ? 14 : 6) { app.swipeUp() }
             XCTAssertTrue(item.last.waitForExistence(timeout: 5), "\(item.tab) last content exists")
-            let activeBar = item.tab == "الرئيسية"
-                ? app.descendants(matching: .any)["home.tabBar"]
-                : app.tabBars.firstMatch
+            let activeBar = app.tabBars.firstMatch
             XCTAssertTrue(activeBar.exists, "navigation bar visible on \(item.tab)")
             XCTAssertLessThanOrEqual(item.last.frame.maxY, activeBar.frame.minY + 1,
                                      "\(item.tab): last content ends above the tab bar")
