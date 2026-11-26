@@ -525,8 +525,10 @@ struct PrayerRingView: View {
                     ring(sky.ring)
                     VStack(spacing: 0) {
                         Text(next.name).font(.system(size: 20, weight: .bold)).minimumScaleFactor(0.7)
-                        Countdown(to: next.time, font: .system(size: 11))
-                            .multilineTextAlignment(.center)
+                        // Owner report 2026-11-26: the time sat right of centre (the timer was
+                        // leading-aligned in its reserved width, which is the right side in Arabic).
+                        Countdown(to: next.time, font: .system(size: 11), alignment: .center)
+                            .frame(maxWidth: .infinity)
                             .opacity(0.85)
                     }
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
