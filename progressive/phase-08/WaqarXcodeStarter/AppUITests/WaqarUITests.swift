@@ -201,25 +201,11 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.notifications"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["more.hijriCalendar"].exists, "the Hijri day card opens the calendar (D24)")
         XCTAssertTrue(app.buttons["settings.location"].exists, "prayer settings are listed in «المزيد» (D68)")
-        // D51: the nearby-mosques page exists, so «المزيد» links to it instead of marking it «قريبًا».
-        reveal(app.buttons["more.mosques"])
-        XCTAssertTrue(app.buttons["more.mosques"].exists, "nearby mosques is a working link")
+        XCTAssertFalse(app.buttons["more.mosques"].exists, "nearby mosques was removed (D144)")
         snapshot("05-more")
 
         openTab("الرئيسية")
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 10))
-    }
-
-    /// Native in-app discovery must open rather than sending the user to a generic Maps query.
-    /// The results themselves are network-dependent and are NOT asserted as always available.
-    func testHomeMosquesShortcutOpensNativeDiscovery() {
-        launch()
-        let tile = app.buttons["المساجد"]
-        reveal(tile)
-        tile.tap()
-        XCTAssertTrue(app.navigationBars["المساجد القريبة"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
-        snapshot("38-nearby-mosques")
     }
 
     func testHomeShortcutsAndSettingsButtonNavigate() {
@@ -1042,25 +1028,14 @@ final class WaqarUITests: XCTestCase {
         snapshot("22-reader-scrolled-xxxl")
     }
 
-    // MARK: - In-app nearby mosques from approved Home
+    // MARK: - Nearby mosques removed (D144)
 
-    /// Never assume a fixed set of local businesses or grant location permission in a test.
-    /// The page must exist and explain the city fallback honestly.
-    func testApprovedHomeMosquesShortcutOpensNativeSearch() {
+    /// The owner removed the feature: no «المساجد» tile on Home.
+    func testHomeHasNoNearbyMosquesShortcut() {
         launch()
-        let button = app.buttons["المساجد"]
-        reveal(button)
-        XCTAssertTrue(button.exists, "approved Home has a nearby-mosques shortcut")
-        button.tap()
-        XCTAssertTrue(app.navigationBars["المساجد القريبة"].waitForExistence(timeout: 10),
-                      "opens native WAQAR screen, not an external maps web search")
-        XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
-        XCTAssertTrue(app.buttons["اختيار المدينة"].exists ||
-                      app.descendants(matching: .any)["mosques.map"].waitForExistence(timeout: 20) ||
-                      app.descendants(matching: .any)["mosques.count"].exists ||
-                      app.staticTexts["تعذّر البحث"].exists ||
-                      app.staticTexts["ما لقينا مساجد مسجّلة هنا"].exists,
-                      "missing location, list, empty and network error are all handled")
+        XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["home.qibla"].exists || app.buttons["القبلة"].exists)
+        XCTAssertFalse(app.buttons["المساجد"].exists, "nearby mosques was removed (D144)")
     }
 
     // MARK: - Phase 07: widget deep links

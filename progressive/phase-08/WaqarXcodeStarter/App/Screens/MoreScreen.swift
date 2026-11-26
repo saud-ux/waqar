@@ -4,8 +4,8 @@ import WaqarPresentationCore
 
 /// More tab, layout «أ — مجموعات مرتبة» of docs/design-proposals/2026-11-10-more/ (owner,
 /// 2026-11-10, D51): the calendar leaf stays exactly as it is; below it the rows are grouped under
-/// «الصلاة», «المواسم والأماكن» and «التطبيق», with coloured icons, a working link to the nearby
-/// mosques, and the appearance as a segmented choice on the page itself. It develops:
+/// «الصلاة», «المواسم والأماكن» and «التطبيق», with coloured icons, and the appearance as a segmented
+/// choice on the page itself (the nearby-mosques link was removed in D144). It develops:
 /// More tab, design «ج — اليوم الهجري» (D24, 2026-11-03): the Hijri date as a calendar leaf (D25) that
 /// opens the Umm al-Qura calendar; the real settings follow as one compact list; features not built
 /// yet stay marked «قريبًا» (spec §22).
@@ -132,13 +132,6 @@ struct MoreScreen: View {
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.umrah")
-            divider
-            // The page exists and already opens from Home, so it is a real link here too.
-            NavigationLink { WaqarNearbyMosquesView() } label: {
-                row("المساجد القريبة", detail: "بحث بالموقع أو المدينة", symbol: "building.columns.fill",
-                    top: 0x58B0AC, bottom: 0x27727A)
-            }
-            .accessibilityIdentifier("more.mosques")
         }
         .buttonStyle(.plain)
         .waqarHorizonCard(radius: 22)
