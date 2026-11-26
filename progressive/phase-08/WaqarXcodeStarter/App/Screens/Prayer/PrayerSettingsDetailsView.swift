@@ -283,7 +283,7 @@ struct PrayerLocationSettingsView: View {
                     session.chooseLocation(allowAlways: false)
                 }
                 automaticRow(title: "دائمًا، للتحديث عند السفر",
-                             detail: "حسب ما يسمح به iOS",
+                             detail: nil,
                              selected: isAutomatic && session.locationAuthorization == .always,
                              id: "settings.locationAlways") {
                     session.chooseLocation(allowAlways: true)
@@ -307,7 +307,7 @@ struct PrayerLocationSettingsView: View {
         }
     }
 
-    private func automaticRow(title: String, detail: String, selected: Bool, id: String,
+    private func automaticRow(title: String, detail: String?, selected: Bool, id: String,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
@@ -325,7 +325,7 @@ struct PrayerLocationSettingsView: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(.bold))
-                    Text(detail).font(.caption).opacity(0.7)
+                    if let detail { Text(detail).font(.caption).opacity(0.7) }
                 }
                 Spacer(minLength: 0)
             }
