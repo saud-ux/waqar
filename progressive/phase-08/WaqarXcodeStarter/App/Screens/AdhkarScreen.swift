@@ -97,13 +97,13 @@ struct AdhkarScreen: View {
         }
     }
 
-    /// Tells the tab bar which dhikr «مشاركة» shares (D112): the one on screen, unless it is a Quran
-    /// passage, the closing page, or the after-prayer list before a prayer is chosen.
+    /// Tells the tab bar which dhikr «مشاركة» shares (D112): the one on screen, Quran passages included
+    /// since D133, unless it is the closing page or the after-prayer list before a prayer is chosen.
     private func publishShareItem() {
         let items = visibleItems(in: selected)
         let showing = selected != .afterPrayer || selectedPrayerContext != nil
         let current = currentID == Self.endID ? nil : (items.first { $0.id == currentID } ?? items.first)
-        router.adhkarShareItem = showing ? current.flatMap { WaqarShareContent.item(for: $0, section: selected) } : nil
+        router.adhkarShareItem = showing ? current.flatMap { WaqarShareContent.item(for: $0, section: selected, library: library) } : nil
     }
 
     /// Clears the in-memory counters and the per-section positions when the local day changes, so the
