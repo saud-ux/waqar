@@ -1,0 +1,57 @@
+<title>تصاميم «منذ» في شريط الصلوات</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&family=Rubik:wght@500;600;700&display=swap">
+<style>
+/* Layout: brief, then the current caption and four options; each shows the strip card after tapping a past time and an upcoming one. */
+:root{--ground:#EFEAE1;--fg:#22281F;--mut:#6A6459;--card:#FFFCF6;--ink:#25372B;--muted:#8A8273;--forest:#2E4B36;--gold:#A8803F;--line:#E8E0D0;--pick:#1F3A2E;--pick-on:#FFF9EE;
+ --text:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;--head:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;--num:"Rubik","IBM Plex Sans Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#121410;--fg:#EEE8DF;--mut:#ABA294;--card:#252F28;--ink:#F1EBDD;--muted:#B3AE9C;--forest:#D9B56E;--gold:#D9B56E;--line:#38433A;--pick:#D9B56E;--pick-on:#1C2620;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#121410;--fg:#EEE8DF;--mut:#ABA294;--card:#252F28;--ink:#F1EBDD;--muted:#B3AE9C;--forest:#D9B56E;--gold:#D9B56E;--line:#38433A;--pick:#D9B56E;--pick-on:#1C2620;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font-family:var(--text);line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:26px;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--head);font-size:clamp(24px,5vw,32px);margin:0}
+header p{max-width:70ch;color:var(--mut);margin:6px 0 0}
+section{display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font:700 17px var(--head);display:flex;gap:10px;align-items:center}
+h2 span{background:var(--pick);color:var(--pick-on);border-radius:9px;padding:0 11px;font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:4px}
+ul{margin:0;padding-inline-start:20px;color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:22px;padding:8px;box-shadow:0 6px 16px rgba(60,40,20,.08);max-width:420px}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.c{position:relative;text-align:center;padding:8px 0;border-radius:14px;color:var(--ink)}
+.c span{display:block;font-size:11px}.c b{display:block;font:600 14px var(--num)}
+.c.past{color:var(--muted)}
+.c.on{background:#2E4B36;color:#F4EEDF}
+.c.sel{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.c.on.sel{box-shadow:inset 0 0 0 2px #D9B56E}
+.c .fl{font:700 11.5px var(--num);color:var(--gold);white-space:nowrap}
+.c.on .fl{color:#E9CF94}
+.bub{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font:600 11px var(--text);padding:4px 9px;border-radius:9px;white-space:nowrap;z-index:2}
+.bub:before{content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.bub.gold{background:var(--gold);color:#fff}.bub.gold:before{border-bottom-color:var(--gold)}
+.card:has(.bub){padding-bottom:40px}
+.cap{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 4px}
+.row2{display:flex;align-items:baseline;gap:8px;padding:8px 10px 4px;border-top:1px solid var(--line);margin-top:6px;font-size:12px}
+.row2 .nm{font:700 13px var(--text);color:var(--ink)}
+.row2 .mid{color:var(--muted)}.row2 .mid b{font:600 12.5px var(--num);color:var(--ink)}
+.row2 .rel{margin-inline-start:auto;font-weight:600;color:var(--muted)}
+.gold{color:var(--gold)}
+.day{padding:12px 10px 4px}
+.bar{position:relative;height:4px;border-radius:2px;background:var(--line)}
+.bar .fill{position:absolute;right:0;top:0;bottom:0;border-radius:2px;background:linear-gradient(to left,var(--muted),var(--line));opacity:.5}
+.bar i{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;background:var(--muted);transform:translate(50%,-50%)}
+.bar i.s{width:11px;height:11px;background:var(--gold);box-shadow:0 0 0 3px var(--card)}
+.bar .now{position:absolute;top:-5px;width:2px;height:14px;background:#B5451F;transform:translateX(50%)}
+.dl{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+<header><h1>«منذ» في شريط الصلوات</h1><p>لما تضغط على وقت في الشريط يطلع سطر تحته. الحالي فيه مشكلتين: الفاصلة تطلع بالمكان الغلط («،الشروق»)، والمدة الطويلة مثل «منذ 12 ساعة و57 دقيقة» ما تفيد. هذي أربع طرق، كل وحدة بحالتين: صلاة فاتت وصلاة جاية.</p></header>
+<section><h2><span>الحالي</span></h2><div class="pair"><div><div class="lbl">ضغطت على صلاة فاتت</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past sel"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on"><span>العشاء</span><b>6:34</b></div></div><div class="cap">منذ 12 ساعة و57 دقيقة ،الشروق</div></div></div><div><div class="lbl">ضغطت على صلاة جاية</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on sel"><span>العشاء</span><b>6:34</b></div></div><div class="cap">بعد 34 دقيقة ،العشاء</div></div></div></div><ul><li>السطر مقلوب والفاصلة بمكان غلط.</li><li>المدة بالدقيقة حتى لو كانت 13 ساعة.</li></ul></section>
+<section><h2><span>أ</span>فقاعة تحت الوقت</h2><div class="pair"><div><div class="lbl">ضغطت على صلاة فاتت</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past sel"><span>الشروق</span><b>6:17</b><div class="bub">قبل 13 ساعة</div></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on"><span>العشاء</span><b>6:34</b></div></div></div></div><div><div class="lbl">ضغطت على صلاة جاية</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on sel"><span>العشاء</span><b>6:34</b><div class="bub gold">بعد 34 د</div></div></div></div></div></div><ul><li>فقاعة صغيرة تطلع تحت الوقت اللي ضغطته وتأشّر عليه.</li><li>المدة مختصرة: بالساعات إذا أكثر من ساعة، وبالدقائق إذا أقل.</li><li>الجاية ذهبية، والفايتة غامقة.</li></ul></section>
+<section><h2><span>ب</span>سطر مرتب</h2><div class="pair"><div><div class="lbl">ضغطت على صلاة فاتت</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past sel"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on"><span>العشاء</span><b>6:34</b></div></div><div class="row2"><span class="nm">الشروق</span><span class="mid">كان الساعة <b>6:17 ص</b></span><span class="rel">قبل 13 ساعة تقريبًا</span></div></div></div><div><div class="lbl">ضغطت على صلاة جاية</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on sel"><span>العشاء</span><b>6:34</b></div></div><div class="row2"><span class="nm">العشاء</span><span class="mid">الساعة <b>6:34 م</b></span><span class="rel gold">بعد 34 دقيقة</span></div></div></div></div><ul><li>تحت الشريط سطر من ثلاث أجزاء: الاسم، والوقت كامل بص/م، والمدة.</li><li>الفايتة: «كان الساعة 6:17 ص · قبل 13 ساعة تقريبًا».</li><li>الجاية: «الساعة 6:34 م · بعد 34 دقيقة» والمدة ذهبية.</li></ul></section>
+<section><h2><span>ج</span>خط اليوم</h2><div class="pair"><div><div class="lbl">ضغطت على صلاة فاتت</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past sel"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on"><span>العشاء</span><b>6:34</b></div></div><div class="day"><div class="bar"><div class="fill" style="width:18%"></div><i style="right:10%" class=""></i><i style="right:22%" class="s"></i><i style="right:46%" class=""></i><i style="right:60%" class=""></i><i style="right:70%" class=""></i><i style="right:78%" class=""></i><span class="now" style="right:82%"></span></div><div class="dl"><span>الشروق 6:17 ص · مرّ عليه 13 ساعة</span></div></div></div></div><div><div class="lbl">ضغطت على صلاة جاية</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on sel"><span>العشاء</span><b>6:34</b></div></div><div class="day"><div class="bar"><div class="fill" style="width:26%"></div><i style="right:10%" class=""></i><i style="right:22%" class=""></i><i style="right:46%" class=""></i><i style="right:60%" class=""></i><i style="right:70%" class=""></i><i style="right:78%" class="s"></i><span class="now" style="right:74%"></span></div><div class="dl"><span>العشاء 6:34 م · بعد 34 دقيقة</span></div></div></div></div></div><ul><li>تحت الشريط خط اليوم، فيه نقطة لكل وقت وخط أحمر للحين.</li><li>الوقت اللي ضغطته نقطته ذهبية، وتحت الخط سطر قصير.</li></ul></section>
+<section><h2><span>د</span>الوقت ينقلب</h2><div class="pair"><div><div class="lbl">ضغطت على صلاة فاتت</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past sel"><span>الشروق</span><b class="fl">قبل 13 س</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on"><span>العشاء</span><b>6:34</b></div></div></div></div><div><div class="lbl">ضغطت على صلاة جاية</div><div class="card"><div class="strip"><div class="c past"><span>الفجر</span><b>4:55</b></div><div class="c past"><span>الشروق</span><b>6:17</b></div><div class="c past"><span>الظهر</span><b>11:41</b></div><div class="c past"><span>العصر</span><b>2:44</b></div><div class="c past"><span>المغرب</span><b>5:04</b></div><div class="c on sel"><span>العشاء</span><b class="fl">بعد 34 د</b></div></div></div></div></div><ul><li>ما فيه سطر تحت. الوقت نفسه في المربع يتبدّل للمدة («قبل 13س» أو «بعد 34د»).</li><li>تضغط مرة ثانية يرجع الوقت. الأخف والأصغر.</li></ul></section>
+</div>

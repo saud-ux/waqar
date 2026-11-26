@@ -379,29 +379,76 @@ struct HomeScreen: View {
                         .frame(maxWidth: .infinity, minHeight: 60)
                         .background(entry.isNext ? C.forest : Color.clear,
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay {
+                            if selectedTimeID == entry.id {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(C.gold, lineWidth: entry.isNext ? 2 : 1.5)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
+                    // D131, option «أ»: a small bubble under the tapped time, pointing at it.
+                    .overlay(alignment: .bottom) {
+                        if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
+                            timeBubble(time).alignmentGuide(.bottom) { $0[.top] - 6 }
+                                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
+                        }
+                    }
+                    .zIndex(selectedTimeID == entry.id ? 1 : 0)
                     .disabled(entry.time == nil)
                     .accessibilityIdentifier("home.time.\(entry.id)")
                     .accessibilityLabel(entry.name)
                     .accessibilityValue(stripAccessibilityValue(entry))
                 }
             }
-            if let entry = entries.first(where: { $0.id == selectedTimeID }),
-               let time = entry.time {
-                TimelineView(.periodic(from: .now, by: 15)) { context in
-                    Text("\(entry.name)، \(Self.western(WaqarArabic.relativeTime(seconds: Int(time.timeIntervalSince(context.date)))))")
-                        .font(.caption)
-                        .foregroundStyle(C.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                        .accessibilityIdentifier("home.timeDetail")
+            // Room for the bubble under the row; at accessibility sizes (two columns) it sits here instead.
+            if let entry = entries.first(where: { $0.id == selectedTimeID }), let time = entry.time {
+                if typeSize.isAccessibilitySize {
+                    timeBubble(time).padding(.vertical, 4)
+                } else {
+                    Color.clear.frame(height: 30).accessibilityHidden(true)
                 }
             }
         }
         .padding(8)
         .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .shadow(color: C.shadow.opacity(0.12), radius: 10, y: 5)
+    }
+
+    /// «قبل 13 ساعة» / «بعد 34 د»: hours (rounded) beyond an hour, minutes under it. Upcoming is gold.
+    private func timeBubble(_ time: Date) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            let seconds = time.timeIntervalSince(context.date)
+            let upcoming = seconds >= 0
+            Text(Self.shortRelative(seconds))
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(upcoming ? Color.white : C.card)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay(alignment: .top) {
+                    Triangle().fill(upcoming ? C.gold : C.ink)
+                        .frame(width: 10, height: 5)
+                        .offset(y: -5)
+                }
+                .accessibilityIdentifier("home.timeDetail")
+        }
+    }
+
+    private static func shortRelative(_ seconds: Double) -> String {
+        let minutes = Int((abs(seconds) / 60).rounded())
+        guard minutes >= 1 else { return "الحين" }
+        let prefix = seconds >= 0 ? "بعد " : "قبل "
+        if minutes < 60 { return prefix + "\(minutes) د" }
+        let hours = Int((Double(minutes) / 60).rounded())
+        switch hours {
+        case 1: return prefix + "ساعة"
+        case 2: return prefix + "ساعتين"
+        case 3...10: return prefix + "\(hours) ساعات"
+        default: return prefix + "\(hours) ساعة"
+        }
     }
 
     private func stripAccessibilityValue(_ entry: WaqarDayTimeEntry) -> String {
@@ -1036,5 +1083,17 @@ private struct WaqarNextPrayerCountdown: View {
                 .foregroundStyle(C.heroInk.opacity(strong ? 0.75 : 0.55))
         }
         .frame(minWidth: 46)
+    }
+}
+
+/// The bubble's pointer, tip up.
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            p.closeSubpath()
+        }
     }
 }
