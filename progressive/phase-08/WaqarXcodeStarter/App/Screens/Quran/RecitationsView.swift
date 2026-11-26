@@ -699,19 +699,15 @@ struct RecitationsView: View {
                         Text(statusLine(track)).font(.caption).opacity(0.8)
                     }
                 }
+                // D135, option «د» made compact (owner, 2026-11-26): one row of five — previous surah,
+                // 5 s back, play, 5 s forward, next surah — and under it two small labelled pills,
+                // repeat and the sleep timer, so the verses get the room.
                 HStack {
-                    Button { repeatOne.toggle() } label: {
-                        Image(systemName: repeatOne ? "repeat.1" : "repeat").frame(width: 44, height: 44)
-                    }
-                    .foregroundStyle(repeatOne ? Color(hex: 0xD9B56E) : P.onHero)
-                    .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
-                    Spacer()
-                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 40, height: 44) }
+                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 40, height: 40) }
                         .accessibilityLabel("السورة السابقة")
                     Spacer(minLength: 0)
-                    // Five seconds back and forward (owner, 2026-11-26), beside play.
                     Button { player.seek(to: player.position - 5) } label: {
-                        Image(systemName: "gobackward.5").frame(width: 40, height: 44)
+                        Image(systemName: "gobackward.5").frame(width: 40, height: 40)
                     }
                     .disabled(player.duration <= 0)
                     .accessibilityLabel("رجوع ٥ ثوانٍ")
@@ -725,34 +721,37 @@ struct RecitationsView: View {
                         }
                     } label: {
                         Image(systemName: player.state == .paused || player.state == .finished ? "play.fill" : "pause.fill")
-                            .font(.title2)
+                            .font(.title3)
                             .foregroundStyle(P.heroBottom)
-                            .frame(width: 62, height: 62)
+                            .frame(width: 54, height: 54)
                             .background(Color(hex: 0xFFF9EC), in: Circle())
                     }
                     .accessibilityLabel(player.state == .paused ? "متابعة" : "إيقاف مؤقت")
                     Spacer(minLength: 0)
                     Button { player.seek(to: player.position + 5) } label: {
-                        Image(systemName: "goforward.5").frame(width: 40, height: 44)
+                        Image(systemName: "goforward.5").frame(width: 40, height: 40)
                     }
                     .disabled(player.duration <= 0)
                     .accessibilityLabel("تقديم ٥ ثوانٍ")
                     .accessibilityIdentifier("player.forward5")
                     Spacer(minLength: 0)
-                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 40, height: 44) }
+                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 40, height: 40) }
                         .accessibilityLabel("السورة التالية")
-                    Spacer()
-                    Button { setSleep(sleep.next) } label: {
-                        Image(systemName: sleep == .off ? "moon" : "moon.fill").frame(width: 44, height: 44)
-                    }
-                    .foregroundStyle(sleep == .off ? P.onHero : Color(hex: 0xD9B56E))
-                    .accessibilityLabel("مؤقت الإيقاف")
-                    .accessibilityValue(sleep == .off ? "متوقف" : sleep.label)
                 }
                 .font(.title3)
+                .padding(.horizontal, 6)
                 .environment(\.layoutDirection, .leftToRight)
-                if sleep != .off {
-                    Text("يتوقف بعد " + sleep.label).font(.caption).opacity(0.8)
+                HStack(spacing: 10) {
+                    playerPill(repeatOne ? "تكرار السورة" : "تكرار", symbol: repeatOne ? "repeat.1" : "repeat", on: repeatOne) {
+                        repeatOne.toggle()
+                    }
+                    .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
+                    playerPill(sleep == .off ? "مؤقت" : "يتوقف بعد " + sleep.label,
+                               symbol: sleep == .off ? "moon" : "moon.fill", on: sleep != .off) {
+                        setSleep(sleep.next)
+                    }
+                    .accessibilityLabel("مؤقت الإيقاف")
+                    .accessibilityValue(sleep == .off ? "متوقف" : sleep.label)
                 }
                 Spacer(minLength: 0)
         }
@@ -962,6 +961,19 @@ struct RecitationsView: View {
             guard player.duration > 0 else { return name }
             return name + " · " + clock(player.position) + " / " + clock(player.duration)
         }
+    }
+
+    /// A small labelled pill under the transport row (repeat, sleep timer); gold when on.
+    private func playerPill(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(on ? Color(hex: 0xD9B56E) : P.onHero)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.white.opacity(on ? 0.16 : 0.10), in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func clock(_ seconds: Double) -> String {
