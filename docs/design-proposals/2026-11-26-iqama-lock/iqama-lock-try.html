@@ -1,0 +1,235 @@
+<title>مواعيد الإقامة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&family=Rubik:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: one lock-screen page (option «ب»): date, big iqama clock, Waqar notification, prayer name with page dots, and round − / + buttons with the reminder switch between them. On wide screens it sits in a phone frame. */
+:root{
+  --wall1:#F8F0DF; --wall2:#EAD8B6; --ink:#1E2E25; --muted:#6E6556; --gold:#A8803F; --deep:#1F3A2E;
+  --glass:rgba(255,255,255,.55); --glass-b:rgba(255,255,255,.8); --note:rgba(255,255,255,.86);
+  --ground:#E4DED3; --off:#CFC7B7;
+  --text:"IBM Plex Sans Arabic","SF Arabic","Geeza Pro",system-ui,sans-serif;
+  --head:"Noto Kufi Arabic","IBM Plex Sans Arabic",sans-serif;
+  --num:"Rubik","IBM Plex Sans Arabic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --wall1:#1C2620; --wall2:#2C2A1F; --ink:#F1EBDD; --muted:#B8AE9B; --gold:#D9B56E; --deep:#D9B56E;
+  --glass:rgba(255,255,255,.10); --glass-b:rgba(255,255,255,.18); --note:rgba(40,44,38,.88); --ground:#0F120F; --off:#4A4A40; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --wall1:#1C2620; --wall2:#2C2A1F; --ink:#F1EBDD; --muted:#B8AE9B; --gold:#D9B56E; --deep:#D9B56E;
+  --glass:rgba(255,255,255,.10); --glass-b:rgba(255,255,255,.18); --note:rgba(40,44,38,.88); --ground:#0F120F; --off:#4A4A40; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--ground);color:var(--ink);font-family:var(--text);display:flex;justify-content:center;align-items:center;overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.phone{position:relative;width:100%;height:100%;background:linear-gradient(var(--wall1),var(--wall2));display:flex;flex-direction:column;overflow:hidden;
+  user-select:none;-webkit-user-select:none;touch-action:pan-y}
+@media (min-width:600px) and (min-height:700px){
+  .phone{width:390px;height:min(844px,calc(100% - 40px));border-radius:48px;border:9px solid #1B1A18;box-shadow:0 24px 60px rgba(30,20,10,.3)}
+}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top h1{margin:0;font:700 17px var(--head)}
+.rb{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-b);display:grid;place-items:center;color:var(--ink);cursor:pointer;font:inherit}
+.rb svg{width:20px;height:20px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px 16px 0;gap:6px;transition:transform .25s ease,opacity .25s}
+.stage.drag{transition:none}
+.date{font:600 16px var(--text);color:var(--muted)}
+.clock{font:800 92px/1 var(--num);letter-spacing:-2px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px;transition:opacity .2s}
+.clock small{font-size:42px;letter-spacing:0}
+.sub{font:600 14px var(--text);color:var(--gold);text-align:center;min-height:22px}
+.off .clock{opacity:.35}
+.off .sub{color:var(--muted)}
+.note{margin-top:14px;width:100%;max-width:380px;display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--note);border-radius:22px;box-shadow:0 4px 16px rgba(60,40,10,.10);cursor:pointer;border:0;font:inherit;color:inherit;text-align:start}
+.note .ic{width:38px;height:38px;border-radius:10px;background:#FBF6EA;border:1px solid #E1D6BF;display:grid;place-items:center;flex:none}
+.note .ic svg{width:22px;height:22px}
+.note b{display:block;font:700 15px var(--text)}
+.note span.m{font-size:13px;color:var(--muted)}
+.note .t{font:500 12px var(--num);color:var(--muted);align-self:flex-start}
+.note.empty{background:transparent;border:1.5px dashed var(--off);box-shadow:none;justify-content:center;color:var(--muted);font-size:13px;cursor:default}
+.hint{font-size:12px;color:var(--muted);min-height:18px}
+.pager{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:8px}
+.pname{font:700 22px var(--head)}
+.dots{display:flex;gap:7px}
+.dots button{width:8px;height:8px;border-radius:4px;border:0;padding:0;background:var(--off);cursor:pointer;transition:width .2s}
+.dots button.on{background:var(--ink);width:22px}
+.swipehint{font-size:12px;color:var(--muted)}
+.bottom{display:flex;align-items:center;justify-content:space-between;padding:10px 28px calc(26px + env(safe-area-inset-bottom,0px))}
+.cbtn{width:62px;height:62px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-b);display:grid;place-items:center;color:var(--ink);cursor:pointer;font:600 30px var(--num);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .1s}
+.cbtn:active{transform:scale(.92)}
+.cbtn:disabled{opacity:.35}
+.sw{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-b);font:600 14px var(--text);cursor:pointer;color:var(--ink)}
+.tg{width:46px;height:28px;border-radius:14px;background:var(--off);position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .2s}
+.sw[aria-checked="true"] .tg{background:var(--gold)}
+.sw[aria-checked="true"] .tg::after{right:21px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.handle{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:var(--ink);opacity:.8}
+/* banner */
+.banner{position:absolute;top:10px;left:10px;right:10px;z-index:20;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--note);
+  box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.banner.show{transform:translateY(0)}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--wall1);border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .28s ease;display:flex;flex-direction:column;gap:12px}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--off);margin:0 auto 4px}
+.sheet h2{margin:0;font:700 16px var(--head)}
+.seg{display:flex;background:var(--glass);border:1px solid var(--glass-b);border-radius:14px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;font:600 14px var(--text);padding:9px 0;border-radius:11px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--deep);color:var(--wall1)}
+.item{display:flex;align-items:center;gap:10px;border:0;background:var(--glass);border-radius:14px;padding:12px 14px;font:600 15px var(--text);color:var(--ink);cursor:pointer;text-align:start}
+.item small{display:block;font:400 12px var(--text);color:var(--muted)}
+.label{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="phone" id="phone" dir="rtl" lang="ar">
+  <div class="banner" id="banner" role="status" aria-live="polite">
+    <span class="ic" style="width:38px;height:38px;border-radius:10px;background:#FBF6EA;border:1px solid #E1D6BF;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F3A2E" stroke-width="1.6"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/></svg></span>
+    <div style="flex:1"><div style="font-size:11px;color:var(--muted)">وقار · الآن</div><b id="bTitle" style="font:700 15px var(--text)"></b><div style="font-size:13px;color:var(--muted)">حان موعد إقامة الصلاة</div></div>
+  </div>
+
+  <div class="top">
+    <button class="rb" type="button" aria-label="رجوع" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <h1>مواعيد الإقامة</h1>
+    <button class="rb" type="button" aria-label="خيارات" id="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="date" id="date"></div>
+    <div class="clock" id="clock" aria-live="polite"></div>
+    <div class="sub" id="sub"></div>
+    <div id="noteBox" style="width:100%;display:flex;justify-content:center"></div>
+    <div class="hint" id="hint"></div>
+    <div class="pager">
+      <div class="pname" id="pname"></div>
+      <div class="dots" id="dots" role="tablist" aria-label="الصلاة"></div>
+      <div class="swipehint">اسحب يمين ويسار لتغيير الصلاة</div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <button class="cbtn" type="button" id="minus" aria-label="أنقص دقيقة">−</button>
+    <button class="sw" type="button" role="switch" id="toggle" aria-checked="true">التذكير <span class="tg"></span></button>
+    <button class="cbtn" type="button" id="plus" aria-label="زد دقيقة">+</button>
+  </div>
+  <div class="handle"></div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="خيارات الإقامة">
+    <div class="grab"></div>
+    <h2 id="sheetTitle"></h2>
+    <div class="label">طريقة الإقامة</div>
+    <div class="seg" id="mode">
+      <button type="button" data-m="after">بعد الأذان</button>
+      <button type="button" data-m="fixed">وقت ثابت</button>
+    </div>
+    <button class="item" type="button" id="tryIt">جرّب الإشعار الآن<small>يطلع لك إشعار الإقامة كأنه وصل</small></button>
+    <button class="item" type="button" id="reset">رجّع الأوقات الافتراضية<small>لكل الصلوات</small></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Adhan times (illustrative, Riyadh 26 Nov) in minutes since midnight
+  const P=[
+    {key:"fajr",name:"الفجر",adhan:4*60+55,def:20},
+    {key:"dhuhr",name:"الظهر",adhan:11*60+41,def:5},
+    {key:"asr",name:"العصر",adhan:14*60+44,def:5},
+    {key:"maghrib",name:"المغرب",adhan:17*60+4,def:10},
+    {key:"isha",name:"العشاء",adhan:18*60+34,def:5},
+  ];
+  const fresh=()=>P.map(p=>({on:true,mode:"after",mins:p.def,fixed:p.adhan+p.def}));
+  let S, idx=4;
+  try{ S=JSON.parse(localStorage.getItem("iqama-try")) }catch(e){}
+  if(!Array.isArray(S)||S.length!==5) S=fresh();
+  const save=()=>{try{localStorage.setItem("iqama-try",JSON.stringify(S))}catch(e){}};
+
+  const $=id=>document.getElementById(id);
+  const fmt=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const ap=h<12?"ص":"م";h=h%12||12;return {t:h+":"+String(mm).padStart(2,"0"),ap}};
+  const iq=i=>S[i].mode==="after"?P[i].adhan+S[i].mins:S[i].fixed;
+  const minsWord=n=>n===1?"دقيقة":n===2?"دقيقتين":n<=10?n+" دقائق":n+" دقيقة";
+  const d=new Date(); $("date").textContent=d.toLocaleDateString("ar-SA-u-nu-latn-ca-gregory",{weekday:"long",day:"numeric",month:"long"});
+
+  const bell='<svg viewBox="0 0 24 24" fill="none" stroke="#1F3A2E" stroke-width="1.6"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/></svg>';
+  $("dots").innerHTML=P.map((p,i)=>`<button type="button" role="tab" aria-label="${p.name}" data-i="${i}"></button>`).join("");
+
+  function render(){
+    const s=S[idx],p=P[idx],t=fmt(iq(idx)),a=fmt(p.adhan);
+    $("stage").classList.toggle("off",!s.on);
+    $("clock").innerHTML=`${t.t}<small>${t.ap}</small>`;
+    $("sub").textContent=!s.on?`تذكير إقامة ${p.name} مطفي`
+      : s.mode==="after"?`إقامة ${p.name} · بعد الأذان بـ ${minsWord(s.mins)}`
+      : `إقامة ${p.name} · وقت ثابت (الأذان ${a.t} ${a.ap})`;
+    $("noteBox").innerHTML=s.on
+      ? `<button class="note" type="button" id="note"><span class="ic">${bell}</span><span style="flex:1"><span class="m" style="font-size:11px">وقار</span><b>إقامة صلاة ${p.name}</b><span class="m">حان موعد إقامة الصلاة</span></span><span class="t">${t.t} ${t.ap}</span></button>`
+      : `<div class="note empty">ما بيوصلك إشعار لإقامة ${p.name}</div>`;
+    $("hint").textContent=s.on?"اضغط على الإشعار لتجربته":"";
+    const n=$("note"); if(n) n.onclick=tryNote;
+    $("pname").textContent=p.name;
+    [...$("dots").children].forEach((b,i)=>{b.classList.toggle("on",i===idx);b.setAttribute("aria-selected",i===idx)});
+    $("toggle").setAttribute("aria-checked",s.on);
+    const step=s.mode==="after"?"دقيقة":"دقيقة من الوقت الثابت";
+    $("minus").setAttribute("aria-label","أنقص "+step); $("plus").setAttribute("aria-label","زد "+step);
+    $("minus").disabled=!s.on||(s.mode==="after"?s.mins<=1:s.fixed<=p.adhan+1);
+    $("plus").disabled=!s.on||(s.mode==="after"?s.mins>=45:s.fixed>=p.adhan+120);
+    $("sheetTitle").textContent="إقامة "+p.name;
+    [...$("mode").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===s.mode));
+  }
+  function bump(dir){
+    const s=S[idx],p=P[idx]; if(!s.on) return;
+    if(s.mode==="after") s.mins=Math.min(45,Math.max(1,s.mins+dir));
+    else s.fixed=Math.min(p.adhan+120,Math.max(p.adhan+1,s.fixed+dir));
+    save(); render();
+  }
+  // press and hold repeats
+  [["minus",-1],["plus",1]].forEach(([id,dir])=>{
+    const b=$(id); let t1,t2;
+    const stop=()=>{clearTimeout(t1);clearInterval(t2)};
+    b.addEventListener("pointerdown",e=>{e.preventDefault();bump(dir);t1=setTimeout(()=>{t2=setInterval(()=>bump(dir),90)},400)});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stop));
+    b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();bump(dir)}});
+  });
+  $("toggle").onclick=()=>{S[idx].on=!S[idx].on;save();render()};
+  $("dots").onclick=e=>{const b=e.target.closest("button");if(b){go(+b.dataset.i-idx)}};
+
+  // swipe between prayers: in RTL the next prayer sits to the left, so drag right to reach it
+  const stage=$("stage"); let x0=null,dx=0;
+  function go(step){
+    const n=idx+step; if(n<0||n>4){ stage.style.transform=""; return; }
+    stage.style.opacity="0"; stage.style.transform=`translateX(${step>0?40:-40}px)`;
+    setTimeout(()=>{idx=n;render();stage.classList.add("drag");stage.style.transform=`translateX(${step>0?-40:40}px)`;
+      requestAnimationFrame(()=>{stage.classList.remove("drag");stage.style.transform="";stage.style.opacity="1"})},160);
+  }
+  let dragged=false;
+  stage.addEventListener("pointerdown",e=>{if(e.target.closest(".dots"))return;x0=e.clientX;dx=0;dragged=false;stage.classList.add("drag")});
+  // a swipe that starts on the notification must not also trigger it
+  stage.addEventListener("click",e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+  window.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>10)dragged=true;stage.style.transform=`translateX(${dx*.5}px)`});
+  window.addEventListener("pointerup",()=>{if(x0===null)return;stage.classList.remove("drag");x0=null;
+    if(Math.abs(dx)>50) go(dx>0?1:-1); else stage.style.transform="";});
+  document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(1);if(e.key==="ArrowRight")go(-1)});
+
+  // notification preview
+  let bt;
+  function tryNote(){
+    if(!S[idx].on) return;
+    closeSheet();
+    $("bTitle").textContent="إقامة صلاة "+P[idx].name;
+    $("banner").classList.add("show"); clearTimeout(bt); bt=setTimeout(()=>$("banner").classList.remove("show"),2800);
+  }
+  $("banner").onclick=()=>$("banner").classList.remove("show");
+
+  // ⋯ sheet
+  const openSheet=()=>{$("sheet").classList.add("show");$("scrim").classList.add("show")};
+  function closeSheet(){$("sheet").classList.remove("show");$("scrim").classList.remove("show")}
+  $("more").onclick=openSheet; $("scrim").onclick=closeSheet;
+  $("mode").onclick=e=>{const b=e.target.closest("button"); if(!b) return; const s=S[idx];
+    if(b.dataset.m==="fixed"&&s.mode!=="fixed") s.fixed=iq(idx);
+    if(b.dataset.m==="after"&&s.mode!=="after") s.mins=Math.min(45,Math.max(1,s.fixed-P[idx].adhan));
+    s.mode=b.dataset.m; save(); render();};
+  $("tryIt").onclick=tryNote;
+  $("reset").onclick=()=>{S=fresh();save();render();closeSheet()};
+  $("back").onclick=()=>{};
+  render();
+})();
+</script>

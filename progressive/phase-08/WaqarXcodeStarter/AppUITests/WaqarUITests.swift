@@ -926,7 +926,7 @@ final class WaqarUITests: XCTestCase {
         let iqama = app.buttons["notice.iqamaSettings"]
         reveal(iqama)
         iqama.tap()
-        // D77: one prayer at a time; its chip shows its switch.
+        // D125: one prayer at a time, chosen by swiping or its page dot; the switch sits at the bottom.
         let fajrChip = app.buttons["iqama.prayer.fajr"]
         XCTAssertTrue(fajrChip.waitForExistence(timeout: 10))
         fajrChip.tap()
