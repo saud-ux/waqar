@@ -134,19 +134,17 @@ struct WaqarNearbyMosquesView: View {
         }
     }
 
+    /// The page title lives only in the navigation bar (owner, 2026-11-26: it was shown twice);
+    /// this row only says which city the search is around.
     private var header: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "building.columns.fill")
-                .font(.title3)
-                .foregroundStyle(P.onAccent)
-                .frame(width: 46, height: 46)
-                .background(P.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        HStack(spacing: 8) {
+            Image(systemName: "mappin.and.ellipse")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(P.accent)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("المساجد القريبة").font(.title2.bold()).foregroundStyle(P.ink)
-                Text(chosenPlace?.cityName ?? "حدّد مدينتك لعرض المساجد")
-                    .font(.footnote).foregroundStyle(P.muted)
-            }
+            Text(chosenPlace?.cityName ?? "حدّد مدينتك لعرض المساجد")
+                .font(.headline)
+                .foregroundStyle(P.ink)
             Spacer(minLength: 8)
             Button { showCityPicker = true } label: {
                 Label("المدينة", systemImage: "location")
@@ -160,7 +158,7 @@ struct WaqarNearbyMosquesView: View {
             .accessibilityLabel("تغيير المدينة")
             .accessibilityIdentifier("mosques.changeCity")
         }
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
 
     @ViewBuilder private var content: some View {

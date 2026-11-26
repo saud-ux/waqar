@@ -217,7 +217,7 @@ final class WaqarUITests: XCTestCase {
         let tile = app.buttons["المساجد"]
         reveal(tile)
         tile.tap()
-        XCTAssertTrue(app.staticTexts["المساجد القريبة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["المساجد القريبة"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
         snapshot("38-nearby-mosques")
     }
