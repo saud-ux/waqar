@@ -390,7 +390,7 @@ struct HomeScreen: View {
                     // D131, option «أ»: a small bubble under the tapped time, pointing at it.
                     .overlay(alignment: .bottom) {
                         if selectedTimeID == entry.id, let time = entry.time, !typeSize.isAccessibilitySize {
-                            timeBubble(time).alignmentGuide(.bottom) { $0[.top] - 6 }
+                            timeBubble(time, name: entry.name).alignmentGuide(.bottom) { $0[.top] - 6 }
                                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
                         }
                     }
@@ -404,7 +404,7 @@ struct HomeScreen: View {
             // Room for the bubble under the row; at accessibility sizes (two columns) it sits here instead.
             if let entry = entries.first(where: { $0.id == selectedTimeID }), let time = entry.time {
                 if typeSize.isAccessibilitySize {
-                    timeBubble(time).padding(.vertical, 4)
+                    timeBubble(time, name: entry.name).padding(.vertical, 4)
                 } else {
                     Color.clear.frame(height: 30).accessibilityHidden(true)
                 }
@@ -416,7 +416,7 @@ struct HomeScreen: View {
     }
 
     /// «قبل 13 ساعة» / «بعد 34 د»: hours (rounded) beyond an hour, minutes under it. Upcoming is gold.
-    private func timeBubble(_ time: Date) -> some View {
+    private func timeBubble(_ time: Date, name: String) -> some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let seconds = time.timeIntervalSince(context.date)
             let upcoming = seconds >= 0
@@ -433,6 +433,7 @@ struct HomeScreen: View {
                         .frame(width: 10, height: 5)
                         .offset(y: -5)
                 }
+                .accessibilityLabel(name + "، " + Self.shortRelative(seconds))
                 .accessibilityIdentifier("home.timeDetail")
         }
     }

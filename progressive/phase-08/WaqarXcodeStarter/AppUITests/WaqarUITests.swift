@@ -890,14 +890,15 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element("next.prayerName").waitForExistence(timeout: 10))
         XCTAssertTrue(plain(element("home.city").label).contains("جدة"))
         snapshot("17-home-countdown")
-        // Tapping a day time shows how long until it («بعد») or since it («منذ»); tapping again hides it.
+        // Tapping a day time shows how long until it («بعد») or since it («قبل»); tapping again hides it.
         let dhuhr = app.buttons["home.time.dhuhr"]
         reveal(dhuhr)
         dhuhr.tap()
         let detail = element("home.timeDetail")
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "tapped time shows its distance from now")
         let detailLabel = plain(detail.label)
-        XCTAssertTrue(detailLabel.hasPrefix("الظهر، بعد") || detailLabel.hasPrefix("الظهر، منذ"), detailLabel)
+        // D131: the bubble reads «الظهر، بعد 34 د», «الظهر، قبل 3 ساعات» or «الظهر، الحين».
+        XCTAssertTrue(["الظهر، بعد", "الظهر، قبل", "الظهر، الحين"].contains { detailLabel.hasPrefix($0) }, detailLabel)
         snapshot("18-home-time-detail")
         dhuhr.tap()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "second tap hides it")
