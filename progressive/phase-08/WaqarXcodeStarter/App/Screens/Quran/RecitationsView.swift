@@ -706,9 +706,17 @@ struct RecitationsView: View {
                     .foregroundStyle(repeatOne ? Color(hex: 0xD9B56E) : P.onHero)
                     .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
                     Spacer()
-                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 44, height: 44) }
+                    Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 40, height: 44) }
                         .accessibilityLabel("السورة السابقة")
-                    Spacer()
+                    Spacer(minLength: 0)
+                    // Five seconds back and forward (owner, 2026-11-26), beside play.
+                    Button { player.seek(to: player.position - 5) } label: {
+                        Image(systemName: "gobackward.5").frame(width: 40, height: 44)
+                    }
+                    .disabled(player.duration <= 0)
+                    .accessibilityLabel("رجوع ٥ ثوانٍ")
+                    .accessibilityIdentifier("player.back5")
+                    Spacer(minLength: 0)
                     Button {
                         switch player.state {
                         case .paused: player.resume()
@@ -719,12 +727,19 @@ struct RecitationsView: View {
                         Image(systemName: player.state == .paused || player.state == .finished ? "play.fill" : "pause.fill")
                             .font(.title2)
                             .foregroundStyle(P.heroBottom)
-                            .frame(width: 66, height: 66)
+                            .frame(width: 62, height: 62)
                             .background(Color(hex: 0xFFF9EC), in: Circle())
                     }
                     .accessibilityLabel(player.state == .paused ? "متابعة" : "إيقاف مؤقت")
-                    Spacer()
-                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 44, height: 44) }
+                    Spacer(minLength: 0)
+                    Button { player.seek(to: player.position + 5) } label: {
+                        Image(systemName: "goforward.5").frame(width: 40, height: 44)
+                    }
+                    .disabled(player.duration <= 0)
+                    .accessibilityLabel("تقديم ٥ ثوانٍ")
+                    .accessibilityIdentifier("player.forward5")
+                    Spacer(minLength: 0)
+                    Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 40, height: 44) }
                         .accessibilityLabel("السورة التالية")
                     Spacer()
                     Button { setSleep(sleep.next) } label: {
