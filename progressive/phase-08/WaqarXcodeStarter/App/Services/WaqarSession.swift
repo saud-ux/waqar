@@ -611,14 +611,9 @@ final class WaqarSession: ObservableObject {
         Task { await rescheduleNotifications() }
     }
 
-    /// Replaces WAQAR's pending notifications with a plan built from verified, current days only.
-    /// Without permission or without a verified schedule, every pending WAQAR reminder is removed.
-    func rescheduleNotifications() async {
-        guard notificationAuthorization.allowsScheduling, let zone = place?.timeZone, !days.isEmpty else {
-            await notifications.removeWaqarPending()
-            scheduledNoticeCount = 0
-            return
-        }
+    /// The preferences every plan is built from: the scheduled one and the one the notifications
+    /// screen shows, so both always agree.
+    private func reminderPreferences() -> WaqarReminderPreferences {
         var prefs = WaqarReminderPreferences()
         // D32: «أذكار بعد الصلاة» is no longer offered or sent, even if it was turned on before,
         // and the adhan and iftar texts leave the city out.
@@ -635,6 +630,28 @@ final class WaqarSession: ObservableObject {
         if let position = readingPosition, let name = surahName(position.surahNumber) {
             prefs.quranResume = WaqarQuranResume(surah: name, page: position.pageNumber)
         }
+        return prefs
+    }
+
+    /// D128: the notices the current settings will send, soonest first, from the same planner as
+    /// the scheduled ones (nothing guessed). Empty without a verified schedule.
+    func plannedNotices(now: Date = Date()) -> [WaqarPlannedNotice] {
+        guard !days.isEmpty else { return [] }
+        return WaqarNoticePlanner().plan(days: days, preferences: reminderPreferences(),
+                                         notificationsAuthorized: true, now: now)
+            .filter { $0.date > now }
+            .sorted { $0.date < $1.date }
+    }
+
+    /// Replaces WAQAR's pending notifications with a plan built from verified, current days only.
+    /// Without permission or without a verified schedule, every pending WAQAR reminder is removed.
+    func rescheduleNotifications() async {
+        guard notificationAuthorization.allowsScheduling, let zone = place?.timeZone, !days.isEmpty else {
+            await notifications.removeWaqarPending()
+            scheduledNoticeCount = 0
+            return
+        }
+        let prefs = reminderPreferences()
         let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true, now: Date())
         do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone, adhanSound: adhanSound) }
         catch { errorMessage = "تعذّرت إعادة جدولة الإشعارات." }

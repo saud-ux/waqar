@@ -915,6 +915,16 @@ final class WaqarUITests: XCTestCase {
         snapshot("29-prayer-settings-approved-overview")
     }
 
+    /// D128: long-press the iqama tile on «التنبيهات», then «تحديد مواعيد الإقامة» in its settings.
+    private func openIqamaFromNotices() {
+        let tile = app.buttons["notice.iqama"]
+        XCTAssertTrue(tile.waitForExistence(timeout: 10), "iqama tile")
+        tile.press(forDuration: 0.8)
+        let link = app.buttons["notice.iqamaSettings"]
+        XCTAssertTrue(link.waitForExistence(timeout: 5), "iqama settings in the tile's sheet")
+        link.tap()
+    }
+
     /// Iqama stays off until configured; a configured reminder survives relaunch and can be removed.
     func testIqamaSettingPersistsAcrossRelaunch() {
         launch()
@@ -923,9 +933,8 @@ final class WaqarUITests: XCTestCase {
         let notices = app.buttons["more.notifications"]
         reveal(notices)
         notices.tap()
-        let iqama = app.buttons["notice.iqamaSettings"]
-        reveal(iqama)
-        iqama.tap()
+        // D128: the iqama tile's long press opens its settings, which lead to «مواعيد الإقامة».
+        openIqamaFromNotices()
         // D125: one prayer at a time, chosen by swiping or its page dot; the switch sits at the bottom.
         let fajrChip = app.buttons["iqama.prayer.fajr"]
         XCTAssertTrue(fajrChip.waitForExistence(timeout: 10))
@@ -943,8 +952,7 @@ final class WaqarUITests: XCTestCase {
         openTab("المزيد")
         reveal(app.buttons["more.notifications"])
         app.buttons["more.notifications"].tap()
-        reveal(app.buttons["notice.iqamaSettings"])
-        app.buttons["notice.iqamaSettings"].tap()
+        openIqamaFromNotices()
         XCTAssertTrue(app.buttons["iqama.prayer.fajr"].waitForExistence(timeout: 10))
         app.buttons["iqama.prayer.fajr"].tap()
         let restored = app.switches["iqama.toggle.fajr"]
@@ -965,9 +973,10 @@ final class WaqarUITests: XCTestCase {
         let status = element("notifications.status")
         XCTAssertTrue(status.waitForExistence(timeout: 10))
         XCTAssertEqual(plain(status.label), "لم يُطلب الإذن بعد.")
-        let adhan = app.switches["notice.adhan"]
+        // D128: each kind is a tile; its value says whether it is on.
+        let adhan = app.buttons["notice.adhan"]
         XCTAssertTrue(adhan.waitForExistence(timeout: 5))
-        XCTAssertEqual(adhan.value as? String, "0", "no category is enabled before permission")
+        XCTAssertEqual(adhan.value as? String, "متوقف", "no category is enabled before permission")
         snapshot("19-notification-settings")
     }
 
