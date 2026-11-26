@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CoreLocation
 import WaqarPrayerCore
 import WaqarPresentationCore
@@ -7,13 +8,16 @@ import WaqarPresentationCore
 /// OpenStreetMap (every place of worship tagged Muslim within 10 km of the place already chosen
 /// for prayer times), through the public Overpass API, in ONE request: far more complete than the
 /// ~25 places an Apple Maps search returns (D91). D140: distances from the phone's own fix when
-/// location is already allowed, a wider query, duplicate merging, and fallback Overpass servers. No map tiles are shown: each mosque is a row
-/// with its distance and the direction it lies in (a small arrow from north and «شمال شرق»…).
-/// «الاتجاهات» opens Google Maps or Waze. Never requests a second location permission, never
-/// invents a name, distance or hour. OSM credit (ODbL) lives in «الحقوق والتراخيص» (D64).
+/// location is already allowed, a wider query, duplicate merging, and fallback Overpass servers.
+/// D141: a MapLibre map (OpenFreeMap tiles, see WaqarMosqueMap) above the list, with a pin per
+/// mosque and the blue dot of the phone's exact position; each row also keeps its distance and
+/// the direction it lies in. «الاتجاهات» opens Google Maps or Waze. Location is asked for only
+/// when the user taps «موقعي». Never invents a name, distance or hour. OSM credit (ODbL) lives in
+/// «الحقوق والتراخيص» (D64).
 struct WaqarNearbyMosquesView: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var colorScheme
     @State private var results: [MosqueResult] = []
     @State private var loading = false
     @State private var errorMessage: String?
@@ -23,6 +27,10 @@ struct WaqarNearbyMosquesView: View {
     /// Where distances are measured from: the phone's own fix when iOS already allows it (D140).
     @State private var origin: MosqueOrigin = .savedPlace
     @StateObject private var fix = MosqueFixProvider()
+    /// Where the last search was centred: the map opens here.
+    @State private var centre: CLLocationCoordinate2D?
+    @State private var selectedID: String?
+    @State private var followToken = 0
 
     private typealias P = WaqarHorizonPalette
     private var chosenPlace: WaqarResolvedPlace? { session.place }
@@ -41,12 +49,22 @@ struct WaqarNearbyMosquesView: View {
         return base.filter { MosqueText.fold($0.name ?? "") .contains(needle) }
     }
 
+    private var selected: MosqueResult? {
+        guard let selectedID else { return nil }
+        return results.first { $0.id == selectedID }
+    }
+
     var body: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
                 if chosenPlace != nil {
+                    mapSection.id("map")
                     content
+                        .onChange(of: selectedID) { _, id in
+                            if id != nil { withAnimation(.easeInOut(duration: 0.3)) { reader.scrollTo("map", anchor: .top) } }
+                        }
                 } else {
                     WaqarEmptyState(symbol: "location.slash", title: "الموقع غير محدد",
                                     explanation: "اختر مدينتك أولًا من وقار. لن نطلب إذن الموقع تلقائيًا.")
@@ -58,12 +76,17 @@ struct WaqarNearbyMosquesView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        }
         .background(P.page.ignoresSafeArea())
         .navigationTitle("المساجد القريبة")
         .navigationBarTitleDisplayMode(.inline)
         // The Home art hides its own bar; a pushed discovery screen needs a visible back button.
         .toolbar(.visible, for: .navigationBar)
         .task(id: searchKey) { await search() }
+        // After the user allows location from «موقعي», search again around the exact position.
+        .onChange(of: fix.authorized) { _, allowed in
+            if allowed { Task { await search() } }
+        }
         .refreshable { await search() }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
@@ -72,6 +95,44 @@ struct WaqarNearbyMosquesView: View {
     }
 
     // MARK: Parts
+
+    /// The map with its «موقعي» button and the selected mosque's card over its lower edge.
+    @ViewBuilder private var mapSection: some View {
+        let start = centre ?? chosenPlace.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        if let start {
+            ZStack(alignment: .bottom) {
+                WaqarMosqueMap(mosques: showUnnamed ? results : named, centre: start, selectedID: $selectedID,
+                               showsUser: fix.authorized, followToken: followToken, dark: colorScheme == .dark)
+                    .frame(height: selected == nil ? 340 : 400)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .overlay(alignment: .topTrailing) {
+                        Button {
+                            if fix.authorized { followToken += 1 } else { fix.requestPermission() }
+                        } label: {
+                            Image(systemName: fix.authorized ? "location.fill" : "location")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(P.accent)
+                                .frame(width: 44, height: 44)
+                                .background(P.card, in: Circle())
+                                .shadow(color: P.shadow.opacity(0.18), radius: 6, y: 2)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(12)
+                        .accessibilityLabel("موقعي")
+                        .accessibilityHint(fix.authorized ? "يعيد الخريطة إلى موقعك" : "يطلب إذن الموقع لإظهار مكانك بالضبط")
+                        .accessibilityIdentifier("mosques.locate")
+                    }
+                if let selected {
+                    row(selected)
+                        .shadow(color: P.shadow.opacity(0.2), radius: 10, y: 3)
+                        .padding(10)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .accessibilityIdentifier("mosques.selected")
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: selectedID)
+        }
+    }
 
     private var header: some View {
         HStack(spacing: 12) {
@@ -230,6 +291,13 @@ struct WaqarNearbyMosquesView: View {
         }
         .padding(12)
         .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            if mosque.id == selectedID {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(P.gold, lineWidth: 1.5)
+            }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .onTapGesture { selectedID = mosque.id }
         .accessibilityElement(children: .contain)
         .accessibilityLabel((mosque.name ?? "مسجد بلا اسم") + "، " + mosque.distanceText + "، " + mosque.directionName)
         .accessibilityIdentifier("mosques.result")
@@ -284,6 +352,7 @@ struct WaqarNearbyMosquesView: View {
         } else {
             centre = CLLocation(latitude: place.latitude, longitude: place.longitude); origin = .savedPlace
         }
+        self.centre = centre.coordinate
         let around = "(around:\(Int(Self.radius)),\(centre.coordinate.latitude),\(centre.coordinate.longitude))"
         // Tagged Muslim places of worship, mosque buildings, and places of worship whose name says
         // مسجد/جامع but lack a religion tag (common in Saudi data). Universities are filtered later.
@@ -326,18 +395,41 @@ struct WaqarNearbyMosquesView: View {
 
 private enum MosqueOrigin { case device, savedPlace }
 
-/// One precise fix for distances, only when iOS ALREADY allows location (it never asks).
-/// Coordinates stay on the device: they go only into the Overpass query and are never logged.
+/// One precise fix for distances when iOS allows location. It asks for permission only when the
+/// user taps «موقعي» (D141). Coordinates stay on the device: they go only into the Overpass query
+/// and are never logged or stored.
 @MainActor
 private final class MosqueFixProvider: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var waiting: CheckedContinuation<CLLocation?, Never>?
     private var generation = 0
+    @Published private(set) var authorized = false
 
     override init() {
         super.init()
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        authorized = Self.allows(manager.authorizationStatus)
+    }
+
+    private static func allows(_ status: CLAuthorizationStatus) -> Bool {
+        status == .authorizedWhenInUse || status == .authorizedAlways
+    }
+
+    /// From the «موقعي» button only. After a denial iOS will not ask again: open Settings instead.
+    func requestPermission() {
+        switch manager.authorizationStatus {
+        case .notDetermined:
+            manager.requestWhenInUseAuthorization()
+        case .denied, .restricted:
+            if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+        default:
+            break
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        authorized = Self.allows(manager.authorizationStatus)
     }
 
     func currentLocation() async -> CLLocation? {
@@ -347,7 +439,7 @@ private final class MosqueFixProvider: NSObject, ObservableObject, @preconcurren
         }
         // A fix from the last two minutes is good enough and costs nothing.
         if let last = manager.location, -last.timestamp.timeIntervalSinceNow < 120,
-           (0...200).contains(last.horizontalAccuracy) {
+           (0...100).contains(last.horizontalAccuracy) {
             return last
         }
         finish(nil)
@@ -395,13 +487,13 @@ private struct OverpassResponse: Decodable {
 }
 
 private enum MosqueText {
-    /// For search: no harakat, alef forms and taa marbuta folded, lower case.
     /// «جامعة» (university) and similar are not mosques even when tagged as places of worship.
     static func isNotAMosque(_ name: String?) -> Bool {
         guard let name else { return false }
         return ["جامعة", "جامعه", "University", "university", "كنيسة", "معبد"].contains { name.contains($0) }
     }
 
+    /// For search: no harakat, alef forms and taa marbuta folded, lower case.
     static func fold(_ s: String) -> String {
         var t = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "ar"))
         for (a, b) in [("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي")] { t = t.replacingOccurrences(of: a, with: b) }
@@ -409,7 +501,8 @@ private enum MosqueText {
     }
 }
 
-private struct MosqueResult: Identifiable {
+/// One mosque from OpenStreetMap; shared with WaqarMosqueMap.
+struct MosqueResult: Identifiable {
     let id: String
     /// The Arabic name when tagged, else the local name; nil when the map has none (never invented).
     let name: String?
@@ -420,7 +513,7 @@ private struct MosqueResult: Identifiable {
     /// Degrees from north, clockwise, from the search centre.
     let bearing: Double
 
-    init?(_ element: OverpassResponse.Element, origin: CLLocation) {
+    fileprivate init?(_ element: OverpassResponse.Element, origin: CLLocation) {
         guard let lat = element.lat ?? element.center?.lat, let lon = element.lon ?? element.center?.lon else { return nil }
         let tags = element.tags ?? [:]
         let raw = tags["name:ar"] ?? tags["name"] ?? tags["official_name"] ?? tags["alt_name:ar"] ?? tags["alt_name"] ?? tags["name:en"]

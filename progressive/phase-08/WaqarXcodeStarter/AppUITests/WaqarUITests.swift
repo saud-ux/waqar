@@ -1056,11 +1056,11 @@ final class WaqarUITests: XCTestCase {
                       "opens native WAQAR screen, not an external maps web search")
         XCTAssertTrue(app.buttons["mosques.changeCity"].exists)
         XCTAssertTrue(app.buttons["اختيار المدينة"].exists ||
-                      app.descendants(matching: .any)["mosques.count"].waitForExistence(timeout: 20) ||
+                      app.descendants(matching: .any)["mosques.map"].waitForExistence(timeout: 20) ||
+                      app.descendants(matching: .any)["mosques.count"].exists ||
                       app.staticTexts["تعذّر البحث"].exists ||
                       app.staticTexts["ما لقينا مساجد مسجّلة هنا"].exists,
                       "missing location, list, empty and network error are all handled")
-        XCTAssertFalse(app.maps.firstMatch.exists, "no Apple Maps view on this page")
     }
 
     // MARK: - Phase 07: widget deep links

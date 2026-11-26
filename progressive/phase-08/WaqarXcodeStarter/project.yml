@@ -44,6 +44,10 @@ packages:
   Adhan:
     url: https://github.com/batoulapps/adhan-swift.git
     exactVersion: 1.5.0
+  # Nearby-mosques map (D141): MapLibre Native (BSD-2), OpenFreeMap tiles, no Apple Maps.
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution.git
+    exactVersion: 6.31.0
 targets:
   Waqar:
     type: application
@@ -70,6 +74,7 @@ targets:
     - package: WaqarPrayerCore
     - package: WaqarPresentationCore
     - package: Adhan
+    - package: MapLibre
     - package: WaqarQuranCore
     - package: WaqarAdhkarCore
     - package: WaqarAudioCatalogCore
