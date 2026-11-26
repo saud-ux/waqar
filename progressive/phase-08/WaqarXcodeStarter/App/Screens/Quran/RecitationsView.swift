@@ -259,38 +259,61 @@ struct RecitationsView: View {
         .accessibilityIdentifier("recitations.reciterCard")
     }
 
+    /// D137, option «ز» (owner, 2026-11-26): the reciter's own photo, blurred and darkened, as the
+    /// card's ground (like the full player); the photo itself sharp in the middle, the name, and one
+    /// gold button: «تابع: …» for the last surah, or «ابدأ الاستماع». «من الفاتحة» stays as a small
+    /// link only when the last surah is another one, so the card never shows two buttons that say the
+    /// same thing.
     private func fullHero(_ reciter: ResolvedReciter) -> some View {
         let last = lastSurah(for: reciter)
-        return HStack(spacing: 10) {
-            if let image = photo(reciter.ownerKey) {
+        let first = firstSurah(reciter)
+        let image = photo(reciter.ownerKey)
+        return VStack(spacing: 3) {
+            if let image {
                 image.resizable().scaledToFill()
-                    .frame(width: 100)
-                    .frame(maxHeight: .infinity)
-                    .clipped()
-                    // No fade mask (owner, 2026-11-26): in Arabic layout it darkened the photo's outer edge.
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
+                    .padding(.bottom, 5)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(reciter.nameArabic).font(.headline.weight(.bold))
-                Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
-                    .font(.caption).opacity(0.82)
-                HStack(spacing: 6) {
-                    if let last {
-                        heroButton("تابع: " + plainName(last), primary: true) { play(last) }
-                        heroButton("ابدأ من الفاتحة", primary: false) { play(firstSurah(reciter)) }
-                    } else {
-                        heroButton("ابدأ الاستماع", primary: true) { play(firstSurah(reciter)) }
+            Text(reciter.nameArabic).font(.title3.weight(.bold))
+            Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
+                .font(.caption).opacity(0.78)
+            if let last {
+                heroButton("تابع: " + plainName(last), primary: true) { play(last) }
+                    .padding(.top, 9)
+                if last != first {
+                    Button { play(first) } label: {
+                        Text("أو ابدأ من " + plainName(first))
+                            .font(.caption.weight(.semibold))
+                            .opacity(0.8)
+                            .frame(minHeight: 28)
                     }
+                    .buttonStyle(.plain)
                 }
+            } else {
+                heroButton("ابدأ الاستماع", primary: true) { play(first) }
+                    .padding(.top, 9)
             }
-            .padding(.vertical, 12)
-            .padding(.trailing, 12)
-            .padding(.leading, photo(reciter.ownerKey) == nil ? 12 : 0)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .multilineTextAlignment(.center)
         .foregroundStyle(P.onHero)
-        .frame(minHeight: 112)
-        .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background {
+            if let image {
+                image.resizable().scaledToFill()
+                    .blur(radius: 24)
+                    .brightness(-0.3)
+                    .saturation(1.15)
+                    .overlay(Color.black.opacity(0.12))
+            } else {
+                LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recitations.reciterCard")
