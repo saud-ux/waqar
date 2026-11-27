@@ -30,11 +30,16 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
         }
     }
 
-    /// D147: Rabat, 29 Oct 2026, against the Ministry of Habous table (UTC): Fajr 05:15, sunrise 06:41,
-    /// Dhuhr 12:16, Asr 15:14, Maghrib 17:42, Isha 18:57. Compared in UTC so the test does not depend
-    /// on the simulator's tzdata for Morocco.
-    func testMoroccoMatchesTheMinistryTableInRabat() throws {
-        let result = try XCTUnwrap(calculate(34.0209, -6.8416, "2026-10-29", zone: "Africa/Casablanca", method: .morocco))
+    /// D147: Rabat against the Ministry of Habous's own published table (habous.gov.ma,
+    /// horaires-2026-11, in GMT). On 1 Nov 2026: Fajr 05:17, sunrise 06:44, Dhuhr 12:16, Asr 15:12,
+    /// Maghrib 17:39, Isha 18:54. No prayer may be earlier than the table (sunrise not later); the
+    /// rules allow 1 minute late (Maghrib 3, sunrise 3 early). Compared in UTC so the test does not
+    /// depend on the simulator's tzdata for Morocco (GMT since 20 Sep 2026).
+    func testMoroccoNeverEarlierThanTheMinistryTableInRabat() throws {
+        let saved = WaqarAdhanSwiftAdapter.moroccoElevation
+        WaqarAdhanSwiftAdapter.moroccoElevation = { _ in 46 }   // GeoNames height of Rabat
+        defer { WaqarAdhanSwiftAdapter.moroccoElevation = saved }
+        let result = try XCTUnwrap(calculate(34.0132, -6.8326, "2026-11-01", zone: "Africa/Casablanca", method: .morocco))
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!
         func minutes(_ date: Date?) throws -> Int {
@@ -42,13 +47,14 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
             return parts.hour! * 60 + parts.minute!
         }
         func hm(_ h: Int, _ m: Int) -> Int { h * 60 + m }
-        XCTAssertEqual(try minutes(result.day.times[.fajr]), hm(5, 15), accuracy: 1)
-        XCTAssertEqual(try minutes(result.day.times[.dhuhr]), hm(12, 16), accuracy: 1)
-        XCTAssertEqual(try minutes(result.day.times[.asr]), hm(15, 14), accuracy: 1)
-        XCTAssertEqual(try minutes(result.day.times[.isha]), hm(18, 57), accuracy: 1)
-        // Precaution: sunrise never later and Maghrib never earlier than the ministry's.
-        XCTAssertLessThanOrEqual(try minutes(result.day.sunrise), hm(6, 41))
-        XCTAssertGreaterThanOrEqual(try minutes(result.day.times[.maghrib]), hm(17, 42))
+        for (prayer, table) in [(WaqarPrayer.fajr, hm(5, 17)), (.dhuhr, hm(12, 16)), (.asr, hm(15, 12)), (.isha, hm(18, 54))] {
+            let ours = try minutes(result.day.times[prayer])
+            XCTAssertTrue((table...table + 1).contains(ours), "\(prayer): \(ours) vs table \(table)")
+        }
+        let maghrib = try minutes(result.day.times[.maghrib])
+        XCTAssertTrue((hm(17, 39)...hm(17, 42)).contains(maghrib), "Maghrib never early: \(maghrib)")
+        let sunrise = try minutes(result.day.sunrise)
+        XCTAssertTrue((hm(6, 41)...hm(6, 44)).contains(sunrise), "sunrise never late: \(sunrise)")
     }
 
     func testHanafiAsrIsLaterThanStandard() throws {

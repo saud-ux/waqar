@@ -137,6 +137,7 @@ final class WaqarSession: ObservableObject {
         if let url = Bundle.main.url(forResource: "waqar_location_only_cities", withExtension: "json"),
            let data = try? Data(contentsOf: url) {
             locationOnlyCatalog = try? WaqarCityCatalog(data: data)
+            Self.installMoroccoElevation(data: data, catalog: locationOnlyCatalog)
         }
         restorePlace()
         recalculate()
@@ -256,8 +257,26 @@ final class WaqarSession: ObservableObject {
 
     /// Apple's geocoder gives the zone and name (needs network); offline, the nearest bundled city
     /// lends its zone. The device's own time zone is never substituted.
+    /// D147: Morocco's Maghrib and sunrise depend on the ground's height. The GPS altitude is used
+    /// when it is accurate, else the height of the nearest bundled Moroccan place (within 25 km).
+    nonisolated private static func installMoroccoElevation(data: Data, catalog: WaqarCityCatalog?) {
+        guard let catalog,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let table = json["elevation_m"] as? [String: Double] else { return }
+        WaqarAdhanSwiftAdapter.moroccoElevation = { point in
+            if let gps = WaqarAdhanSwiftAdapter.moroccoGPSAltitude,
+               gps.coordinates.distanceMeters(to: point) < 2000 { return gps.metres }
+            guard let near = catalog.nearest(to: point), near.distanceKm <= 25 else { return 0 }
+            return table[String(near.city.id)] ?? 0
+        }
+    }
+
     private func resolvePlace(for location: CLLocation) {
         let lat = location.coordinate.latitude, lon = location.coordinate.longitude
+        if location.verticalAccuracy > 0, location.verticalAccuracy <= 50,
+           let point = WaqarCoordinates(latitude: lat, longitude: lon) {
+            WaqarAdhanSwiftAdapter.moroccoGPSAltitude = (point, location.altitude)
+        }
         let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map { point in
             [cityCatalog, locationOnlyCatalog].compactMap { $0 }
                 .flatMap { $0.nearby(to: point, withinKm: WaqarTimeZoneResolver.searchRadiusKm) }
