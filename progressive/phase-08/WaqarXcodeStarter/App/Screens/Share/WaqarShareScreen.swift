@@ -417,26 +417,21 @@ struct WaqarShareScreen: View {
     private func dock(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
         let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
                                   textShift: WaqarShareCard.clampedShift(textShift, brand: brand))
-        return HStack(spacing: 10) {
+        // One row of labelled round buttons, like the iOS share sheet (owner, 2026-11-27, D151):
+        // Snapchat, Instagram Story (each only when installed), share, save, copy.
+        return HStack(alignment: .top, spacing: 4) {
             // D148: Snapchat's Preview screen through Creative Kit Lite, when Snapchat is installed.
             if WaqarSnapchatCreativeKit.isAvailable {
-                Button {
+                dockButton("camera.fill", title: "سناب", label: "سناب شات", id: "share.snapchat",
+                           foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
                     if !WaqarSnapchatCreativeKit.share(image) { show("ما قدرنا نفتح سناب شات") }
-                } label: {
-                    Image(systemName: "camera.fill")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 50, height: 50)
-                        .foregroundStyle(Color.black)
-                        .background(Color(hex: 0xFFFC00), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("سناب شات")
-                .accessibilityIdentifier("share.snapchat")
             }
             if WaqarInstagramStories.isAvailable {
-                iconButton("camera", label: "ستوري إنستقرام", id: "share.instagram") {
+                dockButton("camera", title: "ستوري", label: "ستوري إنستقرام", id: "share.instagram",
+                           foreground: .white, background: AnyShapeStyle(Self.instagramGradient)) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
                     if WaqarInstagramStories.share(image), WaqarShareLinks.appStoreURL != nil {
@@ -444,22 +439,15 @@ struct WaqarShareScreen: View {
                     }
                 }
             }
-            Button {
+            dockButton("square.and.arrow.up", title: "مشاركة", label: "مشاركة", id: "share.sheet",
+                       foreground: P.onAccent, background: AnyShapeStyle(P.accent)) {
                 if let image = card.storyImage() {
                     remember(item, template: template)
                     sheetImage = WaqarSheetImage(image: image)
                 }
-            } label: {
-                Label("مشاركة", systemImage: "square.and.arrow.up")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .foregroundStyle(P.onAccent)
-                    .background(P.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("share.sheet")
-            iconButton("square.and.arrow.down", label: "حفظ الصورة", id: "share.save") {
+            dockButton("square.and.arrow.down", title: "حفظ", label: "حفظ الصورة", id: "share.save",
+                       foreground: P.ink, background: AnyShapeStyle(P.card)) {
                 guard let image = card.storyImage() else { return }
                 remember(item, template: template)
                 Task {
@@ -470,7 +458,8 @@ struct WaqarShareScreen: View {
                     }
                 }
             }
-            iconButton("doc.on.doc", label: "نسخ النص", id: "share.copy") {
+            dockButton("doc.on.doc", title: "نسخ", label: "نسخ النص", id: "share.copy",
+                       foreground: P.ink, background: AnyShapeStyle(P.card)) {
                 UIPasteboard.general.string = [item.text, item.reference].compactMap { $0 }.joined(separator: "\n")
                 show("تم نسخ النص")
             }
@@ -480,13 +469,29 @@ struct WaqarShareScreen: View {
         .background(.bar)
     }
 
-    private func iconButton(_ symbol: String, label: String, id: String, action: @escaping () -> Void) -> some View {
+    private static let instagramGradient = LinearGradient(
+        colors: [Color(hex: 0xF9CE34), Color(hex: 0xEE2A7B), Color(hex: 0x6228D7)],
+        startPoint: .bottomLeading, endPoint: .topTrailing)
+
+    /// A round button with its name under it; the whole column is the tap target.
+    private func dockButton(_ symbol: String, title: String, label: String, id: String,
+                            foreground: Color, background: AnyShapeStyle,
+                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .frame(width: 50, height: 50)
-                .foregroundStyle(P.ink)
-                .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            VStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.body.weight(.semibold))
+                    .frame(width: 52, height: 52)
+                    .foregroundStyle(foreground)
+                    .background(background, in: Circle())
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(P.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
