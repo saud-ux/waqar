@@ -428,6 +428,23 @@ struct WaqarShareScreen: View {
         let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
                                   textShift: WaqarShareCard.clampedShift(textShift, brand: brand))
         return HStack(spacing: 10) {
+            // D148: Snapchat's Preview screen through Creative Kit Lite, when Snapchat is installed.
+            if WaqarSnapchatCreativeKit.isAvailable {
+                Button {
+                    guard let image = card.storyImage() else { return }
+                    remember(item, template: template)
+                    if !WaqarSnapchatCreativeKit.share(image) { show("ما قدرنا نفتح سناب شات") }
+                } label: {
+                    Image(systemName: "camera.fill")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 50, height: 50)
+                        .foregroundStyle(Color.black)
+                        .background(Color(hex: 0xFFFC00), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("سناب شات")
+                .accessibilityIdentifier("share.snapchat")
+            }
             if WaqarInstagramStories.isAvailable {
                 iconButton("camera", label: "ستوري إنستقرام", id: "share.instagram") {
                     guard let image = card.storyImage() else { return }
