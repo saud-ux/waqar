@@ -132,7 +132,11 @@ public struct WaqarAdhanSwiftAdapter {
     /// the ministry's (and sunrise never later): Fajr, Dhuhr, Asr and Isha are on the minute or
     /// 1 minute later; Maghrib 0–3 minutes later; sunrise 0–3 minutes earlier.
     static var moroccoParameters: CalculationParameters {
-        CalculationParameters(fajrAngle: 19, ishaAngle: 17)
+        // Adhan 1.5.0 has no public angle initialiser: start from `.other` and set the angles.
+        var params = CalculationMethod.other.params
+        params.fajrAngle = 19
+        params.ishaAngle = 17
+        return params
     }
 
     static let moroccoDhuhrSeconds: TimeInterval = 5 * 60 + 20
