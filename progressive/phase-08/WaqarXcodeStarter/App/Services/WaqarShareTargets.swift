@@ -54,8 +54,6 @@ enum WaqarSnapchatCreativeKit {
     static var clientID: String { approved ? productionClientID : stagingClientID }
 
     private static let previewURL = "snapchat://creativekit/preview/1"
-    /// Shown under the card in Snapchat's editor (Creative Kit allows up to 250 characters).
-    static let caption = "من تطبيق وقار"
 
     static var isAvailable: Bool {
         guard let url = URL(string: previewURL) else { return false }
@@ -66,10 +64,10 @@ enum WaqarSnapchatCreativeKit {
     static func share(_ image: UIImage) -> Bool {
         guard var components = URLComponents(string: previewURL),
               let data = image.jpegData(compressionQuality: 0.92) else { return false }
+        // No caption (owner, 2026-11-27, D150): the card goes alone.
         let item: [String: Any] = [
             "com.snapchat.creativekit.clientID": clientID,
             "com.snapchat.creativekit.backgroundImage": data,
-            "com.snapchat.creativekit.captionText": caption,
         ]
         // Expires in 5 minutes; Snapchat clears it as soon as it reads it.
         UIPasteboard.general.setItems([item], options: [.expirationDate: Date().addingTimeInterval(5 * 60)])

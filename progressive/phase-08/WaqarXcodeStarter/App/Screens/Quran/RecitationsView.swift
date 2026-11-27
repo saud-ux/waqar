@@ -397,36 +397,47 @@ struct RecitationsView: View {
 
     private var surahIndex: some View {
         ScrollViewReader { proxy in
-            ZStack(alignment: .leading) {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        // The card shrinks once this strip scrolls out of view (works on iOS 17).
-                        Color.clear
-                            .frame(height: 24)
-                            .onAppear { compactHero = false }
-                            .onDisappear { compactHero = true }
-                        if groups.isEmpty {
-                            Text(filter == .downloaded ? "ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة."
-                                                       : "ما فيه سورة بهذا الاسم.")
-                                .font(.subheadline).foregroundStyle(P.muted)
-                                .frame(maxWidth: .infinity).padding(.vertical, 40)
-                        }
-                        ForEach(groups) { group in juzSection(group).id("juz-\(group.juz)") }
+            // The juz index is an overlay, not a ZStack sibling: as a sibling its 13 buttons set a
+            // minimum height for the list, and with the full card and the mini player on a phone the
+            // screen overflowed and slid the reciters up under the title (owner's screenshot, 2026-11-27).
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    // The card shrinks once this strip scrolls out of view (works on iOS 17).
+                    Color.clear
+                        .frame(height: 24)
+                        .onAppear { compactHero = false }
+                        .onDisappear { compactHero = true }
+                    if groups.isEmpty {
+                        Text(filter == .downloaded ? "ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة."
+                                                   : "ما فيه سورة بهذا الاسم.")
+                            .font(.subheadline).foregroundStyle(P.muted)
+                            .frame(maxWidth: .infinity).padding(.vertical, 40)
                     }
-                    .padding(.leading, 30)
-                    .padding(.trailing, 14)
-                    .padding(.bottom, 16)
+                    ForEach(groups) { group in juzSection(group).id("juz-\(group.juz)") }
                 }
-                juzIndex(proxy)
+                .padding(.leading, 30)
+                .padding(.trailing, 14)
+                .padding(.bottom, 16)
             }
+            .overlay(alignment: .leading) { juzIndex(proxy) }
         }
     }
 
     private static let juzMarks = [1, 3, 5, 8, 10, 13, 15, 18, 20, 23, 25, 28, 30]
 
+    /// When the list is short (full card, mini player, small phone), fewer marks; with no room, none.
     private func juzIndex(_ proxy: ScrollViewProxy) -> some View {
+        ViewThatFits(in: .vertical) {
+            juzMarksColumn(Self.juzMarks, proxy)
+            juzMarksColumn([1, 10, 20, 30], proxy)
+            Color.clear.frame(width: 28, height: 0)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private func juzMarksColumn(_ marks: [Int], _ proxy: ScrollViewProxy) -> some View {
         VStack(spacing: 0) {
-            ForEach(Self.juzMarks, id: \.self) { juz in
+            ForEach(marks, id: \.self) { juz in
                 Button {
                     // The first shown juz at or after the mark.
                     if let target = groups.map(\.juz).first(where: { $0 >= juz }) {
@@ -441,12 +452,11 @@ struct RecitationsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("انتقل إلى الجزء " + WaqarArabic.digits(juz))
-                if juz != 30 { Spacer(minLength: 0) }
+                if juz != marks.last { Spacer(minLength: 0) }
             }
         }
         .padding(.vertical, 10)
         .frame(width: 28)
-        .frame(maxHeight: .infinity)
     }
 
     private static let juzOrdinals = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن",
