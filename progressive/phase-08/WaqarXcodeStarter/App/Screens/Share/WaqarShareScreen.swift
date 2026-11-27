@@ -180,7 +180,7 @@ struct WaqarShareScreen: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(P.muted)
             HStack(spacing: 8) {
-                brandToggle(isOn: $brandLogo, title: "الشعار", id: "share.brand.logo") {
+                brandToggle(isOn: $brandLogo, title: "شعار وقار", id: "share.brand.logo") {
                     Image("WaqarAppIconSmall")
                         .resizable()
                         .frame(width: 30, height: 30)
