@@ -26,7 +26,6 @@ struct WaqarShareScreen: View {
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
     /// «أضف للبطاقة» (D120): the logo and the name are off until the user adds them.
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
-    @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
     @State private var kind: WaqarShareKind
     @State private var offset = 0
     /// The template is what the owner cares about most (2026-11-21, D107), so it opens first.
@@ -52,7 +51,7 @@ struct WaqarShareScreen: View {
 
     private var templates: [WaqarShareTemplate] { WaqarShareTemplates.available }
     private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
-    private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
+    private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo) }
     private var template: WaqarShareTemplate? { templates.first { $0.id == templateID } ?? templates.first }
     private var items: [WaqarShareItem] {
         WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
@@ -173,26 +172,17 @@ struct WaqarShareScreen: View {
 
     // MARK: - «أضف للبطاقة»
 
-    /// Two independent choices under the card (D120): the logo, the name, both (stacked), or neither.
+    /// One choice under the card (D120, D150): add the Waqar logo or not.
     private var brandToggles: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("أضف للبطاقة")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(P.muted)
-            HStack(spacing: 8) {
-                brandToggle(isOn: $brandLogo, title: "الشعار", detail: "أيقونة وقار", id: "share.brand.logo") {
-                    Image("WaqarAppIconSmall")
-                        .resizable()
-                        .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                brandToggle(isOn: $brandName, title: "اسم وقار", detail: "بخط وقار", id: "share.brand.name") {
-                    Text("وقار")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(P.accent)
-                        .frame(width: 30, height: 30)
-                        .background(P.chip, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
+            brandToggle(isOn: $brandLogo, title: "الشعار", detail: "أيقونة وقار", id: "share.brand.logo") {
+                Image("WaqarAppIconSmall")
+                    .resizable()
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
         }
         .padding(.horizontal, 14)

@@ -383,8 +383,8 @@ final class WaqarUITests: XCTestCase {
     }
 
     /// D101: «المزيد ← بطاقات للمشاركة» shows a story card for each kind, with the share actions.
-    /// D120: the logo and the name «وقار» are separate, optional additions under the card's text.
-    func testShareCardBrandIsOptionalAndCanBeStacked() {
+    /// D120/D150: the logo is an optional addition under the card's text; the name option is gone.
+    func testShareCardLogoIsOptional() {
         launch()
         XCTAssertTrue(navigationIsReady())
         openTab("المزيد")
@@ -393,22 +393,16 @@ final class WaqarUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(element("share.preview").waitForExistence(timeout: 10))
         let logo = app.buttons["share.brand.logo"]
-        let name = app.buttons["share.brand.name"]
         XCTAssertTrue(logo.waitForExistence(timeout: 5))
-        XCTAssertTrue(name.exists)
-        let logoWas = logo.isSelected, nameWas = name.isSelected
+        XCTAssertFalse(app.buttons["share.brand.name"].exists, "the «اسم وقار» option was removed (D150)")
+        let logoWas = logo.isSelected
         logo.tap()
-        XCTAssertNotEqual(logo.isSelected, logoWas, "the logo toggles on its own")
-        XCTAssertEqual(name.isSelected, nameWas, "the name is a separate choice")
-        if !name.isSelected { name.tap() }
+        XCTAssertNotEqual(logo.isSelected, logoWas, "the logo toggles")
         if !logo.isSelected { logo.tap() }
-        XCTAssertTrue(logo.isSelected && name.isSelected, "both can be added together")
-        snapshot("55-share-brand-both")
+        snapshot("55-share-brand-logo")
         // Leave the saved choice as it was for the other tests.
         if logo.isSelected != logoWas { logo.tap() }
-        if name.isSelected != nameWas { name.tap() }
         XCTAssertEqual(logo.isSelected, logoWas)
-        XCTAssertEqual(name.isSelected, nameWas)
     }
 
     func testShareCardsShowEachKindWithShareActions() {

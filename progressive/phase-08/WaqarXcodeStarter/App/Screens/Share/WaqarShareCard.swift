@@ -1,17 +1,15 @@
 import SwiftUI
 import UIKit
 
-/// What the user adds under the text (owner, 2026-11-26, D120): nothing by default, the Waqar logo,
-/// the name «وقار», or both stacked (logo above the name). The text never moves when these change:
-/// its box always leaves room for the stack (`minTextBottom`).
+/// What the user adds under the text (owner, 2026-11-26, D120): nothing by default, or the Waqar logo.
+/// The name «وقار» option was removed (owner, 2026-11-27, D150). The text never moves when the logo
+/// is added: its box always leaves room for it (`minTextBottom`).
 struct WaqarShareBrand: Equatable {
     var logo = false
-    var name = false
 
     static let logoKey = "waqar.share.brandLogo"
-    static let nameKey = "waqar.share.brandName"
 
-    var isEmpty: Bool { !logo && !name }
+    var isEmpty: Bool { !logo }
 }
 
 /// A 9:16 story card: an approved photo template filled with one text (D96–D101). All sizes follow
@@ -23,7 +21,7 @@ struct WaqarShareCard: View {
     let width: CGFloat
     /// The user's choice for duas and adhkar; ayat keep the mushaf font.
     var textFont: WaqarShareFont = .system
-    /// The logo and/or name under the text (D120); none unless the user adds them.
+    /// The logo under the text (D120, D150); none unless the user adds them.
     var brand = WaqarShareBrand()
     /// How far the user moved the text up (−) or down (+), as a share of the card height
     /// (owner, 2026-11-26, D143). Clamped so the text stays on the card and above the logo/name.
@@ -126,28 +124,17 @@ struct WaqarShareCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The logo above the name, centred above the template's brand line (D120).
+    /// The logo, centred above the template's brand line (D120).
     private var brandMark: some View {
-        VStack(spacing: w(1.2)) {
-            if brand.logo {
-                Image("WaqarAppIconSmall")
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: w(7.5), height: w(7.5))
-                    .clipShape(RoundedRectangle(cornerRadius: w(1.7), style: .continuous))
-                    .shadow(color: .black.opacity(0.3), radius: w(1.2), x: 0, y: w(0.4))
-            }
-            if brand.name {
-                Text("وقار")
-                    .font(.system(size: w(3.4), weight: .semibold))
-                    .foregroundStyle(Color(hex: template.brandInk))
-                    .opacity(0.9)
-                    .shadow(color: .black.opacity(template.brandShadow ? 0.5 : 0), radius: w(1), x: 0, y: w(0.3))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .padding(.bottom, w(template.brandBottom))
-        .accessibilityHidden(true)
+        Image("WaqarAppIconSmall")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: w(7.5), height: w(7.5))
+            .clipShape(RoundedRectangle(cornerRadius: w(1.7), style: .continuous))
+            .shadow(color: .black.opacity(0.3), radius: w(1.2), x: 0, y: w(0.4))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, w(template.brandBottom))
+            .accessibilityHidden(true)
     }
 
     /// An elliptical soft patch, drawn as a stretched radial gradient.
