@@ -9,8 +9,8 @@ enum WaqarShareLinks {
     /// The App Store page (live since 2026-11-25, D119). Sent with the image where the platform allows.
     static let appStoreURL: URL? = URL(string: "https://apps.apple.com/app/id6827076271")
     /// The Meta App ID that Instagram has required for sharing to Stories since January 2023.
-    /// nil until the owner registers «وقار» with Meta; the Instagram button stays hidden until then.
-    static let facebookAppID: String? = nil
+    /// Meta app «waqar», created by the owner on 2026-11-27 without use cases (D149).
+    static let facebookAppID: String? = "4435585309918743"
 }
 
 /// Instagram Stories through the documented `instagram-stories://share` URL scheme
