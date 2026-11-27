@@ -11,6 +11,7 @@ struct WaqarFridayHomeCard: View {
     @AppStorage("waqar.share.template") private var shareTemplateID = ""
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
+    @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
     let dayIndex: Int
     @State private var shift = 0
     @State private var sheetImage: WaqarSheetImage?
@@ -24,7 +25,7 @@ struct WaqarFridayHomeCard: View {
 
     private var font: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     /// The same «أضف للبطاقة» choice as the share page (D120).
-    private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo) }
+    private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
 
     private var choices: [Choice] {
         let items = WaqarShareContent.items(for: .friday, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)

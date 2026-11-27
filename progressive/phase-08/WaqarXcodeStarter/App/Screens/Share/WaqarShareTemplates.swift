@@ -35,7 +35,8 @@ struct WaqarShareTemplate: Identifiable {
     let ink: UInt32
     let brandInk: UInt32
     var textShadow = true
-    /// Distance of the logo from the bottom, as a share of the card width.
+    var brandShadow = false
+    /// Distance of «وقار» from the bottom, as a share of the card width.
     var brandBottom: CGFloat = 17
     /// The owner owns the rights to every current photo (D118), so this defaults to true. A future
     /// template from an unconfirmed source must set it false: App Store builds hide those, while
@@ -109,7 +110,7 @@ enum WaqarShareTemplates {
         WaqarShareTemplate(id: "11-madinah-sky", name: "سماء المدينة",
                            box: .init(top: 20, bottom: 110, start: 36, end: 6), base: 4.8,
                            ink: 0x1B2A3A, brandInk: cream,
-                           textShadow: false),
+                           textShadow: false, brandShadow: true),
         WaqarShareTemplate(id: "12-prophets-mosque-arcades", name: "أروقة الحرم النبوي",
                            veil: [shade(0x0A0A0A, 0.86, 0), shade(0x0A0A0A, 0.7, 0.3), shade(0x0A0A0A, 0, 0.46)],
                            box: .init(top: 20, bottom: 118, start: 8, end: 8), base: 4.6,
