@@ -30,6 +30,33 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
         }
     }
 
+    /// D147: Rabat against the Ministry of Habous's own published table (habous.gov.ma,
+    /// horaires-2026-11, in GMT). On 1 Nov 2026: Fajr 05:17, sunrise 06:44, Dhuhr 12:16, Asr 15:12,
+    /// Maghrib 17:39, Isha 18:54. No prayer may be earlier than the table (sunrise not later); the
+    /// rules allow 1 minute late (Maghrib 3, sunrise 3 early). Compared in UTC so the test does not
+    /// depend on the simulator's tzdata for Morocco (GMT since 20 Sep 2026).
+    func testMoroccoNeverEarlierThanTheMinistryTableInRabat() throws {
+        let saved = WaqarAdhanSwiftAdapter.moroccoElevation
+        WaqarAdhanSwiftAdapter.moroccoElevation = { _ in 46 }   // GeoNames height of Rabat
+        defer { WaqarAdhanSwiftAdapter.moroccoElevation = saved }
+        let result = try XCTUnwrap(calculate(34.0132, -6.8326, "2026-11-01", zone: "Africa/Casablanca", method: .morocco))
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        func minutes(_ date: Date?) throws -> Int {
+            let parts = utc.dateComponents([.hour, .minute], from: try XCTUnwrap(date))
+            return parts.hour! * 60 + parts.minute!
+        }
+        func hm(_ h: Int, _ m: Int) -> Int { h * 60 + m }
+        for (prayer, table) in [(WaqarPrayer.fajr, hm(5, 17)), (.dhuhr, hm(12, 16)), (.asr, hm(15, 12)), (.isha, hm(18, 54))] {
+            let ours = try minutes(result.day.times[prayer])
+            XCTAssertTrue((table...table + 1).contains(ours), "\(prayer): \(ours) vs table \(table)")
+        }
+        let maghrib = try minutes(result.day.times[.maghrib])
+        XCTAssertTrue((hm(17, 39)...hm(17, 42)).contains(maghrib), "Maghrib never early: \(maghrib)")
+        let sunrise = try minutes(result.day.sunrise)
+        XCTAssertTrue((hm(6, 41)...hm(6, 44)).contains(sunrise), "sunrise never late: \(sunrise)")
+    }
+
     func testHanafiAsrIsLaterThanStandard() throws {
         let standard = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-11-10", zone: "Asia/Riyadh", method: .ummAlQura))
         let hanafi = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-11-10", zone: "Asia/Riyadh", method: .ummAlQura,
@@ -109,6 +136,24 @@ final class CityCatalogOnDeviceTests: XCTestCase {
         XCTAssertTrue(catalog.cities.allSatisfy { TimeZone(identifier: $0.timeZoneIdentifier) != nil })
         XCTAssertEqual(catalog.search("الرياض").first?.timeZoneIdentifier, "Asia/Riyadh")
         XCTAssertEqual(catalog.search("ابها").first?.countryCode, "SA", "hamza folding finds أبها")
+        XCTAssertTrue(catalog.search("Rabat").isEmpty, "the picker never lists Moroccan places (D147)")
+    }
+
+    /// D147: Moroccan places only help find the time zone offline from the device's own location.
+    func testLocationOnlyMoroccoListCoversTheCountry() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "waqar_location_only_cities", withExtension: "json"))
+        let catalog = try WaqarCityCatalog(data: Data(contentsOf: url))
+        XCTAssertEqual(catalog.rejectedCount, 0)
+        XCTAssertTrue(catalog.cities.allSatisfy { $0.countryCode == "MA" && $0.timeZoneIdentifier == "Africa/Casablanca" })
+        let rabat = try XCTUnwrap(WaqarCoordinates(latitude: 34.0209, longitude: -6.8416))
+        let nearby = catalog.nearby(to: rabat, withinKm: WaqarTimeZoneResolver.searchRadiusKm)
+        guard case .resolved(let place) = WaqarTimeZoneResolver.resolve(
+            latitude: 34.0209, longitude: -6.8416, geocodedTimeZone: nil, geocodedCountry: nil, geocodedName: nil,
+            nearbyCities: nearby, deviceTimeZone: nil, now: Date()) else { return XCTFail("Rabat offline") }
+        XCTAssertEqual(place.timeZoneIdentifier, "Africa/Casablanca")
+        XCTAssertEqual(place.countryCode, "MA")
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: place.countryCode, settings: .init()),
+                       .resolved(.morocco, source: .moroccoDefault))
     }
 }
 
