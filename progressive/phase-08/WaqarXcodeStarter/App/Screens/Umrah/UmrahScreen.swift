@@ -175,6 +175,9 @@ struct UmrahScreen: View {
                         .font(.title2.weight(.bold))
                         .padding(.top, 6)
                 } else {
+                    if showsMaqamPhoto {
+                        maqamPhoto
+                    }
                     if progress.finished || progress.roundsComplete {
                         Image(systemName: "checkmark")
                             .font(.system(size: 84, weight: .semibold))
@@ -212,6 +215,24 @@ struct UmrahScreen: View {
         .accessibilityLabel(buttonLabel)
         .accessibilityHint(hint)
         .accessibilityIdentifier("umrah.tap")
+    }
+
+    /// D152 (owner, 2026-11-27, option «أ»): the owner's picture of the Kaaba and Maqam Ibrahim fills
+    /// the top of the big button on the two-rak'ah step only. It is decoration; the button's label
+    /// already says the step.
+    private var showsMaqamPhoto: Bool { progress.step == .prayer && !progress.finished }
+
+    private var maqamPhoto: some View {
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay {
+                Image("UmrahMaqamIbrahim")
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.bottom, 8)
+            .accessibilityHidden(true)
     }
 
     private var footer: some View {
