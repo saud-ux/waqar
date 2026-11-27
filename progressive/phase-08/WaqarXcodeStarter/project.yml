@@ -148,6 +148,8 @@ targets:
       buildPhase: resources
     - path: App/Resources/Cities/waqar_cities.json
       buildPhase: resources
+    - path: App/Resources/Cities/waqar_location_only_cities.json
+      buildPhase: resources
     # Official KACST Umm al-Qura reference (progressive/phase-07/tools/fetch_umq_reference.py).
     - path: AppTests/Fixtures/umq_kacst_reference_2026.csv
       buildPhase: resources

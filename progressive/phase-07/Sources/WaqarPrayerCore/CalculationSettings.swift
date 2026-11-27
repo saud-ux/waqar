@@ -1,10 +1,13 @@
 import Foundation
 
 /// Prayer-time calculation methods offered to the user. Raw values match Adhan Swift's
-/// `CalculationMethod` cases so the app adapter maps them one-to-one.
+/// `CalculationMethod` cases so the app adapter maps them one-to-one, except `morocco`, which
+/// Adhan does not define: the adapter builds its parameters (Fajr 19°, Isha 17°, Dhuhr +5 min).
 public enum WaqarCalculationMethod: String, CaseIterable, Codable, Hashable, Sendable {
     case ummAlQura, muslimWorldLeague, egyptian, karachi, dubai, kuwait, qatar
     case singapore, turkey, tehran, northAmerica, moonsightingCommittee
+    /// Morocco's Ministry of Habous and Islamic Affairs (D147).
+    case morocco
 
     public var arabicName: String {
         switch self {
@@ -20,6 +23,7 @@ public enum WaqarCalculationMethod: String, CaseIterable, Codable, Hashable, Sen
         case .tehran: return "معهد الجيوفيزياء بجامعة طهران"
         case .northAmerica: return "أمريكا الشمالية (ISNA)"
         case .moonsightingCommittee: return "لجنة رؤية الهلال"
+        case .morocco: return "وزارة الأوقاف المغربية"
         }
     }
 }
@@ -63,6 +67,8 @@ public enum WaqarMethodSource: String, Codable, Sendable {
     case saudiDefault
     /// Chosen by the user (anywhere, including Saudi Arabia).
     case userChoice
+    /// Inside Morocco with no explicit choice: the Ministry of Habous method (owner, D147).
+    case moroccoDefault
 }
 
 public enum WaqarMethodResolution: Equatable, Sendable {
@@ -73,14 +79,16 @@ public enum WaqarMethodResolution: Equatable, Sendable {
 }
 
 /// No worldwide default has been approved by the owner (decision D10, item 6), so outside
-/// Saudi Arabia the user must pick a method. The regional suggestions below are a PROPOSAL shown
+/// Saudi Arabia and Morocco (D147) the user must pick a method. The regional suggestions below are a PROPOSAL shown
 /// as a hint in the picker; they are never applied silently. See docs/phases/PHASE_06_REPORT.md.
 public enum WaqarMethodPolicy {
     public static let saudiCountryCode = "SA"
+    public static let moroccoCountryCode = "MA"
 
     public static func resolve(countryCode: String?, settings: WaqarCalculationSettings) -> WaqarMethodResolution {
         if let chosen = settings.method { return .resolved(chosen, source: .userChoice) }
         if countryCode?.uppercased() == saudiCountryCode { return .resolved(.ummAlQura, source: .saudiDefault) }
+        if countryCode?.uppercased() == moroccoCountryCode { return .resolved(.morocco, source: .moroccoDefault) }
         return .needsUserChoice(suggested: suggestedMethod(countryCode: countryCode))
     }
 
@@ -89,6 +97,7 @@ public enum WaqarMethodPolicy {
         guard let code = countryCode?.uppercased(), !code.isEmpty else { return nil }
         switch code {
         case "SA": return .ummAlQura
+        case "MA": return .morocco
         case "AE": return .dubai
         case "KW": return .kuwait
         case "QA": return .qatar

@@ -808,6 +808,8 @@ struct PrayerAdvancedSettingsView: View {
             return "داخل المملكة تُستخدم " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
         case .resolved(let method, source: .userChoice):
             return "الطريقة المحفوظة: " + method.arabicName + "."
+        case .resolved(let method, source: .moroccoDefault):
+            return "داخل المغرب تُستخدم طريقة " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
         case .needsUserChoice:
             return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
         }

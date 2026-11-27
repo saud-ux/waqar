@@ -66,7 +66,7 @@ public struct WaqarAdhanSwiftAdapter {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: noon)
-        var params = Self.adhanMethod(method).params
+        var params = method == .morocco ? Self.moroccoParameters : Self.adhanMethod(method).params
         params.madhab = settings.asr == .hanafi ? .hanafi : .shafi
         params.highLatitudeRule = Self.adhanRule(highLatitudeRule)
         if method == .ummAlQura {
@@ -114,6 +114,22 @@ public struct WaqarAdhanSwiftAdapter {
         Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 60).rounded(.down) * 60)
     }
 
+    /// Morocco's Ministry of Habous (D147). The ministry publishes tables, not its method; these are
+    /// the rules recovered from them (Fajr 19°, Isha 17°, Dhuhr transit + 5 min), e.g. by the MIT
+    /// project egyjs/afnon-android-tv-launcher, which matched 98.8% of the October 2026 tables to the
+    /// minute. The ministry computes sunrise and Maghrib at a deeper, per-city horizon (86′–143′
+    /// below it, against Adhan's 50′), which puts Maghrib about 4–7 minutes later and sunrise earlier.
+    /// As a precaution Maghrib is moved 5 minutes later and sunrise 5 minutes earlier: in Rabat on
+    /// 29 Oct 2026 the table gives 06:41 and 17:42 UTC; this gives about 06:39 and 17:43, never the
+    /// unsafe side. Fajr, Dhuhr, Asr and Isha match that table to the minute.
+    static var moroccoParameters: CalculationParameters {
+        var params = CalculationParameters(fajrAngle: 19, ishaAngle: 17)
+        params.adjustments.dhuhr = 5
+        params.adjustments.sunrise = -5
+        params.adjustments.maghrib = 5
+        return params
+    }
+
     static func adhanMethod(_ method: WaqarCalculationMethod) -> CalculationMethod {
         switch method {
         case .ummAlQura: return .ummAlQura
@@ -128,6 +144,7 @@ public struct WaqarAdhanSwiftAdapter {
         case .tehran: return .tehran
         case .northAmerica: return .northAmerica
         case .moonsightingCommittee: return .moonsightingCommittee
+        case .morocco: return .other
         }
     }
 

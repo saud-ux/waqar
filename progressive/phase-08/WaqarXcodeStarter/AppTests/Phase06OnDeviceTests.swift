@@ -30,6 +30,27 @@ final class PrayerAdapterOnDeviceTests: XCTestCase {
         }
     }
 
+    /// D147: Rabat, 29 Oct 2026, against the Ministry of Habous table (UTC): Fajr 05:15, sunrise 06:41,
+    /// Dhuhr 12:16, Asr 15:14, Maghrib 17:42, Isha 18:57. Compared in UTC so the test does not depend
+    /// on the simulator's tzdata for Morocco.
+    func testMoroccoMatchesTheMinistryTableInRabat() throws {
+        let result = try XCTUnwrap(calculate(34.0209, -6.8416, "2026-10-29", zone: "Africa/Casablanca", method: .morocco))
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        func minutes(_ date: Date?) throws -> Int {
+            let parts = utc.dateComponents([.hour, .minute], from: try XCTUnwrap(date))
+            return parts.hour! * 60 + parts.minute!
+        }
+        func hm(_ h: Int, _ m: Int) -> Int { h * 60 + m }
+        XCTAssertEqual(try minutes(result.day.times[.fajr]), hm(5, 15), accuracy: 1)
+        XCTAssertEqual(try minutes(result.day.times[.dhuhr]), hm(12, 16), accuracy: 1)
+        XCTAssertEqual(try minutes(result.day.times[.asr]), hm(15, 14), accuracy: 1)
+        XCTAssertEqual(try minutes(result.day.times[.isha]), hm(18, 57), accuracy: 1)
+        // Precaution: sunrise never later and Maghrib never earlier than the ministry's.
+        XCTAssertLessThanOrEqual(try minutes(result.day.sunrise), hm(6, 41))
+        XCTAssertGreaterThanOrEqual(try minutes(result.day.times[.maghrib]), hm(17, 42))
+    }
+
     func testHanafiAsrIsLaterThanStandard() throws {
         let standard = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-11-10", zone: "Asia/Riyadh", method: .ummAlQura))
         let hanafi = try XCTUnwrap(calculate(24.7136, 46.6753, "2026-11-10", zone: "Asia/Riyadh", method: .ummAlQura,
@@ -109,6 +130,24 @@ final class CityCatalogOnDeviceTests: XCTestCase {
         XCTAssertTrue(catalog.cities.allSatisfy { TimeZone(identifier: $0.timeZoneIdentifier) != nil })
         XCTAssertEqual(catalog.search("الرياض").first?.timeZoneIdentifier, "Asia/Riyadh")
         XCTAssertEqual(catalog.search("ابها").first?.countryCode, "SA", "hamza folding finds أبها")
+        XCTAssertTrue(catalog.search("Rabat").isEmpty, "the picker never lists Moroccan places (D147)")
+    }
+
+    /// D147: Moroccan places only help find the time zone offline from the device's own location.
+    func testLocationOnlyMoroccoListCoversTheCountry() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "waqar_location_only_cities", withExtension: "json"))
+        let catalog = try WaqarCityCatalog(data: Data(contentsOf: url))
+        XCTAssertEqual(catalog.rejectedCount, 0)
+        XCTAssertTrue(catalog.cities.allSatisfy { $0.countryCode == "MA" && $0.timeZoneIdentifier == "Africa/Casablanca" })
+        let rabat = try XCTUnwrap(WaqarCoordinates(latitude: 34.0209, longitude: -6.8416))
+        let nearby = catalog.nearby(to: rabat, withinKm: WaqarTimeZoneResolver.searchRadiusKm)
+        guard case .resolved(let place) = WaqarTimeZoneResolver.resolve(
+            latitude: 34.0209, longitude: -6.8416, geocodedTimeZone: nil, geocodedCountry: nil, geocodedName: nil,
+            nearbyCities: nearby, deviceTimeZone: nil, now: Date()) else { return XCTFail("Rabat offline") }
+        XCTAssertEqual(place.timeZoneIdentifier, "Africa/Casablanca")
+        XCTAssertEqual(place.countryCode, "MA")
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: place.countryCode, settings: .init()),
+                       .resolved(.morocco, source: .moroccoDefault))
     }
 }
 

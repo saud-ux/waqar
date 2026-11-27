@@ -56,6 +56,9 @@ final class WaqarSession: ObservableObject {
     @Published private(set) var clock = Date()
 
     private(set) var cityCatalog: WaqarCityCatalog?
+    /// D147: places used ONLY to find the time zone offline from the device's own location (Morocco
+    /// for now). Never searched or listed in the city picker.
+    private var locationOnlyCatalog: WaqarCityCatalog?
     /// Supplies the official surah name for the daily-Quran reminder (set by the app root).
     var surahName: @MainActor (Int) -> String? = { _ in nil }
     var verseText: @MainActor (WaqarVerseKey) -> WaqarVerse? = { _ in nil }
@@ -130,6 +133,10 @@ final class WaqarSession: ObservableObject {
         if let url = Bundle.main.url(forResource: "waqar_cities", withExtension: "json"),
            let data = try? Data(contentsOf: url) {
             cityCatalog = try? WaqarCityCatalog(data: data)
+        }
+        if let url = Bundle.main.url(forResource: "waqar_location_only_cities", withExtension: "json"),
+           let data = try? Data(contentsOf: url) {
+            locationOnlyCatalog = try? WaqarCityCatalog(data: data)
         }
         restorePlace()
         recalculate()
@@ -251,8 +258,10 @@ final class WaqarSession: ObservableObject {
     /// lends its zone. The device's own time zone is never substituted.
     private func resolvePlace(for location: CLLocation) {
         let lat = location.coordinate.latitude, lon = location.coordinate.longitude
-        let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map {
-            cityCatalog?.nearby(to: $0, withinKm: WaqarTimeZoneResolver.searchRadiusKm) ?? []
+        let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map { point in
+            [cityCatalog, locationOnlyCatalog].compactMap { $0 }
+                .flatMap { $0.nearby(to: point, withinKm: WaqarTimeZoneResolver.searchRadiusKm) }
+                .sorted { $0.distanceKm < $1.distanceKm }
         } ?? []
         // Only a veto against an offline guess near a border, never used as the answer.
         let deviceZone = TimeZone.current

@@ -38,6 +38,9 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "AE", settings: .init()), .needsUserChoice(suggested: .dubai))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "GB", settings: .init()), .needsUserChoice(suggested: .moonsightingCommittee))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: nil, settings: .init()), .needsUserChoice(suggested: nil))
+        // D147: Morocco gets the Ministry of Habous method automatically, like Saudi Arabia's Umm al-Qura.
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "MA", settings: .init()), .resolved(.morocco, source: .moroccoDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "ma", settings: .init()), .resolved(.morocco, source: .moroccoDefault))
     }
 
     func testUserChoiceWinsEverywhereIncludingSaudiArabia() {
