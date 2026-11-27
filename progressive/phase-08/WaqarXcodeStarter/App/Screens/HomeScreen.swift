@@ -118,49 +118,33 @@ struct HomeScreen: View {
     // MARK: - Hero: city and date in the corner, the next prayer and its countdown on the sky
 
     private static let heroHeight: CGFloat = 348
+    /// The photo ends this far above the hero's bottom: just under the top of the prayer times
+    /// card (which is pulled up 38pt), so the card overlaps the mosque's base.
+    private static let heroPhotoLift: CGFloat = 34
+    private static let heroTopVeil: Double = 0.4
+    /// How far the scene reaches above the hero: past the tallest status bar (Dynamic Island, 62pt).
+    private static let heroBleed: CGFloat = 70
     private static let scrollSpace = "home.scroll"
 
     private var hero: some View {
         ZStack(alignment: .top) {
-            // Photo art is a cropped, text-free derivative of the exact approved concept
-            // supplied by the owner. Bundled locally to work without network access.
-            // The photo is drawn as an overlay of a box that takes exactly the offered width.
-            // A fill-scaled image placed directly in the layout reports its own scaled width
-            // (540×427 at this height is 440pt), which made the whole page wider than the
-            // screen and cut both edges off on every iPhone narrower than that.
+            // D154 (owner, 2026-11-27): one full-width scene, no card, from the very top of the
+            // screen (behind the clock and battery) down to the prayer times card. The box takes
+            // exactly the offered width and the hero's height; the scene is its background, so it
+            // can reach above the box without changing the layout or widening the page.
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.heroHeight)
-                .overlay(alignment: .bottom) {
-                    Image("WaqarApprovedHomeHero")
-                        .resizable()
-                        .scaledToFill()
-                }
-                .clipped()
-                .overlay { skyTint }
-                // A light veil over the sky keeps the header and the countdown readable in every
-                // phase and in both appearances; the mosque below it stays clear.
-                .overlay(alignment: .top) {
-                    LinearGradient(stops: [.init(color: C.heroVeil.opacity(0.94), location: 0),
-                                           .init(color: C.heroVeil.opacity(0.78), location: 0.46),
-                                           .init(color: C.heroVeil.opacity(0), location: 0.7)],
-                                   startPoint: .top, endPoint: .bottom)
-                }
-                // The photo melts into the page instead of ending on a hard edge.
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [C.page.opacity(0), C.page], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 76)
-                }
-                // The sky continues above the hero, behind the status bar and any pull-down
-                // overscroll, built from the same layers as the photo's top edge so there is no seam.
+                .background(alignment: .bottom) { heroScene }
+                // Pull-down overscroll above the scene: the same sky, flat.
                 .background(alignment: .top) {
                     ZStack {
-                        C.heroSkyTop
+                        heroArt.sky
                         skyTint
-                        C.heroVeil.opacity(0.94)
+                        C.heroVeil.opacity(Self.heroTopVeil)
                     }
                     .frame(height: 400)
-                    .offset(y: -400)
+                    .offset(y: -(400 + Self.heroBleed))
                 }
                 .accessibilityHidden(true)
 
@@ -180,6 +164,54 @@ struct HomeScreen: View {
         } action: { under in
             withAnimation(.easeInOut(duration: 0.2)) { heroUnderStatusBar = under }
         }
+    }
+
+    private var heroArt: WaqarHomeHeroArt { WaqarHomeHeroArt.current(next: session.upcoming) }
+
+    /// The photo's real sky (a cloud-only crop) fills everything, and the mosque photo, scaled to the
+    /// screen width so it is never stretched, sits at the bottom and melts into it. The time-of-day
+    /// tint, a light veil for the text and the fade into the page cover the whole scene at once, so
+    /// there is no seam anywhere, including behind the status bar.
+    private var heroScene: some View {
+        let art = heroArt
+        return ZStack(alignment: .bottom) {
+            art.sky
+            Color.clear
+                .overlay {
+                    Image(art.skyImageName)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
+            Image(art.imageName)
+                .resizable()
+                .scaledToFit()
+                // The photo's own sky melts into the cloud fill above it: no top edge.
+                .mask {
+                    LinearGradient(stops: [.init(color: .clear, location: 0),
+                                           .init(color: .black, location: 0.24)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                // The mosque's base reaches the prayer times card, which overlaps it slightly.
+                .padding(.bottom, Self.heroPhotoLift)
+            skyTint
+            // A light veil keeps the status bar, the header and the countdown readable on the
+            // sky; the mosque below it stays clear.
+            LinearGradient(stops: [.init(color: C.heroVeil.opacity(Self.heroTopVeil), location: 0),
+                                   .init(color: C.heroVeil.opacity(0.26), location: 0.42),
+                                   .init(color: C.heroVeil.opacity(0), location: 0.62)],
+                           startPoint: .top, endPoint: .bottom)
+            // The scene melts into the page instead of ending on a hard edge.
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                LinearGradient(colors: [C.page.opacity(0), C.page], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 34)
+                C.page.frame(height: Self.heroPhotoLift)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.heroHeight + Self.heroBleed)
+        .clipped()
     }
 
     /// Quiet time-of-day colouring while preserving the photo.
@@ -882,6 +914,26 @@ private struct WaqarElapsedText: View {
     }
 }
 
+/// The photo behind the top of Home and the sky colour along its top edge (sampled from the image),
+/// chosen by the time of day. Today every phase uses the sunset mosque (D154); a phase gets its own
+/// photo by returning it here, and `skyTint` still colours each phase.
+struct WaqarHomeHeroArt {
+    let imageName: String
+    /// A cloud-only crop of the same photo that fills the sky up to the top of the screen.
+    let skyImageName: String
+    let sky: Color
+
+    static let sunsetMosque = WaqarHomeHeroArt(imageName: "WaqarHomeHeroSunsetMosque",
+                                               skyImageName: "WaqarHomeHeroSunsetSky",
+                                               sky: Color(hex: 0xE9D4CC))
+
+    static func current(next: (prayer: WaqarPrayer, time: Date)?) -> WaqarHomeHeroArt {
+        switch WaqarSkyPhase.current(next: next) {
+        case .night, .day, .sunset, .dusk: return .sunsetMosque
+        }
+    }
+}
+
 /// Local design tokens keep the new Home visual isolated from Quran, Adhkar,
 /// Qibla and the existing widgets.
 enum WaqarApprovedHomeColors {
@@ -902,8 +954,6 @@ enum WaqarApprovedHomeColors {
     static let shadow = Color(hex: 0x4B3620)
     /// The hero photo and its veil are light in both appearances, so the text on it never adapts.
     static let heroVeil = Color(hex: 0xF5E5D8)
-    /// The photo's sky along its top edge (sampled from the bundled hero image).
-    static let heroSkyTop = Color(hex: 0xE8CDC8)
     static let heroInk = Color(hex: 0x25372B)
     static let heroForest = Color(hex: 0x254D32)
     static let alert = Color(hex: 0xB5451F)
