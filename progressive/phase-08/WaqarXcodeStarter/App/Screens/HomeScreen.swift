@@ -121,7 +121,7 @@ struct HomeScreen: View {
     /// The photo ends this far above the hero's bottom: just under the top of the prayer times
     /// card (which is pulled up 38pt), so the card overlaps the mosque's base.
     private static let heroPhotoLift: CGFloat = 34
-    private static let heroTopVeil: Double = 0.4
+    private static let heroTopVeil: Double = 0.28
     /// How far the scene reaches above the hero: past the tallest status bar (Dynamic Island, 62pt).
     private static let heroBleed: CGFloat = 70
     private static let scrollSpace = "home.scroll"
@@ -198,7 +198,7 @@ struct HomeScreen: View {
             // A light veil keeps the status bar, the header and the countdown readable on the
             // sky; the mosque below it stays clear.
             LinearGradient(stops: [.init(color: C.heroVeil.opacity(Self.heroTopVeil), location: 0),
-                                   .init(color: C.heroVeil.opacity(0.26), location: 0.42),
+                                   .init(color: C.heroVeil.opacity(0.16), location: 0.42),
                                    .init(color: C.heroVeil.opacity(0), location: 0.62)],
                            startPoint: .top, endPoint: .bottom)
             // The scene melts into the page instead of ending on a hard edge.
@@ -217,7 +217,7 @@ struct HomeScreen: View {
     /// Quiet time-of-day colouring while preserving the photo.
     @ViewBuilder private var skyTint: some View {
         switch WaqarSkyPhase.current(next: session.upcoming) {
-        case .night: Color(hex: 0x122344).opacity(0.43)
+        case .night: Color(hex: 0x122344).opacity(0.22)
         case .day: Color(hex: 0xFFF6DB).opacity(0.10)
         case .sunset: Color.clear
         case .dusk: Color(hex: 0x31432E).opacity(0.14)
