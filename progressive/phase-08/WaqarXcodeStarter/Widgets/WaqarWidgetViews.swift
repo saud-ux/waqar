@@ -334,18 +334,6 @@ struct RibbonShape: Shape {
     }
 }
 
-struct KhatmaBar: View {
-    let pages: Int
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            ProgressView(value: Double(pages), total: 604).tint(WidgetColors.forest)
-            Text("الختمة: " + WaqarArabic.digits(pages) + " من 604 · " + WaqarArabic.progressPercent(Double(pages) / 604))
-                .font(.caption2).foregroundStyle(WidgetColors.muted).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// «أذكار اليوم» (owner, 2026-11-19, D80): which adhkar fit now, morning or evening, by the clock of
 /// the prayer location, and a tap opens the Adhkar tab. No count is shown: the app does not store one.
 /// D160 (owner, 2026-11-28, «أفق الوقت»): the sky of the moment over a green horizon: a rising sun
@@ -707,7 +695,7 @@ struct PrayerTimesMediumView: View {
     }
 
     /// The sky of each time and its symbol (D161).
-    private static func look(_ name: String) -> (sky: [Color], symbol: String) {
+    static func look(_ name: String) -> (sky: [Color], symbol: String) {
         func rgb(_ hex: UInt32) -> Color {
             Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
         }
@@ -869,62 +857,212 @@ struct DailyWirdMediumView: View {
 
 // MARK: - Large widget
 
+/// D163 (owner, 2026-11-28, option «ج»): the whole widget is the coming prayer's sky (D158). On it:
+/// the next prayer with a large countdown and a gold bar, the day's six times as glass tiles (passed
+/// ones faded, ✓ on prayers recorded as performed, the coming one outlined in gold), then glass
+/// cards for the Quran bookmark (D159) and the adhkar of the moment (D160), each opening its place.
 struct DailySummaryLargeView: View {
     let facts: WaqarWidgetFacts
+
+    private static let cream = Color(red: 251.0/255.0, green: 243.0/255.0, blue: 228.0/255.0)
+    private static let gold = Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0)
+    private static let glass = Color.white.opacity(0.16)
+    private static let glassLine = Color.white.opacity(0.22)
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("ملخص اليوم").font(.title3.weight(.bold)).foregroundStyle(WidgetColors.forest)
+            HStack(spacing: 4) {
+                Text("ملخص اليوم")
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
-                if let city = facts.city { Label(city, systemImage: "location.fill").font(.caption).foregroundStyle(WidgetColors.muted).lineLimit(1) }
-            }
-            if let next = facts.next {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("القادمة: " + next.name).font(.headline)
-                    if let clock = facts.clock(next.time) { Text(clock).font(.subheadline) }
-                    Spacer(minLength: 0)
-                    Countdown(to: next.time, font: .subheadline)
+                if let city = facts.city {
+                    Label(city, systemImage: "location.fill").lineLimit(1)
                 }
-                .foregroundStyle(WidgetColors.ink)
             }
-            if let today = facts.today, facts.zone != nil {
-                VStack(spacing: 4) {
-                    ForEach(today.prayers, id: \.name) { prayer in
-                        HStack {
-                            Text(prayer.name).font(.subheadline.weight(prayer.time == facts.next?.time ? .bold : .regular))
-                            Spacer()
-                            Text(facts.clock(prayer.time) ?? "—").font(.subheadline.monospacedDigit())
+            .font(.system(size: 11, weight: .semibold))
+            .opacity(0.85)
+
+            if let next = facts.next {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("الصلاة القادمة").font(.system(size: 10.5)).opacity(0.8)
+                            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                                Text(next.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
+                                if let clock = facts.clock(next.time) {
+                                    Text(clock).font(.system(size: 12, weight: .medium)).opacity(0.85)
+                                }
+                            }
                         }
-                        .foregroundStyle(WidgetColors.ink)
-                        .accessibilityElement(children: .combine)
+                        Spacer(minLength: 6)
+                        Countdown(to: next.time, font: .system(size: 28, weight: .bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: 140, alignment: .trailing)
+                    }
+                    if let previous = facts.previous, previous.time < next.time {
+                        ProgressView(timerInterval: previous.time...next.time, countsDown: false) {
+                            EmptyView()
+                        } currentValueLabel: {
+                            EmptyView()
+                        }
+                        .progressViewStyle(.linear)
+                        .tint(Self.gold)
+                        .accessibilityHidden(true)
                     }
                 }
-                .padding(10)
-                .background(WidgetColors.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
+            }
+
+            if let today = facts.today, facts.zone != nil {
+                HStack(spacing: 4) {
+                    ForEach(cells(today), id: \.name) { cell in tile(cell) }
+                }
+                .frame(height: 66)
             } else {
-                Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
-                EmptyHint(text: "افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.")
-            }
-            Divider()
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("القرآن", systemImage: "book.closed.fill").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    Text(facts.snapshot?.quranPage.map { "آخر قراءة: الصفحة " + WaqarArabic.digits($0) } ?? "لا يوجد موضع قراءة محفوظ")
-                        .font(.caption).foregroundStyle(WidgetColors.ink)
-                    KhatmaBar(pages: facts.snapshot?.khatmaPagesConfirmed ?? 0)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
+                    Text("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.").font(.caption).opacity(0.85)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("الأذكار", systemImage: "hands.sparkles.fill").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    Text(WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone).title).font(.caption).foregroundStyle(WidgetColors.ink)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 0)
+
+            HStack(spacing: 6) {
+                Link(destination: WaqarDeepLink.quranResume.url) { quranCard }
+                Link(destination: WaqarDeepLink.tab(.adhkar).url) { adhkarCard }
+                    .frame(width: 118)
+            }
+            .frame(maxHeight: .infinity)
         }
+        .foregroundStyle(Self.cream)
     }
 
+    // MARK: Times
+
+    private struct Cell { let name: String; let time: Date; let isNext: Bool; let performed: Bool }
+
+    private func cells(_ day: WaqarWidgetPrayerDay) -> [Cell] {
+        let performed = Set(facts.performed ?? [])
+        var out = [Cell]()
+        for (index, prayer) in day.prayers.enumerated() {
+            out.append(Cell(name: prayer.name, time: prayer.time, isNext: prayer.time == facts.next?.time,
+                            performed: performed.contains(prayer.name)))
+            if index == 0, let sunrise = day.sunrise {
+                out.append(Cell(name: "الشروق", time: sunrise, isNext: false, performed: false))
+            }
+        }
+        return out
+    }
+
+    private func tile(_ cell: Cell) -> some View {
+        let passed = !cell.isNext && cell.time < facts.entry.date
+        return VStack(spacing: 1) {
+            Image(systemName: PrayerTimesMediumView.look(cell.name).symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Self.gold)
+                .accessibilityHidden(true)
+            Text(cell.name).font(.system(size: 9.5, weight: cell.isNext ? .bold : .medium)).opacity(0.85)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(facts.clock(cell.time) ?? "—").font(.system(size: 11.5, weight: .bold).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Self.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(cell.isNext ? Self.gold : Self.glassLine, lineWidth: cell.isNext ? 2 : 1)
+        }
+        .overlay(alignment: .topTrailing) {
+            if cell.performed {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 7, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .frame(width: 13, height: 13)
+                    .background(Color(red: 78.0/255.0, green: 138.0/255.0, blue: 94.0/255.0), in: Circle())
+                    .padding(3)
+                    .accessibilityLabel("صلّيتها")
+            }
+        }
+        .opacity(passed ? (cell.performed ? 0.75 : 0.45) : 1)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Cards
+
+    private var quranCard: some View {
+        let parts = ResumeQuranSmallView.ayahParts(facts.snapshot)
+        let page = facts.snapshot?.quranPage
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(page.map { "وقفت عند · " + (facts.snapshot?.quranSurahName.map { $0 + " " } ?? "") + WaqarArabic.digits($0) } ?? "القرآن")
+                .font(.system(size: 10, weight: .semibold))
+                .opacity(0.8)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.trailing, 18)
+            if page == nil {
+                Text("افتح القرآن لتبدأ وردك.").font(.caption).padding(.top, 6)
+            } else if let words = parts.words {
+                Text(words)
+                    .font(.custom(ResumeQuranSmallView.mushafFont, size: 15))
+                    .lineSpacing(1)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .padding(.top, 3)
+            } else if let surah = facts.snapshot?.quranSurahName {
+                Text("سورة " + surah).font(.custom(ResumeQuranSmallView.mushafFont, size: 17)).lineLimit(1).padding(.top, 3)
+            }
+            Spacer(minLength: 2)
+            HStack {
+                if page != nil, let mark = parts.mark {
+                    Text(mark).font(.custom(ResumeQuranSmallView.mushafFont, size: 20)).foregroundStyle(Self.gold)
+                        .lineLimit(1).accessibilityHidden(true)
+                }
+                Spacer(minLength: 4)
+                Text(page == nil ? "ابدأ ←" : "تابع ←")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 2)
+                    .background(Self.gold, in: Capsule())
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Self.glass)
+        .overlay(alignment: .topTrailing) {
+            RibbonShape()
+                .fill(ResumeQuranSmallView.gold)
+                .frame(width: 12, height: 30)
+                .padding(.trailing, 8)
+                .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Self.glassLine, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var adhkarCard: some View {
+        let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
+        let look = AdhkarSkyLook(moment.kind)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("الأذكار").font(.system(size: 10, weight: .semibold)).opacity(0.8)
+            Spacer(minLength: 0)
+            Text(moment.title).font(.system(size: 15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text("ابدأ ←")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(look.buttonText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 2)
+                .background(look.button, in: Capsule())
+                .padding(.top, 4)
+        }
+        .foregroundStyle(look.text)
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background { AdhkarSkyScene(kind: moment.kind, compact: true) }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.28), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
 }
 
 // MARK: - Lock Screen (system accessory rendering; no forced colours)

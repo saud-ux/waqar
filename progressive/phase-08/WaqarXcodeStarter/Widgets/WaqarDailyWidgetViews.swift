@@ -158,7 +158,7 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
     switch (type, family) {
     case (.approvedPrayer, _):
         WaqarApprovedPrayerBackground()
-    case (.nextPrayer, _):
+    case (.nextPrayer, _), (.dailySummary, _):
         NextPrayerSkyBackground(facts: facts)
     case (.resumeQuran, _):
         ResumeQuranBackground()
