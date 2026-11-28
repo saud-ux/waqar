@@ -10,7 +10,8 @@ enum WaqarWidgetSnapshotBuilder {
     static func build(now: Date, days: [WaqarPrayerDay], timeZone: TimeZone, city: String?,
                       performedToday: Set<WaqarPrayer>, readingPosition: WaqarQuranReadingPosition?,
                       surahName: String?, khatmaPagesConfirmed: Int, adhkarReleased: Bool,
-                      dailyTexts: [WaqarWidgetDailyText] = [], hijriDayOffset: Int = 0) -> WaqarWidgetSnapshot {
+                      dailyTexts: [WaqarWidgetDailyText] = [], hijriDayOffset: Int = 0,
+                      ayahText: String? = nil) -> WaqarWidgetSnapshot {
         let widgetDays = days.sorted { $0.localDay < $1.localDay }.map { day in
             WaqarWidgetPrayerDay(localDay: day.localDay,
                                  prayers: WaqarPrayer.allCases.compactMap { prayer in
@@ -36,7 +37,8 @@ enum WaqarWidgetSnapshotBuilder {
                                    quranAyah: readingPosition?.ayahNumber,
                                    adhkarReleased: adhkarReleased,
                                    dailyTexts: dailyTexts.isEmpty ? nil : dailyTexts,
-                                   hijriDayOffset: hijriDayOffset)
+                                   hijriDayOffset: hijriDayOffset,
+                                   quranAyahText: readingPosition == nil ? nil : ayahText)
     }
 
     /// Two snapshots with the same content (ignoring when they were written) need no widget reload.

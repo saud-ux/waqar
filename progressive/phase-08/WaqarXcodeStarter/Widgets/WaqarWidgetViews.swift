@@ -192,31 +192,143 @@ struct NextPrayerSkyBackground: View {
     }
 }
 
+/// D159 (owner, 2026-11-28, option «د٢»): a reading bookmark. A gold ribbon hangs from the top,
+/// «وقفت عند» with the surah and page, the first words of the saved ayah in the mushaf font (the
+/// official text, cut at two lines), its end-of-ayah mark with the number, and «تابع».
 struct ResumeQuranSmallView: View {
     let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    static let mushafFont = "kfgqpchafsv3"
+    private var dark: Bool { scheme == .dark }
+    private var forest: Color { dark ? Color(red: 207.0/255.0, green: 227.0/255.0, blue: 207.0/255.0) : WidgetColors.forest }
+    private var ink: Color { dark ? Color(red: 242.0/255.0, green: 238.0/255.0, blue: 227.0/255.0) : WidgetColors.ink }
+    private var muted: Color { dark ? Color(red: 169.0/255.0, green: 187.0/255.0, blue: 169.0/255.0) : WidgetColors.muted }
+    static let gold = Color(red: 201.0/255.0, green: 162.0/255.0, blue: 90.0/255.0)
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack { WidgetHeader(title: "متابعة القرآن", symbol: "book.closed.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text("وقفت عند")
+                Spacer(minLength: 4)
+                if facts.entry.isSample { SampleBadge() }
+                if let place = placeLine { Text(place).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(muted)
+            // Keeps the header clear of the ribbon at the top-left corner.
+            .padding(.trailing, 22)
+
             if let page = facts.snapshot?.quranPage {
-                Spacer(minLength: 0)
-                if let surah = facts.snapshot?.quranSurahName {
-                    Text("سورة " + surah).font(.headline).foregroundStyle(WidgetColors.forest).lineLimit(2).minimumScaleFactor(0.8)
+                let parts = ayahParts
+                if let words = parts.words {
+                    Text(words)
+                        .font(.custom(Self.mushafFont, size: 16))
+                        .foregroundStyle(forest)
+                        .lineSpacing(2)
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                        .padding(.top, 8)
+                } else if let surah = facts.snapshot?.quranSurahName {
+                    // A snapshot from before D159 has no ayah text: the surah and the place instead.
+                    Text("سورة " + surah)
+                        .font(.custom(Self.mushafFont, size: 18))
+                        .foregroundStyle(forest)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .padding(.top, 8)
+                    Text("الصفحة " + WaqarArabic.digits(page))
+                        .font(.caption)
+                        .foregroundStyle(ink)
                 }
-                Text(position(page: page)).font(.caption).foregroundStyle(WidgetColors.ink)
-                KhatmaBar(pages: facts.snapshot?.khatmaPagesConfirmed ?? 0)
+                Spacer(minLength: 4)
+                HStack(alignment: .center) {
+                    if let mark = parts.mark {
+                        Text(mark)
+                            .font(.custom(Self.mushafFont, size: 24))
+                            .foregroundStyle(Self.gold)
+                            .lineLimit(1)
+                            .accessibilityLabel("الآية " + WaqarArabic.digits(facts.snapshot?.quranAyah ?? 0))
+                    }
+                    Spacer(minLength: 4)
+                    Text("تابع ←")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(dark ? Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0) : WidgetColors.ivory)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 4)
+                        .background(dark ? Self.gold : WidgetColors.forest, in: Capsule())
+                }
             } else {
                 Spacer(minLength: 0)
-                Text("لم تبدأ القراءة بعد").font(.subheadline.weight(.semibold))
-                EmptyHint(text: "افتح القرآن في وقار لتبدأ.")
+                Text("لم تبدأ القراءة بعد")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ink)
+                Text("افتح القرآن في وقار لتبدأ.")
+                    .font(.caption)
+                    .foregroundStyle(muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
         }
     }
 
-    private func position(page: Int) -> String {
-        if let ayah = facts.snapshot?.quranAyah {
-            return "الآية " + WaqarArabic.digits(ayah) + " · الصفحة " + WaqarArabic.digits(page)
+    /// «الأحزاب · 426»: the surah without its diacritics would change the official name, so it is
+    /// shown as stored; the page uses the app's digits.
+    private var placeLine: String? {
+        guard let page = facts.snapshot?.quranPage else { return nil }
+        let pageText = WaqarArabic.digits(page)
+        guard let surah = facts.snapshot?.quranSurahName else { return pageText }
+        return surah + " · " + pageText
+    }
+
+    /// The stored text split into the words and the final end-of-ayah mark with its number
+    /// (U+06DD and digits, exactly as in the mushaf data). Without stored text, the mark is built
+    /// from the ayah number so the reader still sees where they stopped.
+    private var ayahParts: (words: String?, mark: String?) {
+        let ayah = facts.snapshot?.quranAyah
+        let built = ayah.map { "\u{06DD}" + Self.easternDigits($0) }
+        guard let text = facts.snapshot?.quranAyahText else { return (nil, built) }
+        guard let range = text.range(of: "\u{06DD}", options: .backwards) else { return (text, built) }
+        let words = text[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+        let mark = String(text[range.lowerBound...]).trimmingCharacters(in: .whitespaces)
+        return (words.isEmpty ? nil : words, mark)
+    }
+
+    /// The mushaf numbers its ayat in Arabic-Indic digits.
+    private static func easternDigits(_ n: Int) -> String {
+        let digits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+        return String(String(n).compactMap { $0.wholeNumberValue.map { digits[$0] } })
+    }
+}
+
+/// The bookmark's paper (ivory, or Waqar green in dark mode) and its gold ribbon at the top-left.
+struct ResumeQuranBackground: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            scheme == .dark ? Color(red: 30.0/255.0, green: 53.0/255.0, blue: 40.0/255.0) : WidgetColors.ivory
+            RibbonShape()
+                .fill(ResumeQuranSmallView.gold)
+                .frame(width: 15, height: 44)
+                .padding(.leading, 16)
         }
-        return "الصفحة " + WaqarArabic.digits(page)
+        // Screen terms: the ribbon hangs at the left edge in both directions.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A bookmark ribbon with a notched end.
+struct RibbonShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.78))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.closeSubpath()
+        return p
     }
 }
 

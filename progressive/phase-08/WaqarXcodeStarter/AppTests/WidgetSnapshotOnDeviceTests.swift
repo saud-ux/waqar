@@ -30,7 +30,8 @@ final class WidgetSnapshotOnDeviceTests: XCTestCase {
         let snapshot = WaqarWidgetSnapshotBuilder.build(now: now, days: [fixtureDay("2026-10-27"), fixtureDay("2026-10-26")],
                                                         timeZone: riyadh, city: "الرياض", performedToday: [.isha, .fajr],
                                                         readingPosition: position(), surahName: "آلِ عِمۡرَانَ",
-                                                        khatmaPagesConfirmed: 49, adhkarReleased: false)
+                                                        khatmaPagesConfirmed: 49, adhkarReleased: false,
+                                                        ayahText: "الٓمٓ \u{06DD}١")
         let days = try XCTUnwrap(snapshot.days)
         XCTAssertEqual(days.map(\.localDay), ["2026-10-26", "2026-10-27"], "sorted by local day")
         XCTAssertEqual(days[0].prayers.map(\.name), ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"])
@@ -44,6 +45,7 @@ final class WidgetSnapshotOnDeviceTests: XCTestCase {
         XCTAssertEqual(snapshot.quranPage, 50)
         XCTAssertEqual(snapshot.quranAyah, 1)
         XCTAssertEqual(snapshot.quranSurahName, "آلِ عِمۡرَانَ")
+        XCTAssertEqual(snapshot.quranAyahText, "الٓمٓ \u{06DD}١", "D159: the saved ayah's text for «متابعة القرآن»")
         XCTAssertEqual(snapshot.khatmaPagesConfirmed, 49)
         XCTAssertEqual(snapshot.adhkarReleased, false)
         XCTAssertEqual(WaqarWidgetTimeline.nextPrayer(in: snapshot, at: clock("2026-10-26", 23, 0))?.time, clock("2026-10-27", 4, 45),
@@ -53,12 +55,14 @@ final class WidgetSnapshotOnDeviceTests: XCTestCase {
     func testWithoutAPlaceOrPositionNothingIsInvented() {
         let snapshot = WaqarWidgetSnapshotBuilder.build(now: Date(), days: [], timeZone: riyadh, city: nil, performedToday: [],
                                                         readingPosition: nil, surahName: "البقرة",
-                                                        khatmaPagesConfirmed: 0, adhkarReleased: false)
+                                                        khatmaPagesConfirmed: 0, adhkarReleased: false,
+                                                        ayahText: "الٓمٓ \u{06DD}١")
         XCTAssertNil(snapshot.days)
         XCTAssertNil(snapshot.nextPrayerDate)
         XCTAssertTrue(snapshot.prayerTimes.isEmpty)
         XCTAssertNil(snapshot.quranPage)
         XCTAssertNil(snapshot.quranSurahName, "no surah name without a saved position")
+        XCTAssertNil(snapshot.quranAyahText, "no ayah text without a saved position")
         XCTAssertNil(WaqarWidgetTimeline.nextPrayer(in: snapshot, at: Date()))
     }
 

@@ -215,7 +215,7 @@ public enum WaqarWidgetTimeline {
                                                                      dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: "الصافات 100",
                                                                      duaIsQuran: true,
                                                                      verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: "الشرح 6")],
-                                   hijriDayOffset: 0)
+                                   hijriDayOffset: 0, quranAyahText: "الٓمٓ \u{06DD}١")
     }
 }
 

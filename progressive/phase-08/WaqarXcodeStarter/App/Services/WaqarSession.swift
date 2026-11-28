@@ -730,7 +730,10 @@ final class WaqarSession: ObservableObject {
                                                         dailyTexts: WaqarDailyContent.widgetTexts(
                                                             now: Date(), timeZone: currentTimeZone, verse: verseText,
                                                             surahName: surahName, adhkar: WaqarContentCatalogs.sharedAdhkar),
-                                                        hijriDayOffset: WaqarHijriCalendar.savedOffset)
+                                                        hijriDayOffset: WaqarHijriCalendar.savedOffset,
+                                                        ayahText: readingPosition.flatMap {
+                                                            verseText(WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber))?.uthmaniText
+                                                        })
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot

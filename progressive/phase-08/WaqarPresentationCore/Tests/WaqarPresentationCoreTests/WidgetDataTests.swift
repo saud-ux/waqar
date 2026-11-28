@@ -104,6 +104,20 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertNil(s.timeZoneIdentifier, "an unknown zone is dropped, never guessed")
         XCTAssertNil(s.quranSurahName)
         XCTAssertNil(s.quranAyah)
+        XCTAssertNil(s.quranAyahText)
+        XCTAssertNil(WaqarWidgetSnapshot(savedAt: Date(), quranAyahText: " \n").quranAyahText, "blank text is dropped")
+        XCTAssertEqual(WaqarWidgetSnapshot(savedAt: Date(), quranAyahText: "الٓمٓ ۝١").quranAyahText, "الٓمٓ ۝١")
+    }
+
+    /// D159: a snapshot written before the ayah text existed still decodes, with no text.
+    func testOldSnapshotWithoutAyahTextDecodes() throws {
+        var old = snapshot
+        old.quranAyahText = nil
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as! [String: Any]
+        json.removeValue(forKey: "quranAyahText")
+        let decoded = try JSONDecoder().decode(WaqarWidgetSnapshot.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.quranAyahText)
+        XCTAssertEqual(decoded.quranAyah, 5)
     }
 
     // MARK: Timeline
