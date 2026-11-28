@@ -126,9 +126,10 @@ struct WaqarShareScreen: View {
             WaqarShareCard(template: template, item: item, kind: kind, width: Self.previewWidth,
                            textFont: shareFont, brand: brand, textShift: shownShift)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                // Only the card itself takes the drag (owner, 2026-11-28, D156): the empty sides of
+                // the row scroll the page like everywhere else.
+                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 12)
                         .updating($liveShift) { drag, state, _ in
@@ -149,6 +150,7 @@ struct WaqarShareScreen: View {
                 .accessibilityAction(named: "النص السابق") { offset -= 1 }
                 .accessibilityAction(named: "رفع النص") { moveText(by: -0.05) }
                 .accessibilityAction(named: "إنزال النص") { moveText(by: 0.05) }
+                .frame(maxWidth: .infinity)
             HStack(spacing: 8) {
                 Text("اسحب النص لفوق أو لتحت")
                     .font(.caption)
