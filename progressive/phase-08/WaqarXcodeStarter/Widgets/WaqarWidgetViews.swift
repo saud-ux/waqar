@@ -594,43 +594,88 @@ struct KaabaGlyph: View {
 
 // MARK: - Medium widgets
 
+/// D161 (owner, 2026-11-28, option «ج١»): the day's six times as tiles, each in the sky of its own
+/// time (Fajr night, Sunrise rose, Dhuhr blue, Asr gold, Maghrib orange, Isha violet). Times that
+/// have passed fade; the coming prayer is outlined in gold, a little larger, with its countdown.
 struct PrayerTimesMediumView: View {
     let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    private var muted: Color {
+        scheme == .dark ? Color(red: 169.0/255.0, green: 187.0/255.0, blue: 169.0/255.0) : WidgetColors.muted
+    }
+    private static let cream = Color(red: 251.0/255.0, green: 243.0/255.0, blue: 228.0/255.0)
+    private static let gold = Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0)
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                WidgetHeader(title: "مواقيت الصلاة", symbol: "clock.fill")
+            HStack(spacing: 4) {
+                Text("مواقيت الصلاة")
+                    .font(.system(size: 11, weight: .semibold))
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
-                if let city = facts.city { Text(city).font(.caption2).foregroundStyle(WidgetColors.muted).lineLimit(1) }
+                if let city = facts.city {
+                    Label(city, systemImage: "location.fill")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .lineLimit(1)
+                }
             }
+            .foregroundStyle(muted)
             if let today = facts.today, facts.zone != nil {
                 HStack(spacing: 4) {
-                    ForEach(cells(today), id: \.name) { cell in
-                        VStack(spacing: 3) {
-                            Text(cell.name).font(.caption2.weight(cell.isNext ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(facts.clock(cell.time) ?? "—").font(.caption2.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background(cell.isNext ? WidgetColors.sageSoft : .clear, in: RoundedRectangle(cornerRadius: 10))
-                        .foregroundStyle(WidgetColors.ink)
-                        .accessibilityElement(children: .combine)
-                    }
+                    ForEach(cells(today), id: \.name) { cell in tile(cell) }
                 }
-                if let next = facts.next {
-                    HStack(spacing: 4) {
-                        Text("القادمة: " + next.name).font(.caption.weight(.semibold))
-                        Countdown(to: next.time, font: .caption)
-                    }
-                    .foregroundStyle(WidgetColors.forest)
-                }
+                .frame(maxHeight: .infinity)
             } else {
                 Spacer(minLength: 0)
-                Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
+                Text("المواقيت غير محدّثة")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(scheme == .dark ? Self.cream : WidgetColors.ink)
                 EmptyHint(text: "افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.")
             }
         }
+    }
+
+    private func tile(_ cell: Cell) -> some View {
+        let look = Self.look(cell.name)
+        let passed = !cell.isNext && cell.time < facts.entry.date
+        return VStack(spacing: 1) {
+            Image(systemName: look.symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Self.gold)
+                .accessibilityHidden(true)
+            Text(cell.name)
+                .font(.system(size: 9.5, weight: cell.isNext ? .bold : .medium))
+                .opacity(0.85)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(facts.clock(cell.time) ?? "—")
+                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if cell.isNext {
+                Countdown(to: cell.time, font: .system(size: 9, weight: .semibold), alignment: .center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 4)
+                    .background(Color.black.opacity(0.25), in: Capsule())
+                    .padding(.top, 1)
+            }
+        }
+        .foregroundStyle(Self.cream)
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LinearGradient(colors: look.sky, startPoint: .top, endPoint: .bottom),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            if cell.isNext {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Self.gold, lineWidth: 2)
+            }
+        }
+        .opacity(passed ? 0.42 : 1)
+        .scaleEffect(cell.isNext ? 1.04 : 1)
+        .zIndex(cell.isNext ? 1 : 0)
+        .accessibilityElement(children: .combine)
     }
 
     private struct Cell { let name: String; let time: Date; let isNext: Bool }
@@ -643,6 +688,29 @@ struct PrayerTimesMediumView: View {
             if index == 0, let sunrise = day.sunrise { out.append(Cell(name: "الشروق", time: sunrise, isNext: false)) }
         }
         return out
+    }
+
+    /// The sky of each time and its symbol (D161).
+    private static func look(_ name: String) -> (sky: [Color], symbol: String) {
+        func rgb(_ hex: UInt32) -> Color {
+            Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        switch name {
+        case "الفجر": return ([rgb(0x0F1A38), rgb(0x36396A), rgb(0x9A7896)], "moon.stars")
+        case "الشروق": return ([rgb(0x24305E), rgb(0xC98C8C), rgb(0xF2C29A)], "sunrise")
+        case "الظهر": return ([rgb(0x225E8C), rgb(0x3F80B0), rgb(0x6FA7CF)], "sun.max")
+        case "العصر": return ([rgb(0x2A6A99), rgb(0x5E97BE), rgb(0xC9A469)], "sun.min")
+        case "المغرب": return ([rgb(0x2A2A4E), rgb(0xD7775A), rgb(0xF2B36E)], "sunset")
+        default: return ([rgb(0x1B2B4A), rgb(0x3B3F6E), rgb(0x8E6A86)], "moon")
+        }
+    }
+}
+
+/// Ivory paper, or Waqar green in dark mode, behind the sky tiles (D161).
+struct PrayerTimesPaperBackground: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        scheme == .dark ? Color(red: 30.0/255.0, green: 53.0/255.0, blue: 40.0/255.0) : WidgetColors.ivory
     }
 }
 
