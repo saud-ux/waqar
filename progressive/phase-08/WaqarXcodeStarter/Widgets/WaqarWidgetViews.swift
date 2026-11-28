@@ -83,30 +83,112 @@ struct Countdown: View {
 
 // MARK: - Small widgets
 
+/// D158 (owner, 2026-11-28, option «أ»): the widget is the sky of the coming prayer, with its name,
+/// time and city at the top and a large live countdown and a gold bar (previous prayer → this one)
+/// at the bottom. The sky itself is `NextPrayerSkyBackground`.
 struct NextPrayerSmallView: View {
     let facts: WaqarWidgetFacts
+    static let cream = Color(red: 251.0/255.0, green: 243.0/255.0, blue: 228.0/255.0)
+    static let gold = Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0)
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack { WidgetHeader(title: "الصلاة القادمة", symbol: "bell.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text("الصلاة القادمة")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Self.cream.opacity(0.8))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if facts.entry.isSample { SampleBadge() }
+                Image(systemName: NextPrayerSky(prayer: facts.next?.name).symbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Self.cream.opacity(0.85))
+                    .accessibilityHidden(true)
+            }
             if let next = facts.next {
                 Text(next.name)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(WidgetColors.forest)
-                if let clock = facts.clock(next.time) {
-                    Text(clock).font(.subheadline.weight(.semibold)).foregroundStyle(WidgetColors.ink)
-                }
-                Countdown(to: next.time, font: .footnote)
-                    .foregroundStyle(WidgetColors.muted)
+                    .font(.system(size: 26, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, 4)
+                Text([facts.clock(next.time), facts.city].compactMap { $0 }.joined(separator: " · "))
+                    .font(.system(size: 12.5, weight: .medium))
+                    .opacity(0.88)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
-                if let city = facts.city {
-                    Label(city, systemImage: "location.fill").font(.caption2).foregroundStyle(WidgetColors.muted).lineLimit(1)
+                Countdown(to: next.time, font: .system(size: 30, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let previous = facts.previous, previous.time < next.time {
+                    ProgressView(timerInterval: previous.time...next.time, countsDown: false) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        EmptyView()
+                    }
+                    .progressViewStyle(.linear)
+                    .tint(Self.gold)
+                    .padding(.top, 6)
+                    .accessibilityHidden(true)
                 }
             } else {
                 Spacer(minLength: 0)
                 Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
-                EmptyHint(text: "افتح وقار لتحديد مدينتك وتحديث المواقيت.")
+                Text("افتح وقار لتحديد مدينتك وتحديث المواقيت.")
+                    .font(.caption)
+                    .opacity(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .foregroundStyle(Self.cream)
+    }
+}
+
+/// The sky of each coming prayer (D158), as approved on the 2026-11-28 canvas.
+struct NextPrayerSky {
+    let colors: [Color]
+    let stars: Double
+    let symbol: String
+
+    init(prayer: String?) {
+        func rgb(_ hex: UInt32) -> Color {
+            Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        switch prayer {
+        case "الفجر":
+            colors = [rgb(0x0F1A38), rgb(0x36396A), rgb(0x9A7896), rgb(0xE6B097)]; stars = 1; symbol = "moon.stars"
+        case "الشروق":
+            colors = [rgb(0x24305E), rgb(0x5D5E92), rgb(0xC98C8C), rgb(0xF2C29A)]; stars = 0.3; symbol = "sunrise"
+        case "الظهر":
+            colors = [rgb(0x225E8C), rgb(0x3F80B0), rgb(0x6FA7CF)]; stars = 0; symbol = "sun.max"
+        case "العصر":
+            colors = [rgb(0x2A6A99), rgb(0x5E97BE), rgb(0xC9A469)]; stars = 0; symbol = "sun.min"
+        case "المغرب":
+            colors = [rgb(0x2A2A4E), rgb(0x7A4A64), rgb(0xD7775A), rgb(0xF2B36E)]; stars = 0; symbol = "sunset"
+        default: // العشاء, and no data
+            colors = [rgb(0x1B2B4A), rgb(0x3B3F6E), rgb(0x8E6A86)]; stars = 0.6; symbol = "moon"
+        }
+    }
+}
+
+/// The sky behind «الصلاة القادمة», a light shade at the bottom so the countdown reads on the
+/// brighter day skies, and the same sky a little darker in dark mode.
+struct NextPrayerSkyBackground: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let sky = NextPrayerSky(prayer: facts.next?.name)
+        ZStack {
+            LinearGradient(colors: sky.colors, startPoint: .top, endPoint: .bottom)
+            if sky.stars > 0 { StarField().opacity(sky.stars) }
+            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.45),
+                                   .init(color: .black.opacity(0.22), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            if scheme == .dark { Color.black.opacity(0.32) }
+        }
+        .accessibilityHidden(true)
     }
 }
 

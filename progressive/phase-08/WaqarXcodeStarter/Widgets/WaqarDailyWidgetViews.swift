@@ -158,6 +158,8 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
     switch (type, family) {
     case (.approvedPrayer, _):
         WaqarApprovedPrayerBackground()
+    case (.nextPrayer, _):
+        NextPrayerSkyBackground(facts: facts)
     case (.dailyDua, .systemMedium):
         // Owner, 2026-11-26 (D146): no star lattice behind; the mihrab starts lower so «دعاء اليوم»
         // sits clearly above its apex instead of touching it.
