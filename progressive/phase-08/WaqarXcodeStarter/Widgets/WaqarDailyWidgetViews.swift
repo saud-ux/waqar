@@ -176,11 +176,12 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
             VStack { Lantern().frame(width: 16, height: 24).padding(.top, 43); Spacer() }
         }
     case (.dailyDua, _):
+        // Owner, 2026-11-28 (D164): no star lattice behind, and the arch starts a little lower so
+        // «دعاء اليوم» sits above its apex instead of on it.
         ZStack {
             WidgetHero.paper
-            StarLattice(color: WidgetHero.gold, opacity: 0.12)
-            ArchShape(topInset: 28, sideInset: 20).fill(WidgetHero.arch)
-            ArchShape(topInset: 28, sideInset: 20).stroke(WidgetColors.sand, lineWidth: 1.4)
+            ArchShape(topInset: 34, sideInset: 20).fill(WidgetHero.arch)
+            ArchShape(topInset: 34, sideInset: 20).stroke(WidgetColors.sand, lineWidth: 1.4)
         }
     case (.prayerRing, .systemSmall):
         let sky = WidgetSky(facts: facts)
@@ -410,6 +411,7 @@ struct DailyDuaView: View {
         VStack(spacing: 2) {
             OrnateHeader(title: "دعاء اليوم")
                 .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
+                .padding(.top, -6)
             if let text = facts.dailyText, let dua = text.dua {
                 DuaText(text: dua, isQuran: text.duaIsQuran, size: 19)
                     .foregroundStyle(WidgetColors.forest)
