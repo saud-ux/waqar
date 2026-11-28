@@ -284,10 +284,12 @@ struct ResumeQuranSmallView: View {
     /// The stored text split into the words and the final end-of-ayah mark with its number
     /// (U+06DD and digits, exactly as in the mushaf data). Without stored text, the mark is built
     /// from the ayah number so the reader still sees where they stopped.
-    private var ayahParts: (words: String?, mark: String?) {
-        let ayah = facts.snapshot?.quranAyah
+    private var ayahParts: (words: String?, mark: String?) { Self.ayahParts(facts.snapshot) }
+
+    static func ayahParts(_ snapshot: WaqarWidgetSnapshot?) -> (words: String?, mark: String?) {
+        let ayah = snapshot?.quranAyah
         let built = ayah.map { "\u{06DD}" + Self.easternDigits($0) }
-        guard let text = facts.snapshot?.quranAyahText else { return (nil, built) }
+        guard let text = snapshot?.quranAyahText else { return (nil, built) }
         guard let range = text.range(of: "\u{06DD}", options: .backwards) else { return (text, built) }
         let words = text[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
         let mark = String(text[range.lowerBound...]).trimmingCharacters(in: .whitespaces)
@@ -444,46 +446,60 @@ struct AdhkarSkyBackground: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let kind = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone).kind
+        ZStack {
+            AdhkarSkyScene(kind: WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone).kind)
+            if scheme == .dark { Color.black.opacity(0.28) }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The adhkar sky itself (D160), full size for «أذكار اليوم» or smaller for the card in «ورد اليوم»
+/// (D162). Drawn in screen terms so the sun and the crescent sit at the left.
+struct AdhkarSkyScene: View {
+    let kind: WaqarAdhkarMoment.Kind
+    var compact = false
+
+    var body: some View {
         let look = AdhkarSkyLook(kind)
+        let k: CGFloat = compact ? 0.68 : 1
         ZStack(alignment: .topLeading) {
             LinearGradient(stops: look.sky, startPoint: .top, endPoint: .bottom)
             switch kind {
             case .morning:
                 Circle()
                     .fill(Color(red: 1, green: 214.0/255.0, blue: 154.0/255.0))
-                    .shadow(color: Color(red: 1, green: 214.0/255.0, blue: 154.0/255.0).opacity(0.7), radius: 16)
-                    .frame(width: 46, height: 46)
+                    .shadow(color: Color(red: 1, green: 214.0/255.0, blue: 154.0/255.0).opacity(0.7), radius: 16 * k)
+                    .frame(width: 46 * k, height: 46 * k)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                    .padding(.leading, 28)
-                    .padding(.bottom, 38)
+                    .padding(.leading, compact ? 14 : 28)
+                    .padding(.bottom, compact ? 24 : 38)
             case .midday:
                 Circle()
                     .fill(Color(red: 1, green: 242.0/255.0, blue: 201.0/255.0))
-                    .shadow(color: Color(red: 1, green: 242.0/255.0, blue: 201.0/255.0).opacity(0.75), radius: 14)
-                    .frame(width: 32, height: 32)
-                    .padding(.leading, 22)
-                    .padding(.top, 26)
+                    .shadow(color: Color(red: 1, green: 242.0/255.0, blue: 201.0/255.0).opacity(0.75), radius: 14 * k)
+                    .frame(width: 32 * k, height: 32 * k)
+                    .padding(.leading, compact ? 12 : 22)
+                    .padding(.top, compact ? 16 : 26)
             case .evening:
                 StarField()
                 Circle()
                     .fill(Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0))
                     .mask {
                         Rectangle()
-                            .overlay(Circle().offset(x: -9, y: -6).blendMode(.destinationOut))
+                            .overlay(Circle().offset(x: -9 * k, y: -6 * k).blendMode(.destinationOut))
                             .compositingGroup()
                     }
-                    .frame(width: 38, height: 38)
-                    .padding(.leading, 22)
-                    .padding(.top, 30)
+                    .frame(width: 38 * k, height: 38 * k)
+                    .padding(.leading, compact ? 12 : 22)
+                    .padding(.top, compact ? 16 : 30)
             }
             Ellipse()
                 .fill(look.hill)
-                .frame(height: 110)
+                .frame(height: 110 * k)
                 .padding(.horizontal, -20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .offset(y: 60)
-            if scheme == .dark { Color.black.opacity(0.28) }
+                .offset(y: 60 * k)
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
@@ -714,36 +730,140 @@ struct PrayerTimesPaperBackground: View {
     }
 }
 
+/// D162 (owner, 2026-11-28, option «ب١»): two cards on paper, the same families as the approved
+/// small widgets. The Quran card is the reading bookmark (D159): ribbon, «وقفت عند», the saved ayah's
+/// first words in the mushaf font, its end-of-ayah mark and «تابع». The adhkar card is the sky of the
+/// moment (D160) with «ابدأ». Each card opens its own place; the khatma share sits in the header.
 struct DailyWirdMediumView: View {
     let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    private var dark: Bool { scheme == .dark }
+    private var forest: Color { dark ? Color(red: 207.0/255.0, green: 227.0/255.0, blue: 207.0/255.0) : WidgetColors.forest }
+    private var muted: Color { dark ? Color(red: 169.0/255.0, green: 187.0/255.0, blue: 169.0/255.0) : WidgetColors.muted }
+    private var cardFill: Color { dark ? Color.white.opacity(0.12) : WidgetColors.sageSoft }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack { WidgetHeader(title: "ورد اليوم", symbol: "book.pages.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("القرآن").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    if let page = facts.snapshot?.quranPage {
-                        Text("تابع من الصفحة " + WaqarArabic.digits(page)).font(.caption)
-                        if let surah = facts.snapshot?.quranSurahName { Text("سورة " + surah).font(.caption2).lineLimit(1) }
-                    } else {
-                        EmptyHint(text: "افتح القرآن لتبدأ وردك.")
-                    }
-                    Spacer(minLength: 0)
-                    KhatmaBar(pages: facts.snapshot?.khatmaPagesConfirmed ?? 0)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Divider()
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("الأذكار").font(.caption.weight(.bold)).foregroundStyle(WidgetColors.forest)
-                    let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
-                    Label(moment.title, systemImage: moment.symbol).font(.caption.weight(.semibold))
-                    EmptyHint(text: moment.hint)
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                Text("ورد اليوم")
+                Spacer(minLength: 4)
+                if facts.entry.isSample { SampleBadge() }
+                Text("الختمة " + WaqarArabic.progressPercent(Double(facts.snapshot?.khatmaPagesConfirmed ?? 0) / 604))
+                    .lineLimit(1)
             }
-            .foregroundStyle(WidgetColors.ink)
+            .font(.system(size: 10.5, weight: .semibold))
+            .foregroundStyle(muted)
+            HStack(spacing: 6) {
+                Link(destination: WaqarDeepLink.quranResume.url) { quranCard }
+                Link(destination: WaqarDeepLink.tab(.adhkar).url) { adhkarCard }
+                    .frame(width: 124)
+            }
+            .frame(maxHeight: .infinity)
         }
+    }
+
+    private var quranCard: some View {
+        let parts = ResumeQuranSmallView.ayahParts(facts.snapshot)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(placeLine)
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.trailing, 18)
+            if facts.snapshot?.quranPage == nil {
+                Text("افتح القرآن لتبدأ وردك.")
+                    .font(.caption)
+                    .foregroundStyle(forest)
+                    .padding(.top, 6)
+            } else if let words = parts.words {
+                Text(words)
+                    .font(.custom(ResumeQuranSmallView.mushafFont, size: 14))
+                    .foregroundStyle(forest)
+                    .lineSpacing(1)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .padding(.top, 3)
+            } else if let surah = facts.snapshot?.quranSurahName {
+                Text("سورة " + surah)
+                    .font(.custom(ResumeQuranSmallView.mushafFont, size: 16))
+                    .foregroundStyle(forest)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 3)
+            }
+            Spacer(minLength: 2)
+            HStack {
+                if facts.snapshot?.quranPage != nil, let mark = parts.mark {
+                    Text(mark)
+                        .font(.custom(ResumeQuranSmallView.mushafFont, size: 20))
+                        .foregroundStyle(ResumeQuranSmallView.gold)
+                        .lineLimit(1)
+                        .accessibilityHidden(true)
+                }
+                Spacer(minLength: 4)
+                Text(facts.snapshot?.quranPage == nil ? "ابدأ ←" : "تابع ←")
+                    .font(.system(size: 10.5, weight: .bold))
+                    .foregroundStyle(dark ? Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0) : WidgetColors.ivory)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 2)
+                    .background(dark ? ResumeQuranSmallView.gold : WidgetColors.forest, in: Capsule())
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(cardFill)
+        .overlay(alignment: .topTrailing) {
+            // In right-to-left layout the trailing edge is the card's left side, as in the design.
+            RibbonShape()
+                .fill(ResumeQuranSmallView.gold)
+                .frame(width: 12, height: 30)
+                .padding(.trailing, 8)
+                .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var adhkarCard: some View {
+        let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
+        let look = AdhkarSkyLook(moment.kind)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("الأذكار")
+                .font(.system(size: 10, weight: .semibold))
+                .opacity(0.8)
+            Spacer(minLength: 0)
+            Text(moment.title)
+                .font(.system(size: 15, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text("ابدأ ←")
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(look.buttonText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 2)
+                .background(look.button, in: Capsule())
+                .padding(.top, 4)
+        }
+        .foregroundStyle(look.text)
+        .padding(10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            ZStack {
+                AdhkarSkyScene(kind: moment.kind, compact: true)
+                if dark { Color.black.opacity(0.26) }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// «وقفت عند · الأَحۡزَابِ 426», or the plain label before any reading.
+    private var placeLine: String {
+        guard let page = facts.snapshot?.quranPage else { return "القرآن" }
+        let surah = facts.snapshot?.quranSurahName.map { $0 + " " } ?? ""
+        return "وقفت عند · " + surah + WaqarArabic.digits(page)
     }
 }
 
