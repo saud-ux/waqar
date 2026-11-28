@@ -346,32 +346,46 @@ struct KhatmaBar: View {
 
 /// «أذكار اليوم» (owner, 2026-11-19, D80): which adhkar fit now, morning or evening, by the clock of
 /// the prayer location, and a tap opens the Adhkar tab. No count is shown: the app does not store one.
+/// D160 (owner, 2026-11-28, «أفق الوقت»): the sky of the moment over a green horizon: a rising sun
+/// for the morning, a high sun in a blue sky between noon and Asr, a crescent and stars for the
+/// evening (drawn by `AdhkarSkyBackground`). The title is large, with a «ابدأ» button under it.
 struct AdhkarSmallView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
         let now = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack { WidgetHeader(title: "أذكار اليوم", symbol: "hands.sparkles.fill"); Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
+        let look = AdhkarSkyLook(now.kind)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("أذكار اليوم")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .opacity(0.78)
+                Spacer(minLength: 0)
+                if facts.entry.isSample { SampleBadge() }
+            }
             Spacer(minLength: 0)
-            Image(systemName: now.symbol)
-                .font(.title)
-                .foregroundStyle(WidgetColors.forest)
-                .accessibilityHidden(true)
             Text(now.title)
-                .font(.headline)
-                .foregroundStyle(WidgetColors.forest)
+                .font(.system(size: 21, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(now.hint)
-                .font(.caption)
-                .foregroundStyle(WidgetColors.muted)
-                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            Text("ابدأ ←")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(look.buttonText)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 3)
+                .background(look.button, in: Capsule())
+                .padding(.top, 6)
+                .accessibilityHidden(true)
         }
+        .foregroundStyle(look.text)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(now.hint)
     }
 }
 
 /// Morning from midnight to noon, evening from 3 pm, both in between; in the prayer location's zone.
 struct WaqarAdhkarMoment {
+    enum Kind { case morning, midday, evening }
+    let kind: Kind
     let title: String
     let hint: String
     let symbol: String
@@ -381,12 +395,98 @@ struct WaqarAdhkarMoment {
         calendar.timeZone = zone ?? .current
         let hour = calendar.component(.hour, from: date)
         if hour < 12 {
-            title = "أذكار الصباح"; hint = "اضغط لتبدأها في وقار"; symbol = "sun.horizon.fill"
+            kind = .morning; title = "أذكار الصباح"; hint = "اضغط لتبدأها في وقار"; symbol = "sun.horizon.fill"
         } else if hour >= 15 {
-            title = "أذكار المساء"; hint = "اضغط لتبدأها في وقار"; symbol = "moon.stars.fill"
+            kind = .evening; title = "أذكار المساء"; hint = "اضغط لتبدأها في وقار"; symbol = "moon.stars.fill"
         } else {
-            title = "أذكارك"; hint = "الصباح والمساء وبعد الصلاة"; symbol = "hands.sparkles.fill"
+            kind = .midday; title = "أذكارك"; hint = "الصباح والمساء وبعد الصلاة"; symbol = "hands.sparkles.fill"
         }
+    }
+}
+
+/// The colours of each moment (D160), as approved on the 2026-11-28 canvas.
+struct AdhkarSkyLook {
+    let sky: [Gradient.Stop]
+    let hill: Color
+    let text: Color
+    let button: Color
+    let buttonText: Color
+
+    init(_ kind: WaqarAdhkarMoment.Kind) {
+        func rgb(_ hex: UInt32) -> Color {
+            Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        let cream = rgb(0xFBF3E4)
+        switch kind {
+        case .morning:
+            sky = [.init(color: rgb(0x7FA7CF), location: 0), .init(color: rgb(0xE9C7A4), location: 0.62),
+                   .init(color: rgb(0xF4D9A8), location: 1)]
+            hill = rgb(0x294936).opacity(0.55); text = rgb(0x2B3A2E)
+            button = rgb(0x294936); buttonText = rgb(0xF8F6EF)
+        case .midday:
+            sky = [.init(color: rgb(0x2F78B8), location: 0), .init(color: rgb(0x5C9CCF), location: 0.58),
+                   .init(color: rgb(0xA9CDE6), location: 1)]
+            hill = rgb(0x1F4E3A).opacity(0.45); text = cream
+            button = cream; buttonText = rgb(0x1F4E7A)
+        case .evening:
+            sky = [.init(color: rgb(0x1B2348), location: 0), .init(color: rgb(0x3B3A6E), location: 0.55),
+                   .init(color: rgb(0x8E6A86), location: 1)]
+            hill = rgb(0x0A0E1E).opacity(0.55); text = cream
+            button = rgb(0xF3D29A); buttonText = rgb(0x1A1407)
+        }
+    }
+}
+
+/// The sky, its sun or crescent and stars, and the horizon; a little darker in dark mode. Drawn in
+/// screen terms so the sun and the crescent sit at the left, away from the right-aligned title.
+struct AdhkarSkyBackground: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let kind = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone).kind
+        let look = AdhkarSkyLook(kind)
+        ZStack(alignment: .topLeading) {
+            LinearGradient(stops: look.sky, startPoint: .top, endPoint: .bottom)
+            switch kind {
+            case .morning:
+                Circle()
+                    .fill(Color(red: 1, green: 214.0/255.0, blue: 154.0/255.0))
+                    .shadow(color: Color(red: 1, green: 214.0/255.0, blue: 154.0/255.0).opacity(0.7), radius: 16)
+                    .frame(width: 46, height: 46)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.leading, 28)
+                    .padding(.bottom, 38)
+            case .midday:
+                Circle()
+                    .fill(Color(red: 1, green: 242.0/255.0, blue: 201.0/255.0))
+                    .shadow(color: Color(red: 1, green: 242.0/255.0, blue: 201.0/255.0).opacity(0.75), radius: 14)
+                    .frame(width: 32, height: 32)
+                    .padding(.leading, 22)
+                    .padding(.top, 26)
+            case .evening:
+                StarField()
+                Circle()
+                    .fill(Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0))
+                    .mask {
+                        Rectangle()
+                            .overlay(Circle().offset(x: -9, y: -6).blendMode(.destinationOut))
+                            .compositingGroup()
+                    }
+                    .frame(width: 38, height: 38)
+                    .padding(.leading, 22)
+                    .padding(.top, 30)
+            }
+            Ellipse()
+                .fill(look.hill)
+                .frame(height: 110)
+                .padding(.horizontal, -20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .offset(y: 60)
+            if scheme == .dark { Color.black.opacity(0.28) }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 

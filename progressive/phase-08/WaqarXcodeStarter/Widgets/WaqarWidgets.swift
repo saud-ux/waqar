@@ -177,11 +177,12 @@ struct WaqarWidgetView: View {
 
     @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         switch type {
-        // These five sit on a light ground in both appearances (D80): text without its own colour
-        // is ink, never the system's white of dark mode.
+        // These three draw their own colours for light and dark (D158, D159, D160).
         case .nextPrayer: NextPrayerSmallView(facts: facts)
         case .resumeQuran: ResumeQuranSmallView(facts: facts)
-        case .adhkar: AdhkarSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
+        case .adhkar: AdhkarSmallView(facts: facts)
+        // These four sit on a light ground in both appearances (D80): text without its own colour
+        // is ink, never the system's white of dark mode.
         case .qibla: QiblaSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
         case .prayerTimes: PrayerTimesMediumView(facts: facts).foregroundStyle(WidgetColors.ink)
         case .dailyWird: DailyWirdMediumView(facts: facts).foregroundStyle(WidgetColors.ink)
