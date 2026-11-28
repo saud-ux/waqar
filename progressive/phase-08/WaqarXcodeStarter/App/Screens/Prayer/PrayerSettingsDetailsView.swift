@@ -1056,6 +1056,8 @@ struct PrayerSoundInfoView: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
+            // D167: Fajr's dot is at the left in every device language, then Dhuhr … Isha.
+            .environment(\.layoutDirection, .leftToRight)
             Text("اسحب يمين ويسار لتغيير الصلاة").font(.caption).opacity(0.6).accessibilityHidden(true)
         }
     }
@@ -1169,7 +1171,7 @@ struct PrayerSoundInfoView: View {
         }
     }
 
-    // MARK: Swipes (RTL: the next item sits to the left, so a drag to the right reaches it)
+    // MARK: Swipes (sounds: RTL, the next sound sits to the left; prayers: D167, the next prayer sits to the right)
 
     private static func isSideways(_ t: CGSize) -> Bool { abs(t.width) > abs(t.height) * 1.5 }
     private static func passes(_ v: DragGesture.Value) -> Bool {
@@ -1196,7 +1198,7 @@ struct PrayerSoundInfoView: View {
             .onChanged { v in
                 guard !draggingSound, Self.isSideways(v.translation) else { return }
                 let dx = v.translation.width
-                let atEdge = (dx > 0 && prayer == prayers.last) || (dx < 0 && prayer == prayers.first)
+                let atEdge = (dx < 0 && prayer == prayers.last) || (dx > 0 && prayer == prayers.first)
                 pageOffset = atEdge ? (dx < 0 ? -1 : 1) * pow(abs(dx), 0.75) : dx
             }
             .onEnded { v in
@@ -1205,7 +1207,9 @@ struct PrayerSoundInfoView: View {
                     withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { pageOffset = 0 }
                     return
                 }
-                let next = i + (v.translation.width > 0 ? 1 : -1)
+                // D167 (owner, 2026-11-28): Fajr is the leftmost page in every device language, so a
+                // swipe from right to left moves on (Fajr → Dhuhr → … → Isha).
+                let next = i + (v.translation.width < 0 ? 1 : -1)
                 guard prayers.indices.contains(next) else {
                     withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { pageOffset = 0 }
                     return
@@ -1220,7 +1224,8 @@ struct PrayerSoundInfoView: View {
         guard target != prayer, let from = prayers.firstIndex(of: prayer), let to = prayers.firstIndex(of: target) else { return }
         preview.stop()
         guard !reduceMotion else { prayer = target; pageOffset = 0; return }
-        let direction: CGFloat = to > from ? 1 : -1
+        // Moving on slides the page out to the left and the next one in from the right (D167).
+        let direction: CGFloat = to > from ? -1 : 1
         withAnimation(.easeIn(duration: 0.18)) { pageOffset = direction * 160 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
             var still = Transaction()
