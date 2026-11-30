@@ -437,7 +437,7 @@ final class WaqarUITests: XCTestCase {
         snapshot("54-share-font-amiri")
         app.buttons["share.font.system"].tap()
         XCTAssertTrue(app.buttons["share.sheet"].exists)
-        XCTAssertTrue(app.buttons["share.copy"].exists)
+        XCTAssertFalse(app.buttons["share.copy"].exists, "«نسخ» was removed (D172)")
         XCTAssertFalse(app.buttons["share.instagram"].exists, "hidden until the Meta App ID is set")
     }
 

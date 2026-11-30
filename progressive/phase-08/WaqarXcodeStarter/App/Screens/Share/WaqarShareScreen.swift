@@ -3,8 +3,9 @@ import UIKit
 import WaqarPresentationCore
 
 /// «بطاقات للمشاركة» in More (owner, 2026-11-21, D101, layout «ب» D106): a large card with today's
-/// text, one panel under it at a time («القالب · النص · الخط», the template first), and the share buttons fixed at the
-/// bottom. The last template and font are remembered, so a returning user shares in one tap.
+/// text, one panel under it at a time («القالب · النص · الخط», the template first), and the share buttons
+/// at the bottom while the card is in sight; once it scrolls away they fold into one «مشاركة» button in
+/// the card's colour (D172). The last template and font are remembered, so a returning user shares in one tap.
 struct WaqarShareScreen: View {
     enum Panel: String, CaseIterable, Identifiable {
         case template, text, font, recent
@@ -21,6 +22,8 @@ struct WaqarShareScreen: View {
 
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
+    @EnvironmentObject private var router: WaqarRouter
+    @EnvironmentObject private var listening: WaqarListening
     @AppStorage(WaqarShareFont.storageKey) private var fontChoice = WaqarShareFont.system.rawValue
     @AppStorage("waqar.share.template") private var templateID = WaqarShareTemplates.available.first?.id ?? ""
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
@@ -40,6 +43,10 @@ struct WaqarShareScreen: View {
     /// True from the moment a finger touches the card until it lifts (D171): the page does not
     /// scroll meanwhile, so it can no longer take a text drag over half way and leave the text stuck.
     @GestureState private var touchingCard = false
+    /// D172: the card has scrolled (almost) out of sight, so the share buttons fold into one button.
+    @State private var cardAway = false
+    /// D172: the folded button was tapped, so the share buttons show again until one is used.
+    @State private var peek = false
     /// The direction a drag on the card took in its first 10 points (D171), kept for the whole drag:
     /// up/down moves the text, sideways changes it. Nil between drags.
     @State private var dragAxis: Axis?
@@ -101,13 +108,38 @@ struct WaqarShareScreen: View {
         }
         .scrollDisabled(touchingCard)
         .onChange(of: touchingCard) { _, touching in if !touching { dragAxis = nil } }
+        .overlay {
+            // D172: while the buttons are open from the folded button, a tap on the page folds them.
+            if peek && cardAway {
+                Color.black.opacity(0.001)
+                    .onTapGesture { withAnimation(Self.fold) { peek = false } }
+                    .accessibilityHidden(true)
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if let card = foldedCard, !usesTabAccessory {
+                WaqarShareFloatingButton(card: card) { withAnimation(Self.fold) { peek = true } }
+                    .padding(.leading, 16)
+                    .padding(.bottom, 12)
+                    .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
+            }
+        }
         .background(P.page.ignoresSafeArea())
         .navigationTitle("بطاقات للمشاركة")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if let template, let item { dock(template: template, item: item) }
+            if let template, let item, !cardAway || peek {
+                dock(template: template, item: item)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
-        .onAppear { if let template { group = template.group } }
+        .onAppear {
+            if let template { group = template.group }
+            router.shareCardAccessory = tabAccessoryCard
+        }
+        .onDisappear { router.shareCardAccessory = nil }
+        .onChange(of: tabAccessoryCard) { _, card in router.shareCardAccessory = card }
+        .onChange(of: router.shareCardPeek) { withAnimation(Self.fold) { peek = true } }
         .onChange(of: kind) { offset = 0; pinned = nil }
         .onChange(of: offset) { pinned = nil }
         .sheet(item: $sheetImage) { WaqarActivitySheet(image: $0.image).ignoresSafeArea() }
@@ -171,6 +203,16 @@ struct WaqarShareScreen: View {
                 .accessibilityAction(named: "رفع النص") { moveText(by: -0.05) }
                 .accessibilityAction(named: "إنزال النص") { moveText(by: 0.05) }
                 .frame(maxWidth: .infinity)
+                // D172: the card counts as away once less than a quarter of it is still in sight.
+                .onGeometryChange(for: Bool.self) { proxy in
+                    let frame = proxy.frame(in: .scrollView)
+                    return frame.maxY < frame.height * 0.25
+                } action: { away in
+                    withAnimation(Self.fold) {
+                        cardAway = away
+                        if !away { peek = false }
+                    }
+                }
             HStack(spacing: 8) {
                 Text("اسحب النص لفوق أو لتحت")
                     .font(.caption)
@@ -192,6 +234,21 @@ struct WaqarShareScreen: View {
         guard max(abs(t.width), abs(t.height)) >= 10 else { return nil }
         return abs(t.height) > abs(t.width) ? .vertical : .horizontal
     }
+
+    /// D172: the spring of folding and unfolding the share buttons.
+    private static let fold = Animation.spring(duration: 0.45, bounce: 0.22)
+
+    /// D172: the system tab bar accessory carries the folded button on iOS 26.1 and later, unless
+    /// the recitation player holds it; then the button floats on the page instead.
+    private var usesTabAccessory: Bool { WaqarTabAccessory.isAvailable && listening.currentTrack == nil }
+
+    /// The folded button, while the card is away and the buttons are not open.
+    private var foldedCard: WaqarShareCardAccessory? {
+        guard cardAway, !peek, let template, let item else { return nil }
+        return WaqarShareCardAccessory(template: template, item: item, kind: kind)
+    }
+
+    private var tabAccessoryCard: WaqarShareCardAccessory? { usesTabAccessory ? foldedCard : nil }
 
     private func moveText(by step: CGFloat) {
         withAnimation(.easeInOut(duration: 0.2)) {
@@ -454,7 +511,7 @@ struct WaqarShareScreen: View {
         let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
                                   textShift: WaqarShareCard.clampedShift(textShift, brand: brand))
         // One row of labelled round buttons, like the iOS share sheet (owner, 2026-11-27, D151):
-        // Snapchat, Instagram Story (each only when installed), share, save, copy.
+        // Snapchat, Instagram Story (each only when installed), share, save. «نسخ» was removed (D172).
         return HStack(alignment: .top, spacing: 4) {
             // D148: Snapchat's Preview screen through Creative Kit Lite, when Snapchat is installed.
             if WaqarSnapchatCreativeKit.isAvailable {
@@ -494,11 +551,6 @@ struct WaqarShareScreen: View {
                     }
                 }
             }
-            dockButton("doc.on.doc", title: "نسخ", label: "نسخ النص", id: "share.copy",
-                       foreground: P.ink, background: AnyShapeStyle(P.card)) {
-                UIPasteboard.general.string = [item.text, item.reference].compactMap { $0 }.joined(separator: "\n")
-                show("تم نسخ النص")
-            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -513,7 +565,11 @@ struct WaqarShareScreen: View {
     private func dockButton(_ symbol: String, title: String, label: String, id: String,
                             foreground: Color, background: AnyShapeStyle,
                             action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            action()
+            // D172: opened from the folded button, the buttons fold again once one is used.
+            if peek { withAnimation(Self.fold) { peek = false } }
+        } label: {
             VStack(spacing: 5) {
                 Image(systemName: symbol)
                     .font(.body.weight(.semibold))

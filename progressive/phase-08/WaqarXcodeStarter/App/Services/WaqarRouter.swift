@@ -42,6 +42,11 @@ final class WaqarRouter: ObservableObject {
     @Published var shareRequest: WaqarShareRequest?
     /// The dhikr on the adhkar page that can be shared now; nil for Quran passages or other tabs.
     @Published var adhkarShareItem: WaqarShareItem?
+    /// D172: the share cards page's folded «مشاركة» button, while the card is out of sight; the
+    /// tab bar accessory shows it. Nil when the page is closed or its own buttons are showing.
+    @Published var shareCardAccessory: WaqarShareCardAccessory?
+    /// D172: bumped when that accessory is tapped, so the page opens its share buttons.
+    @Published var shareCardPeek = 0
     /// The mushaf route the Quran tab opens on (D21), from the saved reading position; nil while the
     /// official text is unavailable. Set by the root view, which owns the session and the library.
     var quranTabHome: (() -> QuranRoute?)?
