@@ -4,12 +4,14 @@ import Foundation
 public enum WaqarApprovedAudio {
     /// Owner-approved order is contractual. Do not silently replace a reciter.
     /// D132 (owner, 2026-11-26): محمد صديق المنشاوي replaced عمر بن ضياء, who was never in the source.
+    /// D175 (owner, 2026-11-30): علي جابر added last (MP3Quran reciter 76, Hafs murattal, 114 surahs).
     public static let reciters: [ApprovedReciter] = [
         .init(key: "yasser_aldossary", nameArabic: "ياسر الدوسري", aliases: ["ياسر الدوسري"]),
         .init(key: "muhammad_alminshawi", nameArabic: "محمد صديق المنشاوي", aliases: ["محمد صديق المنشاوي"]),
         .init(key: "hazza_albalushi", nameArabic: "هزاع البلوشي", aliases: ["هزاع البلوشي"]),
         .init(key: "maher_almuaiqly", nameArabic: "ماهر المعيقلي", aliases: ["ماهر المعيقلي", "ماهر المعيقلى"]),
-        .init(key: "abdullah_albuayjan", nameArabic: "عبدالله البعيجان", aliases: ["عبدالله البعيجان", "عبد الله البعيجان"])
+        .init(key: "abdullah_albuayjan", nameArabic: "عبدالله البعيجان", aliases: ["عبدالله البعيجان", "عبد الله البعيجان"]),
+        .init(key: "ali_jaber", nameArabic: "علي جابر", aliases: ["علي جابر"])
     ]
     public static let adhanVoicesArabic: [String] = ["ناصر القطامي", "ياسر الدوسري"]
     public static let endpoint = URL(string: "https://www.mp3quran.net/api/v3/reciters?language=ar")!

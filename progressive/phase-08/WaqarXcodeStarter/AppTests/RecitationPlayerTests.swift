@@ -38,7 +38,7 @@ final class RecitationPlayerTests: XCTestCase {
     /// D28: one stream + download grant per verified MP3Quran track, and nothing else.
     func testProductionRegistryGrantsOnlyTheVerifiedTracks() throws {
         let grants = WaqarAudioGrantRegistry.grants
-        XCTAssertEqual(grants.count, 547, "114 + 91 + 114 + 114 + 114 verified surahs (D132 added المنشاوي)")
+        XCTAssertEqual(grants.count, 661, "114 + 91 + 114 + 114 + 114 + 114 verified surahs (D132 المنشاوي, D175 علي جابر)")
         for grant in grants {
             XCTAssertEqual(grant.scopes, [.streaming, .offlineDownload])
             XCTAssertEqual(grant.grantEvidenceURL, "https://www.mp3quran.net/ar/privacy")
@@ -50,6 +50,9 @@ final class RecitationPlayerTests: XCTestCase {
         let minshawi = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "muhammad_alminshawi", surah: 1))
         XCTAssertEqual(minshawi.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/001.mp3")
         XCTAssertEqual(minshawi.mushafID, 112, "Hafs murattal")
+        let jaber = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "ali_jaber", surah: 114))
+        XCTAssertEqual(jaber.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/ali-jaber/r1/114.mp3")
+        XCTAssertEqual(jaber.mushafID, 76, "Hafs murattal (D175)")
         // Every verified reciter must pass the playback authorization (build 21.1 blocked المنشاوي
         // because the package still listed عمر بن ضياء's key).
         for key in Set(WaqarAudioGrantRegistry.verified?.tracks.map(\.reciter) ?? []) {
