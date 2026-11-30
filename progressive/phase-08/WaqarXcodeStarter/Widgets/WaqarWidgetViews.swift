@@ -605,9 +605,8 @@ struct PrayerTimesMediumView: View {
     let facts: WaqarWidgetFacts
     @Environment(\.colorScheme) private var scheme
 
-    private var muted: Color {
-        scheme == .dark ? Color(red: 169.0/255.0, green: 187.0/255.0, blue: 169.0/255.0) : WidgetColors.muted
-    }
+    /// Faded cream on the dark sky background (D168), the paper's muted ink by day.
+    private var muted: Color { scheme == .dark ? Self.cream.opacity(0.72) : WidgetColors.muted }
     private static let cream = Color(red: 251.0/255.0, green: 243.0/255.0, blue: 228.0/255.0)
     private static let gold = Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0)
 
@@ -710,11 +709,41 @@ struct PrayerTimesMediumView: View {
     }
 }
 
-/// Ivory paper, or Waqar green in dark mode, behind the sky tiles (D161).
+/// Ivory paper, or Waqar green in dark mode, behind the «ورد اليوم» cards (D162).
 struct PrayerTimesPaperBackground: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         scheme == .dark ? Color(red: 30.0/255.0, green: 53.0/255.0, blue: 40.0/255.0) : WidgetColors.ivory
+    }
+}
+
+/// D168 (owner, 2026-11-30, option «ج»): behind the prayer time tiles, ivory paper by day; in dark
+/// mode, a deeper shade of the coming prayer's sky instead of Waqar green, so the background moves
+/// with the day (Isha's night violet now, Maghrib's dim orange before it, and so on).
+struct PrayerTimesSkyBackground: View {
+    let facts: WaqarWidgetFacts
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if scheme == .dark {
+            LinearGradient(colors: Self.night(facts.next?.name), startPoint: .top, endPoint: .bottom)
+        } else {
+            WidgetColors.ivory
+        }
+    }
+
+    /// The tiles' skies (`PrayerTimesMediumView.look`) taken down so the tiles stand out on them.
+    static func night(_ name: String?) -> [Color] {
+        func rgb(_ hex: UInt32) -> Color {
+            Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        switch name {
+        case "الفجر": return [rgb(0x0B1228), rgb(0x1F2245), rgb(0x3A2E48)]
+        case "الظهر": return [rgb(0x0F2A42), rgb(0x183B57), rgb(0x23496A)]
+        case "العصر": return [rgb(0x12304A), rgb(0x1F4560), rgb(0x4A402E)]
+        case "المغرب": return [rgb(0x1A1A33), rgb(0x45283A), rgb(0x5E3A26)]
+        default: return [rgb(0x121B33), rgb(0x232849), rgb(0x3A2F4C)]   // Isha, or no schedule yet
+        }
     }
 }
 

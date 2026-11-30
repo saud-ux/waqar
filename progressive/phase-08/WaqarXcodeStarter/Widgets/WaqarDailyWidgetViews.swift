@@ -164,7 +164,9 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
         ResumeQuranBackground()
     case (.adhkar, _):
         AdhkarSkyBackground(facts: facts)
-    case (.prayerTimes, _), (.dailyWird, _):
+    case (.prayerTimes, _):
+        PrayerTimesSkyBackground(facts: facts)
+    case (.dailyWird, _):
         PrayerTimesPaperBackground()
     case (.dailyDua, .systemMedium):
         // Owner, 2026-11-26 (D146): no star lattice behind; the mihrab starts lower so «دعاء اليوم»
