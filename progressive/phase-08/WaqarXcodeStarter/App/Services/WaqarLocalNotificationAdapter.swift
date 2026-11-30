@@ -1,6 +1,7 @@
 // iOS UserNotifications adapter. Local notifications only, no push server.
-// The adhan notice plays the clip the user chose (D59, D60); every other notice uses the system
-// sound. iOS plays at most 30 seconds of a custom notification sound.
+// The adhan notice plays the clip the user chose (D59, D60); the reminder before Fajr plays the
+// imam's recording (D170); every other notice uses the system sound. iOS plays at most 30 seconds
+// of a custom notification sound.
 import Foundation
 import UserNotifications
 import WaqarPrayerCore
@@ -54,10 +55,29 @@ public enum WaqarAdhanSound: String, CaseIterable, Sendable {
     public var bundledURL: URL? {
         resourceName.flatMap { Bundle.main.url(forResource: $0, withExtension: "caf") }
     }
+}
 
-    /// The system sound when the choice is the system sound or the build does not ship the clip.
-    var notificationSound: UNNotificationSound {
-        guard let name = resourceName, bundledURL != nil else { return .default }
+/// D170 (owner, 2026-11-30): the «قبل الصلاة» reminder before Fajr plays a recording by the imam of
+/// the owner's mosque (17.7 s, pinned as `fajr_alert_owner_mosque_imam`); the other prayers' reminders
+/// keep the system sound. How long before Fajr follows the user's «قبل الأذان بـ» setting.
+enum WaqarFajrAlertSound {
+    static let resourceName = "waqar_fajr_alert"
+
+    static var bundledURL: URL? { Bundle.main.url(forResource: resourceName, withExtension: "caf") }
+
+    /// The bundled clip a notice plays, without its extension; nil means the system sound.
+    static func clipName(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanSound) -> String? {
+        switch kind {
+        case .adhan: return adhanSound.resourceName
+        case .beforePrayer where prayer == .fajr: return resourceName
+        default: return nil
+        }
+    }
+
+    /// The notice's sound; the system sound when the build does not ship the clip.
+    static func sound(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanSound) -> UNNotificationSound {
+        guard let name = clipName(kind: kind, prayer: prayer, adhanSound: adhanSound),
+              Bundle.main.url(forResource: name, withExtension: "caf") != nil else { return .default }
         return UNNotificationSound(named: UNNotificationSoundName(name + ".caf"))
     }
 }
@@ -107,8 +127,9 @@ public final class WaqarLocalNotificationAdapter {
             let body = UNMutableNotificationContent()
             body.title = item.title
             body.body = item.body
-            // Only the adhan notice carries the chosen adhan clip (D59, D60).
-            body.sound = item.kind == .adhan ? adhanSound.notificationSound : .default
+            // The adhan notice carries the chosen adhan clip (D59, D60), the reminder before Fajr the
+            // imam's recording (D170); every other notice the system sound.
+            body.sound = WaqarFajrAlertSound.sound(kind: item.kind, prayer: item.prayer, adhanSound: adhanSound)
             body.threadIdentifier = "waqar.\(item.kind.rawValue)"
             // D110: the Friday reminder offers «شارك بطاقة الجمعة» and «افتح سورة الكهف».
             if item.kind == .friday { body.categoryIdentifier = WaqarNotificationIDs.fridayCategory }

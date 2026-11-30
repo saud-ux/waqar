@@ -226,6 +226,9 @@ private struct NoticeKindSettings: View {
                             Text("قبل الأذان بـ " + minutes(session.reminderOptions.minutesBeforeAdhan))
                         }
                         .accessibilityIdentifier("notice.minutesBefore")
+                    } footer: {
+                        // D170: the Fajr reminder has its own sound.
+                        Text("تنبيه الفجر بصوت إمام المسجد، وباقي الصلوات بصوت التنبيه.")
                     }
                 case .adhan:
                     Section {
