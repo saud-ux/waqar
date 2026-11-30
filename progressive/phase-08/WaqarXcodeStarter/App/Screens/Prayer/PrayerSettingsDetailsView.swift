@@ -83,6 +83,25 @@ enum WaqarSettingsSky {
     static func ink(night: Bool) -> Color { night ? Color(hex: 0xF1EBDD) : Color(hex: 0x16302A) }
     static func gold(night: Bool) -> Color { night ? Color(hex: 0xD9B56E) : Color(hex: 0xB5873F) }
     static func soft(night: Bool) -> Color { night ? Color.white.opacity(0.10) : Color.white.opacity(0.65) }
+
+    /// D173: the sky of each prayer behind «صوت الأذان», the same families as the prayer times
+    /// widget's tiles (D161): Fajr's night, Dhuhr's blue, Asr's gold, Maghrib's orange, Isha's violet.
+    static func prayerSky(_ prayer: WaqarPrayer, night: Bool) -> [Color] {
+        let hex: [UInt32]
+        switch (prayer, night) {
+        case (.fajr, true): hex = [0x0E1734, 0x2C2F5C, 0x5A4A6A]
+        case (.dhuhr, true): hex = [0x173F62, 0x2F6690, 0x5E93B8]
+        case (.asr, true): hex = [0x1E4766, 0x3E6C8A, 0x8C7A4E]
+        case (.maghrib, true): hex = [0x1F1F3C, 0x5E3446, 0x9A5A35]
+        case (.isha, true): hex = [0x111A33, 0x252A50, 0x43375A]
+        case (.fajr, false): hex = [0xECE6F2, 0xDCD4E8, 0xCFC3DC]
+        case (.dhuhr, false): hex = [0xEAF3FA, 0xD5E6F2, 0xC0D8EA]
+        case (.asr, false): hex = [0xF6EFDF, 0xEADCBB, 0xDCC593]
+        case (.maghrib, false): hex = [0xF8E8DC, 0xF0CDB2, 0xE6B58E]
+        case (.isha, false): hex = [0xE8E7F3, 0xD6D4EA, 0xC5C1DF]
+        }
+        return hex.map { Color(hex: $0) }
+    }
 }
 
 /// «الموقع», design «١» of the 2026-11-19 canvas (owner, D74): night blue (☀︎/☾ for cream), the two
@@ -857,9 +876,12 @@ struct PrayerFocusGuideView: View {
 /// [prototype](https://claude.ai/artifact/TLcVDxTUc2BmAbRDJcwjcX)): the date, the chosen prayer's adhan
 /// as the clock, and one adhan notification with WAQAR's icon and the chosen clip's waveform. Swipe
 /// the notification sideways to change the sound (dots under it show which); swipe anywhere else, or
-/// use the page dots, to change the prayer. At the bottom: ▶ with a progress ring, the sound's name
-/// (a menu of the three), and 🔔, which drops the notification in with its sound, as tapping the
-/// notification does. «⋯» holds the background and «إعدادات التنبيهات».
+/// use the page dots, to change the prayer. At the bottom: ▶ with a progress ring and 🔔, which drops
+/// the notification in with its sound, as tapping the notification does (the sound menu between them
+/// was removed, D173). «⋯» holds the background and «إعدادات التنبيهات».
+/// D173 (owner, 2026-11-30, option «ب»): changing the prayer no longer slides the whole page. The
+/// page stays; the clock's digits roll, the notification title and the prayer's name change in
+/// place, the dot slides, and the background takes the sky of that prayer.
 struct PrayerSoundInfoView: View {
     @EnvironmentObject private var session: WaqarSession
     @StateObject private var preview = WaqarAdhanPreview()
@@ -869,9 +891,11 @@ struct PrayerSoundInfoView: View {
     @State private var showBanner = false
     @State private var bannerTask: Task<Void, Never>?
     @State private var showNotificationSettings = false
-    /// Live drag of the page (prayer) and of the notification (sound).
-    @State private var pageOffset: CGFloat = 0
+    /// Live drag of the notification (sound).
     @State private var noteOffset: CGFloat = 0
+    /// D173: +1 when the last change moved on (Fajr → Isha), -1 when it went back; sets which way the
+    /// digits roll and the prayer's name slides.
+    @State private var stepDirection: CGFloat = 1
     /// True while a drag that began on the notification is changing the sound, so the page does not
     /// also change the prayer.
     @State private var draggingSound = false
@@ -893,15 +917,13 @@ struct PrayerSoundInfoView: View {
     var body: some View {
         VStack(spacing: 0) {
             page
-                .offset(x: pageOffset)
-                .opacity(1 - min(0.35, abs(pageOffset) / 900))
             controls.padding(.top, 10)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(ink)
-        .background(WaqarSettingsSky.gradient(night: night).ignoresSafeArea())
+        .background(prayerSky.ignoresSafeArea())
         .contentShape(Rectangle())
         .gesture(prayerSwipe)
         .overlay(alignment: .top) {
@@ -936,6 +958,8 @@ struct PrayerSoundInfoView: View {
                 .font(WaqarBrandFont.time(size: 84, relativeTo: .largeTitle, weight: .bold,
                                           fallback: .system(size: 84, weight: .semibold)))
                 .monospacedDigit()
+                // D173: the digits roll to the next prayer's time, like the Lock Screen clock.
+                .contentTransition(.numericText(countsDown: stepDirection < 0))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .environment(\.layoutDirection, .leftToRight)
@@ -970,7 +994,9 @@ struct PrayerSoundInfoView: View {
                     }
                     .font(.caption)
                     .foregroundStyle(Color(hex: 0x6B6B6B))
-                    Text(title).font(.subheadline.weight(.bold))
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                        .contentTransition(.opacity)
                     if Self.bars[sound] != nil { waveform(playing: playing).padding(.top, 6) }
                 }
             }
@@ -1040,7 +1066,18 @@ struct PrayerSoundInfoView: View {
 
     private var pager: some View {
         VStack(spacing: 8) {
-            Text(prayer.arabicName).font(.title2.weight(.bold))
+            // D173: the name slides in from the side the finger came from, the old one out the other.
+            ZStack {
+                Text(prayer.arabicName)
+                    .font(.title2.weight(.bold))
+                    .id(prayer)
+                    .transition(.asymmetric(
+                        insertion: .offset(x: stepDirection * 44).combined(with: .opacity),
+                        removal: .offset(x: -stepDirection * 44).combined(with: .opacity)))
+            }
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .environment(\.layoutDirection, .leftToRight)
             HStack(spacing: 2) {
                 ForEach(prayers, id: \.self) { item in
                     let on = item == prayer
@@ -1062,7 +1099,7 @@ struct PrayerSoundInfoView: View {
         }
     }
 
-    // MARK: ▶  name  🔔
+    // MARK: ▶  🔔
 
     private var controls: some View {
         HStack {
@@ -1087,22 +1124,6 @@ struct PrayerSoundInfoView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(preview.playing == sound ? "إيقاف" : "استماع إلى " + sound.arabicName)
             .accessibilityIdentifier("settings.adhanSound.play")
-            Spacer()
-            Menu {
-                Picker("صوت الأذان", selection: Binding(get: { sound }, set: { choose($0) })) {
-                    ForEach(sounds, id: \.self) { item in Text(item.arabicName).tag(item) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(sound.arabicName).font(.subheadline.weight(.semibold))
-                    Image(systemName: "chevron.down").font(.caption.weight(.bold))
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .background(soft, in: Capsule())
-            }
-            .accessibilityLabel("صوت الأذان: " + sound.arabicName)
-            .accessibilityIdentifier("settings.adhanSound.picker")
             Spacer()
             Button(action: tryNow) {
                 Image(systemName: "bell")
@@ -1195,47 +1216,38 @@ struct PrayerSoundInfoView: View {
 
     private var prayerSwipe: some Gesture {
         DragGesture(minimumDistance: 20)
-            .onChanged { v in
-                guard !draggingSound, Self.isSideways(v.translation) else { return }
-                let dx = v.translation.width
-                let atEdge = (dx < 0 && prayer == prayers.last) || (dx > 0 && prayer == prayers.first)
-                pageOffset = atEdge ? (dx < 0 ? -1 : 1) * pow(abs(dx), 0.75) : dx
-            }
             .onEnded { v in
                 guard !draggingSound, Self.isSideways(v.translation), Self.passes(v),
-                      let i = prayers.firstIndex(of: prayer) else {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { pageOffset = 0 }
-                    return
-                }
+                      let i = prayers.firstIndex(of: prayer) else { return }
                 // D167 (owner, 2026-11-28): Fajr is the leftmost page in every device language, so a
                 // swipe from right to left moves on (Fajr → Dhuhr → … → Isha).
                 let next = i + (v.translation.width < 0 ? 1 : -1)
-                guard prayers.indices.contains(next) else {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { pageOffset = 0 }
-                    return
-                }
+                guard prayers.indices.contains(next) else { return }
                 goTo(prayers[next])
             }
     }
 
-    /// The page carries on the way the finger went and fades; the next prayer glides in from the
-    /// other side with a soft ease-out. Reduce Motion swaps it in place.
+    /// D173: the page stays; what belongs to the prayer changes in place (rolling digits, the title,
+    /// the name sliding in from the right when moving on (D167), the dot, the sky). Reduce Motion
+    /// swaps it without movement.
     private func goTo(_ target: WaqarPrayer) {
         guard target != prayer, let from = prayers.firstIndex(of: prayer), let to = prayers.firstIndex(of: target) else { return }
         preview.stop()
-        guard !reduceMotion else { prayer = target; pageOffset = 0; return }
-        // Moving on slides the page out to the left and the next one in from the right (D167).
-        let direction: CGFloat = to > from ? -1 : 1
-        withAnimation(.easeIn(duration: 0.18)) { pageOffset = direction * 160 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) {
-                prayer = target
-                pageOffset = -direction * 110
+        stepDirection = to > from ? 1 : -1
+        guard !reduceMotion else { prayer = target; return }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) { prayer = target }
+    }
+
+    /// D173: the sky of the prayer on show, faded from one prayer to the next. Deep skies with the
+    /// night background, soft ones with the light background, so the ink reads on both.
+    private var prayerSky: some View {
+        ZStack {
+            ForEach(prayers, id: \.self) { item in
+                LinearGradient(colors: WaqarSettingsSky.prayerSky(item, night: night), startPoint: .top, endPoint: .bottom)
+                    .opacity(item == prayer ? 1 : 0)
             }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) { pageOffset = 0 }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: prayer)
     }
 
     private func stepSound(_ delta: Int) {
