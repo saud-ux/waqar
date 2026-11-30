@@ -37,6 +37,12 @@ struct WaqarShareScreen: View {
     /// The text's place on the card (D143): dragged up or down on the preview, kept for this visit.
     @State private var textShift: CGFloat = 0
     @GestureState private var liveShift: CGFloat = 0
+    /// True from the moment a finger touches the card until it lifts (D171): the page does not
+    /// scroll meanwhile, so it can no longer take a text drag over half way and leave the text stuck.
+    @GestureState private var touchingCard = false
+    /// The direction a drag on the card took in its first 10 points (D171), kept for the whole drag:
+    /// up/down moves the text, sideways changes it. Nil between drags.
+    @State private var dragAxis: Axis?
     private static let previewWidth: CGFloat = 196
     private static var previewHeight: CGFloat { previewWidth * 16 / 9 }
     private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
@@ -93,6 +99,8 @@ struct WaqarShareScreen: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
+        .scrollDisabled(touchingCard)
+        .onChange(of: touchingCard) { _, touching in if !touching { dragAxis = nil } }
         .background(P.page.ignoresSafeArea())
         .navigationTitle("بطاقات للمشاركة")
         .navigationBarTitleDisplayMode(.inline)
@@ -131,16 +139,28 @@ struct WaqarShareScreen: View {
                 .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
                 .gesture(
-                    DragGesture(minimumDistance: 12)
+                    // D171: the drag starts on touch, so the page stops scrolling before it can take
+                    // the drag; its direction is fixed once, so a slanted start never freezes the text.
+                    DragGesture(minimumDistance: 0)
+                        .updating($touchingCard) { _, touching, _ in touching = true }
                         .updating($liveShift) { drag, state, _ in
                             let t = drag.translation
-                            if abs(t.height) > abs(t.width) { state = t.height / Self.previewHeight }
+                            if (dragAxis ?? Self.axis(of: t)) == .vertical { state = t.height / Self.previewHeight }
+                        }
+                        .onChanged { drag in
+                            if dragAxis == nil { dragAxis = Self.axis(of: drag.translation) }
                         }
                         .onEnded { drag in
                             let t = drag.translation
-                            if abs(t.height) > abs(t.width) {
+                            switch dragAxis ?? Self.axis(of: t) {
+                            case .vertical:
                                 textShift = WaqarShareCard.clampedShift(textShift + t.height / Self.previewHeight, brand: brand)
-                            } else if t.width < -40 { offset += 1 } else if t.width > 40 { offset -= 1 }
+                            case .horizontal:
+                                if t.width < -40 { offset += 1 } else if t.width > 40 { offset -= 1 }
+                            case nil:
+                                break
+                            }
+                            dragAxis = nil
                         }
                 )
                 .accessibilityElement(children: .ignore)
@@ -165,6 +185,12 @@ struct WaqarShareScreen: View {
                 }
             }
         }
+    }
+
+    /// The direction of a drag once it has gone 10 points; nil before that.
+    private static func axis(of t: CGSize) -> Axis? {
+        guard max(abs(t.width), abs(t.height)) >= 10 else { return nil }
+        return abs(t.height) > abs(t.width) ? .vertical : .horizontal
     }
 
     private func moveText(by step: CGFloat) {
