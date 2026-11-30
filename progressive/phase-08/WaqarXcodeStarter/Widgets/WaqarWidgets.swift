@@ -177,15 +177,16 @@ struct WaqarWidgetView: View {
 
     @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         switch type {
-        // These seven sit on a light ground in both appearances (D80): text without its own colour
+        // These six draw their own colours for light and dark (D158–D163).
+        case .nextPrayer: NextPrayerSmallView(facts: facts)
+        case .resumeQuran: ResumeQuranSmallView(facts: facts)
+        case .adhkar: AdhkarSmallView(facts: facts)
+        case .prayerTimes: PrayerTimesMediumView(facts: facts)
+        case .dailyWird: DailyWirdMediumView(facts: facts)
+        case .dailySummary: DailySummaryLargeView(facts: facts)
+        // This one sits on a light ground in both appearances (D80): text without its own colour
         // is ink, never the system's white of dark mode.
-        case .nextPrayer: NextPrayerSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
-        case .resumeQuran: ResumeQuranSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
-        case .adhkar: AdhkarSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
         case .qibla: QiblaSmallView(facts: facts).foregroundStyle(WidgetColors.ink)
-        case .prayerTimes: PrayerTimesMediumView(facts: facts).foregroundStyle(WidgetColors.ink)
-        case .dailyWird: DailyWirdMediumView(facts: facts).foregroundStyle(WidgetColors.ink)
-        case .dailySummary: DailySummaryLargeView(facts: facts).foregroundStyle(WidgetColors.ink)
         case .lockPrayer: LockPrayerRectangularView(facts: facts)
         case .lockQuran: LockQuranCircularView(facts: facts)
         case .lockQibla: LockQiblaInlineView()

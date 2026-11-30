@@ -50,41 +50,86 @@ struct WaqarApprovedPrayerWidgetView: View {
         .accessibilityIdentifier("widget.approvedPrayer")
     }
 
-    private func upcoming(_ next: WaqarPrayerWidgetTime) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 5 : 10) {
-            title("الصلاة القادمة")
-            HStack(spacing: 10) {
-                if !compact {
-                    ornament
-                        .frame(width: 62, height: 62)
-                }
+    @ViewBuilder private func upcoming(_ next: WaqarPrayerWidgetTime) -> some View {
+        if compact {
+            VStack(alignment: .leading, spacing: 5) {
+                title("الصلاة القادمة")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(next.name)
-                        .font(.system(size: compact ? 24 : 30, weight: .bold))
+                        .font(.system(size: 24, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if let time = facts.clock(next.time) {
                         Text(time)
-                            .font(.system(size: compact ? 12 : 17, weight: .semibold))
+                            .font(.system(size: 12, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
                 }
+                Text("متبقي على الأذان")
+                    .font(.system(size: 10))
+                    .foregroundStyle(muted)
+                countdownPill(next, size: 15)
                 Spacer(minLength: 0)
             }
-            Text("متبقي على الأذان")
-                .font(.system(size: compact ? 10 : 12))
-                .foregroundStyle(muted)
-            Countdown(to: next.time, font: .system(size: compact ? 15 : 21, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, compact ? 5 : 7)
-                .background(pill, in: Capsule())
-                .accessibilityIdentifier("widget.approvedPrayer.countdown")
-            if let city = facts.city, !compact {
-                Text(city).font(.caption2).foregroundStyle(muted).lineLimit(1)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                title("الصلاة القادمة")
+                nextRow(next)
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
+    }
+
+    /// Medium (owner, 2026-11-28, D157): the ring, the prayer and its time on one side, and the
+    /// time left with the city on the other, so everything fits the widget's height (the stacked
+    /// layout ran past the top and bottom edges and cut off the title and the city).
+    private func nextRow(_ next: WaqarPrayerWidgetTime) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            ornament
+                .frame(width: 56, height: 56)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(next.name)
+                    .font(.system(size: 28, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if let time = facts.clock(next.time) {
+                    Text(time)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 6)
+            VStack(spacing: 4) {
+                Text("متبقي على الأذان")
+                    .font(.system(size: 11))
+                    .foregroundStyle(muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                countdownPill(next, size: 23)
+                if let city = facts.city {
+                    Label(city, systemImage: "location.fill")
+                        .font(.caption2)
+                        .foregroundStyle(muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .frame(width: 128)
+        }
+    }
+
+    /// The time left, centred in its capsule (a timer text reserves its widest value's width).
+    private func countdownPill(_ next: WaqarPrayerWidgetTime, size: CGFloat) -> some View {
+        Countdown(to: next.time, font: .system(size: size, weight: .bold), alignment: .center)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.vertical, compact ? 5 : 7)
+            .background(pill, in: Capsule())
+            .accessibilityIdentifier("widget.approvedPrayer.countdown")
     }
 
     private func entered(_ prayer: WaqarPrayerWidgetTime,
@@ -117,7 +162,7 @@ struct WaqarApprovedPrayerWidgetView: View {
 
     private func confirmed(_ current: WaqarPrayerWidgetTime,
                            next: WaqarPrayerWidgetTime?) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             title("الصلاة القادمة")
             Label("تم تأكيد \(current.name)", systemImage: "checkmark.circle.fill")
                 .font(.system(size: compact ? 11 : 13, weight: .semibold))
@@ -125,18 +170,17 @@ struct WaqarApprovedPrayerWidgetView: View {
                                          Color(red: 0.15, green: 0.45, blue: 0.27))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            if let next {
+            if let next, !compact {
+                nextRow(next)
+            } else if let next {
                 Text(next.name)
-                    .font(.system(size: compact ? 25 : 30, weight: .bold))
+                    .font(.system(size: 25, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let clock = facts.clock(next.time) {
-                    Text(clock).font(.system(size: compact ? 11 : 14)).foregroundStyle(muted)
+                    Text(clock).font(.system(size: 11)).foregroundStyle(muted)
                 }
-                Countdown(to: next.time, font: .system(size: compact ? 14 : 20, weight: .bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, compact ? 5 : 7)
-                    .background(pill, in: Capsule())
+                countdownPill(next, size: 14)
             } else {
                 Text("افتح وقار لتحديث المواقيت").font(.caption)
             }

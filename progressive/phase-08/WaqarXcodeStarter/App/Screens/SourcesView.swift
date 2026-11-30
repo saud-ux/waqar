@@ -1,91 +1,252 @@
 import SwiftUI
 
 /// Attribution and license notices for bundled or referenced content (config/WAQAR_CONTENT_SOURCES.json).
+/// D165 (owner, 2026-11-28, option «ب»): a short list grouped into content, data and fonts; each row
+/// opens its own page with an Arabic summary, its links, and the original license text verbatim in a
+/// reading box. The texts are the same as before; only their layout changed.
 struct SourcesView: View {
-    private var fontLicense: String { bundledText("KFGQPC_FONT_LICENSE") }
-
-    private struct FontLicense { let name: String; let file: String }
-
-    private static let shareFontLicenses = [
-        FontLicense(name: "Amiri", file: "AMIRI_OFL"), FontLicense(name: "Markazi Text", file: "MARKAZI_TEXT_OFL"),
-        FontLicense(name: "El Messiri", file: "EL_MESSIRI_OFL"), FontLicense(name: "Reem Kufi", file: "REEM_KUFI_OFL"),
-        FontLicense(name: "IBM Plex Sans Arabic", file: "IBM_PLEX_SANS_ARABIC_OFL"),
-        FontLicense(name: "Readex Pro", file: "READEX_PRO_OFL"), FontLicense(name: "Tajawal", file: "TAJAWAL_OFL"),
-        FontLicense(name: "Aref Ruqaa", file: "AREF_RUQAA_OFL"),
-    ]
-
-    private func bundledText(_ name: String) -> String {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
-        return text
-    }
-
     var body: some View {
         List {
-            Section("القرآن الكريم") {
-                Text("نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة.")
-                Text("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص.")
-                    .font(.subheadline).foregroundStyle(WaqarPalette.muted)
-                Link("منصة مطوري برمجيات القرآن الكريم", destination: URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)
+            Section("المحتوى") {
+                row(.quran)
+                row(.recitations)
+                row(.adhkar)
             }
-            Section("ترخيص خط المجمع (النص الأصلي)") {
-                Text(fontLicense)
-                    .font(.caption2)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.leading)
+            Section("البيانات") {
+                row(.prayerTimes)
+                row(.cities)
             }
-            Section("خط الأرقام") {
-                Text("أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1.")
-                    .font(.subheadline)
-                Text(bundledText("NOTO_KUFI_ARABIC_OFL"))
-                    .font(.caption2)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.leading)
-            }
-            Section("خط الوقت") {
-                Text("عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1.")
-                    .font(.subheadline)
-                Text(bundledText("RUBIK_OFL"))
-                    .font(.caption2)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .multilineTextAlignment(.leading)
-            }
-            Section("خطوط بطاقات المشاركة") {
-                Text("الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1.")
-                    .font(.subheadline)
-                ForEach(Self.shareFontLicenses, id: \.file) { license in
-                    DisclosureGroup(license.name) {
-                        Text(bundledText(license.file))
-                            .font(.caption2)
-                            .environment(\.layoutDirection, .leftToRight)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .font(.subheadline)
-                }
-            }
-            Section("مواقيت الصلاة والمدن") {
-                Text("تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية).")
-                    .font(.subheadline)
-                Text("بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0).")
-                    .font(.subheadline)
-                Link("ترخيص CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
-                Link("GeoNames", destination: URL(string: "https://www.geonames.org/")!)
-            }
-            Section("التلاوات") {
-                Text("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط.")
-                    .font(.subheadline)
-                Text("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي.")
-                    .font(.subheadline)
-                Link("MP3Quran.net", destination: URL(string: "https://www.mp3quran.net/ar/privacy")!)
-            }
-            Section("الأذكار") {
-                Text("حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد.")
-                    .font(.subheadline)
+            Section("الخطوط") {
+                row(.mushafFont)
+                row(.appFonts)
             }
         }
         .scrollContentBackground(.hidden)
         .background(WaqarPalette.ivory.ignoresSafeArea())
         .navigationTitle("الحقوق والتراخيص")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ source: WaqarSource) -> some View {
+        NavigationLink { SourceDetailView(source: source) } label: {
+            HStack(spacing: 12) {
+                SourceIcon(source: source, size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(source.title).font(.subheadline.weight(.semibold)).foregroundStyle(WaqarPalette.ink)
+                    Text(source.subtitle).font(.caption).foregroundStyle(WaqarPalette.muted)
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .accessibilityIdentifier("sources.\(source.rawValue)")
+    }
+}
+
+/// Every source the app credits, with its summary, links and bundled license files.
+enum WaqarSource: String, CaseIterable, Identifiable {
+    case quran, recitations, adhkar, prayerTimes, cities, mushafFont, appFonts
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .quran: return "القرآن الكريم"
+        case .recitations: return "التلاوات"
+        case .adhkar: return "الأذكار"
+        case .prayerTimes: return "مواقيت الصلاة"
+        case .cities: return "المدن"
+        case .mushafFont: return "خط المصحف"
+        case .appFonts: return "خطوط التطبيق والبطاقات"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .quran: return "مجمع الملك فهد لطباعة المصحف الشريف"
+        case .recitations: return "MP3Quran.net"
+        case .adhkar: return "حصن المسلم"
+        case .prayerTimes: return "Adhan · MIT"
+        case .cities: return "GeoNames · CC BY 4.0"
+        case .mushafFont: return "مجمع الملك فهد"
+        case .appFonts: return "10 خطوط · SIL Open Font License 1.1"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .quran: return "book.closed.fill"
+        case .recitations: return "waveform"
+        case .adhkar: return "hands.sparkles.fill"
+        case .prayerTimes: return "clock.fill"
+        case .cities: return "mappin.and.ellipse"
+        case .mushafFont: return "character.book.closed.fill"
+        case .appFonts: return "textformat"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .quran, .mushafFont: return Color(hex: 0x294936)
+        case .recitations: return Color(hex: 0xB98A3E)
+        case .adhkar: return Color(hex: 0x7A6A9E)
+        case .prayerTimes: return Color(hex: 0x3F80B0)
+        case .cities: return Color(hex: 0x4E8A5E)
+        case .appFonts: return Color(hex: 0x8A6A4A)
+        }
+    }
+
+    /// The Arabic notes shown on the source's page, as they were on the single page before.
+    var notes: [String] {
+        switch self {
+        case .quran:
+            return ["نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة.",
+                    "الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص."]
+        case .recitations:
+            return ["التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط.",
+                    "أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي."]
+        case .adhkar:
+            return ["حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد."]
+        case .prayerTimes:
+            return ["تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية)."]
+        case .cities:
+            return ["بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0)."]
+        case .mushafFont:
+            return ["خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت."]
+        case .appFonts:
+            return ["أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1.",
+                    "عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1.",
+                    "الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1."]
+        }
+    }
+
+    var links: [(title: String, url: URL)] {
+        switch self {
+        case .quran, .mushafFont:
+            return [("منصة مطوري برمجيات القرآن الكريم", URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)]
+        case .recitations:
+            return [("MP3Quran.net", URL(string: "https://www.mp3quran.net/ar/privacy")!)]
+        case .cities:
+            return [("ترخيص CC BY 4.0", URL(string: "https://creativecommons.org/licenses/by/4.0/")!),
+                    ("GeoNames", URL(string: "https://www.geonames.org/")!)]
+        case .adhkar, .prayerTimes, .appFonts:
+            return []
+        }
+    }
+
+    /// Bundled license files shown verbatim (display name, file name without ".txt").
+    var licenses: [(name: String, file: String)] {
+        switch self {
+        case .mushafFont:
+            return [("ترخيص خط المجمع (النص الأصلي)", "KFGQPC_FONT_LICENSE")]
+        case .appFonts:
+            return [("Noto Kufi Arabic", "NOTO_KUFI_ARABIC_OFL"), ("Rubik", "RUBIK_OFL"),
+                    ("Amiri", "AMIRI_OFL"), ("Markazi Text", "MARKAZI_TEXT_OFL"),
+                    ("El Messiri", "EL_MESSIRI_OFL"), ("Reem Kufi", "REEM_KUFI_OFL"),
+                    ("IBM Plex Sans Arabic", "IBM_PLEX_SANS_ARABIC_OFL"), ("Readex Pro", "READEX_PRO_OFL"),
+                    ("Tajawal", "TAJAWAL_OFL"), ("Aref Ruqaa", "AREF_RUQAA_OFL")]
+        default:
+            return []
+        }
+    }
+}
+
+private struct SourceIcon: View {
+    let source: WaqarSource
+    let size: CGFloat
+    var body: some View {
+        Image(systemName: source.symbol)
+            .font(.system(size: size * 0.45, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(source.tint, in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// One source: its icon and name, the Arabic notes and links, then each license verbatim.
+struct SourceDetailView: View {
+    let source: WaqarSource
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(spacing: 8) {
+                    SourceIcon(source: source, size: 52)
+                    Text(source.title).font(.title3.weight(.bold)).foregroundStyle(WaqarPalette.ink)
+                    Text(source.subtitle).font(.subheadline).foregroundStyle(WaqarPalette.muted)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(source.notes, id: \.self) { note in
+                        Text(note)
+                            .font(.subheadline)
+                            .foregroundStyle(WaqarPalette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(Array(source.links.enumerated()), id: \.offset) { _, link in
+                        Link(destination: link.url) {
+                            Label(link.title, systemImage: "arrow.up.left")
+                                .font(.footnote.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(WaqarPalette.sageSoft, in: Capsule())
+                        }
+                        .foregroundStyle(WaqarPalette.forest)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+
+                ForEach(Array(source.licenses.enumerated()), id: \.offset) { _, license in
+                    if source.licenses.count == 1 {
+                        Text("النص الأصلي للترخيص")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(WaqarPalette.muted)
+                            .padding(.horizontal, 4)
+                        LicenseText(file: license.file)
+                    } else {
+                        DisclosureGroup {
+                            LicenseText(file: license.file).padding(.top, 8)
+                        } label: {
+                            Text(license.name).font(.subheadline.weight(.semibold)).foregroundStyle(WaqarPalette.ink)
+                        }
+                        .tint(WaqarPalette.forest)
+                        .padding(14)
+                        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .background(WaqarPalette.ivory.ignoresSafeArea())
+        .navigationTitle(source.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A bundled license file, verbatim, left-to-right in a quiet reading box.
+private struct LicenseText: View {
+    let file: String
+
+    private var text: String {
+        guard let url = Bundle.main.url(forResource: file, withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return text
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(.caption2, design: .monospaced))
+            .foregroundStyle(WaqarPalette.ink.opacity(0.85))
+            .multilineTextAlignment(.leading)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(WaqarPalette.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .environment(\.layoutDirection, .leftToRight)
     }
 }
