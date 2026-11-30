@@ -27,27 +27,32 @@ struct WaqarShareCardAccessory: Equatable {
     }
 }
 
-/// The darkened average colour of each template photo, worked out once per photo.
+/// The darkened average colour of each template photo, worked out once per photo, off the main
+/// thread (`prepare`), so folding the buttons never waits on reading a photo.
 @MainActor
 enum WaqarShareTint {
     private static var cache: [String: Color] = [:]
-    private static let context = CIContext(options: [.workingColorSpace: NSNull()])
-    /// Waqar green when a photo cannot be read.
+    /// Waqar green while a photo's colour is still being worked out, or when it cannot be read.
     static let fallback = Color(hex: 0x254D32)
 
-    static func color(for template: WaqarShareTemplate) -> Color {
-        if let known = cache[template.id] { return known }
-        let color = average(UIImage(named: template.imageName)).map(darkened) ?? fallback
-        cache[template.id] = color
-        return color
+    static func color(for template: WaqarShareTemplate) -> Color { cache[template.id] ?? fallback }
+
+    /// Works the colour out in the background when the template is chosen.
+    static func prepare(_ template: WaqarShareTemplate) async {
+        guard cache[template.id] == nil else { return }
+        let name = template.imageName
+        let rgb = await Task.detached(priority: .utility) { average(UIImage(named: name)) }.value
+        cache[template.id] = rgb.map(darkened) ?? fallback
     }
 
-    private static func average(_ image: UIImage?) -> (r: Double, g: Double, b: Double)? {
+    nonisolated private static func average(_ image: UIImage?) -> (r: Double, g: Double, b: Double)? {
         guard let cg = image?.cgImage else { return nil }
         let input = CIImage(cgImage: cg)
         guard let filter = CIFilter(name: "CIAreaAverage",
                                     parameters: [kCIInputImageKey: input, kCIInputExtentKey: CIVector(cgRect: input.extent)]),
               let output = filter.outputImage else { return nil }
+        // A context of its own: this runs once per photo, away from the main thread.
+        let context = CIContext(options: [.workingColorSpace: NSNull()])
         var pixel = [UInt8](repeating: 0, count: 4)
         context.render(output, toBitmap: &pixel, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
                        format: .RGBA8, colorSpace: nil)
@@ -56,7 +61,7 @@ enum WaqarShareTint {
 
     /// Brings the colour down to a luminance of at most 0.22 so white text has strong contrast,
     /// and keeps a little of its saturation so each photo still gives its own colour.
-    private static func darkened(_ c: (r: Double, g: Double, b: Double)) -> Color {
+    nonisolated private static func darkened(_ c: (r: Double, g: Double, b: Double)) -> Color {
         let luminance = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
         let scale = luminance > 0.22 ? 0.22 / luminance : 1
         return Color(red: c.r * scale, green: c.g * scale, blue: c.b * scale)

@@ -138,6 +138,8 @@ struct WaqarShareScreen: View {
             router.shareCardAccessory = tabAccessoryCard
         }
         .onDisappear { router.shareCardAccessory = nil }
+        // D172: the folded button's colour is read from the photo in the background, ahead of time.
+        .task(id: templateID) { if let template { await WaqarShareTint.prepare(template) } }
         .onChange(of: tabAccessoryCard) { _, card in router.shareCardAccessory = card }
         .onChange(of: router.shareCardPeek) { withAnimation(Self.fold) { peek = true } }
         .onChange(of: kind) { offset = 0; pinned = nil }

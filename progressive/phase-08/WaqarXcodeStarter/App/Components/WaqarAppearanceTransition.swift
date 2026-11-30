@@ -20,9 +20,17 @@ enum WaqarAppearanceTransition {
         picture.isUserInteractionEnabled = false
         window.addSubview(picture)
         apply()
+        // The new look (and, for «زيتوني», the fresh view tree) is built on the next pass; the motion
+        // starts only after that, so the rebuild never eats its first frames. Until then the picture
+        // simply covers the screen, unchanged.
+        DispatchQueue.main.async {
+            window.layoutIfNeeded()
+            animate(picture, over: window.rootViewController?.view)
+        }
+    }
 
+    private static func animate(_ picture: UIView, over app: UIView?) {
         // The app underneath, in its new colours, starts a touch closer and settles in place.
-        let app = window.rootViewController?.view
         app?.transform = CGAffineTransform(scaleX: 1.04, y: 1.04)
         UIView.animate(withDuration: 0.56, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
             app?.transform = .identity
