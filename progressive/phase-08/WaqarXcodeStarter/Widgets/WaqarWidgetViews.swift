@@ -709,15 +709,8 @@ struct PrayerTimesMediumView: View {
     }
 }
 
-/// Ivory paper, or Waqar green in dark mode, behind the «ورد اليوم» cards (D162).
-struct PrayerTimesPaperBackground: View {
-    @Environment(\.colorScheme) private var scheme
-    var body: some View {
-        scheme == .dark ? Color(red: 30.0/255.0, green: 53.0/255.0, blue: 40.0/255.0) : WidgetColors.ivory
-    }
-}
-
-/// D168 (owner, 2026-11-30, option «ج»): behind the prayer time tiles, ivory paper by day; in dark
+/// D168 (owner, 2026-11-30, option «ج»), and D169 for «ورد اليوم» (option «أ»): behind the prayer
+/// time tiles and the wird cards, ivory paper by day; in dark
 /// mode, a deeper shade of the coming prayer's sky instead of Waqar green, so the background moves
 /// with the day (Isha's night violet now, Maghrib's dim orange before it, and so on).
 struct PrayerTimesSkyBackground: View {
@@ -756,9 +749,11 @@ struct DailyWirdMediumView: View {
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }
-    private var forest: Color { dark ? Color(red: 207.0/255.0, green: 227.0/255.0, blue: 207.0/255.0) : WidgetColors.forest }
-    private var muted: Color { dark ? Color(red: 169.0/255.0, green: 187.0/255.0, blue: 169.0/255.0) : WidgetColors.muted }
-    private var cardFill: Color { dark ? Color.white.opacity(0.12) : WidgetColors.sageSoft }
+    /// In dark mode the widget sits on the coming prayer's sky (D169), so its ink is cream, not green.
+    private static let cream = Color(red: 251.0/255.0, green: 243.0/255.0, blue: 228.0/255.0)
+    private var forest: Color { dark ? Self.cream : WidgetColors.forest }
+    private var muted: Color { dark ? Self.cream.opacity(0.72) : WidgetColors.muted }
+    private var cardFill: Color { dark ? Color.white.opacity(0.10) : WidgetColors.sageSoft }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -873,6 +868,13 @@ struct DailyWirdMediumView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            // A sky card on a sky background (D169): a faint gold line keeps it apart.
+            if dark {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color(red: 243.0/255.0, green: 210.0/255.0, blue: 154.0/255.0).opacity(0.35), lineWidth: 1)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 
