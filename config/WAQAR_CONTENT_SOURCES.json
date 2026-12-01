@@ -110,6 +110,17 @@
       "license_evidence": "Owner's statement in the working session of 2026-11-15: «وهذا صوت اخوي», with the instruction to offer it as an adhan sound; later in the same session: «اخوي موافق» (the brother consents) and «اكد الاذان الثاني» (the clip is approved).",
       "gates": {"source_verified": "owner_supplied", "content_integrity_verified": true, "rights_verified": "owner_states_brother_is_the_performer_and_consents", "human_review_approved": "owner_approved_the_cut_2026-11-15", "ready_for_release": "internal_beta"},
       "note": "Used only as a choice for the sound of the adhan notice. The full recording is not in the repository."
+    },
+    {
+      "id": "fajr_alert_owner_mosque_imam",
+      "content_type": "pre_fajr_notification_clip",
+      "performer": "the imam of the app owner's mosque (his own voice)",
+      "original_file_sha256": "1416c218d80c038f4191a2943b545b925dcb93e8985f170fce0f15b9495a0a7c",
+      "original_duration_seconds": 17.79,
+      "bundled_clip": "the whole recording (17.74 s) with a 0.05 s fade-in and a 0.8 s fade-out; mono 44.1 kHz IMA4 in CAF, because iOS plays at most 30 seconds as a notification sound",
+      "license_evidence": "Owner's statement in the working session of 2026-11-30: «صاحب الصوت هو امام مسجدي», with the instruction «اعتمد الصوت الي قبل الفجر» to use it as the reminder before the Fajr adhan.",
+      "gates": {"source_verified": "owner_supplied", "content_integrity_verified": true, "rights_verified": "owner_states_his_mosque_imam_is_the_performer", "human_review_approved": "owner_approved_the_clip_2026-11-30", "ready_for_release": "internal_beta"},
+      "note": "Used only as the sound of the «قبل الصلاة» reminder before Fajr (D170)."
     }
   ],
   "bundled_files": {
@@ -118,6 +129,7 @@
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/KFGQPC_FONT_LICENSE.txt": "c8ef88fcc58f0f04be40fd3036eeef7e2a9881f07eff5b64af5e16aee76f1d0a",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Cities/waqar_cities.json": "7c81bcf8f59c72274726ed175517b7a93c349a36d34cb8136af75222e9650122",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_adhan.caf": "066a8cb38dfe60882b618d75e73c3e4af9819947a04d9fda4fbb98be814c6351",
-    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_adhan_2.caf": "c065b72b6f6836ad83d04866d624867ebc8eb22699a2f588eb17ae224ea33a45"
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_adhan_2.caf": "c065b72b6f6836ad83d04866d624867ebc8eb22699a2f588eb17ae224ea33a45",
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_fajr_alert.caf": "dbfa2f01f19143104d8f34637c1d4059d254f2f60031fe341df2aa8313ece4ba"
   }
 }

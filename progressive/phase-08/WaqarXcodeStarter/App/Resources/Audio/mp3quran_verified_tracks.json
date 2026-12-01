@@ -1,7 +1,7 @@
 {
  "provider": "MP3Quran.net",
  "verified_utc": "2026-11-03T14:10:00Z",
- "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect; محمد صديق المنشاوي (مرتل، moshaf 112) أضيف 2026-11-26 بنفس الطريقة (D132)",
+ "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect; محمد صديق المنشاوي (مرتل، moshaf 112) أضيف 2026-11-26 بنفس الطريقة (D132)؛ علي جابر (مرتل، moshaf 76) أضيف 2026-11-30 بنفس الطريقة (D175)",
  "grant_evidence_url": "https://www.mp3quran.net/ar/privacy",
  "grant_evidence_quote": "الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع",
  "grant_evidence_pdf_sha256": "754a0ae13359441e74543fbcd7b1ed0eeaf7dbadf22fa3e32f7d1ac1312876b0",
@@ -3840,6 +3840,804 @@
    "surah": 114,
    "url": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/114.mp3",
    "bytes": 624333
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 1,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/001.mp3",
+   "bytes": 1379102
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/002.mp3",
+   "bytes": 249129842
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/003.mp3",
+   "bytes": 106186963
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/004.mp3",
+   "bytes": 111106551
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/005.mp3",
+   "bytes": 78298847
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 6,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/006.mp3",
+   "bytes": 85859100
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/007.mp3",
+   "bytes": 78162591
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 8,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/008.mp3",
+   "bytes": 36442532
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/009.mp3",
+   "bytes": 72082748
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/010.mp3",
+   "bytes": 53962960
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/011.mp3",
+   "bytes": 53626920
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 12,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/012.mp3",
+   "bytes": 50674666
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 13,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/013.mp3",
+   "bytes": 24442923
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 14,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/014.mp3",
+   "bytes": 24058609
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 15,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/015.mp3",
+   "bytes": 20314531
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/016.mp3",
+   "bytes": 51754883
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 17,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/017.mp3",
+   "bytes": 41890629
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 18,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/018.mp3",
+   "bytes": 41770883
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 19,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/019.mp3",
+   "bytes": 26410882
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 20,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/020.mp3",
+   "bytes": 34403098
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 21,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/021.mp3",
+   "bytes": 33970514
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 22,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/022.mp3",
+   "bytes": 34667040
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/023.mp3",
+   "bytes": 33370535
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/024.mp3",
+   "bytes": 37656641
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 25,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/025.mp3",
+   "bytes": 25258572
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/026.mp3",
+   "bytes": 37522751
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/027.mp3",
+   "bytes": 33874590
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/028.mp3",
+   "bytes": 38794806
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 29,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/029.mp3",
+   "bytes": 26794574
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 30,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/030.mp3",
+   "bytes": 22547061
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 31,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/031.mp3",
+   "bytes": 14531020
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 32,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/032.mp3",
+   "bytes": 9491063
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/033.mp3",
+   "bytes": 34690866
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 34,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/034.mp3",
+   "bytes": 22306940
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 35,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/035.mp3",
+   "bytes": 21179077
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 36,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/036.mp3",
+   "bytes": 18715210
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 37,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/037.mp3",
+   "bytes": 24315029
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 38,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/038.mp3",
+   "bytes": 18178546
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 39,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/039.mp3",
+   "bytes": 30298532
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 40,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/040.mp3",
+   "bytes": 30898510
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 41,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/041.mp3",
+   "bytes": 20818591
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 42,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/042.mp3",
+   "bytes": 21970905
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 43,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/043.mp3",
+   "bytes": 23242965
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 44,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/044.mp3",
+   "bytes": 9634631
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 45,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/045.mp3",
+   "bytes": 11866534
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 46,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/046.mp3",
+   "bytes": 10477820
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 47,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/047.mp3",
+   "bytes": 14267080
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/048.mp3",
+   "bytes": 14435099
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 49,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/049.mp3",
+   "bytes": 9586984
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 50,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/050.mp3",
+   "bytes": 9227114
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 51,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/051.mp3",
+   "bytes": 10186965
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 52,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/052.mp3",
+   "bytes": 8866628
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 53,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/053.mp3",
+   "bytes": 9480760
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 54,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/054.mp3",
+   "bytes": 9730551
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 55,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/055.mp3",
+   "bytes": 12874650
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 56,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/056.mp3",
+   "bytes": 12250847
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 57,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/057.mp3",
+   "bytes": 16186767
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/058.mp3",
+   "bytes": 12418869
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/059.mp3",
+   "bytes": 11578767
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/060.mp3",
+   "bytes": 9466615
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 61,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/061.mp3",
+   "bytes": 6034746
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/062.mp3",
+   "bytes": 5026632
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 63,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/063.mp3",
+   "bytes": 5602790
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/064.mp3",
+   "bytes": 6610907
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/065.mp3",
+   "bytes": 8123080
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/066.mp3",
+   "bytes": 7210885
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 67,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/067.mp3",
+   "bytes": 8962550
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 68,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/068.mp3",
+   "bytes": 8219002
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 69,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/069.mp3",
+   "bytes": 7691120
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 70,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/070.mp3",
+   "bytes": 6178945
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 71,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/071.mp3",
+   "bytes": 5794626
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 72,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/072.mp3",
+   "bytes": 6802746
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 73,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/073.mp3",
+   "bytes": 5170830
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 74,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/074.mp3",
+   "bytes": 6442890
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 75,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/075.mp3",
+   "bytes": 4488449
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 76,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/076.mp3",
+   "bytes": 7008741
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 77,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/077.mp3",
+   "bytes": 5890554
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 78,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/078.mp3",
+   "bytes": 6442884
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 79,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/079.mp3",
+   "bytes": 5842906
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 80,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/080.mp3",
+   "bytes": 4522569
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 81,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/081.mp3",
+   "bytes": 3058670
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 82,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/082.mp3",
+   "bytes": 2315121
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 83,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/083.mp3",
+   "bytes": 5122556
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 84,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/084.mp3",
+   "bytes": 3083122
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 85,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/085.mp3",
+   "bytes": 3011022
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 86,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/086.mp3",
+   "bytes": 1762786
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 87,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/087.mp3",
+   "bytes": 1979079
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 88,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/088.mp3",
+   "bytes": 2818555
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 89,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/089.mp3",
+   "bytes": 3994687
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 90,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/090.mp3",
+   "bytes": 2362767
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 91,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/091.mp3",
+   "bytes": 1834885
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 92,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/092.mp3",
+   "bytes": 2170923
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 93,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/093.mp3",
+   "bytes": 1307001
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 94,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/094.mp3",
+   "bytes": 779120
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 95,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/095.mp3",
+   "bytes": 1018608
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 96,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/096.mp3",
+   "bytes": 1906982
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 97,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/097.mp3",
+   "bytes": 826766
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 98,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/098.mp3",
+   "bytes": 2362770
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 99,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/099.mp3",
+   "bytes": 1066887
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 100,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/100.mp3",
+   "bytes": 1186632
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 101,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/101.mp3",
+   "bytes": 1114534
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 102,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/102.mp3",
+   "bytes": 875044
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 103,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/103.mp3",
+   "bytes": 539001
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 104,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/104.mp3",
+   "bytes": 970965
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 105,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/105.mp3",
+   "bytes": 730843
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 106,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/106.mp3",
+   "bytes": 658746
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 107,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/107.mp3",
+   "bytes": 875041
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 108,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/108.mp3",
+   "bytes": 443082
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 109,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/109.mp3",
+   "bytes": 922690
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 110,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/110.mp3",
+   "bytes": 682570
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 111,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/111.mp3",
+   "bytes": 730845
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 112,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/112.mp3",
+   "bytes": 390837
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 113,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/113.mp3",
+   "bytes": 707022
+  },
+  {
+   "reciter": "ali_jaber",
+   "moshaf": 76,
+   "surah": 114,
+   "url": "https://cdn.mp3quran.net/audio/ali-jaber/r1/114.mp3",
+   "bytes": 910671
   }
  ]
 }

@@ -32,7 +32,8 @@ final class AudioPlaybackCoreTests: XCTestCase {
         try WaqarAudioAuthorization.validate(track,grant:grant,scope:scope,now:testNow)
     }
     func testUserApprovedRecitersExactly() {
-        XCTAssertEqual(WaqarAudioAuthorization.approvedReciterKeys.count,5)
+        XCTAssertEqual(WaqarAudioAuthorization.approvedReciterKeys.count,6)
+        XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("ali_jaber"), "D175")
         XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("muhammad_alminshawi"), "D132")
         XCTAssertFalse(WaqarAudioAuthorization.approvedReciterKeys.contains("omar_bin_diya"), "removed in D132")
     }

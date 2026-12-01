@@ -28,6 +28,8 @@ struct RecitationsView: View {
     @State private var query = ""
     @State private var filter: RecitationFilter = .all
     @State private var compactHero = false
+    /// D175: the photos move between the leading card and the row of the others.
+    @Namespace private var photos
     @State private var showFullPlayer = false
     /// Surahs still to play after the current one («شغّل الجزء» and next/previous).
     @State private var queue: [Int] = []
@@ -95,12 +97,17 @@ struct RecitationsView: View {
 
     // MARK: - Header: reciter arches, card, search, filters
 
+    /// D175 (owner, 2026-11-30, «ج٥ — المختار فوق»): the chosen reciter leads in the large card; the
+    /// other reciters sit in one row under it. Tapping one of them moves its photo up into the card
+    /// and the previous one's down into the row.
     private var header: some View {
         VStack(spacing: 10) {
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(reciters, id: \.ownerKey) { reciter in reciterArch(reciter) }
-            }
             if let reciter = selected { hero(reciter) }
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(reciters.filter { $0.ownerKey != selected?.ownerKey }, id: \.ownerKey) { reciter in
+                    reciterArch(reciter)
+                }
+            }
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(P.muted).accessibilityHidden(true)
                 TextField("اسم السورة أو رقمها", text: $query)
@@ -123,7 +130,11 @@ struct RecitationsView: View {
         .padding(.top, 6)
         .padding(.bottom, 8)
         .animation(.easeInOut(duration: 0.25), value: compactHero)
+        .animation(.spring(response: 0.45, dampingFraction: 0.84), value: selectedKey)
     }
+
+    /// Reciters added recently carry «جديد» for now (D175).
+    private static let newKeys: Set<String> = ["ali_jaber"]
 
     private func photo(_ key: String) -> Image? {
         UIImage(named: "Reciter-" + key).map { Image(uiImage: $0) }
@@ -134,7 +145,7 @@ struct RecitationsView: View {
         let isSelected = listed && reciter.ownerKey == selected?.ownerKey
         return Button {
             guard listed else { return }
-            selectedKey = reciter.ownerKey
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.84)) { selectedKey = reciter.ownerKey }
         } label: {
             VStack(spacing: 3) {
                 ZStack {
@@ -147,12 +158,11 @@ struct RecitationsView: View {
                             .foregroundStyle(Color(hex: 0x6E5530))
                     }
                 }
-                .frame(width: 46, height: 54)
-                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 23, bottomLeadingRadius: 8,
-                                                  bottomTrailingRadius: 8, topTrailingRadius: 23, style: .continuous))
-                .overlay(UnevenRoundedRectangle(topLeadingRadius: 23, bottomLeadingRadius: 8,
-                                                bottomTrailingRadius: 8, topTrailingRadius: 23, style: .continuous)
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(isSelected ? P.gold : P.track, lineWidth: isSelected ? 2.5 : 1))
+                .matchedGeometryEffect(id: "photo." + reciter.ownerKey, in: photos)
                 .grayscale(listed ? 0 : 1)
                 Text(shortName(reciter.nameArabic))
                     .font(.caption2.weight(isSelected ? .bold : .semibold))
@@ -162,6 +172,13 @@ struct RecitationsView: View {
                 Text(listed ? WaqarArabic.digits(reciter.availableSurahs.count) + " سورة" : "غير متاح")
                     .font(.system(size: 9.5))
                     .foregroundStyle(P.muted)
+                if Self.newKeys.contains(reciter.ownerKey) {
+                    Text("جديد")
+                        .font(.system(size: 8.5, weight: .bold))
+                        .foregroundStyle(P.onAccent)
+                        .padding(.horizontal, 6)
+                        .background(P.accent, in: Capsule())
+                }
             }
             .opacity(listed ? 1 : 0.5)
             .frame(maxWidth: .infinity)
@@ -259,6 +276,7 @@ struct RecitationsView: View {
         .accessibilityIdentifier("recitations.reciterCard")
     }
 
+    /// D175: laid out in one row, the reciter's photo beside the name, so the card leads the page.
     /// D137, option «ز» (owner, 2026-11-26): the reciter's own photo, blurred and darkened, as the
     /// card's ground (like the full player); the photo itself sharp in the middle, the name, and one
     /// gold button: «تابع: …» for the last surah, or «ابدأ الاستماع». «من الفاتحة» stays as a small
@@ -268,40 +286,56 @@ struct RecitationsView: View {
         let last = lastSurah(for: reciter)
         let first = firstSurah(reciter)
         let image = photo(reciter.ownerKey)
-        return VStack(spacing: 3) {
-            if let image {
-                image.resizable().scaledToFill()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.7), lineWidth: 2))
-                    .padding(.bottom, 5)
-                    .accessibilityHidden(true)
-            }
-            Text(reciter.nameArabic).font(.title3.weight(.bold))
-            Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
-                .font(.caption).opacity(0.78)
-            if let last {
-                heroButton("تابع: " + plainName(last), primary: true) { play(last) }
-                    .padding(.top, 9)
-                if last != first {
-                    Button { play(first) } label: {
-                        Text("أو ابدأ من " + plainName(first))
-                            .font(.caption.weight(.semibold))
-                            .opacity(0.8)
-                            .frame(minHeight: 28)
-                    }
-                    .buttonStyle(.plain)
+        // D175: one row, the photo at the leading side and the name, count and button beside it.
+        return HStack(spacing: 12) {
+            Group {
+                if let image {
+                    image.resizable().scaledToFill()
+                } else {
+                    LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)
                 }
-            } else {
-                heroButton("ابدأ الاستماع", primary: true) { play(first) }
-                    .padding(.top, 9)
             }
+            .frame(width: 84, height: 84)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.6), lineWidth: 2))
+            .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
+            .matchedGeometryEffect(id: "photo." + reciter.ownerKey, in: photos)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(reciter.nameArabic).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+                    if Self.newKeys.contains(reciter.ownerKey) {
+                        Text("جديد")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(P.onAccent)
+                            .padding(.horizontal, 7)
+                            .background(P.accent, in: Capsule())
+                    }
+                }
+                Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
+                    .font(.caption).opacity(0.8)
+                if let last {
+                    heroButton("تابع: " + plainName(last), primary: true) { play(last) }
+                        .padding(.top, 7)
+                    if last != first {
+                        Button { play(first) } label: {
+                            Text("أو ابدأ من " + plainName(first))
+                                .font(.caption.weight(.semibold))
+                                .opacity(0.8)
+                                .frame(minHeight: 26)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } else {
+                    heroButton("ابدأ الاستماع", primary: true) { play(first) }
+                        .padding(.top, 7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .multilineTextAlignment(.center)
         .foregroundStyle(P.onHero)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
+        .padding(14)
         .frame(maxWidth: .infinity)
         .background {
             if let image {

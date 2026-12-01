@@ -3,7 +3,7 @@ import XCTest
 @testable import WaqarAudioCatalogCore
 
 final class WaqarAudioCatalogTests: XCTestCase {
-    let names = ["ياسر الدوسري", "محمد صديق المنشاوي", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان"]
+    let names = ["ياسر الدوسري", "محمد صديق المنشاوي", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان", "علي جابر"]
     private func moshaf(_ id: Int = 1, _ name: String = "حفص عن عاصم - مرتل", _ surahs: String? = "1,2,18", _ server: String? = "https://server11.mp3quran.net/hazza/", total: Int? = 3) -> ProviderMoshaf {
         ProviderMoshaf(id: id, name: name, server: server, surah_total: total, surah_list: surahs, moshaf_type: 11)
     }
@@ -15,7 +15,7 @@ final class WaqarAudioCatalogTests: XCTestCase {
     }
     func testApprovedFiveNamesAndOrder() {
         XCTAssertEqual(WaqarApprovedAudio.reciters.map(\.nameArabic), names)
-        XCTAssertEqual(Set(WaqarApprovedAudio.reciters.map(\.key)).count, 5)
+        XCTAssertEqual(Set(WaqarApprovedAudio.reciters.map(\.key)).count, 6, "D175 added علي جابر")
     }
     func testAdhanVoicesSeparateFromQuranReciters() {
         XCTAssertEqual(WaqarApprovedAudio.adhanVoicesArabic, ["ناصر القطامي", "ياسر الدوسري"])
@@ -32,7 +32,7 @@ final class WaqarAudioCatalogTests: XCTestCase {
         let fixture = try JSONDecoder().decode(ProviderCatalog.self, from: Data(contentsOf: url))
         XCTAssertEqual(fixture.reciters.count, 1)
         let resolved = WaqarReciterResolver.resolve(fixture)
-        XCTAssertEqual(resolved.count, 5)
+        XCTAssertEqual(resolved.count, names.count, "every approved reciter is listed, found or not (D175: six)")
         XCTAssertEqual(resolved[2].status, .listed)
         XCTAssertEqual(resolved[2].availableSurahs.count, 83)
         XCTAssertTrue(resolved[2].offersSurah(18))
@@ -45,15 +45,15 @@ final class WaqarAudioCatalogTests: XCTestCase {
     func testExplicitlyPreserveMissingApprovedReciters() {
         let selections = WaqarReciterResolver.resolve(ProviderCatalog(reciters: []))
         XCTAssertEqual(selections.map(\.nameArabic), names)
-        XCTAssertEqual(selections.map(\.status), Array(repeating: .missingFromCatalog, count: 5))
+        XCTAssertEqual(selections.map(\.status), Array(repeating: .missingFromCatalog, count: names.count))
     }
     func testAllFiveResolveOnlyWhenActuallyPresent() {
         let source = ProviderCatalog(reciters: names.enumerated().map { index, name in
             reciter(index + 10, name, [moshaf()])
         })
         let result = WaqarReciterResolver.resolve(source)
-        XCTAssertEqual(result.map(\.status), Array(repeating: .listed, count: 5))
-        XCTAssertEqual(result.map(\.providerReciterID), [10, 11, 12, 13, 14])
+        XCTAssertEqual(result.map(\.status), Array(repeating: .listed, count: names.count))
+        XCTAssertEqual(result.map(\.providerReciterID), Array(10..<(10 + names.count)))
         XCTAssertEqual(result[0].availableSurahs, [1,2,18])
     }
     func testMissingSurahListNeverAssumes114() {

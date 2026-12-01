@@ -50,7 +50,9 @@ public enum WaqarAudioAuthorization {
     public static let approvedReciterKeys: Set<String> = [
         // D132: محمد صديق المنشاوي replaced عمر بن ضياء; the key must match the verified tracks.
         "yasser_aldossary", "muhammad_alminshawi", "hazza_albalushi",
-        "maher_almuaiqly", "abdullah_albuayjan"
+        "maher_almuaiqly", "abdullah_albuayjan",
+        // D175: علي جابر.
+        "ali_jaber"
     ]
     public static func validURL(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,

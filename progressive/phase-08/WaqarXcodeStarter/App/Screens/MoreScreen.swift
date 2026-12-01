@@ -148,7 +148,10 @@ struct MoreScreen: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.ink)
             }
-            Picker("المظهر", selection: $appearance) {
+            // D174: the change animates with «عمق» (the old look steps back over the new one).
+            Picker("المظهر", selection: Binding(get: { appearance }, set: { new in
+                WaqarAppearanceTransition.change(from: appearance, to: new) { appearance = new }
+            })) {
                 ForEach(WaqarAppearance.allCases) { option in
                     Text(option.title).tag(option.rawValue)
                 }

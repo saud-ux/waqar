@@ -23,12 +23,20 @@ struct WaqarTabBarPlayer: ViewModifier {
         router.tab == .adhkar && listening.currentTrack == nil ? router.adhkarShareItem : nil
     }
 
+    /// D172: on the share cards page (in «المزيد»), with nothing playing, the folded «مشاركة» in the
+    /// card's colour once the card has scrolled away.
+    private var shareCard: WaqarShareCardAccessory? {
+        router.tab == .more && listening.currentTrack == nil ? router.shareCardAccessory : nil
+    }
+
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
             content
-                .tabViewBottomAccessory(isEnabled: listening.currentTrack != nil || shareItem != nil) {
+                .tabViewBottomAccessory(isEnabled: listening.currentTrack != nil || shareItem != nil || shareCard != nil) {
                     if let item = shareItem {
                         WaqarAccessoryShare { router.openShare(.dhikr, pinned: item) }
+                    } else if let card = shareCard {
+                        WaqarAccessoryShareCard(card: card) { router.shareCardPeek += 1 }
                     } else {
                         WaqarAccessoryPlayer(open: open)
                     }
@@ -55,6 +63,26 @@ private struct WaqarAccessoryShare: View {
         .buttonStyle(.plain)
         .accessibilityHint("يفتح بطاقات للمشاركة والذكر جاهز فيها")
         .accessibilityIdentifier("adhkar.share.accessory")
+    }
+}
+
+/// D172: the share cards page's folded button, filling the accessory capsule with the card's colour.
+@available(iOS 26.1, *)
+private struct WaqarAccessoryShareCard: View {
+    let card: WaqarShareCardAccessory
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            WaqarShareFoldedLabel(card: card)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(card.tint)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("مشاركة البطاقة")
+        .accessibilityHint("يفتح أزرار المشاركة")
+        .accessibilityIdentifier("share.folded")
     }
 }
 

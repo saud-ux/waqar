@@ -42,7 +42,7 @@ struct WaqarFeedbackCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("شاركنا رأيك").font(.body.weight(.semibold))
-                    Text("وقار في نسخته التجريبية، واقتراحك أو ملاحظتك تصلنا مباشرة")
+                    Text("وقار في نسخته التجريبية، ورأيك يساعدنا نحسّنه")
                         .font(.caption)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -100,7 +100,7 @@ struct WaqarFeedbackCard: View {
             }
 
             if phase == .failed {
-                Label("تعذّر الإرسال. تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+                Label("لم تُرسل، تأكد من الإنترنت وجرّب مرة أخرى",
                       systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(Color(light: 0xB04E2F, dark: 0xF0A07A))
@@ -128,9 +128,13 @@ struct WaqarFeedbackCard: View {
                 .font(.system(size: 36))
                 .foregroundStyle(P.accent)
                 .accessibilityHidden(true)
-            Text("وصلت ملاحظتك، شكرًا لك")
+            // D176: the owner's wording, a thank-you and a line saying every note is read.
+            Text("وصلتنا ملاحظتك، جزاك الله خيرًا")
                 .font(.body.weight(.semibold))
                 .accessibilityIdentifier("more.feedback.sent")
+            Text("نقرأ كل ملاحظة بأنفسنا")
+                .font(.footnote)
+                .foregroundStyle(P.muted)
             Button("إرسال ملاحظة أخرى") {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { phase = .editing }
             }

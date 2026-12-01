@@ -146,6 +146,8 @@ targets:
       buildPhase: resources
     - path: App/Resources/Audio/waqar_adhan_2.caf
       buildPhase: resources
+    - path: App/Resources/Audio/waqar_fajr_alert.caf
+      buildPhase: resources
     - path: App/Resources/Cities/waqar_cities.json
       buildPhase: resources
     - path: App/Resources/Cities/waqar_location_only_cities.json

@@ -24,8 +24,9 @@ enum WaqarFeedbackKind: String, CaseIterable, Identifiable {
 
     var placeholder: String {
         switch self {
-        case .suggestion: return "اكتب اقتراحك أو فكرتك للتطبيق…"
-        case .problem: return "صف المشكلة: في أي شاشة؟ وماذا حدث؟"
+        // D176 (owner, 2026-11-30, option «أ»): light Arabic any Arab reader understands.
+        case .suggestion: return "عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…"
+        case .problem: return "ماذا حدث؟ وفي أي صفحة؟"
         }
     }
 }
