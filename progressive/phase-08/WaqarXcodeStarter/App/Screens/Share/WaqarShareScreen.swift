@@ -105,7 +105,11 @@ struct WaqarShareScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            // D177: while the buttons are folded, the page keeps their room at the bottom, so it can
+            // still scroll as far as before and the fold never pulls the page back by itself.
+            .padding(.bottom, cardAway ? Self.dockRoom : 0)
         }
+        .coordinateSpace(name: Self.scrollSpace)
         .scrollDisabled(touchingCard)
         .onChange(of: touchingCard) { _, touching in if !touching { dragAxis = nil } }
         .overlay {
@@ -205,11 +209,15 @@ struct WaqarShareScreen: View {
                 .accessibilityAction(named: "رفع النص") { moveText(by: -0.05) }
                 .accessibilityAction(named: "إنزال النص") { moveText(by: 0.05) }
                 .frame(maxWidth: .infinity)
-                // D172: the card counts as away once less than a quarter of it is still in sight.
-                .onGeometryChange(for: Bool.self) { proxy in
-                    let frame = proxy.frame(in: .scrollView)
-                    return frame.maxY < frame.height * 0.25
-                } action: { away in
+                // D177: how far the card has scrolled up, as a share of its height. The buttons fold once
+                // a quarter of it has gone (the page is often too short to scroll the card out of sight,
+                // which D172 waited for), and unfold only when the card is back near the top.
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    let frame = proxy.frame(in: .named(Self.scrollSpace))
+                    return frame.height > 0 ? -frame.minY / frame.height : 0
+                } action: { scrolled in
+                    let away = cardAway ? scrolled > 0.06 : scrolled > 0.25
+                    guard away != cardAway else { return }
                     withAnimation(Self.fold) {
                         cardAway = away
                         if !away { peek = false }
@@ -236,6 +244,11 @@ struct WaqarShareScreen: View {
         guard max(abs(t.width), abs(t.height)) >= 10 else { return nil }
         return abs(t.height) > abs(t.width) ? .vertical : .horizontal
     }
+
+    /// D177: the scroll view's own space, so the card's position is measured against what is on screen.
+    private static let scrollSpace = "share.scroll"
+    /// D177: about the height of the share buttons' row.
+    private static let dockRoom: CGFloat = 104
 
     /// D172: the spring of folding and unfolding the share buttons.
     private static let fold = Animation.spring(duration: 0.45, bounce: 0.22)
