@@ -579,9 +579,19 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(position.waitForExistence(timeout: 5))
         let size = app.descendants(matching: .any)["adhkar.textSize"]
         XCTAssertTrue(size.waitForExistence(timeout: 5), "«أ−» «أ+» beside the position")
+        // The control is one VoiceOver element, so tap its ends: «أ−» is on the leading side (right in
+        // Arabic), «أ+» on the trailing side.
+        let rightToLeft = position.frame.midX > size.frame.midX
+        func tap(plus: Bool) {
+            let leading: CGFloat = rightToLeft ? 0.88 : 0.12
+            let dx = plus ? 1 - leading : leading
+            size.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
+        }
         // The choice is remembered between launches: start from no enlargement, the default.
-        for _ in 0..<4 where !(size.value as? String ?? "").contains("بلا تكبير") { size.decrement() }
+        for _ in 0..<4 where !(size.value as? String ?? "").contains("بلا تكبير") { tap(plus: false) }
         XCTAssertTrue((size.value as? String ?? "").contains("بلا تكبير"), "fitting is the default")
+        // Let the counter settle into its circle or bar before measuring.
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "counter settles")], timeout: 1.5)
 
         // The passage is the longest text that starts on this page (the pager may also hold the next).
         let top = position.frame.maxY, bottom = counter.frame.minY
@@ -596,12 +606,12 @@ final class WaqarUITests: XCTestCase {
         }
         snapshot("29-adhkar-ayat-al-kursi-fits")
 
-        size.increment()
+        tap(plus: true)
         let larger = NSPredicate(format: "value CONTAINS %@", "١١٢")
         expectation(for: larger, evaluatedWith: size)
         waitForExpectations(timeout: 5)
         XCTAssertTrue(counter.exists, "the counter stays while the larger text scrolls")
-        size.decrement()
+        tap(plus: false)
         let fitting = NSPredicate(format: "value CONTAINS %@", "بلا تكبير")
         expectation(for: fitting, evaluatedWith: size)
         waitForExpectations(timeout: 5)
