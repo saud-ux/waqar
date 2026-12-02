@@ -38,7 +38,7 @@ struct AdhkarScreen: View {
     @State private var longItems: Set<String> = []
     /// H92's optional 1-time form is persisted for this local day; no silent reduction of 10.
     @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
-    /// D182: «ملاءمة» (0) or a larger fixed text size chosen with «أ−» / «أ+», kept for every dhikr.
+    /// D182: no enlargement (0, the dhikr fits its page) or a larger fixed text size chosen with «أ−» / «أ+», kept for every dhikr.
     @AppStorage("waqar.adhkar.textSize.v1") private var textSizeLevel = WaqarDhikrTextSize.fitLevel
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
@@ -214,10 +214,10 @@ struct AdhkarScreen: View {
         .padding(.bottom, 10)
     }
 
-    /// D182: «أ−» «ملاءمة» «أ+». One adjustable element for VoiceOver (swipe up / down).
+    /// D182: «أ−» «تكبير» «أ+» (the middle word was «ملاءمة» until the owner chose «تكبير»); once enlarged it shows the size, e.g. «١١٢٪». One adjustable element for VoiceOver (swipe up / down).
     private var textSizeControl: some View {
         let level = WaqarDhikrTextSize.clamped(textSizeLevel)
-        let value = WaqarDhikrTextSize.percent(forLevel: level).map { "\(WaqarArabic.digits($0))٪" } ?? "ملاءمة"
+        let value = WaqarDhikrTextSize.percent(forLevel: level).map { "\(WaqarArabic.digits($0))٪" } ?? "تكبير"
         return HStack(spacing: 0) {
             Button { changeTextSize(by: -1) } label: {
                 Text("أ−").frame(width: 38, height: 30).contentShape(Rectangle())
@@ -241,7 +241,7 @@ struct AdhkarScreen: View {
         .shadow(color: P.shadow.opacity(0.07), radius: 4, y: 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("حجم خط الأذكار")
-        .accessibilityValue(level == WaqarDhikrTextSize.fitLevel ? "ملاءمة، يصغر الذكر الطويل ليظهر كاملًا" : value)
+        .accessibilityValue(level == WaqarDhikrTextSize.fitLevel ? "بلا تكبير، يصغر الذكر الطويل ليظهر كاملًا" : value)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: changeTextSize(by: 1)
@@ -471,7 +471,7 @@ struct AdhkarScreen: View {
         let chosen = WaqarDhikrTextSize.scale(forLevel: textSizeLevel)
         return Group {
             if WaqarDhikrTextSize.clamped(textSizeLevel) == WaqarDhikrTextSize.fitLevel {
-                // D182 «ملاءمة»: the largest of these sizes at which the WHOLE dhikr fits the page, so
+                // D182, not enlarged: the largest of these sizes at which the WHOLE dhikr fits the page, so
                 // nothing is cut off and nothing needs scrolling; a short dhikr keeps the normal size.
                 // Only a dhikr too long even at the smallest size scrolls (at that size).
                 ViewThatFits(in: .vertical) {

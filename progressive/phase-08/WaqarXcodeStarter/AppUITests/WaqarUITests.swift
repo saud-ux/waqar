@@ -568,7 +568,7 @@ final class WaqarUITests: XCTestCase {
     }
 
     /// D182 (owner, 2026-12-02, «د»): Ayat al-Kursi shows in full, its last words above the counter,
-    /// with no scrolling; «أ+» picks a larger size for every dhikr and «أ−» goes back to «ملاءمة».
+    /// with no scrolling; «أ+» picks a larger size for every dhikr and «أ−» goes back to no enlargement.
     func testAyatAlKursiFitsAboveTheCounterAndTheTextSizeCanGrow() {
         launch()
         openTab("الأذكار")
@@ -579,9 +579,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(position.waitForExistence(timeout: 5))
         let size = app.descendants(matching: .any)["adhkar.textSize"]
         XCTAssertTrue(size.waitForExistence(timeout: 5), "«أ−» «أ+» beside the position")
-        // The choice is remembered between launches: start from «ملاءمة», the default.
-        for _ in 0..<4 where !(size.value as? String ?? "").contains("ملاءمة") { size.decrement() }
-        XCTAssertTrue((size.value as? String ?? "").contains("ملاءمة"), "fitting is the default")
+        // The choice is remembered between launches: start from no enlargement, the default.
+        for _ in 0..<4 where !(size.value as? String ?? "").contains("بلا تكبير") { size.decrement() }
+        XCTAssertTrue((size.value as? String ?? "").contains("بلا تكبير"), "fitting is the default")
 
         // The passage is the longest text that starts on this page (the pager may also hold the next).
         let top = position.frame.maxY, bottom = counter.frame.minY
@@ -602,7 +602,7 @@ final class WaqarUITests: XCTestCase {
         waitForExpectations(timeout: 5)
         XCTAssertTrue(counter.exists, "the counter stays while the larger text scrolls")
         size.decrement()
-        let fitting = NSPredicate(format: "value CONTAINS %@", "ملاءمة")
+        let fitting = NSPredicate(format: "value CONTAINS %@", "بلا تكبير")
         expectation(for: fitting, evaluatedWith: size)
         waitForExpectations(timeout: 5)
     }

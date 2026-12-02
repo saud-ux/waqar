@@ -136,7 +136,7 @@ targets:
     - path: App/Services/WaqarShareContent.swift
     # D180: when the adhkar counter becomes one bar (layout rule only, no SwiftUI).
     - path: App/Screens/WaqarAdhkarCounterLayout.swift
-    # D182: the adhkar text sizes («ملاءمة» steps and «أ+» levels, no SwiftUI).
+    # D182: the adhkar text sizes (fitting steps and «أ+» levels, no SwiftUI).
     - path: App/Screens/WaqarDhikrTextSize.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources

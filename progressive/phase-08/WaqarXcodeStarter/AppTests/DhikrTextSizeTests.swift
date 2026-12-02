@@ -24,7 +24,7 @@ final class DhikrTextSizeTests: XCTestCase {
         XCTAssertEqual(S.levels, S.levels.sorted())
         XCTAssertEqual(Set(S.levels).count, S.levels.count)
         XCTAssertEqual(S.largestLevel, 3)
-        XCTAssertNil(S.percent(forLevel: 0), "level 0 shows «ملاءمة»")
+        XCTAssertNil(S.percent(forLevel: 0), "level 0 reads «تكبير», not a size")
         XCTAssertEqual(S.percent(forLevel: 1), 112)
         XCTAssertEqual(S.percent(forLevel: 2), 125)
         XCTAssertEqual(S.percent(forLevel: 3), 145)
