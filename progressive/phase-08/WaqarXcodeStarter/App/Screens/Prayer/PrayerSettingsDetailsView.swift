@@ -763,7 +763,9 @@ struct PrayerAdvancedSettingsView: View {
                     .tint(WaqarPalette.forest)
                     .accessibilityIdentifier("settings.highLatitude")
 
-                    Text("يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة.")
+                    Text(usesMoonsightingCommittee
+                         ? "طريقة لجنة رؤية الهلال لها تقديرها الخاص للفجر والعشاء حسب الفصل، فلا يغيّرها هذا الخيار."
+                         : "يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة.")
                         .font(.caption)
                         .foregroundStyle(WaqarPalette.muted)
                 }
@@ -809,6 +811,13 @@ struct PrayerAdvancedSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Adhan applies its own seasonal (and, from 55° north, one-seventh) rule for this method and
+    /// ignores the high-latitude choice, so the page says so instead of offering a dead control.
+    private var usesMoonsightingCommittee: Bool {
+        if case .resolved(.moonsightingCommittee, _) = session.methodResolution { return true }
+        return false
+    }
+
     private var suggested: WaqarCalculationMethod? {
         if case .needsUserChoice(let suggested) = session.methodResolution { return suggested }
         return WaqarMethodPolicy.suggestedMethod(countryCode: session.place?.countryCode)
@@ -829,6 +838,8 @@ struct PrayerAdvancedSettingsView: View {
             return "الطريقة المحفوظة: " + method.arabicName + "."
         case .resolved(let method, source: .moroccoDefault):
             return "داخل المغرب تُستخدم طريقة " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
+        case .resolved(let method, source: .ukDefault):
+            return "داخل المملكة المتحدة تُستخدم طريقة " + method.arabicName + " تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها."
         case .needsUserChoice:
             return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
         }

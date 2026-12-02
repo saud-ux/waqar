@@ -69,6 +69,9 @@ public enum WaqarMethodSource: String, Codable, Sendable {
     case userChoice
     /// Inside Morocco with no explicit choice: the Ministry of Habous method (owner, D147).
     case moroccoDefault
+    /// Inside the United Kingdom with no explicit choice: the Moonsighting Committee method, the
+    /// closest to the London Unified Prayer Timetable (owner, D179).
+    case ukDefault
 }
 
 public enum WaqarMethodResolution: Equatable, Sendable {
@@ -79,16 +82,18 @@ public enum WaqarMethodResolution: Equatable, Sendable {
 }
 
 /// No worldwide default has been approved by the owner (decision D10, item 6), so outside
-/// Saudi Arabia and Morocco (D147) the user must pick a method. The regional suggestions below are a PROPOSAL shown
+/// Saudi Arabia, Morocco (D147) and the United Kingdom (D179) the user must pick a method. The regional suggestions below are a PROPOSAL shown
 /// as a hint in the picker; they are never applied silently. See docs/phases/PHASE_06_REPORT.md.
 public enum WaqarMethodPolicy {
     public static let saudiCountryCode = "SA"
     public static let moroccoCountryCode = "MA"
+    public static let ukCountryCode = "GB"
 
     public static func resolve(countryCode: String?, settings: WaqarCalculationSettings) -> WaqarMethodResolution {
         if let chosen = settings.method { return .resolved(chosen, source: .userChoice) }
         if countryCode?.uppercased() == saudiCountryCode { return .resolved(.ummAlQura, source: .saudiDefault) }
         if countryCode?.uppercased() == moroccoCountryCode { return .resolved(.morocco, source: .moroccoDefault) }
+        if countryCode?.uppercased() == ukCountryCode { return .resolved(.moonsightingCommittee, source: .ukDefault) }
         return .needsUserChoice(suggested: suggestedMethod(countryCode: countryCode))
     }
 

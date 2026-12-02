@@ -36,11 +36,20 @@ final class Phase06CoreTests: XCTestCase {
 
     func testOutsideSaudiArabiaNoMethodIsAppliedWithoutTheUsersChoice() {
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "AE", settings: .init()), .needsUserChoice(suggested: .dubai))
-        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "GB", settings: .init()), .needsUserChoice(suggested: .moonsightingCommittee))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "US", settings: .init()), .needsUserChoice(suggested: .moonsightingCommittee))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: nil, settings: .init()), .needsUserChoice(suggested: nil))
         // D147: Morocco gets the Ministry of Habous method automatically, like Saudi Arabia's Umm al-Qura.
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "MA", settings: .init()), .resolved(.morocco, source: .moroccoDefault))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "ma", settings: .init()), .resolved(.morocco, source: .moroccoDefault))
+        // D179: the United Kingdom gets the Moonsighting Committee method automatically.
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "GB", settings: .init()),
+                       .resolved(.moonsightingCommittee, source: .ukDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "gb", settings: .init()),
+                       .resolved(.moonsightingCommittee, source: .ukDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "GB", settings: .init(method: .muslimWorldLeague)),
+                       .resolved(.muslimWorldLeague, source: .userChoice), "the user's own choice still wins")
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "IE", settings: .init()),
+                       .needsUserChoice(suggested: .muslimWorldLeague), "Ireland is not the UK")
     }
 
     func testUserChoiceWinsEverywhereIncludingSaudiArabia() {

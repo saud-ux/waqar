@@ -92,6 +92,10 @@ public struct WaqarAdhanSwiftAdapter {
     /// method's angle at a normal time and the value is an approximation. Disclosed in the UI.
     private func dependsOnHighLatitudeRule(coordinates: WaqarCoordinates, date: Date, destinationTimeZone: TimeZone,
                                            method: WaqarCalculationMethod, settings: WaqarCalculationSettings) -> Bool {
+        // D179: the Moonsighting Committee method ignores the high-latitude rule. Below 55° it uses its
+        // own seasonal twilight model (observation-based, not a latitude fallback); from 55° north
+        // (most of Scotland) Fajr and Isha are always one seventh of the night, an approximation.
+        if method == .moonsightingCommittee { return coordinates.latitude >= 55 }   // exactly Adhan's own test
         let noon = Self.localNoon(date, timeZone: destinationTimeZone)
         func times(_ rule: WaqarHighLatitudeRule) -> PrayerTimes? {
             prayerTimes(coordinates: coordinates, noon: noon, timeZone: destinationTimeZone, method: method,

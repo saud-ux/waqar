@@ -56,9 +56,11 @@ final class WaqarSession: ObservableObject {
     @Published private(set) var clock = Date()
 
     private(set) var cityCatalog: WaqarCityCatalog?
-    /// D147: places used ONLY to find the time zone offline from the device's own location (Morocco
-    /// for now). Never searched or listed in the city picker.
+    /// D147: places used ONLY to find the time zone offline from the device's own location (Morocco).
+    /// Never searched or listed in the city picker.
     private var locationOnlyCatalog: WaqarCityCatalog?
+    /// D179: the same for the United Kingdom (with Irish places so Ireland is never taken for the UK).
+    private var ukLocationOnlyCatalog: WaqarCityCatalog?
     /// Supplies the official surah name for the daily-Quran reminder (set by the app root).
     var surahName: @MainActor (Int) -> String? = { _ in nil }
     var verseText: @MainActor (WaqarVerseKey) -> WaqarVerse? = { _ in nil }
@@ -138,6 +140,10 @@ final class WaqarSession: ObservableObject {
            let data = try? Data(contentsOf: url) {
             locationOnlyCatalog = try? WaqarCityCatalog(data: data)
             Self.installMoroccoElevation(data: data, catalog: locationOnlyCatalog)
+        }
+        if let url = Bundle.main.url(forResource: "waqar_location_only_uk_cities", withExtension: "json"),
+           let data = try? Data(contentsOf: url) {
+            ukLocationOnlyCatalog = try? WaqarCityCatalog(data: data)
         }
         restorePlace()
         recalculate()
@@ -278,7 +284,7 @@ final class WaqarSession: ObservableObject {
             WaqarAdhanSwiftAdapter.moroccoGPSAltitude = (point, location.altitude)
         }
         let nearby = WaqarCoordinates(latitude: lat, longitude: lon).map { point in
-            [cityCatalog, locationOnlyCatalog].compactMap { $0 }
+            [cityCatalog, locationOnlyCatalog, ukLocationOnlyCatalog].compactMap { $0 }
                 .flatMap { $0.nearby(to: point, withinKm: WaqarTimeZoneResolver.searchRadiusKm) }
                 .sorted { $0.distanceKm < $1.distanceKm }
         } ?? []
