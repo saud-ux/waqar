@@ -34,14 +34,21 @@ struct AdhkarScreen: View {
     /// starts fresh (owner, 2026-11-04). Morning/evening stored counters already key on the day.
     @State private var dayKey = ""
     @State private var celebration = 0
+    /// D180: adhkar too long for the space above the full counter; their counter is one bar.
+    @State private var longItems: Set<String> = []
     /// H92's optional 1-time form is persisted for this local day; no silent reduction of 10.
     @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
     private typealias P = WaqarHorizonPalette
     private static let endID = "adhkar.end"
-    /// Height kept clear for the counter dock at the bottom of each page.
-    private static let dockClearance: CGFloat = 206
+    /// Height kept clear for the full counter dock at the bottom of a page (the closing page too).
+    private static let dockClearance = WaqarAdhkarCounterLayout.fullClearance
+
+    /// D180: a long dhikr's page keeps only the bar's height clear.
+    private func clearance(for item: AdhkarItem) -> CGFloat {
+        longItems.contains(item.id) ? WaqarAdhkarCounterLayout.barClearance : Self.dockClearance
+    }
 
     var body: some View {
         let items = visibleItems(in: selected)
@@ -405,7 +412,7 @@ struct AdhkarScreen: View {
     }
 
     private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
-        let available = max(height - Self.dockClearance, 120)
+        let available = max(height - clearance(for: item), 120)
         // A long approved dhikr can scroll on its OWN page. The outer page remains
         // exactly viewport-height and leaves a separate dock clearance at the bottom.
         return ScrollView(.vertical, showsIndicators: false) {
@@ -477,6 +484,16 @@ struct AdhkarScreen: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
+            // D180: the content's own height (not the page's) decides between the circle and the bar,
+            // so the page growing for the bar never feeds back into the choice.
+            .onGeometryChange(for: Bool.self) { proxy in
+                WaqarAdhkarCounterLayout.usesBar(contentHeight: proxy.size.height, pageHeight: height)
+            } action: { long in
+                guard long != longItems.contains(item.id) else { return }
+                withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.86)) {
+                    if long { longItems.insert(item.id) } else { longItems.remove(item.id) }
+                }
+            }
             .frame(maxWidth: .infinity, minHeight: available)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -620,20 +637,11 @@ struct AdhkarScreen: View {
             let item = items[index]
             let count = count(of: item)
             let done = count >= targetCount(for: item)
-            VStack(spacing: 6) {
-                Button { tap(item, items: items, scrollTo: scrollTo) } label: {
-                    counterFace(item, count: count, done: done)
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .sensoryFeedback(.impact(weight: .light), trigger: count)
-                .sensoryFeedback(.success, trigger: celebration)
-                .accessibilityElement(children: .ignore)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
-                .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(targetCount(for: item)))")
-                .accessibilityHint(done ? "اكتمل، اضغط للذكر التالي" : "اضغط الدائرة للعدّ")
-                .accessibilityIdentifier("adhkar.counter.\(item.id)")
+            let bar = longItems.contains(item.id)
+            let ring = bar ? WaqarAdhkarCounterLayout.barRing : WaqarAdhkarCounterLayout.fullRing
+            // D180: one layout for both forms, so the circle shrinks and the nav row slides up beside it.
+            // Full: the circle on top, the nav row under it. Bar: both centred on one line.
+            ZStack(alignment: bar ? .center : .bottom) {
                 HStack {
                     Button {
                         if index > 0 { scrollTo(items[index - 1].id) }
@@ -648,6 +656,7 @@ struct AdhkarScreen: View {
                         .foregroundStyle(P.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                        .opacity(bar ? 0 : 1)
                         .accessibilityHidden(true)
                     Spacer(minLength: 8)
                     Button {
@@ -665,7 +674,22 @@ struct AdhkarScreen: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(P.accent)
                 .padding(.horizontal, 18)
+                Button { tap(item, items: items, scrollTo: scrollTo) } label: {
+                    counterFace(item, count: count, done: done, ring: ring)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.impact(weight: .light), trigger: count)
+                .sensoryFeedback(.success, trigger: celebration)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
+                .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(targetCount(for: item)))")
+                .accessibilityHint(done ? "اكتمل، اضغط للذكر التالي" : "اضغط الدائرة للعدّ")
+                .accessibilityIdentifier("adhkar.counter.\(item.id)")
+                .padding(.bottom, bar ? 0 : WaqarAdhkarCounterLayout.fullHeight - WaqarAdhkarCounterLayout.fullRing)
             }
+            .frame(height: bar ? WaqarAdhkarCounterLayout.barRing : WaqarAdhkarCounterLayout.fullHeight)
             .padding(.top, 8)
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
@@ -673,32 +697,34 @@ struct AdhkarScreen: View {
         }
     }
 
-    private func counterFace(_ item: AdhkarItem, count: Int, done: Bool) -> some View {
-        ZStack {
-            Circle().stroke(P.track, lineWidth: 10)
+    private func counterFace(_ item: AdhkarItem, count: Int, done: Bool, ring: CGFloat) -> some View {
+        let k = WaqarAdhkarCounterLayout.scale(for: ring)
+        let line = max(6, 10 * k)
+        return ZStack {
+            Circle().stroke(P.track, lineWidth: line)
             Circle()
                 .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(targetCount(for: item), 1)), 1))
-                .stroke(P.gold, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .stroke(P.gold, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
             Circle()
                 .fill(LinearGradient(colors: [P.heroTop, P.heroBottom],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
-                .padding(11)
+                .padding(line + 1)
             Group {
                 if done {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 40, weight: .bold))
+                        .font(.system(size: 40 * k, weight: .bold))
                         .transition(.scale.combined(with: .opacity))
                 } else {
                     VStack(spacing: 0) {
                         Text(verbatim: WaqarArabic.digits(count))
-                            .font(WaqarBrandFont.time(size: 40, relativeTo: .largeTitle, weight: .medium,
+                            .font(WaqarBrandFont.time(size: 40 * k, relativeTo: .largeTitle, weight: .medium,
                                                       fallback: .largeTitle.weight(.semibold)))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(count)))
                         Text(verbatim: "من \(WaqarArabic.digits(targetCount(for: item)))")
-                            .font(.caption.weight(.semibold))
+                            .font(k < 1 ? .system(size: 10, weight: .semibold) : .caption.weight(.semibold))
                             .foregroundStyle(Color(hex: 0xE3C995))
                     }
                 }
@@ -707,8 +733,8 @@ struct AdhkarScreen: View {
             .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
             if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
         }
-        .frame(width: 140, height: 140)
-        .shadow(color: P.shadow.opacity(0.22), radius: 12, y: 7)
+        .frame(width: ring, height: ring)
+        .shadow(color: P.shadow.opacity(0.22), radius: 12 * k, y: 7 * k)
         // The value is captured here, on the main actor: the content closure is Sendable.
         .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
             view.scaleEffect(reduceMotion ? 1 : scale)

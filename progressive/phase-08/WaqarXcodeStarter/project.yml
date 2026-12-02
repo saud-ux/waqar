@@ -134,6 +134,8 @@ targets:
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift
+    # D180: when the adhkar counter becomes one bar (layout rule only, no SwiftUI).
+    - path: App/Screens/WaqarAdhkarCounterLayout.swift
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite
