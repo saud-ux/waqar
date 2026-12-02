@@ -567,6 +567,46 @@ final class WaqarUITests: XCTestCase {
         snapshot("28-evening-adhkar-next-page")
     }
 
+    /// D182 (owner, 2026-12-02, «د»): Ayat al-Kursi shows in full, its last words above the counter,
+    /// with no scrolling; «أ+» picks a larger size for every dhikr and «أ−» goes back to «ملاءمة».
+    func testAyatAlKursiFitsAboveTheCounterAndTheTextSizeCanGrow() {
+        launch()
+        openTab("الأذكار")
+        chooseAdhkarSection("أذكار الصباح")
+        let counter = app.buttons["adhkar.counter.MORNING_H75"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 10), "Ayat al-Kursi is the first morning dhikr")
+        let position = app.staticTexts["adhkar.currentPosition"]
+        XCTAssertTrue(position.waitForExistence(timeout: 5))
+        let size = app.descendants(matching: .any)["adhkar.textSize"]
+        XCTAssertTrue(size.waitForExistence(timeout: 5), "«أ−» «أ+» beside the position")
+        // The choice is remembered between launches: start from «ملاءمة», the default.
+        for _ in 0..<4 where !(size.value as? String ?? "").contains("ملاءمة") { size.decrement() }
+        XCTAssertTrue((size.value as? String ?? "").contains("ملاءمة"), "fitting is the default")
+
+        // The passage is the longest text that starts on this page (the pager may also hold the next).
+        let top = position.frame.maxY, bottom = counter.frame.minY
+        let passage = app.staticTexts.allElementsBoundByIndex
+            .filter { $0.frame.minY >= top - 1 && $0.frame.minY < bottom }
+            .max { $0.label.count < $1.label.count }
+        XCTAssertNotNil(passage)
+        if let passage {
+            XCTAssertGreaterThan(passage.label.count, 200, "the verse itself, not a caption")
+            XCTAssertLessThanOrEqual(passage.frame.maxY, counter.frame.minY + 1,
+                                     "its last words sit above the counter, nothing cut off")
+        }
+        snapshot("29-adhkar-ayat-al-kursi-fits")
+
+        size.increment()
+        let larger = NSPredicate(format: "value CONTAINS %@", "١١٢")
+        expectation(for: larger, evaluatedWith: size)
+        waitForExpectations(timeout: 5)
+        XCTAssertTrue(counter.exists, "the counter stays while the larger text scrolls")
+        size.decrement()
+        let fitting = NSPredicate(format: "value CONTAINS %@", "ملاءمة")
+        expectation(for: fitting, evaluatedWith: size)
+        waitForExpectations(timeout: 5)
+    }
+
     // MARK: - Phase 05: official Quran reader, reciters, safe area
 
     private func back() {

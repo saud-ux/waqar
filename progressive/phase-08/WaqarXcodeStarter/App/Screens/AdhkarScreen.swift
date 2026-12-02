@@ -38,6 +38,8 @@ struct AdhkarScreen: View {
     @State private var longItems: Set<String> = []
     /// H92's optional 1-time form is persisted for this local day; no silent reduction of 10.
     @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
+    /// D182: «ملاءمة» (0) or a larger fixed text size chosen with «أ−» / «أ+», kept for every dhikr.
+    @AppStorage("waqar.adhkar.textSize.v1") private var textSizeLevel = WaqarDhikrTextSize.fitLevel
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
     private typealias P = WaqarHorizonPalette
@@ -212,6 +214,50 @@ struct AdhkarScreen: View {
         .padding(.bottom, 10)
     }
 
+    /// D182: «أ−» «ملاءمة» «أ+». One adjustable element for VoiceOver (swipe up / down).
+    private var textSizeControl: some View {
+        let level = WaqarDhikrTextSize.clamped(textSizeLevel)
+        let value = WaqarDhikrTextSize.percent(forLevel: level).map { "\(WaqarArabic.digits($0))٪" } ?? "ملاءمة"
+        return HStack(spacing: 0) {
+            Button { changeTextSize(by: -1) } label: {
+                Text("أ−").frame(width: 38, height: 30).contentShape(Rectangle())
+            }
+            .disabled(level == WaqarDhikrTextSize.fitLevel)
+            Text(value)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(P.muted)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: 44)
+            Button { changeTextSize(by: 1) } label: {
+                Text("أ+").frame(width: 38, height: 30).contentShape(Rectangle())
+            }
+            .disabled(level == WaqarDhikrTextSize.largestLevel)
+        }
+        .font(.footnote.weight(.bold))
+        .foregroundStyle(P.accent)
+        .buttonStyle(.plain)
+        .background(P.card, in: Capsule())
+        .shadow(color: P.shadow.opacity(0.07), radius: 4, y: 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("حجم خط الأذكار")
+        .accessibilityValue(level == WaqarDhikrTextSize.fitLevel ? "ملاءمة، يصغر الذكر الطويل ليظهر كاملًا" : value)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: changeTextSize(by: 1)
+            case .decrement: changeTextSize(by: -1)
+            @unknown default: break
+            }
+        }
+        .accessibilityIdentifier("adhkar.textSize")
+    }
+
+    private func changeTextSize(by step: Int) {
+        let next = WaqarDhikrTextSize.clamped(textSizeLevel + step)
+        guard next != textSizeLevel else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { textSizeLevel = next }
+    }
+
     /// Completed and current position are different: e.g. 3 done, current 4/23.
     private func progressRow(_ items: [AdhkarItem]) -> some View {
         let done = items.filter { count(of: $0) >= targetCount(for: $0) }.count
@@ -225,11 +271,20 @@ struct AdhkarScreen: View {
                     .accessibilityLabel("الذكر رقم \(WaqarArabic.digits(position)) من \(WaqarArabic.digits(items.count))")
                     .accessibilityIdentifier("adhkar.currentPosition")
                 Spacer(minLength: 8)
-                Text(done == items.count ? "أتممتها، تقبّل الله منك" :
-                     "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
-                    .accessibilityIdentifier("adhkar.progress")
+                // D182: the text size control sits at the end of this row; at the largest text sizes,
+                // where both do not fit, «أنجزت» gives way (the gold segments below still show it).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        Text(done == items.count ? "أتممتها، تقبّل الله منك" :
+                             "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
+                            .font(.footnote)
+                            .foregroundStyle(P.muted)
+                            .lineLimit(1)
+                            .accessibilityIdentifier("adhkar.progress")
+                        textSizeControl
+                    }
+                    textSizeControl
+                }
             }
             // One segment per dhikr: gold when complete, dark for the one on screen.
             HStack(spacing: items.count > 40 ? 1 : 3) {
@@ -413,31 +468,83 @@ struct AdhkarScreen: View {
 
     private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
         let available = max(height - clearance(for: item), 120)
-        // A long approved dhikr can scroll on its OWN page. The outer page remains
-        // exactly viewport-height and leaves a separate dock clearance at the bottom.
-        return ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 16) {
+        let chosen = WaqarDhikrTextSize.scale(forLevel: textSizeLevel)
+        return Group {
+            if WaqarDhikrTextSize.clamped(textSizeLevel) == WaqarDhikrTextSize.fitLevel {
+                // D182 «ملاءمة»: the largest of these sizes at which the WHOLE dhikr fits the page, so
+                // nothing is cut off and nothing needs scrolling; a short dhikr keeps the normal size.
+                // Only a dhikr too long even at the smallest size scrolls (at that size).
+                ViewThatFits(in: .vertical) {
+                    ForEach(WaqarDhikrTextSize.fitScales, id: \.self) { scale in
+                        pageContent(item, index: index)
+                            .environment(\.waqarDhikrScale, scale)
+                    }
+                    ScrollView(.vertical, showsIndicators: false) {
+                        pageContent(item, index: index)
+                            .environment(\.waqarDhikrScale, WaqarDhikrTextSize.minimumScale)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                // D182 «أ+»: the reader's larger size, the same on every dhikr; a long one scrolls.
+                ScrollView(.vertical, showsIndicators: false) {
+                    pageContent(item, index: index)
+                        .environment(\.waqarDhikrScale, chosen)
+                        .frame(maxWidth: .infinity, minHeight: available)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+        // D180: the dhikr's own height at the chosen size (not the page's, nor the fitted one) decides
+        // between the circle and the bar, so neither the page growing for the bar nor the fitting
+        // feeds back into the choice. Measured on a hidden copy.
+        .background(alignment: .top) {
+            pageContent(item, index: index)
+                .environment(\.waqarDhikrScale, chosen)
+                .fixedSize(horizontal: false, vertical: true)
+                .hidden()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .onGeometryChange(for: Bool.self) { proxy in
+                    WaqarAdhkarCounterLayout.usesBar(contentHeight: proxy.size.height, pageHeight: height)
+                } action: { long in
+                    guard long != longItems.contains(item.id) else { return }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.86)) {
+                        if long { longItems.insert(item.id) } else { longItems.remove(item.id) }
+                    }
+                }
+        }
+        .frame(height: available)
+        .frame(height: height, alignment: .top)
+    }
+
+    /// One dhikr's words, notes and controls, drawn at the `waqarDhikrScale` in the environment.
+    private func pageContent(_ item: AdhkarItem, index: Int) -> some View {
+        WaqarDhikrScaled { dhikrScale in
+            VStack(spacing: 16 * dhikrScale) {
                 // Only a Quran passage gets a caption (its surah or «آية الكرسي»): other titles are
                 // the dhikr's first words, and the position is already in «الذكر n/m» above.
                 if item.segments?.contains(where: { $0.quran != nil }) == true || item.quranRef != nil {
                     Text(WaqarDhikrPresentation.title(for: item, in: selected))
-                        .font(.footnote)
+                        .dhikrFont(.footnote, 13)
                         .foregroundStyle(P.muted)
                 }
                 if index == 0, selected == .morning || selected == .evening {
                     Text("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده")
-                        .font(.subheadline)
+                        .dhikrFont(.subheadline, 15)
                         .foregroundStyle(P.muted)
                 }
                 if item.id == "AFTER_PRAYER_H66" {
                     let step = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: count(of: item))
                     VStack(spacing: 10) {
                         Text(step.text)
-                            .font(.title2)
-                            .lineSpacing(9)
+                            .dhikrFont(.title2, 22)
+                            .lineSpacing(9 * dhikrScale)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(step.label): \(WaqarArabic.digits(step.step))/\(WaqarArabic.digits(step.target))")
-                            .font(.subheadline.weight(.semibold))
+                            .dhikrFont(.subheadline, 15, weight: .semibold)
                             .foregroundStyle(P.accent)
                             .accessibilityIdentifier("adhkar.istighfarPhase")
                     }
@@ -447,7 +554,7 @@ struct AdhkarScreen: View {
                 if WaqarDhikrPresentation.permitsOneWhenTired(id: item.id) {
                     VStack(spacing: 7) {
                         Text("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.")
-                            .font(.footnote)
+                            .dhikrFont(.footnote, 13)
                             .foregroundStyle(P.muted)
                         if !usesOneWhenTired(item) && count(of: item) <= 1 {
                             Button("الاكتفاء بمرة عند الكسل") {
@@ -458,7 +565,7 @@ struct AdhkarScreen: View {
                             .accessibilityIdentifier("adhkar.oneWhenTired")
                         } else if usesOneWhenTired(item) {
                             Text("اخترت مرة واحدة لهذا اليوم")
-                                .font(.caption)
+                                .dhikrFont(.caption, 12)
                                 .foregroundStyle(P.accent)
                         }
                     }
@@ -467,13 +574,13 @@ struct AdhkarScreen: View {
                     Text(prayer.isDawnOrSunset ?
                          "سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد \(prayer.nameAr)." :
                          "سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد \(prayer.nameAr).")
-                        .font(.footnote)
+                        .dhikrFont(.footnote, 13)
                         .foregroundStyle(P.muted)
                         .accessibilityIdentifier("adhkar.afterPrayerSurahs")
                 }
                 if let context = WaqarDhikrPresentation.sourceUsageNote(itemID: item.id) {
                     Text(context)
-                        .font(.footnote)
+                        .dhikrFont(.footnote, 13)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
@@ -484,21 +591,7 @@ struct AdhkarScreen: View {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
-            // D180: the content's own height (not the page's) decides between the circle and the bar,
-            // so the page growing for the bar never feeds back into the choice.
-            .onGeometryChange(for: Bool.self) { proxy in
-                WaqarAdhkarCounterLayout.usesBar(contentHeight: proxy.size.height, pageHeight: height)
-            } action: { long in
-                guard long != longItems.contains(item.id) else { return }
-                withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.86)) {
-                    if long { longItems.insert(item.id) } else { longItems.remove(item.id) }
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: available)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(height: available)
-        .frame(height: height, alignment: .top)
     }
 
     /// Closing page (owner, 2026-11-04, option «E2»): the section's result, then «أذكارك اليوم» — a
@@ -875,23 +968,25 @@ struct AdhkarScreen: View {
 /// The words of one approved dhikr: the source's own text, and Quran passages from the official text.
 struct WaqarDhikrText: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
+    /// D182: 1 normally; smaller when the page fits a long dhikr, larger after «أ+».
+    @Environment(\.waqarDhikrScale) private var scale
     let item: AdhkarItem
     let section: WaqarAdhkarSection
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 14 * scale) {
             if item.id == "SLEEP_H99" {
                 // The source's «يجمع كفيه ثم ينفث...» is a method, not spoken text.
                 // Show the method separately and read the THREE surahs from the verified Mushaf.
                 Text("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.")
-                    .font(.footnote)
+                    .dhikrFont(.footnote, 13)
                     .foregroundStyle(WaqarHorizonPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("adhkar.sleepMethod")
                 let surahs = item.segments?.compactMap(\.quran) ?? []
                 ForEach(Array(surahs.enumerated()), id: \.offset) { _, passage in
                     Text("بسم الله الرحمن الرحيم")
-                        .font(.subheadline)
+                        .dhikrFont(.subheadline, 15)
                     quran(passage)
                 }
             } else if let segments = item.segments {
@@ -913,8 +1008,8 @@ struct WaqarDhikrText: View {
     @ViewBuilder private func words(_ text: String) -> some View {
         if !text.isEmpty {
             Text(text)
-                .font(.title2)
-                .lineSpacing(10)
+                .dhikrFont(.title2, 22)
+                .lineSpacing(10 * scale)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -929,9 +1024,60 @@ struct WaqarDhikrText: View {
             return shown.split(separator: " ", omittingEmptySubsequences: false).dropFirst(from - 1).joined(separator: " ")
         }.joined(separator: " ")
         return Text(text)
-            .font(.custom(WaqarQuranLibrary.fontName, size: 26, relativeTo: .title2))
-            .lineSpacing(12)
+            .dhikrFont(.title2, 26, custom: WaqarQuranLibrary.fontName)
+            .lineSpacing(12 * scale)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+// MARK: - D182 text size
+
+private struct WaqarDhikrScaleKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
+extension EnvironmentValues {
+    /// D182: the factor a dhikr's text is drawn at (1 = the normal size for the reader's Dynamic Type).
+    var waqarDhikrScale: CGFloat {
+        get { self[WaqarDhikrScaleKey.self] }
+        set { self[WaqarDhikrScaleKey.self] = newValue }
+    }
+}
+
+/// Hands the environment's dhikr scale to content that sizes spacing with it.
+struct WaqarDhikrScaled<Content: View>: View {
+    @Environment(\.waqarDhikrScale) private var scale
+    @ViewBuilder let content: (CGFloat) -> Content
+    var body: some View { content(scale) }
+}
+
+/// A text style's size (following Dynamic Type, as `.font(style)` does) times the dhikr scale.
+/// `base` is the style's size at the default text size: footnote 13, subheadline 15, title2 22.
+private struct WaqarDhikrFont: ViewModifier {
+    @Environment(\.waqarDhikrScale) private var scale
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+    private let custom: String?
+
+    init(style: Font.TextStyle, base: CGFloat, weight: Font.Weight, custom: String?) {
+        _size = ScaledMetric(wrappedValue: base, relativeTo: style)
+        self.weight = weight
+        self.custom = custom
+    }
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let custom {
+            content.font(.custom(custom, fixedSize: size * scale))
+        } else {
+            content.font(.system(size: size * scale, weight: weight))
+        }
+    }
+}
+
+extension View {
+    func dhikrFont(_ style: Font.TextStyle, _ base: CGFloat, weight: Font.Weight = .regular,
+                   custom: String? = nil) -> some View {
+        modifier(WaqarDhikrFont(style: style, base: base, weight: weight, custom: custom))
     }
 }
 
