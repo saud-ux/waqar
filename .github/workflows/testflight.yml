@@ -94,9 +94,17 @@ jobs:
           [ -n "$WIDGET_PROFILE_BASE64" ] || missing="$missing WIDGET_PROVISIONING_PROFILE_BASE64"
           [ -z "$missing" ] || { echo "::error::empty or missing testflight secrets:$missing"; exit 1; }
           mkdir -p "$SIGNING_DIR"
-          printf '%s' "$P12_BASE64" | base64 --decode > "$SIGNING_DIR/distribution.p12"
-          printf '%s' "$APP_PROFILE_BASE64" | base64 --decode > "$SIGNING_DIR/app.mobileprovision"
-          printf '%s' "$WIDGET_PROFILE_BASE64" | base64 --decode > "$SIGNING_DIR/widget.mobileprovision"
+          # Secrets pasted from a phone can carry line breaks (CR LF) or a "data:…;base64," prefix.
+          # Both are dropped before decoding; anything else that is not base64 names its secret.
+          decode_secret() {
+            if ! printf '%s' "$2" | tr -d ' \t\r\n' | sed -E 's/^data:[^,]*,//' | base64 --decode > "$3" 2>/dev/null || [ ! -s "$3" ]; then
+              echo "::error::$1 is not valid base64. Paste the whole text of the file into the secret again."
+              exit 1
+            fi
+          }
+          decode_secret APPLE_DISTRIBUTION_P12_BASE64 "$P12_BASE64" "$SIGNING_DIR/distribution.p12"
+          decode_secret APP_PROVISIONING_PROFILE_BASE64 "$APP_PROFILE_BASE64" "$SIGNING_DIR/app.mobileprovision"
+          decode_secret WIDGET_PROVISIONING_PROFILE_BASE64 "$WIDGET_PROFILE_BASE64" "$SIGNING_DIR/widget.mobileprovision"
           temporary_keychain_passphrase="$(uuidgen)$(uuidgen)"
           echo "::add-mask::$temporary_keychain_passphrase"
           security create-keychain -p "$temporary_keychain_passphrase" "$KEYCHAIN"
