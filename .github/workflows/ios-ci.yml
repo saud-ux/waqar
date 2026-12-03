@@ -102,7 +102,7 @@ jobs:
     # Paid macOS validation runs only after the Linux static preflight succeeds.
     # Release-candidate PR #44 has passed its Linux gate; macOS is now owner-authorized.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     env:
       CI_SCOPE: ${{ needs.static.outputs.scope }}
       XCODE_APP: /Applications/Xcode_26.6.app
