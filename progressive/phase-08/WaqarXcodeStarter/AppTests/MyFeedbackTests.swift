@@ -46,7 +46,8 @@ final class MyFeedbackTests: XCTestCase {
     func testAStatusChangeIsNewUntilSeen() {
         let a = note("أ"), b = note("ب")
         let list = WaqarSentFeedbackList.adding(b, at: Date(), to: WaqarSentFeedbackList.adding(a, at: Date(), to: []))
-        let updated = WaqarSentFeedbackList.applying([a.reference: .done, UUID(): .ignored], to: list)
+        let updated = WaqarSentFeedbackList.applying([a.reference: WaqarFeedbackAnswer(status: .done),
+                                                       UUID(): WaqarFeedbackAnswer(status: .ignored)], to: list)
         XCTAssertEqual(updated.first { $0.reference == a.reference }?.status, .done)
         XCTAssertEqual(updated.first { $0.reference == b.reference }?.status, .new, "unmentioned notes keep their status")
         XCTAssertEqual(updated.filter(\.hasUpdate).map(\.reference), [a.reference])
@@ -73,7 +74,71 @@ final class MyFeedbackTests: XCTestCase {
          {"client_ref":"\(b.uuidString.lowercased())","status":"archived"},
          {"client_ref":"not-a-uuid","status":"done"}]
         """
-        XCTAssertEqual(WaqarFeedbackStatusService.decode(Data(body.utf8)), [a: .inProgress], "unknown rows are skipped")
+        XCTAssertEqual(WaqarFeedbackStatusService.decode(Data(body.utf8)), [a: WaqarFeedbackAnswer(status: .inProgress)],
+                       "unknown rows are skipped")
         XCTAssertEqual(WaqarFeedbackStatusService.decode(Data("{}".utf8)), [:])
+    }
+
+    // MARK: D184, the owner's reply and its notification
+
+    func testTheLookupReadsTheReply() throws {
+        let a = UUID(), b = UUID()
+        let body = """
+        [{"client_ref":"\(a.uuidString.lowercased())","status":"done","reply":"  شكرًا لك \\n","replied_at":"2026-12-03T05:12:44.123456+00:00"},
+         {"client_ref":"\(b.uuidString.lowercased())","status":"new","reply":"   ","replied_at":null}]
+        """
+        let answers = WaqarFeedbackStatusService.decode(Data(body.utf8))
+        XCTAssertEqual(answers[a]?.reply, "شكرًا لك")
+        XCTAssertEqual(try XCTUnwrap(answers[a]?.repliedAt).timeIntervalSince1970, 1_796_274_764.123, accuracy: 0.01)
+        XCTAssertNil(answers[b]?.reply, "an empty reply counts as none")
+        XCTAssertNil(answers[b]?.repliedAt)
+        XCTAssertNotNil(WaqarFeedbackStatusService.date("2026-12-03T05:12:44+00:00"))
+    }
+
+    func testAReplyIsNewUntilOpenedAndAnEditIsNewAgain() {
+        let a = note("أ")
+        let list = WaqarSentFeedbackList.adding(a, at: Date(), to: [])
+        let replied = WaqarSentFeedbackList.applying([a.reference: WaqarFeedbackAnswer(status: .new, reply: "شكرًا")], to: list)
+        XCTAssertTrue(replied[0].hasUnseenReply)
+        XCTAssertTrue(replied[0].hasUpdate, "a reply alone marks the note «جديد»")
+        let seen = WaqarSentFeedbackList.markingSeen(replied)
+        XCTAssertFalse(seen[0].hasUpdate)
+        XCTAssertEqual(seen[0].reply, "شكرًا")
+        let edited = WaqarSentFeedbackList.applying([a.reference: WaqarFeedbackAnswer(status: .new, reply: "شكرًا، أصلحناها")], to: seen)
+        XCTAssertTrue(edited[0].hasUnseenReply, "an edited reply is new again")
+        let removed = WaqarSentFeedbackList.applying([a.reference: WaqarFeedbackAnswer(status: .new)], to: seen)
+        XCTAssertNil(removed[0].reply)
+        XCTAssertFalse(removed[0].hasUpdate, "a removed reply is not news")
+
+        let round = WaqarSentFeedbackList.decode(WaqarSentFeedbackList.encode(edited))
+        XCTAssertEqual(round, edited)
+        let older = Data(#"[{"reference":"\#(a.reference.uuidString)","kind":"problem","message":"أ","sentAt":0,"status":"done","seenStatus":"done"}]"#.utf8)
+        XCTAssertEqual(WaqarSentFeedbackList.decode(older).first?.status, .done, "notes kept by 35.1 still read")
+        XCTAssertNil(WaqarSentFeedbackList.decode(older).first?.reply)
+    }
+
+    func testTheReplyCallsSendReferencesAndTheAddressOnly() throws {
+        let refs = [UUID(), UUID()]
+        let seen = try WaqarFeedbackStatusService.seenRequest(for: refs)
+        XCTAssertEqual(seen.url?.absoluteString, "https://oirphxkoynjmqwaloexa.supabase.co/rest/v1/rpc/feedback_reply_seen")
+        let seenJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(seen.httpBody)) as? [String: Any])
+        XCTAssertEqual(Set(seenJSON.keys), ["refs"])
+
+        let token = WaqarFeedbackPush.hex(Data([0x0a, 0xff, 0x10]))
+        XCTAssertEqual(token, "0aff10")
+        let push = try WaqarFeedbackStatusService.pushRequest(for: refs, token: token)
+        XCTAssertEqual(push.url?.absoluteString, "https://oirphxkoynjmqwaloexa.supabase.co/rest/v1/rpc/feedback_register_push")
+        XCTAssertEqual(push.value(forHTTPHeaderField: "apikey"), WaqarFeedbackService.publishableKey)
+        let pushJSON = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(push.httpBody)) as? [String: Any])
+        XCTAssertEqual(Set(pushJSON.keys), ["refs", "token"])
+        XCTAssertEqual(pushJSON["refs"] as? [String], refs.map { $0.uuidString.lowercased() })
+        XCTAssertEqual(pushJSON["token"] as? String, "0aff10")
+    }
+
+    func testOnlyAReplyNotificationOpensMyNotes() {
+        let ref = UUID()
+        XCTAssertEqual(WaqarFeedbackPush.reference(in: ["waqar_feedback_ref": ref.uuidString.lowercased()]), ref)
+        XCTAssertNil(WaqarFeedbackPush.reference(in: ["aps": ["alert": "حان الآن موعد أذان الفجر"]]), "adhan notifications are untouched")
+        XCTAssertNil(WaqarFeedbackPush.reference(in: ["waqar_feedback_ref": "not-a-uuid"]))
     }
 }

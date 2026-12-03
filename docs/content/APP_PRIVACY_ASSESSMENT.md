@@ -58,6 +58,17 @@ phone only. The status lookup (`public.feedback_status`) sends the note referenc
 each; it cannot return any message, and a reference is a random UUID per note, not an identifier of a person
 or device. No change to the App Store privacy answers above.
 
+**«رد فريق وقار» and its notification (D184, 2026-12-03).** The owner can reply to a note; the reply is
+returned by the same lookup and shown under the note. For the notification, a phone that has sent a note asks
+for notification permission (only if never asked), registers with Apple, and sends Apple's push address for
+this app on this phone with the references of its own notes (`public.feedback_register_push`). The address is
+stored in `public.feedback_push`, which neither the app's key nor the owner's board can read; only the reply
+notification function reads it, to send that one reply. Deleting a note deletes its address. When the sender
+opens «ملاحظاتي», the app reports which replies were opened (`public.feedback_reply_seen`), shown on the owner's
+board as «فتحه المرسل». The push address is a per-app, per-phone address Apple issues for delivery; it is not
+used to identify or track anyone. **Owner to confirm** in App Store Connect whether to declare it (the
+conservative choice is "Device ID", App Functionality, not linked, no tracking).
+
 **Tracking:** none, so no App Tracking Transparency prompt and no `NSUserTrackingUsageDescription`.
 
 **Privacy policy:** a privacy policy URL is part of the App Store listing. It is not needed for this phase. Prepare it
@@ -119,7 +130,7 @@ and needs no export documentation
 | Background | No `UIBackgroundModes`. With Always and automatic mode only, significant-change monitoring lets iOS relaunch the app after a large move. It needs no background mode. | ✅ no extra capability |
 | Manual city | Stops fixes and monitoring | ✅ |
 | Denied or restricted | No repeated prompts; manual city and iOS Settings offered | ✅ |
-| Other capabilities | App Groups only. No Push Notifications, no background fetch or processing, no HealthKit, no iCloud | ✅ |
+| Other capabilities | App Groups, and Push Notifications on the app only for «رد فريق وقار» (D184). No background fetch or processing, no HealthKit, no iCloud | ✅ |
 
 **Possible App Review question:** Always location. The app asks for it only after the user chooses travel updates, and
 the Arabic text explains why. The behaviour itself needs device checks (Phase 10/12). Details:

@@ -69,6 +69,9 @@ struct MoreScreen: View {
             .navigationDestination(item: $router.shareRequest) { request in
                 WaqarShareScreen(initialKind: request.kind, pinned: request.pinned)
             }
+            .navigationDestination(isPresented: $router.showMyFeedback) {
+                WaqarMyFeedbackView()
+            }
         }
     }
 
