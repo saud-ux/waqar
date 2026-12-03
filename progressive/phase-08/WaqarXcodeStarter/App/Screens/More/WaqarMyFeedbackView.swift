@@ -3,6 +3,7 @@ import SwiftUI
 /// «ملاحظاتي» (owner, 2026-12-03, D183): the notes sent from this phone, newest first, each with
 /// where it is: «وصلت ← قيد المعالجة ← تمت», or «اطّلعنا عليها» for a note the owner set aside.
 /// A note whose status changed since the last visit is outlined once; opening the page marks it seen.
+/// D184: the owner's reply shows under the note as «رد فريق وقار».
 struct WaqarMyFeedbackView: View {
     @ObservedObject private var store = WaqarMyFeedback.shared
     /// The notes that were new when the page opened, outlined for this visit only.
@@ -71,6 +72,9 @@ struct WaqarMyFeedbackView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(P.chip, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+            if let reply = note.reply {
+                replyBubble(reply, at: note.repliedAt)
+            }
         }
         .foregroundStyle(P.ink)
         .padding(16)
@@ -84,6 +88,34 @@ struct WaqarMyFeedbackView: View {
         .accessibilityElement(children: .combine)
         .accessibilityValue("الحالة: \(note.status.title)")
         .accessibilityIdentifier("more.myFeedback.note")
+    }
+
+    /// The owner's reply, as a bubble from «فريق وقار».
+    private func replyBubble(_ reply: String, at date: Date?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Label("رد فريق وقار", systemImage: "leaf.fill")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color(light: 0x23472F, dark: 0xCFE3D5))
+                Spacer(minLength: 8)
+                if let date {
+                    Text(date, format: .dateTime.day().month(.abbreviated))
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                }
+            }
+            Text(reply)
+                .font(.body)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color(light: 0xE5EEE6, dark: 0x22302A),
+                    in: UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18,
+                                               bottomTrailingRadius: 6, topTrailingRadius: 18, style: .continuous))
+        .accessibilityIdentifier("more.myFeedback.reply")
     }
 
     /// «وصلت ← قيد المعالجة ← تمت», filled up to the note's step; green once done.

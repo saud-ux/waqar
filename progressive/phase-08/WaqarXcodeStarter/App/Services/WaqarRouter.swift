@@ -35,6 +35,8 @@ final class WaqarRouter: ObservableObject {
     }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
+    /// D184: «ملاحظاتي» in More, opened by a reply notification.
+    @Published var showMyFeedback = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
     @Published var dailyDuaSelection: WaqarDuaSelection?
     /// A share page opened from outside More: the Friday reminder (D110), «آية اليوم» on Home and the
@@ -79,6 +81,14 @@ final class WaqarRouter: ObservableObject {
         tab = .more
         showPrayerTimes = false
         shareRequest = WaqarShareRequest(kind: kind, pinned: pinned)
+    }
+
+    /// D184: opens «ملاحظاتي» in More, where the reply is.
+    func openMyFeedback() {
+        tab = .more
+        showPrayerTimes = false
+        shareRequest = nil
+        showMyFeedback = true
     }
 
     /// Opens the mushaf at `route` in the Quran tab.

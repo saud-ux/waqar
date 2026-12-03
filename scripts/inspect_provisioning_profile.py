@@ -7,7 +7,8 @@ only non-secret fields: name, App ID, team, App Group, expiry, device list and t
 fingerprints of the certificates it trusts. It never uploads, copies or base64-encodes anything.
 
 It checks the profile is a distribution profile (no devices, no debugging) for the expected App ID,
-with the App Group and without Push Notifications. Compare the fingerprint with your certificate:
+with the App Group; the app's profile carries production Push Notifications for the reply
+notification (D184), the widget's carries none. Compare the fingerprint with your certificate:
     openssl x509 -inform DER -in distribution.cer -noout -fingerprint -sha1
 
 Usage:  python -X utf8 scripts/inspect_provisioning_profile.py app|widget PATH_TO.mobileprovision
@@ -61,7 +62,11 @@ def main() -> int:
     check(profile.get('TeamIdentifier') == [TEAM_ID], f'team {TEAM_ID}')
     check(entitlements.get('application-identifier') == f'{TEAM_ID}.{bundle_id}', f'App ID {bundle_id}')
     check(entitlements.get('com.apple.security.application-groups') == [APP_GROUP], f'App Group {APP_GROUP}')
-    check('aps-environment' not in entitlements, 'no Push Notifications entitlement')
+    if kind == 'app':
+        check(entitlements.get('aps-environment') == 'production',
+              'Push Notifications (production): enable it on the App ID, then make the profile again (D184)')
+    else:
+        check('aps-environment' not in entitlements, 'no Push Notifications entitlement')
     check(entitlements.get('get-task-allow') is False, 'distribution profile (debugging not allowed)')
     check('ProvisionedDevices' not in profile and not profile.get('ProvisionsAllDevices'),
           'App Store profile (no device list, not enterprise)')

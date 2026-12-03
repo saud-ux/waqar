@@ -6,7 +6,8 @@ builds or uploads anything, and it does not prove that Apple registrations exist
 
 Checks, failing with a non-zero exit code on any violation:
   1. Identifiers agree: project.yml, entitlements, WaqarWidgetStorage.appGroup; the widget ID
-     is prefixed by the app ID; no Push Notifications entitlement.
+     is prefixed by the app ID; Push Notifications (production) on the app only, for the reply
+     notification (D184); nothing else.
   2. Privacy manifests: both parse, declare no tracking, no tracking domains, no collected
      data, only allowed reason codes, and every required-reason API category found in the
      sources each target links (WAQAR code only; the remote Adhan package is not scanned).
@@ -299,10 +300,12 @@ def check_identifiers() -> None:
     bundle_ids = re.findall(r'PRODUCT_BUNDLE_IDENTIFIER:\s*(\S+)', spec)
     check(APP_ID in bundle_ids and WIDGET_ID in bundle_ids, f'project.yml bundle IDs include {APP_ID} and {WIDGET_ID}')
     check(WIDGET_ID.startswith(APP_ID + '.'), 'widget bundle ID is prefixed by the app bundle ID')
-    for rel in ('App/Waqar.entitlements', 'Widgets/WaqarWidgets.entitlements'):
-        ent = plist(STARTER / rel)
-        check(ent == {'com.apple.security.application-groups': [APP_GROUP]},
-              f'{rel}: only the App Group {APP_GROUP} (no Push Notifications, no other capability)')
+    app_ent = plist(STARTER / 'App/Waqar.entitlements')
+    check(app_ent == {'com.apple.security.application-groups': [APP_GROUP], 'aps-environment': 'production'},
+          f'App/Waqar.entitlements: the App Group {APP_GROUP} and production Push Notifications (D184), nothing else')
+    widget_ent = plist(STARTER / 'Widgets/WaqarWidgets.entitlements')
+    check(widget_ent == {'com.apple.security.application-groups': [APP_GROUP]},
+          f'Widgets/WaqarWidgets.entitlements: only the App Group {APP_GROUP} (no Push Notifications)')
     models = (PRESENTATION / 'WaqarPresentationCore/WaqarPresentationModels.swift').read_text(encoding='utf-8')
     check(f'appGroup = "{APP_GROUP}"' in models, f'WaqarWidgetStorage.appGroup is {APP_GROUP}')
     for rel in ('App/Info.plist', 'Widgets/Info.plist'):

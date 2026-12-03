@@ -3,6 +3,8 @@ import WaqarPresentationCore
 
 @main
 struct WaqarApp: App {
+    /// D184: receives the phone's notification address for the reply notification.
+    @UIApplicationDelegateAdaptor(WaqarAppDelegate.self) private var appDelegate
     @StateObject private var session = WaqarSession()
     /// Bundled official Quran text (read-only, opened once).
     @StateObject private var quran = WaqarQuranLibrary()
@@ -38,12 +40,25 @@ struct WaqarApp: App {
                     // «دعاء اليوم» and «آية اليوم» widgets read ayat from the official mushaf.
                     session.verseText = { key in library.verse(key) }
                     await session.loadPersistedData()
+                    // D184: a phone that has sent notes keeps its reply notification address current.
+                    WaqarMyFeedback.shared.registerPushAtLaunch()
                 }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session.refreshWhenOpened() }
         }
     }
+}
+
+/// D184: Apple hands the app its notification address here once registration succeeds.
+@MainActor
+final class WaqarAppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        WaqarMyFeedback.shared.registerPush(deviceToken)
+    }
+
+    /// Without an address the reply still shows in «ملاحظاتي» with «جديد»; nothing to tell the person.
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {}
 }
 
 struct WaqarRootView: View {

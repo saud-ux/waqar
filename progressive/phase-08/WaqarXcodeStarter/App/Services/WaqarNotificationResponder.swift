@@ -3,6 +3,9 @@ import UserNotifications
 /// Handles the buttons on WAQAR's notifications (owner, 2026-11-21, D110). Only the Friday reminder
 /// has buttons: «شارك بطاقة الجمعة» opens the share page on the Friday card, and «افتح سورة الكهف»
 /// opens the mushaf at al-Kahf. Tapping the notification itself still just opens the app.
+///
+/// D184: tapping «رد فريق وقار» opens «ملاحظاتي»; it also shows while the app is open, and the
+/// notes are refreshed so the reply is already there. Other notifications stay as they were.
 @MainActor
 final class WaqarNotificationResponder: NSObject, UNUserNotificationCenterDelegate {
     static let shared = WaqarNotificationResponder()
@@ -29,14 +32,30 @@ final class WaqarNotificationResponder: NSObject, UNUserNotificationCenterDelega
                                             didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
+        let replyNote = WaqarFeedbackPush.reference(in: response.notification.request.content.userInfo)
         Task { @MainActor in
-            self.handle(action)
+            self.handle(action, replyNote: replyNote)
             completionHandler()
         }
     }
 
-    private func handle(_ action: String) {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        guard WaqarFeedbackPush.reference(in: notification.request.content.userInfo) != nil else {
+            completionHandler([])
+            return
+        }
+        completionHandler([.banner, .list, .sound])
+        Task { @MainActor in await WaqarMyFeedback.shared.refresh(force: true) }
+    }
+
+    private func handle(_ action: String, replyNote: UUID?) {
         guard let router else { return }
+        if replyNote != nil, action == UNNotificationDefaultActionIdentifier {
+            router.openMyFeedback()
+            return
+        }
         switch action {
         case WaqarNotificationIDs.shareFridayCard:
             router.openShare(.friday)
