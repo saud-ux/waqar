@@ -275,6 +275,19 @@ final class WaqarUITests: XCTestCase {
         app.buttons["more.feedback.another"].tap()
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         XCTAssertFalse(send.isEnabled, "the sent text was cleared")
+
+        // D183: the sent note is in «ملاحظاتي», with its status.
+        let mine = app.buttons["more.myFeedback"]
+        reveal(mine)
+        XCTAssertTrue(mine.exists, "«ملاحظاتي» appears once a note is sent")
+        mine.tap()
+        let page = app.descendants(matching: .any)["more.myFeedback.page"]
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+        let sentNote = app.descendants(matching: .any).matching(identifier: "more.myFeedback.note").firstMatch
+        XCTAssertTrue(sentNote.waitForExistence(timeout: 5))
+        XCTAssertTrue(sentNote.label.contains("التنبيه لم يصل"), "the note's own words")
+        XCTAssertTrue((sentNote.value as? String ?? "").contains("وصلت"), "a new note reads «وصلت»")
+        snapshot("42-more-my-feedback")
     }
 
     /// D92: a failed send says so and keeps the text for another try.

@@ -27,8 +27,8 @@ final class FeedbackTests: XCTestCase {
 
         let body = try XCTUnwrap(request.httpBody)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: String])
-        XCTAssertEqual(Set(json.keys), ["kind", "message", "app_version", "os_version", "device"],
-                       "no name, location, identifier or reading data")
+        XCTAssertEqual(Set(json.keys), ["kind", "message", "app_version", "os_version", "device", "client_ref"],
+                       "no name, location or reading data; client_ref is the note's own random reference (D183)")
         XCTAssertEqual(json["kind"], "problem")
         XCTAssertEqual(json["message"], "التنبيه لم يصل", "sent trimmed")
         XCTAssertEqual(json["app_version"], "1.0.0 (18)")

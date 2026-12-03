@@ -16,6 +16,8 @@ struct WaqarFeedbackCard: View {
     @State private var phase: Phase = .editing
     /// The note box is on its way up (option «د»).
     @State private var noteLifted = false
+    /// D183: the notes sent from this phone, for the «ملاحظاتي» row.
+    @ObservedObject private var myFeedback = WaqarMyFeedback.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private typealias P = WaqarHorizonPalette
 
@@ -56,7 +58,38 @@ struct WaqarFeedbackCard: View {
                 form
                     .transition(.opacity)
             }
+
+            // D183 (owner, 2026-12-03): once a note is sent, «ملاحظاتي» under the form opens the
+            // notes with their status. Outside, only «جديد» when a status changed since the last look.
+            if !myFeedback.notes.isEmpty {
+                Divider().overlay(P.track)
+                NavigationLink { WaqarMyFeedbackView() } label: {
+                    HStack(spacing: 8) {
+                        Text("ملاحظاتي").font(.body.weight(.semibold))
+                        if myFeedback.hasUpdate {
+                            Text("جديد")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 1)
+                                .background(Color(light: 0xD94B3D, dark: 0xC9473A), in: Capsule())
+                                .accessibilityIdentifier("more.myFeedback.new")
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(P.muted)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 36)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(myFeedback.hasUpdate ? "ملاحظاتي، فيها جديد" : "ملاحظاتي")
+                .accessibilityIdentifier("more.myFeedback")
+            }
         }
+        .task { await myFeedback.refresh() }
         .foregroundStyle(P.ink)
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -160,6 +193,7 @@ struct WaqarFeedbackCard: View {
         Task { @MainActor in
             do {
                 try await WaqarFeedbackService.send(outgoing)
+                myFeedback.record(outgoing)
                 // Let the note finish leaving before the thanks comes in.
                 let remaining = flight - Date().timeIntervalSince(started)
                 if !reduceMotion, remaining > 0 {

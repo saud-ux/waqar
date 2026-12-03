@@ -8,7 +8,11 @@ import Foundation
 /// The owner reads them in the Supabase dashboard (Table Editor → feedback).
 ///
 /// What is sent: the kind, the text the user typed, the app version, the iOS version and the
-/// device model. No name, account, location, identifier or reading/prayer data is attached.
+/// device model. No name, account, location or reading/prayer data is attached.
+///
+/// D183 (owner, 2026-12-03): each note also carries `client_ref`, a random UUID made for that note
+/// alone and kept on this phone, so «ملاحظاتي» can ask for the note's status (and only its status)
+/// through `public.feedback_status`. It is new for every note and tied to no person or device.
 enum WaqarFeedbackKind: String, CaseIterable, Identifiable {
     case suggestion
     case problem
@@ -40,6 +44,8 @@ struct WaqarFeedback: Equatable {
     var appVersion: String
     var osVersion: String
     var device: String
+    /// D183: this note's own random reference (see the type's comment).
+    var reference = UUID()
 
     var trimmedMessage: String { message.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -62,7 +68,8 @@ struct WaqarFeedback: Equatable {
          "message": trimmedMessage,
          "app_version": String(appVersion.prefix(40)),
          "os_version": String(osVersion.prefix(40)),
-         "device": String(device.prefix(40))]
+         "device": String(device.prefix(40)),
+         "client_ref": reference.uuidString.lowercased()]
     }
 }
 
