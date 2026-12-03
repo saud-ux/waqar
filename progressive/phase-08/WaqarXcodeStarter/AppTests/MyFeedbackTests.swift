@@ -69,8 +69,8 @@ final class MyFeedbackTests: XCTestCase {
 
         let a = UUID(), b = UUID()
         let body = """
-        [{"client_ref":"\\(a.uuidString.lowercased())","status":"in_progress"},
-         {"client_ref":"\\(b.uuidString.lowercased())","status":"archived"},
+        [{"client_ref":"\(a.uuidString.lowercased())","status":"in_progress"},
+         {"client_ref":"\(b.uuidString.lowercased())","status":"archived"},
          {"client_ref":"not-a-uuid","status":"done"}]
         """
         XCTAssertEqual(WaqarFeedbackStatusService.decode(Data(body.utf8)), [a: .inProgress], "unknown rows are skipped")
