@@ -13,7 +13,7 @@ SDK or new data type is added.
 | Prayer tracker, khatma, bookmarks, reading position, settings | Local state; App Group snapshot for the widgets | No (App Group = this app and its widget only) | No |
 | Notifications | Local notifications scheduled on the device | No (no push, no device token) | No |
 | Quran text, font, city list, reciter catalogue | Bundled read-only resources | No | No |
-| Beta feedback (D92): the text the user types in «المزيد ← رأيك يهمّنا», its kind, app version, iOS version, device model | Read by the owner to fix problems and plan features | **Yes, only when the user taps «إرسال»**, to the owner's Supabase project `waqar` (table `feedback`, EU Frankfurt). No name, account, location, identifier or app data is attached; Supabase's API logs see the IP address as for any HTTPS request | Yes: the owner. The key in the app can insert only, not read |
+| Beta feedback (D92): the text the user types in «المزيد ← رأيك يهمّنا», its kind, app version, iOS version, device model | Read by the owner to fix problems and plan features | **Yes, only when the user taps «إرسال»**, to the owner's Supabase project `waqar` (table `feedback`, EU Frankfurt). No name, account, location or app data is attached. Since D183 each note also carries a random reference made for that note alone (new for every note, tied to no person or device), kept on the phone so «ملاحظاتي» can ask for that note's status; the lookup returns the status only, never a message. Supabase's API logs see the IP address as for any HTTPS request | Yes: the owner. The key in the app can insert only, not read |
 | Recitation audio | Streaming and downloads are **gated off** (no rights grants, decision G3) | Not today | Not today |
 
 There are no accounts, no login, no analytics, no advertising, no crash-reporting SDK, no tracking and no
@@ -52,6 +52,11 @@ It is optional, user-initiated, infrequent and not part of the app's main functi
 "optional disclosure" case for feedback forms, so "Data Not Collected" can stand. **Owner to confirm** in App Store
 Connect; the conservative alternative is to declare "Other User Content" (App Functionality, not linked, no tracking).
 The privacy policy must mention the feedback form, what it sends and where, before external testing.
+
+**«ملاحظاتي» (D183, 2026-12-03).** The notes sent from a phone, and their last known status, are kept on that
+phone only. The status lookup (`public.feedback_status`) sends the note references and receives a status for
+each; it cannot return any message, and a reference is a random UUID per note, not an identifier of a person
+or device. No change to the App Store privacy answers above.
 
 **Tracking:** none, so no App Tracking Transparency prompt and no `NSUserTrackingUsageDescription`.
 

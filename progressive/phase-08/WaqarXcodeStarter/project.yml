@@ -131,6 +131,8 @@ targets:
     - path: App/Screens/Umrah/WaqarUmrahProgress.swift
     # D92: the beta feedback request (built and checked without sending anything).
     - path: App/Services/WaqarFeedback.swift
+    # D183: «ملاحظاتي», the sent notes kept on the phone and the status lookup (no SwiftUI).
+    - path: App/Services/WaqarMyFeedback.swift
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift
