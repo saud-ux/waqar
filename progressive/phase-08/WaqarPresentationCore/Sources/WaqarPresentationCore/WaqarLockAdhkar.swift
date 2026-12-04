@@ -37,6 +37,8 @@ public struct WaqarLockAdhkarMoment: Equatable, Sendable {
     /// nil between Dhuhr + 30 and Asr: the link opens the adhkar page without choosing a section.
     public let section: WaqarLockAdhkarSection?
 
+    public init(section: WaqarLockAdhkarSection?) { self.section = section }
+
     public var lead: String { section?.lead ?? "أذكار" }
     public var name: String { section?.name ?? "اليوم" }
     public var title: String { section?.title ?? "أذكار اليوم" }
