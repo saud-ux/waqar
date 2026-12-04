@@ -23,7 +23,12 @@ for name in ('الرئيسية','القرآن','الأذكار','القبلة','
 check(ui.count('.tabItem')==5,'expected 5 tab items')
 widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 # 2026-11-06: keep the original 16 kinds and register a SEPARATE 17th prayer widget.
-check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\n')==17,'expected 17 widget configs (the original sixteen plus the newly approved prayer widget)')
+# D185 (2026-12-04): two NEW Lock Screen adhkar kinds (circle, card) and an iOS 18 control, kept
+# in their own file; the seventeen earlier kinds are untouched.
+check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\n')==19,'expected 17 widget configs plus the two Lock Screen adhkar widgets')
+lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
+check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
+check('if #available(iOS 18.0, *) {\n            WaqarAdhkarControl()' in widgets,'the adhkar control must stay behind iOS 18 availability')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.
 widget_sources=''.join(f.read_text(encoding='utf-8') for f in sorted((STARTER/'Widgets').glob('*.swift')))

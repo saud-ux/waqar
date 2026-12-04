@@ -35,8 +35,14 @@ final class WaqarRouter: ObservableObject {
     }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
+    /// Where «المظهر» was on screen when a choice to or from «زيتوني» rebuilt the app (D129); the
+    /// More page scrolls back there once. Not published: only the rebuilt page reads it.
+    var appearanceCardSpot: CGFloat?
     /// D184: «ملاحظاتي» in More, opened by a reply notification.
     @Published var showMyFeedback = false
+    /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page
+    /// selects it once and clears it.
+    @Published var adhkarSectionRequest: WaqarLockAdhkarSection?
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
     @Published var dailyDuaSelection: WaqarDuaSelection?
     /// A share page opened from outside More: the Friday reminder (D110), «آية اليوم» on Home and the
@@ -118,6 +124,8 @@ final class WaqarRouter: ObservableObject {
             showPrayerTimes = true
         case .dailyDua(let day):
             dailyDuaSelection = WaqarDuaSelection(day: day)
+        case .adhkarSection(let section):
+            adhkarSectionRequest = section
         case .qibla, .tab:
             break   // waqar://qibla opens the Qibla tab (D23)
         }

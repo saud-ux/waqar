@@ -58,6 +58,30 @@ enum WaqarDailyContent {
         return quran + hisn
     }
 
+    /// D185: «بطاقة أول ذكر» on the Lock Screen shows how the current list opens. Per section, the
+    /// first released dhikr that has its own text (a Quran passage read from the mushaf has none here),
+    /// exactly as the adhkar page lists it. After prayer, only a dhikr said after every prayer
+    /// qualifies, so the card never names one meant for Fajr and Maghrib alone. The card cuts the
+    /// text with «…» and the tap opens the whole dhikr.
+    static func adhkarOpeners(adhkar: AdhkarCatalog?, verifiedQuranCorpus: Bool) -> [String: String] {
+        guard let adhkar else { return [:] }
+        let sections: [(WaqarLockAdhkarSection, WaqarAdhkarSection)] = [
+            (.morning, .morning), (.afterPrayer, .afterPrayer), (.evening, .evening), (.sleep, .sleepAndWaking),
+        ]
+        var openers: [String: String] = [:]
+        for (lock, section) in sections {
+            var items = adhkar.releasedItems(in: section, verifiedQuranCorpus: verifiedQuranCorpus)
+            if section == .afterPrayer {
+                items = items.filter { item in
+                    WaqarAfterPrayerContext.allCases.allSatisfy { WaqarDhikrPresentation.isSuitableAfterPrayer(item, prayer: $0) }
+                }
+            }
+            let body = items.lazy.compactMap { $0.bodyAr?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
+            if let body { openers[lock.rawValue] = String(body.prefix(200)) }
+        }
+        return openers
+    }
+
     /// One entry per day from `now` for `days` days, written into the widget snapshot.
     static func widgetTexts(now: Date, days: Int = 7, timeZone: TimeZone,
                             verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,

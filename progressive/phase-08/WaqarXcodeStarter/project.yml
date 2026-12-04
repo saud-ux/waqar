@@ -90,6 +90,8 @@ targets:
       - PrivacyInfo.xcprivacy
     # Shared AppIntent must be compiled in BOTH the app and the widget extension.
     - path: App/Shared/WaqarConfirmPrayerIntent.swift
+    # D185: the Lock Screen adhkar control's intent, also compiled in both.
+    - path: App/Shared/WaqarOpenAdhkarIntent.swift
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
     # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.
