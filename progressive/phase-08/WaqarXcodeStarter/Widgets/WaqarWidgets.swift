@@ -250,6 +250,12 @@ struct WaqarWidgetBundle: WidgetBundle {
         DailyVerseWidget()
         LockPrayerTimesWidget()
         ApprovedPrayerWidget()
+        // D185: two NEW Lock Screen kinds and the iOS 18 control (WaqarLockAdhkarWidgets.swift).
+        LockAdhkarCircleWidget()
+        LockAdhkarCardWidget()
+        if #available(iOS 18.0, *) {
+            WaqarAdhkarControl()
+        }
     }
 }
 

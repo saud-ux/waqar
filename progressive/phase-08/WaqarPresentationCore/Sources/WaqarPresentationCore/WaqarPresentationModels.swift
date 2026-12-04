@@ -108,6 +108,10 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
     /// 2026-11-28 (D159): the saved ayah's official Uthmani text, with its end-of-ayah mark, so
     /// «متابعة القرآن» can show where the reader stopped. Copied from the bundled mushaf only.
     public var quranAyahText: String?
+    /// D185: the opening of the first released dhikr of each Lock Screen section, keyed by
+    /// `WaqarLockAdhkarSection.rawValue`, for the «بطاقة أول ذكر» card. Copied from approved adhkar
+    /// only; a section with nothing released is simply missing.
+    public var adhkarOpeners: [String: String]?
 
     public init(savedAt: Date, city: String? = nil, nextPrayerArabicName: String? = nil,
                 nextPrayerDate: Date? = nil, prayerTimes: [WaqarPrayerWidgetTime] = [], quranPage: Int? = nil,
@@ -116,7 +120,8 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
                 days: [WaqarWidgetPrayerDay]? = nil, performedLocalDay: String? = nil,
                 performedPrayerNames: [String]? = nil, quranSurahName: String? = nil, quranAyah: Int? = nil,
                 adhkarReleased: Bool? = nil, dailyTexts: [WaqarWidgetDailyText]? = nil,
-                hijriDayOffset: Int? = nil, quranAyahText: String? = nil) {
+                hijriDayOffset: Int? = nil, quranAyahText: String? = nil,
+                adhkarOpeners: [String: String]? = nil) {
         self.savedAt = savedAt
         self.city = city?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? city : nil
         self.nextPrayerArabicName = nextPrayerArabicName
@@ -137,7 +142,14 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
         self.dailyTexts = dailyTexts
         self.hijriDayOffset = hijriDayOffset.map { min(2, max(-2, $0)) }
         self.quranAyahText = quranAyahText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? quranAyahText : nil
+        let openers = (adhkarOpeners ?? [:]).filter {
+            WaqarLockAdhkarSection(rawValue: $0.key) != nil && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        self.adhkarOpeners = openers.isEmpty ? nil : openers
     }
+
+    /// D185: the stored opening for `section`, if one was released.
+    public func adhkarOpener(_ section: WaqarLockAdhkarSection) -> String? { adhkarOpeners?[section.rawValue] }
     public func hasValidFuturePrayer(relativeTo now: Date) -> Bool {
         nextPrayerArabicName?.isEmpty == false && (nextPrayerDate.map { $0 > now } ?? false)
     }

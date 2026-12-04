@@ -69,9 +69,11 @@ struct AdhkarScreen: View {
         .background(P.page.ignoresSafeArea())
         .onAppear {
             resetIfNewDay()
+            applySectionRequest()
             if selected == .afterPrayer { refreshAfterPrayerSuggestion(force: true) }
             publishShareItem()
         }
+        .onChange(of: router.adhkarSectionRequest) { _, _ in applySectionRequest() }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
         .onChange(of: selected) { _, newSection in
@@ -104,6 +106,25 @@ struct AdhkarScreen: View {
             resetIfNewDay()
             if selected == .afterPrayer { refreshAfterPrayerSuggestion() }
         }
+    }
+
+    /// D185: the Lock Screen circle, card or control opened a section. It is selected once; the
+    /// after-prayer list then picks the prayer that just entered, as when the user opens it.
+    private func applySectionRequest() {
+        guard let request = router.adhkarSectionRequest else { return }
+        router.adhkarSectionRequest = nil
+        let section: WaqarAdhkarSection
+        switch request {
+        case .morning: section = .morning
+        case .afterPrayer: section = .afterPrayer
+        case .evening: section = .evening
+        case .sleep: section = .sleepAndWaking
+        }
+        if section == selected, section == .afterPrayer {
+            prayerSelectionIsManual = false
+            refreshAfterPrayerSuggestion(force: true)
+        }
+        selected = section
     }
 
     /// Tells the tab bar which dhikr «مشاركة» shares (D112): the one on screen, Quran passages included

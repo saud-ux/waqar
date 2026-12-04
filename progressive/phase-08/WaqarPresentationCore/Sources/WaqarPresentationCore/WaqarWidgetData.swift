@@ -3,6 +3,7 @@ import Foundation
 /// Routes of the `waqar://` URL scheme (widgets and external links).
 ///
 ///     waqar://home | quran | adhkar | prayer | more   → that tab
+///     waqar://adhkar/<morning|afterPrayer|evening|sleep> → that adhkar section (D185)
 ///     waqar://qibla                                   → prayer tab (qibla lives there)
 ///     waqar://quran/resume                            → reader at the saved reading position
 ///     waqar://quran/page/<1…604>                      → reader at that Mushaf page
@@ -19,6 +20,8 @@ public enum WaqarDeepLink: Equatable, Sendable {
     case prayerTimes
     /// Open the exact daily dua shown for this local day in the widget snapshot.
     case dailyDua(day: String)
+    /// D185: the adhkar section the Lock Screen circle, card or control showed.
+    case adhkarSection(WaqarLockAdhkarSection)
 
     public static let maximumLength = 256
 
@@ -35,7 +38,9 @@ public enum WaqarDeepLink: Equatable, Sendable {
                 return .quranPage(page)
             }
             return .tab(.quran)
-        case "adhkar": return .tab(.adhkar)
+        case "adhkar":
+            if parts.count == 1, let section = WaqarLockAdhkarSection(rawValue: parts[0]) { return .adhkarSection(section) }
+            return .tab(.adhkar)
         case "prayer": return parts == ["times"] ? .prayerTimes : .tab(.home)
         case "dua":
             guard parts.count == 1, isLocalDay(parts[0]) else { return .tab(.home) }
@@ -72,6 +77,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .quranResume, .quranPage: return .quran
         case .prayerTimes: return .more
         case .dailyDua: return .home
+        case .adhkarSection: return .adhkar
         }
     }
 
@@ -83,6 +89,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .quranPage(let page): return URL(string: "waqar://quran/page/\(page)")!
         case .prayerTimes: return URL(string: "waqar://prayer/times")!
         case .dailyDua(let day): return URL(string: "waqar://dua/\(day)")!
+        case .adhkarSection(let section): return URL(string: "waqar://adhkar/\(section.rawValue)")!
         }
     }
 }

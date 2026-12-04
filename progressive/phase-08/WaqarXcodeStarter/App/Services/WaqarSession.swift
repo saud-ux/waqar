@@ -739,7 +739,12 @@ final class WaqarSession: ObservableObject {
                                                         hijriDayOffset: WaqarHijriCalendar.savedOffset,
                                                         ayahText: readingPosition.flatMap {
                                                             verseText(WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber))?.uthmaniText
-                                                        })
+                                                        },
+                                                        adhkarOpeners: WaqarDailyContent.adhkarOpeners(
+                                                            adhkar: WaqarContentCatalogs.sharedAdhkar,
+                                                            verifiedQuranCorpus: verseText(WaqarVerseKey(surah: 1, ayah: 1)) != nil))
+        // D185: whenever the app republishes, the Lock Screen adhkar control asks for its symbol again.
+        if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: "waqar.control.adhkar") }
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot
