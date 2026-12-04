@@ -22,6 +22,13 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
+// Why a push was not sent, also written to the function's log (no secret or token in it), so a
+// failure on the board can be traced without guessing.
+function notSent(why: Record<string, unknown>) {
+  console.warn("feedback-reply-push not sent:", JSON.stringify(why));
+  return json({ sent: false, ...why });
+}
+
 function b64url(data: Uint8Array | string): string {
   const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
   let s = "";
@@ -59,15 +66,21 @@ Deno.serve(async (req) => {
   });
   const { data: note, error } = await caller.from("feedback").select("id, client_ref, reply").eq("id", id).maybeSingle();
   if (error || !note) return json({ error: "not_allowed" }, 403);
-  if (!note.reply) return json({ sent: false, reason: "no_reply" });
-  if (!note.client_ref) return json({ sent: false, reason: "no_token" });
+  if (!note.reply) return notSent({ reason: "no_reply" });
+  if (!note.client_ref) return notSent({ reason: "no_token" });
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: push } = await admin.from("feedback_push").select("token").eq("client_ref", note.client_ref).maybeSingle();
-  if (!push?.token) return json({ sent: false, reason: "no_token" });
+  if (!push?.token) return notSent({ reason: "no_token" });
 
   const keyId = Deno.env.get("APNS_KEY_ID"), p8 = Deno.env.get("APNS_PRIVATE_KEY");
-  if (!keyId || !p8) return json({ sent: false, reason: "not_configured" });
+  if (!keyId || !p8) return notSent({ reason: "not_configured" });
+  let bearer: string;
+  try {
+    bearer = await providerToken(keyId.trim(), p8);
+  } catch (e) {
+    return notSent({ reason: "bad_key", detail: String(e) });
+  }
 
   const reply: string = note.reply;
   const body = reply.length > 200 ? reply.slice(0, 199) + "…" : reply;
@@ -80,7 +93,7 @@ Deno.serve(async (req) => {
     res = await fetch(`https://api.push.apple.com/3/device/${push.token}`, {
       method: "POST",
       headers: {
-        authorization: `bearer ${await providerToken(keyId, p8)}`,
+        authorization: `bearer ${bearer}`,
         "apns-topic": TOPIC,
         "apns-push-type": "alert",
         "apns-priority": "10",
@@ -89,14 +102,14 @@ Deno.serve(async (req) => {
       body: JSON.stringify(payload),
     });
   } catch (e) {
-    return json({ sent: false, reason: "apns_unreachable", detail: String(e) });
+    return notSent({ reason: "apns_unreachable", detail: String(e) });
   }
   if (res.ok) return json({ sent: true });
   const detail = await res.json().catch(() => ({}));
   const why = (detail as { reason?: string }).reason ?? "";
   if (res.status === 410 || why === "BadDeviceToken" || why === "Unregistered") {
     await admin.from("feedback_push").delete().eq("client_ref", note.client_ref);
-    return json({ sent: false, reason: "unregistered" });
+    return notSent({ reason: "unregistered", status: res.status, detail: why });
   }
-  return json({ sent: false, reason: "apns", status: res.status, detail: why });
+  return notSent({ reason: "apns", status: res.status, detail: why });
 });
