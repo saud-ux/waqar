@@ -36,9 +36,26 @@ function b64url(data: Uint8Array | string): string {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// The .p8 key as pasted into the project secret. A phone paste can bring the file name, quotes or
+// other text around it, or the whole file base64-encoded once more; only the key itself is kept.
+// An Apple P-256 key is a PKCS#8 block that always starts "MIG". The error, if any, describes the
+// pasted text's shape only, never its content.
+function keyBytes(p8: string): Uint8Array {
+  let flat = p8.replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  if (/^LS0tLS1/.test(flat)) {
+    try { flat = atob(flat).replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""); } catch { /* keep as is */ }
+  }
+  const key = flat.match(/MIG[A-Za-z0-9+/]{150,}={0,2}/)?.[0];
+  if (!key) {
+    const other = flat.replace(/[A-Za-z0-9+/=]/g, "").length;
+    throw new Error(`no key block in the secret: ${flat.length} characters without spaces, ${other} of them not base64, ` +
+      `${p8.includes("BEGIN") ? "with" : "without"} a BEGIN line`);
+  }
+  return Uint8Array.from(atob(key), (c) => c.charCodeAt(0));
+}
+
 async function providerToken(keyId: string, p8: string): Promise<string> {
-  const pem = p8.replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
-  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const der = keyBytes(p8);
   const key = await crypto.subtle.importKey("pkcs8", der, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const head = b64url(JSON.stringify({ alg: "ES256", kid: keyId }));
   const claims = b64url(JSON.stringify({ iss: TEAM_ID, iat: Math.floor(Date.now() / 1000) }));
