@@ -94,11 +94,17 @@ jobs:
           [ -n "$WIDGET_PROFILE_BASE64" ] || missing="$missing WIDGET_PROVISIONING_PROFILE_BASE64"
           [ -z "$missing" ] || { echo "::error::empty or missing testflight secrets:$missing"; exit 1; }
           mkdir -p "$SIGNING_DIR"
-          # Secrets pasted from a phone can carry line breaks (CR LF) or a "data:…;base64," prefix.
-          # Both are dropped before decoding; anything else that is not base64 names its secret.
+          # Secrets pasted from a phone can carry line breaks (CR LF), a "data:…;base64," prefix,
+          # URL-safe letters (- _) or no "=" padding. All are normalised before decoding. When the text
+          # still does not decode, the error gives its shape (lengths and counts, never the content).
           decode_secret() {
-            if ! printf '%s' "$2" | tr -d ' \t\r\n' | sed -E 's/^data:[^,]*,//' | base64 --decode > "$3" 2>/dev/null || [ ! -s "$3" ]; then
-              echo "::error::$1 is not valid base64. Paste the whole text of the file into the secret again."
+            cleaned="$(printf '%s' "$2" | tr -d ' \t\r\n' | sed -E 's/^data:[^,]*,//' | tr '_-' '/+')"
+            while [ $(( ${#cleaned} % 4 )) -ne 0 ]; do cleaned="$cleaned="; done
+            if ! printf '%s' "$cleaned" | base64 --decode > "$3" 2>/dev/null || [ ! -s "$3" ]; then
+              pasted="$(printf '%s' "$2" | wc -c | tr -d ' ')"
+              foreign="$(printf '%s' "$cleaned" | tr -d 'A-Za-z0-9+/=' | wc -c | tr -d ' ')"
+              case "$cleaned" in MII*) start="like a signed file" ;; *) start="not like a signed file" ;; esac
+              echo "::error::$1 is not valid base64: $pasted characters pasted, ${#cleaned} after clean-up, $foreign of them not base64, and it starts $start. Paste the whole text of the file into the secret again."
               exit 1
             fi
           }
