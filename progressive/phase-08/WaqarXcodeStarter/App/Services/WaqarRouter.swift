@@ -35,6 +35,9 @@ final class WaqarRouter: ObservableObject {
     }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
+    /// Where «المظهر» was on screen when a choice to or from «زيتوني» rebuilt the app (D129); the
+    /// More page scrolls back there once. Not published: only the rebuilt page reads it.
+    var appearanceCardSpot: CGFloat?
     /// D184: «ملاحظاتي» in More, opened by a reply notification.
     @Published var showMyFeedback = false
     /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page

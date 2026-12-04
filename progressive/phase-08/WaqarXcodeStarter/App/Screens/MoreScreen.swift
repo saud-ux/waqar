@@ -15,9 +15,14 @@ struct MoreScreen: View {
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
     private typealias P = WaqarHorizonPalette
+    /// Where «المظهر» sits on screen (0 top … 1 bottom), kept up to date while the page scrolls.
+    @State private var appearanceCardSpot: CGFloat = 0.5
+    @State private var viewportHeight: CGFloat = 0
+    private static let appearanceCardID = "more.appearanceCard"
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("المزيد")
@@ -57,6 +62,21 @@ struct MoreScreen: View {
                 .padding(.top, 12)
                 .padding(.bottom, 28)
             }
+            .coordinateSpace(name: "more.viewport")
+            .background(GeometryReader { geometry in
+                Color.clear
+                    .onAppear { viewportHeight = geometry.size.height }
+                    .onChange(of: geometry.size.height) { _, height in viewportHeight = height }
+            })
+            // Switching to or from «زيتوني» rebuilds the app (D129). The page comes back with «المظهر»
+            // where the finger left it, not scrolled to the top (owner, 2026-12-04).
+            .onAppear {
+                guard let spot = router.appearanceCardSpot else { return }
+                router.appearanceCardSpot = nil
+                DispatchQueue.main.async {
+                    proxy.scrollTo(Self.appearanceCardID, anchor: UnitPoint(x: 0.5, y: spot))
+                }
+            }
             .scrollDismissesKeyboard(.interactively)
             .background(P.page.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -71,6 +91,7 @@ struct MoreScreen: View {
             }
             .navigationDestination(isPresented: $router.showMyFeedback) {
                 WaqarMyFeedbackView()
+            }
             }
         }
     }
@@ -153,6 +174,8 @@ struct MoreScreen: View {
             }
             // D174: the change animates with «عمق» (the old look steps back over the new one).
             Picker("المظهر", selection: Binding(get: { appearance }, set: { new in
+                let rebuilds = WaqarAppearance(rawValue: appearance)?.isOlive != WaqarAppearance(rawValue: new)?.isOlive
+                if rebuilds { router.appearanceCardSpot = appearanceCardSpot }
                 WaqarAppearanceTransition.change(from: appearance, to: new) { appearance = new }
             })) {
                 ForEach(WaqarAppearance.allCases) { option in
@@ -166,6 +189,21 @@ struct MoreScreen: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .waqarHorizonCard(radius: 22)
+        .background(GeometryReader { geometry in
+            let frame = geometry.frame(in: .named("more.viewport"))
+            Color.clear
+                .onAppear { trackAppearanceCard(frame) }
+                .onChange(of: frame.midY) { _, _ in trackAppearanceCard(frame) }
+        })
+        .id(Self.appearanceCardID)
+    }
+
+    /// The card's own point at the same fraction of its height as that fraction of the screen, which
+    /// is what `scrollTo(_:anchor:)` lines up.
+    private func trackAppearanceCard(_ frame: CGRect) {
+        let room = viewportHeight - frame.height
+        guard viewportHeight > 0, room > 0 else { return }
+        appearanceCardSpot = min(1, max(0, frame.minY / room))
     }
 
     /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates.
