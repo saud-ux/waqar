@@ -221,14 +221,30 @@ private struct NoticeKindSettings: View {
                 }
                 switch kind {
                 case .beforePrayer:
+                    // Fajr has its own time (owner, 2026-12-06), shown whatever the next prayer is.
+                    Section {
+                        Stepper(value: fajrMinutesBinding, in: 1...60) {
+                            Text("قبل الفجر بـ " + minutes(fajrMinutes))
+                        }
+                        .accessibilityIdentifier("notice.minutesBeforeFajr")
+                        if let fajr = session.plannedNotices().first(where: { $0.kind == .beforePrayer && $0.prayer == .fajr }) {
+                            LabeledContent("تنبيه الفجر القادم", value: WaqarDates.time(fajr.date, timeZone: zone))
+                        }
+                    } header: {
+                        Text("الفجر")
+                    } footer: {
+                        // D170: the Fajr reminder has its own sound.
+                        Text("بصوت إمام المسجد.")
+                    }
                     Section {
                         Stepper(value: optionBinding(\.minutesBeforeAdhan), in: 1...60) {
                             Text("قبل الأذان بـ " + minutes(session.reminderOptions.minutesBeforeAdhan))
                         }
                         .accessibilityIdentifier("notice.minutesBefore")
+                    } header: {
+                        Text("باقي الصلوات")
                     } footer: {
-                        // D170: the Fajr reminder has its own sound.
-                        Text("تنبيه الفجر بصوت إمام المسجد، وباقي الصلوات بصوت التنبيه.")
+                        Text("بصوت التنبيه.")
                     }
                 case .adhan:
                     Section {
@@ -288,6 +304,21 @@ private struct NoticeKindSettings: View {
 
     private func minutes(_ value: Int) -> String {
         WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة واحدة")
+    }
+
+    /// The time before Fajr: its own setting once changed, until then the other prayers' time.
+    private var fajrMinutes: Int {
+        session.reminderOptions.minutesBeforeFajr ?? session.reminderOptions.minutesBeforeAdhan
+    }
+
+    private var fajrMinutesBinding: Binding<Int> {
+        Binding(
+            get: { fajrMinutes },
+            set: { value in
+                var options = session.reminderOptions
+                options.minutesBeforeFajr = value
+                session.setReminderOptions(options)
+            })
     }
 
     private func optionBinding(_ path: WritableKeyPath<WaqarReminderOptions, Int>) -> Binding<Int> {

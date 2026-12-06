@@ -399,6 +399,26 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertTrue(notices.allSatisfy { $0.id.unicodeScalars.allSatisfy(\.isASCII) }, "identifiers stay ASCII")
     }
 
+    /// Owner, 2026-12-06: Fajr's reminder has its own time; the other prayers keep theirs, and
+    /// until it is set Fajr follows them.
+    func testFajrReminderHasItsOwnTime() {
+        let day = fixtureDay("2026-10-26", tz: zone("Asia/Riyadh"))
+        var prefs = WaqarReminderPreferences()
+        prefs.enabledKinds = [.beforePrayer]
+        prefs.preAdhanMinutes = 10
+        func before(_ prayer: WaqarPrayer, _ prefs: WaqarReminderPreferences) -> WaqarPlannedNotice? {
+            WaqarNoticePlanner().plan(days: [day], preferences: prefs, notificationsAuthorized: true,
+                                      now: date("2026-10-25T00:00:00Z")).first { $0.prayer == prayer }
+        }
+        XCTAssertEqual(before(.fajr, prefs)?.date, day.times[.fajr]?.addingTimeInterval(-600), "nil follows the others")
+        prefs.preFajrMinutes = 6
+        XCTAssertEqual(before(.fajr, prefs)?.date, day.times[.fajr]?.addingTimeInterval(-360))
+        XCTAssertEqual(before(.fajr, prefs)?.body, "تبقّى 6 دقائق على الأذان.")
+        for prayer in [WaqarPrayer.dhuhr, .asr, .maghrib, .isha] {
+            XCTAssertEqual(before(prayer, prefs)?.date, day.times[prayer]?.addingTimeInterval(-600), "\(prayer)")
+        }
+    }
+
     /// D32: with the city turned off, a known city still gets the approved D5 wording.
     func testCityCanBeLeftOutOfAdhanAndIftar() {
         let riyadh = zone("Asia/Riyadh")

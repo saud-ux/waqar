@@ -16,6 +16,14 @@ public struct WaqarReminderPreferences: Sendable {
     /// Explicit opt-in per category. OS-level notification permission is checked separately.
     public var enabledKinds: Set<WaqarNoticeKind> = []
     public var preAdhanMinutes: Int = 10
+    /// How long before Fajr its reminder comes (owner, 2026-12-06): its own setting, so it can be
+    /// changed at any time without moving the other prayers' reminders. nil follows `preAdhanMinutes`.
+    public var preFajrMinutes: Int? = nil
+    /// Minutes before `prayer`'s adhan that its «قبل الصلاة» reminder comes.
+    public func minutesBefore(_ prayer: WaqarPrayer?) -> Int {
+        if prayer == .fajr, let fajr = preFajrMinutes { return fajr }
+        return preAdhanMinutes
+    }
     public var afterAdhanMinutes: Int = 10
     /// Manual offset after adhan, NOT an official mosque iqama time.
     public var iqamaOffsetsMinutes: [WaqarPrayer: Int] = [:]
@@ -69,8 +77,9 @@ public struct WaqarNoticePlanner: Sendable {
             for prayer in WaqarPrayer.allCases {
                 guard let time = day.times[prayer] else { continue }
                 push(.adhan, day: day, when: time, prayer: prayer)
-                if (1...60).contains(preferences.preAdhanMinutes) {
-                    push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(preferences.preAdhanMinutes) * 60), prayer: prayer)
+                let before = preferences.minutesBefore(prayer)
+                if (1...60).contains(before) {
+                    push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(before) * 60), prayer: prayer)
                 }
                 if let rule = preferences.iqamaRules[prayer] ?? preferences.iqamaOffsetsMinutes[prayer].map(WaqarIqamaRule.minutesAfterAdhan),
                    let zone = TimeZone(identifier: day.timeZoneIdentifier) {
@@ -128,7 +137,7 @@ public struct WaqarNoticePlanner: Sendable {
         case .adhan:
             return ("حان وقت صلاة \(p)", city.map { "دخل وقت الصلاة في \($0). تقبّل الله طاعتك." } ?? "دخل وقت صلاة \(p). تقبّل الله طاعتك.")
         case .beforePrayer:
-            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.preAdhanMinutes)) على الأذان.")
+            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.minutesBefore(prayer))) على الأذان.")
         case .iqama:
             return ("إقامة صلاة \(p)", "حان موعد إقامة الصلاة")
         case .afterPrayer:
