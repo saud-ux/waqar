@@ -42,8 +42,16 @@ struct WaqarShareTemplate: Identifiable {
     /// template from an unconfirmed source must set it false: App Store builds hide those, while
     /// Debug and TestFlight builds show them for review.
     var rightsConfirmed = true
+    /// D186: a background the owner added on the feedback page; its photo is kept in Caches.
+    var remoteFile: URL?
 
     var imageName: String { "ShareBackground-" + id }
+
+    /// The photo: from the app, or for a D186 background from Caches.
+    func photo() -> UIImage? {
+        if let remoteFile { return WaqarRemoteBackgrounds.image(at: remoteFile) }
+        return UIImage(named: imageName)
+    }
 }
 
 enum WaqarShareTemplates {
@@ -139,9 +147,46 @@ enum WaqarShareTemplates {
                            ink: cream, brandInk: gold),
     ]
 
-    /// What this build may show (D96).
+    /// What this build may show (D96): the app's own, then the owner's D186 backgrounds.
     static var available: [WaqarShareTemplate] {
-        isAppStoreBuild ? all.filter(\.rightsConfirmed) : all
+        let list = all + remote
+        return isAppStoreBuild ? list.filter(\.rightsConfirmed) : list
+    }
+
+    /// D186: the backgrounds on the phone, read once and again after each refresh.
+    private static var remoteCache: [WaqarShareTemplate]?
+    static var remote: [WaqarShareTemplate] {
+        if let remoteCache { return remoteCache }
+        let list = WaqarRemoteBackgrounds.cached().map(template(for:))
+        remoteCache = list
+        return list
+    }
+    static func reloadRemote() { remoteCache = nil }
+
+    /// The owner picks where the text sits (top, middle, bottom) and light or dark writing; the veil
+    /// keeps the text readable on any photo.
+    static func template(for background: WaqarRemoteBackground) -> WaqarShareTemplate {
+        let light = background.ink != "dark"
+        let veilColour: UInt32 = light ? 0x0A0C10 : 0xF8F5EE
+        let veil: [Gradient.Stop]
+        let box: WaqarShareTemplate.TextBox
+        let base: Double
+        switch background.layout {
+        case "top":
+            veil = [shade(veilColour, 0.55, 0), shade(veilColour, 0.3, 0.32), shade(veilColour, 0, 0.5)]
+            box = .init(top: 20, bottom: 110, start: 9, end: 9); base = 5.2
+        case "bottom":
+            veil = [shade(veilColour, 0, 0.5), shade(veilColour, 0.55, 0.64), shade(veilColour, 0.7, 1)]
+            box = .init(top: 112, bottom: 24, start: 8, end: 8); base = 5
+        default:
+            veil = [shade(veilColour, 0.1, 0), shade(veilColour, 0.5, 0.3), shade(veilColour, 0.5, 0.7), shade(veilColour, 0.1, 1)]
+            box = .init(top: 56, bottom: 74, start: 9, end: 9); base = 5.4
+        }
+        return WaqarShareTemplate(id: "remote-" + background.id, name: background.name, veil: veil, box: box, base: base,
+                                  ink: light ? cream : green, brandInk: light ? cream : brown,
+                                  textShadow: light, brandShadow: light,
+                                  rightsConfirmed: background.rightsConfirmed,
+                                  remoteFile: WaqarRemoteBackgrounds.file(for: background))
     }
 
     /// True only for a build installed from the App Store, never for Debug or TestFlight.

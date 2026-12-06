@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملاحظات وقار</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F4A3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ملاحظات وقار">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. A forest header where the mihrab draws itself, counts as sliding filters,
+   then the notes grouped by day (اليوم / أمس / …), newest first. Motion marks arrival and change, nothing else. */
+:root {
+  --page: #F3F1E9; --card: #FFFDF8; --ink: #22392D; --muted: #6E7A70; --rule: #E1E2D6;
+  --forest: #1F4A3B; --forest-2: #163A2E; --on-forest: #F8F6EF; --sage: #5E7A67; --sage-soft: #E3ECE4;
+  --sand: #D7C49E; --sand-soft: #F2EAD7; --problem: #A44F30; --problem-soft: #F6E3D9; --shadow: rgba(34,57,45,.09);
+  --display: "Noto Kufi Arabic", "SF Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --text: "IBM Plex Sans Arabic", -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0F1613; --card: #17201C; --ink: #E8ECE4; --muted: #98A59C; --rule: #25312B;
+  --forest: #183B2F; --forest-2: #102A21; --on-forest: #F3F1E8; --sage: #9DB5A4; --sage-soft: #20322A;
+  --sand: #D9C59C; --sand-soft: #2C281E; --problem: #EFA07B; --problem-soft: #3A251E; --shadow: rgba(0,0,0,.38); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --page: #0F1613; --card: #17201C; --ink: #E8ECE4; --muted: #98A59C; --rule: #25312B;
+  --forest: #183B2F; --forest-2: #102A21; --on-forest: #F3F1E8; --sage: #9DB5A4; --sage-soft: #20322A;
+  --sand: #D9C59C; --sand-soft: #2C281E; --problem: #EFA07B; --problem-soft: #3A251E; --shadow: rgba(0,0,0,.38); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--page); color: var(--ink); font-family: var(--text); direction: rtl; line-height: 1.65 }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+button { font: inherit }
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px }
+
+/* Header */
+header.hero { position: relative; overflow: hidden; color: var(--on-forest);
+  background: radial-gradient(120% 140% at 85% 0%, #2B5C4A 0%, var(--forest) 45%, var(--forest-2) 100%);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 30px); padding-bottom: 22px }
+.mihrab { position: absolute; left: -60px; bottom: -150px; width: 300px; height: 300px; pointer-events: none; opacity: .32 }
+.mihrab path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.mihrab .a1 { stroke: var(--sand); stroke-width: 12; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 2.2s .2s var(--ease) forwards }
+.mihrab .a2 { stroke: var(--sand); stroke-width: 9; opacity: .6; stroke-dasharray: 1300; stroke-dashoffset: 1300; animation: draw 2.2s .5s var(--ease) forwards }
+.mihrab .d { fill: var(--sand); opacity: 0; transform-origin: 512px 518px; animation: pop .6s 1.9s var(--ease) forwards }
+.mihrab g { animation: breathe 7s 2.6s ease-in-out infinite }
+@keyframes draw { to { stroke-dashoffset: 0 } }
+@keyframes pop { from { opacity: 0; transform: scale(.2) } to { opacity: .9; transform: none } }
+@keyframes breathe { 50% { transform: translateY(-6px) } }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1 }
+.eyebrow { font-size: 12.5px; letter-spacing: .04em; opacity: .75; margin: 0 0 2px }
+h1 { font-family: var(--display); font-weight: 700; font-size: 32px; margin: 0; line-height: 1.25; text-wrap: balance }
+.sub { margin: 4px 0 0; font-size: 14px; opacity: .78 }
+.hero .rise { opacity: 0; animation: rise .7s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 1ms) }
+
+.refresh { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(248,246,239,.3); background: rgba(248,246,239,.06);
+  color: var(--on-forest); border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 14px; font-weight: 600;
+  transition: background .25s, transform .15s }
+.refresh:hover { background: rgba(248,246,239,.14) }
+.refresh:active { transform: scale(.96) }
+.refresh svg { width: 16px; height: 16px; transition: transform .3s }
+.refresh.spin svg { animation: spin .9s linear infinite }
+.refresh.ok { border-color: var(--sand) }
+@keyframes spin { to { transform: rotate(-360deg) } }
+
+.chips { position: relative; display: inline-flex; gap: 4px; margin-top: 20px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.16); z-index: 1; max-width: 100% }
+.ind { position: absolute; top: 4px; bottom: 4px; border-radius: 12px; background: var(--on-forest); box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  transition: left .45s var(--ease), width .45s var(--ease) }
+.chip { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 8px; border: 0; cursor: pointer; border-radius: 12px;
+  padding: 7px 14px; background: transparent; color: var(--on-forest); font-size: 14px; transition: color .35s, transform .15s }
+.chip:active { transform: scale(.96) }
+.chip b { font-family: var(--display); font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1ch; text-align: center }
+.chip[aria-pressed="true"] { color: var(--forest) }
+
+/* Tools */
+.tools { display: flex; gap: 10px; align-items: center; margin: 18px 0 4px; flex-wrap: wrap }
+.search { position: relative; flex: 1 1 240px; min-width: 0 }
+.search svg { position: absolute; right: 12px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--muted); pointer-events: none }
+#q { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 14px;
+  padding: 10px 38px 10px 12px; transition: border-color .2s, box-shadow .2s }
+#q:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 4px var(--sage-soft) }
+.stamp { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px }
+.stamp::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sage); opacity: .7 }
+.stamp.stale::before { background: var(--problem) }
+
+/* Notes */
+main { padding-block: 0 56px }
+.day { display: flex; align-items: center; gap: 10px; margin: 22px 2px 10px; font-size: 13px; font-weight: 600; color: var(--muted) }
+.day::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
+.day span { font-variant-numeric: tabular-nums; opacity: .7; font-weight: 500 }
+.list { display: flex; flex-direction: column; gap: 12px }
+.note { position: relative; background: var(--card); border-radius: 18px; padding: 14px 16px 12px; box-shadow: 0 1px 0 var(--rule), 0 6px 18px var(--shadow);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: transform .25s var(--ease), box-shadow .25s var(--ease) }
+@media (hover: hover) { .note:hover { transform: translateY(-2px); box-shadow: 0 1px 0 var(--rule), 0 12px 26px var(--shadow) } }
+.note.enter { opacity: 0; animation: rise .55s var(--ease) forwards; animation-delay: calc(var(--i, 0) * 45ms) }
+.note.fresh::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--sand); opacity: 0; animation: glow 2.4s .3s ease-out }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985) } to { opacity: 1; transform: none } }
+@keyframes glow { 15% { opacity: 1 } 100% { opacity: 0 } }
+
+.note-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.kind { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--sage-soft); color: var(--sage); flex: none }
+.kind svg { width: 16px; height: 16px }
+.kind.problem { background: var(--problem-soft); color: var(--problem) }
+.label { font-size: 13px; font-weight: 600; color: var(--sage) }
+.label.problem { color: var(--problem) }
+.tag { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px }
+.tag.demo { border: 1px dashed var(--sand); color: var(--muted) }
+.tag.new { background: var(--sand-soft); color: var(--ink); display: inline-flex; align-items: center; gap: 5px }
+.tag.new::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sand); animation: pulse 1.8s ease-in-out infinite }
+@keyframes pulse { 50% { transform: scale(1.7); opacity: .4 } }
+.when { font-size: 12.5px; color: var(--muted); margin-inline-start: auto; font-variant-numeric: tabular-nums }
+.msg { margin: 0; font-size: 16.5px; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start }
+.meta { display: flex; gap: 6px; flex-wrap: wrap }
+.meta bdi { font-size: 12px; color: var(--muted); background: var(--page); border-radius: 8px; padding: 1px 8px; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums }
+
+/* States */
+.state { background: var(--card); border: 1px dashed var(--rule); border-radius: 20px; padding: 26px 18px; text-align: center; margin-top: 16px;
+  animation: rise .5s var(--ease) both }
+.state svg.emblem { width: 64px; height: 64px; margin-bottom: 6px }
+.state svg.emblem path { fill: none; stroke: var(--sage); stroke-width: 34; stroke-linecap: round; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 1.8s .15s var(--ease) forwards }
+.state svg.emblem path + path { stroke: var(--sand); stroke-width: 26; stroke-dasharray: 1300; stroke-dashoffset: 1300; animation-delay: .4s }
+.state h2 { font-family: var(--display); font-size: 18px; margin: 0 0 6px }
+.state p { margin: 0 auto; max-width: 52ch; color: var(--muted); font-size: 14.5px }
+.state.err { border-style: solid; border-color: var(--problem-soft) }
+.btn { font-size: 14.5px; font-weight: 600; margin-top: 16px; border: 0; border-radius: 12px; padding: 9px 18px; background: var(--forest); color: var(--on-forest);
+  cursor: pointer; transition: transform .15s, filter .2s }
+.btn:hover { filter: brightness(1.12) }
+.btn:active { transform: scale(.97) }
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  background: var(--sand-soft); border-radius: 16px; padding: 10px 14px; font-size: 14px; animation: rise .45s var(--ease) both }
+.demo-bar .btn { margin-top: 0; padding: 6px 14px; font-size: 13.5px }
+.detail { margin-top: 14px; text-align: start; font-size: 13px; color: var(--muted) }
+.detail pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--page); border-radius: 10px; padding: 10px; margin: 8px 0 0; font-size: 12px; text-align: left }
+.status-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+#statusChips { gap: 2px }
+#statusChips .chip { padding: 6px 9px; font-size: 13px; gap: 5px; white-space: nowrap }
+#statusChips .chip b { font-size: 17px }
+.st { font: inherit; font-size: 12.5px; font-weight: 600; border: 1px solid var(--rule); background: var(--page); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s }
+.st:hover { color: var(--ink) }
+.st:active { transform: scale(.95) }
+.st.on { background: var(--forest); color: var(--on-forest); border-color: var(--forest) }
+.swipe { position: relative; border-radius: 18px; overflow-x: hidden; overflow-x: clip }
+.swipe-bg { position: absolute; inset: 0; border-radius: 18px; background: #B04A3A; color: #FFF9EE; display: flex; align-items: center;
+  justify-content: flex-start; direction: ltr; padding-inline: 20px; opacity: 0; font-weight: 700; font-size: 15px; pointer-events: none }
+.note { touch-action: pan-y; transition: transform .25s var(--ease), opacity .25s var(--ease) }
+.note.dragging { transition: none; will-change: transform; user-select: none; -webkit-user-select: none }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  z-index: 20; display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--page); border-radius: 16px; padding: 10px 12px 10px 16px;
+  box-shadow: 0 10px 30px var(--shadow); font-size: 14.5px; white-space: nowrap; transition: opacity .25s, transform .3s var(--ease) }
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto }
+.toast .undo { font: inherit; font-weight: 700; color: var(--sand); background: none; border: 0; padding: 6px 8px; border-radius: 10px; cursor: pointer }
+.toast .undo:hover { background: rgba(255,255,255,.08) }
+.skeleton { height: 104px; border-radius: 18px; background: linear-gradient(90deg, var(--card) 20%, var(--rule) 50%, var(--card) 80%);
+  background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite }
+@keyframes shimmer { to { background-position: -200% 0 } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+}
+
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; min-height: 100vh; -webkit-tap-highlight-color: transparent }
+header.hero { margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 26px) }
+main { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)) }
+.actions { display: inline-flex; gap: 8px; align-items: center }
+.icon-btn { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(248,246,239,.3);
+  background: rgba(248,246,239,.06); color: var(--on-forest); cursor: pointer; transition: background .25s, transform .15s }
+.icon-btn:hover { background: rgba(248,246,239,.14) } .icon-btn:active { transform: scale(.94) }
+.icon-btn svg { width: 17px; height: 17px }
+.auth { max-width: 420px; margin: 26px auto 0; background: var(--card); border-radius: 22px; padding: 22px 18px; box-shadow: 0 1px 0 var(--rule), 0 10px 28px var(--shadow);
+  animation: rise .55s var(--ease) both }
+.auth h2 { font-family: var(--display); font-size: 20px; margin: 0 0 4px }
+.auth p.hint { margin: 0 0 16px; color: var(--muted); font-size: 14px }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px }
+.field label { font-size: 13px; font-weight: 600; color: var(--muted) }
+.field input { font: inherit; font-size: 16px; color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 12px; padding: 11px 12px;
+  direction: ltr; text-align: left; transition: border-color .2s, box-shadow .2s }
+.field input:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 4px var(--sage-soft) }
+.auth .btn { width: 100%; margin-top: 6px; padding: 12px 18px; font-size: 15.5px }
+.auth .btn[disabled] { opacity: .6; cursor: default }
+.switch { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--sage); font-weight: 600; font-size: 14px; cursor: pointer }
+.msg-box { border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; animation: rise .35s var(--ease) both }
+.msg-box.err { background: var(--problem-soft); color: var(--problem) }
+.msg-box.ok { background: var(--sage-soft); color: var(--ink) }
+body:not(.signed-in) .chips, body:not(.signed-in) .tools, body:not(.signed-in) #refresh, body:not(.signed-in) .foot { display: none }
+.foot { display: flex; justify-content: center; margin-top: 28px }
+.logout { background: none; border: 0; color: var(--muted); font-size: 13.5px; cursor: pointer; padding: 6px 10px; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px }
+.logout:hover { color: var(--ink) }
+/* D184: «ردّ على المرسل» */
+.reply-box { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 10px; display: flex; flex-direction: column; gap: 8px }
+.reply-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink);
+  background: none; border: 1px dashed var(--rule); border-radius: 12px; padding: 7px 13px; cursor: pointer; transition: border-color .2s, background .2s }
+.reply-add:hover { border-color: var(--sage); background: var(--sage-soft) }
+.reply-add svg { width: 15px; height: 15px }
+.reply-box label { font-size: 13px; font-weight: 600; color: var(--muted) }
+.reply-box textarea { font: inherit; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 14px;
+  padding: 10px 12px; min-height: 88px; resize: vertical; unicode-bidi: plaintext; transition: border-color .2s, box-shadow .2s }
+.reply-box textarea:focus { outline: none; border-color: var(--sage); box-shadow: 0 0 0 4px var(--sage-soft) }
+.reply-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.reply-row .hint { font-size: 12.5px; color: var(--muted); margin-inline-start: auto }
+.reply-row .btn { margin-top: 0; padding: 7px 15px; font-size: 14px }
+.reply-row .btn[disabled] { opacity: .45; cursor: default; filter: none }
+.reply-row .ghost { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 12px; padding: 7px 14px; cursor: pointer }
+.mine { background: var(--sage-soft); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px }
+.mine-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted) }
+.mine-top b { color: var(--ink); font-size: 13px }
+.mine-top .opened { color: var(--sage); font-weight: 600 }
+.mine p { margin: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start }
+.mine-acts { display: flex; gap: 14px }
+.mine-acts button { font: inherit; font-size: 13.5px; background: none; border: 0; padding: 2px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.mine-acts button.del { color: var(--problem) }
+.push-note { font-size: 12.5px; color: var(--muted) }
+.push-note.ok { color: var(--sage); font-weight: 600 }
+.push-note.warn { color: var(--problem) }
+.reply-old { font-size: 12.5px; color: var(--muted) }
+
+
+/* Share-card backgrounds (D186): photos the owner adds here reach the app without an update. */
+.bgs { margin-top: 18px; background: var(--card); border-radius: 20px; box-shadow: 0 1px 0 var(--rule), 0 10px 28px var(--shadow) }
+.bgs > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; font-family: var(--display); font-weight: 700; font-size: 17px }
+.bgs > summary::-webkit-details-marker { display: none }
+.bgs > summary small { font-family: var(--text); font-weight: 500; font-size: 13px; color: var(--muted) }
+.bgs > summary::after { content: ""; width: 9px; height: 9px; border-left: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .25s var(--ease); margin-inline-start: auto }
+.bgs[open] > summary::after { transform: rotate(135deg) }
+.bg-body { padding: 0 18px 18px }
+.bg-hint { margin: 0 0 14px; color: var(--muted); font-size: 13.5px }
+.bg-form { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start; padding: 14px; border: 1px dashed var(--rule); border-radius: 16px }
+.bg-pick { position: relative; width: 96px; aspect-ratio: 9 / 16; border-radius: 12px; background: var(--page); border: 1px solid var(--rule); display: grid; place-items: center; text-align: center; font-size: 12.5px; color: var(--muted); cursor: pointer; overflow: hidden }
+.bg-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.bg-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.bg-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.bg-fields input[type=text], .bg-fields select { font: inherit; font-size: 15px; color: var(--ink); background: var(--page); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; width: 100% }
+.bg-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.bg-check { display: flex; align-items: center; gap: 8px; font-size: 14px }
+.bg-check input { width: 18px; height: 18px; accent-color: var(--forest) }
+.bg-fields .btn { margin-top: 2px; align-self: flex-start }
+.bg-fields .btn[disabled] { opacity: .55; cursor: default }
+.bg-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
+.bg-item { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; background: var(--page) }
+.bg-item img { width: 54px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 9px; display: block; background: var(--rule) }
+.bg-item b { display: block; font-size: 15px }
+.bg-item .meta { font-size: 12.5px; color: var(--muted) }
+.bg-item .ctl { display: flex; flex-direction: column; gap: 4px; align-items: flex-start }
+.bg-item.off img { opacity: .4 }
+.bg-del { background: none; border: 0; color: var(--problem); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 8px }
+.bg-del.sure { background: var(--problem-soft) }
+.bg-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 10px 0 0 }
+body:not(.signed-in) .bgs { display: none }
+@media (max-width: 420px) { .bg-row2 { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="mihrab" viewBox="0 0 1024 1024" aria-hidden="true"><g>
+    <path class="a1" d="M218 812 L218 520 Q218 336 512 165 Q806 336 806 520 L806 812"/>
+    <path class="a2" d="M327 813 L327 558 Q327 433 512 328 Q697 433 697 558 L697 813"/>
+    <path class="d" d="M512 466 L563 518 L512 570 L461 518 Z"/>
+  </g></svg>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 class="rise" style="--d:80">ملاحظات وقار</h1>
+      </div>
+      <button type="button" class="refresh rise" style="--d:240" id="refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg>
+        <span id="refreshLabel">تحديث</span>
+      </button>
+    </div>
+    <div class="chips rise" id="kindChips" style="--d:320" role="group" aria-label="تصفية حسب النوع">
+      <span class="ind" id="ind" aria-hidden="true"></span>
+      <button type="button" class="chip" data-f="all" aria-pressed="true"><b id="nAll">–</b>الكل</button>
+      <button type="button" class="chip" data-f="problem" aria-pressed="false"><b id="nProblem">–</b>مشاكل</button>
+      <button type="button" class="chip" data-f="suggestion" aria-pressed="false"><b id="nSuggestion">–</b>اقتراحات</button>
+    </div>
+    <div class="chips rise" id="statusChips" style="--d:360" role="group" aria-label="تصفية حسب الحالة">
+      <span class="ind" aria-hidden="true"></span>
+      <button type="button" class="chip" data-s="all" aria-pressed="true"><b id="sAll">–</b>الكل</button>
+      <button type="button" class="chip" data-s="new" aria-pressed="false"><b id="sNew">–</b>جديدة</button>
+      <button type="button" class="chip" data-s="in_progress" aria-pressed="false"><b id="sProgress">–</b>المعالجة</button>
+      <button type="button" class="chip" data-s="done" aria-pressed="false"><b id="sDone">–</b>تمت</button>
+      <button type="button" class="chip" data-s="ignored" aria-pressed="false"><b id="sIgnored">–</b>متجاهلة</button>
+    </div>
+  </div>
+</header>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<main class="wrap">
+  <details class="bgs" id="bgs" style="margin:18px 0 0">
+    <summary><span>خلفيات المشاركة</span><small id="bgCount"></small></summary>
+    <div class="bg-body" id="bgBody"></div>
+  </details>
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ابحث في الملاحظات" aria-label="بحث">
+    </label>
+    <span class="stamp" id="stamp" hidden></span>
+  </div>
+  <div id="out" aria-live="polite">
+    <div class="list" style="margin-top:16px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </div>
+  <div class="foot"><button type="button" class="logout" id="logout">تسجيل الخروج</button></div>
+</main>
+
+<script>
+(function () {
+  var SERVER = 'Supabase', TOOL = 'execute_sql';
+  var INPUT = { project_id: 'oirphxkoynjmqwaloexa',
+    query: 'select id, created_at, kind, message, app_version, os_version, device from public.feedback order by created_at desc limit 500' };
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rows = null, filter = 'all', statusFilter = 'all', mcp = null, busy = false, demo = false;
+  var STATUS = [
+    { v: 'new', label: 'جديدة' },
+    { v: 'in_progress', label: 'قيد المعالجة' },
+    { v: 'done', label: 'تمت' },
+    { v: 'ignored', label: 'متجاهلة' }
+  ];
+  var seen = null;            // ids already on screen, so a refresh only animates what is new
+  var shownCounts = { nAll: 0, nProblem: 0, nSuggestion: 0, sAll: 0, sNew: 0, sProgress: 0, sDone: 0, sIgnored: 0 };
+  var TZ = 'Asia/Riyadh';
+
+  function data() { return rows; }
+
+  // ---------- Helpers ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function svg(markup) { var t = document.createElement('template'); t.innerHTML = markup; return t.content.firstChild; }
+  var ICONS = {
+    problem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>',
+    suggestion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>'
+  };
+  var EMBLEM = '<svg class="emblem" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M218 812 L218 520 Q218 336 512 165 Q806 336 806 520 L806 812"/><path d="M327 813 L327 558 Q327 433 512 328 Q697 433 697 558 L697 813"/></svg>';
+  var dateFmt = new Intl.DateTimeFormat('ar', { dateStyle: 'medium', timeStyle: 'short', timeZone: TZ });
+  var timeFmt = new Intl.DateTimeFormat('ar', { timeStyle: 'short', timeZone: TZ });
+  var dayKeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
+  var dayLabelFmt = new Intl.DateTimeFormat('ar', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
+  var rel = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' });
+  function ago(d) {
+    var s = (d.getTime() - Date.now()) / 1000, a = Math.abs(s);
+    if (a < 60) return 'الآن';
+    if (a < 3600) return rel.format(Math.round(s / 60), 'minute');
+    if (a < 86400) return rel.format(Math.round(s / 3600), 'hour');
+    return timeFmt.format(d);
+  }
+  function dayLabel(d) {
+    var k = dayKeyFmt.format(d), today = dayKeyFmt.format(new Date()), y = dayKeyFmt.format(new Date(Date.now() - 86400000));
+    if (k === today) return 'اليوم';
+    if (k === y) return 'أمس';
+    return dayLabelFmt.format(d);
+  }
+
+  // The Supabase connector answers with the rows inside <untrusted-data-…> markers.
+  function parseRows(result) {
+    var p = result && result.payload, text = '';
+    if (p && typeof p === 'object' && typeof p.result === 'string') text = p.result;
+    else if (typeof p === 'string') text = p;
+    else if (Array.isArray(p)) return p;
+    else if (result && result.content && result.content[0] && typeof result.content[0].text === 'string') text = result.content[0].text;
+    // The intro sentence names the marker too, so take the block that ends at the first closing marker.
+    var close = text.indexOf('</untrusted-data-'), body;
+    if (close !== -1) {
+      var open = text.lastIndexOf('<untrusted-data-', close);
+      body = text.slice(text.indexOf('>', open) + 1, close);
+    } else {
+      body = text.slice(text.indexOf('['), text.lastIndexOf(']') + 1);
+    }
+    var list = JSON.parse(body.trim());
+    if (!Array.isArray(list)) throw new Error('unexpected');
+    return list;
+  }
+
+  // ---------- Header: counters that tick, and the sliding filter ----------
+  function tick(id, to) {
+    var from = shownCounts[id] || 0, node = $(id);
+    shownCounts[id] = to;
+    if (reduce || from === to) { node.textContent = to; return; }
+    var t0 = performance.now(), dur = 650;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function counts() {
+    var list = data() || [], n = { p: 0, s: 0 };
+    list.forEach(function (r) { if (r.kind === 'problem') n.p++; else if (r.kind === 'suggestion') n.s++; });
+    tick('nAll', list.length); tick('nProblem', n.p); tick('nSuggestion', n.s);
+    var st = { new: 0, in_progress: 0, done: 0, ignored: 0 };
+    list.forEach(function (r) { var v = r.status || 'new'; if (st[v] !== undefined) st[v]++; });
+    tick('sAll', list.length); tick('sNew', st.new); tick('sProgress', st.in_progress); tick('sDone', st.done); tick('sIgnored', st.ignored);
+    requestAnimationFrame(placeIndicator);
+  }
+  function placeIndicator() {
+    document.querySelectorAll('.chips').forEach(function (g) {
+      var active = g.querySelector('.chip[aria-pressed="true"]'), ind = g.querySelector('.ind');
+      if (!active || !ind) return;
+      ind.style.left = active.offsetLeft + 'px';
+      ind.style.width = active.offsetWidth + 'px';
+    });
+  }
+
+  // ---------- Body ----------
+  function stateBox(title, text, cls, button, err, emblem) {
+    var box = el('div', 'state' + (cls ? ' ' + cls : ''));
+    if (emblem) box.appendChild(svg(EMBLEM));
+    box.appendChild(el('h2', null, title));
+    if (text) box.appendChild(el('p', null, text));
+    if (button) { var b = el('button', 'btn', button.label); b.type = 'button'; b.addEventListener('click', button.onClick); box.appendChild(b); }
+    if (err) {
+      var det = el('details', 'detail'); det.appendChild(el('summary', null, 'التفاصيل'));
+      var pre = el('pre', null, (err.code || '') + '\n' + String(err.message || '').slice(0, 600)); pre.dir = 'ltr';
+      det.appendChild(pre); box.appendChild(det);
+    }
+    var out = $('out'); out.textContent = ''; out.appendChild(box);
+  }
+
+  function card(r, i, animate, fresh) {
+    var a = el('article', 'note' + (animate ? ' enter' : '') + (fresh ? ' fresh' : ''));
+    a.style.setProperty('--i', Math.min(i, 12));
+    var problem = r.kind === 'problem';
+    var head = el('div', 'note-head');
+    var k = el('span', 'kind' + (problem ? ' problem' : '')); k.appendChild(svg(ICONS[problem ? 'problem' : 'suggestion'])); head.appendChild(k);
+    head.appendChild(el('span', 'label' + (problem ? ' problem' : ''), problem ? 'مشكلة' : 'اقتراح'));
+    var d = new Date(r.created_at);
+    if (demo) head.appendChild(el('span', 'tag demo', 'مثال'));
+    var when = el('time', 'when', isNaN(d) ? '' : ago(d));
+    if (!isNaN(d)) { when.dateTime = d.toISOString(); when.title = dateFmt.format(d); }
+    head.appendChild(when);
+    a.appendChild(head);
+    var msg = el('p', 'msg', r.message || ''); msg.dir = 'auto'; a.appendChild(msg);
+    var meta = el('div', 'meta');
+    [r.app_version && 'v' + r.app_version, r.os_version && 'iOS ' + r.os_version, r.device].forEach(function (t) {
+      if (!t) return; var m = el('bdi', null, t); m.dir = 'ltr'; meta.appendChild(m);
+    });
+    a.appendChild(meta);
+    a.appendChild(statusBar(r));
+    a.appendChild(replyBox(r));
+    var wrap = el('div', 'swipe'); wrap.dataset.id = String(r.id);
+    var bg = el('div', 'swipe-bg'); bg.setAttribute('aria-hidden', 'true'); bg.appendChild(el('span', null, 'اسحب للحذف'));
+    wrap.appendChild(bg); wrap.appendChild(a);
+    attachSwipe(a, bg, r);
+    return wrap;
+  }
+
+  // Swipe a note from left to right to delete it. The note follows the finger 1:1 from the first touch,
+  // all the way to the edge; nothing is deleted while the finger is down. On release past the line the
+  // note slides out, the space below closes, and an undo window opens; the delete is sent when it closes.
+  var pending = null;
+  var SWIPE_START = 4;   // just enough to tell a sideways drag from a scroll
+  var EASE_OUT = 'cubic-bezier(.2,.8,.2,1)';
+  function attachSwipe(a, bg, r) {
+    var wrap = a.parentNode;
+    var startX = null, startY = null, dragging = false, lastDx = 0, frame = null;
+    var label = bg.firstChild;
+    function line() { return Math.min(120, a.offsetWidth * 0.4); }
+    function paint() {
+      frame = null;
+      a.style.transform = 'translate3d(' + lastDx + 'px,0,0)';
+      var past = lastDx > line();
+      bg.style.opacity = String(past ? 1 : Math.min(0.85, lastDx / 90));
+      // Tells the owner what lifting the finger will do right now.
+      var want = past ? 'أفلت للحذف' : 'اسحب للحذف';
+      if (label.textContent !== want) label.textContent = want;
+    }
+    function follow(dx) { lastDx = dx; if (!frame) frame = requestAnimationFrame(paint); }
+    a.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      if (e.target.closest && e.target.closest('.reply-box')) return;   // writing a reply never drags the note
+      startX = e.clientX; startY = e.clientY; dragging = false; lastDx = 0;
+    });
+    a.addEventListener('pointermove', function (e) {
+      if (startX == null) return;
+      var mx = e.clientX - startX, my = e.clientY - startY;
+      if (!dragging) {
+        if (mx < SWIPE_START || Math.abs(my) > Math.abs(mx)) return;   // only a clear sideways drag to the right
+        dragging = true; try { a.setPointerCapture(e.pointerId); } catch (err) {}
+        a.classList.add('dragging');
+        try { window.getSelection().removeAllRanges(); } catch (err) {}   // a drag never selects the text
+      }
+      // 1:1 with the finger, from the first pixel to the far edge; back to the left as well.
+      follow(Math.min(Math.max(0, mx), a.offsetWidth));
+    });
+    function end() {
+      if (startX == null) return;
+      var wasDragging = dragging, at = lastDx;
+      startX = null; dragging = false; a.classList.remove('dragging');
+      if (frame) { cancelAnimationFrame(frame); frame = null; }
+      if (!wasDragging) { lastDx = 0; return; }
+      if (at > line()) {
+        removeNote(r, wrap, a, bg, at);
+      } else {
+        var back = a.animate([{ transform: 'translate3d(' + at + 'px,0,0)' }, { transform: 'translate3d(0,0,0)' }],
+          { duration: 280, easing: EASE_OUT });
+        back.onfinish = function () { a.style.transform = ''; };
+        bg.animate([{ opacity: String(Math.min(0.85, at / 90)) }, { opacity: '0' }], { duration: 280, easing: 'ease-out' })
+          .onfinish = function () { bg.style.opacity = ''; label.textContent = 'اسحب للحذف'; };
+      }
+      lastDx = 0;
+    }
+    // Text selected earlier must not be dragged away as text instead of moving the note.
+    a.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    a.addEventListener('pointerup', end);
+    a.addEventListener('pointercancel', end);
+  }
+
+  function removeNote(r, wrap, a, bg, from) {
+    var h = wrap.offsetHeight;
+    wrap.style.overflow = 'hidden';
+    bg.style.opacity = '1';
+    var slide = a.animate([
+      { transform: 'translate3d(' + from + 'px,0,0)', opacity: 1 },
+      { transform: 'translate3d(' + a.offsetWidth + 'px,0,0)', opacity: 0 }
+    ], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    slide.onfinish = function () {
+      var close = wrap.animate([
+        { height: h + 'px', marginBottom: '0px', opacity: 1 },
+        { height: '0px', marginBottom: '-12px', opacity: 0 }
+      ], { duration: 260, easing: EASE_OUT, fill: 'forwards' });
+      close.onfinish = function () { commitRemove(r); };
+    };
+  }
+
+  function commitRemove(r) {
+    flushPending();                       // a previous note is deleted before this one waits
+    var idx = rows.indexOf(r);
+    if (idx < 0) { render('quiet'); return; }
+    rows.splice(idx, 1);
+    pending = { row: r, index: idx, timer: setTimeout(flushPending, 5000) };
+    counts();
+    render('quiet');                      // the space is already closed, so nothing visibly jumps
+    showUndo('تم حذف الملاحظة');
+  }
+
+  // Re-renders the list and glides every note that moved from its old place to its new one.
+  function flipRender(change) {
+    var out = $('out'), before = {};
+    out.querySelectorAll('.swipe[data-id]').forEach(function (w) { before[w.dataset.id] = w.getBoundingClientRect().top; });
+    change();
+    if (reduce) return;
+    out.querySelectorAll('.swipe[data-id]').forEach(function (w) {
+      var was = before[w.dataset.id];
+      if (was == null) return;
+      var dy = was - w.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) return;
+      w.animate([{ transform: 'translate3d(0,' + dy + 'px,0)' }, { transform: 'translate3d(0,0,0)' }],
+        { duration: 300, easing: EASE_OUT });
+    });
+  }
+
+  function undoPending() {
+    if (!pending) return;
+    var p = pending; clearTimeout(p.timer); pending = null;
+    hideUndo();
+    rows.splice(Math.min(p.index, rows.length), 0, p.row);
+    counts();
+    render('quiet');
+    var back = document.querySelector('.swipe[data-id="' + p.row.id + '"]');
+    if (back && !reduce) {
+      var h = back.offsetHeight;
+      back.style.overflow = 'hidden';
+      back.animate([
+        { height: '0px', marginBottom: '-12px', opacity: 0 },
+        { height: h + 'px', marginBottom: '0px', opacity: 1 }
+      ], { duration: 300, easing: EASE_OUT }).onfinish = function () { back.style.overflow = ''; };
+    }
+  }
+
+  // Sends the delete for the note in the undo window. If the server does not delete it, the note comes back.
+  function flushPending() {
+    if (!pending) return;
+    var p = pending; clearTimeout(p.timer); pending = null; hideUndo();
+    freshToken().then(function (token) {
+      return fetch(SB + '/rest/v1/feedback?id=eq.' + encodeURIComponent(p.row.id), {
+        method: 'DELETE', keepalive: true,
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, Prefer: 'return=representation' }
+      });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (gone) {
+      if (!Array.isArray(gone) || gone.length !== 1) throw new Error('not deleted');
+    }).catch(function () {
+      flipRender(function () { rows.splice(Math.min(p.index, rows.length), 0, p.row); counts(); render('quiet'); });
+      var st = $('stamp'); st.hidden = false; st.classList.add('stale');
+      st.textContent = 'تعذّر حذف الملاحظة، رجعت في القائمة';
+    });
+  }
+
+  function showUndo(text) {
+    var t = $('toast');
+    t.textContent = '';
+    t.appendChild(el('span', null, text));
+    var b = el('button', 'undo', 'تراجع'); b.type = 'button';
+    b.addEventListener('click', undoPending);
+    t.appendChild(b);
+    t.classList.add('on');
+  }
+  function hideUndo() { $('toast').classList.remove('on'); }
+
+  function statusBar(r) {
+    var cur = r.status || 'new';
+    var bar = el('div', 'status-bar'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'حالة الملاحظة');
+    STATUS.forEach(function (s) {
+      var b = el('button', 'st' + (s.v === cur ? ' on' : ''), s.label);
+      b.type = 'button'; b.setAttribute('aria-pressed', String(s.v === cur));
+      b.addEventListener('click', function () { setStatus(r, s.v); });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  // Saves a status change. The card updates at once; if the save fails, the old status comes back.
+  function setStatus(r, value) {
+    var prev = r.status || 'new';
+    if (prev === value) return;
+    r.status = value;
+    var wrap = document.querySelector('.swipe[data-id="' + r.id + '"]');
+    var sb = wrap && wrap.querySelector('.status-bar');
+    if (sb && statusFilter === 'all') { sb.replaceWith(statusBar(r)); counts(); }
+    else render('quiet');
+    freshToken().then(function (token) {
+      return fetch(SB + '/rest/v1/feedback?id=eq.' + encodeURIComponent(r.id), {
+        method: 'PATCH',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ status: value })
+      });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (rowsBack) {
+      // An empty reply means the row was not changed (for example, a signed-in account other than the owner).
+      if (!Array.isArray(rowsBack) || rowsBack.length !== 1) throw new Error('not saved');
+    }).catch(function () {
+      r.status = prev;
+      var st = $('stamp'); st.hidden = false; st.classList.add('stale');
+      st.textContent = 'تعذّر تغيير الحالة، جرّب مرة ثانية';
+      var w2 = document.querySelector('.swipe[data-id="' + r.id + '"]');
+      var sb2 = w2 && w2.querySelector('.status-bar');
+      if (sb2 && statusFilter === 'all') { sb2.replaceWith(statusBar(r)); counts(); } else render('quiet');
+    });
+  }
+
+
+  // ---------- D184: «ردّ على المرسل» ----------
+  // The reply is saved on the note; the sender sees it in «ملاحظاتي» and gets a notification through
+  // feedback-reply-push. Drafts survive the minute refresh, which waits while a reply is being written.
+  var drafts = {};            // note id -> text being written
+  var pushNotes = {};         // note id -> what happened to the last notification
+  var confirmDelete = {};     // note id -> waiting for a second tap on «حذف الرد»
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  var PUSH_TEXT = {
+    sent: ['ok', 'وصل التنبيه لجواله'],
+    no_token: ['', 'ما تصله تنبيهات (لم يسمح بها أو جواله على نسخة أقدم)، وسيرى الرد في «ملاحظاتي»'],
+    not_configured: ['warn', 'حُفظ الرد. التنبيهات لم تُفعّل بعد في Supabase، وسيرى الرد في «ملاحظاتي»'],
+    unregistered: ['', 'جواله ما عاد يستقبل التنبيه (حذف التطبيق أو أوقفه)، وسيرى الرد في «ملاحظاتي» إن رجع'],
+    failed: ['warn', 'حُفظ الرد، لكن تعذّر إرسال التنبيه. سيراه في «ملاحظاتي»'],
+    sending: ['', 'جارٍ إرسال التنبيه…']
+  };
+  function writingReply() { return Object.keys(drafts).length > 0; }
+  function redrawReply(r) {
+    var w = document.querySelector('.swipe[data-id="' + r.id + '"]');
+    var box = w && w.querySelector('.reply-box');
+    if (box) box.replaceWith(replyBox(r)); else render('quiet');
+  }
+  function replyBox(r) {
+    var box = el('div', 'reply-box');
+    if (!r.client_ref) {
+      box.appendChild(el('span', 'reply-old', 'أُرسلت من نسخة قديمة، فلا يصل للمرسل رد عليها.'));
+      return box;
+    }
+    if (drafts[r.id] != null) {
+      var id = 'reply-' + r.id;
+      var lab = el('label', null, r.reply ? 'تعديل ردّك' : 'ردّك على المرسل'); lab.htmlFor = id; box.appendChild(lab);
+      var ta = el('textarea'); ta.id = id; ta.dir = 'auto'; ta.maxLength = 2000; ta.value = drafts[r.id];
+      ta.placeholder = 'مثال: شكرًا لك، أصلحناها في النسخة القادمة.';
+      box.appendChild(ta);
+      var row = el('div', 'reply-row');
+      var send = el('button', 'btn', 'إرسال الرد'); send.type = 'button'; send.disabled = !ta.value.trim();
+      var cancel = el('button', 'ghost', 'إلغاء'); cancel.type = 'button';
+      row.appendChild(send); row.appendChild(cancel); row.appendChild(el('span', 'hint', 'يصل للمرسل وحده، مع تنبيه'));
+      box.appendChild(row);
+      ta.addEventListener('input', function () { drafts[r.id] = ta.value; send.disabled = !ta.value.trim(); });
+      cancel.addEventListener('click', function () { delete drafts[r.id]; redrawReply(r); });
+      send.addEventListener('click', function () { saveReply(r, ta.value.trim(), send); });
+      setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 0);
+      return box;
+    }
+    if (r.reply) {
+      var mine = el('div', 'mine');
+      var top = el('div', 'mine-top');
+      top.appendChild(el('b', null, 'ردّك'));
+      top.appendChild(el('span', r.reply_seen_at ? 'opened' : null, r.reply_seen_at ? 'فتحه المرسل' : 'لم يفتحه بعد'));
+      mine.appendChild(top);
+      var p = el('p', null, r.reply); p.dir = 'auto'; mine.appendChild(p);
+      var acts = el('div', 'mine-acts');
+      var edit = el('button', null, 'تعديل'); edit.type = 'button';
+      edit.addEventListener('click', function () { drafts[r.id] = r.reply; delete pushNotes[r.id]; redrawReply(r); });
+      var del = el('button', 'del', confirmDelete[r.id] ? 'اضغط مرة ثانية للحذف' : 'حذف الرد'); del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!confirmDelete[r.id]) {
+          confirmDelete[r.id] = setTimeout(function () { delete confirmDelete[r.id]; redrawReply(r); }, 3500);
+          redrawReply(r); return;
+        }
+        clearTimeout(confirmDelete[r.id]); delete confirmDelete[r.id];
+        saveReply(r, null, del);
+      });
+      acts.appendChild(edit); acts.appendChild(del); mine.appendChild(acts);
+      box.appendChild(mine);
+    } else {
+      var add = el('button', 'reply-add'); add.type = 'button';
+      add.appendChild(svg(PEN)); add.appendChild(document.createTextNode('ردّ على المرسل'));
+      add.addEventListener('click', function () { drafts[r.id] = ''; redrawReply(r); });
+      box.appendChild(add);
+    }
+    var pn = pushNotes[r.id] && PUSH_TEXT[pushNotes[r.id]];
+    if (pn) box.appendChild(el('span', 'push-note' + (pn[0] ? ' ' + pn[0] : ''), pn[1]));
+    return box;
+  }
+  // Saves (or, with null, removes) the reply, then asks for the notification.
+  function saveReply(r, text, button) {
+    if (button) button.disabled = true;
+    var token;
+    freshToken().then(function (t) {
+      token = t;
+      return fetch(SB + '/rest/v1/feedback?id=eq.' + encodeURIComponent(r.id) + '&select=reply,replied_at,reply_seen_at', {
+        method: 'PATCH',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ reply: text })
+      });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (back) {
+      if (!Array.isArray(back) || back.length !== 1) throw new Error('not saved');
+      r.reply = back[0].reply; r.replied_at = back[0].replied_at; r.reply_seen_at = back[0].reply_seen_at;
+      delete drafts[r.id];
+      if (!r.reply) { delete pushNotes[r.id]; redrawReply(r); return; }
+      pushNotes[r.id] = 'sending'; redrawReply(r);
+      return fetch(SB + '/functions/v1/feedback-reply-push', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: r.id })
+      }).then(function (res) { return res.json().catch(function () { return {}; }); })
+        .then(function (out) { pushNotes[r.id] = out.sent ? 'sent' : (PUSH_TEXT[out.reason] ? out.reason : 'failed'); },
+              function () { pushNotes[r.id] = 'failed'; })
+        .then(function () { redrawReply(r); });
+    }).catch(function () {
+      if (button) button.disabled = false;
+      var st = $('stamp'); st.hidden = false; st.classList.add('stale');
+      st.textContent = text == null ? 'تعذّر حذف الرد، جرّب مرة ثانية' : 'تعذّر حفظ الرد، جرّب مرة ثانية';
+    });
+  }
+
+  // mode: 'all' animates every card (first view, filter, demo); 'new' animates only notes not seen before (refresh).
+  function render(mode) {
+    var all = data();
+    if (!all) return;
+    counts();
+    var q = $('q').value.trim().toLowerCase();
+    var shown = all.filter(function (r) {
+      if (filter !== 'all' && r.kind !== filter) return false;
+      if (statusFilter !== 'all' && (r.status || 'new') !== statusFilter) return false;
+      if (!q) return true;
+      return [r.message, r.reply, r.app_version, r.device, r.os_version].some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
+    });
+    var out = $('out');
+    if (!all.length) {
+      seen = new Set();
+      return stateBox('ما وصلت ملاحظات بعد', '', null, null, null, true);
+    }
+    var frag = document.createDocumentFragment();
+    if (demo) {
+      var bar = el('div', 'demo-bar');
+      bar.appendChild(el('span', null, 'هذه أمثلة للتجربة، مو ملاحظات حقيقية. جدولك ما تغيّر.'));
+      var off = el('button', 'btn', rows && rows.length ? 'عرض الملاحظات الحقيقية' : 'إخفاء الأمثلة'); off.type = 'button';
+      off.addEventListener('click', function () { setDemo(false); });
+      bar.appendChild(off); frag.appendChild(bar);
+    }
+    if (!shown.length) {
+      var none = el('div', 'state'); none.appendChild(el('h2', null, 'لا توجد نتائج')); none.appendChild(el('p', null, 'جرّب كلمة بحث ثانية أو اختر «الكل».'));
+      frag.appendChild(none);
+    } else {
+      var firstView = !seen;
+      var prev = seen || new Set(), next = new Set(), i = 0, group = null, lastLabel = null, perDay = {};
+      shown.forEach(function (r) { var d = new Date(r.created_at); var l = isNaN(d) ? '—' : dayLabel(d); perDay[l] = (perDay[l] || 0) + 1; });
+      shown.forEach(function (r) {
+        var d = new Date(r.created_at), label = isNaN(d) ? '—' : dayLabel(d);
+        if (label !== lastLabel) {
+          var h = el('div', 'day', label); h.appendChild(el('span', null, '· ' + perDay[label]));
+          frag.appendChild(h); group = el('div', 'list'); frag.appendChild(group); lastLabel = label;
+        }
+        var isNew = !prev.has(r.id);
+        var animate = mode === 'all' || firstView || isNew;
+        group.appendChild(card(r, animate ? i++ : 0, animate, mode === 'new' && !firstView && isNew));
+        next.add(r.id);
+      });
+      seen = next;
+    }
+    out.textContent = ''; out.appendChild(frag);
+  }
+
+  function transition(fn) {
+    if (!reduce && document.startViewTransition) document.startViewTransition(fn); else fn();
+  }
+  function setDemo(on) { demo = on; seen = null; transition(function () { render('all'); }); }
+
+  function showError(err) {
+    var code = err && err.code;
+    if (rows && (code === 'server_unavailable' || code === 'upstream_error' || code === 'rate_limited')) {
+      $('stamp').hidden = false; $('stamp').classList.add('stale');
+      $('stamp').textContent = 'تعذّر التحديث، المعروض من آخر مرة';
+      return;
+    }
+    rows = null; seen = null;
+    ['nAll', 'nProblem', 'nSuggestion'].forEach(function (id) { $(id).textContent = '–'; shownCounts[id] = 0; });
+    var retry = { label: 'إعادة المحاولة', onClick: function () { load(true); } };
+    if (code === 'server_not_connected' || code === 'server_not_found')
+      return stateBox('Supabase غير مربوط', 'أضف Supabase من claude.ai ← الإعدادات ← Connectors، ثم اضغط «تحديث».');
+    if (code === 'needs_reauth')
+      return stateBox('انتهى ربط Supabase', 'أعد ربط Supabase من claude.ai ← الإعدادات ← Connectors، ثم اضغط «تحديث».');
+    if (code === 'selection_required')
+      return stateBox('اختر حساب Supabase', 'عندك أكثر من ربط باسم Supabase. اختر واحدًا من الرسالة اللي تطلع لك، ثم اضغط «تحديث».');
+    if (code === 'approval_required' || code === 'not_in_manifest' || code === 'consent_required')
+      return stateBox('الصفحة تحتاج إذنك', 'عشان تعرض الملاحظات، تحتاج الصفحة تقرأ جدول الملاحظات من Supabase باسمك.',
+        null, { label: 'السماح وعرض الملاحظات', onClick: function () { load(true); } });
+    if (code === 'blocked_by_policy')
+      return stateBox('غير مسموح', 'إعدادات المؤسسة تمنع هذه الصفحة من استخدام Supabase.');
+    if (code === 'tool_error')
+      return stateBox('تعذّرت قراءة الجدول', 'ردّ Supabase بخطأ. تأكد إن مشروع waqar شغّال (مو موقوف) ثم اضغط «تحديث».', 'err', retry, err);
+    if (code === 'parse_error')
+      return stateBox('وصل رد ما قدرنا نقراه', 'Supabase ردّ، بس بشكل ما تعرفه الصفحة. صوّر التفاصيل تحت وأرسلها.', 'err', retry, err);
+    return stateBox('تعذّر التحميل', 'ما قدرنا نجيب الملاحظات الحين. اضغط «تحديث» بعد شوي.', 'err', retry, err);
+  }
+
+  // ---------- Supabase: sign-in and reading ----------
+  var SB = 'https://oirphxkoynjmqwaloexa.supabase.co';
+  var KEY = 'sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo';
+  var OWNER = 'saud.alhmad123@gmail.com';
+  var STORE = 'waqar-inbox-session';
+  var session = null;
+  function saveSession(s) { session = s; try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch (e) {} }
+  function readSession() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
+  function withExpiry(t) { return { access_token: t.access_token, refresh_token: t.refresh_token, email: (t.user && t.user.email) || '', expires_at: Date.now() + (t.expires_in || 3600) * 1000 }; }
+  function authCall(path, body, token) {
+    var h = { apikey: KEY, 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    return fetch(SB + '/auth/v1/' + path, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).then(function (r) {
+      return r.text().then(function (t) { var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) {} if (!r.ok) { var err = new Error(j.msg || j.error_description || j.message || ('HTTP ' + r.status)); err.status = r.status; err.code = j.error_code || j.error || ''; throw err; } return j; });
+    });
+  }
+  function freshToken() {
+    if (!session) return Promise.reject(Object.assign(new Error('signed out'), { status: 401 }));
+    if (Date.now() < session.expires_at - 60000) return Promise.resolve(session.access_token);
+    return authCall('token?grant_type=refresh_token', { refresh_token: session.refresh_token }).then(function (t) { saveSession(withExpiry(t)); return session.access_token; });
+  }
+  function fetchRows() {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/rest/v1/feedback?select=id,created_at,kind,status,message,app_version,os_version,device,client_ref,reply,replied_at,reply_seen_at&order=created_at.desc&limit=500',
+        { headers: { apikey: KEY, Authorization: 'Bearer ' + token, Accept: 'application/json' }, cache: 'no-store' });
+    }).then(function (r) {
+      if (r.status === 401) { var e = new Error('expired'); e.status = 401; throw e; }
+      if (!r.ok) { var e2 = new Error('HTTP ' + r.status); e2.status = r.status; throw e2; }
+      return r.json();
+    });
+  }
+
+  function load(fromClick) {
+    if (!session || busy) return;
+    busy = true;
+    var btn = $('refresh'); btn.classList.remove('ok'); btn.classList.add('spin');
+    fetchRows().then(function (list) {
+      rows = Array.isArray(list) ? list : [];
+      var st = $('stamp'); st.hidden = false; st.classList.remove('stale');
+      st.textContent = 'آخر تحديث ' + timeFmt.format(new Date());
+      if (demo || writingReply()) counts(); else render(seen ? 'new' : 'all');
+      btn.classList.add('ok'); $('refreshLabel').textContent = 'تم';
+      setTimeout(function () { btn.classList.remove('ok'); $('refreshLabel').textContent = 'تحديث'; }, 1400);
+    }, function (err) {
+      if (err && err.status === 401) { signOut('انتهت الجلسة، سجّل دخول مرة ثانية.'); return; }
+      if (rows) { var st = $('stamp'); st.hidden = false; st.classList.add('stale'); st.textContent = 'تعذّر التحديث، المعروض من آخر مرة'; return; }
+      stateBox('تعذّر التحميل', 'تأكد من اتصالك بالإنترنت ثم اضغط «تحديث».', 'err', { label: 'إعادة المحاولة', onClick: function () { load(true); } }, { code: String(err && err.status || ''), message: String(err && err.message || '') });
+    }).finally(function () { busy = false; btn.classList.remove('spin'); });
+  }
+
+  // ---------- Sign-in screen ----------
+  var mode = 'in';
+  function authView(notice, kind) {
+    document.body.classList.remove('signed-in');
+    var out = $('out'); out.textContent = '';
+    var box = el('form', 'auth'); box.noValidate = true;
+    box.appendChild(el('h2', null, mode === 'in' ? 'تسجيل الدخول' : 'أول مرة؟ أنشئ كلمة سر'));
+    box.appendChild(el('p', 'hint', mode === 'in' ? 'ادخل بإيميلك وكلمة السر عشان تشوف الملاحظات.' : 'اختر كلمة سر لإيميلك، وبيوصلك رابط تأكيد.'));
+    if (notice) box.appendChild(el('div', 'msg-box ' + (kind || 'err'), notice));
+    function field(id, label, type, auto) {
+      var f = el('div', 'field'); var l = el('label', null, label); l.htmlFor = id; var i = document.createElement('input');
+      i.id = id; i.type = type; i.autocomplete = auto; i.required = true; i.dir = 'ltr'; f.appendChild(l); f.appendChild(i); box.appendChild(f); return i;
+    }
+    var email = field('email', 'الإيميل', 'email', 'username');
+    email.value = (session && session.email) || OWNER;
+    var pass = field('password', 'كلمة السر', 'password', mode === 'in' ? 'current-password' : 'new-password');
+    var go = el('button', 'btn', mode === 'in' ? 'دخول' : 'إنشاء كلمة السر'); go.type = 'submit'; box.appendChild(go);
+    var sw = el('button', 'switch', mode === 'in' ? 'أول مرة؟ أنشئ كلمة سر' : 'عندي كلمة سر، أبي أدخل'); sw.type = 'button';
+    sw.addEventListener('click', function () { mode = mode === 'in' ? 'up' : 'in'; authView(); });
+    box.appendChild(sw);
+    box.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = email.value.trim().toLowerCase(), pw = pass.value;
+      if (!em || !pw) return authView('اكتب الإيميل وكلمة السر.');
+      if (mode === 'up' && pw.length < 8) return authView('كلمة السر لازم تكون ٨ أحرف أو أكثر.');
+      go.disabled = true; go.textContent = '…';
+      if (mode === 'in') {
+        authCall('token?grant_type=password', { email: em, password: pw }).then(function (t) {
+          saveSession(withExpiry(t)); start();
+        }, function (err) {
+          var m = String(err.message || '').toLowerCase();
+          if (m.indexOf('not confirmed') !== -1) authView('ما أكّدت الإيميل بعد. افتح رسالة Supabase في بريدك واضغط الرابط، ثم ارجع هنا.');
+          else if (err.status === 400) authView('الإيميل أو كلمة السر غلط.');
+          else if (err.status === 429) authView('محاولات كثيرة. انتظر دقيقة وجرّب.');
+          else authView('ما قدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.');
+        });
+      } else {
+        authCall('signup', { email: em, password: pw }).then(function () {
+          mode = 'in';
+          authView('أرسلنا لك رابط تأكيد على ' + em + '. اضغطه (إذا فتح لك صفحة خطأ تجاهلها، التأكيد تم)، ثم ارجع هنا وسجّل دخول.', 'ok');
+        }, function (err) {
+          if (err.status === 429) authView('محاولات كثيرة. انتظر شوي وجرّب.');
+          else if (/registered|exists/i.test(err.message || '')) { mode = 'in'; authView('هذا الإيميل عنده حساب. سجّل دخول بكلمة السر.', 'ok'); }
+          else authView('ما قدرنا ننشئ الحساب: ' + (err.message || ''));
+        });
+      }
+    });
+    out.appendChild(box);
+    setTimeout(function () { (email.value ? pass : email).focus({ preventScroll: true }); }, 50);
+  }
+
+  function signOut(notice) {
+    var token = session && session.access_token;
+    if (token) authCall('logout', {}, token).catch(function () {});
+    saveSession(null); rows = null; seen = null; demo = false; bgRows = null; $('bgs').open = false;
+    ['nAll', 'nProblem', 'nSuggestion'].forEach(function (id) { $(id).textContent = '–'; shownCounts[id] = 0; });
+    mode = 'in'; authView(notice, notice ? 'ok' : null);
+  }
+
+  var poll = null;
+  function start() {
+    if (!session) return authView();
+    if (session.email && session.email.toLowerCase() !== OWNER) {
+      return signOut('هذا الحساب ما له صلاحية على الملاحظات.');
+    }
+    document.body.classList.add('signed-in');
+    requestAnimationFrame(placeIndicator);
+    $('out').innerHTML = '<div class="list" style="margin-top:16px"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+    load(false);
+    if (!poll) poll = setInterval(function () { if (document.visibilityState === 'visible' && session) load(true); }, 60000);
+  }
+
+
+  // ---------- Share-card backgrounds (D186) ----------
+  // Photos added here are read by the app the next time someone opens «شارك»: no update, no TestFlight.
+  var BG_BUCKET = 'share-backgrounds', bgRows = null, bgLoading = false, bgSure = {};
+  var LAYOUTS = { top: 'النص فوق', middle: 'النص في الوسط', bottom: 'النص تحت' };
+  var INKS = { light: 'كتابة فاتحة', dark: 'كتابة غامقة' };
+  function bgPublic(path) { return SB + '/storage/v1/object/public/' + BG_BUCKET + '/' + encodeURIComponent(path); }
+  function bgFail(r) {
+    return r.text().then(function (t) {
+      var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+      var err = new Error((j && (j.message || j.msg || j.error)) || ('HTTP ' + r.status)); err.status = r.status; err.code = (j && j.code) || ''; throw err;
+    });
+  }
+  function bgApi(method, query, body) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/rest/v1/share_backgrounds' + query, { method: method, cache: 'no-store',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: body ? JSON.stringify(body) : undefined });
+    }).then(function (r) { return r.ok ? r.text().then(function (t) { return t ? JSON.parse(t) : null; }) : bgFail(r); });
+  }
+  function bgUpload(blob, path) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/storage/v1/object/' + BG_BUCKET + '/' + path, { method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+    }).then(function (r) { if (!r.ok) return bgFail(r); });
+  }
+  function bgRemovePhoto(path) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/storage/v1/object/' + BG_BUCKET, { method: 'DELETE',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) });
+    });
+  }
+  // A phone photo can be 5–10 MB; the card needs ~1440 px wide. JPEG, sharp enough, a few hundred KB.
+  function bgShrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1440 / img.naturalWidth), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? ok(b) : no(new Error('ما قدرنا نجهز الصورة')); }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('ما قدرنا نقرأ الصورة، جرّب صورة JPG أو PNG')); };
+      img.src = url;
+    });
+  }
+  function bgMessage(err) {
+    if (err && (err.code === 'PGRST205' || err.code === '42P01' || err.status === 404)) return 'الجدول مو موجود بعد: شغّل ملف SQL الخاص بالخلفيات في Supabase أول.';
+    if (err && (err.status === 401 || err.status === 403)) return 'ما عندك صلاحية: تأكد إنك داخل بإيميلك.';
+    return (err && err.message) || 'صار خطأ، جرّب مرة ثانية.';
+  }
+  function bgSelect(map, value) {
+    var sel = document.createElement('select');
+    Object.keys(map).forEach(function (k) { var o = el('option', null, map[k]); o.value = k; if (k === value) o.selected = true; sel.appendChild(o); });
+    return sel;
+  }
+  function bgCheck(label, checked) {
+    var l = el('label', 'bg-check'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!checked;
+    l.appendChild(i); l.appendChild(document.createTextNode(label)); return { label: l, input: i };
+  }
+  function bgRender(notice, kind) {
+    var body = $('bgBody'); body.textContent = '';
+    $('bgCount').textContent = bgRows ? (bgRows.length ? bgRows.filter(function (r) { return r.active; }).length + ' ظاهرة' : 'لا توجد') : '';
+    body.appendChild(el('p', 'bg-hint', 'الصورة توصل للتطبيق أول ما يفتح أحد «شارك». نسخة App Store تعرض بس الصور اللي حقوقها مؤكدة، وTestFlight يعرضها كلها.'));
+    if (notice) body.appendChild(el('div', 'msg-box ' + (kind || 'err'), notice));
+
+    var form = el('form', 'bg-form'); form.noValidate = true;
+    var pick = el('label', 'bg-pick'); var pickText = el('span', null, 'اختر صورة'); pick.appendChild(pickText);
+    var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; pick.appendChild(file);
+    var fields = el('div', 'bg-fields');
+    var name = document.createElement('input'); name.type = 'text'; name.placeholder = 'اسم الخلفية'; name.maxLength = 60;
+    var row = el('div', 'bg-row2'), layout = bgSelect(LAYOUTS, 'middle'), ink = bgSelect(INKS, 'light');
+    row.appendChild(layout); row.appendChild(ink);
+    var rights = bgCheck('الحقوق مؤكدة (أملكها أو مسموح لي)', false);
+    var go = el('button', 'btn', 'رفع'); go.type = 'submit'; go.disabled = true;
+    [name, row, rights.label, go].forEach(function (x) { fields.appendChild(x); });
+    form.appendChild(pick); form.appendChild(fields);
+    var chosen = null;
+    file.addEventListener('change', function () {
+      chosen = file.files && file.files[0]; if (!chosen) return;
+      var old = pick.querySelector('img'); if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+      var im = document.createElement('img'); im.src = URL.createObjectURL(chosen); im.alt = ''; pick.insertBefore(im, file); pickText.hidden = true;
+      if (!name.value) name.value = chosen.name.replace(/\.[^.]+$/, '').slice(0, 60);
+      go.disabled = false;
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!chosen) return;
+      var title = name.value.trim(); if (!title) { name.focus(); return; }
+      go.disabled = true; go.textContent = 'يرفع…';
+      var path = 'bg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+      var next = (bgRows || []).reduce(function (m, r) { return Math.max(m, r.position || 0); }, 0) + 1;
+      bgShrink(chosen).then(function (blob) { return bgUpload(blob, path); }).then(function () {
+        return bgApi('POST', '', { name: title, path: path, layout: layout.value, ink: ink.value, position: next, rights_confirmed: rights.input.checked })
+          .catch(function (err) { bgRemovePhoto(path); throw err; });
+      }).then(function (back) {
+        bgRows = (bgRows || []).concat(back || []);
+        bgRender('تمت الإضافة. بتظهر في التطبيق أول ما يفتح أحد «شارك».', 'ok');
+      }, function (err) { bgRender(bgMessage(err)); });
+    });
+    body.appendChild(form);
+
+    if (!bgRows) { body.appendChild(el('p', 'bg-empty', bgLoading ? 'يحمّل…' : '')); return; }
+    if (!bgRows.length) { body.appendChild(el('p', 'bg-empty', 'ما فيه خلفيات مضافة من هنا بعد.')); return; }
+    var list = el('ul', 'bg-list');
+    bgRows.forEach(function (r) {
+      var li = el('li', 'bg-item' + (r.active ? '' : ' off'));
+      var im = document.createElement('img'); im.src = bgPublic(r.path); im.alt = ''; im.loading = 'lazy'; li.appendChild(im);
+      var mid = el('div'); mid.appendChild(el('b', null, r.name)); mid.appendChild(el('div', 'meta', (LAYOUTS[r.layout] || '') + ' · ' + (INKS[r.ink] || '')));
+      li.appendChild(mid);
+      var ctl = el('div', 'ctl');
+      var shown = bgCheck('ظاهرة', r.active), ok = bgCheck('الحقوق مؤكدة', r.rights_confirmed);
+      function patch(field, input) {
+        var body = {}; body[field] = input.checked; input.disabled = true;
+        bgApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), body).then(function (back) {
+          if (back && back[0]) Object.assign(r, back[0]); bgRender();
+        }, function (err) { input.checked = !input.checked; input.disabled = false; bgRender(bgMessage(err)); });
+      }
+      shown.input.addEventListener('change', function () { patch('active', shown.input); });
+      ok.input.addEventListener('change', function () { patch('rights_confirmed', ok.input); });
+      var del = el('button', 'bg-del' + (bgSure[r.id] ? ' sure' : ''), bgSure[r.id] ? 'متأكد؟ اضغط للحذف' : 'حذف'); del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!bgSure[r.id]) { bgSure[r.id] = setTimeout(function () { delete bgSure[r.id]; bgRender(); }, 3500); bgRender(); return; }
+        clearTimeout(bgSure[r.id]); delete bgSure[r.id]; del.disabled = true;
+        bgApi('DELETE', '?id=eq.' + encodeURIComponent(r.id)).then(function () {
+          bgRemovePhoto(r.path);
+          bgRows = bgRows.filter(function (x) { return x.id !== r.id; }); bgRender('انحذفت.', 'ok');
+        }, function (err) { bgRender(bgMessage(err)); });
+      });
+      [shown.label, ok.label, del].forEach(function (x) { ctl.appendChild(x); });
+      li.appendChild(ctl);
+      list.appendChild(li);
+    });
+    body.appendChild(list);
+  }
+  function loadBgs() {
+    if (!session || bgLoading) return;
+    bgLoading = true; bgRender();
+    bgApi('GET', '?select=id,created_at,name,path,layout,ink,position,active,rights_confirmed&order=position.asc,created_at.asc').then(function (list) {
+      bgRows = Array.isArray(list) ? list : []; bgLoading = false; bgRender();
+    }, function (err) { bgLoading = false; bgRender(bgMessage(err)); });
+  }
+  $('bgs').addEventListener('toggle', function () { if ($('bgs').open && !bgRows) loadBgs(); });
+
+  // ---------- Wiring ----------
+  function bindChips(groupId, onPick) {
+    document.querySelectorAll('#' + groupId + ' .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        if (c.getAttribute('aria-pressed') === 'true') return;
+        document.querySelectorAll('#' + groupId + ' .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        onPick(c);
+        placeIndicator();
+        transition(function () { render('all'); });
+      });
+    });
+  }
+  bindChips('kindChips', function (c) { filter = c.dataset.f; });
+  bindChips('statusChips', function (c) { statusFilter = c.dataset.s; });
+  var qTimer;
+  $('q').addEventListener('input', function () { clearTimeout(qTimer); qTimer = setTimeout(function () { render('all'); }, 140); });
+  $('refresh').addEventListener('click', function () { load(true); });
+  window.addEventListener('resize', placeIndicator);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicator);
+  requestAnimationFrame(placeIndicator);
+
+  $('logout').addEventListener('click', function () { signOut(); });
+  session = readSession();
+  start();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && session && rows) load(true); });
+})();
+</script>
+</body>
+</html>
