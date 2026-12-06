@@ -4,7 +4,7 @@
     python3 build_passes.py --cert pass.cer --key pass.key --wwdr wwdr-g4.pem --out site/
 
 Writes site/cards/<id>.pkpass for each card and site/all.pkpasses with all seven, the files the
-cards page (waqar-cards.vercel.app) and the app's «بطاقات المحفظة» download.
+cards page (waqarapp.com) and the app's «بطاقات المحفظة» download.
 
 * The art is in art/: the strip of each card (its text, from the cards the owner approved), the
   app icon and the logo.
@@ -18,7 +18,7 @@ import argparse, hashlib, json, os, subprocess, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PASS_TYPE = 'pass.com.saudux.waqar.adhkar'
-PAGE = 'https://waqar-cards.vercel.app'
+PAGE = 'https://waqarapp.com'
 
 # The colours of the approved cards (l-* in the gallery).
 CARDS = [

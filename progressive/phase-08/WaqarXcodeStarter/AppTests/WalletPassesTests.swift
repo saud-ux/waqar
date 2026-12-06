@@ -10,8 +10,8 @@ final class WalletPassesTests: XCTestCase {
 
     func testPassAddressesStayOnTheCardsPage() {
         let card = WaqarWalletPasses.cards[3]
-        XCTAssertEqual(WaqarWalletPasses.passURL(card).absoluteString, "https://waqar-cards.vercel.app/cards/travel.pkpass")
-        XCTAssertEqual(WaqarWalletPasses.previewURL(card).absoluteString, "https://waqar-cards.vercel.app/cards/travel.webp")
+        XCTAssertEqual(WaqarWalletPasses.passURL(card).absoluteString, "https://waqarapp.com/cards/travel.pkpass")
+        XCTAssertEqual(WaqarWalletPasses.previewURL(card).absoluteString, "https://waqarapp.com/cards/travel.webp")
     }
 
     func testOnlyAWholeZipCountsAsAPass() {

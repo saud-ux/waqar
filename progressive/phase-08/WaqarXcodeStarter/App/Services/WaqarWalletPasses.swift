@@ -3,7 +3,7 @@ import WaqarPresentationCore
 
 /// D187 (owner, 2026-12-06: «كلهم رابط وبالتطبيق»): the seven adhkar cards for Apple Wallet.
 ///
-/// The signed passes live on the cards page (waqar-cards.vercel.app, built by
+/// The signed passes live on the cards page (waqarapp.com, built by
 /// docs/wallet/build_passes.py), and the app downloads them from there when the person taps
 /// «Add to Apple Wallet». So the page and the app always offer the same cards, and a corrected card
 /// reaches both without an app update. The requests carry nothing about the person.
@@ -19,7 +19,7 @@ struct WaqarWalletCard: Identifiable, Equatable {
 }
 
 enum WaqarWalletPasses {
-    static let site = URL(string: "https://waqar-cards.vercel.app")!
+    static let site = URL(string: "https://waqarapp.com")!
 
     /// In the order Wallet stacks them, with the colours of the approved cards.
     static let cards: [WaqarWalletCard] = [
