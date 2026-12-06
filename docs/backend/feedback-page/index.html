@@ -970,8 +970,6 @@ body:not(.signed-in) .bgs { display: none }
   // ---------- Share-card backgrounds (D186) ----------
   // Photos added here are read by the app the next time someone opens «شارك»: no update, no TestFlight.
   var BG_BUCKET = 'share-backgrounds', bgRows = null, bgLoading = false, bgSure = {};
-  var LAYOUTS = { top: 'النص فوق', middle: 'النص في الوسط', bottom: 'النص تحت' };
-  var INKS = { light: 'كتابة فاتحة', dark: 'كتابة غامقة' };
   function bgPublic(path) { return SB + '/storage/v1/object/public/' + BG_BUCKET + '/' + encodeURIComponent(path); }
   function bgFail(r) {
     return r.text().then(function (t) {
@@ -1017,11 +1015,6 @@ body:not(.signed-in) .bgs { display: none }
     if (err && (err.status === 401 || err.status === 403)) return 'ما عندك صلاحية: تأكد إنك داخل بإيميلك.';
     return (err && err.message) || 'صار خطأ، جرّب مرة ثانية.';
   }
-  function bgSelect(map, value) {
-    var sel = document.createElement('select');
-    Object.keys(map).forEach(function (k) { var o = el('option', null, map[k]); o.value = k; if (k === value) o.selected = true; sel.appendChild(o); });
-    return sel;
-  }
   function bgCheck(label, checked) {
     var l = el('label', 'bg-check'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!checked;
     l.appendChild(i); l.appendChild(document.createTextNode(label)); return { label: l, input: i };
@@ -1036,30 +1029,27 @@ body:not(.signed-in) .bgs { display: none }
     var pick = el('label', 'bg-pick'); var pickText = el('span', null, 'اختر صورة'); pick.appendChild(pickText);
     var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; pick.appendChild(file);
     var fields = el('div', 'bg-fields');
-    var name = document.createElement('input'); name.type = 'text'; name.placeholder = 'اسم الخلفية'; name.maxLength = 60;
-    var row = el('div', 'bg-row2'), layout = bgSelect(LAYOUTS, 'middle'), ink = bgSelect(INKS, 'light');
-    row.appendChild(layout); row.appendChild(ink);
     var rights = bgCheck('الحقوق مؤكدة (أملكها أو مسموح لي)', false);
     var go = el('button', 'btn', 'رفع'); go.type = 'submit'; go.disabled = true;
-    [name, row, rights.label, go].forEach(function (x) { fields.appendChild(x); });
+    fields.appendChild(el('p', 'bg-hint', 'اللي يشارك يحرّك النص فوق وتحت على الصورة بنفسه.'));
+    [rights.label, go].forEach(function (x) { fields.appendChild(x); });
     form.appendChild(pick); form.appendChild(fields);
     var chosen = null;
     file.addEventListener('change', function () {
       chosen = file.files && file.files[0]; if (!chosen) return;
       var old = pick.querySelector('img'); if (old) { URL.revokeObjectURL(old.src); old.remove(); }
       var im = document.createElement('img'); im.src = URL.createObjectURL(chosen); im.alt = ''; pick.insertBefore(im, file); pickText.hidden = true;
-      if (!name.value) name.value = chosen.name.replace(/\.[^.]+$/, '').slice(0, 60);
       go.disabled = false;
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!chosen) return;
-      var title = name.value.trim(); if (!title) { name.focus(); return; }
+      var title = 'خلفية ' + new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long' }).format(new Date());
       go.disabled = true; go.textContent = 'يرفع…';
       var path = 'bg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
       var next = (bgRows || []).reduce(function (m, r) { return Math.max(m, r.position || 0); }, 0) + 1;
       bgShrink(chosen).then(function (blob) { return bgUpload(blob, path); }).then(function () {
-        return bgApi('POST', '', { name: title, path: path, layout: layout.value, ink: ink.value, position: next, rights_confirmed: rights.input.checked })
+        return bgApi('POST', '', { name: title, path: path, position: next, rights_confirmed: rights.input.checked })
           .catch(function (err) { bgRemovePhoto(path); throw err; });
       }).then(function (back) {
         bgRows = (bgRows || []).concat(back || []);
@@ -1074,7 +1064,7 @@ body:not(.signed-in) .bgs { display: none }
     bgRows.forEach(function (r) {
       var li = el('li', 'bg-item' + (r.active ? '' : ' off'));
       var im = document.createElement('img'); im.src = bgPublic(r.path); im.alt = ''; im.loading = 'lazy'; li.appendChild(im);
-      var mid = el('div'); mid.appendChild(el('b', null, r.name)); mid.appendChild(el('div', 'meta', (LAYOUTS[r.layout] || '') + ' · ' + (INKS[r.ink] || '')));
+      var mid = el('div'); mid.appendChild(el('b', null, r.name)); mid.appendChild(el('div', 'meta', r.rights_confirmed ? 'تظهر في App Store وTestFlight' : 'تظهر في TestFlight بس'));
       li.appendChild(mid);
       var ctl = el('div', 'ctl');
       var shown = bgCheck('ظاهرة', r.active), ok = bgCheck('الحقوق مؤكدة', r.rights_confirmed);

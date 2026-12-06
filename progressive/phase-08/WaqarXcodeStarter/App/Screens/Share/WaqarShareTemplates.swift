@@ -163,28 +163,14 @@ enum WaqarShareTemplates {
     }
     static func reloadRemote() { remoteCache = nil }
 
-    /// The owner picks where the text sits (top, middle, bottom) and light or dark writing; the veil
-    /// keeps the text readable on any photo.
+    /// The owner only adds the photo. The text starts in the middle, in light writing on a soft dark
+    /// veil that keeps it readable on any photo, and the person sharing drags it up or down (D143).
     static func template(for background: WaqarRemoteBackground) -> WaqarShareTemplate {
-        let light = background.ink != "dark"
-        let veilColour: UInt32 = light ? 0x0A0C10 : 0xF8F5EE
-        let veil: [Gradient.Stop]
-        let box: WaqarShareTemplate.TextBox
-        let base: Double
-        switch background.layout {
-        case "top":
-            veil = [shade(veilColour, 0.55, 0), shade(veilColour, 0.3, 0.32), shade(veilColour, 0, 0.5)]
-            box = .init(top: 20, bottom: 110, start: 9, end: 9); base = 5.2
-        case "bottom":
-            veil = [shade(veilColour, 0, 0.5), shade(veilColour, 0.55, 0.64), shade(veilColour, 0.7, 1)]
-            box = .init(top: 112, bottom: 24, start: 8, end: 8); base = 5
-        default:
-            veil = [shade(veilColour, 0.1, 0), shade(veilColour, 0.5, 0.3), shade(veilColour, 0.5, 0.7), shade(veilColour, 0.1, 1)]
-            box = .init(top: 56, bottom: 74, start: 9, end: 9); base = 5.4
-        }
-        return WaqarShareTemplate(id: "remote-" + background.id, name: background.name, veil: veil, box: box, base: base,
-                                  ink: light ? cream : green, brandInk: light ? cream : brown,
-                                  textShadow: light, brandShadow: light,
+        let night: UInt32 = 0x0A0C10
+        return WaqarShareTemplate(id: "remote-" + background.id, name: background.name,
+                                  veil: [shade(night, 0.3, 0), shade(night, 0.42, 0.5), shade(night, 0.3, 1)],
+                                  box: .init(top: 56, bottom: 74, start: 9, end: 9), base: 5.4,
+                                  ink: cream, brandInk: cream, brandShadow: true,
                                   rightsConfirmed: background.rightsConfirmed,
                                   remoteFile: WaqarRemoteBackgrounds.file(for: background))
     }
