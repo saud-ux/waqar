@@ -215,27 +215,33 @@ private struct NoticeKindSettings: View {
                         get: { session.enabledNoticeKinds.contains(kind) },
                         set: { _ in session.toggleNotice(kind) }))
                         .accessibilityIdentifier("notice.sheet.toggle")
-                    if let next = session.plannedNotices().first(where: { $0.kind == kind }) {
+                    // D189: «قبل الصلاة» shows each prayer's own time on its card, so no next-notice line.
+                    if kind != .beforePrayer, let next = session.plannedNotices().first(where: { $0.kind == kind }) {
                         LabeledContent("الموعد القادم", value: WaqarDates.time(next.date, timeZone: zone))
                     }
                 }
                 switch kind {
                 case .beforePrayer:
                     // D188: each prayer has its own time, shown whatever the next prayer is.
+                    // D189: one long sky card per prayer (design «ب١», owner 2026-12-06).
                     Section {
                         let upcoming = nextBeforePrayer()
                         ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
-                            Stepper(value: minutesBinding(prayer), in: 1...60) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(prayer.arabicName).fontWeight(.semibold)
-                                    Text(subtitle(prayer, next: upcoming[prayer]))
-                                        .font(.footnote).foregroundStyle(.secondary)
-                                }
-                            }
+                            let value = session.reminderOptions.minutesBefore(prayer)
+                            BeforePrayerCard(
+                                prayer: prayer,
+                                minutes: minutesBinding(prayer),
+                                unit: unit(value),
+                                adhan: upcoming[prayer].map {
+                                    WaqarDates.time($0.addingTimeInterval(TimeInterval(value * 60)), timeZone: zone)
+                                },
+                                alert: upcoming[prayer].map { WaqarDates.time($0, timeZone: zone) },
+                                spoken: subtitle(prayer, next: upcoming[prayer]))
                             .accessibilityIdentifier("notice.minutesBefore." + prayer.rawValue)
+                            .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                         }
-                    } header: {
-                        Text("قبل كل صلاة")
                     }
                 case .adhan:
                     Section {
@@ -306,6 +312,11 @@ private struct NoticeKindSettings: View {
         return next
     }
 
+    /// The word under a card's number: دقيقة / دقيقتين / دقائق.
+    private func unit(_ value: Int) -> String {
+        value == 1 ? "دقيقة" : value == 2 ? "دقيقتين" : (3...10).contains(value) ? "دقائق" : "دقيقة"
+    }
+
     private func subtitle(_ prayer: WaqarPrayer, next: Date?) -> String {
         let before = "قبل الأذان بـ " + minutes(session.reminderOptions.minutesBefore(prayer))
         guard let next else { return before }
@@ -322,6 +333,101 @@ private struct NoticeKindSettings: View {
                 options.minutesBeforeByPrayer = byPrayer
                 session.setReminderOptions(options)
             })
+    }
+}
+
+/// D189: one prayer's «قبل الصلاة» time as a long card in that prayer's sky (design «ب١», owner
+/// 2026-12-06): its name and symbol, the adhan time and «يجيك …» on one side; the minutes, big, between
+/// + and − on the other. VoiceOver reads it as one adjustable element.
+private struct BeforePrayerCard: View {
+    let prayer: WaqarPrayer
+    @Binding var minutes: Int
+    let unit: String
+    let adhan: String?
+    let alert: String?
+    let spoken: String
+
+    private static let cream = Color(hex: 0xFFF9EC)
+    private static let gold = Color(hex: 0xF2D9A6)
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Label {
+                    Text(prayer.arabicName).font(.title3.weight(.bold))
+                } icon: {
+                    Image(systemName: symbol).foregroundStyle(Self.gold)
+                }
+                if let adhan {
+                    Text("الأذان " + adhan).font(.footnote).foregroundStyle(Self.cream.opacity(0.85))
+                }
+                if let alert {
+                    Text("يجيك " + alert)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 3)
+                        .background(Color.black.opacity(0.22), in: Capsule())
+                        .padding(.top, 2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                step("plus", by: 1)
+                VStack(spacing: 0) {
+                    Text(minutes, format: .number)
+                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                    Text(unit).font(.caption).foregroundStyle(Self.cream.opacity(0.85))
+                }
+                .frame(minWidth: 62)
+                step("minus", by: -1)
+            }
+        }
+        .foregroundStyle(Self.cream)
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .frame(minHeight: 112)
+        .background(
+            LinearGradient(colors: WaqarSettingsSky.prayerSky(prayer, night: true),
+                           startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 10, y: 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(prayer.arabicName)
+        .accessibilityValue(spoken)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: change(1)
+            case .decrement: change(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private var symbol: String {
+        switch prayer {
+        case .fajr: return "sunrise"
+        case .dhuhr: return "sun.max"
+        case .asr: return "sun.min"
+        case .maghrib: return "sunset"
+        case .isha: return "moon.stars"
+        }
+    }
+
+    private func step(_ icon: String, by delta: Int) -> some View {
+        Button { change(delta) } label: {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .background(Self.cream.opacity(0.16), in: Circle())
+                .overlay(Circle().strokeBorder(Self.cream.opacity(0.35)))
+        }
+        .buttonStyle(.plain)
+        .disabled(delta > 0 ? minutes >= 60 : minutes <= 1)
+    }
+
+    private func change(_ delta: Int) {
+        withAnimation(.snappy) { minutes = min(60, max(1, minutes + delta)) }
     }
 }
 
