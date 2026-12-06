@@ -964,7 +964,8 @@ enum WaqarApprovedHomeColors {
     static let shadow = Color(hex: 0x4B3620)
     /// D190 (owner, 2026-12-06: dark mode's top «مب حلو وظل»): the hero is a light photo under a
     /// cream veil in light mode, and the same photo under an evening-blue veil with cream text in
-    /// dark mode, so the status bar's white text never needs a dark band over the sky.
+    /// dark mode (an olive-night veil in «زيتوني»), so the status bar's white text never needs a
+    /// dark band over the sky.
     static let heroVeil = Color(light: 0xF5E5D8, dark: 0x0E1526)
     static let heroInk = Color(light: 0x25372B, dark: 0xF6EEDF)
     static let heroForest = Color(light: 0x254D32, dark: 0xD9E8D0)

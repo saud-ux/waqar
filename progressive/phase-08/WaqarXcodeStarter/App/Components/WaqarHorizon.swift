@@ -337,6 +337,7 @@ enum WaqarOlive {
         case 0xC2B8A8: return 0xC5C0AE
         case 0x8A7A5E: return 0x8C8A62
         case 0x8C8476: return 0x8E9078
+        case 0x0E1526: return 0x121B15   // D190: the Home hero's evening veil, an olive night
         default: return charcoal
         }
     }
