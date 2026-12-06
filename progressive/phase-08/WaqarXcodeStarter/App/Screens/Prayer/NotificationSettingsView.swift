@@ -236,9 +236,6 @@ private struct NoticeKindSettings: View {
                         }
                     } header: {
                         Text("قبل كل صلاة")
-                    } footer: {
-                        // D170: the Fajr reminder has its own sound.
-                        Text("تنبيه الفجر بصوت إمام المسجد، وباقي الصلوات بصوت التنبيه.")
                     }
                 case .adhan:
                     Section {
