@@ -16,13 +16,12 @@ public struct WaqarReminderPreferences: Sendable {
     /// Explicit opt-in per category. OS-level notification permission is checked separately.
     public var enabledKinds: Set<WaqarNoticeKind> = []
     public var preAdhanMinutes: Int = 10
-    /// How long before Fajr its reminder comes (owner, 2026-12-06): its own setting, so it can be
-    /// changed at any time without moving the other prayers' reminders. nil follows `preAdhanMinutes`.
-    public var preFajrMinutes: Int? = nil
+    /// Each prayer's own time before its adhan (owner, 2026-12-06, D188): set per prayer, so one can
+    /// change without moving the others. A prayer that is not in it follows `preAdhanMinutes`.
+    public var preAdhanMinutesByPrayer: [WaqarPrayer: Int] = [:]
     /// Minutes before `prayer`'s adhan that its «قبل الصلاة» reminder comes.
     public func minutesBefore(_ prayer: WaqarPrayer?) -> Int {
-        if prayer == .fajr, let fajr = preFajrMinutes { return fajr }
-        return preAdhanMinutes
+        prayer.flatMap { preAdhanMinutesByPrayer[$0] } ?? preAdhanMinutes
     }
     public var afterAdhanMinutes: Int = 10
     /// Manual offset after adhan, NOT an official mosque iqama time.

@@ -399,9 +399,9 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertTrue(notices.allSatisfy { $0.id.unicodeScalars.allSatisfy(\.isASCII) }, "identifiers stay ASCII")
     }
 
-    /// Owner, 2026-12-06: Fajr's reminder has its own time; the other prayers keep theirs, and
-    /// until it is set Fajr follows them.
-    func testFajrReminderHasItsOwnTime() {
+    /// D188 (owner, 2026-12-06): each prayer's reminder can have its own time; one that is not set
+    /// follows the shared time.
+    func testEachPrayerReminderCanHaveItsOwnTime() {
         let day = fixtureDay("2026-10-26", tz: zone("Asia/Riyadh"))
         var prefs = WaqarReminderPreferences()
         prefs.enabledKinds = [.beforePrayer]
@@ -410,11 +410,15 @@ final class Phase06CoreTests: XCTestCase {
             WaqarNoticePlanner().plan(days: [day], preferences: prefs, notificationsAuthorized: true,
                                       now: date("2026-10-25T00:00:00Z")).first { $0.prayer == prayer }
         }
-        XCTAssertEqual(before(.fajr, prefs)?.date, day.times[.fajr]?.addingTimeInterval(-600), "nil follows the others")
-        prefs.preFajrMinutes = 6
+        for prayer in WaqarPrayer.allCases {
+            XCTAssertEqual(before(prayer, prefs)?.date, day.times[prayer]?.addingTimeInterval(-600), "unset follows the shared time")
+        }
+        prefs.preAdhanMinutesByPrayer = [.fajr: 6, .asr: 20]
         XCTAssertEqual(before(.fajr, prefs)?.date, day.times[.fajr]?.addingTimeInterval(-360))
         XCTAssertEqual(before(.fajr, prefs)?.body, "تبقّى 6 دقائق على الأذان.")
-        for prayer in [WaqarPrayer.dhuhr, .asr, .maghrib, .isha] {
+        XCTAssertEqual(before(.asr, prefs)?.date, day.times[.asr]?.addingTimeInterval(-1200))
+        XCTAssertEqual(before(.asr, prefs)?.body, "تبقّى 20 دقيقة على الأذان.")
+        for prayer in [WaqarPrayer.dhuhr, .maghrib, .isha] {
             XCTAssertEqual(before(prayer, prefs)?.date, day.times[prayer]?.addingTimeInterval(-600), "\(prayer)")
         }
     }

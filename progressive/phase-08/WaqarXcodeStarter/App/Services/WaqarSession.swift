@@ -11,9 +11,13 @@ import WaqarQuranCore
 /// reminders have no default hour: they stay unscheduled until the user picks one.
 struct WaqarReminderOptions: Codable, Equatable {
     var minutesBeforeAdhan = 10
-    /// Its own time before Fajr (owner, 2026-12-06); nil follows `minutesBeforeAdhan`. Optional, so
-    /// options saved before it existed still decode.
-    var minutesBeforeFajr: Int?
+    /// D188: each prayer's own time before its adhan, by `WaqarPrayer.rawValue`; a prayer that is
+    /// not in it follows `minutesBeforeAdhan`. Optional, so options saved before it existed decode.
+    var minutesBeforeByPrayer: [String: Int]?
+
+    func minutesBefore(_ prayer: WaqarPrayer) -> Int {
+        minutesBeforeByPrayer?[prayer.rawValue] ?? minutesBeforeAdhan
+    }
     var minutesAfterAdhan = 10
     var dailyQuranHour: Int?
     var dailyQuranMinute: Int?
@@ -657,7 +661,8 @@ final class WaqarSession: ObservableObject {
         prefs.enabledKinds = enabledNoticeKinds.subtracting([.afterPrayer])
         prefs.includeCityName = false
         prefs.preAdhanMinutes = reminderOptions.minutesBeforeAdhan
-        prefs.preFajrMinutes = reminderOptions.minutesBeforeFajr
+        prefs.preAdhanMinutesByPrayer = Dictionary(uniqueKeysWithValues: (reminderOptions.minutesBeforeByPrayer ?? [:])
+            .compactMap { key, value in WaqarPrayer(rawValue: key).map { ($0, value) } })
         prefs.afterAdhanMinutes = reminderOptions.minutesAfterAdhan
         prefs.iqamaRules = iqamaRules
         prefs.dailyQuranHour = reminderOptions.dailyQuranHour
