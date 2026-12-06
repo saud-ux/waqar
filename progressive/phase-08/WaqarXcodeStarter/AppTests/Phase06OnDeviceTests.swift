@@ -194,12 +194,17 @@ final class CityCatalogOnDeviceTests: XCTestCase {
     func testBundledCityListLoadsAndEveryZoneIsKnownToIOS() throws {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "waqar_cities", withExtension: "json"))
         let catalog = try WaqarCityCatalog(data: Data(contentsOf: url))
-        XCTAssertGreaterThanOrEqual(catalog.cities.count, 3000, "every Saudi town and village (D67)")
+        XCTAssertGreaterThanOrEqual(catalog.cities.count, 3000, "every Saudi town and village (D67) plus the Gulf (D186)")
         XCTAssertEqual(catalog.rejectedCount, 0)
-        XCTAssertTrue(catalog.cities.allSatisfy { $0.countryCode == "SA" })
+        XCTAssertEqual(Set(catalog.cities.map(\.countryCode)), ["SA", "AE", "QA", "KW", "BH"], "Saudi Arabia and the Gulf (D186)")
         XCTAssertTrue(catalog.cities.allSatisfy { TimeZone(identifier: $0.timeZoneIdentifier) != nil })
         XCTAssertEqual(catalog.search("الرياض").first?.timeZoneIdentifier, "Asia/Riyadh")
         XCTAssertEqual(catalog.search("ابها").first?.countryCode, "SA", "hamza folding finds أبها")
+        // D186: a city in each Gulf state loads with its own country's time zone.
+        XCTAssertEqual(catalog.search("دبي").first?.timeZoneIdentifier, "Asia/Dubai", "Dubai (AE)")
+        XCTAssertEqual(catalog.search("الدوحة").first?.timeZoneIdentifier, "Asia/Qatar", "Doha (QA)")
+        XCTAssertEqual(catalog.search("المنامة").first?.timeZoneIdentifier, "Asia/Bahrain", "Manama (BH)")
+        XCTAssertEqual(catalog.search("الكويت").first?.timeZoneIdentifier, "Asia/Kuwait", "Kuwait City (KW)")
         XCTAssertTrue(catalog.search("Rabat").isEmpty, "the picker never lists Moroccan places (D147)")
     }
 

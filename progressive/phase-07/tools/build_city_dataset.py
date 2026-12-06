@@ -3,10 +3,12 @@
 
     python -X utf8 progressive/phase-07/tools/build_city_dataset.py <geonames-dir> [--fetch-wikidata]
 
-Saudi Arabia only (owner, 2026-11-19, D67). Places, coordinates and time zones: GeoNames
-(CC BY 4.0). Download these from https://download.geonames.org/export/dump/ into <geonames-dir>
-(never committed): SA.zip, countryInfo.txt, admin1CodesASCII.txt, and alternatenames/SA.zip saved
-as alternateNamesSA.zip
+Saudi Arabia plus the Gulf states Bahrain, the UAE, Qatar and Kuwait (owner, 2026-12-06, D186,
+extending the Saudi-only D67 of 2026-11-19). Every populated place GeoNames lists in each country
+is bundled. Places, coordinates and time zones: GeoNames (CC BY 4.0). Download these from
+https://download.geonames.org/export/dump/ into <geonames-dir> (never committed): SA.zip, AE.zip,
+QA.zip, KW.zip, BH.zip, countryInfo.txt, admin1CodesASCII.txt, and alternatenames/<CC>.zip for each
+of those countries saved as alternateNames<CC>.zip (e.g. alternatenames/SA.zip -> alternateNamesSA.zip)
 
 Arabic display names, in this order:
   1. a GeoNames alternate name tagged "ar" (preferred first; historic and colloquial excluded);
@@ -24,7 +26,8 @@ coverage. None of its data is bundled.
 
 Selection: every Saudi populated place in GeoNames (cities, towns and villages; never districts,
 historical, abandoned or destroyed places), plus the GeoNames match of each KACST entry (same Arabic
-name or English transliteration within 25 km). No other country is included.
+name or English transliteration within 25 km). The same populated-place rule is applied to each Gulf
+country (D186); KACST matching is Saudi only. No other country is included in the picker.
 
 Output: App/Resources/Cities/waqar_cities.json + docs/content/CITY_DATASET_REPORT.md
 """
@@ -51,6 +54,11 @@ WIKIDATA_CACHE = ROOT / "progressive/phase-07/reference/wikidata_ar_labels.json"
 WIKIDATA_ENDPOINT = "https://query.wikidata.org/sparql"
 GCC = {"AE": "Asia/Dubai", "KW": "Asia/Kuwait", "QA": "Asia/Qatar", "BH": "Asia/Bahrain", "OM": "Asia/Muscat"}
 SA_ZONE = "Asia/Riyadh"
+# Countries whose populated places are bundled in the manual city picker: Saudi Arabia (every place,
+# D67) plus the Gulf states the owner added on 2026-12-06 (D186): the UAE, Qatar, Kuwait and Bahrain.
+# Oman is intentionally left out. Each Gulf country has a single IANA time zone (see GCC above).
+GULF_COUNTRIES = ["AE", "QA", "KW", "BH"]
+PICKER_COUNTRIES = ["SA"] + GULF_COUNTRIES
 INTERNATIONAL_MIN_POPULATION = 500_000
 SEATS = {"PPLC", "PPLA", "PPLA2", "PPLA3"}
 SKIP_CODES = {"PPLX", "PPLH", "PPLQ", "PPLW"}  # sections, historical, abandoned, destroyed
@@ -228,7 +236,8 @@ def main() -> int:
         print(__doc__)
         return 2
     src = Path(args[0])
-    files = ["SA.zip", "countryInfo.txt", "admin1CodesASCII.txt", "alternateNamesSA.zip"]
+    files = ([f"{cc}.zip" for cc in PICKER_COUNTRIES] + ["countryInfo.txt", "admin1CodesASCII.txt"]
+             + [f"alternateNames{cc}.zip" for cc in PICKER_COUNTRIES])
     checksums = {f: sha256(src / f) for f in files}
 
     countries = {}
@@ -251,7 +260,7 @@ def main() -> int:
             selected[row["geonameid"]] = row
             reasons[reason] += 1
 
-    for cc in ["SA"]:
+    for cc in PICKER_COUNTRIES:
         for r in read_dump(src / f"{cc}.zip", f"{cc}.txt"):
             # Candidates for matching the official KACST list: populated places (including city
             # districts, PPLX) and governorates (ADM2), but never historical or abandoned places.
@@ -262,7 +271,7 @@ def main() -> int:
                 continue
             if r["feature_code"] == "PPLX":   # a district of a city, not a place of its own
                 continue
-            take(r, "saudi")
+            take(r, "saudi" if cc == "SA" else "gulf")
 
     country_of = {r["geonameid"]: r["country_code"] for r in list(selected.values()) + saudi_pool}
     wanted = set(country_of) | {c["geonameid"] for c in countries.values()} | {a["geonameid"] for a in admin1.values()}
@@ -272,6 +281,8 @@ def main() -> int:
         fetch_wikidata({r["geonameid"] for r in saudi_pool if r["feature_code"] in ("ADM2", "PPLX")}, merge=True)
     if "--fetch-wikidata-missing" in sys.argv:   # every selected place with no cached label yet
         fetch_wikidata(wanted, merge=True)
+    if "--fetch-wikidata-gulf" in sys.argv:   # only Gulf (D186) IDs: leaves the Saudi labels untouched
+        fetch_wikidata({g for g, r in selected.items() if r["country_code"] in GULF_COUNTRIES}, merge=True)
     wikidata = json.loads(WIKIDATA_CACHE.read_text(encoding="utf-8")) if WIKIDATA_CACHE.exists() else {"labels": {}}
     nearby = {}
 
@@ -279,15 +290,16 @@ def main() -> int:
         return [r["name"], r["asciiname"]] + [n for n in r["alternatenames"].split(",") if n and not ARABIC.search(n)]
 
     geonames_ar = defaultdict(list)
-    with zipfile.ZipFile(src / "alternateNamesSA.zip") as z, z.open("SA.txt") as raw:
-        for line in io.TextIOWrapper(raw, encoding="utf-8"):
-            f = line.rstrip("\n").split("\t")
-            if len(f) < 8 or f[2] not in ("ar", "") or f[1] not in wanted or f[6] == "1" or f[7] == "1":
-                continue
-            name = clean_arabic(f[3])
-            if name:
-                tier = (0 if f[4] == "1" else 1) if f[2] == "ar" else 3
-                geonames_ar[f[1]].append((tier, int(f[0]), name))
+    for cc in PICKER_COUNTRIES:
+        with zipfile.ZipFile(src / f"alternateNames{cc}.zip") as z, z.open(f"{cc}.txt") as raw:
+            for line in io.TextIOWrapper(raw, encoding="utf-8"):
+                f = line.rstrip("\n").split("\t")
+                if len(f) < 8 or f[2] not in ("ar", "") or f[1] not in wanted or f[6] == "1" or f[7] == "1":
+                    continue
+                name = clean_arabic(f[3])
+                if name:
+                    tier = (0 if f[4] == "1" else 1) if f[2] == "ar" else 3
+                    geonames_ar[f[1]].append((tier, int(f[0]), name))
 
     def candidates(gid):
         """[(tier, name, source)] in priority order: g = GeoNames ar, w = Wikidata, u = GeoNames untagged."""
@@ -309,10 +321,15 @@ def main() -> int:
         if not c:
             return ("", "")
         name = c[0][1]
-        # A Wikidata label sometimes names the governorate item ("محافظة رابغ"); a populated place
-        # shows the town's own name, so that administrative prefix is dropped for places only.
-        if place and name.startswith("محافظة ") and len(name) > 7:
-            name = name[len("محافظة "):]
+        # A name sometimes carries an administrative prefix: a Wikidata label naming the governorate
+        # item ("محافظة رابغ"), or, in the UAE only, a GeoNames label naming the emirate ("إمارة
+        # الشارقة"). A populated place shows the town's own name, so that prefix is dropped for places
+        # only. In Saudi Arabia «إمارة …» is part of some places' own names and is kept (D186).
+        prefixes = ("محافظة ", "إمارة ") if country_of.get(gid) == "AE" else ("محافظة ",)
+        for prefix in prefixes:
+            if place and name.startswith(prefix) and len(name) > len(prefix):
+                name = name[len(prefix):]
+                break
         return (name, c[0][2])
 
     kacst_report = []
@@ -416,7 +433,7 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
          "Bundled file: `App/Resources/Cities/waqar_cities.json`.", "",
          "## Sources and licences", "",
          "| Data | Source | Licence | Version / retrieved |", "|---|---|---|---|",
-         "| Places, coordinates, time zones, English names, most Arabic names | GeoNames, https://www.geonames.org | CC BY 4.0, attribution required (GeoNames `readme.txt`) | daily dump of 2026-10-26 |",
+         "| Places, coordinates, time zones, English names, most Arabic names | GeoNames, https://www.geonames.org | CC BY 4.0, attribution required (GeoNames `readme.txt`) | daily dump of 2026-12-06 |",
          f"| Arabic labels missing from GeoNames | Wikidata, items linked by GeoNames ID (P1566) | CC0 1.0 | {', '.join(wikidata.get('retrievals') or [str(wikidata.get('retrieved_utc'))])} (cached in `progressive/phase-07/reference/wikidata_ar_labels.json`) |",
          f"| Arabic labels for Saudi places still without one | Wikidata items in Saudi Arabia within {NEARBY_RADIUS_KM} km whose English label equals the GeoNames transliteration (both required) | CC0 1.0 | cached in `progressive/phase-07/reference/wikidata_ar_nearby.json` |",
          "",
@@ -426,7 +443,7 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
     L += [f"| `{f}` | `{h}` |" for f, h in checksums.items()]
     L += ["", "## Contents", "",
           f"- **Size:** {n} places in {len(payload['countries'])} countries; {len(payload['zones'])} IANA time zones.",
-          "- **Per country:** " + ", ".join(f"{cc} {by_country[cc]}" for cc in ["SA", "AE", "KW", "QA", "BH", "OM"]) + ".",
+          "- **Per country:** " + ", ".join(f"{cc} {by_country[cc]}" for cc in payload["countries"]) + ".",
           f"- **Selection:** {dict(reasons)}.",
           f"- **Arabic name source:** GeoNames `ar` {sources['g']}, Wikidata by GeoNames ID {sources['w']}, Wikidata by location + English name {sources['n']}, GeoNames untagged (Arab League) {sources['u']}, owner review (D94) {sources['o']}.",
           f"- **No Arabic name:** {sources['none']} places show the English name.",
@@ -461,10 +478,13 @@ def write_report(payload, checksums, by_country, sources, duplicates, kacst, mat
     L += ["", "## Owner review", "",
           "- The Arabic names come from GeoNames and Wikidata contributors; a native-speaker review is recommended before",
           "  public release.",
-          "- These Saudi places have no Arabic name in either source, so they show the English name. An owner-reviewed",
-          "  Arabic list could fill them; no names were invented:",
-          "  " + ", ".join(c[2] for c in payload["cities"] if c[3] == "SA" and not c[1]) + ".",
-          "- Searching never changes displayed names: normalization applies only to search keys.", ""]
+          "- These places have no Arabic name in either source, so they show the English name. An owner-reviewed",
+          "  Arabic list could fill them; no names were invented:"]
+    for cc in payload["countries"]:
+        unnamed = [c[2] for c in payload["cities"] if c[3] == cc and not c[1]]
+        if unnamed:
+            L.append(f"  - **{cc}** ({len(unnamed)}): " + ", ".join(unnamed) + ".")
+    L += ["- Searching never changes displayed names: normalization applies only to search keys.", ""]
     REPORT.write_text("\n".join(L), encoding="utf-8", newline="\n")
 
 

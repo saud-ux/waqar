@@ -115,10 +115,10 @@ struct CityPickerView: View {
         return Set(seen.filter { $0.value > 1 }.keys)
     }
 
-    /// Before typing: the largest Saudi cities, then the largest city of each GCC country.
+    /// Before typing: the largest Saudi cities, then the largest city of each Gulf country (D186).
     private func suggestions(_ catalog: WaqarCityCatalog) -> [WaqarCity] {
         let saudi = catalog.cities.filter { $0.countryCode == "SA" }.sorted { $0.population > $1.population }.prefix(12)
-        let gulf = ["AE", "KW", "QA", "BH", "OM"].compactMap { code in
+        let gulf = ["AE", "QA", "KW", "BH"].compactMap { code in
             catalog.cities.filter { $0.countryCode == code }.max { $0.population < $1.population }
         }
         return Array(saudi) + gulf

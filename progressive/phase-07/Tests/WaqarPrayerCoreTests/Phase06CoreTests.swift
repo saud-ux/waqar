@@ -168,13 +168,20 @@ final class Phase06CoreTests: XCTestCase {
         return try WaqarCityCatalog(data: Data(contentsOf: url))
     }
 
-    /// D67: Saudi Arabia only, every populated place GeoNames lists there (towns and villages).
-    func testBundledDatasetIsEverySaudiPlaceAndNothingElse() throws {
+    /// D186 (extending D67): Saudi Arabia plus the Gulf states Bahrain, the UAE, Qatar and Kuwait,
+    /// every populated place GeoNames lists in each (towns and villages). Each country uses its own
+    /// single IANA time zone; no other country is in the picker.
+    func testBundledDatasetIsSaudiArabiaAndTheGulf() throws {
         let catalog = try bundledCatalog()
         XCTAssertGreaterThanOrEqual(catalog.cities.count, 3000)
         XCTAssertEqual(catalog.rejectedCount, 0, "every time zone and coordinate is valid on this platform")
-        XCTAssertEqual(Set(catalog.cities.map(\.countryCode)), ["SA"])
-        XCTAssertTrue(catalog.cities.allSatisfy { $0.timeZoneIdentifier == "Asia/Riyadh" })
+        XCTAssertEqual(Set(catalog.cities.map(\.countryCode)), ["SA", "AE", "QA", "KW", "BH"])
+        let zoneOfCountry = ["SA": "Asia/Riyadh", "AE": "Asia/Dubai", "QA": "Asia/Qatar",
+                             "KW": "Asia/Kuwait", "BH": "Asia/Bahrain"]
+        XCTAssertTrue(catalog.cities.allSatisfy { $0.timeZoneIdentifier == zoneOfCountry[$0.countryCode] },
+                      "every place uses its own country's single zone")
+        // Saudi Arabia stays by far the largest list; the Gulf is additive.
+        XCTAssertGreaterThan(catalog.cities.filter { $0.countryCode == "SA" }.count, 3000)
         XCTAssertFalse(catalog.attribution.isEmpty)
     }
 
@@ -187,8 +194,12 @@ final class Phase06CoreTests: XCTestCase {
         XCTAssertEqual(catalog.search("جده").first?.id, 105343, "ة/ه folding")
         XCTAssertEqual(catalog.search("مكه").first?.id, 104515)
         XCTAssertEqual(catalog.search("Riyadh").first?.id, 108410)
-        XCTAssertTrue(catalog.search("دبي").allSatisfy { $0.countryCode == "SA" }, "no other country is listed")
-        XCTAssertTrue(catalog.search("لندن").isEmpty)
+        // D186: the Gulf is now in the picker. Each capital/major city resolves to its own country.
+        XCTAssertEqual(catalog.search("دبي").first?.id, 292223, "Dubai (AE)")
+        XCTAssertEqual(catalog.search("الدوحة").first?.id, 290030, "Doha (QA)")
+        XCTAssertEqual(catalog.search("المنامة").first?.id, 290340, "Manama (BH)")
+        XCTAssertEqual(catalog.search("الكويت").first?.countryCode, "KW", "Kuwait City")
+        XCTAssertTrue(catalog.search("لندن").isEmpty, "non-picker countries are still excluded")
         let jubail = catalog.search("الجبيل").filter { $0.nameArabic == "الجبيل" }
         XCTAssertEqual(jubail.count, 2, "duplicate names are kept")
         XCTAssertEqual(jubail.first?.id, 109435, "the larger city first")
