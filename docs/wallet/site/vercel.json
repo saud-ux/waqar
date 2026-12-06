@@ -1,0 +1,12 @@
+{
+  "headers": [
+    { "source": "/cards/(.*)\\.pkpass", "headers": [
+      { "key": "Content-Type", "value": "application/vnd.apple.pkpass" },
+      { "key": "Cache-Control", "value": "public, max-age=300" } ] },
+    { "source": "/all.pkpasses", "headers": [
+      { "key": "Content-Type", "value": "application/vnd.apple.pkpasses" },
+      { "key": "Cache-Control", "value": "public, max-age=300" } ] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" } ] }
+  ]
+}
