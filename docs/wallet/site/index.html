@@ -3,63 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F4A3B" id="themeColor">
+<meta name="theme-color" content="#FAF9F5" id="themeColor">
 <meta name="description" content="سبع بطاقات أذكار من تطبيق وقار، تضيفها إلى Apple Wallet في الآيفون.">
 <title>بطاقات وقار للمحفظة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* D187, design «ب٢ · شاشة لكل بطاقة» (owner, 2026-12-06).
+/* D187, the cards page as a Wallet stack (owner, 2026-12-06: «ودي يكون عرضهن كذا، شكله نظيف ومرتب»).
    VOICE everyday, warm
-   IDEA each card brings its own colour to the whole screen, one screen per card, like stories
-   PICTURE the real cards, large, on a field of their colour
-   COLOUR the seven card colours as full-bleed fields; Waqar forest for the opening screen
-   TYPE Noto Kufi Arabic for titles + IBM Plex Sans Arabic for text (the app's faces)
-   LAYOUT an opening screen with a fan of three cards and «أضف السبع», then one screen per card */
-:root{color-scheme:dark}
+   IDEA the seven cards stacked as Wallet shows them: each shows its name band, the one in front opens whole
+   PICTURE the real cards; nothing else competes with them
+   COLOUR a quiet light page so the card colours carry it; Apple's black add button
+   TYPE Noto Kufi Arabic for the title + IBM Plex Sans Arabic for text (the app's faces)
+   LAYOUT one centred column: title, the stack, the open card's name and button, then «add all seven» */
+:root{--page:#FAF9F5;--ink:#22392D;--muted:#6E7A70;--rule:#E4E2D8;--green:#0A5D4D}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
-body{background:#1F4A3B;color:#fff;font:16px/1.6 "IBM Plex Sans Arabic",-apple-system,"SF Arabic",Tahoma,sans-serif;overflow:hidden}
+html{background:var(--page)}
+body{margin:0;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",-apple-system,"SF Arabic",Tahoma,sans-serif;transition:background-color .5s}
 h1,h2{font-family:"Noto Kufi Arabic","SF Arabic",Tahoma,sans-serif;font-weight:700;margin:0;text-wrap:balance}
-a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px/1 "Noto Kufi Arabic",Tahoma,sans-serif}
-.brand svg{width:36px;height:36px;flex:none}
-.wallet{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#000;color:#fff;font:600 16px/1 -apple-system,"SF Pro","IBM Plex Sans Arabic",sans-serif;text-decoration:none;white-space:nowrap}
+a:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+main{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font:700 18px/1 "Noto Kufi Arabic",Tahoma,sans-serif}
+.brand svg{width:34px;height:34px;flex:none}
+.top small{color:var(--muted);font-size:14px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.3;margin:22px 0 4px}
+.lead{margin:0 0 20px;color:var(--muted)}
+
+/* the stack */
+.stack{position:relative;container-type:inline-size;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.stack button{all:unset;position:absolute;inset-inline:0;top:0;cursor:pointer;border-radius:5.6cqw;transition:top .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+.stack button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.stack img{display:block;width:100%;aspect-ratio:720/452;border-radius:5.6cqw;box-shadow:0 -1px 0 rgba(255,255,255,.18) inset,0 -6px 14px -8px rgba(20,30,25,.35)}
+.stack button.front img{box-shadow:0 18px 40px -12px rgba(20,30,25,.45)}
+.stack button:not(.front):hover{transform:translateY(-4px)}
+.tick{position:absolute;top:3.4cqw;inset-inline-end:31%;display:none;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--green);font:600 12px/1.6 inherit;font-family:inherit}
+
+/* the open card */
+.info{text-align:center;margin-top:22px}
+.info h2{font-size:24px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.now{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;background:#E2EDE8;color:var(--green);font:600 13px/1.6 "IBM Plex Sans Arabic",sans-serif}
+.now::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.when{display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin:2px 0 16px}
+.when svg{width:15px;height:15px}
+.row{display:flex;gap:10px}
+.wallet{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:12px;background:#000;color:#fff;font:600 16px/1 -apple-system,"SF Pro","IBM Plex Sans Arabic",sans-serif;text-decoration:none;white-space:nowrap}
 .wallet svg{width:26px;height:20px;flex:none}
-.now{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.18);font:600 13px/1.6 "IBM Plex Sans Arabic",sans-serif;vertical-align:middle}
-.now::before{content:"";width:7px;height:7px;border-radius:50%;background:#9BF0CC}
-.scroller{height:100svh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
-.scroller::-webkit-scrollbar{display:none}
-section{height:100svh;scroll-snap-align:start;scroll-snap-stop:always;background:var(--d);color:#fff;display:grid;grid-template-rows:auto 1fr auto;padding:max(18px,env(safe-area-inset-top)) max(5vw,16px) max(22px,env(safe-area-inset-bottom));position:relative;overflow:hidden}
-section::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 40%,rgba(255,255,255,.18),transparent 65%);pointer-events:none}
-.hd{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hd small{opacity:.8;font-size:14px;white-space:nowrap}
-.mid{position:relative;display:grid;place-items:center;gap:16px;align-content:center;text-align:center}
-.mid>img{width:min(520px,100%);aspect-ratio:720/452;border-radius:20px;box-shadow:0 26px 50px rgba(0,0,0,.4)}
-.mid h2{font-size:clamp(26px,4vw,38px)}
-.mid p{margin:-10px 0 0;opacity:.86}
-.ft{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;opacity:.85;font-size:14px;text-align:center}
-.ft svg{width:16px;height:16px;animation:bob 1.8s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(4px)}}
-.rail{position:fixed;inset-inline-start:max(10px,1.5vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:20}
-.rail button{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:transparent;cursor:pointer;padding:0}
-.rail button.on{background:#fff;height:26px;border-radius:6px}
-.intro .mid{gap:14px}
-.intro h1{font-size:clamp(32px,6vw,56px);line-height:1.2}
-.fan{position:relative;width:min(420px,86%);aspect-ratio:1.5;margin:8px auto}
-.fan img{position:absolute;inset:0;margin:auto;width:70%;height:auto;border-radius:14px;box-shadow:0 18px 36px rgba(0,0,0,.35)}
-.fan img:nth-child(1){transform:rotate(-12deg) translateX(-24%)}
-.fan img:nth-child(2){transform:rotate(12deg) translateX(24%)}
+.share{width:52px;height:52px;flex:none;border-radius:12px;border:1px solid var(--rule);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.share svg{width:20px;height:20px}
+.all{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.all svg{width:22px;height:17px}
+.hint{color:var(--muted);font-size:13.5px;text-align:center;margin:14px 0 0}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:var(--muted);font-size:13.5px}
+
+/* colour mode: the page takes the open card's colour */
+body.tint{color:#fff}
+body.tint .top small,body.tint .lead,body.tint .when,body.tint .hint,body.tint footer{color:rgba(255,255,255,.78)}
+body.tint .now{background:rgba(255,255,255,.18);color:#fff}
+body.tint .now::before{background:#9BF0CC}
+body.tint .share,body.tint .all{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+body.tint footer{border-color:rgba(255,255,255,.2)}
+body.tint .stack button.front img{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 18px 40px -12px rgba(0,0,0,.5)}
+
 .toast{position:fixed;inset-inline:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;padding:12px 16px;border-radius:14px;background:#111;color:#fff;text-align:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:none}
-@media(max-width:600px){.wallet{width:100%}.rail{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.scroller{scroll-behavior:auto}}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="scroller" id="scroller"></main>
-<nav class="rail" id="rail" aria-label="البطاقات"></nav>
+<main>
+  <div class="top"><div class="brand"><span id="logo"></span>وقار</div><small>7 بطاقات</small></div>
+  <h1>أذكارك في محفظة الآيفون</h1>
+  <p class="lead">اضغط أي بطاقة تطلع قدّام، وأضفها لمحفظتك.</p>
+  <div class="stack" id="stack" aria-label="البطاقات"></div>
+  <div class="info" aria-live="polite">
+    <h2 id="name"></h2>
+    <div><span class="when" id="when"></span></div>
+    <div class="row"><a class="wallet" id="add" href="#">WALLET<span>إضافة إلى Apple Wallet</span></a><button class="share" type="button" id="share" aria-label="أرسل رابط البطاقة"></button></div>
+    <a class="all" href="all.pkpasses" data-get="all" id="all">أضف البطاقات السبع مرة وحدة</a>
+    <p class="hint">مجانية · ما تجمع أي بيانات عنك</p>
+  </div>
+  <footer><span>من تطبيق وقار</span><span>waqar-cards.vercel.app</span></footer>
+</main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -72,57 +99,79 @@ section::before{content:"";position:absolute;inset:0;background:radial-gradient(
     { id: 'home', name: 'دعاء الخروج', when: 'إذا خرجت من البيت', col: '#555d8e' },
     { id: 'qadr', name: 'دعاء ليلة القدر', when: 'في العشر الأواخر من رمضان', col: '#af8a15' }
   ];
-  const FOREST = '#1F4A3B';
+  const PAGE = '#FAF9F5';
   const $ = id => document.getElementById(id);
   const WALLET = '<svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3.5" fill="#fff"/><rect x="1" y="1" width="24" height="6" rx="3" fill="#3BB0E6"/><rect x="1" y="5" width="24" height="5" fill="#F7B500"/><rect x="1" y="8.5" width="24" height="5" fill="#34C759"/><rect x="1" y="12" width="24" height="7" rx="3" fill="#E5463F"/></svg>';
-  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F8F6EF"/><path d="M11 31V18a9 9 0 0 1 18 0v13" fill="none" stroke="#1F4A3B" stroke-width="2.2"/><path d="M15 31V19a5 5 0 0 1 10 0v12" fill="none" stroke="#C9AE74" stroke-width="1.8"/></svg>';
-  const DOWN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
+  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F8F6EF" stroke="#E1DED2"/><path d="M11 31V18a9 9 0 0 1 18 0v13" fill="none" stroke="#1F4A3B" stroke-width="2.2"/><path d="M15 31V19a5 5 0 0 1 10 0v12" fill="none" stroke="#C9AE74" stroke-width="1.8"/></svg>';
+  const CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
+  const SHARE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6"/><path d="M6 9H4.5v8.5h11V9H14"/></svg>';
+  $('logo').outerHTML = LOGO;
+  $('add').innerHTML = WALLET + '<span>إضافة إلى Apple Wallet</span>';
+  $('share').innerHTML = SHARE;
+  $('all').innerHTML = WALLET + 'أضف البطاقات السبع مرة وحدة';
+
   // The same windows as the app's «الحين» line (D185): morning, evening, before sleep, else Ayat al-Kursi.
   const h = new Date().getHours();
   const nowId = h >= 4 && h < 11 ? 'morning' : h >= 15 && h < 20 ? 'evening' : h >= 21 || h < 4 ? 'sleep' : 'kursi';
-  const brand = `<div class="brand">${LOGO}وقار</div>`;
+  const start = CARDS.find(c => '#' + c.id === location.hash) || CARDS.find(c => c.id === nowId);
 
-  const sc = $('scroller');
-  sc.innerHTML = `<section class="intro" style="--d:${FOREST}" id="top" aria-label="البداية"><div class="hd">${brand}<small>7 بطاقات</small></div>
-    <div class="mid"><div class="fan">${['evening', 'morning', 'kursi'].map(id => `<img src="cards/${id}.webp" alt="">`).join('')}</div><h1>أذكارك في محفظة الآيفون</h1><a class="wallet" href="all.pkpasses" data-get="all">${WALLET}<span>أضف السبع إلى Apple Wallet</span></a></div>
-    <div class="ft">${DOWN}انزل تشوف كل بطاقة</div></section>` +
-    CARDS.map((c, i) => `<section style="--d:${c.col}" id="${c.id}" aria-label="${c.name}"><div class="hd">${brand}<small>${i + 1} من 7</small></div>
-    <div class="mid"><img src="cards/${c.id}.webp" alt="بطاقة ${c.name}" loading="lazy"><h2>${c.name}${c.id === nowId ? ' <span class="now">الحين</span>' : ''}</h2><p>${c.when}</p><a class="wallet" href="cards/${c.id}.pkpass" data-get="${c.id}">${WALLET}<span>إضافة إلى Apple Wallet</span></a></div>
-    <div class="ft">${i < 6 ? DOWN + CARDS[i + 1].name : 'من تطبيق وقار · مجانية · ما تجمع أي بيانات عنك'}</div></section>`).join('');
-
-  const secs = [...sc.children];
-  $('rail').innerHTML = ['البداية', ...CARDS.map(c => c.name)].map((n, i) => `<button type="button" data-k="${i}" aria-label="${n}"></button>`).join('');
-  const rail = [...$('rail').children];
-  // The screen in view lights its dot and tints Safari's bar with its colour.
-  const watch = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const k = secs.indexOf(e.target);
-    rail.forEach((b, i) => b.classList.toggle('on', i === k));
-    $('themeColor').content = k ? CARDS[k - 1].col : FOREST;
-    document.body.style.background = k ? CARDS[k - 1].col : FOREST;
-  }), { root: sc, threshold: 0.6 });
-  secs.forEach(s => watch.observe(s));
-  $('rail').addEventListener('click', e => { const b = e.target.closest('button'); if (b) secs[+b.dataset.k].scrollIntoView({ behavior: 'smooth' }); });
-  addEventListener('keydown', e => {
-    const k = rail.findIndex(b => b.classList.contains('on'));
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); secs[Math.min(7, k + 1)].scrollIntoView({ behavior: 'smooth' }); }
-    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); secs[Math.max(0, k - 1)].scrollIntoView({ behavior: 'smooth' }); }
+  // Wallet order: the card in front is last, the others keep their order above it.
+  let order = [...CARDS.filter(c => c !== start), start];
+  const stack = $('stack');
+  stack.innerHTML = CARDS.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.name}"><img src="cards/${c.id}.webp" alt="بطاقة ${c.name}"></button>`).join('');
+  const BAND = 14.6;   // the visible name band of a card behind, in % of the width
+  const CARD = 62.78;  // a whole card, 452/720 of the width
+  const place = () => {
+    const w = stack.clientWidth;
+    order.forEach((c, i) => {
+      const b = stack.querySelector(`[data-id="${c.id}"]`), front = i === order.length - 1;
+      b.style.top = (i * BAND * w / 100) + 'px'; b.style.zIndex = i + 1;
+      b.classList.toggle('front', front);
+      b.setAttribute('aria-pressed', front);
+    });
+    stack.style.height = ((order.length - 1) * BAND + CARD) * w / 100 + 'px';
+    const c = order[order.length - 1];
+    $('name').innerHTML = c.name + (c.id === nowId ? ' <span class="now">الحين</span>' : '');
+    $('when').innerHTML = CLOCK + c.when;
+    $('add').href = `cards/${c.id}.pkpass`; $('add').dataset.get = c.id;
+    $('add').setAttribute('aria-label', `أضف ${c.name} إلى Apple Wallet`);
+    $('share').dataset.id = c.id;
+    const tint = document.body.classList.contains('tint');
+    document.body.style.backgroundColor = tint ? c.col : '';
+    document.documentElement.style.background = tint ? c.col : PAGE;
+    $('themeColor').content = tint ? c.col : PAGE;
+  };
+  stack.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = CARDS.find(x => x.id === b.dataset.id);
+    if (c === order[order.length - 1]) return;
+    order = [...order.filter(x => x !== c), c]; place();
+    history.replaceState(null, '', '#' + c.id);
+    $('name').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
-  // A link to one card (waqar-cards.vercel.app/#morning) opens on its screen.
-  const target = location.hash && document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView();
+  addEventListener('resize', place);
+  place();
 
+  const toast = $('toast'); let t, ready = false;
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('on'), 2600); };
+  // Each card has its own link (waqar-cards.vercel.app/#morning) that opens with it in front.
+  $('share').addEventListener('click', () => {
+    const c = CARDS.find(x => x.id === $('share').dataset.id), url = `https://waqar-cards.vercel.app/#${c.id}`;
+    const data = { title: `${c.name} في محفظة الآيفون`, url };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => say('نسخت الرابط'), () => say(url));
+    else say(url);
+  });
   // The buttons open the signed passes. Where they are not there yet, a tap says so instead of
   // opening an error page.
-  const toast = $('toast'); let t, ready = false;
   fetch('cards/kursi.pkpass', { method: 'HEAD', cache: 'no-store' }).then(r => { ready = r.ok; }, () => {});
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-get]'); if (!a || ready) return;
     e.preventDefault();
     const c = CARDS.find(x => x.id === a.dataset.get);
-    toast.textContent = (c ? `«${c.name}»: ` : 'البطاقات السبع: ') + 'البطاقات تنزل هنا قريبًا.';
-    toast.classList.add('on'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('on'), 2600);
+    say((c ? `«${c.name}»: ` : 'البطاقات السبع: ') + 'البطاقات تنزل هنا قريبًا.');
   });
+  
 }
 </script>
 </body>
