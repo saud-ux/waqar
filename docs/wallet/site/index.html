@@ -57,9 +57,10 @@ h1{font-size:clamp(26px,7vw,34px);line-height:1.3;margin:22px 0 4px}
 .info h2{font-size:24px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
 .when{display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin:2px 0 16px}
 .when svg{width:15px;height:15px}
-.row{display:flex;gap:10px}
-.wallet{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:12px;background:#000;color:#fff;font:600 16px/1 -apple-system,"SF Pro","IBM Plex Sans Arabic",sans-serif;text-decoration:none;white-space:nowrap}
-.wallet svg{width:26px;height:20px;flex:none}
+.row{display:flex;gap:12px;align-items:center;justify-content:center}
+/* Apple's Arabic «Add to Apple Wallet» badge, unmodified (owner, 2026-12-06) */
+.wallet{flex:none;display:block;line-height:0;border-radius:10px}
+.wallet img{display:block;height:52px;width:auto}
 .share{width:52px;height:52px;flex:none;border-radius:12px;border:1px solid var(--rule);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .share svg{width:20px;height:20px}
 .all{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -97,7 +98,7 @@ footer.simple{align-items:center}
   <div class="info" aria-live="polite">
     <h2 id="name"></h2>
     <div><span class="when" id="when"></span></div>
-    <div class="row"><a class="wallet" id="add" href="#">WALLET<span>إضافة إلى Apple Wallet</span></a><button class="share" type="button" id="share" aria-label="أرسل رابط البطاقة"></button></div>
+    <div class="row"><a class="wallet" id="add" href="#"><img src="add-to-wallet-ar.svg" alt="إضافة إلى Apple Wallet" width="165" height="52"></a><button class="share" type="button" id="share" aria-label="أرسل رابط البطاقة"></button></div>
     <a class="all" href="all.pkpasses" data-get="all" id="all">أضف البطاقات السبع مرة وحدة</a>
   </div>
   <footer class="simple"><button class="tlink" type="button" id="sharePage">SHAREICON شارك الصفحة</button><span>© ٢٠٢٦ وقار</span></footer>
@@ -116,14 +117,12 @@ footer.simple{align-items:center}
   ];
   const PAGE = '#FAF9F5';
   const $ = id => document.getElementById(id);
-  const WALLET = '<svg viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3.5" fill="#fff"/><rect x="1" y="1" width="24" height="6" rx="3" fill="#3BB0E6"/><rect x="1" y="5" width="24" height="5" fill="#F7B500"/><rect x="1" y="8.5" width="24" height="5" fill="#34C759"/><rect x="1" y="12" width="24" height="7" rx="3" fill="#E5463F"/></svg>';
   const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F8F6EF" stroke="#E1DED2"/><path d="M11 31V18a9 9 0 0 1 18 0v13" fill="none" stroke="#1F4A3B" stroke-width="2.2"/><path d="M15 31V19a5 5 0 0 1 10 0v12" fill="none" stroke="#C9AE74" stroke-width="1.8"/></svg>';
   const CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
   const SHARE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6"/><path d="M6 9H4.5v8.5h11V9H14"/></svg>';
   $('logo').outerHTML = LOGO;
-  $('add').innerHTML = WALLET + '<span>إضافة إلى Apple Wallet</span>';
   $('share').innerHTML = SHARE;
-  $('all').innerHTML = WALLET + 'أضف البطاقات السبع مرة وحدة';
+  $('all').textContent = 'أضف البطاقات السبع مرة وحدة';
 
   // The same windows as the app's «الحين» line (D185): morning, evening, before sleep, else Ayat al-Kursi.
   const h = new Date().getHours();
