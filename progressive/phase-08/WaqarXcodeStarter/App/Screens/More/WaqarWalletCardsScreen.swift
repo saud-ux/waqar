@@ -103,6 +103,9 @@ struct WaqarWalletCardsScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .top)
         .frame(height: height, alignment: .top)
+        // The pile under an opened card is a thin edge of each card: clip the stack's bottom so the
+        // last card does not spill over the name and the button. Room is left for the shadows.
+        .mask(Rectangle().padding(.horizontal, -30).padding(.top, -40).padding(.bottom, open == nil ? -40 : 0))
         .background(GeometryReader { geometry in
             Color.clear
                 .onAppear { width = geometry.size.width }
