@@ -72,6 +72,12 @@ public enum WaqarMethodSource: String, Codable, Sendable {
     /// Inside the United Kingdom with no explicit choice: the Moonsighting Committee method, the
     /// closest to the London Unified Prayer Timetable (owner, D179).
     case ukDefault
+    /// Inside Kuwait with no explicit choice: the Kuwait method (Fajr 18°, Isha 17.5°), which matches
+    /// the official Al-Ojeiri calendar within a minute for every prayer all year (owner, D187).
+    case kuwaitDefault
+    /// Inside the UAE with no explicit choice: the UAE (Dubai) method, within 1–2 minutes of the
+    /// official Awqaf timetable for Abu Dhabi and Dubai, Asr 1–3 minutes later (owner, D187).
+    case uaeDefault
 }
 
 public enum WaqarMethodResolution: Equatable, Sendable {
@@ -82,18 +88,22 @@ public enum WaqarMethodResolution: Equatable, Sendable {
 }
 
 /// No worldwide default has been approved by the owner (decision D10, item 6), so outside
-/// Saudi Arabia, Morocco (D147) and the United Kingdom (D179) the user must pick a method. The regional suggestions below are a PROPOSAL shown
+/// Saudi Arabia, Morocco (D147), the United Kingdom (D179), Kuwait and the UAE (D187) the user must pick a method. The regional suggestions below are a PROPOSAL shown
 /// as a hint in the picker; they are never applied silently. See docs/phases/PHASE_06_REPORT.md.
 public enum WaqarMethodPolicy {
     public static let saudiCountryCode = "SA"
     public static let moroccoCountryCode = "MA"
     public static let ukCountryCode = "GB"
+    public static let kuwaitCountryCode = "KW"
+    public static let uaeCountryCode = "AE"
 
     public static func resolve(countryCode: String?, settings: WaqarCalculationSettings) -> WaqarMethodResolution {
         if let chosen = settings.method { return .resolved(chosen, source: .userChoice) }
         if countryCode?.uppercased() == saudiCountryCode { return .resolved(.ummAlQura, source: .saudiDefault) }
         if countryCode?.uppercased() == moroccoCountryCode { return .resolved(.morocco, source: .moroccoDefault) }
         if countryCode?.uppercased() == ukCountryCode { return .resolved(.moonsightingCommittee, source: .ukDefault) }
+        if countryCode?.uppercased() == kuwaitCountryCode { return .resolved(.kuwait, source: .kuwaitDefault) }
+        if countryCode?.uppercased() == uaeCountryCode { return .resolved(.dubai, source: .uaeDefault) }
         return .needsUserChoice(suggested: suggestedMethod(countryCode: countryCode))
     }
 

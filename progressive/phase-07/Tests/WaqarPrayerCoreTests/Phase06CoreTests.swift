@@ -35,7 +35,17 @@ final class Phase06CoreTests: XCTestCase {
     }
 
     func testOutsideSaudiArabiaNoMethodIsAppliedWithoutTheUsersChoice() {
-        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "AE", settings: .init()), .needsUserChoice(suggested: .dubai))
+        // D187: Kuwait and the UAE get their verified methods automatically; Qatar and Bahrain do not.
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "KW", settings: .init()), .resolved(.kuwait, source: .kuwaitDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "kw", settings: .init()), .resolved(.kuwait, source: .kuwaitDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "AE", settings: .init()), .resolved(.dubai, source: .uaeDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "ae", settings: .init()), .resolved(.dubai, source: .uaeDefault))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "AE", settings: .init(method: .ummAlQura)),
+                       .resolved(.ummAlQura, source: .userChoice), "the user's own choice still wins in the UAE")
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "KW", settings: .init(method: .muslimWorldLeague)),
+                       .resolved(.muslimWorldLeague, source: .userChoice), "the user's own choice still wins in Kuwait")
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "QA", settings: .init()), .needsUserChoice(suggested: .qatar))
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "BH", settings: .init()), .needsUserChoice(suggested: .muslimWorldLeague))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: "US", settings: .init()), .needsUserChoice(suggested: .moonsightingCommittee))
         XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: nil, settings: .init()), .needsUserChoice(suggested: nil))
         // D147: Morocco gets the Ministry of Habous method automatically, like Saudi Arabia's Umm al-Qura.

@@ -205,6 +205,13 @@ final class CityCatalogOnDeviceTests: XCTestCase {
         XCTAssertEqual(catalog.search("الدوحة").first?.timeZoneIdentifier, "Asia/Qatar", "Doha (QA)")
         XCTAssertEqual(catalog.search("المنامة").first?.timeZoneIdentifier, "Asia/Bahrain", "Manama (BH)")
         XCTAssertEqual(catalog.search("الكويت").first?.timeZoneIdentifier, "Asia/Kuwait", "Kuwait City (KW)")
+        // D187: choosing a Kuwaiti or Emirati city applies that country's verified method automatically.
+        let kuwaitCity = try XCTUnwrap(catalog.search("الكويت").first)
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: kuwaitCity.countryCode, settings: .init()),
+                       .resolved(.kuwait, source: .kuwaitDefault))
+        let dubai = try XCTUnwrap(catalog.search("دبي").first)
+        XCTAssertEqual(WaqarMethodPolicy.resolve(countryCode: dubai.countryCode, settings: .init()),
+                       .resolved(.dubai, source: .uaeDefault))
         XCTAssertTrue(catalog.search("Rabat").isEmpty, "the picker never lists Moroccan places (D147)")
     }
 

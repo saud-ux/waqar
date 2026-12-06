@@ -840,6 +840,10 @@ struct PrayerAdvancedSettingsView: View {
             return "داخل المغرب تُستخدم طريقة " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
         case .resolved(let method, source: .ukDefault):
             return "داخل المملكة المتحدة تُستخدم طريقة " + method.arabicName + " تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها."
+        case .resolved(let method, source: .kuwaitDefault):
+            return "داخل الكويت تُستخدم طريقة " + method.arabicName + " تلقائيًا، وهي المطابقة لتقويم العجيري المعتمد، ويمكنك تغييرها."
+        case .resolved(let method, source: .uaeDefault):
+            return "داخل الإمارات تُستخدم طريقة " + method.arabicName + " تلقائيًا، وهي الأقرب لمواقيت الهيئة العامة للشؤون الإسلامية والأوقاف، ويمكنك تغييرها."
         case .needsUserChoice:
             return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
         }
