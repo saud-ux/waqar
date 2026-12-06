@@ -3,13 +3,13 @@ import SwiftUI
 import WaqarPresentationCore
 
 /// D187, design «أ المطوّر» (owner, 2026-12-06): the seven cards stacked as in Wallet, the card for
-/// this moment in front under a «الحين» line. Tapping a card opens it at the top, the others fold into
-/// a thin pile under it, and its name, when it is said and Apple's «Add to Apple Wallet» button follow.
-/// Tapping the card or the pile closes it. Cards already in Wallet carry «في محفظتك».
+/// this moment in front (the «الحين» line above them was removed at the owner's request). Tapping a
+/// card opens it at the top, the others fold into a thin pile under it, and its name, when it is said
+/// and Apple's «Add to Apple Wallet» button follow. Tapping the card or the pile closes it. Cards
+/// already in Wallet carry «في محفظتك».
 struct WaqarWalletCardsScreen: View {
     private typealias P = WaqarHorizonPalette
     private static let green = Color(hex: 0x0A5D4D)
-    private let suggestion: (card: WaqarWalletCard, line: String)
 
     @State private var order: [String]
     @State private var open: String?
@@ -22,15 +22,14 @@ struct WaqarWalletCardsScreen: View {
     init() {
         let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
         let suggestion = WaqarWalletPasses.suggestion(for: WaqarLockAdhkar.section(snapshot: snapshot, at: Date()))
-        self.suggestion = suggestion
         _order = State(initialValue: WaqarWalletPasses.cards.map(\.id).filter { $0 != suggestion.card.id } + [suggestion.card.id])
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                nowLine
                 stack
+                    .padding(.top, 4)
                 if let id = open, let card = WaqarWalletPasses.card(id) {
                     openInfo(card)
                 } else {
@@ -58,25 +57,6 @@ struct WaqarWalletCardsScreen: View {
     }
 
     // MARK: - Parts
-
-    private var nowLine: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 5) {
-                Circle().fill(Self.green).frame(width: 7, height: 7)
-                Text("الحين").font(.footnote.weight(.semibold))
-            }
-            .foregroundStyle(Self.green)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(Capsule().fill(Color(hex: 0xE2EDE8)))
-            Text(suggestion.line)
-                .font(.subheadline)
-                .foregroundStyle(P.muted)
-        }
-        .padding(.horizontal, 2)
-        .padding(.bottom, 12)
-        .accessibilityElement(children: .combine)
-    }
 
     private var stack: some View {
         let w = max(width, 1), cardHeight = w * 452 / 720, peek = w * 0.124, slice = w * 0.024
