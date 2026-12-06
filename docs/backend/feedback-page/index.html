@@ -256,6 +256,11 @@ body:not(.signed-in) .chips, body:not(.signed-in) .tools, body:not(.signed-in) #
 .bg-item.off img { opacity: .4 }
 .bg-del { background: none; border: 0; color: var(--problem); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 8px }
 .bg-del.sure { background: var(--problem-soft) }
+.bg-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.bg-kind label { display: block; text-align: center; padding: 8px 6px; border: 1px solid var(--rule); border-radius: 10px; font-size: 14px; cursor: pointer; background: var(--page) }
+.bg-kind input { position: absolute; opacity: 0; pointer-events: none }
+.bg-kind label:has(input:checked) { border-color: var(--forest); background: var(--forest); color: #fff; font-weight: 600 }
+.bg-item select { font: inherit; font-size: 13px; color: var(--ink); background: var(--card, #fff); border: 1px solid var(--rule); border-radius: 8px; padding: 3px 6px; margin-top: 4px }
 .bg-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 10px 0 0 }
 body:not(.signed-in) .bgs { display: none }
 @media (max-width: 420px) { .bg-row2 { grid-template-columns: 1fr } }
@@ -1019,6 +1024,8 @@ body:not(.signed-in) .bgs { display: none }
     var l = el('label', 'bg-check'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!checked;
     l.appendChild(i); l.appendChild(document.createTextNode(label)); return { label: l, input: i };
   }
+  var BG_KINDS = [['waqar', 'ثيم وقار'], ['photos', 'صور عامة']];
+  function bgKindName(k) { return k === 'waqar' ? 'ثيم وقار' : 'صور عامة'; }
   function bgRender(notice, kind) {
     var body = $('bgBody'); body.textContent = '';
     $('bgCount').textContent = bgRows ? (bgRows.length ? bgRows.filter(function (r) { return r.active; }).length + ' ظاهرة' : 'لا توجد') : '';
@@ -1031,25 +1038,32 @@ body:not(.signed-in) .bgs { display: none }
     var fields = el('div', 'bg-fields');
     var rights = bgCheck('الحقوق مؤكدة (أملكها أو مسموح لي)', false);
     var go = el('button', 'btn', 'رفع'); go.type = 'submit'; go.disabled = true;
-    fields.appendChild(el('p', 'bg-hint', 'اللي يشارك يحرّك النص فوق وتحت على الصورة بنفسه.'));
-    [rights.label, go].forEach(function (x) { fields.appendChild(x); });
+    var kinds = el('div', 'bg-kind'), pickedKind = null;
+    kinds.setAttribute('role', 'radiogroup'); kinds.setAttribute('aria-label', 'وين تظهر في التطبيق');
+    BG_KINDS.forEach(function (k) {
+      var l = el('label'), i = document.createElement('input'); i.type = 'radio'; i.name = 'bgKind'; i.value = k[0];
+      i.addEventListener('change', function () { pickedKind = k[0]; go.disabled = !chosen; });
+      l.appendChild(i); l.appendChild(document.createTextNode(k[1])); kinds.appendChild(l);
+    });
+    fields.appendChild(el('p', 'bg-hint', 'وين تظهر في «شارك»؟ واللي يشارك يحرّك النص فوق وتحت بنفسه.'));
+    [kinds, rights.label, go].forEach(function (x) { fields.appendChild(x); });
     form.appendChild(pick); form.appendChild(fields);
     var chosen = null;
     file.addEventListener('change', function () {
       chosen = file.files && file.files[0]; if (!chosen) return;
       var old = pick.querySelector('img'); if (old) { URL.revokeObjectURL(old.src); old.remove(); }
       var im = document.createElement('img'); im.src = URL.createObjectURL(chosen); im.alt = ''; pick.insertBefore(im, file); pickText.hidden = true;
-      go.disabled = false;
+      go.disabled = !pickedKind;
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!chosen) return;
+      if (!chosen || !pickedKind) return;
       var title = 'خلفية ' + new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long' }).format(new Date());
       go.disabled = true; go.textContent = 'يرفع…';
       var path = 'bg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
       var next = (bgRows || []).reduce(function (m, r) { return Math.max(m, r.position || 0); }, 0) + 1;
       bgShrink(chosen).then(function (blob) { return bgUpload(blob, path); }).then(function () {
-        return bgApi('POST', '', { name: title, path: path, position: next, rights_confirmed: rights.input.checked })
+        return bgApi('POST', '', { name: title, path: path, kind: pickedKind, position: next, rights_confirmed: rights.input.checked })
           .catch(function (err) { bgRemovePhoto(path); throw err; });
       }).then(function (back) {
         bgRows = (bgRows || []).concat(back || []);
@@ -1065,6 +1079,15 @@ body:not(.signed-in) .bgs { display: none }
       var li = el('li', 'bg-item' + (r.active ? '' : ' off'));
       var im = document.createElement('img'); im.src = bgPublic(r.path); im.alt = ''; im.loading = 'lazy'; li.appendChild(im);
       var mid = el('div'); mid.appendChild(el('b', null, r.name)); mid.appendChild(el('div', 'meta', r.rights_confirmed ? 'تظهر في App Store وTestFlight' : 'تظهر في TestFlight بس'));
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'القسم');
+      BG_KINDS.forEach(function (k) { var o = document.createElement('option'); o.value = k[0]; o.textContent = k[1]; o.selected = (r.kind || 'photos') === k[0]; sel.appendChild(o); });
+      sel.addEventListener('change', function () {
+        var was = r.kind; sel.disabled = true;
+        bgApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), { kind: sel.value }).then(function (back) {
+          if (back && back[0]) Object.assign(r, back[0]); bgRender();
+        }, function (err) { r.kind = was; bgRender(bgMessage(err)); });
+      });
+      mid.appendChild(sel);
       li.appendChild(mid);
       var ctl = el('div', 'ctl');
       var shown = bgCheck('ظاهرة', r.active), ok = bgCheck('الحقوق مؤكدة', r.rights_confirmed);
@@ -1094,7 +1117,7 @@ body:not(.signed-in) .bgs { display: none }
   function loadBgs() {
     if (!session || bgLoading) return;
     bgLoading = true; bgRender();
-    bgApi('GET', '?select=id,created_at,name,path,layout,ink,position,active,rights_confirmed&order=position.asc,created_at.asc').then(function (list) {
+    bgApi('GET', '?select=id,created_at,name,path,kind,position,active,rights_confirmed&order=position.asc,created_at.asc').then(function (list) {
       bgRows = Array.isArray(list) ? list : []; bgLoading = false; bgRender();
     }, function (err) { bgLoading = false; bgRender(bgMessage(err)); });
   }

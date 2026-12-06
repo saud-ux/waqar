@@ -168,6 +168,7 @@ enum WaqarShareTemplates {
     static func template(for background: WaqarRemoteBackground) -> WaqarShareTemplate {
         let night: UInt32 = 0x0A0C10
         return WaqarShareTemplate(id: "remote-" + background.id, name: background.name,
+                                  group: background.kind == "waqar" ? .waqar : .photos,
                                   veil: [shade(night, 0.3, 0), shade(night, 0.42, 0.5), shade(night, 0.3, 1)],
                                   box: .init(top: 56, bottom: 74, start: 9, end: 9), base: 5.4,
                                   ink: cream, brandInk: cream, brandShadow: true,

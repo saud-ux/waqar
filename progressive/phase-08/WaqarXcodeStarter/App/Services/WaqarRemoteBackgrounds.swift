@@ -16,9 +16,11 @@ struct WaqarRemoteBackground: Codable, Equatable {
     let name: String
     let path: String
     let rightsConfirmed: Bool
+    /// The section of «شارك» the owner put it in: "waqar" is «ثيم وقار», anything else «صور عامة».
+    var kind: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case id, name, path
+        case id, name, path, kind
         case rightsConfirmed = "rights_confirmed"
     }
 
@@ -31,7 +33,7 @@ struct WaqarRemoteBackground: Codable, Equatable {
 enum WaqarRemoteBackgrounds {
     static let base = "https://oirphxkoynjmqwaloexa.supabase.co"
     static let listURL = URL(string: base + "/rest/v1/share_backgrounds"
-        + "?select=id,name,path,rights_confirmed&active=is.true&order=position.asc,created_at.asc")!
+        + "?select=id,name,path,rights_confirmed,kind&active=is.true&order=position.asc,created_at.asc")!
     static func photoURL(_ path: String) -> URL? {
         URL(string: base + "/storage/v1/object/public/share-backgrounds/" + path)
     }

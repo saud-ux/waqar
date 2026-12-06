@@ -78,3 +78,8 @@ create policy "owner deletes backgrounds" on storage.objects
 drop policy if exists "owner lists backgrounds" on storage.objects;
 create policy "owner lists backgrounds" on storage.objects
   for select to authenticated using (bucket_id = 'share-backgrounds' and public.is_waqar_owner());
+
+-- Added the same day: the owner picks the section of «شارك» a photo shows in.
+-- 'waqar' = «ثيم وقار», 'photos' = «صور عامة».
+alter table public.share_backgrounds add column if not exists kind text not null default 'photos'
+  check (kind in ('waqar', 'photos'));
