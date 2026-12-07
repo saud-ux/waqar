@@ -238,3 +238,4 @@ The protected files (`config/`, `13_*`, `14_*`) are not edited to record new dec
 | GitHub | `saud-ux/waqar` (private), environment `testflight` limited to `main` |
 | Existing Actions secrets | `ASC_KEY_ID`, `ASC_ISSUER_ID` (`ASC_PRIVATE_KEY` pending) |
 | Existing Actions variables | `APPLE_TEAM_ID`, `APP_BUNDLE_ID` (= `com.saudux.waqar`) |
+| D194 | 2026-12-07 | صفحة waqarapp.com: زر App Store الرسمي (شارة أبل العربية «حمّله من App Store») يظهر فوق يسار بدل «7 بطاقات»، ويودي مباشرة لصفحة التطبيق https://apps.apple.com/app/id6827076271 (الرابط المختصر من D119). | المالك، 2026-12-07: «ودي تضيف زر يوديك علطول لابل ستور عشان تحمل التطبيق» |
