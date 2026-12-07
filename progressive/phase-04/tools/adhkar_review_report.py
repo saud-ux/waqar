@@ -20,7 +20,7 @@ SECTIONS = [
     ("أدعية متنوعة", {"restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                       "home_entry", "distress", "travel", "iftar", "rain", "food"}),
     ("الرقية الشرعية", {"ruqyah_quran", "ruqyah_sunnah"}),
-    ("أدعية المرض", {"sick_visit", "pain"}),
+    ("أدعية المرض", {"sick_quran", "pain", "sick_wellbeing", "calamity"}),
 ]
 
 

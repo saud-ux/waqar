@@ -23,8 +23,8 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 118)
-        XCTAssertEqual(c.categories.count, 23)
+        XCTAssertEqual(c.entries.count, 120)
+        XCTAssertEqual(c.categories.count, 25)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
         XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
         XCTAssertEqual(counts[.evening], 26)
@@ -33,7 +33,7 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(counts[.mosque], 3)
         XCTAssertEqual(counts[.variousDuas], 19)
         XCTAssertEqual(counts[.ruqyah], 11, "ten passages of the Quran and the prophetic ta'widh (D193)")
-        XCTAssertEqual(counts[.sickness], 4, "two duas for the sick, and «بسم الله» then «أعوذ بالله وقدرته» (D193)")
+        XCTAssertEqual(counts[.sickness], 6, "what the sick person says for themselves (D193)")
     }
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
@@ -46,7 +46,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testQuranPassagesNeedTheOfficialCorpus() throws {
         let c = try catalog()
         let withQuran = c.entries.filter { $0.segments?.contains { $0.quran != nil } == true }
-        XCTAssertEqual(withQuran.count, 25, "15 from Hisn al-Muslim and the 10 ruqyah passages (D193)")
+        XCTAssertEqual(withQuran.count, 26, "15 from Hisn al-Muslim, 10 ruqyah passages and the prayer of Ayyub (D193)")
         XCTAssertTrue(withQuran.allSatisfy { !$0.mayPublish(verifiedQuranCorpus: false) }, "never the site's spelling instead")
         XCTAssertEqual(c.releasedItems(in: .morning, verifiedQuranCorpus: false).count, 21)
     }
@@ -90,15 +90,16 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(x.first { $0.id == "evening" }?.resetBucket, "evening")
     }
     func testSourceRecordedForEveryEntry() throws {
-        let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_visit", "pain"]
-        for item in try catalog().entries where item.categoryId != "ruqyah_quran" {
+        let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"]
+        let quranOnly: Set<String> = ["ruqyah_quran", "sick_quran"]
+        for item in try catalog().entries where !quranOnly.contains(item.categoryId) {
             XCTAssertEqual(item.source.onlineSource, "https://hisnmuslim.com/i/ar/\(item.source.chapterNumber)")
             XCTAssertNotNil(item.source.onlineItemId)
             XCTAssertEqual(item.review.reviewDate, d193.contains(item.categoryId) ? "2026-12-07" : "2026-11-02")
             XCTAssertEqual(item.rights.evidenceUrl, "https://hisnmuslim.com/api/husn.json")
         }
-        // D193: the ruqyah verses are the Quran itself, shown from the official KFGQPC text only.
-        for item in try catalog().entries where item.categoryId == "ruqyah_quran" {
+        // D193: the ruqyah verses and the prayer of Ayyub are the Quran itself, from the official KFGQPC text only.
+        for item in try catalog().entries where quranOnly.contains(item.categoryId) {
             XCTAssertEqual(item.source.chapterNumber, 0)
             XCTAssertNil(item.source.onlineSource)
             XCTAssertEqual(item.rights.evidenceUrl, "https://qurancomplex.gov.sa/quran-dev/")
@@ -115,7 +116,7 @@ final class AdhkarCatalogTests: XCTestCase {
                         "الرقية الشرعية", "أدعية المرض"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 118)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 120)
     }
 
     /// D193: «الرقية الشرعية» and «أدعية المرض», in order, with the counts their sources give.
@@ -129,10 +130,16 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(ruqyah.filter { $0.repeatCount == 3 }.map(\.id), ["RUQYAH_QURAN_112_1", "RUQYAH_QURAN_113_1", "RUQYAH_QURAN_114_1"])
         XCTAssertEqual(c.releasedItems(in: .ruqyah, verifiedQuranCorpus: false).map(\.id), ["RUQYAH_SUNNAH_H146"],
                        "without the official text only the prophetic ta'widh shows")
-        let sickness = c.releasedItems(in: .sickness, verifiedQuranCorpus: false)
-        XCTAssertEqual(sickness.map(\.id), ["SICK_VISIT_H147", "SICK_VISIT_H148", "PAIN_H243_1", "PAIN_H243_2"])
-        XCTAssertEqual(sickness.map(\.repeatCount), [1, 7, 3, 7], "«أن يشفيك» seven times; «بسم الله» three, then seven")
-        XCTAssertEqual(sickness.last?.segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
+        // «أدعية المرض» are said by the sick person for themselves, not for visiting the sick (owner).
+        let sickness = c.releasedItems(in: .sickness, verifiedQuranCorpus: true)
+        XCTAssertEqual(sickness.map(\.id), ["SICK_QURAN_21_83", "PAIN_H243_1", "PAIN_H243_2",
+                                            "SICK_WELLBEING_H82", "SICK_WELLBEING_H84", "CALAMITY_H154"])
+        XCTAssertEqual(sickness.map(\.repeatCount), [1, 3, 7, 3, 1, 1], "«بسم الله» three, then seven; «عافني في بدني» three")
+        XCTAssertEqual(sickness.first?.segments?.compactMap(\.quran), [QuranPassage(surah: 21, fromAyah: 83, toAyah: 83)])
+        XCTAssertEqual(sickness[2].segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
+        XCTAssertEqual(c.releasedItems(in: .sickness, verifiedQuranCorpus: false).count, 5)
+        XCTAssertFalse(c.entries.contains { $0.categoryId == "sick_wellbeing" && ![82, 84].contains($0.source.onlineItemId ?? 0) },
+                       "only the two wellbeing duas of chapter 27")
     }
 
     // MARK: - Recitation-specific source presentation (2026-11-06)

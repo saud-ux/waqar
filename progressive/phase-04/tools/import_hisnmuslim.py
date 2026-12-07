@@ -12,7 +12,7 @@
 * The repetition count follows the site's REPEAT field, except H83 morning/evening: the official\n  government Hisn al-Muslim text explicitly says seven times. This audited override is pinned\n  below rather than silently modifying the generated JSON.
 
 * Owner decision D193 (2026-12-07) adds «الرقية الشرعية» and «أدعية المرض». Their Hisn chapters
-  (48, 49, 124) are not in the API snapshot and hisnmuslim.com could not be reached, so they come
+  (48, 53, 124) are not in the API snapshot and hisnmuslim.com could not be reached, so they come
   from a public mirror of the same data (`data/hisnmuslim_mirror/`, checksummed). The mirror is
   only trusted after it matches every chapter of the API snapshot exactly. The ruqyah verses are
   verse references only (RUQYAH_QURAN), shown from the official KFGQPC text.
@@ -46,7 +46,7 @@ MOIA = "https://ebook.moia.gov.sa/lib/book/77"
 # D193: the sections «الرقية الشرعية» and «أدعية المرض», approved by the owner on 2026-12-07.
 D193_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D193"
 D193_DATE = "2026-12-07"
-D193_CATEGORIES = {"ruqyah_quran", "ruqyah_sunnah", "sick_visit", "pain"}
+D193_CATEGORIES = {"ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"}
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
@@ -75,15 +75,25 @@ CATEGORIES = [
     # D193. Chapter 0: verses of the Quran, not a Hisn chapter.
     ("ruqyah_quran", "آيات الرقية", 0, "other"),
     ("ruqyah_sunnah", "ما يعوذ به الأولاد", 48, "other"),
-    ("sick_visit", "الدعاء للمريض في عيادته", 49, "other"),
+    # «أدعية المرض» are what the sick person says for themselves (owner, 2026-12-07), in this order.
+    ("sick_quran", "دعاء أيوب", 0, "other"),
     ("pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
+    ("sick_wellbeing", "سؤال العافية", 27, "other"),
+    ("calamity", "دعاء من أصيب بمصيبة", 53, "other"),
 ]
 
+# D193: of chapter 27, only the two items that ask for wellbeing («اللهم عافني في بدني…» and
+# «اللهم إني أسألك العفو والعافية…») go in «أدعية المرض»; the rest stay morning and evening adhkar.
+ONLY_ITEMS = {"sick_wellbeing": {82, 84}}
+
 # D193: Hisn chapters read from the checksummed mirror (not in the API snapshot).
-MIRROR_CHAPTERS = {48, 49, 124}
+MIRROR_CHAPTERS = {48, 53, 124}
 
 # D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
 # al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
+# D193: «أدعية المرض» opens with the prayer of Ayyub, the whole verse (Al-Anbiya 83).
+SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام")]
+
 RUQYAH_QURAN = [
     (1, 1, 7, 1, "سورة الفاتحة"),
     (2, 1, 5, 1, "أول سورة البقرة"),
@@ -107,8 +117,7 @@ EVENING_ONLY = {97}
 # Both morning and evening use the same reviewed wording and seven repetitions.
 # Evidence: https://risala.prh.gov.sa/ar/content/51
 REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7,
-                    # D193: the item's own text says «(سبع مرات)»; the REPEAT field says 1.
-                    ("sick_visit", 148): 7}
+}
 # Owner decision D65 (2026-11-19): in the morning and evening adhkar, al-Ikhlas, al-Falaq and
 # an-Nas are three dhikr pages, each read three times as the item says, instead of one page.
 # Each page is «بسم الله الرحمن الرحيم», its surah from the official text, and the item's own
@@ -263,15 +272,15 @@ def approval(cat_id) -> dict:
             "reviewer": D193_REVIEWER if new else REVIEWER, "reviewDate": D193_DATE if new else REVIEW_DATE}
 
 
-def ruqyah_entries() -> list[dict]:
-    """D193: the ruqyah verses as verse references, shown from the official KFGQPC text."""
+def quran_entries(cat_id: str, passages, note: str) -> list[dict]:
+    """D193: verses as verse references only, shown from the official KFGQPC text."""
     made = []
-    for sura, a, b, times, title in RUQYAH_QURAN:
+    for sura, a, b, times, title in passages:
         ref = {"surah": sura, "fromAyah": a, "toAyah": b}
         whole = sura >= 112
         made.append({
-            "id": f"RUQYAH_QURAN_{sura}_{a}",
-            "categoryId": "ruqyah_quran",
+            "id": f"{cat_id.upper()}_{sura}_{a}",
+            "categoryId": cat_id,
             "titleAr": title,
             "bodyAr": None,
             "quranRef": None,
@@ -286,9 +295,9 @@ def ruqyah_entries() -> list[dict]:
                 "onlineSource": None,
                 "onlineItemId": None,
             },
-            "review": approval("ruqyah_quran"),
+            "review": approval(cat_id),
             "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": KFGQPC},
-            "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+            "notes": f"{note} — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
             "publishApproved": True,
         })
     return made
@@ -376,7 +385,10 @@ def main() -> int:
     entries = []
     for cat_id, cat_title, chapter, _ in CATEGORIES:
         if cat_id == "ruqyah_quran":
-            entries.extend(ruqyah_entries())
+            entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
+            continue
+        if cat_id == "sick_quran":
+            entries.extend(quran_entries(cat_id, SICK_QURAN, "دعاء أيوب"))
             continue
         if chapter in MIRROR_CHAPTERS:
             raw = mirrored[chapter]
@@ -385,6 +397,8 @@ def main() -> int:
         chapter_title, items = next(iter(raw.items()))
         for item in items:
             if cat_id == "morning" and item["ID"] in EVENING_ONLY:
+                continue
+            if cat_id in ONLY_ITEMS and int(item["ID"]) not in ONLY_ITEMS[cat_id]:
                 continue
             segments = segments_for(item, surahs, problems)
             refs = [s["quran"] for s in segments if "quran" in s]
@@ -428,7 +442,7 @@ def main() -> int:
                         f"{manifest['fetchedOn']}; approved for publication by the app owner (D16). "
                         "No word-by-word scholarly proofreading is recorded and the site states no "
                         "written licence. Quran passages are shown from the bundled KFGQPC text. "
-                        "Chapters 48, 49 and 124 (owner decision D193) come from a checksummed public "
+                        "Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public "
                         "mirror of the same data, verified identical to the API snapshot."),
         "categories": [{"id": c, "titleAr": t, "hisnChapterNumber": n, "resetBucket": b}
                        for c, t, n, b in CATEGORIES],

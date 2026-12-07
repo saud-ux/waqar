@@ -60,8 +60,9 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
                                    "home_entry", "distress", "travel", "iftar", "rain", "food"]
         // D193: the ruqyah verses (official text), then the prophetic ta'widh (Hisn ch. 48).
         case .ruqyah: return ["ruqyah_quran", "ruqyah_sunnah"]
-        // D193: visiting the sick (Hisn ch. 49) and one who feels pain in the body (ch. 124).
-        case .sickness: return ["sick_visit", "pain"]
+        // D193: what the sick person says for themselves: the prayer of Ayyub (Al-Anbiya 83), the
+        // dua for pain in the body (Hisn ch. 124), asking for wellbeing (ch. 27) and for an affliction (ch. 53).
+        case .sickness: return ["sick_quran", "pain", "sick_wellbeing", "calamity"]
         }
     }
 

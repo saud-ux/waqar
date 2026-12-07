@@ -2,7 +2,7 @@
  "source": "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/adhkar.json",
  "repository": "https://github.com/rn0x/Adhkar-json",
  "fetchedOn": "2026-12-07",
- "note": "Raw file as downloaded, unmodified. Used only for chapters missing from the hisnmuslim.com API snapshot (48, 49, 124; owner decision D193), because hisnmuslim.com could not be reached. import_hisnmuslim.py checks on every run that this mirror is identical, item for item (text with whitespace collapsed, and repeat count), to every chapter of the checksummed API snapshot, and that its chapter order rebuilds the site's global item numbers.",
+ "note": "Raw file as downloaded, unmodified. Used only for chapters missing from the hisnmuslim.com API snapshot (48, 53, 124; owner decision D193), because hisnmuslim.com could not be reached. import_hisnmuslim.py checks on every run that this mirror is identical, item for item (text with whitespace collapsed, and repeat count), to every chapter of the checksummed API snapshot, and that its chapter order rebuilds the site's global item numbers.",
  "sha256": {
   "adhkar.json": "ee0df147cc9fdcbc8bed542703ba2d43f70329baa4d8ee7a99adf7929112a65f"
  }

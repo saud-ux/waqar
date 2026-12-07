@@ -6,7 +6,7 @@
  "publicationStatus": "OWNER_APPROVED_D16",
  "primaryGovernmentSource": "https://risala.prh.gov.sa/ar/content/51",
  "secondaryGovernmentSource": "https://ebook.moia.gov.sa/lib/book/77",
- "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text. Chapters 48, 49 and 124 (owner decision D193) come from a checksummed public mirror of the same data, verified identical to the API snapshot.",
+ "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text. Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public mirror of the same data, verified identical to the API snapshot.",
  "categories": [
   {
    "id": "wake",
@@ -135,15 +135,27 @@
    "resetBucket": "other"
   },
   {
-   "id": "sick_visit",
-   "titleAr": "الدعاء للمريض في عيادته",
-   "hisnChapterNumber": 49,
+   "id": "sick_quran",
+   "titleAr": "دعاء أيوب",
+   "hisnChapterNumber": 0,
    "resetBucket": "other"
   },
   {
    "id": "pain",
    "titleAr": "ما يقول من أحس وجعا في جسده",
    "hisnChapterNumber": 124,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_wellbeing",
+   "titleAr": "سؤال العافية",
+   "hisnChapterNumber": 27,
+   "resetBucket": "other"
+  },
+  {
+   "id": "calamity",
+   "titleAr": "دعاء من أصيب بمصيبة",
+   "hisnChapterNumber": 53,
    "resetBucket": "other"
   }
  ],
@@ -4250,25 +4262,29 @@
    "publishApproved": true
   },
   {
-   "id": "SICK_VISIT_H147",
-   "categoryId": "sick_visit",
-   "titleAr": "لا بأس طهور إن شاء الله",
+   "id": "SICK_QURAN_21_83",
+   "categoryId": "sick_quran",
+   "titleAr": "دعاء أيوب عليه السلام",
    "bodyAr": null,
    "quranRef": null,
    "segments": [
     {
-     "text": "((لاَ بأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ))."
+     "quran": {
+      "surah": 21,
+      "fromAyah": 83,
+      "toAyah": 83
+     }
     }
    ],
    "repeatCount": 1,
    "source": {
-    "work": "حصن المسلم من أذكار الكتاب والسنة",
-    "author": "سعيد بن علي بن وهف القحطاني",
-    "chapterNumber": 49,
-    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
-    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
-    "onlineSource": "https://hisnmuslim.com/i/ar/49",
-    "onlineItemId": 147
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
    },
    "review": {
     "textStatus": "approved",
@@ -4278,43 +4294,9 @@
    },
    "rights": {
     "status": "cleared_for_app_distribution",
-    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
    },
-   "notes": "الدعاء للمريض في عيادته — hisnmuslim.com item 147 (mirror snapshot, owner decision D193)",
-   "publishApproved": true
-  },
-  {
-   "id": "SICK_VISIT_H148",
-   "categoryId": "sick_visit",
-   "titleAr": "أسأل الله العظيم رب العرش العظيم…",
-   "bodyAr": null,
-   "quranRef": null,
-   "segments": [
-    {
-     "text": "((أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ)) (سبع مرات)."
-    }
-   ],
-   "repeatCount": 7,
-   "source": {
-    "work": "حصن المسلم من أذكار الكتاب والسنة",
-    "author": "سعيد بن علي بن وهف القحطاني",
-    "chapterNumber": 49,
-    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
-    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
-    "onlineSource": "https://hisnmuslim.com/i/ar/49",
-    "onlineItemId": 148
-   },
-   "review": {
-    "textStatus": "approved",
-    "repeatStatus": "approved",
-    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
-    "reviewDate": "2026-12-07"
-   },
-   "rights": {
-    "status": "cleared_for_app_distribution",
-    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
-   },
-   "notes": "الدعاء للمريض في عيادته — hisnmuslim.com item 148 (mirror snapshot, owner decision D193)",
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
    "publishApproved": true
   },
   {
@@ -4383,6 +4365,108 @@
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
    "notes": "ما يقول من أحس وجعا في جسده — hisnmuslim.com item 243 (mirror snapshot, owner decision D193) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WELLBEING_H82",
+   "categoryId": "sick_wellbeing",
+   "titleAr": "اللهم عافني في بدني اللهم عافني…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ)) (ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 82
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 82 (mirror snapshot, owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WELLBEING_H84",
+   "categoryId": "sick_wellbeing",
+   "titleAr": "اللهم إني أسألك العفو والعافية في…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 84
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 84 (mirror snapshot, owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "CALAMITY_H154",
+   "categoryId": "calamity",
+   "titleAr": "دعاء من أصيب بمصيبة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرَاً مِنْهَا))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 53,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/53",
+    "onlineItemId": 154
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء من أصيب بمصيبة — hisnmuslim.com item 154 (mirror snapshot, owner decision D193)",
    "publishApproved": true
   }
  ]
