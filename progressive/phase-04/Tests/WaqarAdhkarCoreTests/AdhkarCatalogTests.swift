@@ -23,8 +23,8 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 120)
-        XCTAssertEqual(c.categories.count, 25)
+        XCTAssertEqual(c.entries.count, 134)
+        XCTAssertEqual(c.categories.count, 30)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
         XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
         XCTAssertEqual(counts[.evening], 26)
@@ -33,7 +33,7 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(counts[.mosque], 3)
         XCTAssertEqual(counts[.variousDuas], 19)
         XCTAssertEqual(counts[.ruqyah], 11, "ten passages of the Quran and the prophetic ta'widh (D193)")
-        XCTAssertEqual(counts[.sickness], 6, "what the sick person says for themselves (D193)")
+        XCTAssertEqual(counts[.sickness], 20, "what the sick person says for themselves (D193, D195)")
     }
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
@@ -46,7 +46,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testQuranPassagesNeedTheOfficialCorpus() throws {
         let c = try catalog()
         let withQuran = c.entries.filter { $0.segments?.contains { $0.quran != nil } == true }
-        XCTAssertEqual(withQuran.count, 26, "15 from Hisn al-Muslim, 10 ruqyah passages and the prayer of Ayyub (D193)")
+        XCTAssertEqual(withQuran.count, 31, "15 from Hisn al-Muslim, 10 ruqyah passages, the prayer of Ayyub (D193) and five read by the sick (D195)")
         XCTAssertTrue(withQuran.allSatisfy { !$0.mayPublish(verifiedQuranCorpus: false) }, "never the site's spelling instead")
         XCTAssertEqual(c.releasedItems(in: .morning, verifiedQuranCorpus: false).count, 21)
     }
@@ -90,7 +90,8 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(x.first { $0.id == "evening" }?.resetBucket, "evening")
     }
     func testSourceRecordedForEveryEntry() throws {
-        let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"]
+        let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity",
+                                 "sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"]
         let quranOnly: Set<String> = ["ruqyah_quran", "sick_quran"]
         for item in try catalog().entries where !quranOnly.contains(item.categoryId) {
             XCTAssertEqual(item.source.onlineSource, "https://hisnmuslim.com/i/ar/\(item.source.chapterNumber)")
@@ -116,7 +117,7 @@ final class AdhkarCatalogTests: XCTestCase {
                         "الرقية الشرعية", "أدعية المرض"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 120)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 134)
     }
 
     /// D193: «الرقية الشرعية» and «أدعية المرض», in order, with the counts their sources give.
@@ -132,13 +133,20 @@ final class AdhkarCatalogTests: XCTestCase {
                        "without the official text only the prophetic ta'widh shows")
         // «أدعية المرض» are said by the sick person for themselves, not for visiting the sick (owner).
         let sickness = c.releasedItems(in: .sickness, verifiedQuranCorpus: true)
-        XCTAssertEqual(sickness.map(\.id), ["SICK_QURAN_21_83", "PAIN_H243_1", "PAIN_H243_2",
-                                            "SICK_WELLBEING_H82", "SICK_WELLBEING_H84", "CALAMITY_H154"])
-        XCTAssertEqual(sickness.map(\.repeatCount), [1, 3, 7, 3, 1, 1], "«بسم الله» three, then seven; «عافني في بدني» three")
+        XCTAssertEqual(sickness.map(\.id), ["SICK_QURAN_21_83", "SICK_QURAN_1_1", "SICK_QURAN_2_255", "SICK_QURAN_112_1",
+                                            "SICK_QURAN_113_1", "SICK_QURAN_114_1", "PAIN_H243_1", "PAIN_H243_2",
+                                            "SICK_WELLBEING_H82", "SICK_WELLBEING_H84",
+                                            "SICK_DISTRESS_H122", "SICK_DISTRESS_H123", "SICK_DISTRESS_H124", "SICK_DISTRESS_H125",
+                                            "SICK_WORRY_H120", "SICK_WORRY_H121", "SICK_HARDSHIP_H139", "SICK_TRUST_H128",
+                                            "SICK_HAWQALA_H260_1", "CALAMITY_H154"])
+        XCTAssertEqual(sickness.map(\.repeatCount), [1, 1, 1, 3, 3, 3, 3, 7, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+                       "the Quls three times; «بسم الله» three, then seven; «عافني في بدني» three")
+        XCTAssertEqual(sickness.first { $0.id == "SICK_HAWQALA_H260_1" }?.segments?.compactMap(\.text),
+                       ["لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"], "the hawqala alone, without the narration (D195)")
         XCTAssertEqual(sickness.first?.segments?.compactMap(\.quran), [QuranPassage(surah: 21, fromAyah: 83, toAyah: 83, fromWord: 5)],
                        "the sick person's own words, from «أَنِّي مَسَّنِيَ ٱلضُّرُّ»")
-        XCTAssertEqual(sickness[2].segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
-        XCTAssertEqual(c.releasedItems(in: .sickness, verifiedQuranCorpus: false).count, 5)
+        XCTAssertEqual(sickness[7].segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
+        XCTAssertEqual(c.releasedItems(in: .sickness, verifiedQuranCorpus: false).count, 14)
         XCTAssertFalse(c.entries.contains { $0.categoryId == "sick_wellbeing" && ![82, 84].contains($0.source.onlineItemId ?? 0) },
                        "only the two wellbeing duas of chapter 27")
     }

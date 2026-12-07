@@ -62,7 +62,10 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .ruqyah: return ["ruqyah_quran", "ruqyah_sunnah"]
         // D193: what the sick person says for themselves: the prayer of Ayyub (Al-Anbiya 83), the
         // dua for pain in the body (Hisn ch. 124), asking for wellbeing (ch. 27) and for an affliction (ch. 53).
-        case .sickness: return ["sick_quran", "pain", "sick_wellbeing", "calamity"]
+        // D195: al-Fatiha, Ayat al-Kursi and the three Quls read over oneself, and the sourced duas for
+        // distress (ch. 35), worry (ch. 34), a hard matter (ch. 43), «حسبنا الله» (ch. 36) and the hawqala (ch. 130).
+        case .sickness: return ["sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
+                                "sick_trust", "sick_hawqala", "calamity"]
         }
     }
 

@@ -46,7 +46,11 @@ MOIA = "https://ebook.moia.gov.sa/lib/book/77"
 # D193: the sections «الرقية الشرعية» and «أدعية المرض», approved by the owner on 2026-12-07.
 D193_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D193"
 D193_DATE = "2026-12-07"
+D195_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D195"
 D193_CATEGORIES = {"ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"}
+# D195: more of what the sick person says for themselves, each with a source (owner, 2026-12-07:
+# «تاكد اذا فيه ادعيه مثل كذا بمصدر قوي»), approved with the others on the same day.
+D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"}
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
@@ -79,22 +83,36 @@ CATEGORIES = [
     ("sick_quran", "دعاء أيوب", 0, "other"),
     ("pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
     ("sick_wellbeing", "سؤال العافية", 27, "other"),
+    # D195: the same chapters as elsewhere in the app, here for the sick person.
+    ("sick_distress", "دعاء الكرب", 35, "other"),
+    ("sick_worry", "دعاء الهم والحزن", 34, "other"),
+    ("sick_hardship", "دعاء من استصعب عليه أمر", 43, "other"),
+    ("sick_trust", "حسبنا الله ونعم الوكيل", 36, "other"),
+    ("sick_hawqala", "لا حول ولا قوة إلا بالله", 130, "other"),
     ("calamity", "دعاء من أصيب بمصيبة", 53, "other"),
 ]
 
 # D193: of chapter 27, only the two items that ask for wellbeing («اللهم عافني في بدني…» and
 # «اللهم إني أسألك العفو والعافية…») go in «أدعية المرض»; the rest stay morning and evening adhkar.
-ONLY_ITEMS = {"sick_wellbeing": {82, 84}}
+ONLY_ITEMS = {"sick_wellbeing": {82, 84},
+              # D195: of chapter 36 only «حسبنا الله ونعم الوكيل»; of chapter 130 only the hawqala.
+              "sick_trust": {128}, "sick_hawqala": {260}}
 
 # D193: Hisn chapters read from the checksummed mirror (not in the API snapshot).
-MIRROR_CHAPTERS = {48, 53, 124}
+MIRROR_CHAPTERS = {34, 36, 43, 48, 53, 124, 130}
 
 # D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
 # al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
 # D193: «أدعية المرض» opens with the prayer of Ayyub (Al-Anbiya 83), from «أَنِّي» (word 5): the words
 # the sick person says for themselves, without the verse's opening narration «وأيوب إذ نادى ربه»
 # (owner, 2026-12-07: «بس هذا كيف اقوله لنفسي»).
-SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام")]
+SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام"),
+              # D195: the sick person reads these over themselves too (owner: «نعم، كررها»), as in the ruqyah.
+              (1, 1, 7, 1, "سورة الفاتحة"),
+              (2, 255, 255, 1, "آية الكرسي"),
+              (112, 1, 4, 3, "سورة الإخلاص"),
+              (113, 1, 5, 3, "سورة الفلق"),
+              (114, 1, 6, 3, "سورة الناس")]
 FROM_WORD = {(21, 83): (5, "أني")}
 
 RUQYAH_QURAN = [
@@ -140,6 +158,8 @@ SPLIT_PHRASES = {
     # the hand on the place of the pain (said in the title, since the page shows only the words).
     ("pain", 243): [("على موضع الألم: بسم الله", "بِسْمِ اللَّهِ", 3),
                     ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
+    # D195: the hawqala itself, without the hadith's narration around it.
+    ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
 }
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
@@ -270,6 +290,8 @@ def source_phrase(source: str, phrase: str) -> str | None:
 
 
 def approval(cat_id) -> dict:
+    if cat_id in D195_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D195_REVIEWER, "reviewDate": D193_DATE}
     new = cat_id in D193_CATEGORIES
     return {"textStatus": "approved", "repeatStatus": "approved",
             "reviewer": D193_REVIEWER if new else REVIEWER, "reviewDate": D193_DATE if new else REVIEW_DATE}
@@ -380,6 +402,7 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
         "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
         "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}"
                  + (" (mirror snapshot, owner decision D193)" if cat_id in D193_CATEGORIES else "")
+                 + (" (owner decision D195)" if cat_id in D195_CATEGORIES else "")
                  + (" (one part of the item, owner decisions D65/D66)" if split else ""),
         "publishApproved": True,
     }
