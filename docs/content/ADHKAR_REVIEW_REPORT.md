@@ -165,7 +165,7 @@ Only then does the app show the text, count and counter (`AdhkarItem.mayPublish`
 
 | ID | Source chapter | Title | Text / Quran passage | Recorded count | Status | Record |
 |---|---|---|---|---|---|---|
-| `SICK_QURAN_21_83` | دعاء أيوب (ch. 0) | دعاء أيوب عليه السلام | [Quran 21:83–83] | 1 | approved_for_release | approved by مالك التطبيق (saud-ux) — قرار الاعتماد D193 on 2026-12-07; Quran shown from the bundled KFGQPC text |
+| `SICK_QURAN_21_83` | دعاء أيوب (ch. 0) | دعاء أيوب عليه السلام | [Quran 21:83–83 from word 5] | 1 | approved_for_release | approved by مالك التطبيق (saud-ux) — قرار الاعتماد D193 on 2026-12-07; Quran shown from the bundled KFGQPC text |
 | `PAIN_H243_1` | ما يقول من أحس وجعا في جسده (ch. 124) | على موضع الألم: بسم الله | بِسْمِ اللَّهِ | 3 | approved_for_release | approved by مالك التطبيق (saud-ux) — قرار الاعتماد D193 on 2026-12-07 |
 | `PAIN_H243_2` | ما يقول من أحس وجعا في جسده (ch. 124) | على موضع الألم: أعوذ بالله وقدرته | أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ | 7 | approved_for_release | approved by مالك التطبيق (saud-ux) — قرار الاعتماد D193 on 2026-12-07 |
 | `SICK_WELLBEING_H82` | سؤال العافية (ch. 27) | اللهم عافني في بدني اللهم عافني… | ((اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ)) (ثلاثَ مرَّاتٍ). | 3 | approved_for_release | approved by مالك التطبيق (saud-ux) — قرار الاعتماد D193 on 2026-12-07 |

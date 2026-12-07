@@ -1046,7 +1046,10 @@ struct WaqarDhikrText: View {
         let text = verses.enumerated().map { index, verse -> String in
             let shown = WaqarQuranLibrary.displayText(verse.uthmaniText)
             guard index == 0, let from = ref.fromWord, from > 1 else { return shown }
-            return shown.split(separator: " ", omittingEmptySubsequences: false).dropFirst(from - 1).joined(separator: " ")
+            // Words are counted without a leading rub' al-hizb mark (۞), as in the dataset (D193: Al-Anbiya 83).
+            var words = shown.split(separator: " ", omittingEmptySubsequences: false)
+            if words.first == "\u{06DE}" { words.removeFirst() }
+            return words.dropFirst(from - 1).joined(separator: " ")
         }.joined(separator: " ")
         return Text(text)
             .dhikrFont(.title2, 26, custom: WaqarQuranLibrary.fontName)

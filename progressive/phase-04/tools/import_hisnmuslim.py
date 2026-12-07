@@ -91,8 +91,11 @@ MIRROR_CHAPTERS = {48, 53, 124}
 
 # D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
 # al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
-# D193: «أدعية المرض» opens with the prayer of Ayyub, the whole verse (Al-Anbiya 83).
+# D193: «أدعية المرض» opens with the prayer of Ayyub (Al-Anbiya 83), from «أَنِّي» (word 5): the words
+# the sick person says for themselves, without the verse's opening narration «وأيوب إذ نادى ربه»
+# (owner, 2026-12-07: «بس هذا كيف اقوله لنفسي»).
 SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام")]
+FROM_WORD = {(21, 83): (5, "أني")}
 
 RUQYAH_QURAN = [
     (1, 1, 7, 1, "سورة الفاتحة"),
@@ -272,11 +275,25 @@ def approval(cat_id) -> dict:
             "reviewer": D193_REVIEWER if new else REVIEWER, "reviewDate": D193_DATE if new else REVIEW_DATE}
 
 
+def checked_from_word(sura: int, aya: int, word: int, expected: str) -> int:
+    """A passage that starts mid-verse: word `word` (1-based, without a leading ۞ mark) must be
+    `expected`, and the Uthmani line must hold the same words, so the app drops the same ones."""
+    con = sqlite3.connect(QURAN_DB)
+    imlaei, uthmani = con.execute("select imlaei, uthmani from verse where sura=? and aya=?", (sura, aya)).fetchone()
+    words = imlaei.split()
+    shown = [w for w in uthmani.split() if w != "\u06de"]
+    if len(shown) != len(words) + 1 or norm(words[word - 1]) != norm(expected):
+        raise SystemExit(f"FAIL: {sura}:{aya} word {word} is not «{expected}» in both texts")
+    return word
+
+
 def quran_entries(cat_id: str, passages, note: str) -> list[dict]:
     """D193: verses as verse references only, shown from the official KFGQPC text."""
     made = []
     for sura, a, b, times, title in passages:
         ref = {"surah": sura, "fromAyah": a, "toAyah": b}
+        if (sura, a) in FROM_WORD:
+            ref["fromWord"] = checked_from_word(sura, a, *FROM_WORD[(sura, a)])
         whole = sura >= 112
         made.append({
             "id": f"{cat_id.upper()}_{sura}_{a}",

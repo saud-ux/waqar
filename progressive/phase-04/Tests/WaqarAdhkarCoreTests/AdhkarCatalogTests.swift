@@ -135,7 +135,8 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(sickness.map(\.id), ["SICK_QURAN_21_83", "PAIN_H243_1", "PAIN_H243_2",
                                             "SICK_WELLBEING_H82", "SICK_WELLBEING_H84", "CALAMITY_H154"])
         XCTAssertEqual(sickness.map(\.repeatCount), [1, 3, 7, 3, 1, 1], "«بسم الله» three, then seven; «عافني في بدني» three")
-        XCTAssertEqual(sickness.first?.segments?.compactMap(\.quran), [QuranPassage(surah: 21, fromAyah: 83, toAyah: 83)])
+        XCTAssertEqual(sickness.first?.segments?.compactMap(\.quran), [QuranPassage(surah: 21, fromAyah: 83, toAyah: 83, fromWord: 5)],
+                       "the sick person's own words, from «أَنِّي مَسَّنِيَ ٱلضُّرُّ»")
         XCTAssertEqual(sickness[2].segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
         XCTAssertEqual(c.releasedItems(in: .sickness, verifiedQuranCorpus: false).count, 5)
         XCTAssertFalse(c.entries.contains { $0.categoryId == "sick_wellbeing" && ![82, 84].contains($0.source.onlineItemId ?? 0) },

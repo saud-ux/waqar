@@ -4272,7 +4272,8 @@
      "quran": {
       "surah": 21,
       "fromAyah": 83,
-      "toAyah": 83
+      "toAyah": 83,
+      "fromWord": 5
      }
     }
    ],
