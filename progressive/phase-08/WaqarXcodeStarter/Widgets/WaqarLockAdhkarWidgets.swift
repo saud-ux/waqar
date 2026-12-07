@@ -68,14 +68,14 @@ struct LockAdhkarCircleView: View {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
                 Image(systemName: moment.symbol)
-                    .font(.system(size: 9.5, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                 Text(moment.lead)
-                    .font(.system(size: 8.5, weight: .semibold))
+                    .font(.system(size: 12, weight: .bold))
                     .opacity(0.85)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(moment.name)
-                    .font(.system(size: 15, weight: .heavy))
+                    .font(.system(size: 21, weight: .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
@@ -95,12 +95,12 @@ struct LockAdhkarCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Label(moment.title, systemImage: moment.symbol)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 18, weight: .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
                 .widgetAccentable()
             Text(opener ?? (moment.section == nil ? "الصباح والمساء وبعد الصلاة" : "اضغط لتبدأها في وقار"))
-                .font(.system(size: 12.5, weight: .regular))
+                .font(.system(size: 16, weight: .medium))
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .opacity(opener == nil ? 0.75 : 1)

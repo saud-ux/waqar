@@ -11,6 +11,12 @@
   stops the build. Nothing is guessed.
 * The repetition count follows the site's REPEAT field, except H83 morning/evening: the official\n  government Hisn al-Muslim text explicitly says seven times. This audited override is pinned\n  below rather than silently modifying the generated JSON.
 
+* Owner decision D193 (2026-12-07) adds «الرقية الشرعية» and «أدعية المرض». Their Hisn chapters
+  (48, 53, 124) are not in the API snapshot and hisnmuslim.com could not be reached, so they come
+  from a public mirror of the same data (`data/hisnmuslim_mirror/`, checksummed). The mirror is
+  only trusted after it matches every chapter of the API snapshot exactly. The ruqyah verses are
+  verse references only (RUQYAH_QURAN), shown from the official KFGQPC text.
+
 Run: python3 progressive/phase-04/tools/import_hisnmuslim.py [--check]
 """
 from __future__ import annotations
@@ -25,6 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "data" / "hisnmuslim_snapshot"
+MIRROR = ROOT / "data" / "hisnmuslim_mirror"
 QURAN_DB = ROOT.parents[0] / "phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite"
 OUTPUTS = [ROOT / "data/waqar_adhkar_candidates_ar.json",
            ROOT / "Sources/WaqarAdhkarCore/Resources/waqar_adhkar_candidates_ar.json"]
@@ -36,6 +43,25 @@ EVIDENCE_URL = "https://hisnmuslim.com/api/husn.json"
 SITE = "https://hisnmuslim.com"
 RISALA = "https://risala.prh.gov.sa/ar/content/51"
 MOIA = "https://ebook.moia.gov.sa/lib/book/77"
+# D193: the sections «الرقية الشرعية» and «أدعية المرض», approved by the owner on 2026-12-07.
+D193_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D193"
+D193_DATE = "2026-12-07"
+D195_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D195"
+D193_CATEGORIES = {"ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"}
+# D195: more of what the sick person says for themselves, each with a source (owner, 2026-12-07:
+# «تاكد اذا فيه ادعيه مثل كذا بمصدر قوي»), approved with the others on the same day.
+# D196: «الرقية الشرعية» rebuilt on the owner's list (2026-12-07: «تاكد من هذي الرقى واذا كانو كلهم صح
+# خلهم هم الاساس»): 18 Quran passages, then the prophetic ruqyah from Hisn al-Muslim and, where Hisn
+# al-Muslim does not have it, from Riyad al-Salihin as Ibn Baz's site gives it (data/binbaz_riyad).
+D196_CATEGORIES = {"ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_stop", "ruqyah_fear",
+                   "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril"}
+D196_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D196"
+RIYAD = ROOT / "data" / "binbaz_riyad"
+RIYAD_CATEGORIES = {"ruqyah_prophet": 902, "ruqyah_jibril": 908}
+WHOLE_SURAHS = {109, 112, 113, 114}
+D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"}
+KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
+KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
 # (category id, Arabic title, Hisn chapter, counter reset bucket). Same categories as before, plus
 # «الذهاب إلى المسجد» (chapter 12) in the mosque section.
@@ -59,6 +85,75 @@ CATEGORIES = [
     ("iftar", "دعاء الإفطار", 68, "other"),
     ("food", "قبل الطعام", 69, "other"),
     ("travel", "دعاء السفر", 96, "other"),
+    # D193. Chapter 0: verses of the Quran, not a Hisn chapter.
+    ("ruqyah_quran", "آيات الرقية", 0, "other"),
+    # D196, in the owner's order.
+    ("ruqyah_visit", "الدعاء للمريض", 49, "other"),
+    ("ruqyah_pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
+    ("ruqyah_prophet", "رقية النبي ﷺ", 0, "other"),
+    ("ruqyah_sunnah", "ما يعوذ به الأولاد", 48, "other"),
+    ("ruqyah_stop", "الاستعاذة بكلمات الله التامات", 104, "other"),
+    ("ruqyah_fear", "دعاء الفزع", 30, "other"),
+    ("ruqyah_shayatin", "ما يقول لرد كيد مردة الشياطين", 128, "other"),
+    ("ruqyah_sleep", "اللهم رب السموات السبع", 28, "other"),
+    ("ruqyah_jibril", "رقية جبريل عليه السلام", 0, "other"),
+    # «أدعية المرض» are what the sick person says for themselves (owner, 2026-12-07), in this order.
+    ("sick_quran", "دعاء أيوب", 0, "other"),
+    ("pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
+    ("sick_wellbeing", "سؤال العافية", 27, "other"),
+    # D195: the same chapters as elsewhere in the app, here for the sick person.
+    ("sick_distress", "دعاء الكرب", 35, "other"),
+    ("sick_worry", "دعاء الهم والحزن", 34, "other"),
+    ("sick_hardship", "دعاء من استصعب عليه أمر", 43, "other"),
+    ("sick_trust", "حسبنا الله ونعم الوكيل", 36, "other"),
+    ("sick_hawqala", "لا حول ولا قوة إلا بالله", 130, "other"),
+    ("calamity", "دعاء من أصيب بمصيبة", 53, "other"),
+]
+
+# D193: of chapter 27, only the two items that ask for wellbeing («اللهم عافني في بدني…» and
+# «اللهم إني أسألك العفو والعافية…») go in «أدعية المرض»; the rest stay morning and evening adhkar.
+ONLY_ITEMS = {"sick_wellbeing": {82, 84},
+              # D195: of chapter 36 only «حسبنا الله ونعم الوكيل»; of chapter 130 only the hawqala.
+              "sick_trust": {128}, "sick_hawqala": {260},
+              # D196: of chapter 49 only «أسأل الله العظيم…»; of chapter 28 only «اللهم رب السموات السبع…».
+              "ruqyah_visit": {148}, "ruqyah_sleep": {107}}
+
+# D193: Hisn chapters read from the checksummed mirror (not in the API snapshot).
+MIRROR_CHAPTERS = {30, 34, 36, 43, 48, 49, 53, 104, 124, 128, 130}
+
+# D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
+# al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
+# D193: «أدعية المرض» opens with the prayer of Ayyub (Al-Anbiya 83), from «أَنِّي» (word 5): the words
+# the sick person says for themselves, without the verse's opening narration «وأيوب إذ نادى ربه»
+# (owner, 2026-12-07: «بس هذا كيف اقوله لنفسي»).
+SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام"),
+              # D195: the sick person reads these over themselves too (owner: «نعم، كررها»), as in the ruqyah.
+              (1, 1, 7, 1, "سورة الفاتحة"),
+              (2, 255, 255, 1, "آية الكرسي"),
+              (112, 1, 4, 3, "سورة الإخلاص"),
+              (113, 1, 5, 3, "سورة الفلق"),
+              (114, 1, 6, 3, "سورة الناس")]
+FROM_WORD = {(21, 83): (5, "أني")}
+
+RUQYAH_QURAN = [
+    (1, 1, 7, 1, "سورة الفاتحة"),
+    (2, 255, 255, 1, "آية الكرسي"),
+    (2, 285, 286, 1, "خاتمة سورة البقرة"),
+    (7, 117, 122, 1, "الأعراف ١١٧–١٢٢"),
+    (10, 79, 82, 1, "يونس ٧٩–٨٢"),
+    (20, 65, 70, 1, "طه ٦٥–٧٠"),
+    (37, 1, 10, 1, "الصافات ١–١٠"),
+    (109, 1, 6, 1, "سورة الكافرون"),
+    (112, 1, 4, 3, "سورة الإخلاص"),
+    (113, 1, 5, 3, "سورة الفلق"),
+    (114, 1, 6, 3, "سورة الناس"),
+    (2, 137, 138, 1, "البقرة ١٣٧–١٣٨"),
+    (2, 155, 157, 1, "البقرة ١٥٥–١٥٧"),
+    (10, 57, 58, 1, "يونس ٥٧–٥٨"),
+    (17, 82, 82, 1, "الإسراء ٨٢"),
+    (41, 44, 44, 1, "فصلت ٤٤"),
+    (59, 21, 24, 1, "الحشر ٢١–٢٤"),
+    (21, 83, 88, 1, "الأنبياء ٨٣–٨٨"),
 ]
 
 # Chapter 27 serves both morning and evening. The site's own text marks this item as said in the
@@ -70,7 +165,10 @@ EVENING_ONLY = {97}
 # Keep the raw checksummed snapshot untouched and explicitly document the correction.
 # Both morning and evening use the same reviewed wording and seven repetitions.
 # Evidence: https://risala.prh.gov.sa/ar/content/51
-REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7}
+REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7,
+    # D196: the item's own words say «(سبع مرات)», but the snapshot gives 1.
+    ("ruqyah_visit", 148): 7,
+}
 # Owner decision D65 (2026-11-19): in the morning and evening adhkar, al-Ikhlas, al-Falaq and
 # an-Nas are three dhikr pages, each read three times as the item says, instead of one page.
 # Each page is «بسم الله الرحمن الرحيم», its surah from the official text, and the item's own
@@ -86,6 +184,15 @@ SPLIT_PHRASES = {
                            ("التكبير", "اللَّهُ أَكْبَرُ", 33), ("التهليل", TAHLIL, 1)],
     ("sleep", 106): [("التسبيح", "سُبْحَانَ اللَّهِ", 33), ("التحميد", "الْحَمْدُ لِلَّهِ", 33),
                      ("التكبير", "اللَّهُ أَكْبَرُ", 34)],
+    # D193: «بسم الله» three times, then «أعوذ بالله وقدرته…» seven times, as the item says, with
+    # the hand on the place of the pain (said in the title, since the page shows only the words).
+    ("pain", 243): [("على موضع الألم: بسم الله", "بِسْمِ اللَّهِ", 3),
+                    ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
+    # D196: the same two parts in «الرقية الشرعية».
+    ("ruqyah_pain", 243): [("على موضع الألم: بسم الله", "بِسْمِ اللَّهِ", 3),
+                           ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
+    # D195: the hawqala itself, without the hadith's narration around it.
+    ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
 }
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
@@ -215,6 +322,98 @@ def source_phrase(source: str, phrase: str) -> str | None:
     return None
 
 
+def approval(cat_id) -> dict:
+    if cat_id in D196_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D196_REVIEWER, "reviewDate": D193_DATE}
+    if cat_id in D195_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D195_REVIEWER, "reviewDate": D193_DATE}
+    new = cat_id in D193_CATEGORIES
+    return {"textStatus": "approved", "repeatStatus": "approved",
+            "reviewer": D193_REVIEWER if new else REVIEWER, "reviewDate": D193_DATE if new else REVIEW_DATE}
+
+
+def checked_from_word(sura: int, aya: int, word: int, expected: str) -> int:
+    """A passage that starts mid-verse: word `word` (1-based, without a leading ۞ mark) must be
+    `expected`, and the Uthmani line must hold the same words, so the app drops the same ones."""
+    con = sqlite3.connect(QURAN_DB)
+    imlaei, uthmani = con.execute("select imlaei, uthmani from verse where sura=? and aya=?", (sura, aya)).fetchone()
+    words = imlaei.split()
+    shown = [w for w in uthmani.split() if w != "\u06de"]
+    if len(shown) != len(words) + 1 or norm(words[word - 1]) != norm(expected):
+        raise SystemExit(f"FAIL: {sura}:{aya} word {word} is not «{expected}» in both texts")
+    return word
+
+
+def quran_entries(cat_id: str, passages, note: str) -> list[dict]:
+    """D193: verses as verse references only, shown from the official KFGQPC text."""
+    made = []
+    for sura, a, b, times, title in passages:
+        ref = {"surah": sura, "fromAyah": a, "toAyah": b}
+        if (sura, a) in FROM_WORD:
+            ref["fromWord"] = checked_from_word(sura, a, *FROM_WORD[(sura, a)])
+        whole = sura in WHOLE_SURAHS and a == 1
+        made.append({
+            "id": f"{cat_id.upper()}_{sura}_{a}",
+            "categoryId": cat_id,
+            "titleAr": title,
+            "bodyAr": None,
+            "quranRef": None,
+            "segments": ([{"text": "بسم الله الرحمن الرحيم"}] if whole else []) + [{"quran": ref}],
+            "repeatCount": times,
+            "source": {
+                "work": "القرآن الكريم",
+                "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+                "chapterNumber": 0,
+                "governmentReference": KFGQPC,
+                "secondaryGovernmentReference": KFGQPC_DOWNLOAD,
+                "onlineSource": None,
+                "onlineItemId": None,
+            },
+            "review": approval(cat_id),
+            "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": KFGQPC},
+            "notes": f"{note} — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+            "publishApproved": True,
+        })
+    return made
+
+
+def mirror_chapters(manifest_ok: list[str]) -> dict[int, dict]:
+    """D193: chapters missing from the API snapshot, in the API's own shape, from the mirror.
+
+    The mirror is used only if it is identical to every chapter of the API snapshot, and if its
+    chapter order rebuilds the API's global item numbers for every snapshot chapter."""
+    manifest = json.loads((MIRROR / "MANIFEST.json").read_text(encoding="utf-8"))
+    for name, digest in manifest["sha256"].items():
+        if hashlib.sha256((MIRROR / name).read_bytes()).hexdigest() != digest:
+            manifest_ok.append(f"checksum {name}")
+            return {}
+    mirror = json.loads((MIRROR / "adhkar.json").read_text(encoding="utf-8-sig"))
+    index = next(iter(json.loads((SNAPSHOT / "husn_ar.json").read_text(encoding="utf-8-sig")).values()))
+    if [c["category"].strip() for c in mirror] != [c["TITLE"].strip() for c in index]:
+        manifest_ok.append("mirror chapter order differs from the API index")
+        return {}
+    by_chapter = {c["ID"]: m for c, m in zip(index, mirror)}
+    first, n = {}, 1
+    for chapter in sorted(by_chapter):
+        first[chapter] = n
+        n += len(by_chapter[chapter]["array"])
+    chapters = {}
+    for chapter in sorted(by_chapter):
+        items = [{"ID": first[chapter] + i, "ARABIC_TEXT": x["text"], "REPEAT": x["count"]}
+                 for i, x in enumerate(by_chapter[chapter]["array"])]
+        snap = SNAPSHOT / f"{chapter}.json"
+        if snap.exists():
+            api = next(iter(json.loads(snap.read_text(encoding="utf-8-sig")).values()))
+            same = len(api) == len(items) and all(
+                int(a["ID"]) == b["ID"] and clean(a["ARABIC_TEXT"]) == clean(b["ARABIC_TEXT"])
+                and int(a["REPEAT"]) == int(b["REPEAT"]) for a, b in zip(api, items))
+            if not same:
+                manifest_ok.append(f"mirror differs from the API snapshot in chapter {chapter}")
+                return {}
+        chapters[chapter] = {by_chapter[chapter]["category"].strip(): items}
+    return {c: chapters[c] for c in MIRROR_CHAPTERS}
+
+
 def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
     split = key != str(item["ID"])
     return {
@@ -234,11 +433,47 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
             "onlineSource": f"{SITE}/i/ar/{chapter}",
             "onlineItemId": item["ID"],
         },
-        "review": {"textStatus": "approved", "repeatStatus": "approved",
-                   "reviewer": REVIEWER, "reviewDate": REVIEW_DATE},
+        "review": approval(cat_id),
         "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": EVIDENCE_URL},
         "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}"
+                 + (" (mirror snapshot, owner decision D193)" if cat_id in D193_CATEGORIES else "")
+                 + (" (owner decision D195)" if cat_id in D195_CATEGORIES else "")
+                 + (" (owner decision D196)" if cat_id in D196_CATEGORIES else "")
                  + (" (one part of the item, owner decisions D65/D66)" if split else ""),
+        "publishApproved": True,
+    }
+
+
+def riyad_entry(cat_id: str, title: str, number: int) -> dict:
+    """D196: a prophetic ruqyah that Hisn al-Muslim does not have, from Riyad al-Salihin as Ibn Baz's
+    site gives it. The words must stand in the hadith's text as fetched; the page's checksum is kept."""
+    manifest = json.loads((RIYAD / "MANIFEST.json").read_text(encoding="utf-8"))
+    raw = (RIYAD / "riyad.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest["sha256"]["riyad.json"]:
+        raise SystemExit("FAIL checksum binbaz_riyad/riyad.json")
+    h = next(x for x in json.loads(raw)["hadiths"] if x["hadith"] == number)
+    if h["dhikr"] not in h["narration"]:
+        raise SystemExit(f"FAIL: Riyad {number}: the words are not in the hadith's text")
+    return {
+        "id": f"{cat_id.upper()}_R{number}",
+        "categoryId": cat_id,
+        "titleAr": title,
+        "bodyAr": None,
+        "quranRef": None,
+        "segments": [{"text": h["dhikr"]}],
+        "repeatCount": 1,
+        "source": {
+            "work": "رياض الصالحين، باب ما يدعى به للمريض (" + h["grading"] + ")",
+            "author": "يحيى بن شرف النووي — شرح الشيخ عبدالعزيز بن باز",
+            "chapterNumber": 0,
+            "governmentReference": "https://binbaz.org.sa",
+            "secondaryGovernmentReference": h["url"],
+            "onlineSource": h["url"],
+            "onlineItemId": number,
+        },
+        "review": approval(cat_id),
+        "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": h["url"]},
+        "notes": f"Riyad al-Salihin {number}, from binbaz.org.sa (page sha256 {h['pageSha256'][:12]}…) (owner decision D196)",
         "publishApproved": True,
     }
 
@@ -252,12 +487,31 @@ def main() -> int:
             return 1
     surahs, names = load_quran()
     problems: list[str] = []
+    mirror_problems: list[str] = []
+    mirrored = mirror_chapters(mirror_problems)
+    if mirror_problems:
+        print("FAIL mirror: " + "; ".join(mirror_problems))
+        return 1
     entries = []
     for cat_id, cat_title, chapter, _ in CATEGORIES:
-        raw = json.loads((SNAPSHOT / f"{chapter}.json").read_text(encoding="utf-8-sig"))
+        if cat_id in RIYAD_CATEGORIES:
+            entries.append(riyad_entry(cat_id, cat_title, RIYAD_CATEGORIES[cat_id]))
+            continue
+        if cat_id == "ruqyah_quran":
+            entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
+            continue
+        if cat_id == "sick_quran":
+            entries.extend(quran_entries(cat_id, SICK_QURAN, "دعاء أيوب"))
+            continue
+        if chapter in MIRROR_CHAPTERS:
+            raw = mirrored[chapter]
+        else:
+            raw = json.loads((SNAPSHOT / f"{chapter}.json").read_text(encoding="utf-8-sig"))
         chapter_title, items = next(iter(raw.items()))
         for item in items:
             if cat_id == "morning" and item["ID"] in EVENING_ONLY:
+                continue
+            if cat_id in ONLY_ITEMS and int(item["ID"]) not in ONLY_ITEMS[cat_id]:
                 continue
             segments = segments_for(item, surahs, problems)
             refs = [s["quran"] for s in segments if "quran" in s]
@@ -300,7 +554,9 @@ def main() -> int:
         "limitations": ("Text from the hisnmuslim.com public API snapshot of "
                         f"{manifest['fetchedOn']}; approved for publication by the app owner (D16). "
                         "No word-by-word scholarly proofreading is recorded and the site states no "
-                        "written licence. Quran passages are shown from the bundled KFGQPC text."),
+                        "written licence. Quran passages are shown from the bundled KFGQPC text. "
+                        "Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public "
+                        "mirror of the same data, verified identical to the API snapshot."),
         "categories": [{"id": c, "titleAr": t, "hisnChapterNumber": n, "resetBucket": b}
                        for c, t, n, b in CATEGORIES],
         "entries": entries,

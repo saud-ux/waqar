@@ -320,7 +320,7 @@ struct AdhkarScreen: View {
         }
     }
 
-    /// The six sections in one menu (design «ج»), instead of the row of chips.
+    /// The sections in one menu (design «ج»), instead of the row of chips; eight since D193.
     private var sectionPicker: some View {
         Menu {
             Picker("القسم", selection: $selected) {
@@ -365,6 +365,8 @@ struct AdhkarScreen: View {
         case .sleepAndWaking: return [Color(hex: 0x58B0AC), Color(hex: 0x27727A)]
         case .mosque: return [Color(hex: 0xC39A72), Color(hex: 0x87592F)]
         case .variousDuas: return [Color(hex: 0xE0858A), Color(hex: 0xB04E63)]
+        case .ruqyah: return [Color(hex: 0x6E9BC9), Color(hex: 0x2F5E8E)]
+        case .sickness: return [Color(hex: 0x8DB58A), Color(hex: 0x4E7D4B)]
         }
     }
 
@@ -982,6 +984,8 @@ struct AdhkarScreen: View {
         case .sleepAndWaking: return "bed.double.fill"
         case .mosque: return "building.columns.fill"
         case .variousDuas: return "heart.text.square.fill"
+        case .ruqyah: return "book.closed.fill"
+        case .sickness: return "cross.case.fill"
         }
     }
 }
@@ -1042,7 +1046,10 @@ struct WaqarDhikrText: View {
         let text = verses.enumerated().map { index, verse -> String in
             let shown = WaqarQuranLibrary.displayText(verse.uthmaniText)
             guard index == 0, let from = ref.fromWord, from > 1 else { return shown }
-            return shown.split(separator: " ", omittingEmptySubsequences: false).dropFirst(from - 1).joined(separator: " ")
+            // Words are counted without a leading rub' al-hizb mark (۞), as in the dataset (D193: Al-Anbiya 83).
+            var words = shown.split(separator: " ", omittingEmptySubsequences: false)
+            if words.first == "\u{06DE}" { words.removeFirst() }
+            return words.dropFirst(from - 1).joined(separator: " ")
         }.joined(separator: " ")
         return Text(text)
             .dhikrFont(.title2, 26, custom: WaqarQuranLibrary.fontName)

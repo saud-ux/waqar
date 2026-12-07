@@ -62,13 +62,14 @@ struct NotificationSettingsView: View {
                 Text("ما فيه تنبيهات قادمة").font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
-                ForEach(kinds, id: \.self) { tile($0) }
-            }
+            // D200 (owner, 2026-12-08): the hint sits above the tiles, not below them.
             Text("اضغط مطوّلاً للإعداد")
                 .font(.caption2)
                 .opacity(0.5)
-                .padding(.top, 8)
+                .padding(.bottom, 8)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
+                ForEach(kinds, id: \.self) { tile($0) }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
@@ -147,7 +148,7 @@ struct NotificationSettingsView: View {
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         // A tap toggles; a long press opens the settings instead (never both).
         .onTapGesture { toggle(kind) }
-        .onLongPressGesture(minimumDuration: 0.45) { editing = EditedKind(kind: kind) }
+        .onLongPressGesture(minimumDuration: 0.45) { openSettings(kind) }
         .sensoryFeedback(.selection, trigger: on)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
@@ -156,8 +157,19 @@ struct NotificationSettingsView: View {
         .accessibilityValue(on ? "يعمل" : "متوقف")
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityHint("اضغط للتشغيل أو الإيقاف")
-        .accessibilityAction(named: "الإعداد") { editing = EditedKind(kind: kind) }
+        .accessibilityAction(named: "الإعداد") { openSettings(kind) }
         .accessibilityIdentifier("notice." + kind.rawValue)
+    }
+
+    /// D201 (owner, 2026-12-08): a long press on «الأذان» opens the «صوت الأذان» page itself (the
+    /// same page as in «المزيد»), and D202 one on «الإقامة» opens the iqama page itself; every other
+    /// kind opens its settings sheet.
+    private func openSettings(_ kind: WaqarNoticeKind) {
+        switch kind {
+        case .adhan: openSound = true
+        case .iqama: openIqama = true
+        default: editing = EditedKind(kind: kind)
+        }
     }
 
     /// Turning on the daily wird or Friday reminder with no time yet gives it the times shown in
