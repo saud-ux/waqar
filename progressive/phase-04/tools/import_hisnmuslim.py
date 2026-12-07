@@ -133,7 +133,8 @@ SICK_QURAN = [(21, 83, 83, 1, "دعاء أيوب عليه السلام"),
               (112, 1, 4, 3, "سورة الإخلاص"),
               (113, 1, 5, 3, "سورة الفلق"),
               (114, 1, 6, 3, "سورة الناس")]
-FROM_WORD = {(21, 83): (5, "أني")}
+# Only «أدعية المرض» cuts the verse; the ruqyah reads Al-Anbiya 83–88 whole, as on the owner's list (D196).
+SICK_FROM_WORD = {(21, 83): (5, "أني")}
 
 RUQYAH_QURAN = [
     (1, 1, 7, 1, "سورة الفاتحة"),
@@ -344,13 +345,13 @@ def checked_from_word(sura: int, aya: int, word: int, expected: str) -> int:
     return word
 
 
-def quran_entries(cat_id: str, passages, note: str) -> list[dict]:
+def quran_entries(cat_id: str, passages, note: str, from_word: dict | None = None) -> list[dict]:
     """D193: verses as verse references only, shown from the official KFGQPC text."""
     made = []
     for sura, a, b, times, title in passages:
         ref = {"surah": sura, "fromAyah": a, "toAyah": b}
-        if (sura, a) in FROM_WORD:
-            ref["fromWord"] = checked_from_word(sura, a, *FROM_WORD[(sura, a)])
+        if from_word and (sura, a) in from_word:
+            ref["fromWord"] = checked_from_word(sura, a, *from_word[(sura, a)])
         whole = sura in WHOLE_SURAHS and a == 1
         made.append({
             "id": f"{cat_id.upper()}_{sura}_{a}",
@@ -501,7 +502,7 @@ def main() -> int:
             entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
             continue
         if cat_id == "sick_quran":
-            entries.extend(quran_entries(cat_id, SICK_QURAN, "دعاء أيوب"))
+            entries.extend(quran_entries(cat_id, SICK_QURAN, "دعاء أيوب", SICK_FROM_WORD))
             continue
         if chapter in MIRROR_CHAPTERS:
             raw = mirrored[chapter]
