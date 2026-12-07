@@ -50,6 +50,15 @@ D195_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد
 D193_CATEGORIES = {"ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity"}
 # D195: more of what the sick person says for themselves, each with a source (owner, 2026-12-07:
 # «تاكد اذا فيه ادعيه مثل كذا بمصدر قوي»), approved with the others on the same day.
+# D196: «الرقية الشرعية» rebuilt on the owner's list (2026-12-07: «تاكد من هذي الرقى واذا كانو كلهم صح
+# خلهم هم الاساس»): 18 Quran passages, then the prophetic ruqyah from Hisn al-Muslim and, where Hisn
+# al-Muslim does not have it, from Riyad al-Salihin as Ibn Baz's site gives it (data/binbaz_riyad).
+D196_CATEGORIES = {"ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_stop", "ruqyah_fear",
+                   "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril"}
+D196_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D196"
+RIYAD = ROOT / "data" / "binbaz_riyad"
+RIYAD_CATEGORIES = {"ruqyah_prophet": 902, "ruqyah_jibril": 908}
+WHOLE_SURAHS = {109, 112, 113, 114}
 D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"}
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
@@ -78,7 +87,16 @@ CATEGORIES = [
     ("travel", "دعاء السفر", 96, "other"),
     # D193. Chapter 0: verses of the Quran, not a Hisn chapter.
     ("ruqyah_quran", "آيات الرقية", 0, "other"),
+    # D196, in the owner's order.
+    ("ruqyah_visit", "الدعاء للمريض", 49, "other"),
+    ("ruqyah_pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
+    ("ruqyah_prophet", "رقية النبي ﷺ", 0, "other"),
     ("ruqyah_sunnah", "ما يعوذ به الأولاد", 48, "other"),
+    ("ruqyah_stop", "الاستعاذة بكلمات الله التامات", 104, "other"),
+    ("ruqyah_fear", "دعاء الفزع", 30, "other"),
+    ("ruqyah_shayatin", "ما يقول لرد كيد مردة الشياطين", 128, "other"),
+    ("ruqyah_sleep", "اللهم رب السموات السبع", 28, "other"),
+    ("ruqyah_jibril", "رقية جبريل عليه السلام", 0, "other"),
     # «أدعية المرض» are what the sick person says for themselves (owner, 2026-12-07), in this order.
     ("sick_quran", "دعاء أيوب", 0, "other"),
     ("pain", "ما يقول من أحس وجعا في جسده", 124, "other"),
@@ -96,10 +114,12 @@ CATEGORIES = [
 # «اللهم إني أسألك العفو والعافية…») go in «أدعية المرض»; the rest stay morning and evening adhkar.
 ONLY_ITEMS = {"sick_wellbeing": {82, 84},
               # D195: of chapter 36 only «حسبنا الله ونعم الوكيل»; of chapter 130 only the hawqala.
-              "sick_trust": {128}, "sick_hawqala": {260}}
+              "sick_trust": {128}, "sick_hawqala": {260},
+              # D196: of chapter 49 only «أسأل الله العظيم…»; of chapter 28 only «اللهم رب السموات السبع…».
+              "ruqyah_visit": {148}, "ruqyah_sleep": {107}}
 
 # D193: Hisn chapters read from the checksummed mirror (not in the API snapshot).
-MIRROR_CHAPTERS = {34, 36, 43, 48, 53, 124, 130}
+MIRROR_CHAPTERS = {30, 34, 36, 43, 48, 49, 53, 104, 124, 128, 130}
 
 # D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
 # al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
@@ -117,15 +137,23 @@ FROM_WORD = {(21, 83): (5, "أني")}
 
 RUQYAH_QURAN = [
     (1, 1, 7, 1, "سورة الفاتحة"),
-    (2, 1, 5, 1, "أول سورة البقرة"),
     (2, 255, 255, 1, "آية الكرسي"),
     (2, 285, 286, 1, "خاتمة سورة البقرة"),
-    (7, 117, 122, 1, "الأعراف ١١٧–١٢٢"),   # ﴿وأوحينا إلى موسى أن ألق عصاك…﴾
-    (10, 81, 82, 1, "يونس ٨١–٨٢"),         # ﴿ما جئتم به السحر إن الله سيبطله…﴾
-    (20, 69, 69, 1, "طه ٦٩"),              # ﴿وألق ما في يمينك تلقف ما صنعوا…﴾
+    (7, 117, 122, 1, "الأعراف ١١٧–١٢٢"),
+    (10, 79, 82, 1, "يونس ٧٩–٨٢"),
+    (20, 65, 70, 1, "طه ٦٥–٧٠"),
+    (37, 1, 10, 1, "الصافات ١–١٠"),
+    (109, 1, 6, 1, "سورة الكافرون"),
     (112, 1, 4, 3, "سورة الإخلاص"),
     (113, 1, 5, 3, "سورة الفلق"),
     (114, 1, 6, 3, "سورة الناس"),
+    (2, 137, 138, 1, "البقرة ١٣٧–١٣٨"),
+    (2, 155, 157, 1, "البقرة ١٥٥–١٥٧"),
+    (10, 57, 58, 1, "يونس ٥٧–٥٨"),
+    (17, 82, 82, 1, "الإسراء ٨٢"),
+    (41, 44, 44, 1, "فصلت ٤٤"),
+    (59, 21, 24, 1, "الحشر ٢١–٢٤"),
+    (21, 83, 88, 1, "الأنبياء ٨٣–٨٨"),
 ]
 
 # Chapter 27 serves both morning and evening. The site's own text marks this item as said in the
@@ -138,6 +166,8 @@ EVENING_ONLY = {97}
 # Both morning and evening use the same reviewed wording and seven repetitions.
 # Evidence: https://risala.prh.gov.sa/ar/content/51
 REPEAT_OVERRIDES = {("morning", 83): 7, ("evening", 83): 7,
+    # D196: the item's own words say «(سبع مرات)», but the snapshot gives 1.
+    ("ruqyah_visit", 148): 7,
 }
 # Owner decision D65 (2026-11-19): in the morning and evening adhkar, al-Ikhlas, al-Falaq and
 # an-Nas are three dhikr pages, each read three times as the item says, instead of one page.
@@ -158,6 +188,9 @@ SPLIT_PHRASES = {
     # the hand on the place of the pain (said in the title, since the page shows only the words).
     ("pain", 243): [("على موضع الألم: بسم الله", "بِسْمِ اللَّهِ", 3),
                     ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
+    # D196: the same two parts in «الرقية الشرعية».
+    ("ruqyah_pain", 243): [("على موضع الألم: بسم الله", "بِسْمِ اللَّهِ", 3),
+                           ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
     # D195: the hawqala itself, without the hadith's narration around it.
     ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
 }
@@ -290,6 +323,8 @@ def source_phrase(source: str, phrase: str) -> str | None:
 
 
 def approval(cat_id) -> dict:
+    if cat_id in D196_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D196_REVIEWER, "reviewDate": D193_DATE}
     if cat_id in D195_CATEGORIES:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D195_REVIEWER, "reviewDate": D193_DATE}
     new = cat_id in D193_CATEGORIES
@@ -316,7 +351,7 @@ def quran_entries(cat_id: str, passages, note: str) -> list[dict]:
         ref = {"surah": sura, "fromAyah": a, "toAyah": b}
         if (sura, a) in FROM_WORD:
             ref["fromWord"] = checked_from_word(sura, a, *FROM_WORD[(sura, a)])
-        whole = sura >= 112
+        whole = sura in WHOLE_SURAHS and a == 1
         made.append({
             "id": f"{cat_id.upper()}_{sura}_{a}",
             "categoryId": cat_id,
@@ -403,7 +438,42 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
         "notes": f"{chapter_title} — hisnmuslim.com item {item['ID']}"
                  + (" (mirror snapshot, owner decision D193)" if cat_id in D193_CATEGORIES else "")
                  + (" (owner decision D195)" if cat_id in D195_CATEGORIES else "")
+                 + (" (owner decision D196)" if cat_id in D196_CATEGORIES else "")
                  + (" (one part of the item, owner decisions D65/D66)" if split else ""),
+        "publishApproved": True,
+    }
+
+
+def riyad_entry(cat_id: str, title: str, number: int) -> dict:
+    """D196: a prophetic ruqyah that Hisn al-Muslim does not have, from Riyad al-Salihin as Ibn Baz's
+    site gives it. The words must stand in the hadith's text as fetched; the page's checksum is kept."""
+    manifest = json.loads((RIYAD / "MANIFEST.json").read_text(encoding="utf-8"))
+    raw = (RIYAD / "riyad.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != manifest["sha256"]["riyad.json"]:
+        raise SystemExit("FAIL checksum binbaz_riyad/riyad.json")
+    h = next(x for x in json.loads(raw)["hadiths"] if x["hadith"] == number)
+    if h["dhikr"] not in h["narration"]:
+        raise SystemExit(f"FAIL: Riyad {number}: the words are not in the hadith's text")
+    return {
+        "id": f"{cat_id.upper()}_R{number}",
+        "categoryId": cat_id,
+        "titleAr": title,
+        "bodyAr": None,
+        "quranRef": None,
+        "segments": [{"text": h["dhikr"]}],
+        "repeatCount": 1,
+        "source": {
+            "work": "رياض الصالحين، باب ما يدعى به للمريض (" + h["grading"] + ")",
+            "author": "يحيى بن شرف النووي — شرح الشيخ عبدالعزيز بن باز",
+            "chapterNumber": 0,
+            "governmentReference": "https://binbaz.org.sa",
+            "secondaryGovernmentReference": h["url"],
+            "onlineSource": h["url"],
+            "onlineItemId": number,
+        },
+        "review": approval(cat_id),
+        "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": h["url"]},
+        "notes": f"Riyad al-Salihin {number}, from binbaz.org.sa (page sha256 {h['pageSha256'][:12]}…) (owner decision D196)",
         "publishApproved": True,
     }
 
@@ -424,6 +494,9 @@ def main() -> int:
         return 1
     entries = []
     for cat_id, cat_title, chapter, _ in CATEGORIES:
+        if cat_id in RIYAD_CATEGORIES:
+            entries.append(riyad_entry(cat_id, cat_title, RIYAD_CATEGORIES[cat_id]))
+            continue
         if cat_id == "ruqyah_quran":
             entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
             continue
