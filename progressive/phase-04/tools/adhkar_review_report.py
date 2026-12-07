@@ -19,6 +19,8 @@ SECTIONS = [
     ("أذكار المسجد", {"mosque_going", "mosque_entry", "mosque_exit"}),
     ("أدعية متنوعة", {"restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                       "home_entry", "distress", "travel", "iftar", "rain", "food"}),
+    ("الرقية الشرعية", {"ruqyah_quran", "ruqyah_sunnah"}),
+    ("أدعية المرض", {"sick_visit", "pain"}),
 ]
 
 

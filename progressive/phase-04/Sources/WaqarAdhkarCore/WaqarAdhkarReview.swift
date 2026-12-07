@@ -28,10 +28,11 @@ public extension AdhkarItem {
     }
 }
 
-/// The six owner-approved user-facing sections. Source chapters (19 categories since D16)
-/// are mapped explicitly; an unmapped source category is reported, never guessed.
+/// The eight owner-approved user-facing sections: six since D16, plus «الرقية الشرعية» and
+/// «أدعية المرض» (D193). Source categories are mapped explicitly; an unmapped source category is
+/// reported, never guessed.
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
-    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas
+    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness
     public var id: String { rawValue }
 
     public var titleArabic: String {
@@ -42,6 +43,8 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .sleepAndWaking: return "أذكار النوم والاستيقاظ"
         case .mosque: return "أذكار المسجد"
         case .variousDuas: return "أدعية متنوعة"
+        case .ruqyah: return "الرقية الشرعية"
+        case .sickness: return "أدعية المرض"
         }
     }
 
@@ -55,6 +58,10 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .mosque: return ["mosque_going", "mosque_entry", "mosque_exit"]
         case .variousDuas: return ["restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                                    "home_entry", "distress", "travel", "iftar", "rain", "food"]
+        // D193: the ruqyah verses (official text), then the prophetic ta'widh (Hisn ch. 48).
+        case .ruqyah: return ["ruqyah_quran", "ruqyah_sunnah"]
+        // D193: visiting the sick (Hisn ch. 49) and one who feels pain in the body (ch. 124).
+        case .sickness: return ["sick_visit", "pain"]
         }
     }
 

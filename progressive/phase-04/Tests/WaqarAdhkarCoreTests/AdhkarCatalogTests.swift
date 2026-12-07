@@ -23,8 +23,8 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 103)
-        XCTAssertEqual(c.categories.count, 19)
+        XCTAssertEqual(c.entries.count, 118)
+        XCTAssertEqual(c.categories.count, 23)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
         XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
         XCTAssertEqual(counts[.evening], 26)
@@ -32,6 +32,8 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(counts[.sleepAndWaking], 19, "the bedtime tasbih is three pages (D66)")
         XCTAssertEqual(counts[.mosque], 3)
         XCTAssertEqual(counts[.variousDuas], 19)
+        XCTAssertEqual(counts[.ruqyah], 11, "ten passages of the Quran and the prophetic ta'widh (D193)")
+        XCTAssertEqual(counts[.sickness], 4, "two duas for the sick, and «بسم الله» then «أعوذ بالله وقدرته» (D193)")
     }
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
@@ -44,7 +46,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testQuranPassagesNeedTheOfficialCorpus() throws {
         let c = try catalog()
         let withQuran = c.entries.filter { $0.segments?.contains { $0.quran != nil } == true }
-        XCTAssertEqual(withQuran.count, 15)
+        XCTAssertEqual(withQuran.count, 25, "15 from Hisn al-Muslim and the 10 ruqyah passages (D193)")
         XCTAssertTrue(withQuran.allSatisfy { !$0.mayPublish(verifiedQuranCorpus: false) }, "never the site's spelling instead")
         XCTAssertEqual(c.releasedItems(in: .morning, verifiedQuranCorpus: false).count, 21)
     }
@@ -88,21 +90,49 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(x.first { $0.id == "evening" }?.resetBucket, "evening")
     }
     func testSourceRecordedForEveryEntry() throws {
-        for item in try catalog().entries {
+        let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_visit", "pain"]
+        for item in try catalog().entries where item.categoryId != "ruqyah_quran" {
             XCTAssertEqual(item.source.onlineSource, "https://hisnmuslim.com/i/ar/\(item.source.chapterNumber)")
             XCTAssertNotNil(item.source.onlineItemId)
-            XCTAssertEqual(item.review.reviewDate, "2026-11-02")
+            XCTAssertEqual(item.review.reviewDate, d193.contains(item.categoryId) ? "2026-12-07" : "2026-11-02")
             XCTAssertEqual(item.rights.evidenceUrl, "https://hisnmuslim.com/api/husn.json")
+        }
+        // D193: the ruqyah verses are the Quran itself, shown from the official KFGQPC text only.
+        for item in try catalog().entries where item.categoryId == "ruqyah_quran" {
+            XCTAssertEqual(item.source.chapterNumber, 0)
+            XCTAssertNil(item.source.onlineSource)
+            XCTAssertEqual(item.rights.evidenceUrl, "https://qurancomplex.gov.sa/quran-dev/")
+            XCTAssertTrue(item.segments?.contains { $0.quran != nil } == true)
+            XCTAssertTrue(item.segments?.compactMap(\.text).allSatisfy { $0 == "بسم الله الرحمن الرحيم" } == true,
+                          "\(item.id): no typed Quran text")
         }
     }
     func testEverySourceCategoryMapsToExactlyOneOfTheSixSections() throws {
         let c = try catalog()
         XCTAssertEqual(c.unmappedCategoryIDs(), [])
         XCTAssertEqual(WaqarAdhkarSection.allCases.map(\.titleArabic),
-                       ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة"])
+                       ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة",
+                        "الرقية الشرعية", "أدعية المرض"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 103)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 118)
+    }
+
+    /// D193: «الرقية الشرعية» and «أدعية المرض», in order, with the counts their sources give.
+    func testRuqyahAndSicknessSections() throws {
+        let c = try catalog()
+        let ruqyah = c.releasedItems(in: .ruqyah, verifiedQuranCorpus: true)
+        XCTAssertEqual(ruqyah.map(\.id), ["RUQYAH_QURAN_1_1", "RUQYAH_QURAN_2_1", "RUQYAH_QURAN_2_255", "RUQYAH_QURAN_2_285",
+                                          "RUQYAH_QURAN_7_117", "RUQYAH_QURAN_10_81", "RUQYAH_QURAN_20_69",
+                                          "RUQYAH_QURAN_112_1", "RUQYAH_QURAN_113_1", "RUQYAH_QURAN_114_1", "RUQYAH_SUNNAH_H146"])
+        XCTAssertEqual(ruqyah.first?.segments?.compactMap(\.quran), [QuranPassage(surah: 1, fromAyah: 1, toAyah: 7)])
+        XCTAssertEqual(ruqyah.filter { $0.repeatCount == 3 }.map(\.id), ["RUQYAH_QURAN_112_1", "RUQYAH_QURAN_113_1", "RUQYAH_QURAN_114_1"])
+        XCTAssertEqual(c.releasedItems(in: .ruqyah, verifiedQuranCorpus: false).map(\.id), ["RUQYAH_SUNNAH_H146"],
+                       "without the official text only the prophetic ta'widh shows")
+        let sickness = c.releasedItems(in: .sickness, verifiedQuranCorpus: false)
+        XCTAssertEqual(sickness.map(\.id), ["SICK_VISIT_H147", "SICK_VISIT_H148", "PAIN_H243_1", "PAIN_H243_2"])
+        XCTAssertEqual(sickness.map(\.repeatCount), [1, 7, 3, 7], "«أن يشفيك» seven times; «بسم الله» three, then seven")
+        XCTAssertEqual(sickness.last?.segments?.compactMap(\.text), ["أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"])
     }
 
     // MARK: - Recitation-specific source presentation (2026-11-06)
