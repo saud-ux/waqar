@@ -246,6 +246,31 @@ private struct NoticeKindSettings: View {
                 case .adhan:
                     Section {
                         Button(action: openSound) { Text("صوت الأذان: " + session.adhanSound.arabicName) }
+                    } footer: {
+                        Text("يجيك مع دخول وقت كل صلاة.")
+                    }
+                // D191 (owner, 2026-12-07): every reminder's sheet says when it comes, and lets you
+                // choose it where there is a choice.
+                case .morningAdhkar:
+                    Section {
+                        offsetStepper(\.morningAdhkarMinutesAfterFajr, fallback: 15, after: "أذان الفجر",
+                                      id: "notice.offset.morningAdhkar")
+                    } footer: {
+                        Text("بعد أذان الفجر بكم دقيقة يجيك التذكير بأذكار الصباح.")
+                    }
+                case .eveningAdhkar:
+                    Section {
+                        offsetStepper(\.eveningAdhkarMinutesAfterAsr, fallback: 15, after: "أذان العصر",
+                                      id: "notice.offset.eveningAdhkar")
+                    } footer: {
+                        Text("بعد أذان العصر بكم دقيقة يجيك التذكير بأذكار المساء.")
+                    }
+                case .lastThird:
+                    Section {
+                        offsetStepper(\.lastThirdMinutesAfterStart, fallback: 0, after: "بداية الثلث الأخير",
+                                      range: 0...120, id: "notice.offset.lastThird")
+                    } footer: {
+                        Text("الثلث الأخير يُحسب من المغرب إلى الفجر، ويتغيّر كل ليلة مع المواقيت.")
                     }
                 case .iqama:
                     Section {
@@ -253,9 +278,17 @@ private struct NoticeKindSettings: View {
                             .accessibilityIdentifier("notice.iqamaSettings")
                     }
                 case .dailyQuran:
-                    Section { timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran") }
+                    Section {
+                        timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran")
+                    } footer: {
+                        Text("يجيك كل يوم في هذا الوقت.")
+                    }
                 case .friday:
-                    Section { timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday") }
+                    Section {
+                        timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday")
+                    } footer: {
+                        Text("يجيك يوم الجمعة في هذا الوقت.")
+                    }
                 case .iftar:
                     Section {
                         ForEach(Array(session.fastingCandidateDays.enumerated()), id: \.element) { index, key in
@@ -264,6 +297,8 @@ private struct NoticeKindSettings: View {
                                 set: { session.setFasting($0, onLocalDay: key) }))
                                 .accessibilityIdentifier("fasting." + String(index))
                         }
+                    } footer: {
+                        Text("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.")
                     }
                 default:
                     EmptyView()
@@ -297,6 +332,22 @@ private struct NoticeKindSettings: View {
             }), displayedComponents: .hourAndMinute)
             .environment(\.timeZone, zone)
             .accessibilityIdentifier(id)
+    }
+
+    /// D191: «بعد … بـ N دقيقة» in steps of 5, from `range`; 0 reads «مع …».
+    private func offsetStepper(_ key: WritableKeyPath<WaqarReminderOptions, Int?>, fallback: Int, after event: String,
+                               range: ClosedRange<Int> = 0...180, id: String) -> some View {
+        let value = session.reminderOptions[keyPath: key] ?? fallback
+        return Stepper(value: Binding(
+            get: { session.reminderOptions[keyPath: key] ?? fallback },
+            set: { newValue in
+                var options = session.reminderOptions
+                options[keyPath: key] = newValue
+                session.setReminderOptions(options)
+            }), in: range, step: 5) {
+            Text(value == 0 ? "مع " + event : "بعد " + event + " بـ " + minutes(value))
+        }
+        .accessibilityIdentifier(id)
     }
 
     private func minutes(_ value: Int) -> String {

@@ -23,6 +23,11 @@ struct WaqarReminderOptions: Codable, Equatable {
     var dailyQuranMinute: Int?
     var fridayHour: Int?
     var fridayMinute: Int?
+    /// D191: when the adhkar and last-third reminders come, chosen on their settings sheets.
+    /// Optional, so options saved before they existed decode; nil keeps the planner's default.
+    var morningAdhkarMinutesAfterFajr: Int?
+    var eveningAdhkarMinutesAfterAsr: Int?
+    var lastThirdMinutesAfterStart: Int?
 }
 
 /// Where the prayer location stands, for honest UI states.
@@ -665,10 +670,15 @@ final class WaqarSession: ObservableObject {
             .compactMap { key, value in WaqarPrayer(rawValue: key).map { ($0, value) } })
         prefs.afterAdhanMinutes = reminderOptions.minutesAfterAdhan
         prefs.iqamaRules = iqamaRules
-        prefs.dailyQuranHour = reminderOptions.dailyQuranHour
-        prefs.dailyQuranMinute = reminderOptions.dailyQuranMinute
-        prefs.fridayHour = reminderOptions.fridayHour
-        prefs.fridayMinute = reminderOptions.fridayMinute
+        // D191: the times the settings sheets show (8:00 and 11:00) until one is changed. Before,
+        // nothing was scheduled for these two until the time picker was touched.
+        prefs.dailyQuranHour = reminderOptions.dailyQuranHour ?? 8
+        prefs.dailyQuranMinute = reminderOptions.dailyQuranMinute ?? 0
+        prefs.fridayHour = reminderOptions.fridayHour ?? 11
+        prefs.fridayMinute = reminderOptions.fridayMinute ?? 0
+        if let m = reminderOptions.morningAdhkarMinutesAfterFajr { prefs.morningAdhkarMinutesAfterFajr = m }
+        if let m = reminderOptions.eveningAdhkarMinutesAfterAsr { prefs.eveningAdhkarMinutesAfterAsr = m }
+        if let m = reminderOptions.lastThirdMinutesAfterStart { prefs.lastThirdMinutesAfterStart = m }
         prefs.iftarEligibleLocalDays = fastingDays
         if let position = readingPosition, let name = surahName(position.surahNumber) {
             prefs.quranResume = WaqarQuranResume(surah: name, page: position.pageNumber)

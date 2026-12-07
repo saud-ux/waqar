@@ -423,6 +423,27 @@ final class Phase06CoreTests: XCTestCase {
         }
     }
 
+    /// D191: the adhkar and last-third reminders come when the owner chose.
+    func testAdhkarAndLastThirdTimesCanBeChosen() {
+        let riyadh = zone("Asia/Riyadh")
+        let days = [fixtureDay("2026-10-26", tz: riyadh), fixtureDay("2026-10-27", tz: riyadh)]
+        var prefs = WaqarReminderPreferences()
+        prefs.enabledKinds = [.morningAdhkar, .eveningAdhkar, .lastThird]
+        func first(_ kind: WaqarNoticeKind) -> WaqarPlannedNotice? {
+            WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true,
+                                      now: date("2026-10-25T00:00:00Z")).first { $0.kind == kind }
+        }
+        let start = WaqarNight.lastThirdStart(maghrib: days[0].times[.maghrib]!, nextFajr: days[1].times[.fajr]!)!
+        XCTAssertEqual(first(.morningAdhkar)?.date, days[0].times[.fajr]?.addingTimeInterval(15 * 60), "default")
+        XCTAssertEqual(first(.lastThird)?.date, start, "default")
+        prefs.morningAdhkarMinutesAfterFajr = 40
+        prefs.eveningAdhkarMinutesAfterAsr = 0
+        prefs.lastThirdMinutesAfterStart = 30
+        XCTAssertEqual(first(.morningAdhkar)?.date, days[0].times[.fajr]?.addingTimeInterval(40 * 60))
+        XCTAssertEqual(first(.eveningAdhkar)?.date, days[0].times[.asr])
+        XCTAssertEqual(first(.lastThird)?.date, start.addingTimeInterval(30 * 60))
+    }
+
     /// D32: with the city turned off, a known city still gets the approved D5 wording.
     func testCityCanBeLeftOutOfAdhanAndIftar() {
         let riyadh = zone("Asia/Riyadh")
