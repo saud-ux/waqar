@@ -86,8 +86,8 @@ struct NotificationSettingsView: View {
                                openIqama: { push { openIqama = true } },
                                openSound: { push { openSound = true } })
                 .environmentObject(session)
-                // D203: the adhkar sheet («المسطرة») needs more room than the others.
-                .presentationDetents(AdhkarReminderSheet.Moment(edited.kind) == nil ? [.medium] : [.height(640), .large])
+                // D203/D204: the «المسطرة» sheets need more room than the others.
+                .presentationDetents(NoticeKindSettings.usesRuler(edited.kind) ? [.height(640), .large] : [.medium])
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .navigationDestination(isPresented: $openIqama) { IqamaSettingsView() }
@@ -223,9 +223,18 @@ private struct NoticeKindSettings: View {
     var body: some View {
         if let moment = AdhkarReminderSheet.Moment(kind) {
             AdhkarReminderSheet(moment: moment)
+        } else if kind == .dailyQuran {
+            WirdReminderSheet()
+        } else if kind == .lastThird {
+            LastThirdReminderSheet()
         } else {
             form
         }
+    }
+
+    /// D203/D204: the kinds with their own «المسطرة» sheet.
+    static func usesRuler(_ kind: WaqarNoticeKind) -> Bool {
+        AdhkarReminderSheet.Moment(kind) != nil || kind == .dailyQuran || kind == .lastThird
     }
 
     private var form: some View {
@@ -271,24 +280,11 @@ private struct NoticeKindSettings: View {
                         Text("يجيك مع دخول وقت كل صلاة.")
                     }
                 // D191: every reminder's sheet says when it comes, and lets you choose it where there
-                // is a choice. D203: the adhkar have their own sheet (`AdhkarReminderSheet`).
-                case .lastThird:
-                    Section {
-                        offsetStepper(\.lastThirdMinutesAfterStart, fallback: 0, after: "بداية الثلث الأخير",
-                                      range: 0...120, id: "notice.offset.lastThird")
-                    } footer: {
-                        Text("الثلث الأخير يُحسب من المغرب إلى الفجر، ويتغيّر كل ليلة مع المواقيت.")
-                    }
+                // is a choice. D203/D204: the adhkar, the wird and the last third have their own sheets.
                 case .iqama:
                     Section {
                         Button(action: openIqama) { Text("تحديد مواعيد الإقامة") }
                             .accessibilityIdentifier("notice.iqamaSettings")
-                    }
-                case .dailyQuran:
-                    Section {
-                        timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran")
-                    } footer: {
-                        Text("يجيك كل يوم في هذا الوقت.")
                     }
                 case .friday:
                     Section {
@@ -339,22 +335,6 @@ private struct NoticeKindSettings: View {
             }), displayedComponents: .hourAndMinute)
             .environment(\.timeZone, zone)
             .accessibilityIdentifier(id)
-    }
-
-    /// D191: «بعد … بـ N دقيقة» in steps of 5, from `range`; 0 reads «مع …».
-    private func offsetStepper(_ key: WritableKeyPath<WaqarReminderOptions, Int?>, fallback: Int, after event: String,
-                               range: ClosedRange<Int> = 0...180, id: String) -> some View {
-        let value = session.reminderOptions[keyPath: key] ?? fallback
-        return Stepper(value: Binding(
-            get: { session.reminderOptions[keyPath: key] ?? fallback },
-            set: { newValue in
-                var options = session.reminderOptions
-                options[keyPath: key] = newValue
-                session.setReminderOptions(options)
-            }), in: range, step: 5) {
-            Text(value == 0 ? "مع " + event : "بعد " + event + " بـ " + minutes(value))
-        }
-        .accessibilityIdentifier(id)
     }
 
     private func minutes(_ value: Int) -> String {
