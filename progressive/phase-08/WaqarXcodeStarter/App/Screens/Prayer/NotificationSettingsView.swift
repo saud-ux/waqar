@@ -162,9 +162,14 @@ struct NotificationSettingsView: View {
     }
 
     /// D201 (owner, 2026-12-08): a long press on «الأذان» opens the «صوت الأذان» page itself (the
-    /// same page as in «المزيد»); every other kind opens its settings sheet.
+    /// same page as in «المزيد»), and D202 one on «الإقامة» opens the iqama page itself; every other
+    /// kind opens its settings sheet.
     private func openSettings(_ kind: WaqarNoticeKind) {
-        if kind == .adhan { openSound = true } else { editing = EditedKind(kind: kind) }
+        switch kind {
+        case .adhan: openSound = true
+        case .iqama: openIqama = true
+        default: editing = EditedKind(kind: kind)
+        }
     }
 
     /// Turning on the daily wird or Friday reminder with no time yet gives it the times shown in
