@@ -1,3 +1,4 @@
+import PassKit
 import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
@@ -208,11 +209,22 @@ struct MoreScreen: View {
 
     /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates.
     private var shareCardsCard: some View {
-        NavigationLink { WaqarShareScreen() } label: {
-            row("بطاقات للمشاركة", detail: "آية أو دعاء أو ذكر بصورة للستوري", symbol: "square.and.arrow.up.fill",
-                top: 0xE0858A, bottom: 0xB04E63)
+        VStack(spacing: 0) {
+            NavigationLink { WaqarShareScreen() } label: {
+                row("بطاقات للمشاركة", detail: "آية أو دعاء أو ذكر بصورة للستوري", symbol: "square.and.arrow.up.fill",
+                    top: 0xE0858A, bottom: 0xB04E63)
+            }
+            .accessibilityIdentifier("more.shareCards")
+            // D187: the seven adhkar cards for Apple Wallet, where this phone can add passes.
+            if PKAddPassesViewController.canAddPasses() {
+                divider
+                NavigationLink { WaqarWalletCardsScreen() } label: {
+                    row("بطاقات المحفظة", detail: "أذكار على بطاقات في Apple Wallet", symbol: "wallet.pass.fill",
+                        top: 0x2F7A66, bottom: 0x0A5D4D)
+                }
+                .accessibilityIdentifier("more.walletCards")
+            }
         }
-        .accessibilityIdentifier("more.shareCards")
         .buttonStyle(.plain)
         .waqarHorizonCard(radius: 22)
     }

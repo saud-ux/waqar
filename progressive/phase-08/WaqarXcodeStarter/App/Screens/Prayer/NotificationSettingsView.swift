@@ -215,24 +215,62 @@ private struct NoticeKindSettings: View {
                         get: { session.enabledNoticeKinds.contains(kind) },
                         set: { _ in session.toggleNotice(kind) }))
                         .accessibilityIdentifier("notice.sheet.toggle")
-                    if let next = session.plannedNotices().first(where: { $0.kind == kind }) {
+                    // D189: «قبل الصلاة» shows each prayer's own time on its card, so no next-notice line.
+                    if kind != .beforePrayer, let next = session.plannedNotices().first(where: { $0.kind == kind }) {
                         LabeledContent("الموعد القادم", value: WaqarDates.time(next.date, timeZone: zone))
                     }
                 }
                 switch kind {
                 case .beforePrayer:
+                    // D188: each prayer has its own time, shown whatever the next prayer is.
+                    // D189: one long sky card per prayer (design «ب١», owner 2026-12-06).
                     Section {
-                        Stepper(value: optionBinding(\.minutesBeforeAdhan), in: 1...60) {
-                            Text("قبل الأذان بـ " + minutes(session.reminderOptions.minutesBeforeAdhan))
+                        let upcoming = nextBeforePrayer()
+                        ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
+                            let value = session.reminderOptions.minutesBefore(prayer)
+                            BeforePrayerCard(
+                                prayer: prayer,
+                                minutes: minutesBinding(prayer),
+                                unit: unit(value),
+                                adhan: upcoming[prayer].map {
+                                    WaqarDates.time($0.addingTimeInterval(TimeInterval(value * 60)), timeZone: zone)
+                                },
+                                alert: upcoming[prayer].map { WaqarDates.time($0, timeZone: zone) },
+                                spoken: subtitle(prayer, next: upcoming[prayer]))
+                            .accessibilityIdentifier("notice.minutesBefore." + prayer.rawValue)
+                            .listRowInsets(EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                         }
-                        .accessibilityIdentifier("notice.minutesBefore")
-                    } footer: {
-                        // D170: the Fajr reminder has its own sound.
-                        Text("تنبيه الفجر بصوت إمام المسجد، وباقي الصلوات بصوت التنبيه.")
                     }
                 case .adhan:
                     Section {
                         Button(action: openSound) { Text("صوت الأذان: " + session.adhanSound.arabicName) }
+                    } footer: {
+                        Text("يجيك مع دخول وقت كل صلاة.")
+                    }
+                // D191 (owner, 2026-12-07): every reminder's sheet says when it comes, and lets you
+                // choose it where there is a choice.
+                case .morningAdhkar:
+                    Section {
+                        offsetStepper(\.morningAdhkarMinutesAfterFajr, fallback: 15, after: "أذان الفجر",
+                                      id: "notice.offset.morningAdhkar")
+                    } footer: {
+                        Text("بعد أذان الفجر بكم دقيقة يجيك التذكير بأذكار الصباح.")
+                    }
+                case .eveningAdhkar:
+                    Section {
+                        offsetStepper(\.eveningAdhkarMinutesAfterAsr, fallback: 15, after: "أذان العصر",
+                                      id: "notice.offset.eveningAdhkar")
+                    } footer: {
+                        Text("بعد أذان العصر بكم دقيقة يجيك التذكير بأذكار المساء.")
+                    }
+                case .lastThird:
+                    Section {
+                        offsetStepper(\.lastThirdMinutesAfterStart, fallback: 0, after: "بداية الثلث الأخير",
+                                      range: 0...120, id: "notice.offset.lastThird")
+                    } footer: {
+                        Text("الثلث الأخير يُحسب من المغرب إلى الفجر، ويتغيّر كل ليلة مع المواقيت.")
                     }
                 case .iqama:
                     Section {
@@ -240,9 +278,17 @@ private struct NoticeKindSettings: View {
                             .accessibilityIdentifier("notice.iqamaSettings")
                     }
                 case .dailyQuran:
-                    Section { timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran") }
+                    Section {
+                        timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran")
+                    } footer: {
+                        Text("يجيك كل يوم في هذا الوقت.")
+                    }
                 case .friday:
-                    Section { timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday") }
+                    Section {
+                        timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday")
+                    } footer: {
+                        Text("يجيك يوم الجمعة في هذا الوقت.")
+                    }
                 case .iftar:
                     Section {
                         ForEach(Array(session.fastingCandidateDays.enumerated()), id: \.element) { index, key in
@@ -251,6 +297,8 @@ private struct NoticeKindSettings: View {
                                 set: { session.setFasting($0, onLocalDay: key) }))
                                 .accessibilityIdentifier("fasting." + String(index))
                         }
+                    } footer: {
+                        Text("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.")
                     }
                 default:
                     EmptyView()
@@ -286,18 +334,151 @@ private struct NoticeKindSettings: View {
             .accessibilityIdentifier(id)
     }
 
+    /// D191: «بعد … بـ N دقيقة» in steps of 5, from `range`; 0 reads «مع …».
+    private func offsetStepper(_ key: WritableKeyPath<WaqarReminderOptions, Int?>, fallback: Int, after event: String,
+                               range: ClosedRange<Int> = 0...180, id: String) -> some View {
+        let value = session.reminderOptions[keyPath: key] ?? fallback
+        return Stepper(value: Binding(
+            get: { session.reminderOptions[keyPath: key] ?? fallback },
+            set: { newValue in
+                var options = session.reminderOptions
+                options[keyPath: key] = newValue
+                session.setReminderOptions(options)
+            }), in: range, step: 5) {
+            Text(value == 0 ? "مع " + event : "بعد " + event + " بـ " + minutes(value))
+        }
+        .accessibilityIdentifier(id)
+    }
+
     private func minutes(_ value: Int) -> String {
         WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة واحدة")
     }
 
-    private func optionBinding(_ path: WritableKeyPath<WaqarReminderOptions, Int>) -> Binding<Int> {
+    /// D188: the next «قبل الصلاة» notice of each prayer, from the same plan that is scheduled.
+    private func nextBeforePrayer() -> [WaqarPrayer: Date] {
+        var next: [WaqarPrayer: Date] = [:]
+        for notice in session.plannedNotices() where notice.kind == .beforePrayer {
+            if let prayer = notice.prayer, next[prayer] == nil { next[prayer] = notice.date }
+        }
+        return next
+    }
+
+    /// The word under a card's number: دقيقة / دقيقتين / دقائق.
+    private func unit(_ value: Int) -> String {
+        value == 1 ? "دقيقة" : value == 2 ? "دقيقتين" : (3...10).contains(value) ? "دقائق" : "دقيقة"
+    }
+
+    private func subtitle(_ prayer: WaqarPrayer, next: Date?) -> String {
+        let before = "قبل الأذان بـ " + minutes(session.reminderOptions.minutesBefore(prayer))
+        guard let next else { return before }
+        return before + " · " + WaqarDates.time(next, timeZone: zone)
+    }
+
+    private func minutesBinding(_ prayer: WaqarPrayer) -> Binding<Int> {
         Binding(
-            get: { session.reminderOptions[keyPath: path] },
+            get: { session.reminderOptions.minutesBefore(prayer) },
             set: { value in
                 var options = session.reminderOptions
-                options[keyPath: path] = value
+                var byPrayer = options.minutesBeforeByPrayer ?? [:]
+                byPrayer[prayer.rawValue] = value
+                options.minutesBeforeByPrayer = byPrayer
                 session.setReminderOptions(options)
             })
+    }
+}
+
+/// D189: one prayer's «قبل الصلاة» time as a long card in that prayer's sky (design «ب١», owner
+/// 2026-12-06): its name and symbol, the adhan time and «يجيك …» on one side; the minutes, big, between
+/// + and − on the other. VoiceOver reads it as one adjustable element.
+private struct BeforePrayerCard: View {
+    let prayer: WaqarPrayer
+    @Binding var minutes: Int
+    let unit: String
+    let adhan: String?
+    let alert: String?
+    let spoken: String
+
+    private static let cream = Color(hex: 0xFFF9EC)
+    private static let gold = Color(hex: 0xF2D9A6)
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Label {
+                    Text(prayer.arabicName).font(.title3.weight(.bold))
+                } icon: {
+                    Image(systemName: symbol).foregroundStyle(Self.gold)
+                }
+                if let adhan {
+                    Text("الأذان " + adhan).font(.footnote).foregroundStyle(Self.cream.opacity(0.85))
+                }
+                if let alert {
+                    Text("يجيك " + alert)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 3)
+                        .background(Color.black.opacity(0.22), in: Capsule())
+                        .padding(.top, 2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 8) {
+                step("plus", by: 1)
+                VStack(spacing: 0) {
+                    Text(minutes, format: .number)
+                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                    Text(unit).font(.caption).foregroundStyle(Self.cream.opacity(0.85))
+                }
+                .frame(minWidth: 62)
+                step("minus", by: -1)
+            }
+        }
+        .foregroundStyle(Self.cream)
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .frame(minHeight: 112)
+        .background(
+            LinearGradient(colors: WaqarSettingsSky.prayerSky(prayer, night: true),
+                           startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 10, y: 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(prayer.arabicName)
+        .accessibilityValue(spoken)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: change(1)
+            case .decrement: change(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private var symbol: String {
+        switch prayer {
+        case .fajr: return "sunrise"
+        case .dhuhr: return "sun.max"
+        case .asr: return "sun.min"
+        case .maghrib: return "sunset"
+        case .isha: return "moon.stars"
+        }
+    }
+
+    private func step(_ icon: String, by delta: Int) -> some View {
+        Button { change(delta) } label: {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .background(Self.cream.opacity(0.16), in: Circle())
+                .overlay(Circle().strokeBorder(Self.cream.opacity(0.35)))
+        }
+        .buttonStyle(.plain)
+        .disabled(delta > 0 ? minutes >= 60 : minutes <= 1)
+    }
+
+    private func change(_ delta: Int) {
+        withAnimation(.snappy) { minutes = min(60, max(1, minutes + delta)) }
     }
 }
 

@@ -11,11 +11,23 @@ import WaqarQuranCore
 /// reminders have no default hour: they stay unscheduled until the user picks one.
 struct WaqarReminderOptions: Codable, Equatable {
     var minutesBeforeAdhan = 10
+    /// D188: each prayer's own time before its adhan, by `WaqarPrayer.rawValue`; a prayer that is
+    /// not in it follows `minutesBeforeAdhan`. Optional, so options saved before it existed decode.
+    var minutesBeforeByPrayer: [String: Int]?
+
+    func minutesBefore(_ prayer: WaqarPrayer) -> Int {
+        minutesBeforeByPrayer?[prayer.rawValue] ?? minutesBeforeAdhan
+    }
     var minutesAfterAdhan = 10
     var dailyQuranHour: Int?
     var dailyQuranMinute: Int?
     var fridayHour: Int?
     var fridayMinute: Int?
+    /// D191: when the adhkar and last-third reminders come, chosen on their settings sheets.
+    /// Optional, so options saved before they existed decode; nil keeps the planner's default.
+    var morningAdhkarMinutesAfterFajr: Int?
+    var eveningAdhkarMinutesAfterAsr: Int?
+    var lastThirdMinutesAfterStart: Int?
 }
 
 /// Where the prayer location stands, for honest UI states.
@@ -654,12 +666,19 @@ final class WaqarSession: ObservableObject {
         prefs.enabledKinds = enabledNoticeKinds.subtracting([.afterPrayer])
         prefs.includeCityName = false
         prefs.preAdhanMinutes = reminderOptions.minutesBeforeAdhan
+        prefs.preAdhanMinutesByPrayer = Dictionary(uniqueKeysWithValues: (reminderOptions.minutesBeforeByPrayer ?? [:])
+            .compactMap { key, value in WaqarPrayer(rawValue: key).map { ($0, value) } })
         prefs.afterAdhanMinutes = reminderOptions.minutesAfterAdhan
         prefs.iqamaRules = iqamaRules
-        prefs.dailyQuranHour = reminderOptions.dailyQuranHour
-        prefs.dailyQuranMinute = reminderOptions.dailyQuranMinute
-        prefs.fridayHour = reminderOptions.fridayHour
-        prefs.fridayMinute = reminderOptions.fridayMinute
+        // D191: the times the settings sheets show (8:00 and 11:00) until one is changed. Before,
+        // nothing was scheduled for these two until the time picker was touched.
+        prefs.dailyQuranHour = reminderOptions.dailyQuranHour ?? 8
+        prefs.dailyQuranMinute = reminderOptions.dailyQuranMinute ?? 0
+        prefs.fridayHour = reminderOptions.fridayHour ?? 11
+        prefs.fridayMinute = reminderOptions.fridayMinute ?? 0
+        if let m = reminderOptions.morningAdhkarMinutesAfterFajr { prefs.morningAdhkarMinutesAfterFajr = m }
+        if let m = reminderOptions.eveningAdhkarMinutesAfterAsr { prefs.eveningAdhkarMinutesAfterAsr = m }
+        if let m = reminderOptions.lastThirdMinutesAfterStart { prefs.lastThirdMinutesAfterStart = m }
         prefs.iftarEligibleLocalDays = fastingDays
         if let position = readingPosition, let name = surahName(position.surahNumber) {
             prefs.quranResume = WaqarQuranResume(surah: name, page: position.pageNumber)

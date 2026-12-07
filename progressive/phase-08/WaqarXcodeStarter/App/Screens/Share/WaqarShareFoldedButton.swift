@@ -22,7 +22,7 @@ struct WaqarShareCardAccessory: Equatable {
     init(template: WaqarShareTemplate, item: WaqarShareItem, kind: WaqarShareKind) {
         id = template.id + "|" + item.id
         title = item.reference ?? kind.title
-        photo = UIImage(named: template.imageName)
+        photo = template.photo()
         tint = WaqarShareTint.color(for: template)
     }
 }
@@ -40,8 +40,10 @@ enum WaqarShareTint {
     /// Works the colour out in the background when the template is chosen.
     static func prepare(_ template: WaqarShareTemplate) async {
         guard cache[template.id] == nil else { return }
-        let name = template.imageName
-        let rgb = await Task.detached(priority: .utility) { average(UIImage(named: name)) }.value
+        let name = template.imageName, file = template.remoteFile
+        let rgb = await Task.detached(priority: .utility) {
+            average(file.flatMap { UIImage(contentsOfFile: $0.path) } ?? UIImage(named: name))
+        }.value
         cache[template.id] = rgb.map(darkened) ?? fallback
     }
 

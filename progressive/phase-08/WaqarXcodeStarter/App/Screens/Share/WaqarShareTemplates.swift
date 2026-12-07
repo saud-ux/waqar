@@ -42,8 +42,16 @@ struct WaqarShareTemplate: Identifiable {
     /// template from an unconfirmed source must set it false: App Store builds hide those, while
     /// Debug and TestFlight builds show them for review.
     var rightsConfirmed = true
+    /// D186: a background the owner added on the feedback page; its photo is kept in Caches.
+    var remoteFile: URL?
 
     var imageName: String { "ShareBackground-" + id }
+
+    /// The photo: from the app, or for a D186 background from Caches.
+    func photo() -> UIImage? {
+        if let remoteFile { return WaqarRemoteBackgrounds.image(at: remoteFile) }
+        return UIImage(named: imageName)
+    }
 }
 
 enum WaqarShareTemplates {
@@ -139,9 +147,33 @@ enum WaqarShareTemplates {
                            ink: cream, brandInk: gold),
     ]
 
-    /// What this build may show (D96).
+    /// What this build may show (D96): the app's own, then the owner's D186 backgrounds.
     static var available: [WaqarShareTemplate] {
-        isAppStoreBuild ? all.filter(\.rightsConfirmed) : all
+        let list = all + remote
+        return isAppStoreBuild ? list.filter(\.rightsConfirmed) : list
+    }
+
+    /// D186: the backgrounds on the phone, read once and again after each refresh.
+    private static var remoteCache: [WaqarShareTemplate]?
+    static var remote: [WaqarShareTemplate] {
+        if let remoteCache { return remoteCache }
+        let list = WaqarRemoteBackgrounds.cached().map(template(for:))
+        remoteCache = list
+        return list
+    }
+    static func reloadRemote() { remoteCache = nil }
+
+    /// The owner only adds the photo. The text starts in the middle, in light writing on a soft dark
+    /// veil that keeps it readable on any photo, and the person sharing drags it up or down (D143).
+    static func template(for background: WaqarRemoteBackground) -> WaqarShareTemplate {
+        let night: UInt32 = 0x0A0C10
+        return WaqarShareTemplate(id: "remote-" + background.id, name: background.name,
+                                  group: background.kind == "waqar" ? .waqar : .photos,
+                                  veil: [shade(night, 0.3, 0), shade(night, 0.42, 0.5), shade(night, 0.3, 1)],
+                                  box: .init(top: 56, bottom: 74, start: 9, end: 9), base: 5.4,
+                                  ink: cream, brandInk: cream, brandShadow: true,
+                                  rightsConfirmed: background.rightsConfirmed,
+                                  remoteFile: WaqarRemoteBackgrounds.file(for: background))
     }
 
     /// True only for a build installed from the App Store, never for Debug or TestFlight.

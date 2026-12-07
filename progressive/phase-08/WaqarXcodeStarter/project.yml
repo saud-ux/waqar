@@ -135,6 +135,10 @@ targets:
     - path: App/Services/WaqarFeedback.swift
     # D183: «ملاحظاتي», the sent notes kept on the phone and the status lookup (no SwiftUI).
     - path: App/Services/WaqarMyFeedback.swift
+    # D186: the owner's share backgrounds, read from Supabase (list decoding, no SwiftUI).
+    - path: App/Services/WaqarRemoteBackgrounds.swift
+    # D187: the Wallet cards, downloaded from the cards page (addresses and choices, no PassKit).
+    - path: App/Services/WaqarWalletPasses.swift
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift

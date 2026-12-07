@@ -80,9 +80,9 @@ struct HomeScreen: View {
             }
             .coordinateSpace(.named(Self.scrollSpace))
             .background(C.page.ignoresSafeArea())
-            // Behind the status bar once the hero scrolls under it (and always in dark mode, where the
-            // bar's white text needs a dark backing): the page colour fading into the photo instead of
-            // a hard band across it (owner, 2026-11-26).
+            // Behind the status bar once the hero scrolls under it: the page colour fading into the
+            // photo instead of a hard band across it (owner, 2026-11-26). D190: at rest in dark mode
+            // the hero's own evening sky is dark enough for the bar's white text, so no band.
             .overlay(alignment: .top) {
                 GeometryReader { geo in
                     let top = geo.safeAreaInsets.top
@@ -94,7 +94,7 @@ struct HomeScreen: View {
                         .offset(y: -top)
                 }
                 .frame(height: 0)
-                .opacity(heroUnderStatusBar || colorScheme == .dark ? 1 : 0)
+                .opacity(heroUnderStatusBar ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
@@ -122,6 +122,8 @@ struct HomeScreen: View {
     /// card (which is pulled up 38pt), so the card overlaps the mosque's base.
     private static let heroPhotoLift: CGFloat = 34
     private static let heroTopVeil: Double = 0.28
+    /// D190: the veil at the top of the scene; the dark (evening) veil is deeper.
+    private var topVeil: Double { colorScheme == .dark ? 0.8 : Self.heroTopVeil }
     /// How far the scene reaches above the hero: past the tallest status bar (Dynamic Island, 62pt).
     private static let heroBleed: CGFloat = 70
     private static let scrollSpace = "home.scroll"
@@ -141,7 +143,7 @@ struct HomeScreen: View {
                     ZStack {
                         heroArt.sky
                         skyTint
-                        C.heroVeil.opacity(Self.heroTopVeil)
+                        C.heroVeil.opacity(topVeil)
                     }
                     .frame(height: 400)
                     .offset(y: -(400 + Self.heroBleed))
@@ -197,9 +199,17 @@ struct HomeScreen: View {
             skyTint
             // A light veil keeps the status bar, the header and the countdown readable on the
             // sky; the mosque below it stays clear.
-            LinearGradient(stops: [.init(color: C.heroVeil.opacity(Self.heroTopVeil), location: 0),
-                                   .init(color: C.heroVeil.opacity(0.16), location: 0.42),
-                                   .init(color: C.heroVeil.opacity(0), location: 0.62)],
+            // D190: in dark mode the veil is an evening blue over the whole scene, deep behind the
+            // status bar and the text, lighter over the mosque, so the hero reads as dusk, not as a
+            // light photo under a dark shadow.
+            LinearGradient(stops: colorScheme == .dark
+                           ? [.init(color: C.heroVeil.opacity(topVeil), location: 0),
+                              .init(color: C.heroVeil.opacity(0.66), location: 0.42),
+                              .init(color: C.heroVeil.opacity(0.4), location: 0.7),
+                              .init(color: C.heroVeil.opacity(0.22), location: 1)]
+                           : [.init(color: C.heroVeil.opacity(topVeil), location: 0),
+                              .init(color: C.heroVeil.opacity(0.16), location: 0.42),
+                              .init(color: C.heroVeil.opacity(0), location: 0.62)],
                            startPoint: .top, endPoint: .bottom)
             // The scene melts into the page instead of ending on a hard edge.
             VStack(spacing: 0) {
@@ -257,7 +267,7 @@ struct HomeScreen: View {
                 Button { showNotifications = true } label: {
                     Image(systemName: "bell")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(C.heroForest)
+                        .foregroundStyle(C.bellInk)
                         .frame(width: 44, height: 44)
                         .background(Color(hex: 0xFFFAF3).opacity(0.92), in: Circle())
                         .shadow(color: .black.opacity(0.09), radius: 6, y: 3)
@@ -952,10 +962,15 @@ enum WaqarApprovedHomeColors {
     static let gold = Color(hex: 0xCEAA62)
     static let verseIvory = Color(hex: 0xF8F0DF)
     static let shadow = Color(hex: 0x4B3620)
-    /// The hero photo and its veil are light in both appearances, so the text on it never adapts.
-    static let heroVeil = Color(hex: 0xF5E5D8)
-    static let heroInk = Color(hex: 0x25372B)
-    static let heroForest = Color(hex: 0x254D32)
+    /// D190 (owner, 2026-12-06: dark mode's top «مب حلو وظل»): the hero is a light photo under a
+    /// cream veil in light mode, and the same photo under an evening-blue veil with cream text in
+    /// dark mode (an olive-night veil in «زيتوني»), so the status bar's white text never needs a
+    /// dark band over the sky.
+    static let heroVeil = Color(light: 0xF5E5D8, dark: 0x0E1526)
+    static let heroInk = Color(light: 0x25372B, dark: 0xF6EEDF)
+    static let heroForest = Color(light: 0x254D32, dark: 0xD9E8D0)
+    /// The bell sits on its own cream circle in both appearances.
+    static let bellInk = Color(hex: 0x254D32)
     static let alert = Color(hex: 0xB5451F)
 }
 

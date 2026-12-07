@@ -63,7 +63,9 @@ struct WaqarShareScreen: View {
         _pinned = State(initialValue: pinned)
     }
 
-    private var templates: [WaqarShareTemplate] { WaqarShareTemplates.available }
+    /// D186: bumped when the owner's backgrounds change, so the list redraws with them.
+    @State private var remoteRevision = 0
+    private var templates: [WaqarShareTemplate] { _ = remoteRevision; return WaqarShareTemplates.available }
     private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
     private var template: WaqarShareTemplate? { templates.first { $0.id == templateID } ?? templates.first }
@@ -144,6 +146,12 @@ struct WaqarShareScreen: View {
         .onDisappear { router.shareCardAccessory = nil }
         // D172: the folded button's colour is read from the photo in the background, ahead of time.
         .task(id: templateID) { if let template { await WaqarShareTint.prepare(template) } }
+        .task {
+            if await WaqarRemoteBackgrounds.refresh() {
+                WaqarShareTemplates.reloadRemote()
+                remoteRevision += 1
+            }
+        }
         .onChange(of: tabAccessoryCard) { _, card in router.shareCardAccessory = card }
         .onChange(of: router.shareCardPeek) { withAnimation(Self.fold) { peek = true } }
         .onChange(of: kind) { offset = 0; pinned = nil }

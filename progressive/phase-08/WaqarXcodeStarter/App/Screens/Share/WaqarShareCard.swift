@@ -68,7 +68,7 @@ struct WaqarShareCard: View {
     // MARK: - Photo
 
     @ViewBuilder private var backdrop: some View {
-        if let photo = UIImage(named: template.imageName), photo.size.width > 0, photo.size.height > 0 {
+        if let photo = template.photo(), photo.size.width > 0, photo.size.height > 0 {
             switch template.backdrop {
             case .cover(let x):
                 let scale = max(width / photo.size.width, height / photo.size.height)

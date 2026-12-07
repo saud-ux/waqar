@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F5" id="themeColor">
+<meta name="description" content="خل ذكرك قريب منك، في جيبك طول يومك. سبع بطاقات أذكار من تطبيق وقار لمحفظة الآيفون.">
+<title>بطاقات وقار للمحفظة</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="وقار">
+<meta property="og:title" content="أذكارك في محفظة الآيفون">
+<meta property="og:description" content="خل ذكرك قريب منك، في جيبك طول يومك.">
+<meta property="og:url" content="https://waqarapp.com/">
+<meta property="og:image" content="https://waqarapp.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="بطاقات أذكار وقار فوق بعض مثل المحفظة">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* D187, the cards page as a Wallet stack (owner, 2026-12-06: «ودي يكون عرضهن كذا، شكله نظيف ومرتب»).
+   VOICE everyday, warm
+   IDEA the seven cards stacked as Wallet shows them: each shows its name band, the one in front opens whole
+   PICTURE the real cards; nothing else competes with them
+   COLOUR a quiet light page so the card colours carry it; Apple's black add button
+   TYPE Noto Kufi Arabic for the title + IBM Plex Sans Arabic for text (the app's faces)
+   LAYOUT one centred column: title, the stack, the open card's name and button, then «add all seven» */
+:root{--page:#FAF9F5;--ink:#22392D;--muted:#6E7A70;--rule:#E4E2D8;--green:#0A5D4D}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--page)}
+body{margin:0;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",-apple-system,"SF Arabic",Tahoma,sans-serif;transition:background-color .5s}
+h1,h2{font-family:"Noto Kufi Arabic","SF Arabic",Tahoma,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+a:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+main{max-width:520px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font:700 18px/1 "Noto Kufi Arabic",Tahoma,sans-serif}
+.brand svg{width:34px;height:34px;flex:none}
+.top small,#count{color:var(--muted);font-size:14px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.3;margin:22px 0 4px}
+.lead{margin:0 0 20px;color:var(--muted)}
+
+/* the stack */
+.stack{position:relative;container-type:inline-size;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.stack button{all:unset;position:absolute;inset-inline:0;top:0;cursor:pointer;border-radius:5.6cqw;transition:top .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}
+.stack button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.stack img{display:block;width:100%;aspect-ratio:720/452;border-radius:5.6cqw;box-shadow:0 -1px 0 rgba(255,255,255,.18) inset,0 -6px 14px -8px rgba(20,30,25,.35)}
+.stack button.front img{box-shadow:0 18px 40px -12px rgba(20,30,25,.45)}
+.stack button:not(.front):hover{transform:translateY(-4px)}
+.tick{position:absolute;top:3.4cqw;inset-inline-end:31%;display:none;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--green);font:600 12px/1.6 inherit;font-family:inherit}
+
+/* the open card */
+.info{text-align:center;margin-top:22px}
+.info h2{font-size:24px;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.when{display:inline-flex;align-items:center;gap:6px;color:var(--muted);margin:2px 0 16px}
+.when svg{width:15px;height:15px}
+.row{display:flex;gap:12px;align-items:center;justify-content:center}
+/* Apple's Arabic «Add to Apple Wallet» badge, unmodified (owner, 2026-12-06) */
+.wallet{flex:none;display:block;line-height:0;border-radius:10px}
+.wallet img{display:block;height:52px;width:auto}
+.share{width:52px;height:52px;flex:none;border-radius:12px;border:1px solid var(--rule);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.share svg{width:20px;height:20px}
+.all{display:block;width:100%;margin-top:12px;min-height:48px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.all svg{width:22px;height:17px}
+.hint{color:var(--muted);font-size:13.5px;text-align:center;margin:14px 0 0}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:var(--muted);font-size:13.5px}
+
+/* colour mode: the page takes the open card's colour */
+body.tint{color:#fff}
+body.tint .top small,body.tint .lead,body.tint .when,body.tint .hint,body.tint footer{color:rgba(255,255,255,.78)}
+body.tint .share,body.tint .all{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+body.tint footer{border-color:rgba(255,255,255,.2)}
+body.tint .stack button.front img{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 18px 40px -12px rgba(0,0,0,.5)}
+
+.toast{position:fixed;inset-inline:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;padding:12px 16px;border-radius:14px;background:#111;color:#fff;text-align:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:none}
+
+
+/* Apple's badge, unmodified, at its smallest legible height, with clear space around */
+.badge[hidden],#count[hidden]{display:none}
+.badge{display:inline-block;line-height:0;padding:4px;margin:-4px;border-radius:10px}
+.badge img{display:block;height:40px;width:auto}
+footer.simple{align-items:center}
+.tlink{border:0;background:none;color:var(--green);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:10px 0;min-height:44px}
+.tlink svg{width:16px;height:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand"><span id="logo"></span>وقار</div><small id="count">7 بطاقات</small><a class="badge" id="badge" hidden href="#" data-app aria-label="حمّل تطبيق وقار من App Store"><img alt="حمّله من App Store" src="app-store-badge-ar.svg" width="120" height="40"></a></div>
+  <h1>أذكارك في محفظة الآيفون</h1>
+  <p class="lead">خل ذكرك قريب منك، في جيبك طول يومك.</p>
+  <div class="stack" id="stack" aria-label="البطاقات"></div>
+  <div class="info" aria-live="polite">
+    <h2 id="name"></h2>
+    <div><span class="when" id="when"></span></div>
+    <div class="row"><a class="wallet" id="add" href="#"><img src="add-to-wallet-ar.svg" alt="إضافة إلى Apple Wallet" width="165" height="52"></a><button class="share" type="button" id="share" aria-label="أرسل رابط البطاقة"></button></div>
+    <a class="all" href="all.pkpasses" data-get="all" id="all">أضف البطاقات السبع مرة وحدة</a>
+  </div>
+  <footer class="simple"><button class="tlink" type="button" id="sharePage">SHAREICON شارك الصفحة</button><span>© ٢٠٢٦ وقار</span></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+  const CARDS = [
+    { id: 'kursi', name: 'آية الكرسي', when: 'دبر كل صلاة وعند النوم', col: '#014558' },
+    { id: 'morning', name: 'أذكار الصباح', when: 'أول النهار', col: '#b13d14' },
+    { id: 'evening', name: 'أذكار المساء', when: 'آخر النهار', col: '#301935' },
+    { id: 'travel', name: 'دعاء السفر', when: 'إذا ركبت للسفر', col: '#0a5d4d' },
+    { id: 'sleep', name: 'دعاء النوم', when: 'قبل النوم وبعد الاستيقاظ', col: '#640032' },
+    { id: 'home', name: 'دعاء الخروج', when: 'إذا خرجت من البيت', col: '#555d8e' },
+    { id: 'qadr', name: 'دعاء ليلة القدر', when: 'في العشر الأواخر من رمضان', col: '#af8a15' }
+  ];
+  const PAGE = '#FAF9F5';
+  const $ = id => document.getElementById(id);
+  const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#F8F6EF" stroke="#E1DED2"/><path d="M11 31V18a9 9 0 0 1 18 0v13" fill="none" stroke="#1F4A3B" stroke-width="2.2"/><path d="M15 31V19a5 5 0 0 1 10 0v12" fill="none" stroke="#C9AE74" stroke-width="1.8"/></svg>';
+  const CLOCK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.5V8l2.4 1.6"/></svg>';
+  const SHARE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6"/><path d="M6 9H4.5v8.5h11V9H14"/></svg>';
+  $('logo').outerHTML = LOGO;
+  $('share').innerHTML = SHARE;
+  $('all').textContent = 'أضف البطاقات السبع مرة وحدة';
+
+  // The same windows as the app's «الحين» line (D185): morning, evening, before sleep, else Ayat al-Kursi.
+  const h = new Date().getHours();
+  const nowId = h >= 4 && h < 11 ? 'morning' : h >= 15 && h < 20 ? 'evening' : h >= 21 || h < 4 ? 'sleep' : 'kursi';
+  const start = CARDS.find(c => '#' + c.id === location.hash) || CARDS.find(c => c.id === nowId);
+
+  // Wallet order: the card in front is last, the others keep their order above it.
+  let order = [...CARDS.filter(c => c !== start), start];
+  const stack = $('stack');
+  stack.innerHTML = CARDS.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.name}"><img src="cards/${c.id}.webp" alt="بطاقة ${c.name}"></button>`).join('');
+  const BAND = 14.6;   // the visible name band of a card behind, in % of the width
+  const CARD = 62.78;  // a whole card, 452/720 of the width
+  const place = () => {
+    const w = stack.clientWidth;
+    order.forEach((c, i) => {
+      const b = stack.querySelector(`[data-id="${c.id}"]`), front = i === order.length - 1;
+      b.style.top = (i * BAND * w / 100) + 'px'; b.style.zIndex = i + 1;
+      b.classList.toggle('front', front);
+      b.setAttribute('aria-pressed', front);
+    });
+    stack.style.height = ((order.length - 1) * BAND + CARD) * w / 100 + 'px';
+    const c = order[order.length - 1];
+    $('name').textContent = c.name;
+    $('when').innerHTML = CLOCK + c.when;
+    $('add').href = `cards/${c.id}.pkpass`; $('add').dataset.get = c.id;
+    $('add').setAttribute('aria-label', `أضف ${c.name} إلى Apple Wallet`);
+    $('share').dataset.id = c.id;
+    const tint = document.body.classList.contains('tint');
+    document.body.style.backgroundColor = tint ? c.col : '';
+    document.documentElement.style.background = tint ? c.col : PAGE;
+    $('themeColor').content = tint ? c.col : PAGE;
+  };
+  stack.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = CARDS.find(x => x.id === b.dataset.id);
+    if (c === order[order.length - 1]) return;
+    order = [...order.filter(x => x !== c), c]; place();
+    history.replaceState(null, '', '#' + c.id);
+    $('name').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  addEventListener('resize', place);
+  place();
+
+  const toast = $('toast'); let t, ready = false;
+  const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(t); t = setTimeout(() => toast.classList.remove('on'), 2600); };
+  // Each card has its own link (waqarapp.com/#morning) that opens with it in front.
+  $('share').addEventListener('click', () => {
+    const c = CARDS.find(x => x.id === $('share').dataset.id), url = `https://waqarapp.com/#${c.id}`;
+    const data = { title: `${c.name} في محفظة الآيفون`, url };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => say('نسخت الرابط'), () => say(url));
+    else say(url);
+  });
+  // The buttons open the signed passes. Where they are not there yet, a tap says so instead of
+  // opening an error page.
+  fetch('cards/kursi.pkpass', { method: 'HEAD', cache: 'no-store' }).then(r => { ready = r.ok; }, () => {});
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-get]'); if (!a || ready) return;
+    e.preventDefault();
+    const c = CARDS.find(x => x.id === a.dataset.get);
+    say((c ? `«${c.name}»: ` : 'البطاقات السبع: ') + 'البطاقات تنزل هنا قريبًا.');
+  });
+  
+
+  $('sharePage').innerHTML = SHARE + 'شارك الصفحة';
+  $('sharePage').addEventListener('click', () => {
+    const data = { title: 'أذكارك في محفظة الآيفون', url: 'https://waqarapp.com' };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(() => say('نسخت الرابط'), () => say(data.url));
+  });
+  // Apple's App Store badge in the header (owner, 2026-12-06), shown once the app has its App Store
+  // link; until then the header shows the card count.
+  const APP_STORE_URL = '';
+  if (APP_STORE_URL) { $('badge').href = APP_STORE_URL; $('badge').hidden = false; $('count').hidden = true; }
+}
+</script>
+</body>
+</html>

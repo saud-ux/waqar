@@ -16,6 +16,13 @@ public struct WaqarReminderPreferences: Sendable {
     /// Explicit opt-in per category. OS-level notification permission is checked separately.
     public var enabledKinds: Set<WaqarNoticeKind> = []
     public var preAdhanMinutes: Int = 10
+    /// Each prayer's own time before its adhan (owner, 2026-12-06, D188): set per prayer, so one can
+    /// change without moving the others. A prayer that is not in it follows `preAdhanMinutes`.
+    public var preAdhanMinutesByPrayer: [WaqarPrayer: Int] = [:]
+    /// Minutes before `prayer`'s adhan that its «قبل الصلاة» reminder comes.
+    public func minutesBefore(_ prayer: WaqarPrayer?) -> Int {
+        prayer.flatMap { preAdhanMinutesByPrayer[$0] } ?? preAdhanMinutes
+    }
     public var afterAdhanMinutes: Int = 10
     /// Manual offset after adhan, NOT an official mosque iqama time.
     public var iqamaOffsetsMinutes: [WaqarPrayer: Int] = [:]
@@ -24,6 +31,8 @@ public struct WaqarReminderPreferences: Sendable {
     public var iqamaRules: [WaqarPrayer: WaqarIqamaRule] = [:]
     public var morningAdhkarMinutesAfterFajr: Int = 15
     public var eveningAdhkarMinutesAfterAsr: Int = 15
+    /// Minutes after the last third of the night begins that its reminder comes (owner, 2026-12-07, D191).
+    public var lastThirdMinutesAfterStart: Int = 0
     public var dailyQuranHour: Int? = nil
     public var dailyQuranMinute: Int? = nil
     public var fridayHour: Int? = nil
@@ -69,8 +78,9 @@ public struct WaqarNoticePlanner: Sendable {
             for prayer in WaqarPrayer.allCases {
                 guard let time = day.times[prayer] else { continue }
                 push(.adhan, day: day, when: time, prayer: prayer)
-                if (1...60).contains(preferences.preAdhanMinutes) {
-                    push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(preferences.preAdhanMinutes) * 60), prayer: prayer)
+                let before = preferences.minutesBefore(prayer)
+                if (1...60).contains(before) {
+                    push(.beforePrayer, day: day, when: time.addingTimeInterval(-Double(before) * 60), prayer: prayer)
                 }
                 if let rule = preferences.iqamaRules[prayer] ?? preferences.iqamaOffsetsMinutes[prayer].map(WaqarIqamaRule.minutesAfterAdhan),
                    let zone = TimeZone(identifier: day.timeZoneIdentifier) {
@@ -102,7 +112,8 @@ public struct WaqarNoticePlanner: Sendable {
             guard current.timeZoneIdentifier == following.timeZoneIdentifier,
                   let sunset = current.times[.maghrib], let nextFajr = following.times[.fajr],
                   let start = WaqarNight.lastThirdStart(maghrib: sunset, nextFajr: nextFajr) else { continue }
-            push(.lastThird, day: following, when: start)
+            guard (0...120).contains(preferences.lastThirdMinutesAfterStart) else { continue }
+            push(.lastThird, day: following, when: start.addingTimeInterval(Double(preferences.lastThirdMinutesAfterStart) * 60))
         }
         // Unique and chronologically earliest events win. No stale city events should coexist after replace.
         let ordered = notices.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
@@ -128,7 +139,7 @@ public struct WaqarNoticePlanner: Sendable {
         case .adhan:
             return ("حان وقت صلاة \(p)", city.map { "دخل وقت الصلاة في \($0). تقبّل الله طاعتك." } ?? "دخل وقت صلاة \(p). تقبّل الله طاعتك.")
         case .beforePrayer:
-            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.preAdhanMinutes)) على الأذان.")
+            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.minutesBefore(prayer))) على الأذان.")
         case .iqama:
             return ("إقامة صلاة \(p)", "حان موعد إقامة الصلاة")
         case .afterPrayer:
