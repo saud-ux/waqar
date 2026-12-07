@@ -194,8 +194,9 @@ footer.simple{align-items:center}
     else if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(() => say('نسخت الرابط'), () => say(data.url));
   });
   // Apple's App Store badge in the header (owner, 2026-12-06), shown once the app has its App Store
-  // link; until then the header shows the card count.
-  const APP_STORE_URL = '';
+  // link; until then the header shows the card count. The short link works in every country (D119);
+  // owner, 2026-12-07: «زر يوديك علطول لابل ستور عشان تحمل التطبيق».
+  const APP_STORE_URL = 'https://apps.apple.com/app/id6827076271';
   if (APP_STORE_URL) { $('badge').href = APP_STORE_URL; $('badge').hidden = false; $('count').hidden = true; }
 }
 </script>
