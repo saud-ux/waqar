@@ -86,7 +86,8 @@ struct NotificationSettingsView: View {
                                openIqama: { push { openIqama = true } },
                                openSound: { push { openSound = true } })
                 .environmentObject(session)
-                .presentationDetents([.medium])
+                // D203: the adhkar sheet («المسطرة») needs more room than the others.
+                .presentationDetents(AdhkarReminderSheet.Moment(edited.kind) == nil ? [.medium] : [.height(640), .large])
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .navigationDestination(isPresented: $openIqama) { IqamaSettingsView() }
@@ -220,6 +221,14 @@ private struct NoticeKindSettings: View {
     private var zone: TimeZone { session.currentTimeZone }
 
     var body: some View {
+        if let moment = AdhkarReminderSheet.Moment(kind) {
+            AdhkarReminderSheet(moment: moment)
+        } else {
+            form
+        }
+    }
+
+    private var form: some View {
         NavigationStack {
             Form {
                 Section {
@@ -261,22 +270,8 @@ private struct NoticeKindSettings: View {
                     } footer: {
                         Text("يجيك مع دخول وقت كل صلاة.")
                     }
-                // D191 (owner, 2026-12-07): every reminder's sheet says when it comes, and lets you
-                // choose it where there is a choice.
-                case .morningAdhkar:
-                    Section {
-                        offsetStepper(\.morningAdhkarMinutesAfterFajr, fallback: 15, after: "أذان الفجر",
-                                      id: "notice.offset.morningAdhkar")
-                    } footer: {
-                        Text("بعد أذان الفجر بكم دقيقة يجيك التذكير بأذكار الصباح.")
-                    }
-                case .eveningAdhkar:
-                    Section {
-                        offsetStepper(\.eveningAdhkarMinutesAfterAsr, fallback: 15, after: "أذان العصر",
-                                      id: "notice.offset.eveningAdhkar")
-                    } footer: {
-                        Text("بعد أذان العصر بكم دقيقة يجيك التذكير بأذكار المساء.")
-                    }
+                // D191: every reminder's sheet says when it comes, and lets you choose it where there
+                // is a choice. D203: the adhkar have their own sheet (`AdhkarReminderSheet`).
                 case .lastThird:
                     Section {
                         offsetStepper(\.lastThirdMinutesAfterStart, fallback: 0, after: "بداية الثلث الأخير",
