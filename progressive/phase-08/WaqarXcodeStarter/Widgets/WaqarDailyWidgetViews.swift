@@ -460,8 +460,9 @@ struct DailyDuaView: View {
     /// rather than a misleading cut-off of sacred text.
     private var lock: some View {
         VStack(alignment: .leading, spacing: 1) {
+            // Owner, 2026-12-08: larger text on every Lock Screen widget («تكبير الخط لكل الي بشاشه القفل»).
             Label("دعاء اليوم", systemImage: "sparkle")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .widgetAccentable()
             if let text = facts.dailyText, let dua = text.dua {
                 if dua.count <= 58 {
@@ -469,18 +470,18 @@ struct DailyDuaView: View {
                     // fit at the current size, show an explicit link to the COMPLETE prayer.
                     ViewThatFits(in: .vertical) {
                         Text(dua)
-                            .font(text.duaIsQuran ? .custom(mushafFont, size: 11.5) : .system(size: 11, weight: .medium))
+                            .font(text.duaIsQuran ? .custom(mushafFont, size: 14) : .system(size: 13.5, weight: .medium))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(dua)
-                            .font(text.duaIsQuran ? .custom(mushafFont, size: 9.5) : .system(size: 9, weight: .medium))
+                            .font(text.duaIsQuran ? .custom(mushafFont, size: 11.5) : .system(size: 11, weight: .medium))
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("اضغط لقراءة الدعاء كاملًا").font(.system(size: 10.5))
+                        Text("اضغط لقراءة الدعاء كاملًا").font(.system(size: 12.5))
                     }
                     .multilineTextAlignment(.leading)
                     .accessibilityLabel("دعاء اليوم: " + dua)
                 } else {
                     Text("اضغط لقراءة الدعاء كاملًا")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 13, weight: .medium))
                         .lineLimit(2)
                         .accessibilityLabel("دعاء اليوم متاح كاملًا داخل التطبيق")
                 }
@@ -565,13 +566,13 @@ struct PrayerRingView: View {
             if let next = facts.next {
                 VStack(spacing: 0) {
                     Image(systemName: "bell")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .accessibilityHidden(true)
                     Text(next.name)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: 17, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
-                    Countdown(to: next.time, font: .system(size: 11, weight: .semibold))
+                    Countdown(to: next.time, font: .system(size: 12.5, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -582,7 +583,7 @@ struct PrayerRingView: View {
                 VStack(spacing: 2) {
                     Image(systemName: "bell.slash")
                     Text("المواقيت")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                 }
                 .accessibilityLabel("افتح وقار لتحديث مواقيت الصلاة")
             }
@@ -692,14 +693,14 @@ struct HijriDateView: View {
         let h = hijri
         return VStack(spacing: 0) {
             MoonGlyph(hijriDay: h.dayNumber, lit: .primary)
-                .frame(width: 12, height: 12)
+                .frame(width: 13, height: 13)
                 .accessibilityHidden(true)
             Text(h.day)
-                .font(.system(size: 29, weight: .semibold, design: .rounded))
+                .font(.system(size: 31, weight: .semibold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(h.month)
-                .font(.system(size: 9, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -747,8 +748,8 @@ struct KhatmaView: View {
 
     private var lock: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("الختمة · " + percent).font(.caption2.weight(.semibold)).widgetAccentable()
-            Text(surah ?? "لم تبدأ بعد").font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Text("الختمة · " + percent).font(.system(size: 13, weight: .semibold)).widgetAccentable()
+            Text(surah ?? "لم تبدأ بعد").font(.system(size: 19, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
             ProgressView(value: Double(pages), total: 604)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -795,15 +796,15 @@ struct LockPrayerTimesView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("مواقيت الصلاة").font(.caption2.weight(.semibold)).widgetAccentable()
+            Text("مواقيت الصلاة").font(.system(size: 13, weight: .semibold)).widgetAccentable()
             if let today = facts.today, let zone = facts.zone {
                 HStack(spacing: 2) {
                     ForEach(today.prayers, id: \.name) { prayer in
                         let isNext = prayer.name == facts.next?.name && prayer.time == facts.next?.time
                         let isPast = prayer.time < facts.entry.date
                         VStack(spacing: 0) {
-                            Text(prayer.name).font(.system(size: 9, weight: .semibold))
-                            Text(shortTime(prayer.time, zone: zone)).font(.system(size: 10, weight: .bold).monospacedDigit())
+                            Text(prayer.name).font(.system(size: 10.5, weight: .semibold))
+                            Text(shortTime(prayer.time, zone: zone)).font(.system(size: 12, weight: .bold).monospacedDigit())
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -816,7 +817,7 @@ struct LockPrayerTimesView: View {
                     }
                 }
             } else {
-                Text("افتح وقار لتحديث المواقيت").font(.caption).lineLimit(2)
+                Text("افتح وقار لتحديث المواقيت").font(.system(size: 13)).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

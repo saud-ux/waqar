@@ -1102,15 +1102,15 @@ struct LockPrayerRectangularView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("الصلاة القادمة").font(.caption2).widgetAccentable()
+            Text("الصلاة القادمة").font(.system(size: 13, weight: .medium)).widgetAccentable()
             if let next = facts.next {
                 HStack(spacing: 4) {
-                    Text(next.name).font(.headline)
-                    if let clock = facts.clock(next.time) { Text(clock).font(.caption) }
+                    Text(next.name).font(.system(size: 19, weight: .bold))
+                    if let clock = facts.clock(next.time) { Text(clock).font(.system(size: 14)) }
                 }
-                Countdown(to: next.time, font: .caption)
+                Countdown(to: next.time, font: .system(size: 14))
             } else {
-                Text("افتح وقار لتحديث المواقيت").font(.caption).lineLimit(2)
+                Text("افتح وقار لتحديث المواقيت").font(.system(size: 13)).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1129,10 +1129,10 @@ struct LockQuranCircularView: View {
             // Do not apply any colored or system accessory background here.
             VStack(spacing: 2) {
                 Image(systemName: "book.closed.fill")
-                    .font(.system(size: 25, weight: .regular))
+                    .font(.system(size: 26, weight: .regular))
                     .accessibilityHidden(true)
                 Text("القرآن")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.system(size: 12.5, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
