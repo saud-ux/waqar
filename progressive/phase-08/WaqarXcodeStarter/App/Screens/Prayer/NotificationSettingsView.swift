@@ -62,13 +62,14 @@ struct NotificationSettingsView: View {
                 Text("ما فيه تنبيهات قادمة").font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
-                ForEach(kinds, id: \.self) { tile($0) }
-            }
+            // D200 (owner, 2026-12-08): the hint sits above the tiles, not below them.
             Text("اضغط مطوّلاً للإعداد")
                 .font(.caption2)
                 .opacity(0.5)
-                .padding(.top, 8)
+                .padding(.bottom, 8)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
+                ForEach(kinds, id: \.self) { tile($0) }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
