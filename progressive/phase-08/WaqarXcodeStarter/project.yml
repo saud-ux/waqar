@@ -92,6 +92,8 @@ targets:
     - path: App/Shared/WaqarConfirmPrayerIntent.swift
     # D185: the Lock Screen adhkar control's intent, also compiled in both.
     - path: App/Shared/WaqarOpenAdhkarIntent.swift
+    # D198: «دعاء اليوم» on the Lock Screen shrinks a long dua with the adhkar fitting steps (D182).
+    - path: App/Screens/WaqarDhikrTextSize.swift
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
     # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.

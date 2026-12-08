@@ -6,7 +6,7 @@
  "publicationStatus": "OWNER_APPROVED_D16",
  "primaryGovernmentSource": "https://risala.prh.gov.sa/ar/content/51",
  "secondaryGovernmentSource": "https://ebook.moia.gov.sa/lib/book/77",
- "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text.",
+ "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text. Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public mirror of the same data, verified identical to the API snapshot.",
  "categories": [
   {
    "id": "wake",
@@ -120,6 +120,120 @@
    "id": "travel",
    "titleAr": "دعاء السفر",
    "hisnChapterNumber": 96,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_quran",
+   "titleAr": "آيات الرقية",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_visit",
+   "titleAr": "الدعاء للمريض",
+   "hisnChapterNumber": 49,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_pain",
+   "titleAr": "ما يقول من أحس وجعا في جسده",
+   "hisnChapterNumber": 124,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_prophet",
+   "titleAr": "رقية النبي ﷺ",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_sunnah",
+   "titleAr": "ما يعوذ به الأولاد",
+   "hisnChapterNumber": 48,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_stop",
+   "titleAr": "الاستعاذة بكلمات الله التامات",
+   "hisnChapterNumber": 104,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_fear",
+   "titleAr": "دعاء الفزع",
+   "hisnChapterNumber": 30,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_shayatin",
+   "titleAr": "ما يقول لرد كيد مردة الشياطين",
+   "hisnChapterNumber": 128,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_sleep",
+   "titleAr": "اللهم رب السموات السبع",
+   "hisnChapterNumber": 28,
+   "resetBucket": "other"
+  },
+  {
+   "id": "ruqyah_jibril",
+   "titleAr": "رقية جبريل عليه السلام",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_quran",
+   "titleAr": "دعاء أيوب",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "pain",
+   "titleAr": "ما يقول من أحس وجعا في جسده",
+   "hisnChapterNumber": 124,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_wellbeing",
+   "titleAr": "سؤال العافية",
+   "hisnChapterNumber": 27,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_distress",
+   "titleAr": "دعاء الكرب",
+   "hisnChapterNumber": 35,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_worry",
+   "titleAr": "دعاء الهم والحزن",
+   "hisnChapterNumber": 34,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_hardship",
+   "titleAr": "دعاء من استصعب عليه أمر",
+   "hisnChapterNumber": 43,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_trust",
+   "titleAr": "حسبنا الله ونعم الوكيل",
+   "hisnChapterNumber": 36,
+   "resetBucket": "other"
+  },
+  {
+   "id": "sick_hawqala",
+   "titleAr": "لا حول ولا قوة إلا بالله",
+   "hisnChapterNumber": 130,
+   "resetBucket": "other"
+  },
+  {
+   "id": "calamity",
+   "titleAr": "دعاء من أصيب بمصيبة",
+   "hisnChapterNumber": 53,
    "resetBucket": "other"
   }
  ],
@@ -3800,6 +3914,1756 @@
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
    "notes": "دعاء السفر — hisnmuslim.com item 207",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_1_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "سورة الفاتحة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 1,
+      "fromAyah": 1,
+      "toAyah": 7
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_2_255",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "آية الكرسي",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 255,
+      "toAyah": 255
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_2_285",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "خاتمة سورة البقرة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 285,
+      "toAyah": 286
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_7_117",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "الأعراف ١١٧–١٢٢",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 7,
+      "fromAyah": 117,
+      "toAyah": 122
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_10_79",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "يونس ٧٩–٨٢",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 10,
+      "fromAyah": 79,
+      "toAyah": 82
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_20_65",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "طه ٦٥–٧٠",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 20,
+      "fromAyah": 65,
+      "toAyah": 70
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_37_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "الصافات ١–١٠",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 37,
+      "fromAyah": 1,
+      "toAyah": 10
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_109_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "سورة الكافرون",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 109,
+      "fromAyah": 1,
+      "toAyah": 6
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_112_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "سورة الإخلاص",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 112,
+      "fromAyah": 1,
+      "toAyah": 4
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_113_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 113,
+      "fromAyah": 1,
+      "toAyah": 5
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_114_1",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 114,
+      "fromAyah": 1,
+      "toAyah": 6
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_2_137",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "البقرة ١٣٧–١٣٨",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 137,
+      "toAyah": 138
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_2_155",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "البقرة ١٥٥–١٥٧",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 155,
+      "toAyah": 157
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_10_57",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "يونس ٥٧–٥٨",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 10,
+      "fromAyah": 57,
+      "toAyah": 58
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_17_82",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "الإسراء ٨٢",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 17,
+      "fromAyah": 82,
+      "toAyah": 82
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_41_44",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "فصلت ٤٤",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 41,
+      "fromAyah": 44,
+      "toAyah": 44
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_59_21",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "الحشر ٢١–٢٤",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 59,
+      "fromAyah": 21,
+      "toAyah": 24
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_QURAN_21_83",
+   "categoryId": "ruqyah_quran",
+   "titleAr": "الأنبياء ٨٣–٨٨",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 21,
+      "fromAyah": 83,
+      "toAyah": 88
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "آيات الرقية — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_VISIT_H148",
+   "categoryId": "ruqyah_visit",
+   "titleAr": "أسأل الله العظيم رب العرش العظيم…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((أَسْأَلُ اللَّهَ الْعَظيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفيَكَ)) (سبع مرات)."
+    }
+   ],
+   "repeatCount": 7,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 49,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/49",
+    "onlineItemId": 148
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الدعاء للمريض في عيادته — hisnmuslim.com item 148 (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_PAIN_H243_1",
+   "categoryId": "ruqyah_pain",
+   "titleAr": "على موضع الألم: بسم الله",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بِسْمِ اللَّهِ"
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 124,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/124",
+    "onlineItemId": 243
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يقول من أحس وجعا في جسده — hisnmuslim.com item 243 (owner decision D196) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_PAIN_H243_2",
+   "categoryId": "ruqyah_pain",
+   "titleAr": "على موضع الألم: أعوذ بالله وقدرته",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"
+    }
+   ],
+   "repeatCount": 7,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 124,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/124",
+    "onlineItemId": 243
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يقول من أحس وجعا في جسده — hisnmuslim.com item 243 (owner decision D196) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_PROPHET_R902",
+   "categoryId": "ruqyah_prophet",
+   "titleAr": "رقية النبي ﷺ",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللَّهُمَّ ربَّ النَّاسِ، أَذْهِب الْبَأسَ، واشْفِ أَنْتَ الشَّافي، لا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفاءً لا يُغَادِرُ سقَمًا"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "رياض الصالحين، باب ما يدعى به للمريض (متفق عليه)",
+    "author": "يحيى بن شرف النووي — شرح الشيخ عبدالعزيز بن باز",
+    "chapterNumber": 0,
+    "governmentReference": "https://binbaz.org.sa",
+    "secondaryGovernmentReference": "https://binbaz.org.sa/audios/2299/298-%D9%85%D9%86-%D8%A8%D8%A7%D8%A8-%D9%85%D8%A7-%D9%8A%D8%AF%D8%B9%D9%89-%D8%A8%D9%87-%D9%84%D9%84%D9%85%D8%B1%D9%8A%D8%B6",
+    "onlineSource": "https://binbaz.org.sa/audios/2299/298-%D9%85%D9%86-%D8%A8%D8%A7%D8%A8-%D9%85%D8%A7-%D9%8A%D8%AF%D8%B9%D9%89-%D8%A8%D9%87-%D9%84%D9%84%D9%85%D8%B1%D9%8A%D8%B6",
+    "onlineItemId": 902
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://binbaz.org.sa/audios/2299/298-%D9%85%D9%86-%D8%A8%D8%A7%D8%A8-%D9%85%D8%A7-%D9%8A%D8%AF%D8%B9%D9%89-%D8%A8%D9%87-%D9%84%D9%84%D9%85%D8%B1%D9%8A%D8%B6"
+   },
+   "notes": "Riyad al-Salihin 902, from binbaz.org.sa (page sha256 c33650698989…) (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_SUNNAH_H146",
+   "categoryId": "ruqyah_sunnah",
+   "titleAr": "ما يعوذ به الأولاد",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يُعَوِّذُ الحَسَنَ وَالحُسَينَ رضي الله عنهما ((أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 48,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/48",
+    "onlineItemId": 146
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يعوذ به الأولاد — hisnmuslim.com item 146 (mirror snapshot, owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_STOP_H216",
+   "categoryId": "ruqyah_stop",
+   "titleAr": "الاستعاذة بكلمات الله التامات",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 104,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/104",
+    "onlineItemId": 216
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الدعاء إذا نزل مترلا في سفر أو غيره — hisnmuslim.com item 216 (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_FEAR_H113",
+   "categoryId": "ruqyah_fear",
+   "titleAr": "دعاء الفزع",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّياطِينِ وَأَنْ يَحْضُرُونِ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 30,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/30",
+    "onlineItemId": 113
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الفزع في النوم و من بُلِيَ بالوحشة — hisnmuslim.com item 113 (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_SHAYATIN_H247",
+   "categoryId": "ruqyah_shayatin",
+   "titleAr": "ما يقول لرد كيد مردة الشياطين",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((أَعُوذُ بكَلِمَاتِ اللَّهِ التَّامَّاتِ الَّتِي لاَ يُجَاوِزُهُنَّ بَرٌّ وَلاَ فَاجِرٌ: مِنْ شَرِّ مَا خَلَقَ، وَبَرَأَ وَذَرَأَ، وَمِنْ شَرِّ مَا يَنْزِلُ مِنَ السَّمَاءِ، وَمِنْ شَرِّ مَا يَعْرُجُ فيهَا، وَمِنْ شَرِّ مَا ذَرَأَ فِي الْأَرْضِ، وَمِنْ شَرِّ مَا يَخْرُجُ مِنْهَا، وَمِنْ شَرِّ فِتَنِ اللَّيْلِ وَالنَّهَارِ، وَمِنْ شَرِّ كُلِّ طَارِقٍ إِلاَّ طَارِقاً يَطْرُقُ بِخَيْرٍ يَا رَحْمَنُ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 128,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/128",
+    "onlineItemId": 247
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يقول لرد كيد مردة الشياطين — hisnmuslim.com item 247 (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_SLEEP_H107",
+   "categoryId": "ruqyah_sleep",
+   "titleAr": "اللهم رب السموات السبع ورب الأرض…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 28,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/28",
+    "onlineItemId": 107
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار النوم — hisnmuslim.com item 107 (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "RUQYAH_JIBRIL_R908",
+   "categoryId": "ruqyah_jibril",
+   "titleAr": "رقية جبريل عليه السلام",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عيْنِ حَاسِدٍ، اللَّهُ يَشْفِيك، بِسْمِ اللَّهِ أَرْقِيكَ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "رياض الصالحين، باب ما يدعى به للمريض (رواه مسلم)",
+    "author": "يحيى بن شرف النووي — شرح الشيخ عبدالعزيز بن باز",
+    "chapterNumber": 0,
+    "governmentReference": "https://binbaz.org.sa",
+    "secondaryGovernmentReference": "https://binbaz.org.sa/audios/2301/300-%D9%85%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A7%D9%86-%D8%A7%D9%84%D9%86%D8%A8%D9%8A-%D8%B5%D9%84%D9%89-%D8%A7%D9%84%D9%84%D9%87-%D8%B9%D9%84%D9%8A%D9%87-%D9%88%D8%B3%D9%84%D9%85-%D8%AF%D8%AE%D9%84-%D8%B9%D9%84%D9%89-%D8%A7%D8%B9%D8%B1%D8%A7%D8%A8%D9%8A-%D9%8A%D8%B9%D9%88%D8%AF%D9%87",
+    "onlineSource": "https://binbaz.org.sa/audios/2301/300-%D9%85%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A7%D9%86-%D8%A7%D9%84%D9%86%D8%A8%D9%8A-%D8%B5%D9%84%D9%89-%D8%A7%D9%84%D9%84%D9%87-%D8%B9%D9%84%D9%8A%D9%87-%D9%88%D8%B3%D9%84%D9%85-%D8%AF%D8%AE%D9%84-%D8%B9%D9%84%D9%89-%D8%A7%D8%B9%D8%B1%D8%A7%D8%A8%D9%8A-%D9%8A%D8%B9%D9%88%D8%AF%D9%87",
+    "onlineItemId": 908
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D196",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://binbaz.org.sa/audios/2301/300-%D9%85%D9%86-%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A7%D9%86-%D8%A7%D9%84%D9%86%D8%A8%D9%8A-%D8%B5%D9%84%D9%89-%D8%A7%D9%84%D9%84%D9%87-%D8%B9%D9%84%D9%8A%D9%87-%D9%88%D8%B3%D9%84%D9%85-%D8%AF%D8%AE%D9%84-%D8%B9%D9%84%D9%89-%D8%A7%D8%B9%D8%B1%D8%A7%D8%A8%D9%8A-%D9%8A%D8%B9%D9%88%D8%AF%D9%87"
+   },
+   "notes": "Riyad al-Salihin 908, from binbaz.org.sa (page sha256 3021f7525dbd…) (owner decision D196)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_21_83",
+   "categoryId": "sick_quran",
+   "titleAr": "دعاء أيوب عليه السلام",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 21,
+      "fromAyah": 83,
+      "toAyah": 83,
+      "fromWord": 5
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_1_1",
+   "categoryId": "sick_quran",
+   "titleAr": "سورة الفاتحة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 1,
+      "fromAyah": 1,
+      "toAyah": 7
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_2_255",
+   "categoryId": "sick_quran",
+   "titleAr": "آية الكرسي",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 255,
+      "toAyah": 255
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_112_1",
+   "categoryId": "sick_quran",
+   "titleAr": "سورة الإخلاص",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 112,
+      "fromAyah": 1,
+      "toAyah": 4
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_113_1",
+   "categoryId": "sick_quran",
+   "titleAr": "سورة الفلق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 113,
+      "fromAyah": 1,
+      "toAyah": 5
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_QURAN_114_1",
+   "categoryId": "sick_quran",
+   "titleAr": "سورة الناس",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+     "quran": {
+      "surah": 114,
+      "fromAyah": 1,
+      "toAyah": 6
+     }
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "القرآن الكريم",
+    "author": "مصحف المدينة النبوية — مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC)",
+    "chapterNumber": 0,
+    "governmentReference": "https://qurancomplex.gov.sa/quran-dev/",
+    "secondaryGovernmentReference": "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip",
+    "onlineSource": null,
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://qurancomplex.gov.sa/quran-dev/"
+   },
+   "notes": "دعاء أيوب — verse reference only, shown from the bundled KFGQPC text (owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "PAIN_H243_1",
+   "categoryId": "pain",
+   "titleAr": "على موضع الألم: بسم الله",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "بِسْمِ اللَّهِ"
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 124,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/124",
+    "onlineItemId": 243
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يقول من أحس وجعا في جسده — hisnmuslim.com item 243 (mirror snapshot, owner decision D193) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "PAIN_H243_2",
+   "categoryId": "pain",
+   "titleAr": "على موضع الألم: أعوذ بالله وقدرته",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"
+    }
+   ],
+   "repeatCount": 7,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 124,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/124",
+    "onlineItemId": 243
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "ما يقول من أحس وجعا في جسده — hisnmuslim.com item 243 (mirror snapshot, owner decision D193) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WELLBEING_H82",
+   "categoryId": "sick_wellbeing",
+   "titleAr": "اللهم عافني في بدني اللهم عافني…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ)) (ثلاثَ مرَّاتٍ)."
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 82
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 82 (mirror snapshot, owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WELLBEING_H84",
+   "categoryId": "sick_wellbeing",
+   "titleAr": "اللهم إني أسألك العفو والعافية في…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 27,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/27",
+    "onlineItemId": 84
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "أذكار الصباح والمساء — hisnmuslim.com item 84 (mirror snapshot, owner decision D193)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_DISTRESS_H122",
+   "categoryId": "sick_distress",
+   "titleAr": "لا إله إلا الله العظيم الحليم…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 35,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/35",
+    "onlineItemId": 122
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الكرب — hisnmuslim.com item 122 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_DISTRESS_H123",
+   "categoryId": "sick_distress",
+   "titleAr": "اللهم رحمتك أرجو فلا تكلني إلى…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 35,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/35",
+    "onlineItemId": 123
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الكرب — hisnmuslim.com item 123 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_DISTRESS_H124",
+   "categoryId": "sick_distress",
+   "titleAr": "لا إله إلا أنت سبحانك إني…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((لاَ إِلَهَ إِلاَّ أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظّالِمِينَ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 35,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/35",
+    "onlineItemId": 124
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الكرب — hisnmuslim.com item 124 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_DISTRESS_H125",
+   "categoryId": "sick_distress",
+   "titleAr": "الله الله ربي لا أشرك به…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُ اللَّهُ رَبِّي لاَ أُشْرِكُ بِهِ شَيْئاً))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 35,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/35",
+    "onlineItemId": 125
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الكرب — hisnmuslim.com item 125 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WORRY_H120",
+   "categoryId": "sick_worry",
+   "titleAr": "اللهم إني عبدك ابن عبدك ابن…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُــــلِّ اسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَداً مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ القُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلاَءَ حُزْنِي، وَذَهَابَ هَمِّي))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 34,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/34",
+    "onlineItemId": 120
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الهم والحزن — hisnmuslim.com item 120 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_WORRY_H121",
+   "categoryId": "sick_worry",
+   "titleAr": "اللهم إني أعوذ بك من الهم…",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 34,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/34",
+    "onlineItemId": 121
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الهم والحزن — hisnmuslim.com item 121 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_HARDSHIP_H139",
+   "categoryId": "sick_hardship",
+   "titleAr": "دعاء من استصعب عليه أمر",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 43,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/43",
+    "onlineItemId": 139
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء من استصعب عليه أمر — hisnmuslim.com item 139 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_TRUST_H128",
+   "categoryId": "sick_trust",
+   "titleAr": "حسبنا الله ونعم الوكيل",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((حَسْبُنا اللَّهُ وَنِعْمَ الْوَكِيلُ))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 36,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/36",
+    "onlineItemId": 128
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء لقاء العدو و ذي السلطان — hisnmuslim.com item 128 (owner decision D195)",
+   "publishApproved": true
+  },
+  {
+   "id": "SICK_HAWQALA_H260_1",
+   "categoryId": "sick_hawqala",
+   "titleAr": "الحوقلة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 130,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/130",
+    "onlineItemId": 260
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D195",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "فضل التسبيح و التحميد، و التهليل، و التكبير — hisnmuslim.com item 260 (owner decision D195) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "CALAMITY_H154",
+   "categoryId": "calamity",
+   "titleAr": "دعاء من أصيب بمصيبة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "((إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرَاً مِنْهَا))."
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 53,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/53",
+    "onlineItemId": 154
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D193",
+    "reviewDate": "2026-12-07"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء من أصيب بمصيبة — hisnmuslim.com item 154 (mirror snapshot, owner decision D193)",
    "publishApproved": true
   }
  ]

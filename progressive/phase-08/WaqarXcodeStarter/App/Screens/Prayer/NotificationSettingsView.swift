@@ -62,13 +62,14 @@ struct NotificationSettingsView: View {
                 Text("ما فيه تنبيهات قادمة").font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
-                ForEach(kinds, id: \.self) { tile($0) }
-            }
+            // D200 (owner, 2026-12-08): the hint sits above the tiles, not below them.
             Text("اضغط مطوّلاً للإعداد")
                 .font(.caption2)
                 .opacity(0.5)
-                .padding(.top, 8)
+                .padding(.bottom, 8)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
+                ForEach(kinds, id: \.self) { tile($0) }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
@@ -85,7 +86,8 @@ struct NotificationSettingsView: View {
                                openIqama: { push { openIqama = true } },
                                openSound: { push { openSound = true } })
                 .environmentObject(session)
-                .presentationDetents([.medium])
+                // D203/D204: the «المسطرة» sheets need more room than the others.
+                .presentationDetents(NoticeKindSettings.usesRuler(edited.kind) ? [.height(640), .large] : [.medium])
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .navigationDestination(isPresented: $openIqama) { IqamaSettingsView() }
@@ -147,7 +149,7 @@ struct NotificationSettingsView: View {
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         // A tap toggles; a long press opens the settings instead (never both).
         .onTapGesture { toggle(kind) }
-        .onLongPressGesture(minimumDuration: 0.45) { editing = EditedKind(kind: kind) }
+        .onLongPressGesture(minimumDuration: 0.45) { openSettings(kind) }
         .sensoryFeedback(.selection, trigger: on)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
@@ -156,8 +158,19 @@ struct NotificationSettingsView: View {
         .accessibilityValue(on ? "يعمل" : "متوقف")
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityHint("اضغط للتشغيل أو الإيقاف")
-        .accessibilityAction(named: "الإعداد") { editing = EditedKind(kind: kind) }
+        .accessibilityAction(named: "الإعداد") { openSettings(kind) }
         .accessibilityIdentifier("notice." + kind.rawValue)
+    }
+
+    /// D201 (owner, 2026-12-08): a long press on «الأذان» opens the «صوت الأذان» page itself (the
+    /// same page as in «المزيد»), and D202 one on «الإقامة» opens the iqama page itself; every other
+    /// kind opens its settings sheet.
+    private func openSettings(_ kind: WaqarNoticeKind) {
+        switch kind {
+        case .adhan: openSound = true
+        case .iqama: openIqama = true
+        default: editing = EditedKind(kind: kind)
+        }
     }
 
     /// Turning on the daily wird or Friday reminder with no time yet gives it the times shown in
@@ -208,6 +221,23 @@ private struct NoticeKindSettings: View {
     private var zone: TimeZone { session.currentTimeZone }
 
     var body: some View {
+        if let moment = AdhkarReminderSheet.Moment(kind) {
+            AdhkarReminderSheet(moment: moment)
+        } else if kind == .dailyQuran {
+            WirdReminderSheet()
+        } else if kind == .lastThird {
+            LastThirdReminderSheet()
+        } else {
+            form
+        }
+    }
+
+    /// D203/D204: the kinds with their own «المسطرة» sheet.
+    static func usesRuler(_ kind: WaqarNoticeKind) -> Bool {
+        AdhkarReminderSheet.Moment(kind) != nil || kind == .dailyQuran || kind == .lastThird
+    }
+
+    private var form: some View {
         NavigationStack {
             Form {
                 Section {
@@ -249,39 +279,12 @@ private struct NoticeKindSettings: View {
                     } footer: {
                         Text("يجيك مع دخول وقت كل صلاة.")
                     }
-                // D191 (owner, 2026-12-07): every reminder's sheet says when it comes, and lets you
-                // choose it where there is a choice.
-                case .morningAdhkar:
-                    Section {
-                        offsetStepper(\.morningAdhkarMinutesAfterFajr, fallback: 15, after: "أذان الفجر",
-                                      id: "notice.offset.morningAdhkar")
-                    } footer: {
-                        Text("بعد أذان الفجر بكم دقيقة يجيك التذكير بأذكار الصباح.")
-                    }
-                case .eveningAdhkar:
-                    Section {
-                        offsetStepper(\.eveningAdhkarMinutesAfterAsr, fallback: 15, after: "أذان العصر",
-                                      id: "notice.offset.eveningAdhkar")
-                    } footer: {
-                        Text("بعد أذان العصر بكم دقيقة يجيك التذكير بأذكار المساء.")
-                    }
-                case .lastThird:
-                    Section {
-                        offsetStepper(\.lastThirdMinutesAfterStart, fallback: 0, after: "بداية الثلث الأخير",
-                                      range: 0...120, id: "notice.offset.lastThird")
-                    } footer: {
-                        Text("الثلث الأخير يُحسب من المغرب إلى الفجر، ويتغيّر كل ليلة مع المواقيت.")
-                    }
+                // D191: every reminder's sheet says when it comes, and lets you choose it where there
+                // is a choice. D203/D204: the adhkar, the wird and the last third have their own sheets.
                 case .iqama:
                     Section {
                         Button(action: openIqama) { Text("تحديد مواعيد الإقامة") }
                             .accessibilityIdentifier("notice.iqamaSettings")
-                    }
-                case .dailyQuran:
-                    Section {
-                        timePicker(hour: \.dailyQuranHour, minute: \.dailyQuranMinute, fallback: 8, id: "notice.time.dailyQuran")
-                    } footer: {
-                        Text("يجيك كل يوم في هذا الوقت.")
                     }
                 case .friday:
                     Section {
@@ -332,22 +335,6 @@ private struct NoticeKindSettings: View {
             }), displayedComponents: .hourAndMinute)
             .environment(\.timeZone, zone)
             .accessibilityIdentifier(id)
-    }
-
-    /// D191: «بعد … بـ N دقيقة» in steps of 5, from `range`; 0 reads «مع …».
-    private func offsetStepper(_ key: WritableKeyPath<WaqarReminderOptions, Int?>, fallback: Int, after event: String,
-                               range: ClosedRange<Int> = 0...180, id: String) -> some View {
-        let value = session.reminderOptions[keyPath: key] ?? fallback
-        return Stepper(value: Binding(
-            get: { session.reminderOptions[keyPath: key] ?? fallback },
-            set: { newValue in
-                var options = session.reminderOptions
-                options[keyPath: key] = newValue
-                session.setReminderOptions(options)
-            }), in: range, step: 5) {
-            Text(value == 0 ? "مع " + event : "بعد " + event + " بـ " + minutes(value))
-        }
-        .accessibilityIdentifier(id)
     }
 
     private func minutes(_ value: Int) -> String {

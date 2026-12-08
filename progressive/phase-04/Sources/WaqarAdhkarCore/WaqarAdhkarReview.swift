@@ -28,10 +28,11 @@ public extension AdhkarItem {
     }
 }
 
-/// The six owner-approved user-facing sections. Source chapters (19 categories since D16)
-/// are mapped explicitly; an unmapped source category is reported, never guessed.
+/// The eight owner-approved user-facing sections: six since D16, plus «الرقية الشرعية» and
+/// «أدعية المرض» (D193). Source categories are mapped explicitly; an unmapped source category is
+/// reported, never guessed.
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
-    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas
+    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness
     public var id: String { rawValue }
 
     public var titleArabic: String {
@@ -42,6 +43,8 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .sleepAndWaking: return "أذكار النوم والاستيقاظ"
         case .mosque: return "أذكار المسجد"
         case .variousDuas: return "أدعية متنوعة"
+        case .ruqyah: return "الرقية الشرعية"
+        case .sickness: return "أدعية المرض"
         }
     }
 
@@ -55,6 +58,16 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .mosque: return ["mosque_going", "mosque_entry", "mosque_exit"]
         case .variousDuas: return ["restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                                    "home_entry", "distress", "travel", "iftar", "rain", "food"]
+        // D196: the owner's list: 18 passages of the Quran (official text), then the prophetic ruqyah from
+        // Hisn al-Muslim (ch. 49, 124, 48, 104, 30, 128, 28) and Riyad al-Salihin 902 and 908.
+        case .ruqyah: return ["ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",
+                              "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril"]
+        // D193: what the sick person says for themselves: the prayer of Ayyub (Al-Anbiya 83), the
+        // dua for pain in the body (Hisn ch. 124), asking for wellbeing (ch. 27) and for an affliction (ch. 53).
+        // D195: al-Fatiha, Ayat al-Kursi and the three Quls read over oneself, and the sourced duas for
+        // distress (ch. 35), worry (ch. 34), a hard matter (ch. 43), «حسبنا الله» (ch. 36) and the hawqala (ch. 130).
+        case .sickness: return ["sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
+                                "sick_trust", "sick_hawqala", "calamity"]
         }
     }
 

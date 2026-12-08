@@ -32,5 +32,15 @@ for x in s["entries"]:
     assert x["review"]["reviewer"] and x["review"]["reviewDate"], x["id"]
     assert x["rights"]["status"] == "cleared_for_app_distribution", x["id"]
     assert x["rights"]["evidenceUrl"].startswith("https://") and x["publishApproved"], x["id"]
-    assert x["source"]["onlineSource"].startswith("https://hisnmuslim.com/i/ar/"), x["id"]
+    if x["categoryId"] in ("ruqyah_quran", "sick_quran"):
+        # D193: the ruqyah verses are verse references only, from the official KFGQPC text.
+        assert x["source"]["chapterNumber"] == 0 and x["source"]["onlineSource"] is None, x["id"]
+        assert all("quran" in seg or seg["text"] == "بسم الله الرحمن الرحيم" for seg in x["segments"]), x["id"]
+        assert x["rights"]["evidenceUrl"] == "https://qurancomplex.gov.sa/quran-dev/", x["id"]
+    elif x["categoryId"] in ("ruqyah_prophet", "ruqyah_jibril"):
+        # D196: Riyad al-Salihin as binbaz.org.sa gives it, checked against data/binbaz_riyad.
+        assert x["source"]["chapterNumber"] == 0 and x["source"]["onlineSource"].startswith("https://binbaz.org.sa/"), x["id"]
+        assert all("text" in seg for seg in x["segments"]), x["id"]
+    else:
+        assert x["source"]["onlineSource"].startswith("https://hisnmuslim.com/i/ar/"), x["id"]
 print("PASS: {} approved adhkar in {} categories; Quran passages by verse reference only".format(len(ids), len(cs)))

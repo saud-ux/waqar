@@ -19,6 +19,10 @@ SECTIONS = [
     ("أذكار المسجد", {"mosque_going", "mosque_entry", "mosque_exit"}),
     ("أدعية متنوعة", {"restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
                       "home_entry", "distress", "travel", "iftar", "rain", "food"}),
+    ("الرقية الشرعية", {"ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",
+                        "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril"}),
+    ("أدعية المرض", {"sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
+                     "sick_trust", "sick_hawqala", "calamity"}),
 ]
 
 
