@@ -14,8 +14,9 @@ enum QuranRoute: Hashable {
     case recitations
 }
 
-/// Mushaf-page reader over the official KFGQPC Hafs text. Look «4» with tools «5» (owner-approved
-/// 2026-11-10, D53): a green and gold illuminated frame, an ornamental surah plaque, a verse action
+/// Mushaf-page reader over the official KFGQPC Hafs text. Frame «و», a mushaf in Waqar's theme
+/// (owner, 2026-12-08, D207, replacing look «4» of D53): a dark green border of small gold florets, the
+/// surah and the page in two cream cartouches above the paper, a floret-band surah heading, a verse action
 /// bar, a page scrubber and a reading toolbar. Swipe sideways or use the page slider (tap the title) to turn pages.
 /// Line breaks follow the screen, so it is NOT a facsimile of the printed Madinah page layout
 /// (fifteen fixed lines need the KFGQPC word-layout data); this is stated on screen and in the docs.
@@ -53,8 +54,8 @@ struct QuranReaderView: View {
     private static let track = Color(hex: 0xEFE6D3)
     private static let deep = Color(hex: 0x1F4A35)
     private static let cream = Color(hex: 0xFFF8EA)
-    private static let cover = LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x143524)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing)
+    /// D207: the gold of the floret frame, its rules and its diamonds.
+    private static let floretGold = Color(hex: 0xD6A954)
     private static let sizes: [(title: String, scale: Double)] =
         [("صغير", 0.88), ("متوسط", 1.0), ("كبير", 1.15), ("أكبر", 1.3)]
 
@@ -199,7 +200,8 @@ struct QuranReaderView: View {
 
     // MARK: - The illuminated page
 
-    /// Green cover frame with a gold-ruled paper page inside; the bands carry surah, juz and page number.
+    /// D207: a dark green border of gold florets around a gold-ruled paper page; the top band carries the
+    /// surah and the page and juz in cream cartouches, the bottom band the page number.
     private func sheet(_ verses: [WaqarVerse]) -> some View {
         VStack(spacing: 0) {
             topBand(verses)
@@ -213,53 +215,70 @@ struct QuranReaderView: View {
                     }
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
-            .background(Self.paper, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Self.paperEdge, lineWidth: 1).padding(4))
-            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color(hex: 0xD6A954), lineWidth: 1.5))
+            .background(Self.paper)
+            .overlay(Rectangle().stroke(Self.forest, lineWidth: 0.7).padding(4).accessibilityHidden(true))
+            .overlay(Rectangle().stroke(Self.floretGold, lineWidth: 1.8).accessibilityHidden(true))
             bottomBand
         }
-        .padding(6)
-        .background(Self.cover, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.horizontal, 14)
+        .padding(.top, 5)
+        .padding(.bottom, 5)
+        .background { WaqarFloretFrame() }
         .shadow(color: Color(hex: 0x1F4A35).opacity(0.22), radius: 10, y: 6)
     }
 
     private var diamond: some View {
-        Rectangle().fill(Self.goldLight).frame(width: 7, height: 7).rotationEffect(.degrees(45))
+        Rectangle().fill(Self.floretGold).frame(width: 9, height: 9).rotationEffect(.degrees(45))
             .accessibilityHidden(true)
     }
 
+    /// A cream cartouche with a gold rim, as the labels of the top and bottom bands.
+    private func cartouche(_ content: some View) -> some View {
+        content
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(Self.forest)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 30)
+            .background(Self.cream, in: Capsule())
+            .overlay(Capsule().stroke(Self.floretGold, lineWidth: 1.3).accessibilityHidden(true))
+    }
+
     private func topBand(_ verses: [WaqarVerse]) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            Text(surahNames(verses).joined(separator: " · "))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Spacer(minLength: 4)
+        HStack(alignment: .center, spacing: 10) {
+            cartouche(
+                Text(surahNames(verses).joined(separator: " · "))
+                    .font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .footnote))
+                    .padding(.top, 3)
+            )
+            .frame(maxWidth: .infinity)
             diamond
-            Spacer(minLength: 4)
-            Text("الصفحة \(WaqarArabic.digits(page)) · الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
-                .lineLimit(1)
-                .accessibilityIdentifier("reader.pageLabel")
+            cartouche(
+                Text("الصفحة \(WaqarArabic.digits(page)) · الجزء \(WaqarArabic.digits(library.juz(forPage: page)))")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityIdentifier("reader.pageLabel")
+            )
+            .frame(maxWidth: .infinity)
         }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Self.goldLight)
-        .padding(.horizontal, 8)
-        .padding(.top, 3)
+        .padding(.top, 6)
         .padding(.bottom, 8)
     }
 
     private var bottomBand: some View {
         HStack(spacing: 12) {
             diamond
-            Text(verbatim: WaqarArabic.digits(page))
-                .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
-                .foregroundStyle(Self.goldLight)
+            cartouche(
+                Text(verbatim: WaqarArabic.digits(page))
+                    .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .semibold, fallback: .subheadline))
+                    .frame(minWidth: 36)
+            )
             diamond
         }
         .padding(.top, 8)
-        .padding(.bottom, 3)
+        .padding(.bottom, 6)
         .accessibilityHidden(true)
     }
 
@@ -268,22 +287,24 @@ struct QuranReaderView: View {
             Text(library.surahTitle(surah))
                 .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title2))
                 .foregroundStyle(Self.forest)
-                .padding(.vertical, 9)
-                .padding(.horizontal, 34)
-                .frame(maxWidth: .infinity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.top, 4)
+                .padding(.vertical, 6)
+                .padding(.horizontal, 30)
                 .background {
-                    WaqarSurahPlaque().fill(Color(hex: 0xF3EAD0))
-                    WaqarSurahPlaque().stroke(Self.gold, lineWidth: 1.5)
-                    WaqarSurahPlaque().stroke(Self.forest.opacity(0.8), lineWidth: 0.8).padding(4)
+                    Capsule().fill(Self.cream)
+                    Capsule().stroke(Self.floretGold, lineWidth: 1.5)
+                    Capsule().stroke(Self.forest, lineWidth: 0.8).padding(4)
                 }
-                .overlay {
-                    HStack {
-                        Circle().fill(Color(hex: 0xD6A954)).frame(width: 7, height: 7)
-                        Spacer()
-                        Circle().fill(Color(hex: 0xD6A954)).frame(width: 7, height: 7)
-                    }
-                    .padding(.horizontal, 15)
-                    .accessibilityHidden(true)
+                .padding(.vertical, 6)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity)
+                // D207: the heading is a band of the frame's florets with the name in a cream cartouche.
+                .background {
+                    WaqarFloretTile.fill
+                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).stroke(Self.floretGold, lineWidth: 1.8)
                 }
                 .accessibilityAddTraits(.isHeader)
             if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
@@ -610,33 +631,47 @@ struct QuranReaderView: View {
     }
 }
 
-/// The surah-name plaque: a rectangle whose four corners are scooped inward, as on mushaf headings.
-struct WaqarSurahPlaque: InsettableShape {
-    var inset: CGFloat = 0
-
-    func inset(by amount: CGFloat) -> WaqarSurahPlaque {
-        WaqarSurahPlaque(inset: inset + amount)
+/// D207: the reader's border, dark green with a gold rim and a field of small gold florets.
+private struct WaqarFloretFrame: View {
+    var body: some View {
+        let outer = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let inner = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        ZStack {
+            outer.fill(Color(hex: 0x1E4029))
+            WaqarFloretTile.fill
+                .clipShape(inner)
+                .padding(4)
+            inner.stroke(Color(hex: 0xD6A954), lineWidth: 1.2).padding(2.5)
+        }
+        .accessibilityHidden(true)
     }
+}
 
-    func path(in rect: CGRect) -> Path {
-        let box = rect.insetBy(dx: inset, dy: inset)
-        let scoop = min(box.height * 0.3, 14)
-        var path = Path()
-        path.move(to: CGPoint(x: box.minX + scoop, y: box.minY))
-        path.addLine(to: CGPoint(x: box.maxX - scoop, y: box.minY))
-        path.addArc(center: CGPoint(x: box.maxX, y: box.minY), radius: scoop,
-                    startAngle: .degrees(180), endAngle: .degrees(90), clockwise: true)
-        path.addLine(to: CGPoint(x: box.maxX, y: box.maxY - scoop))
-        path.addArc(center: CGPoint(x: box.maxX, y: box.maxY), radius: scoop,
-                    startAngle: .degrees(270), endAngle: .degrees(180), clockwise: true)
-        path.addLine(to: CGPoint(x: box.minX + scoop, y: box.maxY))
-        path.addArc(center: CGPoint(x: box.minX, y: box.maxY), radius: scoop,
-                    startAngle: .degrees(0), endAngle: .degrees(270), clockwise: true)
-        path.addLine(to: CGPoint(x: box.minX, y: box.minY + scoop))
-        path.addArc(center: CGPoint(x: box.minX, y: box.minY), radius: scoop,
-                    startAngle: .degrees(90), endAngle: .degrees(0), clockwise: true)
-        path.closeSubpath()
-        return path
+/// A 14-point tile: four gold petals around a pale centre on Waqar's forest green, repeated as a pattern.
+enum WaqarFloretTile {
+    static let size: CGFloat = 14
+
+    static let image: UIImage = {
+        let side = size
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            let cg = context.cgContext
+            cg.setFillColor(UIColor(red: 0x25 / 255, green: 0x4D / 255, blue: 0x32 / 255, alpha: 1).cgColor)
+            cg.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            cg.setFillColor(UIColor(red: 0xD6 / 255, green: 0xA9 / 255, blue: 0x54 / 255, alpha: 1).cgColor)
+            let c = side / 2
+            cg.fillEllipse(in: CGRect(x: c - 1.6, y: c - 5.7, width: 3.2, height: 5))
+            cg.fillEllipse(in: CGRect(x: c - 1.6, y: c + 0.7, width: 3.2, height: 5))
+            cg.fillEllipse(in: CGRect(x: c - 5.7, y: c - 1.6, width: 5, height: 3.2))
+            cg.fillEllipse(in: CGRect(x: c + 0.7, y: c - 1.6, width: 5, height: 3.2))
+            cg.setFillColor(UIColor(red: 0xF3 / 255, green: 0xE3 / 255, blue: 0xB5 / 255, alpha: 1).cgColor)
+            cg.fillEllipse(in: CGRect(x: c - 1.4, y: c - 1.4, width: 2.8, height: 2.8))
+        }
+    }()
+
+    static var fill: some View {
+        Image(uiImage: image)
+            .resizable(resizingMode: .tile)
+            .accessibilityHidden(true)
     }
 }
 
