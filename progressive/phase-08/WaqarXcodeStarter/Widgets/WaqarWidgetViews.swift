@@ -1100,17 +1100,18 @@ struct DailySummaryLargeView: View {
 
 struct LockPrayerRectangularView: View {
     let facts: WaqarWidgetFacts
+    @Environment(\.waqarLockTextScale) private var k
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("الصلاة القادمة").font(.system(size: 14, weight: .semibold)).widgetAccentable()
+            Text("الصلاة القادمة").font(.system(size: 14 * k, weight: .semibold)).widgetAccentable()
             if let next = facts.next {
                 HStack(spacing: 4) {
-                    Text(next.name).font(.system(size: 24, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
-                    if let clock = facts.clock(next.time) { Text(clock).font(.system(size: 16, weight: .medium)).lineLimit(1) }
+                    Text(next.name).font(.system(size: 24 * k, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                    if let clock = facts.clock(next.time) { Text(clock).font(.system(size: 16 * k, weight: .medium)).lineLimit(1) }
                 }
-                Countdown(to: next.time, font: .system(size: 16, weight: .medium))
+                Countdown(to: next.time, font: .system(size: 16 * k, weight: .medium))
             } else {
-                Text("افتح وقار لتحديث المواقيت").font(.system(size: 14, weight: .medium)).lineLimit(2)
+                Text("افتح وقار لتحديث المواقيت").font(.system(size: 14 * k, weight: .medium)).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1122,6 +1123,7 @@ struct LockPrayerRectangularView: View {
 /// position through the existing .quranResume link, which is unchanged.
 struct LockQuranCircularView: View {
     let facts: WaqarWidgetFacts
+    @Environment(\.waqarLockTextScale) private var k
 
     var body: some View {
         ZStack {
@@ -1129,10 +1131,10 @@ struct LockQuranCircularView: View {
             // Do not apply any colored or system accessory background here.
             VStack(spacing: 2) {
                 Image(systemName: "book.closed.fill")
-                    .font(.system(size: 28, weight: .regular))
+                    .font(.system(size: 28 * k, weight: .regular))
                     .accessibilityHidden(true)
                 Text("القرآن")
-                    .font(.system(size: 14.5, weight: .bold))
+                    .font(.system(size: 14.5 * k, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }

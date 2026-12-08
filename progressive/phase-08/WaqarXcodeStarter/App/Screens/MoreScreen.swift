@@ -1,5 +1,6 @@
 import PassKit
 import SwiftUI
+import WidgetKit
 import WaqarPrayerCore
 import WaqarPresentationCore
 
@@ -15,6 +16,9 @@ struct MoreScreen: View {
     @EnvironmentObject private var router: WaqarRouter
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
+    /// D206: saved in the App Group, where the widget extension reads it.
+    @AppStorage(WaqarLockWidgetTextSize.storageKey, store: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+    private var lockWidgetTextSize = WaqarLockWidgetTextSize.standard.rawValue
     private typealias P = WaqarHorizonPalette
     /// Where «المظهر» sits on screen (0 top … 1 bottom), kept up to date while the page scrolls.
     @State private var appearanceCardSpot: CGFloat = 0.5
@@ -40,6 +44,8 @@ struct MoreScreen: View {
                     // Owner, 2026-11-26 (D145): «بطاقات للمشاركة» comes first, above «المظهر».
                     shareCardsCard
                     appearanceCard
+                    // D206 (owner, 2026-12-08): the Lock Screen widgets' text size, right under «المظهر».
+                    lockWidgetTextCard
                     // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
                     // between «المظهر» and «الحقوق والتراخيص».
                     WaqarFeedbackCard()
@@ -197,6 +203,41 @@ struct MoreScreen: View {
                 .onChange(of: frame.midY) { _, _ in trackAppearanceCard(frame) }
         })
         .id(Self.appearanceCardID)
+    }
+
+    /// D206 (owner, 2026-12-08, «اعتمد 1»): one text size for every Waqar widget on the Lock Screen,
+    /// «صغير · متوسط · كبير»; «كبير» is today's size (D199). A change redraws the widgets at once.
+    private var lockWidgetTextCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                icon("textformat.size", top: 0x7C8FB5, bottom: 0x4A5C86)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("خط ويدجت شاشة القفل")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(P.ink)
+                    Text("لكل ويدجتات وقار على شاشة القفل")
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                }
+            }
+            Picker("خط ويدجت شاشة القفل", selection: Binding(
+                get: { WaqarLockWidgetTextSize(rawValue: lockWidgetTextSize) ?? .standard },
+                set: { new in
+                    guard new.rawValue != lockWidgetTextSize else { return }
+                    lockWidgetTextSize = new.rawValue
+                    WidgetCenter.shared.reloadAllTimelines()
+                })) {
+                ForEach(WaqarLockWidgetTextSize.allCases) { size in
+                    Text(size.title).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("more.lockWidgetTextSize")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .waqarHorizonCard(radius: 22)
     }
 
     /// The card's own point at the same fraction of its height as that fraction of the screen, which

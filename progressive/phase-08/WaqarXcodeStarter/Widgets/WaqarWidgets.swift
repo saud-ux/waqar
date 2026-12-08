@@ -154,6 +154,7 @@ struct WaqarWidgetView: View {
     var body: some View {
         let facts = WaqarWidgetFacts(entry: entry)
         content(facts)
+            .environment(\.waqarLockTextScale, WaqarLockWidgetTextSize.stored.scale)
             .environment(\.layoutDirection, .rightToLeft)
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(destination(for: facts))

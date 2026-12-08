@@ -70,7 +70,7 @@ struct WaqarRootView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     var body: some View {
-        // Tab-bar changes use the circular reveal; Home shortcuts fly their icon (D20).
+        // Tab-bar changes fade (D205); Home shortcuts fly their icon (D20).
         TabView(selection: WaqarReveal.tabSelection(router)) {
             HomeScreen(tab: WaqarReveal.tabSelection(router))
                 .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)

@@ -2,10 +2,10 @@ import SwiftUI
 import UIKit
 import WaqarPresentationCore
 
-/// Owner-chosen screen transitions (D20, 2026-11-03):
-/// - **Tab bar → «كشف دائري»:** the new tab appears through a circle growing from the tapped tab item,
-///   over the screen left behind (520 ms, cubic-bezier 0.65, 0, 0.35, 1).
-/// - **Home shortcuts → «طيران الأيقونة»:** the shortcut's icon flies and grows to the title corner of
+/// Owner-chosen screen transitions:
+/// - **Tab bar → «تلاشي هادئ» (D205, 2026-12-08; replaced D20's circular reveal):** the new tab fades in
+///   over the one left behind, with no movement (300 ms, ease-out).
+/// - **Home shortcuts → «طيران الأيقونة» (D20, 2026-11-03):** the shortcut's icon flies and grows to the title corner of
 ///   the new screen while the old screen fades away (620 ms, slowed down at the owner's request).
 ///   Home cards and buttons without an icon use the same fade alone.
 ///
@@ -22,18 +22,18 @@ enum WaqarReveal {
     }
 
     private enum Style {
-        case reveal(from: CGPoint?)
+        case fade
         case fly(FlyingIcon?)
     }
 
     /// Set by Home just before it changes the tab, so that change uses icon flight instead of the
-    /// tab bar's reveal. Used once.
+    /// tab bar's fade. Used once.
     private static var pendingStyle: Style?
 
     /// Home: the next tab change is a shortcut tap (`icon` nil for a card or button without one).
     static func prepareFlight(_ icon: FlyingIcon?) { pendingStyle = .fly(icon) }
 
-    /// The tab bar binding: a tab-bar tap reveals from its tab item; a Home shortcut flies its icon.
+    /// The tab bar binding: a tab-bar tap fades to the new tab; a Home shortcut flies its icon.
     /// Deep links set `router.tab` directly and switch without a transition.
     static func tabSelection(_ router: WaqarRouter) -> Binding<WaqarTab> {
         Binding(
@@ -44,7 +44,7 @@ enum WaqarReveal {
                     if newValue == .home { router.homeReselected += 1 }
                     return
                 }
-                let style = pendingStyle ?? .reveal(from: tabItemCenter(newValue))
+                let style = pendingStyle ?? .fade
                 pendingStyle = nil
                 run(style) {
                     router.tab = newValue
@@ -72,36 +72,17 @@ enum WaqarReveal {
         window.addSubview(snapshot)
         change()
         switch style {
-        case .reveal(let origin): reveal(snapshot, in: window, from: origin)
+        case .fade: fade(snapshot)
         case .fly(let icon): fly(snapshot, in: window, icon: icon)
         }
     }
 
-    private static func reveal(_ snapshot: UIView, in window: UIWindow, from origin: CGPoint?) {
-        let bounds = window.bounds
-        let center = origin ?? CGPoint(x: bounds.midX, y: bounds.maxY - 40)
-        let radius = [CGPoint(x: bounds.minX, y: bounds.minY), CGPoint(x: bounds.maxX, y: bounds.minY),
-                      CGPoint(x: bounds.minX, y: bounds.maxY), CGPoint(x: bounds.maxX, y: bounds.maxY)]
-            .map { hypot($0.x - center.x, $0.y - center.y) }.max()! + 8
-        func holed(_ r: CGFloat) -> CGPath {
-            let path = UIBezierPath(rect: bounds)
-            path.append(UIBezierPath(arcCenter: center, radius: max(r, 0.5), startAngle: 0, endAngle: 2 * .pi, clockwise: true))
-            return path.cgPath
-        }
-        let mask = CAShapeLayer()
-        mask.fillRule = .evenOdd
-        mask.path = holed(radius)
-        snapshot.layer.mask = mask
-
-        let grow = CABasicAnimation(keyPath: "path")
-        grow.fromValue = holed(0)
-        grow.toValue = holed(radius)
-        grow.duration = 0.52
-        grow.timingFunction = CAMediaTimingFunction(controlPoints: 0.65, 0, 0.35, 1)
-        CATransaction.begin()
-        CATransaction.setCompletionBlock { snapshot.removeFromSuperview() }
-        mask.add(grow, forKey: "reveal")
-        CATransaction.commit()
+    /// D205: the old tab's snapshot fades away over the new one, which stays still: the new screen
+    /// appears to fade in, 300 ms, ease-out.
+    private static func fade(_ snapshot: UIView) {
+        let animator = UIViewPropertyAnimator(duration: 0.30, curve: .easeOut) { snapshot.alpha = 0 }
+        animator.addCompletion { _ in snapshot.removeFromSuperview() }
+        animator.startAnimation()
     }
 
     /// iOS-style deceleration used for the flight.
@@ -142,18 +123,6 @@ enum WaqarReveal {
         // Fades out over the last fifth of the flight, as it settles.
         let vanish = UIViewPropertyAnimator(duration: 0.14, curve: .easeIn) { tile.alpha = 0 }
         vanish.startAnimation(afterDelay: 0.48)
-    }
-
-    // MARK: - Geometry
-
-    /// Centre of a tab item in window points. iPhone tab items are equal-width; in the RTL layout the
-    /// first tab is on the right.
-    static func tabItemCenter(_ tab: WaqarTab) -> CGPoint? {
-        guard let window = keyWindow, let index = WaqarTab.allCases.firstIndex(of: tab) else { return nil }
-        let count = CGFloat(WaqarTab.allCases.count)
-        let width = window.bounds.width / count
-        let slot = window.effectiveUserInterfaceLayoutDirection == .rightToLeft ? count - 1 - CGFloat(index) : CGFloat(index)
-        return CGPoint(x: width * (slot + 0.5), y: window.bounds.maxY - window.safeAreaInsets.bottom - 24)
     }
 
     private static var keyWindow: UIWindow? {
