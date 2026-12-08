@@ -62,20 +62,21 @@ extension WaqarLockAdhkarMoment {
 /// The approved circle: a small symbol, «أذكار» (or «أذكار بعد») small, and the name large.
 struct LockAdhkarCircleView: View {
     let moment: WaqarLockAdhkarMoment
+    @Environment(\.waqarLockTextScale) private var k
 
     var body: some View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
                 Image(systemName: moment.symbol)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12 * k, weight: .semibold))
                 Text(moment.lead)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 12 * k, weight: .bold))
                     .opacity(0.85)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(moment.name)
-                    .font(.system(size: 21, weight: .heavy))
+                    .font(.system(size: 21 * k, weight: .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
@@ -91,16 +92,17 @@ struct LockAdhkarCircleView: View {
 struct LockAdhkarCardView: View {
     let moment: WaqarLockAdhkarMoment
     let opener: String?
+    @Environment(\.waqarLockTextScale) private var k
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Label(moment.title, systemImage: moment.symbol)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 18 * k, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .widgetAccentable()
             Text(opener ?? (moment.section == nil ? "الصباح والمساء وبعد الصلاة" : "اضغط لتبدأها في وقار"))
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 16 * k, weight: .medium))
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .opacity(opener == nil ? 0.75 : 1)
@@ -123,6 +125,7 @@ struct LockAdhkarWidgetView: View {
             case .card: LockAdhkarCardView(moment: moment, opener: moment.section.flatMap { entry.snapshot?.adhkarOpener($0) })
             }
         }
+        .environment(\.waqarLockTextScale, WaqarLockWidgetTextSize.stored.scale)
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL(moment.deepLink.url)
