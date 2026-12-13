@@ -67,7 +67,9 @@ final class WaqarListening: ObservableObject {
     private var lastSaved = Date.distantPast
 
     init() {
+        // A saved place whose track is no longer granted (هزاع البلوشي, replaced in D207) is dropped.
         resume = defaults.data(forKey: Key.resume).flatMap { try? JSONDecoder().decode(Resume.self, from: $0) }
+            .flatMap { WaqarAudioStorage.track(fromID: $0.trackID) == nil ? nil : $0 }
         favorites = defaults.array(forKey: Key.favorites) as? [Int] ?? []
         // Views observe this object; pass the player's changes on so they redraw.
         player.objectWillChange

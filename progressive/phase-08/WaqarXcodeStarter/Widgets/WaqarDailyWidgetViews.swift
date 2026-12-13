@@ -414,7 +414,8 @@ struct DailyDuaView: View {
                 .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
                 .padding(.top, -6)
             if let text = facts.dailyText, let dua = text.dua {
-                DuaText(text: dua, isQuran: text.duaIsQuran, size: 19)
+                // D208 (owner, 2026-12-13): larger dua text; the «دعاء اليوم» title stays as it was.
+                DuaText(text: dua, isQuran: text.duaIsQuran, size: 22)
                     .foregroundStyle(WidgetColors.forest)
                     .padding(.horizontal, 10)
                     .padding(.top, 10)
@@ -441,7 +442,8 @@ struct DailyDuaView: View {
             OrnateHeader(title: "دعاء اليوم", color: WidgetHero.lightGold)
                 .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
             if let text = facts.dailyText, let dua = text.dua {
-                DuaText(text: dua, isQuran: text.duaIsQuran, size: 20)
+                // D208: larger dua text, title unchanged.
+                DuaText(text: dua, isQuran: text.duaIsQuran, size: 23)
                     .foregroundStyle(WidgetHero.cream)
                     .padding(.horizontal, 22)
                     .padding(.top, 24)

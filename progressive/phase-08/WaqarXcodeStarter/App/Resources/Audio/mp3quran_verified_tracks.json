@@ -1,7 +1,7 @@
 {
  "provider": "MP3Quran.net",
  "verified_utc": "2026-11-03T14:10:00Z",
- "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect; محمد صديق المنشاوي (مرتل، moshaf 112) أضيف 2026-11-26 بنفس الطريقة (D132)؛ علي جابر (مرتل، moshaf 76) أضيف 2026-11-30 بنفس الطريقة (D175)",
+ "method": "HTTPS HEAD on every listed surah of the approved moshaf: 200, audio/mpeg, no redirect; محمد صديق المنشاوي (مرتل، moshaf 112) أضيف 2026-11-26 بنفس الطريقة (D132)؛ علي جابر (مرتل، moshaf 76) أضيف 2026-11-30 بنفس الطريقة (D175)؛ بدر التركي (مرتل، moshaf 254) أضيف 2026-12-13 بنفس الطريقة بدل هزاع البلوشي (D207)",
  "grant_evidence_url": "https://www.mp3quran.net/ar/privacy",
  "grant_evidence_quote": "الحقوق: جميع الحقوق متاحة للجميع و يحق لأي زائر أو مطور استخدام اي مادة أو رابط من الموقع",
  "grant_evidence_pdf_sha256": "754a0ae13359441e74543fbcd7b1ed0eeaf7dbadf22fa3e32f7d1ac1312876b0",
@@ -811,641 +811,802 @@
    "bytes": 578451
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 1,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/001.mp3",
-   "bytes": 914689
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/001.mp3",
+   "bytes": 991224
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 2,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/002.mp3",
+   "bytes": 179127582
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 3,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/003.mp3",
+   "bytes": 100575264
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 4,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/004.mp3",
+   "bytes": 100293755
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 5,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/005.mp3",
+   "bytes": 79283803
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 6,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/006.mp3",
-   "bytes": 65961784
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/006.mp3",
+   "bytes": 84630982
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 7,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/007.mp3",
+   "bytes": 93363614
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 8,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/008.mp3",
-   "bytes": 26531547
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/008.mp3",
+   "bytes": 34393722
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 9,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/009.mp3",
+   "bytes": 72620683
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 10,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/010.mp3",
+   "bytes": 49478511
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 11,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/011.mp3",
+   "bytes": 54801180
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 12,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/012.mp3",
-   "bytes": 32140943
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/012.mp3",
+   "bytes": 50156824
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 13,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/013.mp3",
-   "bytes": 32109062
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/013.mp3",
+   "bytes": 22508242
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 14,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/014.mp3",
-   "bytes": 31869160
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/014.mp3",
+   "bytes": 24000320
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 15,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/015.mp3",
-   "bytes": 12543306
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/015.mp3",
+   "bytes": 19044409
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 16,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/016.mp3",
+   "bytes": 48511116
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 17,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/017.mp3",
-   "bytes": 30130174
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/017.mp3",
+   "bytes": 43476184
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 18,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/018.mp3",
-   "bytes": 46819763
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/018.mp3",
+   "bytes": 40809836
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 19,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/019.mp3",
-   "bytes": 35140937
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/019.mp3",
+   "bytes": 26393372
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 20,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/020.mp3",
-   "bytes": 26986277
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/020.mp3",
+   "bytes": 30934691
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 21,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/021.mp3",
-   "bytes": 23815672
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/021.mp3",
+   "bytes": 35415040
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 22,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/022.mp3",
-   "bytes": 25270580
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/022.mp3",
+   "bytes": 34272766
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 23,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/023.mp3",
+   "bytes": 31982688
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 24,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/024.mp3",
+   "bytes": 36821466
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 25,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/025.mp3",
-   "bytes": 25766254
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/025.mp3",
+   "bytes": 23923842
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 26,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/026.mp3",
+   "bytes": 34791859
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 27,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/027.mp3",
+   "bytes": 32311645
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 28,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/028.mp3",
+   "bytes": 32596987
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 29,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/029.mp3",
-   "bytes": 30585892
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/029.mp3",
+   "bytes": 26225371
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 30,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/030.mp3",
-   "bytes": 26535832
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/030.mp3",
+   "bytes": 21996623
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 31,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/031.mp3",
-   "bytes": 13357011
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/031.mp3",
+   "bytes": 13556177
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 32,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/032.mp3",
-   "bytes": 8212785
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/032.mp3",
+   "bytes": 9388302
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 33,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/033.mp3",
+   "bytes": 37892040
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 34,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/034.mp3",
-   "bytes": 18447697
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/034.mp3",
+   "bytes": 21758410
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 35,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/035.mp3",
-   "bytes": 16357649
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/035.mp3",
+   "bytes": 12920441
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 36,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/036.mp3",
-   "bytes": 18286311
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/036.mp3",
+   "bytes": 20697006
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 37,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/037.mp3",
-   "bytes": 23040090
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/037.mp3",
+   "bytes": 26500605
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 38,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/038.mp3",
-   "bytes": 17992162
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/038.mp3",
+   "bytes": 20357170
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 39,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/039.mp3",
-   "bytes": 34979114
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/039.mp3",
+   "bytes": 35523294
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 40,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/040.mp3",
-   "bytes": 38295405
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/040.mp3",
+   "bytes": 36327225
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 41,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/041.mp3",
-   "bytes": 17892403
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/041.mp3",
+   "bytes": 21352765
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 42,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/042.mp3",
-   "bytes": 19972786
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/042.mp3",
+   "bytes": 23441759
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 43,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/043.mp3",
-   "bytes": 17426728
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/043.mp3",
+   "bytes": 23732630
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 44,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/044.mp3",
-   "bytes": 7928743
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/044.mp3",
+   "bytes": 9554399
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 45,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/045.mp3",
-   "bytes": 9627602
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/045.mp3",
+   "bytes": 12569355
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 46,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/046.mp3",
-   "bytes": 12766879
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/046.mp3",
+   "bytes": 17438794
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 47,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/047.mp3",
-   "bytes": 16696827
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/047.mp3",
+   "bytes": 15218785
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 48,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/048.mp3",
+   "bytes": 15234498
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 49,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/049.mp3",
-   "bytes": 12556942
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/049.mp3",
+   "bytes": 10126801
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 50,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/050.mp3",
-   "bytes": 17053321
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/050.mp3",
+   "bytes": 11549307
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 51,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/051.mp3",
-   "bytes": 13844263
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/051.mp3",
+   "bytes": 9534983
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 52,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/052.mp3",
-   "bytes": 12296958
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/052.mp3",
+   "bytes": 9198943
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 53,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/053.mp3",
-   "bytes": 13855113
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/053.mp3",
+   "bytes": 13659810
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 54,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/054.mp3",
-   "bytes": 13056813
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/054.mp3",
+   "bytes": 9498634
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 55,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/055.mp3",
-   "bytes": 16947182
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/055.mp3",
+   "bytes": 12823930
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 56,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/056.mp3",
-   "bytes": 17166196
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/056.mp3",
+   "bytes": 11262846
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 57,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/057.mp3",
-   "bytes": 22882200
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/057.mp3",
+   "bytes": 15528533
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 58,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/058.mp3",
+   "bytes": 16119139
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 59,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/059.mp3",
+   "bytes": 11812670
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 60,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/060.mp3",
+   "bytes": 9894886
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 61,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/061.mp3",
-   "bytes": 5038760
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/061.mp3",
+   "bytes": 6383371
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 62,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/062.mp3",
+   "bytes": 4496291
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 63,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/063.mp3",
-   "bytes": 3950504
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/063.mp3",
+   "bytes": 4869337
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 64,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/064.mp3",
+   "bytes": 8208840
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 65,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/065.mp3",
+   "bytes": 7837878
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
+   "surah": 66,
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/066.mp3",
+   "bytes": 6929451
+  },
+  {
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 67,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/067.mp3",
-   "bytes": 7787702
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/067.mp3",
+   "bytes": 8150087
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 68,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/068.mp3",
-   "bytes": 7923019
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/068.mp3",
+   "bytes": 8284879
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 69,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/069.mp3",
-   "bytes": 6699972
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/069.mp3",
+   "bytes": 7642301
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 70,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/070.mp3",
-   "bytes": 5837933
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/070.mp3",
+   "bytes": 6063025
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 71,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/071.mp3",
-   "bytes": 5176495
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/071.mp3",
+   "bytes": 6023500
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 72,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/072.mp3",
-   "bytes": 6377611
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/072.mp3",
+   "bytes": 7240397
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 73,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/073.mp3",
-   "bytes": 4670261
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/073.mp3",
+   "bytes": 5202247
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 74,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/074.mp3",
-   "bytes": 6168127
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/074.mp3",
+   "bytes": 7389629
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 75,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/075.mp3",
-   "bytes": 3974357
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/075.mp3",
+   "bytes": 4948326
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 76,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/076.mp3",
-   "bytes": 6004590
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/076.mp3",
+   "bytes": 6923168
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 77,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/077.mp3",
-   "bytes": 5138378
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/077.mp3",
+   "bytes": 5695013
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 78,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/078.mp3",
-   "bytes": 5643678
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/078.mp3",
+   "bytes": 5208498
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 79,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/079.mp3",
-   "bytes": 5241194
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/079.mp3",
+   "bytes": 5306312
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 80,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/080.mp3",
-   "bytes": 4418632
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/080.mp3",
+   "bytes": 4382808
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 81,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/081.mp3",
-   "bytes": 3135302
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/081.mp3",
+   "bytes": 3152157
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 82,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/082.mp3",
-   "bytes": 2345402
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/082.mp3",
+   "bytes": 2458750
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 83,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/083.mp3",
-   "bytes": 5086346
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/083.mp3",
+   "bytes": 4952100
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 84,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/084.mp3",
-   "bytes": 2927165
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/084.mp3",
+   "bytes": 2777872
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 85,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/085.mp3",
-   "bytes": 3227460
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/085.mp3",
+   "bytes": 2969074
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 86,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/086.mp3",
-   "bytes": 1949130
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/086.mp3",
+   "bytes": 1712063
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 87,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/087.mp3",
-   "bytes": 1988625
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/087.mp3",
+   "bytes": 1836194
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 88,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/088.mp3",
-   "bytes": 2575452
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/088.mp3",
+   "bytes": 2513320
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 89,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/089.mp3",
-   "bytes": 4081344
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/089.mp3",
+   "bytes": 3908220
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 90,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/090.mp3",
-   "bytes": 2188619
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/090.mp3",
+   "bytes": 2128341
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 91,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/091.mp3",
-   "bytes": 1692085
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/091.mp3",
+   "bytes": 1567858
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 92,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/092.mp3",
-   "bytes": 2133446
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/092.mp3",
+   "bytes": 2220501
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 93,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/093.mp3",
-   "bytes": 1260749
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/093.mp3",
+   "bytes": 1507676
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 94,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/094.mp3",
-   "bytes": 833804
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/094.mp3",
+   "bytes": 946571
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 95,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/095.mp3",
-   "bytes": 1126580
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/095.mp3",
+   "bytes": 1268178
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 96,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/096.mp3",
-   "bytes": 1979219
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/096.mp3",
+   "bytes": 2264387
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 97,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/097.mp3",
-   "bytes": 851356
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/097.mp3",
+   "bytes": 951587
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 98,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/098.mp3",
-   "bytes": 2581717
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/098.mp3",
+   "bytes": 2601695
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 99,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/099.mp3",
-   "bytes": 1132864
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/099.mp3",
+   "bytes": 1150957
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 100,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/100.mp3",
-   "bytes": 1272669
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/100.mp3",
+   "bytes": 1654390
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 101,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/101.mp3",
-   "bytes": 1120323
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/101.mp3",
+   "bytes": 1287005
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 102,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/102.mp3",
-   "bytes": 1000580
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/102.mp3",
+   "bytes": 1126505
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 103,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/103.mp3",
-   "bytes": 510927
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/103.mp3",
+   "bytes": 466952
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 104,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/104.mp3",
-   "bytes": 1010607
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/104.mp3",
+   "bytes": 1099544
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 105,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/105.mp3",
-   "bytes": 789914
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/105.mp3",
+   "bytes": 821176
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 106,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/106.mp3",
-   "bytes": 665158
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/106.mp3",
+   "bytes": 721487
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 107,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/107.mp3",
-   "bytes": 807479
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/107.mp3",
+   "bytes": 1016791
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 108,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/108.mp3",
-   "bytes": 429435
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/108.mp3",
+   "bytes": 403648
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 109,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/109.mp3",
-   "bytes": 887106
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/109.mp3",
+   "bytes": 749720
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 110,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/110.mp3",
-   "bytes": 643213
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/110.mp3",
+   "bytes": 728386
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 111,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/111.mp3",
-   "bytes": 736629
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/111.mp3",
+   "bytes": 753471
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 112,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/112.mp3",
-   "bytes": 420032
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/112.mp3",
+   "bytes": 431228
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 113,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/113.mp3",
-   "bytes": 657634
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/113.mp3",
+   "bytes": 653785
   },
   {
-   "reciter": "hazza_albalushi",
-   "moshaf": 231,
+   "reciter": "badr_alturki",
+   "moshaf": 254,
    "surah": 114,
-   "url": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/114.mp3",
-   "bytes": 835054
+   "url": "https://cdn.mp3quran.net/audio/badr-turki/r1/114.mp3",
+   "bytes": 878849
   },
   {
    "reciter": "maher_almuaiqly",
