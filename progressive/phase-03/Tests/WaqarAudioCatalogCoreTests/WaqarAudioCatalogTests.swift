@@ -3,7 +3,7 @@ import XCTest
 @testable import WaqarAudioCatalogCore
 
 final class WaqarAudioCatalogTests: XCTestCase {
-    let names = ["ياسر الدوسري", "محمد صديق المنشاوي", "هزاع البلوشي", "ماهر المعيقلي", "عبدالله البعيجان", "علي جابر"]
+    let names = ["ياسر الدوسري", "محمد صديق المنشاوي", "بدر التركي", "ماهر المعيقلي", "عبدالله البعيجان", "علي جابر"]
     private func moshaf(_ id: Int = 1, _ name: String = "حفص عن عاصم - مرتل", _ surahs: String? = "1,2,18", _ server: String? = "https://server11.mp3quran.net/hazza/", total: Int? = 3) -> ProviderMoshaf {
         ProviderMoshaf(id: id, name: name, server: server, surah_total: total, surah_list: surahs, moshaf_type: 11)
     }
@@ -33,14 +33,9 @@ final class WaqarAudioCatalogTests: XCTestCase {
         XCTAssertEqual(fixture.reciters.count, 1)
         let resolved = WaqarReciterResolver.resolve(fixture)
         XCTAssertEqual(resolved.count, names.count, "every approved reciter is listed, found or not (D175: six)")
-        XCTAssertEqual(resolved[2].status, .listed)
-        XCTAssertEqual(resolved[2].availableSurahs.count, 83)
-        XCTAssertTrue(resolved[2].offersSurah(18))
-        XCTAssertFalse(resolved[2].offersSurah(2))
-        XCTAssertEqual(resolved[2].providerReciterID, 231)
-        XCTAssertEqual(resolved[2].canStreamWithoutSeparateRightsReview, false)
-        XCTAssertEqual(resolved[1].status, .missingFromCatalog)
-        XCTAssertNil(resolved[1].providerReciterID)
+        XCTAssertEqual(fixture.reciters[0].moshaf?.first?.surah_total, 83)
+        // D207: the documentation example is هزاع البلوشي, who is no longer approved, so nothing in it is listed.
+        XCTAssertTrue(resolved.allSatisfy { $0.status == .missingFromCatalog && $0.providerReciterID == nil })
     }
     func testExplicitlyPreserveMissingApprovedReciters() {
         let selections = WaqarReciterResolver.resolve(ProviderCatalog(reciters: []))
@@ -125,7 +120,7 @@ final class WaqarCatalogRepositoryTests: XCTestCase {
         FileManager.default.temporaryDirectory.appendingPathComponent("waqar_phase03_"+UUID().uuidString, isDirectory:true)
             .appendingPathComponent("catalog.json")
     }
-    private let demo = #"{"reciters":[{"id":231,"name":"هزاع البلوشي","moshaf":[{"id":231,"name":"حفص عن عاصم","server":"https://server11.mp3quran.net/hazza/","surah_total":1,"surah_list":"18"}]}]}"#
+    private let demo = #"{"reciters":[{"id":254,"name":"بدر التركي","moshaf":[{"id":254,"name":"حفص عن عاصم","server":"https://cdn.mp3quran.net/audio/badr-turki/r1/","surah_total":1,"surah_list":"18"}]}]}"#
     private func repo(_ cache: URL, _ data: String? = nil, status: Int = 200, mime: String? = "application/json", failure: Error? = nil) -> WaqarAudioCatalogRepository {
         WaqarAudioCatalogRepository(cacheURL: cache, client: StubClient(response: data.map { CatalogFetchResponse(data:Data($0.utf8),statusCode:status,contentType:mime) }, failure: failure))
     }
@@ -140,7 +135,7 @@ final class WaqarCatalogRepositoryTests: XCTestCase {
         let second=try await offline.refresh()
         XCTAssertEqual(second.source,.localCache)
         XCTAssertEqual(second.fetchedAt,t)
-        XCTAssertEqual(second.ownerReciters[2].providerReciterID,231)
+        XCTAssertEqual(second.ownerReciters[2].providerReciterID,254)
     }
     func testCorruptResponseDoesNotDestroyValidCache() async throws {
         let cache=tempCache(); defer { try? FileManager.default.removeItem(at:cache.deletingLastPathComponent()) }

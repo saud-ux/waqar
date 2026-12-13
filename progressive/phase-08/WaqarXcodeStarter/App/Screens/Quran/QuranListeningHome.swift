@@ -206,7 +206,7 @@ struct RecitersListView: View {
     @State private var openSurahs = false
     private typealias P = WaqarHorizonPalette
 
-    /// Only reciters with recordings in the source; all six have them (D132, D175).
+    /// Only reciters with recordings in the source; all six have them (D132, D175, D207).
     private var reciters: [ResolvedReciter] { WaqarAudioStorage.reciters.filter { $0.status == .listed } }
 
     var body: some View {
