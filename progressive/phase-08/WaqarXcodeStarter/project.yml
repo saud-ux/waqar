@@ -20,7 +20,7 @@ settings:
     SWIFT_VERSION: '5.0'
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     TARGETED_DEVICE_FAMILY: '1'
-    MARKETING_VERSION: '1.0.4'
+    MARKETING_VERSION: '1.0.5'
     # Starting build number. Release CI (Phase 09+) overrides it per upload attempt.
     CURRENT_PROJECT_VERSION: '1'
     DEVELOPMENT_TEAM: ${WAQAR_DEVELOPMENT_TEAM}
