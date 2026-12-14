@@ -85,6 +85,8 @@ Snapshot: `App/Resources/Audio/mp3quran_approved_reciters_snapshot.json`.
 | ماهر المعيقلي | 102 | moshaf 102, حفص عن عاصم: مرتل. The ignored alternatives are 133 (mujawwad) and 103 (muʿallim, 38 surahs). | 114 |
 | عبدالله البعيجان | 58 | moshaf 58, حفص عن عاصم: مرتل | 114 |
 
+> **Later changes:** D132 replaced عمر بن ضياء with محمد صديق المنشاوي (112), D175 added علي جابر (76), and D207 (2026-12-14) replaced هزاع البلوشي with **بدر التركي** (reciter 254, moshaf 254, حفص عن عاصم: مرتل, 114 surahs, every track HEAD-checked that day). The verified tracks file now lists 684 tracks, 114 for each of the six reciters. See `docs/DECISIONS.md`.
+
 **Reciter matching:**
 
 - عمر بن ضياء is **never substituted**. The catalog's عمر الدريويز and عمر القزابري are different reciters.

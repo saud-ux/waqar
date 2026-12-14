@@ -5,7 +5,7 @@ import Foundation
 final class WaqarAudioPlaybackCoreTests: XCTestCase {
     let fixed=Date(timeIntervalSince1970:1_800_000_000)
     func track(_ num: Int=18, url:String="https://server11.mp3quran.net/hazza/018.mp3") -> WaqarAudioTrack {
-        WaqarAudioTrack(reciterKey:"hazza_albalushi",mushafID:231,surahNumber:num,exactURL:URL(string:url)!)
+        WaqarAudioTrack(reciterKey:"badr_alturki",mushafID:254,surahNumber:num,exactURL:URL(string:url)!)
     }
     func grant(_ track:WaqarAudioTrack, scopes:Set<AudioRightsScope>=[.streaming,.offlineDownload],
                expiresAt:Date?=nil,approved:Bool=true,evidence:String="https://www.mp3quran.net/eng/contact-us") -> VerifiedAudioGrant {

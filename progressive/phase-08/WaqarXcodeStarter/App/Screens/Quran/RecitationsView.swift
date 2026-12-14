@@ -133,8 +133,8 @@ struct RecitationsView: View {
         .animation(.spring(response: 0.45, dampingFraction: 0.84), value: selectedKey)
     }
 
-    /// Reciters added recently carry «جديد» for now (D175).
-    private static let newKeys: Set<String> = ["ali_jaber"]
+    /// Reciters added recently carry «جديد» for now (D175, D207).
+    private static let newKeys: Set<String> = ["ali_jaber", "badr_alturki"]
 
     private func photo(_ key: String) -> Image? {
         UIImage(named: "Reciter-" + key).map { Image(uiImage: $0) }

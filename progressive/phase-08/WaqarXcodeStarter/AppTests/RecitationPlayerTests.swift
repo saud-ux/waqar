@@ -38,14 +38,17 @@ final class RecitationPlayerTests: XCTestCase {
     /// D28: one stream + download grant per verified MP3Quran track, and nothing else.
     func testProductionRegistryGrantsOnlyTheVerifiedTracks() throws {
         let grants = WaqarAudioGrantRegistry.grants
-        XCTAssertEqual(grants.count, 661, "114 + 91 + 114 + 114 + 114 + 114 verified surahs (D132 المنشاوي, D175 علي جابر)")
+        XCTAssertEqual(grants.count, 684, "six reciters × 114 verified surahs (D132 المنشاوي, D175 علي جابر, D207 بدر التركي)")
         for grant in grants {
             XCTAssertEqual(grant.scopes, [.streaming, .offlineDownload])
             XCTAssertEqual(grant.grantEvidenceURL, "https://www.mp3quran.net/ar/privacy")
             XCTAssertTrue(grant.exactSourceURL.hasPrefix("https://cdn.mp3quran.net/audio/"))
         }
-        XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "hazza_albalushi", surah: 2),
-                     "an unlisted surah is never offered (its URL redirects to another reciter)")
+        XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "badr_alturki", surah: 115), "no surah past 114")
+        XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "hazza_albalushi", surah: 1), "removed in D207")
+        let badr = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "badr_alturki", surah: 2))
+        XCTAssertEqual(badr.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/badr-turki/r1/002.mp3")
+        XCTAssertEqual(badr.mushafID, 254, "Hafs murattal (D207)")
         XCTAssertNil(WaqarAudioGrantRegistry.track(reciterKey: "omar_bin_diya", surah: 1), "removed in D132")
         let minshawi = try XCTUnwrap(WaqarAudioGrantRegistry.track(reciterKey: "muhammad_alminshawi", surah: 1))
         XCTAssertEqual(minshawi.exactURL.absoluteString, "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/001.mp3")

@@ -12,6 +12,7 @@ import WaqarAudioPlaybackCore
 /// can redirect to another reciter, so nothing is ever built from a server path and a surah number.
 /// محمد صديق المنشاوي (moshaf 112, murattal) replaced عمر بن ضياء, who was never in the catalog (D132).
 /// علي جابر (moshaf 76, murattal) was added on 2026-11-30, checked the same way (D175).
+/// بدر التركي (moshaf 254, murattal, 114 surahs) replaced هزاع البلوشي on 2026-12-14, checked the same way (D207).
 enum WaqarAudioGrantRegistry {
     struct Verified: Decodable {
         struct Track: Decodable {

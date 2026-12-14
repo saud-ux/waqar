@@ -49,7 +49,9 @@ public struct WaqarAudioTrack: Codable, Sendable, Equatable {
 public enum WaqarAudioAuthorization {
     public static let approvedReciterKeys: Set<String> = [
         // D132: محمد صديق المنشاوي replaced عمر بن ضياء; the key must match the verified tracks.
-        "yasser_aldossary", "muhammad_alminshawi", "hazza_albalushi",
+        "yasser_aldossary", "muhammad_alminshawi",
+        // D207: بدر التركي replaced هزاع البلوشي.
+        "badr_alturki",
         "maher_almuaiqly", "abdullah_albuayjan",
         // D175: علي جابر.
         "ali_jaber"

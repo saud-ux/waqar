@@ -20,7 +20,7 @@ final class DownloadRecorder: WaqarAudioDownloading, @unchecked Sendable {
 
 final class AudioPlaybackCoreTests: XCTestCase {
     let sampleURL=URL(string:"https://server11.mp3quran.net/sample/001.mp3")!
-    var track: WaqarAudioTrack { WaqarAudioTrack(reciterKey:"hazza_albalushi",mushafID:100,surahNumber:1,exactURL:sampleURL) }
+    var track: WaqarAudioTrack { WaqarAudioTrack(reciterKey:"badr_alturki",mushafID:100,surahNumber:1,exactURL:sampleURL) }
     var grant: VerifiedAudioGrant {
         VerifiedAudioGrant(trackID:track.id, exactSourceURL:sampleURL.absoluteString,
                            grantEvidenceURL:"https://mp3quran.net/eng/contact-us",reviewedBy:"Test reviewer",
@@ -34,6 +34,8 @@ final class AudioPlaybackCoreTests: XCTestCase {
     func testUserApprovedRecitersExactly() {
         XCTAssertEqual(WaqarAudioAuthorization.approvedReciterKeys.count,6)
         XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("ali_jaber"), "D175")
+        XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("badr_alturki"), "D207")
+        XCTAssertFalse(WaqarAudioAuthorization.approvedReciterKeys.contains("hazza_albalushi"), "removed in D207")
         XCTAssertTrue(WaqarAudioAuthorization.approvedReciterKeys.contains("muhammad_alminshawi"), "D132")
         XCTAssertFalse(WaqarAudioAuthorization.approvedReciterKeys.contains("omar_bin_diya"), "removed in D132")
     }
@@ -78,7 +80,7 @@ final class AudioPlaybackCoreTests: XCTestCase {
     func testOnlyValidTrack() {
         let bad=WaqarAudioTrack(reciterKey:"stranger",mushafID:1,surahNumber:1,exactURL:sampleURL)
         XCTAssertThrowsError(try WaqarAudioAuthorization.validate(bad,grant:grant,scope:.streaming,now:testNow))
-        let badSurah=WaqarAudioTrack(reciterKey:"hazza_albalushi",mushafID:100,surahNumber:115,exactURL:sampleURL)
+        let badSurah=WaqarAudioTrack(reciterKey:"badr_alturki",mushafID:100,surahNumber:115,exactURL:sampleURL)
         XCTAssertThrowsError(try WaqarAudioAuthorization.validate(badSurah,grant:grant,scope:.streaming,now:testNow))
     }
     func tempDir() throws -> URL {
