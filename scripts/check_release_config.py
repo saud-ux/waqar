@@ -120,6 +120,7 @@ BUILD_42_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-42-1-upload.yml'
 BUILD_43_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-43-1-upload.yml'
 BUILD_44_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-44-1-upload.yml'
 BUILD_45_1_UPLOAD_WORKFLOW = '.github/workflows/testflight-45-1-upload.yml'
+BUILD_46_2_UPLOAD_WORKFLOW = '.github/workflows/testflight-46-2-upload.yml'
 # Each pinned upload workflow: its own confirmation phrase and the exact signed archive it may send.
 PINNED_UPLOADS = {
     UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_2_1_TO_TESTFLIGHT', (
@@ -307,6 +308,11 @@ PINNED_UPLOADS = {
         'b4ba1f9706c4b6fd6111684fc8e951ff15eeac1b07b9bf7dcd5c83332cabca26',
         "source_id = 49177987348", "artifact_id = 16703038316", 'waqar-45.1-ipa',
         "run.get('run_number') == 45", "str(app['CFBundleVersion']) == '45.1'")),
+    BUILD_46_2_UPLOAD_WORKFLOW: ('UPLOAD_WAQAR_46_2_TO_TESTFLIGHT', (
+        '49327209793', '16779336404', '81f1a9da34a98b614ecf446b25560a1cc7fcfcfc',
+        '3e6c760632f287415145b5a50dc411d9ade88d082b67a8a81d9e8fcff96f7c34',
+        "source_id = 49327209793", "artifact_id = 16779336404", 'waqar-46.2-ipa',
+        "run.get('run_number') == 46", "str(app['CFBundleVersion']) == '46.2'")),
 }
 SIGNING_SECRETS = {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD',
                    'APP_PROVISIONING_PROFILE_BASE64', 'WIDGET_PROVISIONING_PROFILE_BASE64'}
@@ -491,6 +497,9 @@ def check_workflows() -> None:
             continue
         if rel in PINNED_UPLOADS:
             approved_confirmation, approved_tokens = PINNED_UPLOADS[rel]
+            # The build number is <run_number>.<run_attempt>: 46.2 is the second attempt of run 46.
+            build = next((m.group(1) for t in approved_tokens
+                          for m in [re.search(r"CFBundleVersion'\]\) == '\d+\.(\d+)'", t)] if m), '1')
             other_confirmations = [c for r, (c, _) in PINNED_UPLOADS.items() if r != rel]
             trigger = re.search(r'^on:\s*\n((?:[ \t]+.*\n|\s*\n)*)', text + '\n', re.M)
             triggers = re.findall(r'^  (\w+):', trigger.group(1), re.M) if trigger else []
@@ -510,7 +519,7 @@ def check_workflows() -> None:
                 *approved_tokens,
                 "digest == os.environ['EXPECTED_IPA_SHA256']",
                 "run.get('conclusion') == 'success'",
-                "run.get('run_attempt') == 1",
+                f"run.get('run_attempt') == {build}",
                 "run.get('head_branch') == 'main'",
                 "run.get('event') == 'workflow_dispatch'",
             )), f'{rel}: only the exact approved signed archive, build and SHA-256 can be uploaded')
