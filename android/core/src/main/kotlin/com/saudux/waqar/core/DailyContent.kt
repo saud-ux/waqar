@@ -1,0 +1,68 @@
+package com.saudux.waqar.core
+
+import java.time.Instant
+import java.time.ZoneId
+
+/**
+ * «آية اليوم» and «دعاء اليوم», rotating by the day in the prayer location's zone. Only verse numbers
+ * are written here; every text comes from the official mushaf.
+ */
+object DailyContent {
+    val verses = listOf(
+        VerseKey(13, 28), VerseKey(2, 152), VerseKey(94, 5), VerseKey(3, 139), VerseKey(51, 56), VerseKey(29, 69), VerseKey(16, 128),
+    )
+
+    /** Verses that are a dua from start to end. */
+    internal val quranDuas = listOf(
+        VerseKey(37, 100), VerseKey(14, 41), VerseKey(3, 8), VerseKey(26, 83),
+        VerseKey(14, 40), VerseKey(3, 53), VerseKey(60, 5), VerseKey(3, 194),
+    )
+
+    /** A widget cannot scroll, so only complete duas that fit are used; none is ever cut. */
+    private const val MAX_DUA_LENGTH = 58
+
+    data class Dua(val text: String, val reference: String)
+
+    /** The same for every screen and widget on a given local day. */
+    fun dayIndex(at: Instant, zone: ZoneId): Int = at.atZone(zone).toLocalDate().toEpochDay().toInt()
+
+    fun verseOfDay(at: Instant, zone: ZoneId, quran: QuranStore): Verse? = quran.verse(verses[dayIndex(at, zone).mod(verses.size)])
+
+    fun duas(quran: QuranStore): List<Dua> =
+        quranDuas.mapNotNull { key -> quran.verse(key)?.let { Dua(QuranStore.displayText(it.uthmani), reference(it, quran)) } }
+            .filter { visibleLength(it.text) <= MAX_DUA_LENGTH }
+
+    /** One entry a day for the widgets, so they change at midnight without the app running. */
+    fun widgetTexts(now: Instant, zone: ZoneId, quran: QuranStore, days: Int = 7): List<WidgetDailyText> {
+        val duas = duas(quran)
+        val ayat = verses.mapNotNull { quran.verse(it) }
+        return PrayerTimeline.localDays(now, days, zone).map { date ->
+            val index = date.toEpochDay().toInt()
+            val dua = duas[index.mod(duas.size)]
+            val ayah = ayat[index.mod(ayat.size)]
+            WidgetDailyText(date.toString(), dua.text, dua.reference, QuranStore.displayText(ayah.uthmani), reference(ayah, quran))
+        }
+    }
+
+    /**
+     * How each timed section opens: the first released dhikr made of the source's own words. After prayer only a
+     * dhikr said after all five counts, so the card never names one meant for Fajr and Maghrib alone.
+     */
+    fun adhkarOpeners(adhkar: AdhkarCatalog?, verifiedQuran: Boolean): Map<TimedAdhkar, String> = buildMap {
+        for (timed in TimedAdhkar.entries) {
+            adhkar?.released(timed.section, verifiedQuran).orEmpty()
+                .filter { item -> timed != TimedAdhkar.AFTER_PRAYER || Prayer.entries.all { DhikrPresentation.isSuitableAfter(item, it) } }
+                .firstNotNullOfOrNull { item ->
+                    val words = item.segments.orEmpty().map { it.text ?: return@firstNotNullOfOrNull null }
+                    words.joinToString(" ") { DhikrPresentation.recitation(it, item.id, timed.section) }.trim().ifEmpty { null }
+                }
+                ?.let { put(timed, it) }
+        }
+    }
+
+    private fun reference(verse: Verse, quran: QuranStore) = "${quran.surah(verse.key.surah)?.name.orEmpty()} ${verse.key.ayah}"
+
+    /** Letters as a reader counts them: marks sit on their letter, and the ayah mark holds its number. */
+    private fun visibleLength(text: String): Int =
+        text.count { Character.getType(it) != Character.NON_SPACING_MARK.toInt() && it != '\u06DD' }
+}

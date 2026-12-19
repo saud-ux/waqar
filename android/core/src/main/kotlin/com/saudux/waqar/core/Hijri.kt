@@ -1,0 +1,155 @@
+package com.saudux.waqar.core
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/** A day in the Umm al-Qura calendar (D24). Every Hijri date follows it, with no correction (D72). */
+data class HijriDay(val date: LocalDate) {
+    private val hijri = HijrahDate.from(date)
+    val day: Int = hijri.get(ChronoField.DAY_OF_MONTH)
+    val month: Int = hijri.get(ChronoField.MONTH_OF_YEAR)
+    val year: Int = hijri.get(ChronoField.YEAR)
+
+    val monthName: String get() = HijriCalendar.months[month - 1]
+    val weekday: String get() = HijriCalendar.weekdays[date.dayOfWeek.value % 7]
+    val isWhiteDay: Boolean get() = day in 13..15
+    val occasion: String? get() = HijriCalendar.occasions[month * 100 + day]
+    /** «الاثنين 5 جمادى الأولى 1448 هـ» */
+    val fullText: String get() = "$weekday $day $monthName $year هـ"
+    val gregorianText: String get() = "${date.dayOfMonth} $gregorianMonthYear م"
+    val gregorianMonth: String get() = HijriCalendar.gregorianMonths[date.monthValue - 1]
+    val gregorianMonthYear: String get() = "$gregorianMonth ${date.year}"
+}
+
+/** [leadingBlanks] are the empty cells before the 1st in a week that starts on Sunday. */
+data class HijriMonth(val days: List<HijriDay>) {
+    val leadingBlanks: Int get() = days.first().date.dayOfWeek.value % 7
+    val title: String get() = "${days.first().monthName} ${days.first().year} هـ"
+    val gregorianTitle: String
+        get() {
+            val (a, b) = days.first().gregorianMonth to days.last().gregorianMonth
+            return "${if (a == b) a else "$a – $b"} ${days.last().date.year} م"
+        }
+}
+
+object HijriCalendar {
+    internal val months = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
+    internal val gregorianMonths = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+    /** Sunday first. */
+    internal val weekdays = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+    val weekdayLetters = listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+
+    /** Fixed Hijri dates only (month × 100 + day). */
+    internal val occasions = mapOf(
+        101 to "رأس السنة الهجرية", 110 to "يوم عاشوراء", 901 to "بداية شهر رمضان",
+        1001 to "عيد الفطر", 1209 to "يوم عرفة", 1210 to "عيد الأضحى",
+    )
+
+    fun today(now: Instant, zone: ZoneId) = HijriDay(now.atZone(zone).toLocalDate())
+
+    fun month(containing: LocalDate, offset: Int = 0): HijriMonth {
+        val first = HijrahDate.from(containing).with(ChronoField.DAY_OF_MONTH, 1).plus(offset.toLong(), ChronoUnit.MONTHS)
+        val start = LocalDate.from(first)
+        return HijriMonth((0L until first.lengthOfMonth()).map { HijriDay(start.plusDays(it)) })
+    }
+
+    /** The Sunday-to-Saturday week around [date]. */
+    fun week(date: LocalDate): List<HijriDay> {
+        val sunday = date.minusDays(date.dayOfWeek.value % 7L)
+        return (0L..6L).map { HijriDay(sunday.plusDays(it)) }
+    }
+
+    private fun daysFrom(date: LocalDate) = generateSequence(date) { it.plusDays(1) }.take(400).map(::HijriDay)
+
+    /** The next occasions from [date], today included, each with how many days away it is. */
+    fun upcoming(date: LocalDate, count: Int = 5): List<Pair<HijriDay, Int>> =
+        daysFrom(date).withIndex().filter { it.value.occasion != null }.take(count).map { it.value to it.index }.toList()
+
+    fun daysToWhiteDays(date: LocalDate): Int = daysFrom(date).indexOfFirst { it.day == 13 }
+
+    /** «اليوم»، «غدًا»، «بعد يومين»، «بعد 5 أيام»، «بعد 97 يومًا» */
+    fun distance(days: Int): String = when (days) {
+        0 -> "اليوم"
+        1 -> "غدًا"
+        2 -> "بعد يومين"
+        in 3..10 -> "بعد $days أيام"
+        else -> "بعد $days يومًا"
+    }
+}
+
+/** Ramadan from the app's own prayer times and Hijri calendar (D30). No «إمساك» time is made up. */
+object Ramadan {
+    enum class Kind(val title: String, val countdownLabel: String) {
+        SUHOOR("وقت السحور", "يبقى على أذان الفجر (نهاية السحور)"),
+        FASTING("صائم", "يبقى على الإفطار"),
+        AFTER_IFTAR("بعد الإفطار", "يبقى على أذان الفجر (نهاية السحور)"),
+    }
+
+    /** [fastFraction] is how much of today's fast has passed; null outside it. */
+    data class Phase(val kind: Kind, val target: Instant, val fastFraction: Double? = null)
+
+    fun phase(now: Instant, days: List<PrayerDay>): Phase? {
+        val today = PrayerTimeline.today(days, now) ?: return null
+        val (fajr, maghrib) = today.time(Prayer.FAJR) to today.time(Prayer.MAGHRIB)
+        if (now < fajr) return Phase(Kind.SUHOOR, fajr)
+        if (now < maghrib) {
+            val done = (now.toEpochMilli() - fajr.toEpochMilli()).toDouble() / (maghrib.toEpochMilli() - fajr.toEpochMilli())
+            return Phase(Kind.FASTING, maghrib, done)
+        }
+        val next = days.firstOrNull { it.date == today.date.plusDays(1) } ?: return null
+        return Phase(Kind.AFTER_IFTAR, next.time(Prayer.FAJR))
+    }
+
+    /** Today when it is in Ramadan, else null. */
+    fun day(now: Instant, zone: ZoneId): HijriDay? = HijriCalendar.today(now, zone).takeIf { it.month == 9 }
+
+    fun untilRamadan(now: Instant, zone: ZoneId): Pair<HijriDay, Int> {
+        val today = now.atZone(zone).toLocalDate()
+        return generateSequence(0) { it + 1 }.map { HijriDay(today.plusDays(it.toLong())) to it }.first { (d, _) -> d.month == 9 && d.day == 1 }
+    }
+
+    data class Wird(val from: Int, val to: Int, val count: Int)
+
+    /** The day's mushaf pages for one, two or three khatmas in the month, starting over after page 604. */
+    fun wird(day: Int, plan: Int): Wird {
+        val perDay = 604.0 * plan / 30
+        val start = (perDay * (day - 1)).roundToInt()
+        val end = (perDay * day).roundToInt()
+        return Wird(start % 604 + 1, (end - 1) % 604 + 1, end - start)
+    }
+
+    /** The iftar dua in the approved source's own words; null if it was not released. */
+    fun iftarDua(adhkar: AdhkarCatalog): String? = adhkar.entries.firstOrNull { it.id == "IFTAR_H176" && it.mayPublish(verifiedQuran = false) }
+        ?.segments.orEmpty().mapNotNull { it.text }.joinToString("").trim().ifEmpty { null }
+}
+
+/** Tarawih and finished wird days for each Hijri year, and the khatma plan. Kept on the phone only. */
+@Serializable
+data class RamadanLog(val plan: Int = 1, val tarawih: Map<Int, Set<Int>> = emptyMap(), val wird: Map<Int, Set<Int>> = emptyMap()) {
+    fun prayedTarawih(year: Int, day: Int) = day in tarawih[year].orEmpty()
+    fun finishedWird(year: Int, day: Int) = day in wird[year].orEmpty()
+    fun wirdDays(year: Int) = wird[year].orEmpty().size
+    fun toggleTarawih(year: Int, day: Int) = copy(tarawih = tarawih.toggled(year, day))
+    fun toggleWird(year: Int, day: Int) = copy(wird = wird.toggled(year, day))
+    fun withPlan(value: Int) = copy(plan = value.coerceIn(1, 3))
+    fun toJson(): String = Json.encodeToString(this)
+
+    private fun Map<Int, Set<Int>>.toggled(year: Int, day: Int): Map<Int, Set<Int>> {
+        val days = this[year].orEmpty()
+        return this + (year to if (day in days) days - day else days + day)
+    }
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+        fun parse(text: String?): RamadanLog =
+            text?.let { runCatching { json.decodeFromString<RamadanLog>(it) }.getOrNull() }?.let { it.withPlan(it.plan) } ?: RamadanLog()
+    }
+}

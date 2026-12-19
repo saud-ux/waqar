@@ -30,16 +30,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.ui.WaqarTheme
 
-/** The five tabs, in the iPhone order (D23). */
-enum class WaqarTab(val title: String, val icon: ImageVector) {
-    HOME("الرئيسية", Icons.Outlined.Home),
-    QURAN("القرآن", Icons.Outlined.Book),
-    ADHKAR("الأذكار", Icons.Outlined.AutoAwesome),
-    QIBLA("القبلة", Icons.Outlined.Explore),
-    MORE("المزيد", Icons.Outlined.GridView),
-}
+private val WaqarTab.icon: ImageVector
+    get() = when (this) {
+        WaqarTab.HOME -> Icons.Outlined.Home
+        WaqarTab.QURAN -> Icons.Outlined.Book
+        WaqarTab.ADHKAR -> Icons.Outlined.AutoAwesome
+        WaqarTab.QIBLA -> Icons.Outlined.Explore
+        WaqarTab.MORE -> Icons.Outlined.GridView
+    }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
