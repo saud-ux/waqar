@@ -9,6 +9,12 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
 
+    <!-- The share page shows these two buttons only when the app is installed. -->
+    <queries>
+        <package android:name="com.instagram.android" />
+        <package android:name="com.snapchat.android" />
+    </queries>
+
     <application
         android:name=".WaqarApp"
         android:allowBackup="false"
@@ -43,5 +49,14 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_cards" />
+        </provider>
     </application>
 </manifest>
