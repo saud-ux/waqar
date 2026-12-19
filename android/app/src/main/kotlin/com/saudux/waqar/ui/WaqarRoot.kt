@@ -18,9 +18,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,7 +106,11 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
             containerColor = Horizon.page,
             contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(messages) },
-            bottomBar = { BottomBar(router) },
+            bottomBar = {
+                // The Umrah page has the whole screen, as on the iPhone.
+                if (router.stack(router.tab).lastOrNull() == Screen.Umrah) Spacer(Modifier.navigationBarsPadding())
+                else BottomBar(router)
+            },
         ) { inner -> Pages(router, Modifier.padding(inner)) }
         router.flight?.let { FlyingShortcut(it) { router.flight = null } }
     }
