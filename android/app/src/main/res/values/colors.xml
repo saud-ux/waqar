@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_ivory">#F8F6EF</color>
+    <!-- The page colour, so nothing flashes white while the app opens. -->
+    <color name="window">#F5F0E8</color>
+</resources>

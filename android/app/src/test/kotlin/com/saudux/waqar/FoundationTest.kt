@@ -2,6 +2,7 @@ package com.saudux.waqar
 
 import android.app.AlarmManager
 import android.app.NotificationManager
+import android.widget.ImageView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.IqamaRule
@@ -91,6 +93,10 @@ class FoundationTest : Shots() {
     }
 
     @Test fun rootPicture() = shot("foundation-root") { WaqarRoot(router) }
+
+    @Test fun iconPicture() = shot("foundation-icon") {
+        AndroidView({ ImageView(it).apply { setImageDrawable(it.getDrawable(R.mipmap.ic_launcher)) } }, Modifier.padding(60.dp).size(240.dp))
+    }
 
     @Test fun typePicture() = type("foundation-type", Look.LIGHT)
     @Test fun typePictureOlive() = type("foundation-type-olive", Look.OLIVE)
