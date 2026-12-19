@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,6 +41,7 @@ import com.saudux.waqar.ui.SecondaryButton
 import com.saudux.waqar.ui.StatusBadge
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarRoot
+import com.saudux.waqar.ui.WaqarTheme
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.horizonCard
 import java.time.Instant
@@ -93,6 +99,19 @@ class FoundationTest : Shots() {
     }
 
     @Test fun rootPicture() = shot("foundation-root") { WaqarRoot(router) }
+
+    @Test fun aClosedPageOpensFresh() {
+        compose.setContent { WaqarTheme { WaqarRoot(router) } }
+        fun query() = compose.onNode(hasSetTextAction())
+        compose.runOnIdle { router.open(WaqarTab.QURAN, Screen.QuranSearch) }
+        query().performTextInput("الرحمن"); query().assertTextContains("الرحمن")
+        compose.runOnIdle { router.push(Screen.QuranIndex) }
+        compose.runOnIdle { router.back() }
+        query().assertTextContains("الرحمن")
+        compose.runOnIdle { router.back() }
+        compose.runOnIdle { router.push(Screen.QuranSearch) }
+        compose.onAllNodes(hasSetTextAction() and hasText("الرحمن", substring = true)).assertCountEquals(0)
+    }
 
     @Test fun iconPicture() = shot("foundation-icon") {
         AndroidView({ ImageView(it).apply { setImageDrawable(it.getDrawable(R.mipmap.ic_launcher)) } }, Modifier.padding(60.dp).size(240.dp))

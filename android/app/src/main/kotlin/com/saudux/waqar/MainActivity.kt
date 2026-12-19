@@ -11,14 +11,14 @@ import androidx.compose.runtime.LaunchedEffect
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.ui.Appearance
-import com.saudux.waqar.ui.Router
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.WaqarRoot
 import com.saudux.waqar.ui.WaqarTheme
 
 class MainActivity : ComponentActivity() {
-    private val router = Router()
+    private val router get() = waqar.router
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         when (intent.action) {
             ACTION_SHARE_FRIDAY -> router.openShare(ShareKind.FRIDAY)
             ACTION_OPEN_KAHF -> waqar.library.quran?.surah(18)?.let { router.openQuran(it.firstPage, VerseKey(18, 1)) }
-            ACTION_MY_FEEDBACK -> router.open(com.saudux.waqar.core.WaqarTab.MORE, Screen.MyFeedback)
+            ACTION_MY_FEEDBACK -> router.open(WaqarTab.MORE, Screen.MyFeedback)
             else -> intent.dataString?.let(DeepLink::parse)?.let { router.open(it, waqar.session.readingPosition) }
         }
     }

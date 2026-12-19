@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
@@ -44,6 +45,9 @@ class MushafBlock(val verses: List<Verse>) {
             append(QuranStore.displayText(verse.uthmani))
         }
     }
+
+    /** What a screen reader says: everyday spelling, as on the iPhone. */
+    val spoken: String = verses.joinToString("، ") { it.imlaei }
 
     fun verseAt(offset: Int): Verse = verses[starts.indexOfLast { it <= offset }]
     fun startsIn(offsets: IntRange): List<Int> = starts.filter { it in offsets }
@@ -134,7 +138,7 @@ fun MushafParagraph(
                 fun verse(at: Offset) = lines?.verseAt(at, reach = 10.dp.toPx())
                 detectTapGestures(onLongPress = { verse(it)?.let(press) }) { verse(it)?.let(tap) }
             }
-            .semantics { stateDescription = detail },
+            .semantics { contentDescription = block.spoken; stateDescription = detail },
         style = readerStyle(fontScale), color = ink, onTextLayout = { lines = MushafLines(block, it) },
     )
 }
@@ -149,7 +153,7 @@ private val highlight = Color(0.71f, 0.53f, 0.25f, 0.22f)
 @Composable
 fun VersePreview(verse: Verse, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     var isLonger by remember(verse) { mutableStateOf(false) }
-    Text(QuranStore.displayText(verse.uthmani), modifier.fillMaxWidth(), style = style, color = color, maxLines = 3,
+    Text(QuranStore.displayText(verse.uthmani), modifier.fillMaxWidth().semantics { contentDescription = verse.imlaei }, style = style, color = color, maxLines = 3,
         onTextLayout = { isLonger = it.hasVisualOverflow })
     if (isLonger) Text("…", Modifier.fillMaxWidth(), style = Type.caption.copy(textAlign = style.textAlign), color = color)
 }

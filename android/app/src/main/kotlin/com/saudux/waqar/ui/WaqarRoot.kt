@@ -118,9 +118,15 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
     router.dailyDuaDay?.let { DailyDuaSheet(it) { router.dailyDuaDay = null } }
 }
 
+private fun pageKey(tab: WaqarTab, pages: List<Screen>) = "${tab.id}/${pages.size}/${pages.lastOrNull()}"
+
 @Composable
 private fun Pages(router: Router, modifier: Modifier) {
     val states = rememberSaveableStateHolder()
+    // A closed page forgets its place, so it opens fresh the next time.
+    val open = WaqarTab.entries.flatMap { tab -> (0..router.stack(tab).size).map { pageKey(tab, router.stack(tab).take(it)) } }.toSet()
+    val known = remember { mutableSetOf<String>() }
+    LaunchedEffect(open) { (known - open).forEach(states::removeState); known.clear(); known += open }
     // «تلاشي هادئ»: 300 ms, with no movement (D205).
     Crossfade(router.tab, modifier, tween(300, easing = LinearOutSlowInEasing), label = "tab") { tab ->
         val stack = router.stack(tab)
@@ -135,7 +141,7 @@ private fun Pages(router: Router, modifier: Modifier) {
             },
         ) { pages ->
             // A page keeps its scroll place while another page is open above it.
-            states.SaveableStateProvider("${tab.id}/${pages.size}/${pages.lastOrNull()}") {
+            states.SaveableStateProvider(pageKey(tab, pages)) {
                 Box(Modifier.fillMaxSize().background(Horizon.page)) { pages.lastOrNull()?.let { ScreenContent(it) } ?: TabContent(tab) }
             }
         }

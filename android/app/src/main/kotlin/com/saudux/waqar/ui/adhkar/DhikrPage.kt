@@ -160,7 +160,7 @@ internal fun passageText(ref: QuranPassage, quran: QuranStore): String =
 /** The section's result, «أذكارك اليوم» and a button to the next unfinished list. */
 @Composable
 internal fun ClosingPage(state: AdhkarState, items: List<AdhkarItem>) = Column(
-    Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, bottom = CounterLayout.FULL_CLEARANCE.dp),
+    Modifier.fillMaxSize().padding(horizontal = 22.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     val done = items.all { state.isDone(it) }

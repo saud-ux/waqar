@@ -4,8 +4,11 @@ import java.text.Normalizer
 
 data class VerseKey(val surah: Int, val ayah: Int)
 
-/** [uthmani] is the Complex's own text: shown exactly as stored, never edited or normalized. */
-data class Verse(val key: VerseKey, val page: Int, val juz: Int, val uthmani: String)
+/**
+ * [uthmani] is the Complex's own text: shown exactly as stored, never edited or normalized.
+ * [imlaei] is its everyday spelling, for screen readers only.
+ */
+data class Verse(val key: VerseKey, val page: Int, val juz: Int, val uthmani: String, val imlaei: String)
 
 data class SurahInfo(val number: Int, val name: String, val firstPage: Int, val ayahCount: Int) {
     val title get() = "سُورَةُ $name"
@@ -67,8 +70,8 @@ class QuranStore(private val db: QuranDatabase) {
     }
 
     private fun verses(where: String, argument: String? = null, limit: Int = 300): List<Verse> =
-        db.query("SELECT sura,aya,page,juz,uthmani FROM verse WHERE $where ORDER BY sura,aya LIMIT $limit", argument) {
-            Verse(VerseKey(it.int(0), it.int(1)), it.int(2), it.int(3), it.text(4))
+        db.query("SELECT sura,aya,page,juz,uthmani,imlaei FROM verse WHERE $where ORDER BY sura,aya LIMIT $limit", argument) {
+            Verse(VerseKey(it.int(0), it.int(1)), it.int(2), it.int(3), it.text(4), it.text(5))
         }
 
     companion object {

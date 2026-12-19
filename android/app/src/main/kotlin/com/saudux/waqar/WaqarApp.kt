@@ -7,6 +7,7 @@ import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.notify.NoticeChannel
+import com.saudux.waqar.ui.Router
 import com.saudux.waqar.ui.WaqarFonts
 
 /** Holds the one copy of everything the screens, alarms and widgets share. */
@@ -15,6 +16,9 @@ class WaqarApp : Application() {
     val library by lazy { Library(this) }
     val session by lazy { WaqarSession(this, prefs, library) }
     val listening by lazy { Listening(this, prefs, library) }
+
+    /** Kept here so a rotation or a change of theme does not close the open pages. */
+    val router by lazy { Router() }
 
     override fun onCreate() {
         super.onCreate()
