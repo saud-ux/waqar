@@ -1,0 +1,85 @@
+package com.saudux.waqar.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.compose.runtime.mutableStateOf
+import androidx.core.content.edit
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.Json
+
+/**
+ * Settings kept on the phone, under the iPhone's own key names. Each one is Compose state too, so a
+ * screen that reads it redraws when it changes. One value per key: declare it here, once.
+ */
+class Prefs(context: Context) {
+    private val store: SharedPreferences = context.getSharedPreferences("waqar", Context.MODE_PRIVATE)
+
+    val appearance = string("waqar.appearance", "system")
+    val didShowLocationChoice = flag("waqar.didShowLocationChoice", false)
+
+    // Session
+    val enabledKinds = string("waqar.reminders.enabled", "")
+    val locationMode = string("waqar.location.mode", "automatic")
+    val lastPlace = string("waqar.location.lastPlace", "")
+    val calculation = string("waqar.calculation.settings", "")
+    val iqama = string("waqar.iqama.rules", "")
+    val reminderOptions = string("waqar.reminders.options", "")
+    val fastingDays = string("waqar.fasting.days", "")
+    val adhanSound = string("waqar.adhan.sound", "first")
+    /** The alarms set now, so they can all be cancelled. */
+    val scheduledIds = string("waqar.notices.scheduled", "")
+    val askedForNotifications = flag("waqar.notifications.asked", false)
+    val widgetSnapshot = string("waqar.widget.snapshot", "")
+
+    // Quran and recitations
+    val quranMode = string("waqar.quran.mode", "reading")
+    val readerFontScale = string("waqar.reader.fontScale", "1.0")
+    val reciter = string("waqar.recitations.reciter", "yasser_aldossary")
+    val lastPlayed = string("waqar.recitations.last", "")
+    val favoriteRecitations = string("waqar.recitations.favorites", "")
+    val recitationPosition = string("waqar.recitations.resume", "")
+
+    // Adhkar
+    val oneWhenTired = string("waqar.adhkar.h92.oneWhenTired.v1", "")
+    val adhkarTextSize = string("waqar.adhkar.textSize.v1", "")
+
+    // Settings pages
+    /** The night sky of the prayer settings pages (D126). */
+    val settingsNight = flag("waqar.settingsPages.night", true)
+    val lockWidgetTextSize = string("waqar.lockWidget.textSize.v1", "")
+
+    // More
+    val umrah = string("waqar.umrah.progress.v1", "")
+    val ramadanLog = string("waqar.ramadan.log", "")
+    val ramadanPlan = string("waqar.ramadan.plan", "")
+    val shareFont = string("waqar.share.font", "")
+    val shareTemplate = string("waqar.share.template", "")
+    val recentShares = string("waqar.share.recent", "[]")
+    val shareLogo = flag("waqar.share.brandLogo", false)
+    val shareName = flag("waqar.share.brandName", false)
+    val feedbackNotes = string("waqar.feedback.sent.v1", "")
+
+    private fun string(key: String, default: String) = Stored(store.getString(key, default) ?: default) { v -> store.edit { putString(key, v) } }
+    private fun flag(key: String, default: Boolean) = Stored(store.getBoolean(key, default)) { v -> store.edit { putBoolean(key, v) } }
+
+    class Stored<T>(initial: T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
+        private val state = mutableStateOf(initial)
+        var value: T
+            get() = state.value
+            set(new) { if (new != state.value) { state.value = new; save(new) } }
+
+        /** `var mode by prefs.quranMode` */
+        override fun getValue(thisRef: Any?, property: KProperty<*>): T = value
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) { this.value = value }
+    }
+}
+
+private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+/** The stored value, or null when there is none or it is damaged. */
+fun <T> Prefs.Stored<String>.decode(type: KSerializer<T>): T? =
+    value.ifEmpty { null }?.let { runCatching { json.decodeFromString(type, it) }.getOrNull() }
+
+fun <T> Prefs.Stored<String>.encode(type: KSerializer<T>, new: T) { value = json.encodeToString(type, new) }

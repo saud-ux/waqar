@@ -1,63 +1,169 @@
 package com.saudux.waqar.ui
 
+import android.content.res.AssetManager
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 
-/** The iPhone palette (`WaqarPalette`): ivory and forest by day, warm charcoal by night (D31, D48). */
-@Immutable
-data class WaqarColors(
-    val forest: Color, val forestDeep: Color, val sage: Color, val sageSoft: Color,
-    val ivory: Color, val cream: Color, val sand: Color, val ink: Color, val muted: Color,
-)
+/** The user's choice in «المظهر» (D31, D129). */
+enum class Appearance(val id: String, val title: String) {
+    SYSTEM("system", "تلقائي"), LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني");
 
-private val Light = WaqarColors(
-    forest = Color(0xFF254D32), forestDeep = Color(0xFF183F29), sage = Color(0xFF7B8C76), sageSoft = Color(0xFFE1E5D5),
-    ivory = Color(0xFFF5F0E8), cream = Color(0xFFFFFAF3), sand = Color(0xFFD9C9AA), ink = Color(0xFF25372B), muted = Color(0xFF6B6459),
-)
-private val Dark = WaqarColors(
-    forest = Color(0xFF3F7D64), forestDeep = Color(0xFF2F5E4D), sage = Color(0xFF8C8476), sageSoft = Color(0xFF2A2620),
-    ivory = Color(0xFF121110), cream = Color(0xFF1C1A17), sand = Color(0xFF8A7A5E), ink = Color(0xFFEEE8DF), muted = Color(0xFFABA294),
-)
-
-val LocalWaqarColors = staticCompositionLocalOf { Light }
-
-/** Arabic, right to left, whatever the phone's language is. Interface face: IBM Plex Sans Arabic. */
-@Composable
-fun WaqarTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val assets = LocalContext.current.assets
-    val plex = remember(assets) { FontFamily(Font("ShareFonts/IBMPlexSansArabic-Medium.ttf", assets, FontWeight.Medium)) }
-    val colors = if (dark) Dark else Light
-    val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-        primary = colors.forest, onPrimary = Color.White, background = colors.ivory, onBackground = colors.ink,
-        surface = colors.cream, onSurface = colors.ink, onSurfaceVariant = colors.muted,
-        surfaceContainer = colors.cream, secondaryContainer = colors.sageSoft, onSecondaryContainer = colors.ink,
-    )
-    val base = Typography()
-    val type = remember(plex) {
-        Typography(
-            base.displayLarge.copy(fontFamily = plex), base.displayMedium.copy(fontFamily = plex), base.displaySmall.copy(fontFamily = plex),
-            base.headlineLarge.copy(fontFamily = plex), base.headlineMedium.copy(fontFamily = plex), base.headlineSmall.copy(fontFamily = plex),
-            base.titleLarge.copy(fontFamily = plex), base.titleMedium.copy(fontFamily = plex), base.titleSmall.copy(fontFamily = plex),
-            base.bodyLarge.copy(fontFamily = plex), base.bodyMedium.copy(fontFamily = plex), base.bodySmall.copy(fontFamily = plex),
-            base.labelLarge.copy(fontFamily = plex), base.labelMedium.copy(fontFamily = plex), base.labelSmall.copy(fontFamily = plex),
-        )
+    fun look(deviceIsDark: Boolean): Look = when (this) {
+        SYSTEM -> if (deviceIsDark) Look.CHARCOAL else Look.LIGHT
+        LIGHT -> Look.LIGHT
+        DARK -> Look.CHARCOAL
+        OLIVE -> Look.OLIVE
     }
-    CompositionLocalProvider(LocalWaqarColors provides colors, LocalLayoutDirection provides LayoutDirection.Rtl) {
-        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+
+    companion object { fun of(id: String): Appearance = entries.firstOrNull { it.id == id } ?: SYSTEM }
+}
+
+/** What is on screen now: ivory by day, warm charcoal, or the olive night. */
+enum class Look(val isDark: Boolean) { LIGHT(false), CHARCOAL(true), OLIVE(true) }
+
+val LocalLook = staticCompositionLocalOf { Look.LIGHT }
+
+fun hex(rgb: Long): Color = Color(0xFF000000 or rgb)
+
+/** The iPhone's `Color(light:dark:)`: each charcoal tone has its olive counterpart (D129). */
+@Composable
+@ReadOnlyComposable
+fun adaptive(light: Long, dark: Long): Color = hex(
+    when (LocalLook.current) {
+        Look.LIGHT -> light
+        Look.CHARCOAL -> dark
+        Look.OLIVE -> oliveNight[dark] ?: dark
+    },
+)
+
+private val oliveNight = mapOf(
+    0x121110L to 0x1C2620L, 0x1C1A17L to 0x252F28L, 0x1E1B17L to 0x18221CL, 0x24211DL to 0x29332BL, 0x2A2620L to 0x2F3A31L,
+    0x2B2722L to 0x2E382FL, 0x3A3226L to 0x33402FL, 0x494237L to 0x3F4A3AL, 0x4D3D34L to 0x46473AL, 0x1A1407L to 0x1C2620L,
+    0xEEE8DFL to 0xF1EBDDL, 0xF2EBDFL to 0xF1EBDDL, 0xABA294L to 0xB3AE9CL, 0xC2B8A8L to 0xC5C0AEL, 0x8A7A5EL to 0x8C8A62L,
+    0x8C8476L to 0x8E9078L, 0x0E1526L to 0x121B15L,
+)
+
+/** `WaqarPalette`: settings-style screens. */
+object WaqarPalette {
+    val forest @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0x3F7D64)
+    val forestDeep @Composable @ReadOnlyComposable get() = adaptive(0x183F29, 0x2F5E4D)
+    val sage @Composable @ReadOnlyComposable get() = adaptive(0x7B8C76, 0x8C8476)
+    val sageSoft @Composable @ReadOnlyComposable get() = adaptive(0xE1E5D5, 0x2A2620)
+    val ivory @Composable @ReadOnlyComposable get() = adaptive(0xF5F0E8, 0x121110)
+    val cream @Composable @ReadOnlyComposable get() = adaptive(0xFFFAF3, 0x1C1A17)
+    val sand @Composable @ReadOnlyComposable get() = adaptive(0xD9C9AA, 0x8A7A5E)
+    val ink @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xEEE8DF)
+    val muted @Composable @ReadOnlyComposable get() = adaptive(0x6B6459, 0xABA294)
+}
+
+/** `WaqarHorizonPalette`: the tokens of Home and the tabs (D48). */
+object Horizon {
+    val page @Composable @ReadOnlyComposable get() = adaptive(0xF5F0E8, 0x121110)
+    val card @Composable @ReadOnlyComposable get() = adaptive(0xFFFAF3, 0x1C1A17)
+    val ink @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xEEE8DF)
+    val muted @Composable @ReadOnlyComposable get() = adaptive(0x6B6459, 0xABA294)
+    val accent @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0xD9B56E)
+    val onAccent @Composable @ReadOnlyComposable get() = adaptive(0xFFF9EE, 0x1A1407)
+    /** Decorative only; never carries text. */
+    val gold @Composable @ReadOnlyComposable get() = adaptive(0xB5873F, 0xD9B56E)
+    val soft @Composable @ReadOnlyComposable get() = adaptive(0xE1E5D5, 0x2A2620)
+    val track @Composable @ReadOnlyComposable get() = adaptive(0xE7DFD1, 0x2B2722)
+    val heroTop @Composable @ReadOnlyComposable get() = adaptive(0x2B5A3C, 0x3A3226)
+    val heroBottom @Composable @ReadOnlyComposable get() = adaptive(0x183F29, 0x1E1B17)
+    val goldSoft @Composable @ReadOnlyComposable get() = adaptive(0xF3EAD6, 0x3A3226)
+    val goldInk @Composable @ReadOnlyComposable get() = adaptive(0x6E5530, 0xE3C995)
+    val chip @Composable @ReadOnlyComposable get() = adaptive(0xEFE8DB, 0x24211D)
+    /** Text on the always-dark hero surfaces. */
+    val onHero = hex(0xFFF9EC)
+    val shadow = hex(0x4B3620)
+}
+
+/** Faces read from the iPhone's own font files. Set once when the app starts. */
+object WaqarFonts {
+    private lateinit var assets: AssetManager
+    fun install(manager: AssetManager) { assets = manager }
+
+    /** A family from asset paths, e.g. `"ShareFonts/Amiri-Regular.ttf" to FontWeight.Normal`. */
+    fun family(vararg files: Pair<String, FontWeight>) = FontFamily(files.map { (path, weight) -> Font(path, assets, weight) })
+
+    /** Interface text. */
+    val plex by lazy { family("ShareFonts/IBMPlexSansArabic-Medium.ttf" to FontWeight.Medium) }
+    /** The mushaf. Nothing but Quran text and surah names uses it. */
+    val mushaf by lazy { family("Quran/kfgqpc_hafs_v30.ttf" to FontWeight.Normal) }
+    /** Clock times and counters, with Western digits. */
+    val rubik by lazy { family("Rubik/Rubik-Medium.ttf" to FontWeight.Medium, "Rubik/Rubik-Bold.ttf" to FontWeight.Bold) }
+    val kufi by lazy {
+        family("NotoKufiArabic/NotoKufiArabic-Regular.ttf" to FontWeight.Normal, "NotoKufiArabic/NotoKufiArabic-Medium.ttf" to FontWeight.Medium,
+            "NotoKufiArabic/NotoKufiArabic-Bold.ttf" to FontWeight.Bold)
+    }
+}
+
+/** The iOS text styles by name, at their default sizes; `sp` follows the phone's own text size. */
+object Type {
+    private fun style(size: Int, weight: FontWeight = FontWeight.Medium) =
+        TextStyle(fontFamily = WaqarFonts.plex, fontSize = size.sp, fontWeight = weight, textDirection = TextDirection.ContentOrRtl)
+
+    val largeTitle by lazy { style(34) }
+    val title by lazy { style(28) }
+    val title2 by lazy { style(22) }
+    val title3 by lazy { style(20) }
+    val headline by lazy { style(17, FontWeight.SemiBold) }
+    val body by lazy { style(17) }
+    val callout by lazy { style(16) }
+    val subheadline by lazy { style(15) }
+    val footnote by lazy { style(13) }
+    val caption by lazy { style(12) }
+    val caption2 by lazy { style(11) }
+
+    /** Clock digits, read left to right and all one width. */
+    fun time(size: Int, weight: FontWeight = FontWeight.Medium) =
+        TextStyle(fontFamily = WaqarFonts.rubik, fontSize = size.sp, fontWeight = weight, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr)
+
+    fun mushaf(size: Int) = TextStyle(fontFamily = WaqarFonts.mushaf, fontSize = size.sp, textDirection = TextDirection.Rtl)
+}
+
+fun TextStyle.semibold() = copy(fontWeight = FontWeight.SemiBold)
+fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
+
+/** Arabic, right to left, whatever the phone's language is. */
+@Composable
+fun WaqarTheme(look: Look = if (isSystemInDarkTheme()) Look.CHARCOAL else Look.LIGHT, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLook provides look, LocalLayoutDirection provides LayoutDirection.Rtl) {
+        val scheme = (if (look.isDark) darkColorScheme() else lightColorScheme()).copy(
+            primary = Horizon.accent, onPrimary = Horizon.onAccent, secondary = WaqarPalette.forest, onSecondary = Color.White,
+            background = Horizon.page, onBackground = Horizon.ink, surface = Horizon.page, onSurface = Horizon.ink,
+            surfaceVariant = Horizon.card, onSurfaceVariant = Horizon.muted, outlineVariant = Horizon.track, outline = Horizon.muted,
+            surfaceContainerLowest = Horizon.card, surfaceContainerLow = Horizon.card, surfaceContainer = Horizon.card,
+            surfaceContainerHigh = Horizon.card, surfaceContainerHighest = Horizon.track,
+            secondaryContainer = Horizon.soft, onSecondaryContainer = Horizon.ink, primaryContainer = Horizon.soft, onPrimaryContainer = Horizon.ink,
+        )
+        val type = Typography(
+            displayLarge = Type.largeTitle, displayMedium = Type.largeTitle, displaySmall = Type.largeTitle,
+            headlineLarge = Type.title, headlineMedium = Type.title, headlineSmall = Type.title2,
+            titleLarge = Type.title2, titleMedium = Type.headline, titleSmall = Type.subheadline,
+            bodyLarge = Type.body, bodyMedium = Type.subheadline, bodySmall = Type.caption,
+            labelLarge = Type.subheadline, labelMedium = Type.caption, labelSmall = Type.caption2,
+        )
+        MaterialTheme(scheme, typography = type) {
+            CompositionLocalProvider(LocalContentColor provides Horizon.ink, LocalTextStyle provides Type.body, content = content)
+        }
     }
 }

@@ -1,0 +1,6 @@
+<!-- An open mushaf, drawn for this app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M11.2,6.3C9,4.9 6.2,4.4 2.6,4.6C2.3,4.6 2,4.9 2,5.2V17.6C2,17.9 2.3,18.2 2.6,18.2C6.2,18 9,18.5 11.2,19.9Z" />
+    <path android:fillColor="#FF000000" android:pathData="M12.8,6.3C15,4.9 17.8,4.4 21.4,4.6C21.7,4.6 22,4.9 22,5.2V17.6C22,17.9 21.7,18.2 21.4,18.2C17.8,18 15,18.5 12.8,19.9Z" />
+</vector>

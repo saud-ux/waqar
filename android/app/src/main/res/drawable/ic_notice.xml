@@ -1,0 +1,5 @@
+<!-- A crescent: Android shows a notice's small icon in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M14.5,3A9.2,9.2 0,1 0,20.8 17.6A7.6,7.6 0,1 1,14.5 3Z" />
+</vector>

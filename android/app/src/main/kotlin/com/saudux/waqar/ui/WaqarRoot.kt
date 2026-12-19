@@ -1,0 +1,233 @@
+package com.saudux.waqar.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.saudux.waqar.R
+import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.data.LocationDriver
+import com.saudux.waqar.ui.listening.ListeningBar
+import com.saudux.waqar.waqar
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+
+val WaqarTab.icon: ImageVector
+    @Composable get() = when (this) {
+        WaqarTab.HOME -> Icons.Rounded.Home
+        WaqarTab.QURAN -> ImageVector.vectorResource(R.drawable.ic_mushaf)
+        WaqarTab.ADHKAR -> Icons.Rounded.AutoAwesome
+        WaqarTab.QIBLA -> Icons.Rounded.Explore
+        WaqarTab.MORE -> Icons.Rounded.GridView
+    }
+
+/** The five tabs, the page on top of each, and what floats over them all. */
+@Composable
+fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides router) {
+    val app = LocalContext.current.waqar
+    val session = app.session
+    val messages = remember { SnackbarHostState() }
+    LaunchedEffect(session.errorMessage) {
+        session.errorMessage?.let { session.errorMessage = null; messages.showSnackbar(it) }
+    }
+    BackHandler(router.stack(router.tab).isNotEmpty() || router.tab != WaqarTab.HOME) {
+        if (!router.back()) router.select(WaqarTab.HOME)
+    }
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = Horizon.page,
+            contentWindowInsets = WindowInsets(0),
+            snackbarHost = { SnackbarHost(messages) },
+            bottomBar = { BottomBar(router) },
+        ) { inner -> Pages(router, Modifier.padding(inner)) }
+        router.flight?.let { FlyingShortcut(it) { router.flight = null } }
+    }
+    if (!app.prefs.didShowLocationChoice.value) LocationChoice(router)
+    router.dailyDuaDay?.let { DailyDuaSheet(it) { router.dailyDuaDay = null } }
+}
+
+@Composable
+private fun Pages(router: Router, modifier: Modifier) {
+    val states = rememberSaveableStateHolder()
+    // «تلاشي هادئ»: 300 ms, with no movement (D205).
+    Crossfade(router.tab, modifier, tween(300, easing = LinearOutSlowInEasing), label = "tab") { tab ->
+        val stack = router.stack(tab)
+        val forward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+        AnimatedContent(
+            stack.toList(), label = "page",
+            transitionSpec = {
+                val push = targetState.size > initialState.size
+                val from = if (push) forward else -forward
+                (slideInHorizontally(tween(280)) { from * it / 4 } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(280)) { -from * it / 8 } + fadeOut(tween(160)))
+            },
+        ) { pages ->
+            // A page keeps its scroll place while another page is open above it.
+            states.SaveableStateProvider("${tab.id}/${pages.size}/${pages.lastOrNull()}") {
+                Box(Modifier.fillMaxSize().background(Horizon.page)) { pages.lastOrNull()?.let { ScreenContent(it) } ?: TabContent(tab) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(router: Router) {
+    val playing = LocalContext.current.waqar.listening.currentTrack != null
+    val shared = router.adhkarShareItem
+    Column(Modifier.background(Horizon.card)) {
+        // The player wins the place of «شارك هذا الذكر» (D78, D112).
+        if (playing) ListeningBar { router.openPlayer() }
+        else if (router.tab == WaqarTab.ADHKAR && shared != null) TextButton({ router.openShare(ShareKind.DHIKR, shared) }, Modifier.fillMaxWidth()) {
+            Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp), tint = Horizon.accent)
+            Text("شارك هذا الذكر", Modifier.padding(start = 8.dp), style = Type.subheadline.semibold(), color = Horizon.accent)
+        }
+        else if (router.tab == WaqarTab.MORE) router.shareAccessory?.invoke()
+        NavigationBar(containerColor = Horizon.card) {
+            WaqarTab.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = tab == router.tab, onClick = { router.select(tab) },
+                    icon = { Icon(tab.icon, null) }, label = { Text(tab.title, style = Type.caption2.semibold()) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Horizon.accent, selectedTextColor = Horizon.accent, indicatorColor = Horizon.soft,
+                        unselectedIconColor = Horizon.muted, unselectedTextColor = Horizon.muted,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/** «طيران الأيقونة» (D20): a Home shortcut's icon grows and lands in the title corner of the new page. */
+@Composable
+private fun FlyingShortcut(flight: FlyingIcon, onEnd: () -> Unit) {
+    val move = remember(flight) { Animatable(0f) }
+    val fade = remember(flight) { Animatable(1f) }
+    LaunchedEffect(flight) { move.animateTo(1f, tween(620, easing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f))); onEnd() }
+    LaunchedEffect(flight) { delay(480); fade.animateTo(0f, tween(140)) }
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val target = with(density) {
+        val x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) window.width - 52.dp.toPx() else 52.dp.toPx()
+        Offset(x, WindowInsets.statusBars.getTop(density) + 48.dp.toPx())
+    }
+    val center = lerp(flight.frame.center, target, move.value)
+    // The frame is in window pixels from the left, so this layer is laid out left to right.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            Modifier.offset { IntOffset((center.x - flight.frame.width / 2).roundToInt(), (center.y - flight.frame.height / 2).roundToInt()) }
+                .size(with(density) { flight.frame.width.toDp() }, with(density) { flight.frame.height.toDp() })
+                .graphicsLayer { alpha = fade.value; scaleX = 1 + 0.25f * move.value; scaleY = scaleX }
+                .background(Horizon.soft, RoundedCornerShape(18.dp)),
+            Alignment.Center,
+        ) { Icon(flight.icon, null, tint = Horizon.accent) }
+    }
+}
+
+/** A small choice over Home on the first launch. Android's own question appears only after a tap. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LocationChoice(router: Router) {
+    val app = LocalContext.current.waqar
+    var chosen by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.session.useCurrentLocation()
+        app.prefs.didShowLocationChoice.value = true
+    }
+    fun finish() { app.prefs.didShowLocationChoice.value = true }
+    if (chosen) return
+    ModalBottomSheet(::finish, containerColor = Horizon.page) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 25.dp, end = 25.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp)) {
+            Text("مواقيت الصلاة في مدينتك", style = Type.title2.bold(), color = WaqarPalette.ink)
+            Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة.", style = Type.body, color = WaqarPalette.muted)
+            PrimaryButton("تحديد الموقع أثناء الاستخدام", Modifier.fillMaxWidth()) { chosen = true; ask.launch(LocationDriver.PERMISSION) }
+            SecondaryButton("اختيار المدينة يدويًا", Modifier.fillMaxWidth()) { finish(); router.push(Screen.CityPicker) }
+            TextButton(::finish, Modifier.fillMaxWidth()) { Text("ليس الآن", style = Type.subheadline, color = WaqarPalette.muted) }
+        }
+    }
+}
+
+/** The whole text of the dua a widget showed on [day], from the same snapshot the widget was drawn from. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
+    val prefs = LocalContext.current.waqar.prefs
+    val item = remember(day) { WidgetSnapshot.parse(prefs.widgetSnapshot.value)?.dailyTexts?.firstOrNull { it.localDay == day } }
+    ModalBottomSheet(onDismiss, containerColor = WaqarPalette.ivory) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 40.dp),
+            Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
+            Icon(Icons.Rounded.AutoAwesome, null, tint = WaqarPalette.forest)
+            Text("دعاء اليوم", style = Type.title2.bold(), color = WaqarPalette.forest)
+            if (item == null) Text("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى.", style = Type.body, color = WaqarPalette.muted, textAlign = TextAlign.Center)
+            else {
+                Text(item.dua, style = Type.mushaf(29).let { it.copy(lineHeight = it.fontSize * 1.9f) }, color = WaqarPalette.ink, textAlign = TextAlign.Center)
+                Text(item.duaReference, style = Type.subheadline, color = WaqarPalette.muted)
+            }
+        }
+    }
+}
