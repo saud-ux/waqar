@@ -54,8 +54,8 @@ import java.time.ZoneOffset
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -181,8 +181,8 @@ class OccasionsTest : Shots() {
     // Ramadan
 
     @Test @Config(qualifiers = TALL) fun beforeRamadanCountsTheDaysAndKeepsThePlan() {
+        assumeTrue("during Ramadan the page shows the month itself", Ramadan.day(Instant.now(), app.session.zone) == null)
         shot("ramadan-before") { RamadanScreen() }
-        assertNull("this test needs a day outside Ramadan", Ramadan.day(Instant.now(), app.session.zone))
         says("رمضان ${HijriCalendar.distance(Ramadan.untilRamadan(Instant.now(), app.session.zone).second)}").assertIsDisplayed()
         compose.onNodeWithText("20 صفحة يوميًا").assertIsDisplayed()
         compose.onNodeWithText("ختمتان").performClick()

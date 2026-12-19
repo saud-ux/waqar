@@ -112,6 +112,7 @@ class QuranAndWidgetsTest {
     }
 
     @Test fun dailyTextsComeFromTheMushaf() {
+        assertEquals(719_163, DailyContent.dayIndex(at("1970-01-01T09:00:00Z"), riyadh), "iOS: ordinality(of: .day, in: .era)")
         val texts = DailyContent.widgetTexts(at("2026-10-26T21:30:00Z"), riyadh, quran)
         assertEquals(7, texts.size); assertEquals("2026-10-27", texts.first().localDay)
         assertEquals(7, texts.map { it.verse }.distinct().size)

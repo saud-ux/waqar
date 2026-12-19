@@ -1,6 +1,7 @@
 package com.saudux.waqar.core
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -24,7 +25,10 @@ object DailyContent {
     data class Dua(val text: String, val reference: String)
 
     /** The same for every screen and widget on a given local day. */
-    fun dayIndex(at: Instant, zone: ZoneId): Int = at.atZone(zone).toLocalDate().toEpochDay().toInt()
+    fun dayIndex(at: Instant, zone: ZoneId): Int = dayIndex(at.atZone(zone).toLocalDate())
+
+    /** Day 1 is 1 January of year 1, as iOS counts, so both phones show the same verse on a day. */
+    private fun dayIndex(date: LocalDate): Int = (date.toEpochDay() - LocalDate.of(1, 1, 1).toEpochDay()).toInt() + 1
 
     fun verseOfDay(at: Instant, zone: ZoneId, quran: QuranStore): Verse? = quran.verse(verses[dayIndex(at, zone).mod(verses.size)])
 
@@ -37,7 +41,7 @@ object DailyContent {
         val duas = duas(quran)
         val ayat = verses.mapNotNull { quran.verse(it) }
         return PrayerTimeline.localDays(now, days, zone).map { date ->
-            val index = date.toEpochDay().toInt()
+            val index = dayIndex(date)
             val dua = duas[index.mod(duas.size)]
             val ayah = ayat[index.mod(ayat.size)]
             WidgetDailyText(date.toString(), dua.text, dua.reference, QuranStore.displayText(ayah.uthmani), reference(ayah, quran))
