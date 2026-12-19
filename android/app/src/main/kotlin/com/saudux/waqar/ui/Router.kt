@@ -36,8 +36,8 @@ sealed interface Screen {
     data class Reader(val page: Int, val focus: VerseKey? = null, val isTabHome: Boolean = false) : Screen
     data object QuranIndex : Screen
     data object QuranSearch : Screen
-    /** The chosen reciter's surahs; [openPlayer] shows the full player at once. */
-    data class Recitations(val openPlayer: Boolean = false) : Screen
+    /** The chosen reciter's surahs, or only the [downloaded] ones; [openPlayer] shows the full player at once. */
+    data class Recitations(val openPlayer: Boolean = false, val downloaded: Boolean = false) : Screen
     data object Reciters : Screen
     data object FavoriteRecitations : Screen
 
@@ -80,7 +80,13 @@ class Router {
      */
     var shareAccessory by mutableStateOf<(@Composable () -> Unit)?>(null)
 
-    fun push(screen: Screen) { stack(tab).add(screen) }
+    /** The full player is open over the recitations page. */
+    var showsPlayer by mutableStateOf(false)
+
+    fun push(screen: Screen) {
+        if (screen is Screen.Recitations) showsPlayer = screen.openPlayer
+        stack(tab).add(screen)
+    }
 
     /** False when there is nothing to go back from on this tab. */
     fun back(): Boolean = stack(tab).removeLastOrNull() != null
@@ -109,11 +115,11 @@ class Router {
 
     fun openShare(kind: ShareKind, pinned: ShareItem? = null) = open(WaqarTab.MORE, Screen.Share(kind, pinned))
     fun openQuran(page: Int, focus: VerseKey? = null) = open(WaqarTab.QURAN, Screen.Reader(page, focus))
+    /** Opens it over the recitations page already on screen, or on the Quran tab (D78). */
     fun openPlayer() {
-        tab = WaqarTab.QURAN
-        val pages = stack(WaqarTab.QURAN)
-        if (pages.lastOrNull() is Screen.Recitations) pages.removeAt(pages.lastIndex)
-        pages.add(Screen.Recitations(openPlayer = true))
+        if (stack(tab).lastOrNull() !is Screen.Recitations) tab = WaqarTab.QURAN
+        if (stack(tab).lastOrNull() !is Screen.Recitations) push(Screen.Recitations(openPlayer = true))
+        showsPlayer = true
     }
 
     fun open(link: DeepLink, reading: ReadingPosition?) {
