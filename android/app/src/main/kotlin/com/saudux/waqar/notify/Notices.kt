@@ -18,10 +18,13 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.PlannedNotice
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.data.Prefs
+import com.saudux.waqar.data.ReminderOptions
+import com.saudux.waqar.data.decode
 import com.saudux.waqar.waqar
 import java.time.Duration
 import java.time.Instant
@@ -59,6 +62,7 @@ enum class NoticeChannel(val id: String, val title: String, @RawRes val clip: In
             val audio = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             context.getSystemService(NotificationManager::class.java).createNotificationChannels(entries.map { channel ->
                 NotificationChannel(channel.id, channel.title, NotificationManager.IMPORTANCE_HIGH).apply {
+                    enableVibration(true)
                     channel.clip?.let { setSound(Uri.parse("android.resource://${context.packageName}/raw/${context.resources.getResourceEntryName(it)}"), audio) }
                 }
             })
@@ -74,24 +78,53 @@ class NoticeScheduler(private val context: Context, private val prefs: Prefs) {
     val canBeExact: Boolean get() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     fun replace(plan: List<PlannedNotice>, sound: AdhanSound) {
-        prefs.scheduledIds.value.split(',').filter { it.isNotEmpty() }.forEach { alarms.cancel(pending(Intent(context, NoticeReceiver::class.java).setAction(it))) }
+        val now = Instant.now()
+        val coming = plan.filter { it.date > now }
+        // Android may hold an alarm back, so one whose time has passed can still be on its way: it is left alone.
+        prefs.scheduledIds.value.split(',').filter { it.isNotEmpty() }.forEach { entry ->
+            val time = entry.substringAfter('@').toLongOrNull() ?: Long.MAX_VALUE
+            if (time > now.toEpochMilli()) alarms.cancel(pending(Intent(context, NoticeReceiver::class.java).setAction(entry.substringBefore('@'))))
+        }
         // Written before the alarms, so a stop halfway never leaves one that cannot be cancelled.
-        prefs.scheduledIds.value = plan.joinToString(",") { it.id }
-        plan.forEach { notice ->
+        prefs.scheduledIds.value = coming.joinToString(",") { "${it.id}@${it.date.toEpochMilli()}" }
+        val options = prefs.reminderOptions.decode(ReminderOptions.serializer()) ?: ReminderOptions()
+        coming.forEach { notice ->
             set(notice.date, Intent(context, NoticeReceiver::class.java).setAction(notice.id)
                 .putExtra(NoticeReceiver.TITLE, notice.title).putExtra(NoticeReceiver.BODY, notice.body)
                 .putExtra(NoticeReceiver.KIND, notice.kind.id).putExtra(NoticeReceiver.TIME, notice.date.toEpochMilli())
+                .putExtra(NoticeReceiver.UNTIL, notice.date.plus(usefulFor(notice, options)).toEpochMilli())
                 .putExtra(NoticeReceiver.CHANNEL, NoticeChannel.of(notice.kind, notice.prayer, sound).id))
         }
+        keepGoing(now, coming.isEmpty())
+    }
+
+    /** How late a notice may still come. Without the exact-alarm permission Android may take up to an hour. */
+    private fun usefulFor(notice: PlannedNotice, options: ReminderOptions): Duration = Duration.ofMinutes(when (notice.kind) {
+        NoticeKind.BEFORE_PRAYER -> notice.prayer?.let(options::minutesBefore) ?: 0
+        NoticeKind.IQAMA -> 20
+        else -> 65
+    }.toLong())
+
+    /**
+     * Every notice plans the next ones, but two cases would end that for good: no notice in the coming
+     * days (only «يوم الجمعة» is on), and the exact-alarm permission taken back, when Android deletes the
+     * exact alarms and tells no one. One silent wake-up a day after the last plan covers both.
+     */
+    private fun keepGoing(now: Instant, nothingPlanned: Boolean) {
+        val wake = pending(Intent(context, ReplanReceiver::class.java).setAction(ReplanReceiver.ACTION_WAKE))
+        val wanted = isAllowed && prefs.enabledKinds.value.ifEmpty { "none" } != "none"
+        if (wanted && (nothingPlanned || canBeExact)) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now.plus(Duration.ofDays(1)).toEpochMilli(), wake)
+        else alarms.cancel(wake)
     }
 
     private fun pending(intent: Intent) =
         PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    /** Without the exact-alarm permission Android chooses a moment close to the time. */
     private fun set(at: Instant, intent: Intent) {
-        if (canBeExact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pending(intent))
-        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pending(intent))
+        try {
+            if (canBeExact) return alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pending(intent))
+        } catch (_: SecurityException) { /* The permission was taken back just now. */ }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), pending(intent))
     }
 }
 
@@ -99,9 +132,8 @@ class NoticeScheduler(private val context: Context, private val prefs: Prefs) {
 class NoticeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val id = intent.action ?: return
-        val time = intent.getLongExtra(TIME, 0)
-        // After a long time switched off, an old adhan would only mislead.
-        if (Duration.between(Instant.ofEpochMilli(time), Instant.now()) <= Duration.ofMinutes(20)) show(context, id, intent)
+        // An old adhan would only mislead.
+        if (System.currentTimeMillis() < intent.getLongExtra(UNTIL, 0)) show(context, id, intent)
         runInBackground { context.waqar.session.refreshInBackground() }
     }
 
@@ -109,10 +141,13 @@ class NoticeReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val kind = intent.getStringExtra(KIND)?.let(NoticeKind::fromId) ?: return
+        // Turned off while Android was holding the alarm back.
+        if (kind.id !in context.waqar.prefs.enabledKinds.value.split(',')) return
+        val body = if (kind == NoticeKind.BEFORE_PRAYER) minutesLeft(intent.getLongExtra(UNTIL, 0)) else intent.getStringExtra(BODY)
         val notice = NotificationCompat.Builder(context, intent.getStringExtra(CHANNEL) ?: NoticeChannel.REMINDERS.id)
             .setSmallIcon(R.drawable.ic_notice)
-            .setContentTitle(intent.getStringExtra(TITLE)).setContentText(intent.getStringExtra(BODY))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(intent.getStringExtra(BODY)))
+            .setContentTitle(intent.getStringExtra(TITLE)).setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(open(context, null)).setAutoCancel(true)
             .setWhen(intent.getLongExtra(TIME, 0)).setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -122,6 +157,12 @@ class NoticeReceiver : BroadcastReceiver() {
             notice.addAction(0, "افتح سورة الكهف", open(context, MainActivity.ACTION_OPEN_KAHF))
         }
         NotificationManagerCompat.from(context).notify(id, 1, notice.build())
+    }
+
+    /** The planner's own sentence, with the minutes that are really left when the alarm came late. */
+    private fun minutesLeft(adhan: Long): String {
+        val minutes = ((adhan - System.currentTimeMillis() + 59_999) / 60_000).toInt()
+        return "تبقّى ${Arabic.count(minutes, "دقيقة", "دقيقتان", "دقائق")} على الأذان."
     }
 
     private fun open(context: Context, action: String?) = PendingIntent.getActivity(
@@ -134,6 +175,8 @@ class NoticeReceiver : BroadcastReceiver() {
         const val BODY = "body"
         const val KIND = "kind"
         const val TIME = "time"
+        /** After this moment the notice is no longer shown; for «قبل الصلاة» it is the adhan. */
+        const val UNTIL = "until"
         const val CHANNEL = "channel"
     }
 }
@@ -144,8 +187,9 @@ class ReplanReceiver : BroadcastReceiver() {
         if (intent.action in actions) runInBackground { context.waqar.session.refreshInBackground() }
     }
 
-    private companion object {
-        val actions = setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
+    companion object {
+        const val ACTION_WAKE = "com.saudux.waqar.WAKE"
+        private val actions = setOf(ACTION_WAKE, Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED, AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED)
     }
 }
