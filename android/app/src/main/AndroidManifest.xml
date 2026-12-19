@@ -43,5 +43,58 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".widget.WidgetClock" android:exported="false" />
+        <receiver android:name=".widget.NextPrayerWidget" android:exported="false" android:label="@string/widget_next_prayer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_prayer" />
+        </receiver>
+        <receiver android:name=".widget.ResumeQuranWidget" android:exported="false" android:label="@string/widget_resume_quran">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resume_quran" />
+        </receiver>
+        <receiver android:name=".widget.AdhkarWidget" android:exported="false" android:label="@string/widget_adhkar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar" />
+        </receiver>
+        <receiver android:name=".widget.QiblaWidget" android:exported="false" android:label="@string/widget_qibla">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_qibla" />
+        </receiver>
+        <receiver android:name=".widget.PrayerTimesWidget" android:exported="false" android:label="@string/widget_prayer_times">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_times" />
+        </receiver>
+        <receiver android:name=".widget.DailyWirdWidget" android:exported="false" android:label="@string/widget_daily_wird">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_daily_wird" />
+        </receiver>
+        <receiver android:name=".widget.DailySummaryWidget" android:exported="false" android:label="@string/widget_daily_summary">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_daily_summary" />
+        </receiver>
+        <receiver android:name=".widget.DailyDuaWidget" android:exported="false" android:label="@string/widget_daily_dua">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_daily_dua" />
+        </receiver>
+        <receiver android:name=".widget.PrayerRingWidget" android:exported="false" android:label="@string/widget_prayer_ring">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_ring" />
+        </receiver>
+        <receiver android:name=".widget.HijriDateWidget" android:exported="false" android:label="@string/widget_hijri_date">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hijri_date" />
+        </receiver>
+        <receiver android:name=".widget.KhatmaWidget" android:exported="false" android:label="@string/widget_khatma">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_khatma" />
+        </receiver>
+        <receiver android:name=".widget.DailyVerseWidget" android:exported="false" android:label="@string/widget_daily_verse">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_daily_verse" />
+        </receiver>
+        <receiver android:name=".widget.ApprovedPrayerWidget" android:exported="false" android:label="@string/widget_approved_prayer">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_approved_prayer" />
+        </receiver>
     </application>
 </manifest>

@@ -1,8 +1,126 @@
 package com.saudux.waqar.widget
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.dayKey
+import com.saudux.waqar.notify.runInBackground
+import com.saudux.waqar.waqar
+import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
+/** Keeps the placed widgets right. They read `prefs.widgetSnapshot` only, never the Quran database or the location. */
 object Widgets {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** The moment the widgets show. A widget that is already being drawn follows it too. */
+    internal var now by mutableStateOf(Instant.now())
+
+    private val receivers = mapOf(
+        WidgetKind.NEXT_PRAYER to NextPrayerWidget::class, WidgetKind.RESUME_QURAN to ResumeQuranWidget::class,
+        WidgetKind.ADHKAR to AdhkarWidget::class, WidgetKind.QIBLA to QiblaWidget::class, WidgetKind.PRAYER_TIMES to PrayerTimesWidget::class,
+        WidgetKind.DAILY_WIRD to DailyWirdWidget::class, WidgetKind.DAILY_SUMMARY to DailySummaryWidget::class,
+        WidgetKind.DAILY_DUA to DailyDuaWidget::class, WidgetKind.PRAYER_RING to PrayerRingWidget::class,
+        WidgetKind.HIJRI_DATE to HijriDateWidget::class, WidgetKind.KHATMA to KhatmaWidget::class,
+        WidgetKind.DAILY_VERSE to DailyVerseWidget::class, WidgetKind.APPROVED_PRAYER to ApprovedPrayerWidget::class,
+    )
+
+    /** A widget that is being removed still has its id for a moment, but nothing else. */
+    private fun placed(context: Context): List<Pair<WidgetKind, Int>> {
+        val manager = AppWidgetManager.getInstance(context) ?: return emptyList()
+        return WidgetKind.entries.flatMap { kind ->
+            manager.getAppWidgetIds(ComponentName(context, receivers.getValue(kind).java)).filter { manager.getAppWidgetInfo(it) != null }.map { kind to it }
+        }
+    }
+
     /** The session calls this after it saves a new snapshot in `prefs.widgetSnapshot`, and at each prayer time. */
-    fun refresh(context: Context) = Unit
+    fun refresh(context: Context) {
+        val app = context.applicationContext
+        scope.launch { refreshNow(app) }
+    }
+
+    internal suspend fun refreshNow(context: Context) {
+        now = Instant.now()
+        schedule(context)
+        val manager = GlanceAppWidgetManager(context)
+        for ((kind, id) in placed(context)) HomeWidget(kind).update(context, manager.getGlanceIdBy(id))
+    }
+
+    /** The alarm fired. On the last stored day the app works out the next ones, so the widgets go on without being opened. */
+    internal suspend fun tick(context: Context) {
+        val stored = snapshot(context)
+        val zone = stored?.zone
+        val last = stored?.days?.lastOrNull()
+        if (zone != null && last != null && last.localDay <= dayKey(Instant.now(), zone)) context.waqar.session.refreshInBackground()
+        refreshNow(context)
+    }
+
+    /**
+     * One alarm for the next moment a widget changes. It never wakes the phone: if the phone sleeps then, the widgets
+     * change as it wakes. On time with the exact-alarm permission; without it Android may hold it back up to [LATEST].
+     */
+    internal fun schedule(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        val tick = PendingIntent.getBroadcast(context, 0, Intent(context, WidgetClock::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (placed(context).isEmpty()) { alarms.cancel(tick); return }
+        val at = (snapshot(context) ?: WidgetSnapshot(0)).nextChange(Instant.now()).toEpochMilli()
+        if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) alarms.setExact(AlarmManager.RTC, at, tick)
+        else alarms.setWindow(AlarmManager.RTC, at, LATEST, tick)
+    }
+
+    internal fun snapshot(context: Context) = WidgetSnapshot.parse(context.waqar.prefs.widgetSnapshot.value)
+
+    /** Ten minutes: the shortest window Android grants. */
+    private const val LATEST = 10 * 60_000L
 }
+
+/** The widgets' own alarm. */
+class WidgetClock : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = runInBackground { Widgets.tick(context.applicationContext) }
+}
+
+/** Android also calls these after a restart and an app update, so the alarm comes back by itself. */
+abstract class WaqarWidget(kind: WidgetKind) : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = HomeWidget(kind)
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        Widgets.now = Instant.now()
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        Widgets.schedule(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        Widgets.schedule(context)
+    }
+}
+
+// Never rename these: a new name removes the widgets people have placed.
+class NextPrayerWidget : WaqarWidget(WidgetKind.NEXT_PRAYER)
+class ResumeQuranWidget : WaqarWidget(WidgetKind.RESUME_QURAN)
+class AdhkarWidget : WaqarWidget(WidgetKind.ADHKAR)
+class QiblaWidget : WaqarWidget(WidgetKind.QIBLA)
+class PrayerTimesWidget : WaqarWidget(WidgetKind.PRAYER_TIMES)
+class DailyWirdWidget : WaqarWidget(WidgetKind.DAILY_WIRD)
+class DailySummaryWidget : WaqarWidget(WidgetKind.DAILY_SUMMARY)
+class DailyDuaWidget : WaqarWidget(WidgetKind.DAILY_DUA)
+class PrayerRingWidget : WaqarWidget(WidgetKind.PRAYER_RING)
+class HijriDateWidget : WaqarWidget(WidgetKind.HIJRI_DATE)
+class KhatmaWidget : WaqarWidget(WidgetKind.KHATMA)
+class DailyVerseWidget : WaqarWidget(WidgetKind.DAILY_VERSE)
+class ApprovedPrayerWidget : WaqarWidget(WidgetKind.APPROVED_PRAYER)

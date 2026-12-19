@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Digits read left to right. Their size is set from code in dp, to fit the drawn picture. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_time"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="right|center_vertical"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textDirection="ltr"
+    android:textStyle="bold" />
