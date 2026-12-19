@@ -202,7 +202,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader) {
         val surah = verses.first().key.surah
         val playing = app.listening.currentTrack
         if (playing?.surah == surah) { if (!app.listening.isPlaying) app.listening.togglePause(); return }
-        val reciter = playing?.reciter ?: app.prefs.reciter.value.takeIf { app.prefs.recitationPosition.value.isNotEmpty() }
+        val reciter = playing?.reciter ?: app.listening.resume?.reciterKey
         val recitation = reciter?.let(Reciter::of)?.let { app.library.audio.track(it, surah) }
         if (recitation != null) app.listening.play(recitation) else router.push(Screen.Recitations())
     }

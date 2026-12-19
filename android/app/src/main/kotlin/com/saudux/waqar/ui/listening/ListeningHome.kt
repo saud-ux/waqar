@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -155,7 +156,7 @@ private fun VerseCard() {
         }.semantics(mergeDescendants = true) {}.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 26.dp),
         Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
     ) {
-        Text(QuranStore.displayText(verse.uthmani), style = Type.mushaf(19).copy(lineHeight = 38.sp), color = Horizon.ink, textAlign = TextAlign.Center)
+        Text(QuranStore.displayText(verse.uthmani), Modifier.semantics { contentDescription = verse.imlaei }, style = Type.mushaf(19).copy(lineHeight = 38.sp), color = Horizon.ink, textAlign = TextAlign.Center)
         Text("سورة " + library.plainSurahName(17) + " · آية 9", style = Type.caption, color = Horizon.muted)
     }
 }

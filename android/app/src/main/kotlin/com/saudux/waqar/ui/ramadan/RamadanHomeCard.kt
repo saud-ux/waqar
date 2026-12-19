@@ -33,7 +33,7 @@ import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.calendar.brandNumbers
-import com.saudux.waqar.ui.calendar.softShadow
+import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar

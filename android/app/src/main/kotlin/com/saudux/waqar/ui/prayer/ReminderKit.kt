@@ -125,28 +125,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
-/**
- * The olive night or day cream of the prayer settings pages (D126). A small copy for the notification and
- * iqama pages; the other pages use the shared one in `SettingsSky.kt`.
- */
-internal class ReminderNight(val night: Boolean) {
-    val ink = if (night) hex(0xF1EBDD) else hex(0x16302A)
-    val gold = if (night) hex(0xD9B56E) else hex(0xB5873F)
-    val soft = Color.White.copy(alpha = if (night) 0.10f else 0.65f)
-    val sky = Brush.verticalGradient(
-        if (night) listOf(hex(0x1C2620), hex(0x2C2A1F)) else listOf(hex(0xFFF7E6), hex(0xF1E6CC), hex(0xE6D7B4)),
-    )
-}
-
-/** The night sky of each prayer (D173), from its top corner to the opposite one. */
-internal fun reminderPrayerSky(prayer: Prayer): List<Color> = when (prayer) {
-    Prayer.FAJR -> listOf(0x0E1734L, 0x2C2F5CL, 0x5A4A6AL)
-    Prayer.DHUHR -> listOf(0x173F62L, 0x2F6690L, 0x5E93B8L)
-    Prayer.ASR -> listOf(0x1E4766L, 0x3E6C8AL, 0x8C7A4EL)
-    Prayer.MAGHRIB -> listOf(0x1F1F3CL, 0x5E3446L, 0x9A5A35L)
-    Prayer.ISHA -> listOf(0x111A33L, 0x252A50L, 0x43375AL)
-}.map(::hex)
-
 internal val NoticeKind.reminderIcon: ImageVector
     get() = when (this) {
         NoticeKind.ADHAN -> Icons.Rounded.NotificationsNone

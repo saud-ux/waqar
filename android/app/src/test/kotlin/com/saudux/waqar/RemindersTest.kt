@@ -183,11 +183,11 @@ class RemindersTest : Shots() {
         val buttons = notices.allNotifications.single().actions
         assertEquals(listOf("شارك بطاقة الجمعة", "افتح سورة الكهف"), buttons.map { it.title.toString() })
         fun opened(button: Notification.Action): Screen {
-            val activity = Robolectric.buildActivity(MainActivity::class.java, shadowOf(button.actionIntent).savedIntent).create().get()
-            val inside = MainActivity::class.java.getDeclaredField("router").apply { isAccessible = true }.get(activity) as Router
-            return inside.stack(inside.tab).last()
+            Robolectric.buildActivity(MainActivity::class.java, shadowOf(button.actionIntent).savedIntent).create()
+            return app.router.stack(app.router.tab).last()
         }
         assertEquals(Screen.Share(ShareKind.FRIDAY), opened(buttons[0]))
+        assertTrue("the notice leaves with its button", notices.allNotifications.isEmpty())
         assertEquals(293, (opened(buttons[1]) as Screen.Reader).page)
     }
 

@@ -112,7 +112,7 @@ fun NotificationSettingsScreen() {
     val app = LocalContext.current.waqar
     val router = LocalRouter.current
     val session = app.session
-    val style = ReminderNight(app.prefs.settingsNight.value)
+    val night = app.prefs.settingsNight.value
     var editing by remember { mutableStateOf<NoticeKind?>(null) }
     // Moves when the notice on screen has come, so the one after it takes its place.
     var arrived by remember { mutableIntStateOf(0) }
@@ -123,7 +123,7 @@ fun NotificationSettingsScreen() {
         if (next != null) { delay(Duration.between(Instant.now(), next.date).toMillis().coerceAtLeast(0) + 500); arrived++ }
     }
 
-    ReminderLockPage("التنبيهات", style, "خيارات التنبيهات", menu = { close ->
+    ReminderLockPage("التنبيهات", night, "خيارات التنبيهات", menu = { close ->
         MenuLine("شغّل كل التنبيهات", Icons.Rounded.NotificationsNone) {
             close(); kinds.filter { it !in session.enabledKinds }.forEach(session::toggleNotice)
         }
@@ -134,19 +134,19 @@ fun NotificationSettingsScreen() {
     }, top = {
         // Only while something is missing, with its fix (D124).
         if (!session.notificationsAllowed) PermissionCard() else if (!session.exactAlarmsAllowed) ExactAlarmCard()
-        Text(ReminderWords.date(Instant.now(), session.zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = style.ink.copy(alpha = 0.75f))
+        Text(ReminderWords.date(Instant.now(), session.zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = SettingsSky.ink(night).copy(alpha = 0.75f))
         val time = next?.let { Arabic.time(it.date, session.zone) }
-        ReminderRollingText(time ?: "--:--", Type.time(80, FontWeight.Bold), style.ink,
+        ReminderRollingText(time ?: "--:--", Type.time(80, FontWeight.Bold), SettingsSky.ink(night),
             Modifier.clearAndSetSemantics { contentDescription = if (time == null) "لا تنبيهات قادمة" else "التنبيه الجاي، $time" }, shrinkTo = 40)
-        if (next != null) NextNotice(next, style.night, session.zone)
-        else Text("ما فيه تنبيهات قادمة", Modifier.padding(top = 14.dp), style = Type.footnote, color = style.ink.copy(alpha = 0.6f))
+        if (next != null) NextNotice(next, night, session.zone)
+        else Text("ما فيه تنبيهات قادمة", Modifier.padding(top = 14.dp), style = Type.footnote, color = SettingsSky.ink(night).copy(alpha = 0.6f))
     }, bottom = {
-        Text("اضغط مطوّلاً للإعداد", Modifier.padding(bottom = 8.dp), style = Type.caption2, color = style.ink.copy(alpha = 0.5f))
+        Text("اضغط مطوّلاً للإعداد", Modifier.padding(bottom = 8.dp), style = Type.caption2, color = SettingsSky.ink(night).copy(alpha = 0.5f))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             kinds.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     row.forEach { kind ->
-                        Tile(kind, kind in session.enabledKinds, style, Modifier.weight(1f), { session.toggleNotice(kind) }) {
+                        Tile(kind, kind in session.enabledKinds, night, Modifier.weight(1f), { session.toggleNotice(kind) }) {
                             when (kind) {
                                 // These two have a whole page of their own (D201, D202).
                                 NoticeKind.ADHAN -> router.push(Screen.PrayerSound)
@@ -186,13 +186,14 @@ internal fun ReminderKindSettings(kind: NoticeKind, close: () -> Unit) = when (k
 /** The frame of the two lock-screen pages: [top] and [bottom] keep apart, and the page scrolls when large text needs it. */
 @Composable
 internal fun ReminderLockPage(
-    title: String, style: ReminderNight, menuLabel: String, modifier: Modifier = Modifier,
+    title: String, night: Boolean, menuLabel: String, modifier: Modifier = Modifier,
     menu: @Composable ColumnScope.(close: () -> Unit) -> Unit, top: @Composable ColumnScope.() -> Unit, bottom: @Composable ColumnScope.() -> Unit,
-) = Column(modifier.fillMaxSize().background(style.sky)) {
+) = Column(modifier.fillMaxSize().settingsSky(night)) {
+    SkyStatusBar(night)
     var open by remember { mutableStateOf(false) }
-    WaqarTopBar(title, tint = style.ink) {
+    WaqarTopBar(title, tint = SettingsSky.ink(night)) {
         Box {
-            IconButton({ open = true }) { Icon(Icons.Rounded.MoreHoriz, menuLabel, tint = style.ink) }
+            IconButton({ open = true }) { Icon(Icons.Rounded.MoreHoriz, menuLabel, tint = SettingsSky.ink(night)) }
             DropdownMenu(open, { open = false }, containerColor = Horizon.card) { menu { open = false } }
         }
     }
@@ -242,14 +243,14 @@ private fun NextNotice(notice: PlannedNotice, night: Boolean, zone: ZoneId) {
 }
 
 @Composable
-private fun Tile(kind: NoticeKind, on: Boolean, style: ReminderNight, modifier: Modifier, toggle: () -> Unit, settings: () -> Unit) {
+private fun Tile(kind: NoticeKind, on: Boolean, night: Boolean, modifier: Modifier, toggle: () -> Unit, settings: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     val view = LocalView.current
-    val fill = if (style.night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
+    val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
     val shown by animateColorAsState(if (on) fill else fill.copy(alpha = 0f), label = "tile")
     Column(
-        modifier.then(if (on && !style.night) Modifier.shadow(3.dp, shape) else Modifier).clip(shape).background(shown)
-            .border(1.dp, if (on) Color.Transparent else style.ink.copy(alpha = 0.22f), shape)
+        modifier.then(if (on && !night) Modifier.shadow(3.dp, shape) else Modifier).clip(shape).background(shown)
+            .border(1.dp, if (on) Color.Transparent else SettingsSky.ink(night).copy(alpha = 0.22f), shape)
             .combinedClickable(
                 role = Role.Switch, onClickLabel = "التشغيل أو الإيقاف", onLongClickLabel = "الإعداد", onLongClick = settings,
                 onClick = {
@@ -261,11 +262,11 @@ private fun Tile(kind: NoticeKind, on: Boolean, style: ReminderNight, modifier: 
             .heightIn(min = 74.dp).padding(horizontal = 4.dp, vertical = 8.dp),
         Arrangement.spacedBy(6.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
-        Icon(kind.reminderIcon, null, Modifier.size(22.dp), tint = if (on) style.gold else style.ink.copy(alpha = 0.5f))
+        Icon(kind.reminderIcon, null, Modifier.size(22.dp), tint = if (on) SettingsSky.gold(night) else SettingsSky.ink(night).copy(alpha = 0.5f))
         val text = Type.caption.semibold()
         // Short enough for a third of the screen.
         Text(if (kind == NoticeKind.LAST_THIRD) "الثلث الأخير" else kind.reminderLabel, Modifier.clearAndSetSemantics {}, maxLines = 1, softWrap = false,
-            style = text, color = style.ink.copy(alpha = if (on) 1f else 0.6f), autoSize = TextAutoSize.StepBased(8.sp, text.fontSize, 0.5.sp))
+            style = text, color = SettingsSky.ink(night).copy(alpha = if (on) 1f else 0.6f), autoSize = TextAutoSize.StepBased(8.sp, text.fontSize, 0.5.sp))
     }
 }
 

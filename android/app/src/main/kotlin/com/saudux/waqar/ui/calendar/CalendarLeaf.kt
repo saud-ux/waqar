@@ -105,6 +105,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -433,10 +434,6 @@ private fun PillButton(text: String, spoken: String = text, icon: ImageVector? =
 
 /** Says [label] instead of the words inside; the click before it in the chain stays. */
 private fun Modifier.spokenAs(label: String) = clearAndSetSemantics { contentDescription = label }
-
-/** SwiftUI's `shadow(color:radius:y:)`, whose blur is about 1.7 times as wide for the same radius. */
-internal fun Modifier.softShadow(shape: Shape, color: Color, radius: Dp, y: Dp) =
-    dropShadow(shape, Shadow(radius * 1.7f, color, offset = DpOffset(0.dp, y)))
 
 /** A negative top padding: the content moves up and takes that much less room. */
 private fun Modifier.pullUp(by: Dp) = layout { measurable, constraints ->

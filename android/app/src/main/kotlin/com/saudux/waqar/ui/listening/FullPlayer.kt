@@ -316,6 +316,6 @@ private fun OpeningCard(surah: SurahInfo, modifier: Modifier) {
         Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
     ) {
         SurahHeading(surah, titleSize = 15, basmalaSize = 17)
-        if (first != null) Text(QuranStore.displayText(first.uthmani), style = Type.mushaf(17).copy(lineHeight = 34.sp), color = pageInk, textAlign = TextAlign.Center)
+        if (first != null) Text(QuranStore.displayText(first.uthmani), Modifier.semantics { contentDescription = first.imlaei }, style = Type.mushaf(17).copy(lineHeight = 34.sp), color = pageInk, textAlign = TextAlign.Center)
     }
 }

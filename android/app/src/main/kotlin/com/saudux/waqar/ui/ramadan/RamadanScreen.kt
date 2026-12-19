@@ -74,11 +74,9 @@ import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
-import com.saudux.waqar.core.MethodResolution
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.RamadanLog
-import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.CountdownText
 import com.saudux.waqar.ui.LocalRouter
@@ -88,6 +86,7 @@ import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.calendar.brandNumbers
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.prayer.prayerEmptyMessage
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -203,7 +202,7 @@ private fun DuringHero(day: Int, session: WaqarSession) {
     Text("رمضان مبارك", style = Type.title.bold(), color = Night.cream)
     Text("اليوم $day من رمضان", style = Type.caption, color = Night.soft)
     val phase = Ramadan.phase(now, session.days)
-    if (phase == null) Text(noTimesMessage(session), Modifier.padding(top = 6.dp), style = Type.footnote, color = Night.soft, textAlign = TextAlign.Center)
+    if (phase == null) Text(prayerEmptyMessage(session), Modifier.padding(top = 6.dp), style = Type.footnote, color = Night.soft, textAlign = TextAlign.Center)
     else {
         Column(Modifier.padding(top = 6.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
             Text(phase.kind.countdownLabel, style = Type.caption.bold(), color = Night.gold, textAlign = TextAlign.Center)
@@ -277,18 +276,6 @@ private fun PrayerChips(now: Instant, session: WaqarSession) {
                 }
             }
         }
-    }
-}
-
-private fun noTimesMessage(session: WaqarSession): String {
-    val status = session.placeStatus
-    return when {
-        session.place == null && status is PlaceStatus.Unavailable -> status.explanation
-        session.place == null && status == PlaceStatus.Locating -> "جارٍ تحديد موقعك…"
-        session.place == null -> "حدّد موقعك أو اختر مدينتك لعرض المواقيت الفعلية."
-        session.method is MethodResolution.NeedsUserChoice -> "اختر طريقة الحساب المعتمدة في بلدك من إعدادات الصلاة."
-        session.calculationUnavailable -> "لا تُحسب مواقيت موثوقة لهذا اليوم في موقعك (الشمس لا تشرق أو لا تغرب)."
-        else -> "لا توجد مواقيت محسوبة حاليًا."
     }
 }
 

@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -223,7 +224,7 @@ class QuranScreensTest : Shots() {
         app.session.saveReadingPosition(VerseKey(18, 10), 294)
         router.quranHome = { app.session.readingPosition!!.let { Screen.Reader(it.page, VerseKey(it.surah, it.ayah), isTabHome = true) } }
         shot("quran-tab-home") { WaqarRoot(router) }
-        compose.onNodeWithText("القرآن").performClick()
+        compose.onNode(hasText("القرآن") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
         compose.waitForIdle()
         assertPage(294); assertEquals(VerseKey(18, 10), position())
         again("quran-tab-home")

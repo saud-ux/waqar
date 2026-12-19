@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.core.app.NotificationManagerCompat
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun follow(intent: Intent) {
+        intent.getStringExtra(NOTICE)?.let { NotificationManagerCompat.from(this).cancel(it, 1) }
         when (intent.action) {
             ACTION_SHARE_FRIDAY -> router.openShare(ShareKind.FRIDAY)
             ACTION_OPEN_KAHF -> waqar.library.quran?.surah(18)?.let { router.openQuran(it.firstPage, VerseKey(18, 1)) }
@@ -62,6 +64,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        const val NOTICE = "notice"
         const val ACTION_SHARE_FRIDAY = "com.saudux.waqar.SHARE_FRIDAY"
         const val ACTION_OPEN_KAHF = "com.saudux.waqar.OPEN_KAHF"
         const val ACTION_MY_FEEDBACK = "com.saudux.waqar.MY_FEEDBACK"

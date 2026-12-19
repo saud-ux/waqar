@@ -148,13 +148,13 @@ class NoticeReceiver : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_notice)
             .setContentTitle(intent.getStringExtra(TITLE)).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setContentIntent(open(context, null)).setAutoCancel(true)
+            .setContentIntent(open(context, id, null)).setAutoCancel(true)
             .setWhen(intent.getLongExtra(TIME, 0)).setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         if (kind == NoticeKind.FRIDAY) {
-            notice.addAction(0, "شارك بطاقة الجمعة", open(context, MainActivity.ACTION_SHARE_FRIDAY))
-            notice.addAction(0, "افتح سورة الكهف", open(context, MainActivity.ACTION_OPEN_KAHF))
+            notice.addAction(0, "شارك بطاقة الجمعة", open(context, id, MainActivity.ACTION_SHARE_FRIDAY))
+            notice.addAction(0, "افتح سورة الكهف", open(context, id, MainActivity.ACTION_OPEN_KAHF))
         }
         NotificationManagerCompat.from(context).notify(id, 1, notice.build())
     }
@@ -165,8 +165,10 @@ class NoticeReceiver : BroadcastReceiver() {
         return "تبقّى ${Arabic.count(minutes, "دقيقة", "دقيقتان", "دقائق")} على الأذان."
     }
 
-    private fun open(context: Context, action: String?) = PendingIntent.getActivity(
-        context, 0, Intent(context, MainActivity::class.java).setAction(action ?: Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    /** Android closes a notice when it is tapped, but not when one of its buttons is; the activity closes it by [id]. */
+    private fun open(context: Context, id: String, action: String?) = PendingIntent.getActivity(
+        context, 0,
+        Intent(context, MainActivity::class.java).setAction(action ?: Intent.ACTION_MAIN).putExtra(MainActivity.NOTICE, id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

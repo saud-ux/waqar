@@ -36,7 +36,7 @@ android {
             it.systemProperty("roborazzi.test.record", "true")
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             it.maxHeapSize = "3g"
-            it.timeout.set(Duration.ofMinutes(8))
+            it.timeout.set(Duration.ofMinutes(15))
         }
     }
     // Apple-only sound files: Android gets its own converted clips in res/raw.

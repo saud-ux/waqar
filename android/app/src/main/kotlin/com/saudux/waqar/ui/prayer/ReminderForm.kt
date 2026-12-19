@@ -184,7 +184,7 @@ private fun BeforePrayerCard(prayer: Prayer, minutes: Int, next: Instant?, zone:
             setProgress { save(it.roundToInt().coerceIn(1, 60)); true }
         }
             .shadow(6.dp, RoundedCornerShape(24.dp), ambientColor = hex(0x142A20), spotColor = hex(0x142A20).copy(alpha = 0.5f))
-            .background(Brush.linearGradient(reminderPrayerSky(prayer), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY)), RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(SettingsSky.prayerSky(prayer, night = true), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY)), RoundedCornerShape(24.dp))
             .heightIn(min = 112.dp).padding(horizontal = 16.dp, vertical = 14.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier: the same files as backup_rules.xml. -->
+<full-backup-content>
+    <include domain="sharedpref" path="waqar.xml" />
+    <include domain="file" path="waqar-local-state.json" />
+</full-backup-content>

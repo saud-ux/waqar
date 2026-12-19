@@ -100,7 +100,7 @@ import kotlinx.coroutines.delay
 fun IqamaSettingsScreen() {
     val app = LocalContext.current.waqar
     val session = app.session
-    val style = ReminderNight(app.prefs.settingsNight.value)
+    val night = app.prefs.settingsNight.value
     val zone = session.zone
     var prayer by rememberSaveable { mutableStateOf(session.prayerAhead()) }
     val rule = session.iqamaRules[prayer]
@@ -131,7 +131,7 @@ fun IqamaSettingsScreen() {
 
     Box {
         ReminderLockPage(
-            "مواعيد الإقامة", style, "خيارات الإقامة",
+            "مواعيد الإقامة", night, "خيارات الإقامة",
             // The pages run right to left: the next prayer is on the left, so a drag to the right reaches it.
             Modifier.pointerInput(Unit) {
                 var dragged = 0f
@@ -148,8 +148,8 @@ fun IqamaSettingsScreen() {
                 BackgroundLine(close)
             },
             top = {
-                Text(ReminderWords.date(Instant.now(), zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = style.ink.copy(alpha = 0.75f))
-                ReminderRollingText(time(iqama), Type.time(84, FontWeight.Bold), style.ink.copy(alpha = if (rule == null) 0.35f else 1f),
+                Text(ReminderWords.date(Instant.now(), zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = SettingsSky.ink(night).copy(alpha = 0.75f))
+                ReminderRollingText(time(iqama), Type.time(84, FontWeight.Bold), SettingsSky.ink(night).copy(alpha = if (rule == null) 0.35f else 1f),
                     Modifier.testTag("iqama.clock").clearAndSetSemantics {
                         contentDescription = "إقامة ${prayer.arabicName}"
                         stateDescription = spoken
@@ -164,26 +164,26 @@ fun IqamaSettingsScreen() {
                         is IqamaRule.MinutesAfterAdhan -> "إقامة ${prayer.arabicName} · بعد الأذان بـ ${minutesText(rule.minutes)}"
                         is IqamaRule.FixedTime -> "إقامة ${prayer.arabicName} · وقت ثابت${adhan?.let { " (الأذان ${time(it)})" }.orEmpty()}"
                     },
-                    style = Type.subheadline.semibold(), color = if (rule == null) style.ink.copy(alpha = 0.6f) else style.gold, textAlign = TextAlign.Center,
+                    style = Type.subheadline.semibold(), color = if (rule == null) SettingsSky.ink(night).copy(alpha = 0.6f) else SettingsSky.gold(night), textAlign = TextAlign.Center,
                 )
-                if (rule == null) NoNotice(prayer, style.ink)
-                else NotificationCard(prayer, time(iqama), style.night, Modifier.padding(top = 10.dp).testTag("iqama.try"), "عرض الإشعار كما سيصلك") { tries++ }
-                Text(if (rule == null) " " else "اضغط على الإشعار لتجربته", style = Type.caption, color = style.ink.copy(alpha = 0.6f))
+                if (rule == null) NoNotice(prayer, SettingsSky.ink(night))
+                else NotificationCard(prayer, time(iqama), night, Modifier.padding(top = 10.dp).testTag("iqama.try"), "عرض الإشعار كما سيصلك") { tries++ }
+                Text(if (rule == null) " " else "اضغط على الإشعار لتجربته", style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.6f))
             },
             bottom = {
-                Pager(prayer, style.ink, session.iqamaRules.keys) { prayer = it }
+                Pager(prayer, SettingsSky.ink(night), session.iqamaRules.keys) { prayer = it }
                 Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    RoundButton(Icons.Rounded.Remove, if (isFixed) "أبكر بدقيقة" else "أقل بدقيقة", rule != null, style) { bump(-1) }
+                    RoundButton(Icons.Rounded.Remove, if (isFixed) "أبكر بدقيقة" else "أقل بدقيقة", rule != null, night) { bump(-1) }
                     Row(
-                        Modifier.clip(CircleShape).background(style.soft).toggleable(rule != null, role = Role.Switch) { on ->
+                        Modifier.clip(CircleShape).background(SettingsSky.soft(night)).toggleable(rule != null, role = Role.Switch) { on ->
                             session.setIqamaRule(prayer, if (on) IqamaRule.MinutesAfterAdhan(10) else null)
                         }.semantics { contentDescription = "تذكير إقامة ${prayer.arabicName}" }.testTag("iqama.toggle").padding(horizontal = 14.dp, vertical = 8.dp),
                         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
                     ) {
-                        Text("التذكير", Modifier.clearAndSetSemantics {}, style = Type.subheadline.semibold(), color = style.ink)
-                        Switch(rule != null, null, colors = reminderSwitchColors(style.gold))
+                        Text("التذكير", Modifier.clearAndSetSemantics {}, style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+                        Switch(rule != null, null, colors = reminderSwitchColors(SettingsSky.gold(night)))
                     }
-                    RoundButton(Icons.Rounded.Add, if (isFixed) "أأخر بدقيقة" else "أكثر بدقيقة", rule != null, style) { bump(1) }
+                    RoundButton(Icons.Rounded.Add, if (isFixed) "أأخر بدقيقة" else "أكثر بدقيقة", rule != null, night) { bump(1) }
                 }
             },
         )
@@ -262,7 +262,7 @@ private fun Pager(prayer: Prayer, ink: Color, withReminder: Set<Prayer>, choose:
 
 /** One minute a tap; holding it repeats. */
 @Composable
-private fun RoundButton(icon: ImageVector, label: String, enabled: Boolean, style: ReminderNight, onClick: () -> Unit) {
+private fun RoundButton(icon: ImageVector, label: String, enabled: Boolean, night: Boolean, onClick: () -> Unit) {
     val view = LocalView.current
     val step by rememberUpdatedState {
         ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.SEGMENT_TICK)
@@ -278,8 +278,8 @@ private fun RoundButton(icon: ImageVector, label: String, enabled: Boolean, styl
         while (true) { repeated = true; step(); delay(90) }
     }
     Box(
-        Modifier.size(62.dp).alpha(if (enabled) 1f else 0.35f).clip(CircleShape).background(style.soft).border(1.dp, style.ink.copy(alpha = 0.12f), CircleShape)
+        Modifier.size(62.dp).alpha(if (enabled) 1f else 0.35f).clip(CircleShape).background(SettingsSky.soft(night)).border(1.dp, SettingsSky.ink(night).copy(alpha = 0.12f), CircleShape)
             .clickable(touch, ripple(), enabled, role = Role.Button) { if (!repeated) step(); repeated = false },
         Alignment.Center,
-    ) { Icon(icon, label, Modifier.size(28.dp), tint = style.ink) }
+    ) { Icon(icon, label, Modifier.size(28.dp), tint = SettingsSky.ink(night)) }
 }
