@@ -76,7 +76,7 @@ class PrayerSettingsTest : Shots() {
         still()
         shot("prayer-location-city") { PrayerLocationScreen() }
         compose.onNodeWithText("الرياض").assertExists()
-        compose.onNodeWithText("لو سافرت، تبقى المواقيت لـالرياض").assertExists()
+        compose.onNodeWithText("لو سافرت، تبقى المواقيت للرياض").assertExists()
         compose.onNodeWithText("غيّر المدينة").performScrollTo().performClick()
         assertEquals(Screen.CityPicker, router.stack(WaqarTab.HOME).last())
         described("خلفية فاتحة").performClick()

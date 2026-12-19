@@ -23,6 +23,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import com.saudux.waqar.data.FeedbackServer
+import com.saudux.waqar.data.RemoteBackgrounds
+import com.saudux.waqar.ui.more.WalletPasses
+import java.io.IOException
+import java.time.Duration
 import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -44,6 +49,13 @@ abstract class Shots {
     protected val app: WaqarApp get() = ApplicationProvider.getApplicationContext<Context>().waqar
     protected val router = Router()
 
+    /** No test may reach a real server by itself; those that need an answer put their own here. */
+    @Before fun closeTheNetwork() {
+        RemoteBackgrounds.fetch = { _, _ -> null }
+        FeedbackServer.transport = { throw IOException("no network in tests") }
+        WalletPasses.fetch = { _, _ -> throw IOException("no network in tests") }
+    }
+
     @Before fun chooseRiyadh() {
         app.prefs.didShowLocationChoice.value = true
         await { app.session.load() }
@@ -60,7 +72,8 @@ abstract class Shots {
         val limit = System.nanoTime() + 60_000_000_000
         while (!job.isCompleted) {
             check(System.nanoTime() < limit) { "still not finished after a minute" }
-            shadowOf(Looper.getMainLooper()).idle()
+            // The test clock stands still by itself, and then a `delay` in the work would never end.
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2))
             Thread.sleep(2)
         }
         return job.getCompleted()

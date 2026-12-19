@@ -348,7 +348,8 @@ class ShareTest : Shots() {
     }
 
     @Test fun theFoldedButtonFloatsWhileARecitationPlays() {
-        app.listening.play(app.library.audio.track(Reciter.entries.first(), 1)!!.copy(url = "https://127.0.0.1/none.mp3"))
+        app.listening.makePlayer = { SilentPlayer() }
+        app.listening.play(app.library.audio.track(Reciter.entries.first(), 1)!!)
         router.openShare(ShareKind.AYAH)
         shot("share-page-playing", Look.OLIVE) { WaqarRoot(router) }
         compose.onNodeWithText("اسم وقار").performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f) }
@@ -357,6 +358,7 @@ class ShareTest : Shots() {
         again("share-page-playing")
         compose.onNodeWithContentDescription("مشاركة البطاقة").performClick(); compose.waitForIdle()
         compose.onNodeWithContentDescription("حفظ الصورة").assertExists()
+        app.listening.stop()
     }
 
     // Home
@@ -400,7 +402,6 @@ class ShareTest : Shots() {
         fun refresh() = await { RemoteBackgrounds.refresh(app, "test-key") }
         fun names() = RemoteBackgrounds.cached(app).map(RemoteBackground::name)
 
-        assertFalse("no key, no request", await { RemoteBackgrounds.refresh(app, null) }); assertTrue(asked.isEmpty())
         assertTrue(refresh())
         assertEquals(listOf("a", "b"), names())
         assertEquals(listOf("test-key", null, null), keys)

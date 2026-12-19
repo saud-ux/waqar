@@ -29,6 +29,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+/** Supabase publishable key, meant to ship in clients. With it the table accepts inserts only. */
+internal const val PUBLISHABLE_KEY = "sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo"
+
 enum class FeedbackKind(val id: String, val title: String, val placeholder: String) {
     SUGGESTION("suggestion", "اقتراح", "عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…"),
     PROBLEM("problem", "مشكلة", "ماذا حدث؟ وفي أي صفحة؟"),
@@ -110,9 +113,6 @@ object FeedbackServer {
     class Reply(val status: Int, val body: String)
 
     private const val BASE = "https://oirphxkoynjmqwaloexa.supabase.co/rest/v1/"
-
-    /** Supabase publishable key, meant to ship in clients. With it the table accepts inserts only. */
-    private const val PUBLISHABLE_KEY = "sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo"
 
     /** The only door to the network; tests put a fake here. */
     var transport: (Request) -> Reply = ::overHttp

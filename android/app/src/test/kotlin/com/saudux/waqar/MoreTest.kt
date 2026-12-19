@@ -271,8 +271,6 @@ class MoreTest : Shots() {
                 CompositionLocalProvider(LocalRouter provides router) { MoreScreen() }
             }
         }
-        compose.onNodeWithText("صغير").performScrollTo().performClick()
-        assertEquals("small", app.prefs.lockWidgetTextSize.value)
         val root = compose.activity.window.decorView as ViewGroup
         val before = root.childCount
         // The test phone can play the whole motion in one go, so its two ends are noted as they happen.
@@ -315,7 +313,7 @@ class MoreTest : Shots() {
     @Test fun everySourceIsListedOnceAndItsLicencesAreBundled() {
         assertEquals(Source.entries, Source.sections.flatMap { it.second })
         for (source in Source.entries) for ((name, file) in source.licenses) assertTrue(name, app.library.text(file).length > 900)
-        assertEquals(File("../adhan2/LICENSE").readText(), app.library.text("licenses/ADHAN_KOTLIN_MIT.txt"))
+        assertEquals(File("../adhan2/LICENSE").readLines(), app.library.text("licenses/ADHAN_KOTLIN_MIT.txt").lines().dropLastWhile(String::isEmpty))
     }
 
     // The wallet

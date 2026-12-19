@@ -78,7 +78,7 @@ import java.time.ZoneId
 /** «بطاقات المحفظة» waits for a Google Wallet issuer account. False hides its row. */
 private const val SHOWS_WALLET_CARDS = true
 /** D206. False hides «خط ويدجت شاشة القفل», if the app ships without lock screen widgets. */
-private const val SHOWS_LOCK_WIDGET_TEXT = true
+private const val SHOWS_LOCK_WIDGET_TEXT = false
 
 /** The calendar leaf, then rows in groups, with the appearance and feedback on the page itself (D51). */
 @Composable

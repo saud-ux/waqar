@@ -210,7 +210,7 @@ private fun CityFooter(night: Boolean, ink: Color, onChoose: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
         if (city != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Flight, null, Modifier.size(16.dp), tint = ink.copy(alpha = 0.75f))
-            Text("لو سافرت، تبقى المواقيت لـ$city", Modifier.weight(1f, fill = false), style = Type.caption, color = ink.copy(alpha = 0.75f), textAlign = TextAlign.Center)
+            Text("لو سافرت، تبقى المواقيت " + if (city.startsWith("ال")) "لل" + city.drop(2) else "لـ$city", Modifier.weight(1f, fill = false), style = Type.caption, color = ink.copy(alpha = 0.75f), textAlign = TextAlign.Center)
         }
         val shape = RoundedCornerShape(16.dp)
         Box(

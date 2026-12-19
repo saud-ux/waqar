@@ -67,7 +67,7 @@ private fun settle() = shadowOf(Looper.getMainLooper()).idle()
 
 /** A player without sound or network; the test says what happens to it. */
 @OptIn(UnstableApi::class)
-private class SilentPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
+internal class SilentPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
     var item: MediaItem? = null
     var status = STATE_IDLE
     var wants = false

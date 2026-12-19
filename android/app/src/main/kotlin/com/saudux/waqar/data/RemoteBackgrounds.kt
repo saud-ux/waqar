@@ -1,6 +1,5 @@
 package com.saudux.waqar.data
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -68,14 +67,8 @@ object RemoteBackgrounds {
         runCatching { json.decodeFromString<List<RemoteBackground>>(data.decodeToString()) }.getOrNull()
             ?.filter { it.hasSafePath }?.take(LIMIT)
 
-    /** The app's public read-only key, put in the app by the build; without it only the bundled photos show. */
-    @SuppressLint("DiscouragedApi")
-    private fun publishableKey(context: Context): String? =
-        context.resources.getIdentifier("waqar_publishable_key", "string", context.packageName).takeIf { it != 0 }?.let(context::getString)
-
     /** True when what the share page shows has changed. Any failure keeps what is on the phone. */
-    suspend fun refresh(context: Context, key: String? = publishableKey(context)): Boolean {
-        if (key == null) return false
+    suspend fun refresh(context: Context, key: String = PUBLISHABLE_KEY): Boolean {
         val changed = refreshing.withLock {
             withContext(Dispatchers.IO) {
                 val list = fetch(LIST_URL, key)?.let(::decode) ?: return@withContext false
