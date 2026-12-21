@@ -1,6 +1,7 @@
 import SwiftUI
 import AudioToolbox
 import WaqarPrayerCore
+import WaqarWords
 
 /// D203 (owner, 2026-12-07): the «أذكار الصباح» and «أذكار المساء» settings sheet, design «المسطرة»
 /// (prototypes: claude.ai/artifact/WUd2Xkpqkom12Wxf92poRZ and claude.ai/artifact/5fBMhxJfDtMkXdTqQaZpgY).
@@ -21,9 +22,9 @@ struct AdhkarReminderSheet: View {
         }
 
         var kind: WaqarNoticeKind { self == .morning ? .morningAdhkar : .eveningAdhkar }
-        var title: String { self == .morning ? "أذكار الصباح" : "أذكار المساء" }
-        var adhan: String { self == .morning ? "الفجر" : "العصر" }
-        var end: String { self == .morning ? "الشروق" : "المغرب" }
+        var title: String { self == .morning ? tr("أذكار الصباح") : tr("أذكار المساء") }
+        var adhan: String { self == .morning ? tr("الفجر") : tr("العصر") }
+        var end: String { self == .morning ? tr("الشروق") : tr("المغرب") }
         var key: WritableKeyPath<WaqarReminderOptions, Int?> {
             self == .morning ? \.morningAdhkarMinutesAfterFajr : \.eveningAdhkarMinutesAfterAsr
         }
@@ -49,22 +50,22 @@ struct AdhkarReminderSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                ReminderSheetHeader(title: moment.title, subtitle: "تذكير يومي بعد أذان " + moment.adhan)
+                ReminderSheetHeader(title: moment.title, subtitle: tr("تذكير يومي بعد أذان {}", moment.adhan))
                 VStack(spacing: 14) {
                     AdhkarSkyStrip(moment: moment, minutes: minutes, window: window, zone: zone)
                     bigNumber
                     BeadRuler(value: $minutes, centered: $centered, maximum: maximum, reduceMotion: reduceMotion)
                         .padding(.horizontal, -18)
-                    ReminderQuickChoices(options: Self.quick.map { ReminderChoice(label: $0 == 0 ? "مع الأذان" : "\($0) د", value: $0) },
+                    ReminderQuickChoices(options: Self.quick.map { ReminderChoice(label: $0 == 0 ? tr("مع الأذان") : tr("{} د", $0), value: $0) },
                                          selected: minutes) { value in
                         withAnimation(reduceMotion ? nil : .snappy) { centered = value }
                     }
                 }
                 .opacity(isOn ? 1 : 0.35)
                 .allowsHitTesting(isOn)
-                ReminderSwitchRow(title: "يجيك التذكير",
+                ReminderSwitchRow(title: tr("يجيك التذكير"),
                                   detail: reminder.map {
-                                      ReminderWords.day($0, zone: zone) + " الساعة " + WaqarDates.time($0, timeZone: zone)
+                                      tr("{} الساعة {}", ReminderWords.day($0, zone: zone), WaqarDates.time($0, timeZone: zone))
                                   },
                                   isOn: isOn) { session.toggleNotice(moment.kind) }
                 ReminderSaveButton(isOn: isOn, time: reminder.map { WaqarDates.time($0, timeZone: zone) },
@@ -77,7 +78,7 @@ struct AdhkarReminderSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(WaqarPalette.cream)
         .foregroundStyle(WaqarPalette.ink)
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -90,9 +91,9 @@ struct AdhkarReminderSheet: View {
     // MARK: Parts
 
     private var bigNumber: some View {
-        ReminderBigFigure(lead: minutes == 0 ? "التذكير" : "بعد أذان " + moment.adhan + " بـ",
+        ReminderBigFigure(lead: minutes == 0 ? tr("التذكير") : tr("بعد أذان {} بـ", moment.adhan),
                           figure: minutes > 2 ? "\(minutes)" : nil,
-                          unit: minutes == 0 ? "مع الأذان مباشرة" : ReminderWords.minutesUnit(minutes),
+                          unit: minutes == 0 ? tr("مع الأذان مباشرة") : ReminderWords.minutesUnit(minutes),
                           value: minutes, reduceMotion: reduceMotion)
     }
 
@@ -125,7 +126,7 @@ struct AdhkarReminderSheet: View {
 
 // MARK: - Sky strip
 
-/// The adhan on the right, sunrise or maghrib on the left, a dashed line between them on the
+/// The adhan where reading begins (the right in Arabic), sunrise or maghrib across from it, a dashed line between them on the
 /// horizon and the reminder's pin on it. The sky follows the reminder's place: the morning's
 /// night lightens toward dawn and its stars fade; the evening's afternoon warms toward sunset,
 /// the sun sinks and birds fly home.
@@ -146,7 +147,7 @@ private struct AdhkarSkyStrip: View {
     var body: some View {
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
-            let startX = w * 0.91, endX = w * 0.09
+            let startX = w * ReminderSky.side(0.91), endX = w * ReminderSky.side(0.09)
             let pinX = startX + (endX - startX) * fraction
             let railY = h - 39
             ZStack(alignment: .topLeading) {
@@ -155,7 +156,7 @@ private struct AdhkarSkyStrip: View {
                     ReminderSky.stars().opacity(max(0, 1 - light * 1.6))
                 } else {
                     ReminderSky.stars().opacity(max(0, (light - 0.55) * 2))
-                    birds.offset(x: w * 0.28 - light * 40, y: 22).opacity(0.35 + light * 0.6)
+                    birds.offset(x: WaqarWords.isRightToLeft ? w * 0.28 - light * 40 : w * 0.72 - 90 + light * 40, y: 22).opacity(0.35 + light * 0.6)
                 }
                 ReminderSky.sun(warm: moment == .morning ? (0xFFD696, 0xF2B36E) : (0xFFC478, 0xEC8C50))
                     .position(x: endX, y: h + (moment == .morning ? 58 - light * 26 : 6 + light * 44) - 20)
@@ -163,16 +164,16 @@ private struct AdhkarSkyStrip: View {
                 ReminderSky.rail(from: endX, to: startX, litFrom: pinX, litTo: startX, y: railY)
                 ReminderSky.ring.position(x: startX, y: railY)
                 ReminderSky.ring.position(x: endX, y: railY)
-                ReminderSky.endLabel(moment.adhan, clock(window?.start)).position(x: startX - 14, y: h - 15)
-                ReminderSky.endLabel(moment.end, clock(window?.end)).position(x: endX + 16, y: h - 15)
+                ReminderSky.endLabel(moment.adhan, clock(window?.start)).position(x: startX + ReminderSky.inward * 14, y: h - 15)
+                ReminderSky.endLabel(moment.end, clock(window?.end)).position(x: endX - ReminderSky.inward * 16, y: h - 15)
                 ReminderSky.pin(at: pinX, railY: railY, width: w,
                                 time: clock(window.map { $0.start.addingTimeInterval(TimeInterval(minutes * 60)) }))
                 if let left = leftText {
                     Text(left)
                         .font(.caption)
                         .foregroundStyle(ReminderSky.cream.opacity(0.85))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.top, 10).padding(.trailing, 14)
+                        .frame(maxWidth: .infinity, alignment: WaqarWords.isRightToLeft ? .trailing : .leading)
+                        .padding(.top, 10).padding(.horizontal, 14)
                 }
             }
             .animation(.snappy(duration: 0.2), value: minutes)
@@ -209,13 +210,13 @@ private struct AdhkarSkyStrip: View {
     private var leftText: String? {
         guard let window, window.end != nil else { return nil }
         let left = max(0, Int(span.rounded()) - minutes)
-        return "قبل " + moment.end + " " + ReminderWords.by(left)
+        return tr("قبل {} {}", moment.end, ReminderWords.by(left))
     }
 
     private var accessibilityText: String {
-        guard let window else { return "اختر مدينتك عشان تظهر المواقيت" }
-        var text = "أذان " + moment.adhan + " " + WaqarDates.time(window.start, timeZone: zone)
-        if let end = window.end { text += "، " + moment.end + " " + WaqarDates.time(end, timeZone: zone) }
-        return text + (leftText.map { "، " + $0 } ?? "")
+        guard let window else { return tr("اختر مدينتك عشان تظهر المواقيت") }
+        var text = tr("أذان {} {}", moment.adhan, WaqarDates.time(window.start, timeZone: zone))
+        if let end = window.end { text += tr("، ") + moment.end + " " + WaqarDates.time(end, timeZone: zone) }
+        return text + (leftText.map { tr("، ") + $0 } ?? "")
     }
 }

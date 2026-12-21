@@ -37,8 +37,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -96,6 +94,7 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.LocalRouter
@@ -103,9 +102,12 @@ import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
+import com.saudux.waqar.ui.aheadChevron
+import com.saudux.waqar.ui.backChevron
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.softShadow
+import com.saudux.waqar.ui.rightwards
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -113,13 +115,13 @@ import java.time.ZoneId
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
-private val paper = hex(0xFFFDF6)
+internal val paper = hex(0xFFFDF6)
 private val paperEdge = hex(0xF1EADA)
 private val paperEdge2 = hex(0xE9E0CB)
-private val rule = hex(0xE2D6BD)
+internal val rule = hex(0xE2D6BD)
 private val goldInk = hex(0x8A6A2F)
-private val deep = hex(0x173B32)
-private val warmShade = hex(0x3C280A)
+internal val deep = hex(0x173B32)
+internal val warmShade = hex(0x3C280A)
 private val buttonShade = hex(0x142A20).copy(alpha = 0.1f)
 private val daysBackAndAhead = -90..400
 
@@ -185,7 +187,7 @@ fun CalendarLeaf() {
                     .background(paper, leafShape)
                     .then(
                         if (showBack) Modifier
-                        else Modifier.clickable(remember { MutableInteractionSource() }, null, onClickLabel = "يفتح الشهر كاملًا والمناسبات القادمة") {
+                        else Modifier.clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("يفتح الشهر كاملًا والمناسبات القادمة")) {
                             router.push(Screen.HijriCalendar)
                         },
                     )
@@ -195,9 +197,9 @@ fun CalendarLeaf() {
                         detectHorizontalDragGestures(
                             onDragStart = { start = it; end = it },
                             onDragEnd = {
-                                // A drag to the right turns to the next day, like a page of an Arabic book.
+                                // In Arabic a drag to the right turns to the next day, like a page of an Arabic book.
                                 val (dx, dy) = end - start
-                                if (abs(dx) > 40.dp.toPx() && abs(dx) > abs(dy) * 1.5f) turn(if (dx > 0) 1 else -1)
+                                if (abs(dx) > 40.dp.toPx() && abs(dx) > abs(dy) * 1.5f) turn(if (dx > 0) rightwards else -rightwards)
                             },
                         ) { change, _ -> end = change.position }
                     }
@@ -212,8 +214,8 @@ fun CalendarLeaf() {
                             contentDescription = day.fullText
                             stateDescription = spokenSummary(day, offset)
                             customActions = listOf(
-                                CustomAccessibilityAction("اليوم التالي") { turn(1); true },
-                                CustomAccessibilityAction("اليوم السابق") { turn(-1); true },
+                                CustomAccessibilityAction(tr("اليوم التالي")) { turn(1); true },
+                                CustomAccessibilityAction(tr("اليوم السابق")) { turn(-1); true },
                             )
                         },
                     )
@@ -222,20 +224,20 @@ fun CalendarLeaf() {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundButton(Icons.Rounded.ChevronRight, "اليوم السابق") { turn(-1) }
+            RoundButton(backChevron, tr("اليوم السابق")) { turn(-1) }
             Row(Modifier.weight(1f).padding(horizontal = 4.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                PillButton(if (showBack) "التاريخ" else "اقلب", if (showBack) "اعرض التاريخ" else "اقلب الورقة لذكر اليوم", Icons.Rounded.Autorenew) { flip() }
-                AnimatedVisibility(offset != 0, enter = fadeIn(roll()), exit = fadeOut(roll())) { PillButton("عودة لليوم") { show(0) } }
+                PillButton(if (showBack) tr("التاريخ") else tr("اقلب"), if (showBack) tr("اعرض التاريخ") else tr("اقلب الورقة لذكر اليوم"), Icons.Rounded.Autorenew) { flip() }
+                AnimatedVisibility(offset != 0, enter = fadeIn(roll()), exit = fadeOut(roll())) { PillButton(tr("عودة لليوم")) { show(0) } }
             }
-            RoundButton(Icons.Rounded.ChevronLeft, "اليوم التالي") { turn(1) }
+            RoundButton(aheadChevron, tr("اليوم التالي")) { turn(1) }
         }
     }
 }
 
 // Parts
 
-private val headerShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-private val leafShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+internal val headerShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+internal val leafShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
 private val edgeShape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp)
 
 @Composable
@@ -244,17 +246,17 @@ private fun Header(day: HijriDay, modifier: Modifier, openCalendar: () -> Unit) 
         .background(Brush.verticalGradient(listOf(Horizon.heroTop, Horizon.heroBottom)), headerShape),
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Fading("${day.monthName} ${day.year} هـ", Modifier.weight(1f), Alignment.CenterStart) {
+        Fading(day.monthYear, Modifier.weight(1f), Alignment.CenterStart) {
             Text(it, style = Type.headline.bold(), color = Horizon.onHero)
         }
         Row(
             Modifier.padding(start = 8.dp).clip(CircleShape).background(Horizon.onHero.copy(alpha = 0.14f))
-                .clickable(onClickLabel = "يفتح الشهر كاملًا والمناسبات القادمة", role = Role.Button, onClick = openCalendar)
-                .spokenAs("التقويم الهجري").padding(horizontal = 10.dp, vertical = 6.dp),
+                .clickable(onClickLabel = tr("يفتح الشهر كاملًا والمناسبات القادمة"), role = Role.Button, onClick = openCalendar)
+                .spokenAs(tr("التقويم الهجري")).padding(horizontal = 10.dp, vertical = 6.dp),
             Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(15.dp), tint = Horizon.onHero)
-            Text("التقويم", style = Type.caption.semibold(), color = Horizon.onHero)
+            Text(tr("التقويم"), style = Type.caption.semibold(), color = Horizon.onHero)
         }
     }
     // Five binding rings across the lower edge.
@@ -298,7 +300,7 @@ private fun Stub(dark: Boolean, modifier: Modifier) {
 internal fun edges(left: Int): Int = if (left > 3) 2 else if (left > 0) 1 else 0
 
 @Composable
-private fun Thickness(left: Int) = Box(Modifier.fillMaxWidth(), Alignment.BottomCenter) {
+internal fun Thickness(left: Int) = Box(Modifier.fillMaxWidth(), Alignment.BottomCenter) {
     if (edges(left) == 2) Spacer(
         Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(40.dp)
             .softShadow(edgeShape, warmShade.copy(alpha = 0.12f), 8.dp, 6.dp).background(paperEdge2, edgeShape),
@@ -322,7 +324,7 @@ private fun Front(day: HijriDay, tag: Tag, forward: Boolean, modifier: Modifier)
         }
     }
     RollingNumber(day.day, forward, if (day.occasion == null) deep else goldInk, Modifier.pullUp(8.dp))
-    Fading("${day.monthName} ${day.year} هـ") { Text(it, style = Type.headline.bold(), color = Horizon.ink) }
+    Fading(day.monthYear) { Text(it, style = Type.headline.bold(), color = Horizon.ink) }
     Fading(tag, Modifier.padding(top = 10.dp)) { TagPill(it) }
     Fading(day, Modifier.padding(top = 12.dp).fillMaxWidth()) { Times(it) }
 }
@@ -356,7 +358,7 @@ private fun tagFor(day: HijriDay, left: Int, offset: Int): Tag {
     val plain = hex(0xEEF3F0)
     day.occasion?.let { return Tag(it, Icons.Rounded.AutoAwesome, hex(0xF3E6C8), hex(0x6E5126)) }
     return when {
-        day.isWhiteDay -> Tag("من الأيام البيض", Icons.Rounded.Bedtime, hex(0xF1ECDD), hex(0x6E5E3A))
+        day.isWhiteDay -> Tag(tr("من الأيام البيض"), Icons.Rounded.Bedtime, hex(0xF1ECDD), hex(0x6E5E3A))
         offset == 0 -> Tag(leavesLeft(left, day.monthName), null, plain, null)
         else -> Tag(relativeDay(offset), null, plain, null)
     }
@@ -382,13 +384,13 @@ private fun Times(day: HijriDay) {
             drawLine(rule, Offset(0f, center.y), Offset(size.width, center.y), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)))
         })
         if (times == null) Box(Modifier.heightIn(min = 40.dp), Alignment.Center) {
-            Text("حدّد موقعك أو مدينتك لتظهر مواقيت اليوم هنا.", style = Type.caption, color = Horizon.muted, textAlign = TextAlign.Center)
+            Text(tr("حدّد موقعك أو مدينتك لتظهر مواقيت اليوم هنا."), style = Type.caption, color = Horizon.muted, textAlign = TextAlign.Center)
         } else {
             val next = session.upcoming?.takeIf { it.time == times.time(it.prayer) }?.prayer
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp)) {
-                TimeCell(Prayer.FAJR.arabicName, times.time(Prayer.FAJR), times.zone, next == Prayer.FAJR, Modifier.weight(1f))
-                TimeCell("الشروق", times.sunrise, times.zone, false, Modifier.weight(1f))
-                for (prayer in Prayer.entries.drop(1)) TimeCell(prayer.arabicName, times.time(prayer), times.zone, next == prayer, Modifier.weight(1f))
+                TimeCell(Prayer.FAJR.title, times.time(Prayer.FAJR), times.zone, next == Prayer.FAJR, Modifier.weight(1f))
+                TimeCell(tr("الشروق"), times.sunrise, times.zone, false, Modifier.weight(1f))
+                for (prayer in Prayer.entries.drop(1)) TimeCell(prayer.title, times.time(prayer), times.zone, next == prayer, Modifier.weight(1f))
             }
         }
     }
@@ -409,8 +411,8 @@ private fun Back(day: HijriDay, modifier: Modifier) {
     val app = LocalContext.current.waqar
     val dhikr = remember(day) { dailyDhikr(day, app.session.zone, app.library.adhkar) }
     Column(modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-        Text("ذكر اليوم", style = Type.caption.bold(), color = Horizon.gold)
-        Text(dhikr ?: "أذكار اليوم في تبويب الأذكار.", style = Type.title3.semibold().copy(lineHeight = 36.sp), color = deep, textAlign = TextAlign.Center)
+        Text(tr("ذكر اليوم"), style = Type.caption.bold(), color = Horizon.gold)
+        Text(dhikr ?: tr("أذكار اليوم في تبويب الأذكار."), style = Type.title3.semibold().copy(lineHeight = 36.sp), color = deep, textAlign = TextAlign.Center)
     }
 }
 
@@ -436,7 +438,7 @@ private fun PillButton(text: String, spoken: String = text, icon: ImageVector? =
 private fun Modifier.spokenAs(label: String) = clearAndSetSemantics { contentDescription = label }
 
 /** A negative top padding: the content moves up and takes that much less room. */
-private fun Modifier.pullUp(by: Dp) = layout { measurable, constraints ->
+internal fun Modifier.pullUp(by: Dp) = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     layout(placeable.width, placeable.height - by.roundToPx()) { placeable.place(0, -by.roundToPx()) }
 }
@@ -448,22 +450,22 @@ internal fun brandNumbers(size: Int, weight: FontWeight) =
 // Words
 
 private fun spokenSummary(day: HijriDay, offset: Int) = listOfNotNull(
-    day.gregorianText, day.occasion, "من الأيام البيض".takeIf { day.isWhiteDay }, if (offset != 0) relativeDay(offset) else null,
-).joinToString("، ")
+    day.gregorianText, day.occasion, tr("من الأيام البيض").takeIf { day.isWhiteDay }, if (offset != 0) relativeDay(offset) else null,
+).joinToString(tr("، "))
 
 internal fun leavesLeft(left: Int, month: String): String = when (left) {
-    0 -> "آخر ورقة في $month"
-    1 -> "باقي ورقة واحدة في $month"
-    2 -> "باقي ورقتان في $month"
-    in 3..10 -> "باقي $left أوراق في $month"
-    else -> "باقي $left ورقة في $month"
+    0 -> tr("آخر ورقة في {}", month)
+    1 -> tr("باقي ورقة واحدة في {}", month)
+    2 -> tr("باقي ورقتان في {}", month)
+    in 3..10 -> tr("باقي {} أوراق في {}", left, month)
+    else -> tr("باقي {} ورقة في {}", left, month)
 }
 
 internal fun relativeDay(offset: Int): String = if (offset >= 0) HijriCalendar.distance(offset) else when (-offset) {
-    1 -> "أمس"
-    2 -> "قبل يومين"
-    in 3..10 -> "قبل ${-offset} أيام"
-    else -> "قبل ${-offset} يومًا"
+    1 -> tr("أمس")
+    2 -> tr("قبل {}", Arabic.days(2))
+    in 3..10 -> tr("قبل {}", Arabic.days(-offset))
+    else -> tr("قبل {}", Arabic.days(-offset))
 }
 
 /** General adhkar of the approved source (D16), none tied to a moment such as waking or rain. */

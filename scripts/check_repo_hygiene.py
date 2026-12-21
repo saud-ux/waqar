@@ -107,7 +107,8 @@ def check_notifications() -> None:
     csv_ok = all(by_id.get(n['id'], {}).get('العنوان') == n['title'] and by_id.get(n['id'], {}).get('النص') == n['body'] for n in config)
     check(csv_ok and len(rows) == 10, 'notification CSV matches config title/body for all 10 ids')
     planner = (ROOT / 'progressive/phase-07/Sources/WaqarPrayerCore/NotificationPlan.swift').read_text(encoding='utf-8')
-    literals = set(swift_literals(planner))
+    # D215: a template is `tr("… {} …", value)`, so `{}` marks a value like an interpolation does.
+    literals = {text.replace('{}', '\0') for text in swift_literals(planner)}
     missing = [f"{n['id']}.{f}" for n in config for f in ('title', 'body')
                if re.sub(r'\{[a-z_]+\}', '\0', n[f]) not in literals]
     check(not missing, '20/20 approved title/body templates verbatim in Swift planner' + (f' — missing: {missing}' if missing else ''))

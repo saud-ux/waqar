@@ -107,6 +107,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.notify.AdhanSound
 import com.saudux.waqar.notify.NoticeChannel
@@ -179,7 +180,7 @@ fun PrayerSoundScreen() {
     SkyStatusBar(night)
     CompositionLocalProvider(LocalContentColor provides ink) {
         Column(Modifier.fillMaxSize().prayerSky(prayer, night)) {
-            WaqarTopBar("صوت الأذان", tint = ink) { MoreMenu(night, ink) { night = !night } }
+            WaqarTopBar(tr("صوت الأذان"), tint = ink) { MoreMenu(night, ink) { night = !night } }
             // D167: Fajr is the leftmost, so a swipe from right to left moves on.
             BoxWithConstraints(Modifier.fillMaxSize().sideSwipe { way -> Prayer.entries.getOrNull(prayer.ordinal - way)?.let(::goTo) }) {
                 Column(
@@ -190,9 +191,9 @@ fun PrayerSoundScreen() {
                         Text(today(session), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = ink.copy(alpha = 0.75f))
                         LockClock(prayer, session.today?.let { Arabic.clock(it.time(prayer), session.zone) } ?: "—:—", forward)
                         NoticeCard(prayer, sound, preview, night, Modifier.padding(top = 14.dp), ::stepSound, ::tryNow)
-                        Dots(AdhanSound.entries, sound, { it.arabicName }, SettingsSky.gold(night), ink, 26.dp, 18.dp, 7.dp, Modifier.padding(top = 8.dp), ::choose)
-                        Text(sound.arabicName, style = Type.caption.semibold(), color = ink.copy(alpha = 0.7f))
-                        Text("اسحب الإشعار لتغيير الصوت · اضغطه لتجربته بالصوت", Modifier.clearAndSetSemantics {}, style = Type.caption,
+                        Dots(AdhanSound.entries, sound, { it.title }, SettingsSky.gold(night), ink, 26.dp, 18.dp, 7.dp, Modifier.padding(top = 8.dp), ::choose)
+                        Text(sound.title, style = Type.caption.semibold(), color = ink.copy(alpha = 0.7f))
+                        Text(tr("اسحب الإشعار لتغيير الصوت · اضغطه لتجربته بالصوت"), Modifier.clearAndSetSemantics {}, style = Type.caption,
                             color = ink.copy(alpha = 0.55f), textAlign = TextAlign.Center)
                     }
                     Column(Modifier.fillMaxWidth().padding(top = 18.dp), Arrangement.spacedBy(10.dp)) {
@@ -210,10 +211,10 @@ fun PrayerSoundScreen() {
     }
 }
 
-private fun title(prayer: Prayer) = "حان وقت صلاة " + prayer.arabicName
+private fun title(prayer: Prayer) = tr("حان وقت صلاة {}", prayer.title)
 
 private fun today(session: WaqarSession): String =
-    DateTimeFormatter.ofPattern("EEEE، d MMMM", Locale.forLanguageTag("ar")).format(maxOf(session.clock, Instant.now()).atZone(session.zone))
+    ReminderWords.date(maxOf(session.clock, Instant.now()), session.zone)
 
 private fun nextPrayer(session: WaqarSession): Prayer {
     val day = session.today ?: return Prayer.DHUHR
@@ -232,7 +233,7 @@ private fun Modifier.prayerSky(prayer: Prayer, night: Boolean): Modifier {
 /** Digits that roll to the next prayer's time. Never wider than the page, however large the phone's text is. */
 @Composable
 private fun LockClock(prayer: Prayer, time: String, forward: Boolean) = BoxWithConstraints(
-    Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "وقت ${prayer.arabicName}، $time" }, Alignment.Center,
+    Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = tr("وقت {}، {}", prayer.title, time) }, Alignment.Center,
 ) {
     val widest = maxWidth / 2.9f
     val style = Type.time(84, FontWeight.Bold).let { it.copy(fontSize = with(LocalDensity.current) { minOf(it.fontSize.toDp(), widest).toSp() }) }
@@ -273,12 +274,12 @@ private fun NoticeCard(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview,
                 onSwipe = onStep,
             )
             .shadow(10.dp, shape).background(if (night) hex(0xE8E9EA) else hex(0xFCFCFC), shape).clip(shape)
-            .clickable(onClickLabel = "يعرض الإشعار بصوته", role = Role.Button, onClick = onTry)
+            .clickable(onClickLabel = tr("يعرض الإشعار بصوته"), role = Role.Button, onClick = onTry)
             .semantics {
-                contentDescription = title(prayer) + "، " + sound.arabicName
+                contentDescription = title(prayer) + tr("، ") + sound.title
                 customActions = listOf(
-                    CustomAccessibilityAction("الصوت التالي") { onStep(1); true },
-                    CustomAccessibilityAction("الصوت السابق") { onStep(-1); true },
+                    CustomAccessibilityAction(tr("الصوت التالي")) { onStep(1); true },
+                    CustomAccessibilityAction(tr("الصوت السابق")) { onStep(-1); true },
                 )
             },
     ) {
@@ -297,15 +298,15 @@ private val noticeInk = hex(0x111111)
 
 @Composable
 private fun NoticeHeader(style: TextStyle) = Row {
-    Text("وقار", Modifier.weight(1f), style = style.bold(), color = hex(0x6B6B6B))
-    Text("الآن", style = style, color = hex(0x6B6B6B))
+    Text(tr("وقار"), Modifier.weight(1f), style = style.bold(), color = hex(0x6B6B6B))
+    Text(tr("الآن"), style = style, color = hex(0x6B6B6B))
 }
 
 @Composable
-private fun AppIcon() {
-    val shape = RoundedCornerShape(38.dp * 0.2237f)
+internal fun AppIcon(size: Dp = 38.dp) {
+    val shape = RoundedCornerShape(size * 0.2237f)
     Image(rememberAssetImage("WaqarAppIconSmall.imageset/waqar-app-icon-180.png"), null,
-        Modifier.size(38.dp).clip(shape).border(0.5.dp, Color.Black.copy(alpha = 0.08f), shape))
+        Modifier.size(size).clip(shape).border(0.5.dp, Color.Black.copy(alpha = 0.08f), shape))
 }
 
 /** The part already heard turns gold, with «0:06 / 0:20». */
@@ -356,9 +357,9 @@ private fun Pager(prayer: Prayer, forward: Boolean, ink: Color, onChoose: (Praye
             transitionSpec = {
                 (slideInHorizontally(spring(0.82f, 158f)) { slide } + fadeIn()) togetherWith (slideOutHorizontally(spring(0.82f, 158f)) { -slide } + fadeOut())
             },
-        ) { Text(it.arabicName, Modifier.fillMaxWidth(), style = Type.title2.bold(), textAlign = TextAlign.Center) }
-        Dots(Prayer.entries, prayer, { it.arabicName }, ink, ink, 30.dp, 22.dp, 8.dp, onChoose = onChoose)
-        Text("اسحب يمين ويسار لتغيير الصلاة", Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
+        ) { Text(it.title, Modifier.fillMaxWidth(), style = Type.title2.bold(), textAlign = TextAlign.Center) }
+        Dots(Prayer.entries, prayer, { it.title }, ink, ink, 30.dp, 22.dp, 8.dp, onChoose = onChoose)
+        Text(tr("اسحب يمين ويسار لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
     }
 }
 
@@ -370,18 +371,18 @@ private fun Controls(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview, n
         val context = LocalContext.current
         val playing = preview.playing == sound
         ProgressRing(if (playing) preview.fraction else 0.0, Modifier.size(68.dp), 3.dp, SettingsSky.gold(night), Color.Transparent) {
-            RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "إيقاف" else "استماع إلى " + sound.arabicName, night, ink) {
+            RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) tr("إيقاف") else tr("استماع إلى {}", sound.title), night, ink) {
                 if (sound.clip != null) preview.toggle(sound) else onTry()
             }
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("صوت الإشعار يتبع مستوى صوت الإشعارات ووضع «عدم الإزعاج» في جوالك.", style = Type.caption2, color = ink.copy(alpha = 0.8f), textAlign = TextAlign.Center)
+            Text(tr("صوت الإشعار يتبع مستوى صوت الإشعارات ووضع «عدم الإزعاج» في جوالك."), style = Type.caption2, color = ink.copy(alpha = 0.8f), textAlign = TextAlign.Center)
             Box(
                 Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { openChannel(context, prayer, sound) }.heightIn(min = 40.dp).padding(horizontal = 6.dp),
                 Alignment.Center,
-            ) { Text("غيّره من إعدادات الجوال", style = Type.caption.semibold().copy(textDecoration = TextDecoration.Underline), textAlign = TextAlign.Center) }
+            ) { Text(tr("غيّره من إعدادات الجوال"), style = Type.caption.semibold().copy(textDecoration = TextDecoration.Underline), textAlign = TextAlign.Center) }
         }
-        RoundButton(Icons.Rounded.NotificationsNone, "جرّب الإشعار الآن", night, ink, onTry)
+        RoundButton(Icons.Rounded.NotificationsNone, tr("جرّب الإشعار الآن"), night, ink, onTry)
     }
 
 /** There the user can change or silence each kind of notice, over what WAQAR chose. */
@@ -402,11 +403,11 @@ private fun MoreMenu(night: Boolean, ink: Color, onTheme: () -> Unit) {
     val router = LocalRouter.current
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton({ open = true }) { Icon(Icons.Rounded.MoreHoriz, "خيارات صوت الأذان", tint = ink) }
+        IconButton({ open = true }) { Icon(Icons.Rounded.MoreHoriz, tr("خيارات صوت الأذان"), tint = ink) }
         DropdownMenu(open, { open = false }) {
-            MenuRow(if (night) "خلفية فاتحة" else "خلفية داكنة", if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode) { open = false; onTheme() }
-            MenuRow("إعدادات التنبيهات", Icons.Rounded.NotificationsActive) { open = false; router.push(Screen.NotificationSettings) }
-            MenuRow("وضع عدم الإزعاج", Icons.Rounded.DoNotDisturbOn) { open = false; router.push(Screen.FocusGuide) }
+            MenuRow(if (night) tr("خلفية فاتحة") else tr("خلفية داكنة"), if (night) Icons.Rounded.LightMode else Icons.Rounded.DarkMode) { open = false; onTheme() }
+            MenuRow(tr("إعدادات التنبيهات"), Icons.Rounded.NotificationsActive) { open = false; router.push(Screen.NotificationSettings) }
+            MenuRow(tr("وضع عدم الإزعاج"), Icons.Rounded.DoNotDisturbOn) { open = false; router.push(Screen.FocusGuide) }
         }
     }
 }

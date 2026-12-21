@@ -15,9 +15,12 @@ final class WaqarUITests: XCTestCase {
     /// the launch-argument defaults domain, so each test starts in a known state.
     /// `resetPrayerSettings` clears the saved city, calculation, iqama and reminder choices
     /// (WaqarSession honours it only when passed as a launch argument); relaunch checks pass false.
-    private func launch(showLocationChoice: Bool = false, resetPrayerSettings: Bool = true, extraArguments: [String] = []) {
+    /// The simulator is in English, so the language is given too (D215); nil leaves it unchosen.
+    private func launch(showLocationChoice: Bool = false, resetPrayerSettings: Bool = true, language: String? = "ar",
+                        extraArguments: [String] = []) {
         app.launchArguments = ["-waqar.didShowLocationChoice", showLocationChoice ? "NO" : "YES",
-                               "-waqar.uitest.resetPrayerSettings", resetPrayerSettings ? "YES" : "NO"] + extraArguments
+                               "-waqar.uitest.resetPrayerSettings", resetPrayerSettings ? "YES" : "NO"]
+            + (language.map { ["-waqar.language", $0, "-AppleLanguages", "(\($0))"] } ?? []) + extraArguments
         app.launch()
     }
 
@@ -153,6 +156,36 @@ final class WaqarUITests: XCTestCase {
         XCTAssertFalse(notNow.exists)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertFalse(springboard.alerts.firstMatch.waitForExistence(timeout: 2), "no system permission prompt")
+    }
+
+    /// D215: a new user picks the language first, then the location is asked in it.
+    func testANewUserChoosesTheLanguageFirst() {
+        launch(showLocationChoice: true, language: nil)
+        let english = app.buttons["welcome.language.en"]
+        XCTAssertTrue(english.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["welcome.language.ar"].exists)
+        snapshot("00-language-welcome")
+        english.tap()
+        let notNow = app.buttons["Not now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 15), "the location is asked in the chosen language")
+        notNow.tap()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
+        snapshot("00-home-english")
+    }
+
+    /// D215: who used the app before stays in Arabic on an English phone, until «المزيد» changes it.
+    func testTheLanguageCardChangesTheWholeAppAndBack() {
+        launch(language: nil)
+        openTab("المزيد")
+        let english = app.buttons["English"]
+        reveal(english)
+        english.tap()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 10))
+        snapshot("00-more-english")
+        let arabic = app.buttons["العربية"]
+        reveal(arabic)
+        arabic.tap()
+        XCTAssertTrue(app.tabBars.buttons["الرئيسية"].waitForExistence(timeout: 10))
     }
 
     func testEachTabShowsItsScreenAndHonestContentGates() {
@@ -305,8 +338,8 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["more.feedback.send"].isEnabled, "can try again")
     }
 
-    /// D61: «المزيد ← العمرة» walks the five steps; the large button counts the tawaf rounds, «تراجع»
-    /// takes one back, and the position survives a relaunch.
+    /// D61, D228: «المزيد ← العمرة» starts with «أعدّ بنفسي»; the large button counts the tawaf rounds,
+    /// «تراجع» takes one back, and the position survives a relaunch.
     func testUmrahStepsAndRoundCounter() {
         launch(extraArguments: ["-waqar.uitest.resetUmrah", "YES"])
         XCTAssertTrue(navigationIsReady())
@@ -317,9 +350,13 @@ final class WaqarUITests: XCTestCase {
         let stepLine = element("umrah.stepLine")
         XCTAssertTrue(stepLine.waitForExistence(timeout: 10))
         XCTAssertEqual(plain(stepLine.label), "الخطوة 1 من 5 · الإحرام والنية")
+        // D228: «ابدأ العمرة» with «أعدّ بنفسي» keeps D61's counting by tap (no location asked).
+        XCTAssertTrue(app.buttons["umrah.start"].exists)
+        app.buttons["umrah.mode.2"].tap()
+        app.buttons["umrah.start"].tap()
         let big = app.buttons["umrah.tap"]
+        XCTAssertTrue(big.waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["umrah.undo"].isEnabled, "nothing to take back at the start")
-        big.tap()
         XCTAssertEqual(plain(stepLine.label), "الخطوة 2 من 5 · الطواف")
         XCTAssertTrue(plain(big.label).contains("الشوط 1 من 7"), big.label)
         big.tap()
@@ -354,7 +391,7 @@ final class WaqarUITests: XCTestCase {
         let row = app.buttons["more.ramadan"]
         reveal(row)
         row.tap()
-        XCTAssertTrue(app.segmentedControls["ramadan.plan"].waitForExistence(timeout: 10), "the khatma plan")
+        XCTAssertTrue(app.buttons["ramadan.plan.1"].waitForExistence(timeout: 10), "the khatma plan")
         app.terminate()
 
         launch(extraArguments: ["-waqar.ramadan.preview", "12"])
@@ -405,6 +442,8 @@ final class WaqarUITests: XCTestCase {
         reveal(row)
         row.tap()
         XCTAssertTrue(element("share.preview").waitForExistence(timeout: 10))
+        // D224: the logo and the name are in «الخط والشعار».
+        app.buttons["share.tools"].tap()
         let logo = app.buttons["share.brand.logo"]
         let name = app.buttons["share.brand.name"]
         XCTAssertTrue(logo.waitForExistence(timeout: 5))
@@ -422,6 +461,8 @@ final class WaqarUITests: XCTestCase {
         if name.isSelected != nameWas { name.tap() }
         XCTAssertEqual(logo.isSelected, logoWas)
         XCTAssertEqual(name.isSelected, nameWas)
+        app.buttons["share.tools.done"].tap()
+        XCTAssertTrue(app.buttons["share.sheet"].waitForExistence(timeout: 5), "«تم» brings the share buttons back")
     }
 
     func testShareCardsShowEachKindWithShareActions() {
@@ -433,23 +474,28 @@ final class WaqarUITests: XCTestCase {
         row.tap()
         let preview = element("share.preview")
         XCTAssertTrue(preview.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.descendants(matching: .any)["share.templates"].exists, "the template strip opens first")
+        // D224: the kinds, the strip of whole texts, the backgrounds, and no tab bar on this page.
+        XCTAssertTrue(app.descendants(matching: .any)["share.texts"].exists, "the strip of texts")
+        XCTAssertTrue(app.buttons["share.group.waqar"].exists && app.buttons["share.group.photos"].exists)
+        XCTAssertFalse(app.tabBars.firstMatch.exists && app.tabBars.firstMatch.isHittable, "the tab bar is hidden here")
         snapshot("50-share-ayah")
-        app.segmentedControls["share.panel"].buttons["النص"].tap()
-        for (title, name) in [("دعاء", "51-share-dua"), ("يوم الجمعة", "52-share-friday"), ("ذكر", "53-share-dhikr")] {
-            app.segmentedControls["share.kind"].buttons[title].tap()
-            XCTAssertTrue(preview.waitForExistence(timeout: 5), title)
+        for (id, name) in [("dua", "51-share-dua"), ("friday", "52-share-friday"), ("dhikr", "53-share-dhikr")] {
+            app.buttons["share.kind." + id].tap()
+            XCTAssertTrue(preview.waitForExistence(timeout: 5), id)
             snapshot(name)
         }
-        // D102: duas and adhkar can use one of the bundled typefaces.
-        app.segmentedControls["share.panel"].buttons["الخط"].tap()
+        // D102: duas and adhkar can use one of the bundled typefaces, in «الخط والشعار».
+        app.buttons["share.tools"].tap()
+        XCTAssertFalse(app.buttons["share.sheet"].exists, "the tools take the place of the share buttons")
+        XCTAssertTrue(preview.exists, "the card stays")
         let amiri = app.buttons["share.font.amiri"]
         XCTAssertTrue(amiri.waitForExistence(timeout: 5))
         amiri.tap()
         XCTAssertTrue(amiri.isSelected)
         snapshot("54-share-font-amiri")
         app.buttons["share.font.system"].tap()
-        XCTAssertTrue(app.buttons["share.sheet"].exists)
+        app.buttons["share.tools.done"].tap()
+        XCTAssertTrue(app.buttons["share.sheet"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["share.copy"].exists, "«نسخ» was removed (D172)")
         XCTAssertFalse(app.buttons["share.instagram"].exists, "hidden until the Meta App ID is set")
     }
@@ -465,41 +511,55 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["adhkar.title"].waitForExistence(timeout: 10), "adhkar focus mode (D22)")
     }
 
-    /// Confirms a khatma page through the real UI, relaunches, verifies it, then undoes it.
-    func testKhatmaConfirmationPersistsAndCanBeUndone() {
+    /// Ticks a page in the khatma's book, relaunches, verifies it, then takes the tick back; two ticks turn the leaf.
+    func testKhatmaTicksPersistTurnTheLeafAndCanBeTakenBack() {
         launch()
-        openTab("القرآن")
         let summary = app.staticTexts["khatma.summary"]
-        let undo = app.buttons["التراجع عن تأكيد الصفحة"]
-        let confirm = app.buttons["تأكيد إتمام قراءة الصفحة"]
-        XCTAssertTrue(summary.waitForExistence(timeout: 10))
-        if undo.exists {   // normalize leftover state from an earlier run
-            reveal(undo); undo.tap()
-            app.buttons["نعم، تراجع عن التأكيد"].tap()
-        }
-        reveal(confirm)
+        openKhatma()
+        let first = khatmaTick(1), second = khatmaTick(2), third = khatmaTick(3)
+        // Normalize: a run that stopped halfway leaves its ticks.
+        let back = app.buttons["الصفحتان السابقتان"]
+        if !first.waitForExistence(timeout: 5), back.isEnabled { back.tap() }
+        for tick in [first, second] where tick.waitForExistence(timeout: 5) && tick.value as? String == "مؤكدة" { tick.tap() }
+        XCTAssertTrue(first.waitForExistence(timeout: 10), "a new khatma opens on the first two pages")
+        expectation(for: NSPredicate { _, _ in self.plain(summary.label).hasPrefix("0 ") }, evaluatedWith: summary)
+        waitForExpectations(timeout: 10)
         XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "starts at zero: \(plain(summary.label))")
-        XCTAssertTrue(plain(summary.label).contains("604"), "Arabic-Indic digits")
-        confirm.tap()
-        let yes = app.buttons["نعم، أتممت قراءتها"]
-        XCTAssertTrue(yes.waitForExistence(timeout: 5))
-        yes.tap()
-        XCTAssertTrue(undo.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "one confirmed page: \(plain(summary.label))")
-        snapshot("06-quran-khatma-confirmed")
+        XCTAssertTrue(plain(summary.label).contains("604"))
+        first.tap()
+        expectation(for: NSPredicate { _, _ in self.plain(summary.label).hasPrefix("1 ") }, evaluatedWith: summary)
+        waitForExpectations(timeout: 10)
+        snapshot("06-quran-khatma-ticked")
 
         app.terminate()
         launch()
+        openKhatma()
+        XCTAssertTrue(second.waitForExistence(timeout: 10))
+        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "the tick survived relaunch: \(plain(summary.label))")
+        second.tap()
+        XCTAssertTrue(third.waitForExistence(timeout: 10), "both ticked: the leaf turns")
+        snapshot("06-quran-khatma-turned")
+        app.buttons["الصفحتان السابقتان"].tap()
+        for tick in [first, second] {
+            XCTAssertTrue(tick.waitForExistence(timeout: 5))
+            tick.tap()
+        }
+        expectation(for: NSPredicate { _, _ in self.plain(summary.label).hasPrefix("0 ") }, evaluatedWith: summary)
+        waitForExpectations(timeout: 10)
+    }
+
+    /// A tick is a toggle to XCTest, not a plain button.
+    private func khatmaTick(_ page: Int) -> XCUIElement { app.descendants(matching: .any)["khatma.tick.\(page)"].firstMatch }
+
+    /// A tap on the dimmed page above a sheet closes it.
+    private func closeSheet() { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap() }
+
+    private func openKhatma() {
         openTab("القرآن")
-        XCTAssertTrue(summary.waitForExistence(timeout: 10))
-        XCTAssertTrue(plain(summary.label).hasPrefix("1 "), "confirmation survived relaunch: \(plain(summary.label))")
-        reveal(undo)
-        undo.tap()
-        let yesUndo = app.buttons["نعم، تراجع عن التأكيد"]
-        XCTAssertTrue(yesUndo.waitForExistence(timeout: 5))
-        yesUndo.tap()
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        XCTAssertTrue(plain(summary.label).hasPrefix("0 "), "undo removed it: \(plain(summary.label))")
+        let action = app.buttons["quran.khatmaAction"]
+        reveal(action)
+        action.tap()
+        XCTAssertTrue(app.staticTexts["khatma.summary"].waitForExistence(timeout: 10))
     }
 
     /// Accessibility text size: essential navigation and actions stay reachable.
@@ -511,11 +571,11 @@ final class WaqarUITests: XCTestCase {
             let tab = app.tabBars.buttons[title]
             XCTAssertTrue(tab.exists && tab.isHittable, "Home tab \(title) reachable")
         }
-        openTab("القرآن")
-        XCTAssertTrue(app.staticTexts["khatma.summary"].waitForExistence(timeout: 10))
-        let confirm = app.buttons["تأكيد إتمام قراءة الصفحة"]
-        reveal(confirm.exists ? confirm : app.buttons["التراجع عن تأكيد الصفحة"])
+        openKhatma()
+        reveal(khatmaTick(1))
         snapshot("08-quran-accessibility-xxxl")
+        closeSheet()
+        XCTAssertTrue(app.staticTexts["khatma.summary"].waitForNonExistence(timeout: 5), "the sheet closes")
         openTab("الصلاة")
         reveal(app.buttons["times.setLocation"])
         snapshot("09-prayer-accessibility-xxxl")
@@ -680,10 +740,14 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
         XCTAssertTrue(pageLabel().hasPrefix("الصفحة 2 "), "al-Baqarah starts on page 2: \(pageLabel())")
         snapshot("11-quran-reader-page-2")
-        // D123: no arrows; a swipe to the right turns to the next page.
-        app.staticTexts["reader.pageLabel"].swipeRight()
+        // A tap on the left edge turns one page, the right edge turns it back, and a pull turns one too.
+        app.buttons["reader.edge.next"].tap()
         XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
-        back(); back()
+        app.buttons["reader.edge.previous"].tap()
+        XCTAssertTrue(waitForPage("2"), "previous page shown: \(pageLabel())")
+        app.staticTexts["reader.pageLabel"].swipeRight()
+        XCTAssertTrue(waitForPage("3"), "one page for one pull: \(pageLabel())")
+        back()
         let resume = app.staticTexts["quran.resumeLine"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
         XCTAssertTrue(plain(resume.label).contains("الصفحة 3"), "position saved: \(plain(resume.label))")
@@ -703,11 +767,10 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         // Normalize: remove bookmarks left by an earlier run.
-        while app.buttons["bookmark.delete"].firstMatch.exists {
-            reveal(app.buttons["bookmark.delete"].firstMatch)
-            app.buttons["bookmark.delete"].firstMatch.tap()
-            app.buttons["حذف"].tap()
-        }
+        let ribbon = app.buttons["bookmark.ribbon"].firstMatch
+        openMarks()
+        while app.buttons["bookmark.delete"].firstMatch.exists { app.buttons["bookmark.delete"].firstMatch.tap() }
+        closeSheet()
         reveal(app.buttons["quran.index"])
         app.buttons["quran.index"].tap()
         XCTAssertTrue(app.buttons["surah.1"].waitForExistence(timeout: 10))
@@ -715,23 +778,42 @@ final class WaqarUITests: XCTestCase {
         let add = app.buttons["reader.bookmarkPage"]
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         add.tap()
-        back(); back()
+        // The same button takes the bookmark away again (owner, 2026-12-19), then adds it back.
+        let removing = NSPredicate(format: "label BEGINSWITH %@", "إزالة"), adding = NSPredicate(format: "label BEGINSWITH %@", "إضافة")
+        for state in [removing, adding] {
+            expectation(for: state, evaluatedWith: add)
+            waitForExpectations(timeout: 10)
+            add.tap()
+        }
+        expectation(for: removing, evaluatedWith: add)
+        waitForExpectations(timeout: 10)
+        back()
+        openMarks()
         let open = app.buttons["bookmark.open"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10), "bookmark listed on the Quran tab")
         snapshot("12-quran-bookmark")
-        let delete = app.buttons["bookmark.delete"].firstMatch
-        reveal(delete)
-        delete.tap()
-        app.buttons["حذف"].tap()
-        XCTAssertFalse(app.buttons["bookmark.open"].firstMatch.waitForExistence(timeout: 3), "bookmark deleted")
+        app.buttons["bookmark.delete"].firstMatch.tap()
+        XCTAssertTrue(open.waitForNonExistence(timeout: 5), "one tap takes it away")
+        app.buttons["bookmark.undo"].tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "and it can come back")
+        app.buttons["bookmark.delete"].firstMatch.tap()
+        XCTAssertTrue(open.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(ribbon.exists, "no page is left for it on the shelf")
+    }
+
+    private func openMarks() {
+        let action = app.buttons["quran.bookmarksAction"]
+        reveal(action)
+        action.tap()
+        XCTAssertTrue(text("العلامات المرجعية").waitForExistence(timeout: 10))
     }
 
     /// Offline search over the official text opens the matching page.
     func testOfflineSearchFindsTheOfficialVerse() {
         launch()
         openTab("القرآن")
-        reveal(app.buttons["quran.search"])
-        app.buttons["quran.search"].tap()
+        reveal(app.buttons["quran.index"])
+        app.buttons["quran.index"].tap()
         let field = app.textFields["search.field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
@@ -756,7 +838,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
         let opened = pageLabel()
         // Leave the mushaf the way a reader does (back to the hub).
-        back(); back()
+        back()
 
         openTab("الرئيسية")
         openTab("القرآن", quranHub: false)
@@ -799,9 +881,9 @@ final class WaqarUITests: XCTestCase {
     func testQuranListeningHomeLeadsToRecitersList() {
         launch(extraArguments: ["-waqar.quran.mode", "listening"])
         openTab("القرآن")
-        XCTAssertTrue(app.buttons["listen.resume"].waitForExistence(timeout: 10), "«متابعة الاستماع» card")
+        XCTAssertTrue(app.buttons["listen.resume"].waitForExistence(timeout: 10), "the reciter's main button")
         for id in ["listen.index", "listen.reciters", "listen.favorites", "listen.downloads"] {
-            XCTAssertTrue(app.buttons[id].exists, "\(id) tile")
+            XCTAssertTrue(app.buttons[id].exists, "\(id) button")
         }
         snapshot("26-quran-listening")
         app.buttons["listen.reciters"].tap()
@@ -845,26 +927,16 @@ final class WaqarUITests: XCTestCase {
         openTab("القرآن")
         XCTAssertTrue(app.buttons["quran.mode.reading"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["quran.mode.listening"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["quran.readingResumeCard"].exists,
-                      "a verified mushaf shows the compact Quran resume card")
+        XCTAssertTrue(app.buttons["quran.leaf"].firstMatch.exists, "the page reading stopped at")
+        XCTAssertTrue(app.buttons["quran.resume"].exists)
         XCTAssertTrue(app.buttons["quran.index"].exists)
-        XCTAssertTrue(app.buttons["quran.search"].exists)
+        XCTAssertFalse(app.buttons["quran.search"].exists, "the index and the search are one")
         XCTAssertTrue(app.buttons["quran.bookmarksAction"].exists)
         XCTAssertTrue(app.buttons["quran.khatmaAction"].exists)
+        XCTAssertFalse(app.buttons["quran.dailyVerse"].exists, "«آية اليوم» stays on Home only")
         XCTAssertFalse(app.buttons["quran.recitations"].exists,
                        "no second recitations entry below the reading dashboard")
         XCTAssertFalse(app.staticTexts["مواقيت الصلاة"].exists)
-    }
-
-    /// The new Quran verse is read from the same verified corpus as the Home widget.
-    func testQuranDashboardVerseOpensTheExactMushafReader() {
-        launch(extraArguments: ["-waqar.quran.mode", "reading"])
-        openTab("القرآن")
-        let verse = app.buttons["quran.dailyVerse"]
-        reveal(verse)
-        XCTAssertTrue(verse.waitForExistence(timeout: 10))
-        verse.tap()
-        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
     }
 
     /// The last content of every tab scrolls fully above the tab bar (safe area), and an interactive
@@ -874,7 +946,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(navigationIsReady())
         let cases: [(tab: String, last: XCUIElement, control: XCUIElement)] = [
             ("الرئيسية", app.buttons["home.dailyVerse"], app.buttons["home.adhkarCard"]),
-            ("القرآن", app.buttons["quran.dailyVerse"], app.buttons["quran.khatmaAction"]),
+            ("القرآن", app.buttons["quran.khatmaAction"], app.buttons["quran.index"]),
             // A short released section (D16) whose last element is the closing note.
             ("الأذكار", app.staticTexts["adhkar.endNote"], app.buttons["adhkar.sectionPicker"]),
             ("المزيد", app.staticTexts["more.version"], app.buttons["more.sources"]),
@@ -1075,8 +1147,8 @@ final class WaqarUITests: XCTestCase {
     func testQuranReaderAndSearchAtLargestTextSize() {
         launch(extraArguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         openTab("القرآن")
-        reveal(app.buttons["quran.search"])
-        app.buttons["quran.search"].tap()
+        reveal(app.buttons["quran.index"])
+        app.buttons["quran.index"].tap()
         let field = app.textFields["search.field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()

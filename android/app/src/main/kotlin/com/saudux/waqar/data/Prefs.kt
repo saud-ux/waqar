@@ -17,6 +17,9 @@ class Prefs(context: Context) {
     private val store: SharedPreferences = context.getSharedPreferences("waqar", Context.MODE_PRIVATE)
 
     val appearance = string("waqar.appearance", "system")
+    /** A language code; empty until one is chosen. */
+    val language = string("waqar.language", "")
+    val otherLanguage = string("waqar.language.other", "")
     val didShowLocationChoice = flag("waqar.didShowLocationChoice", false)
 
     // Session
@@ -32,6 +35,12 @@ class Prefs(context: Context) {
     val scheduledIds = string("waqar.notices.scheduled", "")
     val askedForNotifications = flag("waqar.notifications.asked", false)
     val widgetSnapshot = string("waqar.widget.snapshot", "")
+    /** The next prayer on the lock screen (D235); on until the user turns it off. */
+    val lockNotice = flag("waqar.lockNotice.enabled", true)
+    /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */
+    val lockNoticeHiddenUntil = string("waqar.lockNotice.hiddenUntil", "")
+    /** «ليس الآن» under the travel card (D233); a tap on the card asks again. */
+    val backgroundLocationDeclined = flag("waqar.location.background.declined", false)
 
     // Quran and recitations
     val quranMode = string("waqar.quran.mode", "reading")
@@ -59,6 +68,12 @@ class Prefs(context: Context) {
     val recentShares = string("waqar.share.recent", "[]")
     val shareLogo = flag("waqar.share.brandLogo", false)
     val shareName = flag("waqar.share.brandName", false)
+    /** The text's size on the card, 0.8 to 1.5 (D224). */
+    val shareTextSize = string("waqar.share.textSize", "1.15")
+    /** The line about al-Kahf and salawat under a Friday text (D224). */
+    val shareFridayNote = flag("waqar.share.fridayNote", true)
+    /** What goes in a shared dhikr's message (D230), as JSON: see `MessageChoices`. */
+    val dhikrMessage = string("waqar.dhikr.message.v1", "")
     val feedbackNotes = string("waqar.feedback.sent.v1", "")
 
     private fun string(key: String, default: String) = Stored(store.getString(key, default) ?: default) { v -> store.edit { putString(key, v) } }

@@ -71,9 +71,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.R
-import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.LocationDriver
 import com.saudux.waqar.ui.listening.ListeningBar
 import com.saudux.waqar.waqar
@@ -107,14 +107,19 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
             contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(messages) },
             bottomBar = {
-                // The Umrah page has the whole screen, as on the iPhone.
-                if (router.stack(router.tab).lastOrNull() == Screen.Umrah) Spacer(Modifier.navigationBarsPadding())
-                else BottomBar(router)
+                // The Umrah page and the share cards (D224) have the whole screen, as on the iPhone.
+                when (router.stack(router.tab).lastOrNull()) {
+                    Screen.Umrah -> Spacer(Modifier.navigationBarsPadding())
+                    is Screen.Share -> {}
+                    else -> BottomBar(router)
+                }
             },
         ) { inner -> Pages(router, Modifier.padding(inner)) }
         router.flight?.let { FlyingShortcut(it) { router.flight = null } }
     }
-    if (!app.prefs.didShowLocationChoice.value) LocationChoice(router)
+    if (!app.prefs.didShowLocationChoice.value) {
+        if (app.languages.isChosen) LocationChoice(router) else LanguageWelcome()
+    }
     router.dailyDuaDay?.let { DailyDuaSheet(it) { router.dailyDuaDay = null } }
 }
 
@@ -153,13 +158,12 @@ private fun BottomBar(router: Router) {
     val playing = LocalContext.current.waqar.listening.currentTrack != null
     val shared = router.adhkarShareItem
     Column(Modifier.background(Horizon.card)) {
-        // The player wins the place of «شارك هذا الذكر» (D78, D112).
+        // The player wins the place of «شارك هذا الذكر» (D78, D112). It opens «شارك الذكر» (D230).
         if (playing) ListeningBar { router.openPlayer() }
-        else if (router.tab == WaqarTab.ADHKAR && shared != null) TextButton({ router.openShare(ShareKind.DHIKR, shared) }, Modifier.fillMaxWidth()) {
+        else if (router.tab == WaqarTab.ADHKAR && shared != null) TextButton({ router.showsDhikrShare = true }, Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp), tint = Horizon.accent)
-            Text("شارك هذا الذكر", Modifier.padding(start = 8.dp), style = Type.subheadline.semibold(), color = Horizon.accent)
+            Text(tr("شارك هذا الذكر"), Modifier.padding(start = 8.dp), style = Type.subheadline.semibold(), color = Horizon.accent)
         }
-        else if (router.tab == WaqarTab.MORE) router.shareAccessory?.invoke()
         NavigationBar(containerColor = Horizon.card) {
             WaqarTab.entries.forEach { tab ->
                 NavigationBarItem(
@@ -215,11 +219,11 @@ private fun LocationChoice(router: Router) {
     if (chosen) return
     ModalBottomSheet(::finish, containerColor = Horizon.page) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 25.dp, end = 25.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp)) {
-            Text("مواقيت الصلاة في مدينتك", style = Type.title2.bold(), color = WaqarPalette.ink)
-            Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة.", style = Type.body, color = WaqarPalette.muted)
-            PrimaryButton("تحديد الموقع أثناء الاستخدام", Modifier.fillMaxWidth()) { chosen = true; ask.launch(LocationDriver.PERMISSION) }
-            SecondaryButton("اختيار المدينة يدويًا", Modifier.fillMaxWidth()) { finish(); router.push(Screen.CityPicker) }
-            TextButton(::finish, Modifier.fillMaxWidth()) { Text("ليس الآن", style = Type.subheadline, color = WaqarPalette.muted) }
+            Text(tr("مواقيت الصلاة في مدينتك"), style = Type.title2.bold(), color = WaqarPalette.ink)
+            Text(tr("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة."), style = Type.body, color = WaqarPalette.muted)
+            PrimaryButton(tr("تحديد الموقع أثناء الاستخدام"), Modifier.fillMaxWidth()) { chosen = true; ask.launch(LocationDriver.PERMISSION) }
+            SecondaryButton(tr("اختيار المدينة يدويًا"), Modifier.fillMaxWidth()) { finish(); router.push(Screen.CityPicker) }
+            TextButton(::finish, Modifier.fillMaxWidth()) { Text(tr("ليس الآن"), style = Type.subheadline, color = WaqarPalette.muted) }
         }
     }
 }
@@ -234,8 +238,8 @@ private fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 40.dp),
             Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
             Icon(Icons.Rounded.AutoAwesome, null, tint = WaqarPalette.forest)
-            Text("دعاء اليوم", style = Type.title2.bold(), color = WaqarPalette.forest)
-            if (item == null) Text("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى.", style = Type.body, color = WaqarPalette.muted, textAlign = TextAlign.Center)
+            Text(tr("دعاء اليوم"), style = Type.title2.bold(), color = WaqarPalette.forest)
+            if (item == null) Text(tr("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى."), style = Type.body, color = WaqarPalette.muted, textAlign = TextAlign.Center)
             else {
                 Text(item.dua, style = Type.mushaf(29).let { it.copy(lineHeight = it.fontSize * 1.9f) }, color = WaqarPalette.ink, textAlign = TextAlign.Center)
                 Text(item.duaReference, style = Type.subheadline, color = WaqarPalette.muted)

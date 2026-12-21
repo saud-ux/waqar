@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_prayer">Next prayer</string>
+    <string name="widget_next_prayer_about">The next prayer, its time and a countdown, by the times worked out for your city in WAQAR.</string>
+    <string name="widget_resume_quran">Continue the Quran</string>
+    <string name="widget_resume_quran_about">Your saved reading place and khatma progress.</string>
+    <string name="widget_adhkar">Today\'s adhkar</string>
+    <string name="widget_adhkar_about">Morning or evening adhkar by the time of day, opened with a tap.</string>
+    <string name="widget_qibla">Qibla</string>
+    <string name="widget_qibla_about">A shortcut to the qibla in WAQAR.</string>
+    <string name="widget_prayer_times">Prayer times</string>
+    <string name="widget_prayer_times_about">Today\'s times with sunrise and the next prayer.</string>
+    <string name="widget_daily_wird">Today\'s reading</string>
+    <string name="widget_daily_wird_about">The day\'s Quran reading and adhkar.</string>
+    <string name="widget_daily_summary">Today at a glance</string>
+    <string name="widget_daily_summary_about">The next prayer, today\'s times, the Quran and adhkar.</string>
+    <string name="widget_daily_dua">Dua of the day</string>
+    <string name="widget_daily_dua_about">A new dua every day, from the Quran and Hisn al-Muslim.</string>
+    <string name="widget_prayer_ring">Next prayer ring</string>
+    <string name="widget_prayer_ring_about">The next prayer\'s name and a countdown to its adhan.</string>
+    <string name="widget_hijri_date">Hijri calendar</string>
+    <string name="widget_hijri_date_about">The Hijri date by the Umm al-Qura calendar.</string>
+    <string name="widget_khatma">Khatma progress</string>
+    <string name="widget_khatma_about">How much of the khatma is done and where you stopped.</string>
+    <string name="widget_daily_verse">Verse of the day</string>
+    <string name="widget_daily_verse_about">A new verse every day from the official mushaf.</string>
+    <string name="widget_approved_prayer">Next prayer — classic design</string>
+    <string name="widget_approved_prayer_about">Another prayer widget, in ivory and dark.</string>
+</resources>

@@ -14,6 +14,17 @@ struct WaqarShareBrand: Equatable {
     var isEmpty: Bool { !logo && !name }
 }
 
+/// The text size and the Friday line chosen in «الخط والشعار» (owner, 2026-12-20, D224): the same for
+/// every card in the app. Texts start 15% larger than before; the line under a Friday text is on.
+enum WaqarShareLook {
+    static let sizeKey = "waqar.share.textSize"
+    static let fridayNoteKey = "waqar.share.fridayNote"
+    static let defaultSize: Double = 1.15
+    static let sizes: ClosedRange<Double> = 0.8...1.5
+
+    static func size(_ stored: Double) -> CGFloat { CGFloat(min(max(stored, sizes.lowerBound), sizes.upperBound)) }
+}
+
 /// A 9:16 story card: an approved photo template filled with one text (D96–D101). All sizes follow
 /// the card width, so the preview, the thumbnails and the shared 1080×1920 image look the same.
 struct WaqarShareCard: View {
@@ -28,6 +39,10 @@ struct WaqarShareCard: View {
     /// How far the user moved the text up (−) or down (+), as a share of the card height
     /// (owner, 2026-11-26, D143). Clamped so the text stays on the card and above the logo/name.
     var textShift: CGFloat = 0
+    /// The text's size against the template's own (D224).
+    var size: CGFloat = 1
+    /// The line «اقرأ سورة الكهف…» under a Friday text (D224); on unless the user takes it off.
+    var note = true
 
     /// The text box always ends at least this far from the bottom (in card-width %), so adding the
     /// logo and the name (17 + 7.5 + 1.2 + about 4.4) never moves or covers the text (D120).
@@ -98,7 +113,7 @@ struct WaqarShareCard: View {
 
     // MARK: - Text
 
-    private var textSize: CGFloat { CGFloat(WaqarShareContent.textSize(for: item, base: template.base)) * width }
+    private var textSize: CGFloat { CGFloat(WaqarShareContent.textSize(for: item, base: template.base)) * width * size }
 
     private var textBlock: some View {
         VStack(spacing: w(3.2)) {
@@ -109,7 +124,7 @@ struct WaqarShareCard: View {
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.45)
                 .layoutPriority(1)
-            if kind == .friday {
+            if kind == .friday && note {
                 // The note uses the brand colour, not faded ink, so it reads on every template (D116).
                 Text(WaqarShareContent.fridayNote)
                     .font(.system(size: w(2.8), weight: .semibold))
@@ -171,7 +186,8 @@ extension WaqarShareCard {
     @MainActor
     func storyImage() -> UIImage? {
         let renderer = ImageRenderer(content: WaqarShareCard(template: template, item: item, kind: kind, width: 360,
-                                                            textFont: textFont, brand: brand, textShift: textShift))
+                                                            textFont: textFont, brand: brand, textShift: textShift,
+                                                            size: size, note: note))
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage

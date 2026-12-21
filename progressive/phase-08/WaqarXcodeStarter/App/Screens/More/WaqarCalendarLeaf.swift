@@ -2,6 +2,7 @@ import SwiftUI
 import WaqarAdhkarCore
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// The Hijri date on «المزيد» as a calendar leaf (D25, 2026-11-03), combining options «مع المواقيت» and
 /// «الوجهين» of the [leaf demo](https://claude.ai/artifact/HPVYbGNFerfDPft9AGXMBo):
@@ -84,19 +85,19 @@ struct WaqarCalendarLeaf: View {
 
     private func header(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day) -> some View {
         HStack {
-            Text("\(model.monthName(day)) \(WaqarArabic.digits(day.year)) هـ")
+            Text(tr("{} {} هـ", model.monthName(day), WaqarArabic.digits(day.year)))
                 .font(.headline.weight(.bold))
             Spacer(minLength: 8)
             Button { openCalendar = true } label: {
-                Label("التقويم", systemImage: "calendar")
+                Label(tr("التقويم"), systemImage: "calendar")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(P.onHero.opacity(0.14), in: Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("التقويم الهجري")
-            .accessibilityHint("يفتح الشهر كاملًا والمناسبات القادمة")
+            .accessibilityLabel(tr("التقويم الهجري"))
+            .accessibilityHint(tr("يفتح الشهر كاملًا والمناسبات القادمة"))
             .accessibilityIdentifier("more.hijriCalendar")
         }
         .foregroundStyle(P.onHero)
@@ -146,8 +147,8 @@ struct WaqarCalendarLeaf: View {
             // then stops scrolling (UI tests: More buttons out of reach, PR #31).
             DragGesture(minimumDistance: 24, coordinateSpace: .global)
                 .onEnded { value in
-                    // A drag to the right turns to the next day, like turning a page of an Arabic book.
-                    let dx = value.translation.width, dy = value.translation.height
+                    // A drag towards where reading begins turns to the next day, like a page of a book.
+                    let dx = value.translation.width * (WaqarWords.isRightToLeft ? 1 : -1), dy = value.translation.height
                     guard abs(dx) > 40, abs(dx) > abs(dy) * 1.5 else { return }
                     turn(dx > 0 ? 1 : -1)
                 })
@@ -206,7 +207,7 @@ struct WaqarCalendarLeaf: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.top, -8)
-            Text("\(model.monthName(day)) \(WaqarArabic.digits(day.year)) هـ")
+            Text(tr("{} {} هـ", model.monthName(day), WaqarArabic.digits(day.year)))
                 .font(.headline.weight(.bold))
             tag(day, left: left, month: model.monthName(day))
                 .padding(.top, 10)
@@ -217,7 +218,7 @@ struct WaqarCalendarLeaf: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.fullText(day))
         .accessibilityValue(accessibilitySummary(model, day, left: left))
-        .accessibilityHint("اسحب لأعلى أو لأسفل لتغيير اليوم")
+        .accessibilityHint(tr("اسحب لأعلى أو لأسفل لتغيير اليوم"))
         .accessibilityAdjustableAction(adjust)
     }
 
@@ -226,7 +227,7 @@ struct WaqarCalendarLeaf: View {
         if let occasion = day.occasion {
             style = (occasion, "sparkles", Color(hex: 0xF3E6C8), Color(hex: 0x6E5126))
         } else if day.isWhiteDay {
-            style = ("من الأيام البيض", "moon.fill", Color(hex: 0xF1ECDD), Color(hex: 0x6E5E3A))
+            style = (tr("من الأيام البيض"), "moon.fill", Color(hex: 0xF1ECDD), Color(hex: 0x6E5E3A))
         } else if offset == 0 {
             style = (Self.leavesLeft(left, month: month), nil, Color(hex: 0xEEF3F0), P.muted)
         } else {
@@ -273,7 +274,7 @@ struct WaqarCalendarLeaf: View {
                     }
                 }
             } else {
-                Text("حدّد موقعك أو مدينتك لتظهر مواقيت اليوم هنا.")
+                Text(tr("حدّد موقعك أو مدينتك لتظهر مواقيت اليوم هنا."))
                     .font(.caption)
                     .foregroundStyle(P.muted)
                     .frame(minHeight: 40)
@@ -284,10 +285,11 @@ struct WaqarCalendarLeaf: View {
     private func back(_ day: WaqarHijriCalendar.Day) -> some View {
         let dhikr = WaqarDailyDhikr.text(for: day, in: WaqarContentCatalogs.sharedAdhkar)
         return VStack(spacing: 12) {
-            Text("ذكر اليوم")
+            Text(tr("ذكر اليوم"))
                 .font(.caption.weight(.bold))
                 .foregroundStyle(P.gold)
-            Text(dhikr ?? "أذكار اليوم في تبويب الأذكار.")
+            Text(dhikr ?? tr("أذكار اليوم في تبويب الأذكار."))
+                .environment(\.layoutDirection, dhikr == nil ? .waqar : .rightToLeft)
                 .font(.title3.weight(.semibold))
                 .lineSpacing(8)
                 .multilineTextAlignment(.center)
@@ -326,10 +328,10 @@ struct WaqarCalendarLeaf: View {
 
     private var controls: some View {
         HStack(spacing: 10) {
-            roundButton("chevron.right", label: "اليوم السابق") { turn(-1) }
+            roundButton("chevron.backward", label: tr("اليوم السابق")) { turn(-1) }
             Spacer(minLength: 4)
             Button(action: flip) {
-                Label(showBack ? "التاريخ" : "اقلب", systemImage: "arrow.triangle.2.circlepath")
+                Label(showBack ? tr("التاريخ") : tr("اقلب"), systemImage: "arrow.triangle.2.circlepath")
                     .font(.footnote.weight(.bold))
                     .padding(.horizontal, 14)
                     .frame(minHeight: 40)
@@ -337,11 +339,11 @@ struct WaqarCalendarLeaf: View {
                     .shadow(color: Color(hex: 0x142A20).opacity(0.1), radius: 4, y: 2)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(showBack ? "اعرض التاريخ" : "اقلب الورقة لذكر اليوم")
+            .accessibilityLabel(showBack ? tr("اعرض التاريخ") : tr("اقلب الورقة لذكر اليوم"))
             .accessibilityIdentifier("more.leafFlip")
             if offset != 0 {
                 Button { turnToToday() } label: {
-                    Text("عودة لليوم")
+                    Text(tr("عودة لليوم"))
                         .font(.footnote.weight(.bold))
                         .padding(.horizontal, 14)
                         .frame(minHeight: 40)
@@ -352,7 +354,7 @@ struct WaqarCalendarLeaf: View {
                 .transition(.opacity)
             }
             Spacer(minLength: 4)
-            roundButton("chevron.left", label: "اليوم التالي") { turn(1) }
+            roundButton("chevron.forward", label: tr("اليوم التالي")) { turn(1) }
         }
         .foregroundStyle(P.accent)
     }
@@ -436,28 +438,26 @@ struct WaqarCalendarLeaf: View {
     private func accessibilitySummary(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, left: Int) -> String {
         var parts = [model.gregorianText(day.date)]
         if let occasion = day.occasion { parts.append(occasion) }
-        if day.isWhiteDay { parts.append("من الأيام البيض") }
+        if day.isWhiteDay { parts.append(tr("من الأيام البيض")) }
         if offset != 0 { parts.append(Self.relative(offset)) }
-        return parts.joined(separator: "، ")
+        return parts.joined(separator: tr("، "))
     }
 
     static func leavesLeft(_ left: Int, month: String) -> String {
         switch left {
-        case 0: return "آخر ورقة في \(month)"
-        case 1: return "باقي ورقة واحدة في \(month)"
-        case 2: return "باقي ورقتان في \(month)"
-        case 3...10: return "باقي \(WaqarArabic.digits(left)) أوراق في \(month)"
-        default: return "باقي \(WaqarArabic.digits(left)) ورقة في \(month)"
+        case 0: return tr("آخر ورقة في {}", month)
+        case 1: return tr("باقي ورقة واحدة في {}", month)
+        case 2: return tr("باقي ورقتان في {}", month)
+        case 3...10: return tr("باقي {} أوراق في {}", WaqarArabic.digits(left), month)
+        default: return tr("باقي {} ورقة في {}", WaqarArabic.digits(left), month)
         }
     }
 
     static func relative(_ offset: Int) -> String {
         if offset >= 0 { return WaqarHijriCalendar.distance(offset) }
         switch -offset {
-        case 1: return "أمس"
-        case 2: return "قبل يومين"
-        case 3...10: return "قبل \(WaqarArabic.digits(-offset)) أيام"
-        default: return "قبل \(WaqarArabic.digits(-offset)) يومًا"
+        case 1: return tr("أمس")
+        default: return tr("قبل {}", WaqarArabic.days(-offset))
         }
     }
 

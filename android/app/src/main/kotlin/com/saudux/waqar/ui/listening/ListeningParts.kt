@@ -23,8 +23,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.audio.Listening
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.SurahInfo
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
@@ -36,25 +39,33 @@ import com.saudux.waqar.ui.rememberAssetImage
 internal val playerGold = hex(0xD9B56E)
 internal val onPlayerGold = hex(0x1A1407)
 
-/** Letters only: harakat and Quranic marks removed, «ٱ» read as «ا», so «الانعام» finds «الأَنۡعَامِ». */
+/** Letters only, without harakat and Quranic marks: «الأَنۡعَامِ» is «الأنعام». */
 internal fun plainArabic(text: String): String = buildString {
-    for (c in text) when (c) {
+    for (c in text.replace("\u0627\u0653", "\u0622")) when (c) {
         in '\u064B'..'\u065F', '\u0670', in '\u06D6'..'\u06ED', '\u0640' -> Unit
-        '\u0671', '\u0622', '\u0623', '\u0625' -> append('ا')
+        '\u0671' -> append('ا')
         else -> append(c)
     }
 }
 
+/** For looking a name up: however its hamza, its «ة» and its «ى» are typed, «الانعام» finds «الأنعام». */
+internal fun searchable(text: String): String = buildString {
+    for (c in plainArabic(text).trim().lowercase()) append(when (c) { 'أ', 'إ', 'آ' -> 'ا'; 'ة' -> 'ه'; 'ى' -> 'ي'; else -> c })
+}
+
+/** «الملك», or «Al-Mulk» in another language. The file has the names after «سورة», so «سبإ» is «سبأ» when it stands alone. */
+internal val SurahInfo.plainName: String get() = if (Words.isArabic) plainArabic(name).let { if (it.endsWith('إ')) it.dropLast(1) + 'أ' else it } else shownName
+
 /** «الملك» */
-internal fun Library.plainSurahName(number: Int): String = plainArabic(quran?.surah(number)?.name.orEmpty())
+internal fun Library.plainSurahName(number: Int): String = quran?.surah(number)?.plainName.orEmpty()
 
 /** «سورة الملك» */
-internal fun Library.surahLabel(number: Int): String = plainSurahName(number).let { if (it.isEmpty()) "السورة $number" else "سورة $it" }
+internal fun Library.surahLabel(number: Int): String = plainSurahName(number).let { if (it.isEmpty()) tr("السورة {}", number) else tr("سورة {}", it) }
 
 /** The title as the mushaf writes it; for the mushaf font. */
-internal fun Library.surahTitle(number: Int): String = quran?.surah(number)?.title ?: "السورة $number"
+internal fun Library.surahTitle(number: Int): String = quran?.surah(number)?.title ?: tr("السورة {}", number)
 
-internal val SurahInfo.ayahCountText get() = "$ayahCount" + if (ayahCount in 3..10) " آيات" else " آية"
+internal val SurahInfo.ayahCountText get() = "$ayahCount ${Arabic.unit(ayahCount, "آية", "آيات")}"
 
 /** The chosen reciter, or the first one when that choice is not in the verified list any more. */
 internal fun Library.chosenReciter(key: String): Reciter? =

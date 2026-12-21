@@ -4,6 +4,7 @@ import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
 import WaqarPresentationCore
 import WaqarQuranCore
+import WaqarWords
 
 /// «التلاوات · القراءة» at the top of the Quran tab (owner, 2026-11-04, from the owner's reference
 /// image). The choice is remembered.
@@ -12,183 +13,111 @@ enum QuranMode: String {
     static let storageKey = "waqar.quran.mode"
 }
 
-/// The listening side of the Quran tab: «متابعة الاستماع» with where the user stopped, four tiles
-/// (فهرس السور · قائمة القراء · المفضلة · التنزيلات) and a verse about the Quran from the official
-/// text. Every recitation still needs a verified grant (D28); no source or rights line here, those
-/// live in «الحقوق والتراخيص».
+/// «التلاوات» on the Quran tab (owner, 2026-12-20, «الرف»): the reciters side by side, the one last heard in the middle, and
+/// four ways in. Every recitation still needs a verified grant (D28); no source or rights line here, those live in
+/// «الحقوق والتراخيص».
 struct QuranListeningHome: View {
     @EnvironmentObject private var listening: WaqarListening
     @EnvironmentObject private var library: WaqarQuranLibrary
     @AppStorage("waqar.recitations.reciter") private var reciterKey = "yasser_aldossary"
-    private typealias P = WaqarHorizonPalette
+    @State private var middle: String?
+    @State private var place: Place?
+
+    private enum Place: Hashable { case surahs, reciters, favorites, downloads }
+
+    private var reciters: [ResolvedReciter] { WaqarAudioStorage.reciters.filter { $0.status == .listed } }
 
     var body: some View {
-        VStack(spacing: 12) {
-            resumeCard
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                tile("فهرس السور", symbol: "list.bullet", id: "listen.index") { RecitationsView() }
-                tile("قائمة القراء", symbol: "headphones", id: "listen.reciters") { RecitersListView() }
-                tile("المفضلة", symbol: "bookmark", id: "listen.favorites") { RecitationFavoritesView() }
-                tile("التنزيلات", symbol: "arrow.down.to.line", id: "listen.downloads") { RecitationsView(filter: .downloaded) }
+        let reciters = self.reciters
+        VStack(spacing: 0) {
+            if let reciter = reciters.first(where: { $0.ownerKey == middle }) ?? reciters.first {
+                WaqarShelf(ids: reciters.map(\.ownerKey), middle: $middle) { photo($0, reciter: reciter) }
+                details(reciter, at: reciters.firstIndex { $0.ownerKey == reciter.ownerKey } ?? 0, count: reciters.count)
             }
-            verseCard
+        }
+        .onAppear {
+            if middle == nil { middle = listening.currentReciterKey ?? listening.resume?.reciterKey ?? reciterKey }
+        }
+        .navigationDestination(item: $place) { place in
+            switch place {
+            case .surahs: RecitationsView()
+            case .reciters: RecitersListView()
+            case .favorites: RecitationFavoritesView()
+            case .downloads: RecitationsView(filter: .downloaded)
+            }
         }
     }
 
-    // MARK: - متابعة الاستماع
-
-    private var resumeCard: some View {
-        let saved = listening.resume
-        let live = saved != nil && saved?.trackID == listening.player.currentTrackID
-        let position = live ? listening.player.position : (saved?.position ?? 0)
-        let duration = live ? listening.player.duration : (saved?.duration ?? 0)
-        let playing = live && listening.isPlaying
-        return HStack(spacing: 12) {
-            WaqarRecitationCover()
-                .frame(width: 58, height: 58)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(saved == nil ? "ابدأ الاستماع" : "متابعة الاستماع")
-                    .font(.subheadline.weight(.bold))
-                Text(subtitle(saved))
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                if duration > 0 {
-                    HStack(spacing: 8) {
-                        Text(clock(position))
-                        GeometryReader { proxy in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(P.track)
-                                Capsule().fill(P.accent)
-                                    .frame(width: max(3, proxy.size.width * min(1, position / duration)))
-                            }
-                        }
-                        .frame(height: 3)
-                        Text(clock(duration))
-                    }
-                    .font(.system(size: 10).monospacedDigit())
-                    .foregroundStyle(P.muted)
-                    .padding(.top, 4)
-                    .accessibilityHidden(true)
-                }
-            }
-            Spacer(minLength: 4)
-            Button {
-                Task {
-                    if saved == nil {
-                        await startFirstListen()
-                    } else if live {
-                        listening.togglePause()
-                    } else {
-                        await listening.resumeLast()
-                    }
-                }
-            } label: {
-                Image(systemName: playing ? "pause.fill" : "play.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(P.onAccent)
-                    .frame(width: 30, height: 30)
-                    .background(P.accent, in: Circle())
-                    .padding(6)
-                    .background(P.soft, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(playing ? "إيقاف مؤقت" : (saved == nil ? "ابدأ الاستماع" : "متابعة الاستماع"))
-            .accessibilityValue(subtitle(saved))
-            .accessibilityIdentifier("listen.resume")
+    private func photo(_ key: String, reciter: ResolvedReciter) -> some View {
+        Button {
+            // A reciter at the side comes forward first.
+            if key == reciter.ownerKey { listen(to: reciter) } else { withAnimation(.snappy) { middle = key } }
+        } label: {
+            WaqarReciterPhoto(key: key, size: 212, isRound: true)
+                .padding(6)
+                .background(WaqarHorizonPalette.card, in: Circle())
+                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.2), radius: 13, y: 8)
+                .contentShape(Circle())
         }
-        .foregroundStyle(P.ink)
-        .padding(12)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(P.track))
-        .shadow(color: Color(hex: 0x3C321E).opacity(0.05), radius: 8, y: 4)
+        .buttonStyle(.plain)
+        .accessibilityLabel(WaqarAudioStorage.reciterName(key))
+        .accessibilityIdentifier("listen.photo.\(key)")
+        // As tall as the page on the other side, and in the middle of it.
+        .frame(height: 319)
     }
 
-    /// «سورة الملك · ياسر الدوسري», or the chosen reciter's first surah before any listening.
-    private func subtitle(_ saved: WaqarListening.Resume?) -> String {
-        if let saved {
-            return surahLabel(saved.surah) + " · " + WaqarAudioStorage.reciterName(saved.reciterKey)
+    private func details(_ reciter: ResolvedReciter, at index: Int, count: Int) -> some View {
+        let isCurrent = listening.currentReciterKey == reciter.ownerKey
+        let stopped = isCurrent ? nil : listening.resume.flatMap { $0.reciterKey == reciter.ownerKey ? $0 : nil }
+        let position = isCurrent ? listening.player.position : (stopped?.position ?? 0)
+        let duration = isCurrent ? listening.player.duration : (stopped?.duration ?? 0)
+        let isPlaying = isCurrent && listening.isPlaying
+        let time = duration > 0 ? " · " + tr("{} من {}", clock(position), clock(duration)) : ""
+        return VStack(spacing: 0) {
+            WaqarShelfCaption(title: reciter.title, detail: library.surahLabel(surah(of: reciter)) + time, identifier: "listen.line")
+            WaqarShelfDots(count: count, at: index)
+            WaqarShelfButton(title: isPlaying ? tr("إيقاف مؤقت") : isCurrent || stopped != nil ? tr("تابع الاستماع") : tr("استمع"),
+                             symbol: isPlaying ? "pause.fill" : "play.fill") { listen(to: reciter) }
+                .accessibilityIdentifier("listen.resume")
+            HStack(spacing: 0) {
+                WaqarShelfTool(title: tr("السور"), symbol: "list.bullet", identifier: "listen.index") { open(.surahs, with: reciter) }
+                WaqarShelfTool(title: tr("القراء"), symbol: "person", identifier: "listen.reciters") { place = .reciters }
+                WaqarShelfTool(title: tr("المفضلة"), symbol: "heart", identifier: "listen.favorites") { open(.favorites, with: reciter) }
+                WaqarShelfTool(title: tr("التنزيلات"), symbol: "arrow.down.to.line", identifier: "listen.downloads") { open(.downloads, with: reciter) }
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 24)
         }
-        let reciter = chosenReciter
-        let first = reciter.map { listening.firstSurah(for: $0) } ?? 1
-        return surahLabel(first) + " · " + (reciter?.nameArabic ?? "")
     }
 
-    private var chosenReciter: ResolvedReciter? {
-        let listed = WaqarAudioStorage.reciters.filter { $0.status == .listed }
-        return listed.first { $0.ownerKey == reciterKey } ?? listed.first
+    /// What this reciter is playing, stopped at or was heard in last.
+    private func surah(of reciter: ResolvedReciter) -> Int {
+        if let track = listening.currentTrack, track.reciterKey == reciter.ownerKey { return track.surahNumber }
+        if let saved = listening.resume, saved.reciterKey == reciter.ownerKey { return saved.surah }
+        return listening.lastSurah(for: reciter) ?? listening.firstSurah(for: reciter)
     }
 
-    private func startFirstListen() async {
-        guard let reciter = chosenReciter else { return }
-        await listening.play(reciterKey: reciter.ownerKey, surah: listening.firstSurah(for: reciter))
+    private func listen(to reciter: ResolvedReciter) {
+        reciterKey = reciter.ownerKey
+        if listening.currentReciterKey == reciter.ownerKey {
+            listening.togglePause()
+        } else if listening.resume?.reciterKey == reciter.ownerKey {
+            Task { await listening.resumeLast() }
+        } else {
+            let surah = self.surah(of: reciter)
+            Task { await listening.play(reciterKey: reciter.ownerKey, surah: surah) }
+        }
     }
 
-    private func surahLabel(_ number: Int) -> String {
-        let name = RecitationsView.plain(library.surah(number)?.nameArabic ?? "")
-        return name.isEmpty ? "السورة " + WaqarArabic.digits(number) : "سورة " + name
+    /// The pages behind the buttons open in the voice that is shown.
+    private func open(_ place: Place, with reciter: ResolvedReciter) {
+        reciterKey = reciter.ownerKey
+        self.place = place
     }
 
     private func clock(_ seconds: Double) -> String {
         let total = Int(seconds.rounded(.down))
         return WaqarArabic.digits(String(format: "%d:%02d", total / 60, total % 60))
-    }
-
-    // MARK: - Tiles
-
-    private func tile<Destination: View>(_ title: String, symbol: String, id: String,
-                                         @ViewBuilder destination: () -> Destination) -> some View {
-        NavigationLink {
-            destination()
-        } label: {
-            VStack(spacing: 7) {
-                Image(systemName: symbol)
-                    .font(.title3)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-            }
-            .foregroundStyle(P.ink)
-            .frame(maxWidth: .infinity, minHeight: 74)
-            .background(P.goldSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-    }
-
-    // MARK: - Verse
-
-    /// Al-Isrāʾ 17:9, about the Quran itself, read from the bundled official text.
-    @ViewBuilder private var verseCard: some View {
-        if let verse = library.verse(WaqarVerseKey(surah: 17, ayah: 9)) {
-            VStack(spacing: 6) {
-                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 19, relativeTo: .body))
-                    .lineSpacing(6)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("سورة " + RecitationsView.plain(library.surah(17)?.nameArabic ?? "") + " · آية " + WaqarArabic.digits(9))
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-            }
-            .foregroundStyle(P.ink)
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 26)
-            .frame(maxWidth: .infinity)
-            .background {
-                ZStack(alignment: .bottom) {
-                    LinearGradient(colors: [P.goldSoft.opacity(0.7), P.soft], startPoint: .top, endPoint: .bottom)
-                    WaqarHills().fill(P.track).frame(height: 30)
-                    WaqarHills(phase: 0.5).fill(P.soft.opacity(0.9)).frame(height: 18)
-                }
-                .accessibilityHidden(true)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .accessibilityElement(children: .combine)
-        }
     }
 }
 
@@ -216,9 +145,9 @@ struct RecitersListView: View {
                 list.padding(.top, 20)
                 NavigationLink { RecitationsView() } label: {
                     HStack {
-                        Text("اختيار سورة للاستماع")
+                        Text(tr("اختيار سورة للاستماع"))
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.left")
+                        Image(systemName: "chevron.forward")
                     }
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(P.onAccent)
@@ -245,17 +174,17 @@ struct RecitersListView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.backward")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(P.ink)
                         .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("رجوع")
-                Text("التلاوات")
+                .accessibilityLabel(tr("رجوع"))
+                Text(tr("التلاوات"))
                     .font(.title.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
             }
-            Text("استمع إلى القرآن بأصوات قراء معتمدين")
+            Text(tr("استمع إلى القرآن بأصوات قراء معتمدين"))
                 .font(.subheadline)
                 .foregroundStyle(P.muted)
                 .padding(.leading, 4)
@@ -283,7 +212,7 @@ struct RecitersListView: View {
         let highlighted = current || (listening.currentReciterKey == nil && key == reciterKey)
         return HStack(spacing: 12) {
             WaqarReciterPhoto(key: key, size: 50)
-            Text(reciter.nameArabic)
+            Text(reciter.title)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(P.ink)
             Spacer(minLength: 8)
@@ -295,7 +224,7 @@ struct RecitersListView: View {
                     .background(playing ? P.accent : P.soft, in: Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel((playing ? "إيقاف " : "تشغيل ") + reciter.nameArabic)
+            .accessibilityLabel(playing ? tr("إيقاف {}", reciter.title) : tr("تشغيل {}", reciter.title))
             .accessibilityIdentifier("reciters.play.\(key)")
         }
         .padding(.horizontal, 10)
@@ -311,7 +240,7 @@ struct RecitersListView: View {
         // button's own «reciters.play.<key>».
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(highlighted ? [.isSelected, .isButton] : .isButton)
-        .accessibilityHint("يفتح السور لاختيار ما تسمعه بصوته")
+        .accessibilityHint(tr("يفتح السور لاختيار ما تسمعه بصوته"))
         .accessibilityIdentifier("reciters.row.\(key)")
     }
 
@@ -346,7 +275,7 @@ struct RecitationFavoritesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let reciter {
-                    Text("بصوت " + reciter.nameArabic)
+                    Text(tr("بصوت {}", reciter.title))
                         .font(.subheadline)
                         .foregroundStyle(P.muted)
                 }
@@ -356,9 +285,9 @@ struct RecitationFavoritesView: View {
                             .font(.largeTitle)
                             .foregroundStyle(P.gold)
                             .accessibilityHidden(true)
-                        Text("لا توجد سور في المفضلة بعد")
+                        Text(tr("لا توجد سور في المفضلة بعد"))
                             .font(.headline)
-                        Text("اضغط ♡ بجانب أي سورة في «فهرس السور» لتظهر هنا.")
+                        Text(tr("اضغط ♡ بجانب أي سورة في «فهرس السور» لتظهر هنا."))
                             .font(.subheadline)
                             .foregroundStyle(P.muted)
                             .multilineTextAlignment(.center)
@@ -379,7 +308,7 @@ struct RecitationFavoritesView: View {
             .padding(16)
         }
         .background(P.page.ignoresSafeArea())
-        .navigationTitle("المفضلة")
+        .navigationTitle(tr("المفضلة"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) { WaqarListeningBar { openPlayer = true } }
         .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
@@ -397,7 +326,7 @@ struct RecitationFavoritesView: View {
                 .frame(width: 30, height: 30)
                 .background(P.goldSoft, in: WaqarOctagon())
                 .accessibilityHidden(true)
-            Text(title.isEmpty ? "السورة " + WaqarArabic.digits(surah) : title)
+            Text(title.isEmpty ? tr("السورة {}", WaqarArabic.digits(surah)) : title)
                 .font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
                 .lineLimit(1)
             Spacer(minLength: 4)
@@ -407,7 +336,7 @@ struct RecitationFavoritesView: View {
                     .frame(minWidth: 40, minHeight: 44)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("إزالة " + title + " من المفضلة")
+            .accessibilityLabel(tr("إزالة {} من المفضلة", title))
             Button {
                 Task {
                     guard let reciter else { return }
@@ -421,7 +350,7 @@ struct RecitationFavoritesView: View {
             }
             .buttonStyle(.plain)
             .disabled(!available)
-            .accessibilityLabel((playing ? "إيقاف مؤقت " : "تشغيل ") + title)
+            .accessibilityLabel(playing ? tr("إيقاف مؤقت {}", title) : tr("تشغيل {}", title))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
@@ -462,7 +391,7 @@ struct WaqarListeningBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("يفتح شاشة التشغيل الكاملة")
+                .accessibilityHint(tr("يفتح شاشة التشغيل الكاملة"))
                 Button { listening.togglePause() } label: {
                     Image(systemName: listening.isPlaying ? "pause.fill" : "play.fill")
                         .font(.subheadline)
@@ -470,7 +399,7 @@ struct WaqarListeningBar: View {
                         .background(P.onAccent.opacity(0.18), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(listening.isPlaying ? "إيقاف مؤقت" : "متابعة")
+                .accessibilityLabel(listening.isPlaying ? tr("إيقاف مؤقت") : tr("متابعة"))
             }
             .foregroundStyle(P.onAccent)
             .padding(.horizontal, 12)
@@ -485,15 +414,15 @@ struct WaqarListeningBar: View {
     }
 
     private func surahName(_ number: Int) -> String {
-        let name = RecitationsView.plain(library.surah(number)?.nameArabic ?? "")
-        return name.isEmpty ? "السورة " + WaqarArabic.digits(number) : "سورة " + name
+        library.surahLabel(number)
     }
 }
 
-/// An owner-supplied reciter photo (asset «Reciter-<key>», D35) in a rounded square.
+/// An owner-supplied reciter photo (asset «Reciter-<key>», D35) in a rounded square, or in a circle.
 struct WaqarReciterPhoto: View {
     let key: String
     var size: CGFloat = 46
+    var isRound = false
 
     var body: some View {
         Group {
@@ -505,121 +434,7 @@ struct WaqarReciterPhoto: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}
-
-/// The «متابعة الاستماع» cover: deep green with a gold eight-point star (an original drawing).
-struct WaqarRecitationCover: View {
-    var body: some View {
-        Canvas { context, size in
-            let side = min(size.width, size.height)
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let gold = Color(hex: 0xE3C88C)
-            func star(_ r: CGFloat) -> Path {
-                var path = Path()
-                for i in 0..<16 {
-                    let a = CGFloat(i) * .pi / 8 - .pi / 2
-                    let radius: CGFloat = i % 2 == 0 ? r : r * 0.62
-                    let point = CGPoint(x: c.x + radius * cos(a), y: c.y + radius * sin(a))
-                    if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-                }
-                path.closeSubpath()
-                return path
-            }
-            let inset = side * 0.08
-            context.stroke(Path(roundedRect: CGRect(x: inset, y: inset, width: side - inset * 2, height: side - inset * 2),
-                                cornerRadius: side * 0.1), with: .color(gold.opacity(0.6)), lineWidth: 1)
-            context.stroke(star(side * 0.36), with: .color(gold), lineWidth: 1.3)
-            context.fill(star(side * 0.23), with: .color(gold.opacity(0.3)))
-            context.stroke(star(side * 0.23), with: .color(gold), lineWidth: 1)
-            let dot = side * 0.04
-            context.fill(Path(ellipseIn: CGRect(x: c.x - dot, y: c.y - dot, width: dot * 2, height: dot * 2)),
-                         with: .color(Color(hex: 0xF1DCA8)))
-        }
-        .background(LinearGradient(colors: [Color(hex: 0x2F6E58), Color(hex: 0x1E4B3E)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .shadow(color: Color(hex: 0x1E4B3E).opacity(0.25), radius: 5, y: 3)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Soft rolling hills at the foot of the verse card.
-struct WaqarHills: Shape {
-    var phase: CGFloat = 0
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let w = rect.width, h = rect.height
-        path.move(to: CGPoint(x: 0, y: h * (0.55 - phase * 0.2)))
-        path.addCurve(to: CGPoint(x: w * 0.5, y: h * (0.4 + phase * 0.2)),
-                      control1: CGPoint(x: w * 0.15, y: h * 0.1), control2: CGPoint(x: w * 0.3, y: h * 0.7))
-        path.addCurve(to: CGPoint(x: w, y: h * 0.3),
-                      control1: CGPoint(x: w * 0.7, y: h * 0.1), control2: CGPoint(x: w * 0.85, y: h * 0.5))
-        path.addLine(to: CGPoint(x: w, y: h))
-        path.addLine(to: CGPoint(x: 0, y: h))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// The Quran tab's header art: an arch with two minarets, a dome and a palm in soft sepia that
-/// fades into the page (an original drawing). Drawn left-to-right; it is geometry.
-struct WaqarQuranHeroArt: View {
-    private typealias P = WaqarHorizonPalette
-
-    var body: some View {
-        Canvas { context, size in
-            let w = size.width, h = size.height
-            let ink = P.gold
-            // Two minarets (shaft, pointed cap, balcony) and a dome.
-            func minaret(x: CGFloat, top: CGFloat, width: CGFloat) -> Path {
-                var path = Path(CGRect(x: x, y: top, width: width, height: h - top))
-                path.move(to: CGPoint(x: x, y: top))
-                path.addLine(to: CGPoint(x: x + width / 2, y: top - width * 2))
-                path.addLine(to: CGPoint(x: x + width, y: top))
-                path.closeSubpath()
-                path.addRect(CGRect(x: x - width * 0.3, y: top + (h - top) * 0.25, width: width * 1.6, height: 3))
-                return path
-            }
-            context.fill(minaret(x: w * 0.5, top: h * 0.28, width: w * 0.045), with: .color(ink.opacity(0.28)))
-            context.fill(minaret(x: w * 0.64, top: h * 0.38, width: w * 0.04), with: .color(ink.opacity(0.28)))
-            var dome = Path()
-            dome.move(to: CGPoint(x: w * 0.3, y: h))
-            dome.addLine(to: CGPoint(x: w * 0.3, y: h * 0.7))
-            dome.addQuadCurve(to: CGPoint(x: w * 0.56, y: h * 0.7), control: CGPoint(x: w * 0.43, y: h * 0.42))
-            dome.addLine(to: CGPoint(x: w * 0.56, y: h))
-            dome.closeSubpath()
-            context.fill(dome, with: .color(ink.opacity(0.22)))
-            // A palm.
-            var trunk = Path()
-            trunk.move(to: CGPoint(x: w * 0.17, y: h))
-            trunk.addQuadCurve(to: CGPoint(x: w * 0.22, y: h * 0.52), control: CGPoint(x: w * 0.17, y: h * 0.75))
-            context.stroke(trunk, with: .color(ink.opacity(0.3)), lineWidth: 2.5)
-            let crown = CGPoint(x: w * 0.22, y: h * 0.52)
-            let leaves: [(CGFloat, CGFloat)] = [(-0.16, 0.08), (-0.12, -0.08), (0.02, -0.12), (0.14, -0.06), (0.17, 0.07)]
-            for (dx, dy) in leaves {
-                var leaf = Path()
-                leaf.move(to: crown)
-                leaf.addQuadCurve(to: CGPoint(x: crown.x + w * dx, y: crown.y + h * dy + h * 0.06),
-                                  control: CGPoint(x: crown.x + w * dx * 0.5, y: crown.y + h * dy - h * 0.04))
-                context.stroke(leaf, with: .color(ink.opacity(0.3)), lineWidth: 2)
-            }
-            // The arch framing it.
-            var arch = Path()
-            arch.move(to: CGPoint(x: w * 0.08, y: h))
-            arch.addLine(to: CGPoint(x: w * 0.08, y: h * 0.42))
-            arch.addQuadCurve(to: CGPoint(x: w * 0.92, y: h * 0.42), control: CGPoint(x: w * 0.5, y: -h * 0.25))
-            arch.addLine(to: CGPoint(x: w * 0.92, y: h))
-            context.stroke(arch, with: .color(ink.opacity(0.3)), lineWidth: 5)
-        }
-        .mask {
-            LinearGradient(colors: [.black, .black.opacity(0.6), .clear], startPoint: .leading, endPoint: .trailing)
-                .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-        }
-        .environment(\.layoutDirection, .leftToRight)
+        .clipShape(RoundedRectangle(cornerRadius: size * (isRound ? 0.5 : 0.25), style: isRound ? .circular : .continuous))
         .accessibilityHidden(true)
     }
 }

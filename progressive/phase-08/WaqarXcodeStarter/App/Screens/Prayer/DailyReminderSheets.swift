@@ -1,5 +1,6 @@
 import SwiftUI
 import WaqarPrayerCore
+import WaqarWords
 
 // MARK: - الورد اليومي
 
@@ -25,10 +26,10 @@ struct WirdReminderSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                ReminderSheetHeader(title: "الورد اليومي", subtitle: "تذكير كل يوم بقراءة وردك")
+                ReminderSheetHeader(title: tr("الورد اليومي"), subtitle: tr("تذكير كل يوم بقراءة وردك"))
                 VStack(spacing: 14) {
                     WirdSkyStrip(clock: clock, marks: marks)
-                    ReminderBigFigure(lead: marks?.relation(clock) ?? "التذكير الساعة",
+                    ReminderBigFigure(lead: marks?.relation(clock) ?? tr("التذكير الساعة"),
                                       figure: WirdDayMarks.clockText(clock),
                                       unit: WirdDayMarks.half(clock),
                                       value: clock, reduceMotion: reduceMotion)
@@ -37,7 +38,7 @@ struct WirdReminderSheet: View {
                                   if v % 60 == 0 { return WirdDayMarks.hourText(v / 60) }
                                   return v % 30 == 0 ? WirdDayMarks.clockText(v) : nil
                               },
-                              accessibilityName: "وقت التذكير",
+                              accessibilityName: tr("وقت التذكير"),
                               accessibilityText: { WirdDayMarks.clockText($0) + " " + WirdDayMarks.half($0) },
                               reduceMotion: reduceMotion)
                         .padding(.horizontal, -18)
@@ -49,8 +50,8 @@ struct WirdReminderSheet: View {
                 }
                 .opacity(isOn ? 1 : 0.35)
                 .allowsHitTesting(isOn)
-                ReminderSwitchRow(title: "التذكير القادم",
-                                  detail: ReminderWords.day(reminder, zone: zone) + " الساعة " + timeText,
+                ReminderSwitchRow(title: tr("التذكير القادم"),
+                                  detail: tr("{} الساعة {}", ReminderWords.day(reminder, zone: zone), timeText),
                                   isOn: isOn, toggle: toggle)
                 ReminderSaveButton(isOn: isOn, time: timeText, id: "notice.time.dailyQuran", action: save)
             }
@@ -61,7 +62,7 @@ struct WirdReminderSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(WaqarPalette.cream)
         .foregroundStyle(WaqarPalette.ink)
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -133,12 +134,12 @@ struct WirdDayMarks {
     }
 
     var events: [Event] {
-        [Event(name: "الفجر", minute: fajr, spoken: "أذان الفجر"),
-         Event(name: "الشروق", minute: sunrise, spoken: "الشروق"),
-         Event(name: "الظهر", minute: dhuhr, spoken: "أذان الظهر"),
-         Event(name: "العصر", minute: asr, spoken: "أذان العصر"),
-         Event(name: "المغرب", minute: maghrib, spoken: "أذان المغرب"),
-         Event(name: "العشاء", minute: isha, spoken: "أذان العشاء")]
+        [Event(name: tr("الفجر"), minute: fajr, spoken: tr("أذان {}", tr("الفجر"))),
+         Event(name: tr("الشروق"), minute: sunrise, spoken: tr("الشروق")),
+         Event(name: tr("الظهر"), minute: dhuhr, spoken: tr("أذان {}", tr("الظهر"))),
+         Event(name: tr("العصر"), minute: asr, spoken: tr("أذان {}", tr("العصر"))),
+         Event(name: tr("المغرب"), minute: maghrib, spoken: tr("أذان {}", tr("المغرب"))),
+         Event(name: tr("العشاء"), minute: isha, spoken: tr("أذان {}", tr("العشاء")))]
     }
 
     /// Midnight, each prayer and sunrise, midnight again.
@@ -157,22 +158,22 @@ struct WirdDayMarks {
     private static func round5(_ m: Int) -> Int { min(1435, Int((Double(m) / 5).rounded()) * 5) }
 
     var presets: [ReminderChoice] {
-        [ReminderChoice(label: "بعد الفجر", value: Self.round5(fajr + 30)),
-         ReminderChoice(label: "الضحى", value: Self.round5(sunrise + (dhuhr - sunrise) / 2)),
-         ReminderChoice(label: "بعد العصر", value: Self.round5(asr + 30)),
-         ReminderChoice(label: "بعد العشاء", value: Self.round5(isha + 30))]
+        [ReminderChoice(label: tr("بعد الفجر"), value: Self.round5(fajr + 30)),
+         ReminderChoice(label: tr("الضحى"), value: Self.round5(sunrise + (dhuhr - sunrise) / 2)),
+         ReminderChoice(label: tr("بعد العصر"), value: Self.round5(asr + 30)),
+         ReminderChoice(label: tr("بعد العشاء"), value: Self.round5(isha + 30))]
     }
 
     /// «مع أذان الظهر»، «بعد الشروق بساعة و25 دقيقة»، «قبل أذان المغرب بـ 20 دقيقة»، «قبل أذان الفجر بـ 3 ساعات».
     func relation(_ t: Int) -> String {
-        if let same = events.first(where: { $0.minute == t }) { return "مع " + same.spoken }
+        if let same = events.first(where: { $0.minute == t }) { return tr("مع {}", same.spoken) }
         guard let last = events.last(where: { $0.minute < t }) else {
-            return "قبل أذان الفجر " + ReminderWords.by(fajr - t)
+            return tr("قبل أذان الفجر {}", ReminderWords.by(fajr - t))
         }
         if let next = events.first(where: { $0.minute > t }), next.minute - t < t - last.minute, next.minute - t <= 60 {
-            return "قبل " + next.spoken + " " + ReminderWords.by(next.minute - t)
+            return tr("قبل {} {}", next.spoken, ReminderWords.by(next.minute - t))
         }
-        return "بعد " + last.spoken + " " + ReminderWords.by(t - last.minute)
+        return tr("بعد {} {}", last.spoken, ReminderWords.by(t - last.minute))
     }
 
     /// The day lit: between sunrise and maghrib.
@@ -215,11 +216,11 @@ struct WirdDayMarks {
         return String(format: "%d:%02d", hour, t % 60)
     }
 
-    static func half(_ t: Int) -> String { t % 1440 < 720 ? "ص" : "م" }
+    static func half(_ t: Int) -> String { WaqarArabic.half(hour: t % 1440 / 60) }
 
     static func hourText(_ hour: Int) -> String {
         let h = hour % 12 == 0 ? 12 : hour % 12
-        return "\(h) " + (hour % 24 < 12 ? "ص" : "م")
+        return "\(h) " + WaqarArabic.half(hour: hour % 24)
     }
 }
 
@@ -257,7 +258,7 @@ private struct WirdSkyStrip: View {
                     Capsule().fill(ReminderSky.cream.opacity(0.35))
                         .frame(width: w * 0.92, height: 2)
                         .position(x: w / 2, y: railY)
-                    ForEach(marks.events.filter { $0.name != "الشروق" }, id: \.minute) { event in
+                    ForEach(marks.events.filter { $0.minute != marks.sunrise }, id: \.minute) { event in
                         let ex = Self.x(marks.position(event.minute), w)
                         let now = abs(event.minute - clock) <= 30
                         Circle()
@@ -288,12 +289,12 @@ private struct WirdSkyStrip: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(marks?.relation(clock) ?? "اختر مدينتك عشان تظهر المواقيت")
+        .accessibilityLabel(marks?.relation(clock) ?? tr("اختر مدينتك عشان تظهر المواقيت"))
     }
 
-    /// The prototype counts from the right: 5% for the first midnight, 95% for the next.
+    /// The prototype counts from where reading begins: 5% for the first midnight, 95% for the next.
     private static func x(_ position: Double, _ width: CGFloat) -> CGFloat {
-        width * CGFloat(1 - (0.05 + position * 0.9))
+        width * ReminderSky.side(1 - (0.05 + position * 0.9))
     }
 }
 
@@ -319,26 +320,26 @@ struct LastThirdReminderSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
-                ReminderSheetHeader(title: "الثلث الأخير من الليل", subtitle: "تذكير كل ليلة بوقت القيام والدعاء")
+                ReminderSheetHeader(title: tr("الثلث الأخير من الليل"), subtitle: tr("تذكير كل ليلة بوقت القيام والدعاء"))
                 VStack(spacing: 14) {
                     LastThirdSkyStrip(minutes: minutes, night: night, zone: zone)
-                    ReminderBigFigure(lead: minutes == 0 ? "التذكير" : "بعد بداية الثلث الأخير بـ",
+                    ReminderBigFigure(lead: minutes == 0 ? tr("التذكير") : tr("بعد بداية الثلث الأخير بـ"),
                                       figure: minutes > 2 ? "\(minutes)" : nil,
-                                      unit: minutes == 0 ? "مع بدايته" : ReminderWords.minutesUnit(minutes),
+                                      unit: minutes == 0 ? tr("مع بدايته") : ReminderWords.minutesUnit(minutes),
                                       value: minutes, reduceMotion: reduceMotion)
                     BeadRuler(value: $minutes, centered: $centered, maximum: 120,
                               label: { $0 % 10 == 0 ? "\($0)" : nil },
-                              accessibilityName: "الدقائق بعد بداية الثلث الأخير",
+                              accessibilityName: tr("الدقائق بعد بداية الثلث الأخير"),
                               reduceMotion: reduceMotion)
                         .padding(.horizontal, -18)
-                    ReminderQuickChoices(options: Self.quick.map { ReminderChoice(label: $0 == 0 ? "مع بدايته" : "\($0) د", value: $0) },
+                    ReminderQuickChoices(options: Self.quick.map { ReminderChoice(label: $0 == 0 ? tr("مع بدايته") : tr("{} د", $0), value: $0) },
                                          selected: minutes) { value in
                         withAnimation(reduceMotion ? nil : .snappy) { centered = value }
                     }
                 }
                 .opacity(isOn ? 1 : 0.35)
                 .allowsHitTesting(isOn)
-                ReminderSwitchRow(title: "يجيك التذكير", detail: whenText, isOn: isOn) {
+                ReminderSwitchRow(title: tr("يجيك التذكير"), detail: whenText, isOn: isOn) {
                     session.toggleNotice(.lastThird)
                 }
                 ReminderSaveButton(isOn: isOn, time: reminder.map { WaqarDates.time($0, timeZone: zone) },
@@ -351,7 +352,7 @@ struct LastThirdReminderSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(WaqarPalette.cream)
         .foregroundStyle(WaqarPalette.ink)
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -377,8 +378,8 @@ struct LastThirdReminderSheet: View {
 
     private var whenText: String? {
         guard let night, let reminder else { return nil }
-        return ReminderWords.day(reminder, zone: zone, tonight: true) + " الساعة "
-            + WaqarDates.time(reminder, timeZone: zone) + " · يبدأ الثلث " + WaqarDates.time(night.start, timeZone: zone)
+        return tr("{} الساعة {} · يبدأ الثلث {}", ReminderWords.day(reminder, zone: zone, tonight: true),
+                  WaqarDates.time(reminder, timeZone: zone), WaqarDates.time(night.start, timeZone: zone))
     }
 
     private func save() {
@@ -410,8 +411,8 @@ private struct LastThirdSkyStrip: View {
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
             let railY = h - 39
-            // From the right: maghrib at 5%, the thirds' cuts at 35% and 65%, fajr at 95%.
-            let x = { (fromRight: Double) -> CGFloat in w * CGFloat(1 - fromRight) }
+            // From where reading begins: maghrib at 5%, the thirds' cuts at 35% and 65%, fajr at 95%.
+            let x = { (fromStart: Double) -> CGFloat in w * ReminderSky.side(1 - fromStart) }
             let pinX = x(0.65 + 0.3 * progress)
             ZStack(alignment: .topLeading) {
                 LinearGradient(stops: ReminderSky.stops([0x0A1028, 0x1A2046, 0x2C2C56, 0x423A62],
@@ -422,17 +423,17 @@ private struct LastThirdSkyStrip: View {
                                        .init(color: Color(hex: 0xFFECBE).opacity(0.10), location: 0.55),
                                        .init(color: Color(hex: 0xFFE2AA).opacity(0.22), location: 1)],
                                startPoint: .top, endPoint: .bottom)
-                    .overlay(alignment: .leading) { Rectangle().fill(Color(hex: 0xFFECBE).opacity(0.12)).frame(width: 1) }
-                    .overlay(alignment: .trailing) { Rectangle().fill(Color(hex: 0xFFECBE).opacity(0.35)).frame(width: 1) }
+                    .overlay(alignment: WaqarWords.isRightToLeft ? .leading : .trailing) { Rectangle().fill(Color(hex: 0xFFECBE).opacity(0.12)).frame(width: 1) }
+                    .overlay(alignment: WaqarWords.isRightToLeft ? .trailing : .leading) { Rectangle().fill(Color(hex: 0xFFECBE).opacity(0.35)).frame(width: 1) }
                     .frame(width: w * 0.3)
-                    .offset(x: w * 0.05)
-                ReminderSky.moon().position(x: x(0.12) - 11, y: 25)
+                    .offset(x: min(x(0.65), x(0.95)))
+                ReminderSky.moon().position(x: x(0.12) + ReminderSky.inward * 11, y: 25)
                 ReminderSky.land(w: w, h: h)
                 ReminderSky.rail(from: x(0.95), to: x(0.05), litFrom: pinX, litTo: x(0.65), y: railY)
                 ForEach([0.35, 0.65], id: \.self) { cut in
                     Capsule().fill(ReminderSky.cream.opacity(0.7)).frame(width: 2, height: 12).position(x: x(cut), y: railY)
                 }
-                ForEach(Array(["الأول", "الثاني", "الأخير"].enumerated()), id: \.offset) { index, name in
+                ForEach(Array([tr("الأول"), tr("الثاني"), tr("الأخير")].enumerated()), id: \.offset) { index, name in
                     let at = 0.2 + 0.3 * Double(index)
                     let last = index == 2
                     Text(name)
@@ -443,20 +444,21 @@ private struct LastThirdSkyStrip: View {
                 }
                 ReminderSky.ring.position(x: x(0.05), y: railY)
                 ReminderSky.ring.position(x: x(0.95), y: railY)
-                ReminderSky.endLabel("المغرب", clock(night?.maghrib))
-                    .frame(width: w * 0.46, alignment: .trailing)
-                    .position(x: w * (1 - 0.04 - 0.23), y: h - 15)
-                ReminderSky.endLabel("الفجر", clock(night?.fajr))
-                    .frame(width: w * 0.46, alignment: .leading)
-                    .position(x: w * (0.04 + 0.23), y: h - 15)
+                ReminderSky.endLabel(tr("المغرب"), clock(night?.maghrib))
+                    .frame(width: w * 0.46, alignment: WaqarWords.isRightToLeft ? .trailing : .leading)
+                    .position(x: x(0.27), y: h - 15)
+                ReminderSky.endLabel(tr("الفجر"), clock(night?.fajr))
+                    .frame(width: w * 0.46, alignment: WaqarWords.isRightToLeft ? .leading : .trailing)
+                    .position(x: x(0.73), y: h - 15)
                 ReminderSky.pin(at: pinX, railY: railY, width: w,
                                 time: clock(night.map { $0.start.addingTimeInterval(TimeInterval(minutes * 60)) }))
                 if let left = leftText {
                     Text(left)
                         .font(.caption)
                         .foregroundStyle(ReminderSky.cream.opacity(0.8))
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .padding(.top, 10).padding(.leading, 14)
+                        .environment(\.layoutDirection, .waqar)
+                        .padding(.top, 10).padding(.horizontal, 14)
+                        .frame(maxWidth: .infinity, alignment: WaqarWords.isRightToLeft ? .leading : .trailing)
                 }
             }
             .animation(.snappy(duration: 0.2), value: minutes)
@@ -473,12 +475,12 @@ private struct LastThirdSkyStrip: View {
     /// «قبل الفجر بـ 3 ساعات و58 دقيقة».
     private var leftText: String? {
         guard night != nil else { return nil }
-        return "قبل الفجر " + ReminderWords.by(max(0, Int(third.rounded()) - minutes))
+        return tr("قبل الفجر {}", ReminderWords.by(max(0, Int(third.rounded()) - minutes)))
     }
 
     private var accessibilityText: String {
-        guard let night else { return "اختر مدينتك عشان تظهر المواقيت" }
-        return "المغرب " + clock(night.maghrib) + "، يبدأ الثلث الأخير " + clock(night.start) + "، الفجر "
-            + clock(night.fajr) + (leftText.map { "، " + $0 } ?? "")
+        guard let night else { return tr("اختر مدينتك عشان تظهر المواقيت") }
+        return tr("المغرب {}، يبدأ الثلث الأخير {}، الفجر {}", clock(night.maghrib), clock(night.start), clock(night.fajr))
+            + (leftText.map { tr("، ") + $0 } ?? "")
     }
 }

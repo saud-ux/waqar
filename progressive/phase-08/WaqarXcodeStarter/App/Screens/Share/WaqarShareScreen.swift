@@ -1,161 +1,155 @@
 import SwiftUI
 import UIKit
 import WaqarPresentationCore
+import WaqarWords
 
-/// «بطاقات للمشاركة» in More (owner, 2026-11-21, D101, layout «ب» D106): a large card with today's
-/// text, one panel under it at a time («القالب · النص · الخط», the template first), and the share buttons
-/// at the bottom while the card is in sight; once it scrolls away they fold into one «مشاركة» button in
-/// the card's colour (D172). The last template and font are remembered, so a returning user shares in one tap.
+/// «بطاقات للمشاركة» (owner, 2026-12-20/21, D224: design 45 «ب» without the tab bar, as on Android): the kinds,
+/// a strip with every text of the kind in full, the card swiped sideways over the backgrounds of one group,
+/// «ثيمات وقار» / «ثيمات عامة» kept apart with «الخط والشعار» beside them, and the share buttons fixed at the
+/// bottom. «الخط والشعار» takes the place of the lists and the buttons, so the card moves up and stays whole;
+/// «تم» brings them back. The tab bar is hidden here, as on the Umrah page. The last background, font, size and
+/// additions are remembered. A text handed in (any dhikr from the adhkar page) comes first in its strip.
 struct WaqarShareScreen: View {
-    enum Panel: String, CaseIterable, Identifiable {
-        case template, text, font, recent
-        var id: String { rawValue }
-        var title: String {
-            switch self {
-            case .text: return "النص"
-            case .template: return "القالب"
-            case .font: return "الخط"
-            case .recent: return "الأخيرة"
-            }
-        }
-    }
-
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
-    @EnvironmentObject private var router: WaqarRouter
-    @EnvironmentObject private var listening: WaqarListening
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage(WaqarShareFont.storageKey) private var fontChoice = WaqarShareFont.system.rawValue
     @AppStorage("waqar.share.template") private var templateID = WaqarShareTemplates.available.first?.id ?? ""
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
-    /// «أضف للبطاقة» (D120): the logo and the name are off until the user adds them.
+    /// «شعار وقار» and «اسم وقار» (D120): off until the user adds them.
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
     @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
+    @AppStorage(WaqarShareLook.fridayNoteKey) private var fridayNote = true
+    @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
+
     @State private var kind: WaqarShareKind
-    @State private var offset = 0
-    /// The template is what the owner cares about most (2026-11-21, D107), so it opens first.
-    @State private var panel: Panel = .template
-    @State private var group: WaqarShareTemplate.Group = .waqar
+    /// The text's place in the strip; nil until one is picked, which shows the text of the day.
+    @State private var index: Int?
+    /// A text that is not in the app's own lists, or one handed in when the page opened: the first in the
+    /// strip of `extraKind`.
+    @State private var extra: WaqarShareItem?
+    @State private var extraKind: WaqarShareKind
+    /// The strip shows the last shared cards instead of the texts (D109).
+    @State private var showsRecent = false
+    /// «الخط والشعار» is open in place of the lists and the share buttons.
+    @State private var tools = false
+    /// The text's place on the card (D143), kept for this visit.
+    @State private var textShift: CGFloat = 0
+    @State private var liveShift: CGFloat = 0
+    /// The direction a drag on the card took in its first 10 points (D171), kept for the whole drag.
+    @State private var dragAxis: Axis?
+    @State private var dragStart: CGPoint?
+    /// The text was dragged once, so the words that explain it are not needed any more.
+    @State private var dragged = false
+    /// The background in the middle of the carousel.
+    @State private var centered: String?
     @State private var sheetImage: WaqarSheetImage?
     @State private var notice: String?
-    /// The text's place on the card (D143): dragged up or down on the preview, kept for this visit.
-    @State private var textShift: CGFloat = 0
-    @GestureState private var liveShift: CGFloat = 0
-    /// True from the moment a finger touches the card until it lifts (D171): the page does not
-    /// scroll meanwhile, so it can no longer take a text drag over half way and leave the text stuck.
-    @GestureState private var touchingCard = false
-    /// D172: the card has scrolled (almost) out of sight, so the share buttons fold into one button.
-    @State private var cardAway = false
-    /// D172: the folded button was tapped, so the share buttons show again until one is used.
-    @State private var peek = false
-    /// The direction a drag on the card took in its first 10 points (D171), kept for the whole drag:
-    /// up/down moves the text, sideways changes it. Nil between drags.
-    @State private var dragAxis: Axis?
-    private static let previewWidth: CGFloat = 196
-    private static var previewHeight: CGFloat { previewWidth * 16 / 9 }
-    private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
+    /// D186: bumped when the owner's backgrounds change, so the carousel redraws with them.
+    @State private var remoteRevision = 0
+
     private typealias P = WaqarHorizonPalette
 
-    /// A text chosen elsewhere (the dhikr on the adhkar page), shown until another text is picked.
-    @State private var pinned: WaqarShareItem?
-
+    /// `pinned` is the hook for the adhkar page (D112, D224): any dhikr, shown first in the strip of `initialKind`.
     init(initialKind: WaqarShareKind = .ayah, pinned: WaqarShareItem? = nil) {
         _kind = State(initialValue: initialKind)
-        _pinned = State(initialValue: pinned)
+        _extra = State(initialValue: pinned)
+        _extraKind = State(initialValue: initialKind)
+        _index = State(initialValue: pinned == nil ? nil : 0)
     }
 
-    /// D186: bumped when the owner's backgrounds change, so the list redraws with them.
-    @State private var remoteRevision = 0
     private var templates: [WaqarShareTemplate] { _ = remoteRevision; return WaqarShareTemplates.available }
+    private var template: WaqarShareTemplate? { templates.first { $0.id == templateID } ?? templates.first }
     private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
-    private var template: WaqarShareTemplate? { templates.first { $0.id == templateID } ?? templates.first }
-    private var items: [WaqarShareItem] {
+    private var size: CGFloat { WaqarShareLook.size(textSize) }
+    private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
+    private var isDark: Bool { colorScheme == .dark }
+
+    private func own(_ kind: WaqarShareKind) -> [WaqarShareItem] {
         WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
     }
-    private var position: (index: Int, count: Int)? {
-        let count = items.count
-        guard count > 0 else { return nil }
-        let start = WaqarShareContent.todayIndex(count: count, now: .now, timeZone: session.currentTimeZone)
-        return (((start + offset) % count + count) % count, count)
+
+    /// The texts of `kind`, with the handed-in one first.
+    private func strip(for kind: WaqarShareKind) -> [WaqarShareItem] {
+        let list = own(kind)
+        guard let extra, extraKind == kind else { return list }
+        return [extra] + list.filter { $0 != extra }
     }
-    private var item: WaqarShareItem? { pinned ?? position.map { items[$0.index] } }
+
+    private func chosen(in list: [WaqarShareItem]) -> Int? {
+        guard !list.isEmpty else { return nil }
+        if let index, list.indices.contains(index) { return index }
+        let extras = extra != nil && extraKind == kind ? 1 : 0
+        let count = list.count - extras
+        guard count > 0 else { return 0 }
+        return extras + WaqarShareContent.todayIndex(count: count, now: .now, timeZone: session.currentTimeZone)
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if let template, let item {
-                    preview(template: template, item: item)
-                    brandToggles
-                    Picker("الخيارات", selection: $panel) {
-                        ForEach(panels) { Text($0.title).tag($0) }
+        let list = strip(for: kind)
+        let at = chosen(in: list)
+        VStack(spacing: 0) {
+            if let template, let at {
+                let item = list[at]
+                if !tools {
+                    VStack(spacing: 8) {
+                        kinds
+                        if showsRecent && !recentCards.isEmpty { recentStrip } else { textStrip(list, at: at) }
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("share.panel")
-                    switch panel {
-                    case .template: templatePanel(item: item)
-                    case .text: textPanel
-                    case .font: fontPanel(isQuran: item.isQuran)
-                    case .recent: recentPanel
-                    }
-                } else {
-                    Text(templates.isEmpty ? "القوالب تحت المراجعة، وبتتوفر قريبًا." : "المحتوى غير متاح الآن.")
-                        .font(.subheadline)
-                        .foregroundStyle(P.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 40)
+                    .padding(.top, 4)
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            // D177: while the buttons are folded, the page keeps their room at the bottom, so it can
-            // still scroll as far as before and the fold never pulls the page back by itself.
-            .padding(.bottom, cardAway ? Self.dockRoom : 0)
-        }
-        .coordinateSpace(name: Self.scrollSpace)
-        .scrollDisabled(touchingCard)
-        .onChange(of: touchingCard) { _, touching in if !touching { dragAxis = nil } }
-        .overlay {
-            // D172: while the buttons are open from the folded button, a tap on the page folds them.
-            if peek && cardAway {
-                Color.black.opacity(0.001)
-                    .onTapGesture { withAnimation(Self.fold) { peek = false } }
-                    .accessibilityHidden(true)
-            }
-        }
-        .overlay(alignment: .bottomLeading) {
-            if let card = foldedCard, !usesTabAccessory {
-                WaqarShareFloatingButton(card: card) { withAnimation(Self.fold) { peek = true } }
-                    .padding(.leading, 16)
-                    .padding(.bottom, 12)
-                    .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
-            }
-        }
-        .background(P.page.ignoresSafeArea())
-        .navigationTitle("بطاقات للمشاركة")
-        .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) {
-            if let template, let item, !cardAway || peek {
-                dock(template: template, item: item)
+                carousel(item: item, chosen: template)
+                if tools {
+                    toolsPanel(item: item)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 8) {
+                            groupSwitch(template.group)
+                            toolsButton
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        dock(template: template, item: item)
+                    }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            } else {
+                Text(templates.isEmpty ? tr("القوالب تحت المراجعة، وبتتوفر قريبًا.") : tr("المحتوى غير متاح الآن."))
+                    .font(.subheadline)
+                    .foregroundStyle(P.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+                Spacer(minLength: 0)
             }
         }
-        .onAppear {
-            if let template { group = template.group }
-            router.shareCardAccessory = tabAccessoryCard
+        // The lists are for choosing: their words grow with the phone's text size only so far, and leave the
+        // room to the card.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(P.page.ignoresSafeArea())
+        .navigationTitle(tr("بطاقات للمشاركة"))
+        .navigationBarTitleDisplayMode(.inline)
+        // «تم» closes the tools first; then the back button is there again.
+        .navigationBarBackButtonHidden(tools)
+        // Owner, 2026-12-20: «بدون القائمة», like the Umrah page.
+        .toolbar(.hidden, for: .tabBar)
+        .onAppear { if centered == nil { centered = template?.id } }
+        .onChange(of: centered) { _, id in
+            liveShift = 0
+            dragAxis = nil
+            guard let id, id != templateID, templates.contains(where: { $0.id == id }) else { return }
+            templateID = id
+            textShift = 0
         }
-        .onDisappear { router.shareCardAccessory = nil }
-        // D172: the folded button's colour is read from the photo in the background, ahead of time.
-        .task(id: templateID) { if let template { await WaqarShareTint.prepare(template) } }
+        .onChange(of: brand) { _, new in textShift = WaqarShareCard.clampedShift(textShift, brand: new) }
         .task {
             if await WaqarRemoteBackgrounds.refresh() {
                 WaqarShareTemplates.reloadRemote()
                 remoteRevision += 1
             }
         }
-        .onChange(of: tabAccessoryCard) { _, card in router.shareCardAccessory = card }
-        .onChange(of: router.shareCardPeek) { withAnimation(Self.fold) { peek = true } }
-        .onChange(of: kind) { offset = 0; pinned = nil }
-        .onChange(of: offset) { pinned = nil }
         .sheet(item: $sheetImage) { WaqarActivitySheet(image: $0.image).ignoresSafeArea() }
         .overlay(alignment: .bottom) {
             if let notice {
@@ -164,300 +158,133 @@ struct WaqarShareScreen: View {
                     .foregroundStyle(P.onAccent)
                     .padding(.horizontal, 18).padding(.vertical, 10)
                     .background(P.accent, in: Capsule())
-                    .padding(.bottom, 90)
+                    .padding(.bottom, 96)
                     .transition(.opacity)
                     .accessibilityIdentifier("share.notice")
             }
         }
     }
 
-    // MARK: - Card
+    private static let glide = Animation.timingCurve(0.2, 0.8, 0.3, 1, duration: 0.28)
 
-    /// Swipe the card sideways for the next or previous text; drag up or down to move the text
-    /// itself (owner, 2026-11-26, D143). The shared image uses the same place.
-    private func preview(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
-        VStack(spacing: 8) {
-            WaqarShareCard(template: template, item: item, kind: kind, width: Self.previewWidth,
-                           textFont: shareFont, brand: brand, textShift: shownShift)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                // Only the card itself takes the drag (owner, 2026-11-28, D156): the empty sides of
-                // the row scroll the page like everywhere else.
-                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(color: P.shadow.opacity(0.22), radius: 16, y: 8)
-                .gesture(
-                    // D171: the drag starts on touch, so the page stops scrolling before it can take
-                    // the drag; its direction is fixed once, so a slanted start never freezes the text.
-                    DragGesture(minimumDistance: 0)
-                        .updating($touchingCard) { _, touching, _ in touching = true }
-                        .updating($liveShift) { drag, state, _ in
-                            let t = drag.translation
-                            if (dragAxis ?? Self.axis(of: t)) == .vertical { state = t.height / Self.previewHeight }
-                        }
-                        .onChanged { drag in
-                            if dragAxis == nil { dragAxis = Self.axis(of: drag.translation) }
-                        }
-                        .onEnded { drag in
-                            let t = drag.translation
-                            switch dragAxis ?? Self.axis(of: t) {
-                            case .vertical:
-                                textShift = WaqarShareCard.clampedShift(textShift + t.height / Self.previewHeight, brand: brand)
-                            case .horizontal:
-                                if t.width < -40 { offset += 1 } else if t.width > 40 { offset -= 1 }
-                            case nil:
-                                break
-                            }
-                            dragAxis = nil
-                        }
-                )
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(item.text)
-                .accessibilityIdentifier("share.preview")
-                .accessibilityAction(named: "النص التالي") { offset += 1 }
-                .accessibilityAction(named: "النص السابق") { offset -= 1 }
-                .accessibilityAction(named: "رفع النص") { moveText(by: -0.05) }
-                .accessibilityAction(named: "إنزال النص") { moveText(by: 0.05) }
-                .frame(maxWidth: .infinity)
-                // D177: how far the card has scrolled up, as a share of its height. The buttons fold once
-                // a quarter of it has gone (the page is often too short to scroll the card out of sight,
-                // which D172 waited for), and unfold only when the card is back near the top.
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    let frame = proxy.frame(in: .named(Self.scrollSpace))
-                    return frame.height > 0 ? -frame.minY / frame.height : 0
-                } action: { scrolled in
-                    let away = cardAway ? scrolled > 0.06 : scrolled > 0.25
-                    guard away != cardAway else { return }
-                    withAnimation(Self.fold) {
-                        cardAway = away
-                        if !away { peek = false }
-                    }
-                }
-            HStack(spacing: 8) {
-                Text("اسحب النص لفوق أو لتحت")
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                if abs(textShift) > 0.005 {
-                    Button("إرجاعه للوسط") {
-                        withAnimation(.easeInOut(duration: 0.2)) { textShift = 0 }
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(P.accent)
-                    .accessibilityIdentifier("share.textCenter")
-                }
-            }
+    // MARK: - The texts
+
+    /// In the order of the approved design, one short word each.
+    private static let kindOrder: [WaqarShareKind] = [.ayah, .dua, .dhikr, .friday]
+
+    private func shortTitle(_ kind: WaqarShareKind) -> String {
+        switch kind {
+        case .ayah: return tr("آية")
+        case .friday: return tr("الجمعة")
+        default: return kind.title
         }
     }
 
-    /// The direction of a drag once it has gone 10 points; nil before that.
-    private static func axis(of t: CGSize) -> Axis? {
-        guard max(abs(t.width), abs(t.height)) >= 10 else { return nil }
-        return abs(t.height) > abs(t.width) ? .vertical : .horizontal
+    private var kinds: some View {
+        HStack(spacing: 6) {
+            ForEach(Self.kindOrder) { option in
+                let on = option == kind && !showsRecent
+                Button { choose(option) } label: {
+                    Text(shortTitle(option))
+                        .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(on ? P.onAccent : P.ink)
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(on ? P.accent : P.card, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("share.kind." + option.rawValue)
+            }
+            // «الأخيرة» appears once something has been shared (D109).
+            if !recent.isEmpty {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { showsRecent = true }
+                } label: {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(showsRecent ? P.onAccent : P.muted)
+                        .frame(width: 44, height: 44)
+                        .background(showsRecent ? P.accent : P.card, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("الأخيرة"))
+                .accessibilityAddTraits(showsRecent ? .isSelected : [])
+                .accessibilityIdentifier("share.recent")
+            }
+        }
+        .padding(.horizontal, 16)
     }
 
-    /// D177: the scroll view's own space, so the card's position is measured against what is on screen.
-    private static let scrollSpace = "share.scroll"
-    /// D177: about the height of the share buttons' row.
-    private static let dockRoom: CGFloat = 104
-
-    /// D172: the spring of folding and unfolding the share buttons.
-    private static let fold = Animation.spring(duration: 0.45, bounce: 0.22)
-
-    /// D172: the system tab bar accessory carries the folded button on iOS 26.1 and later, unless
-    /// the recitation player holds it; then the button floats on the page instead.
-    private var usesTabAccessory: Bool { WaqarTabAccessory.isAvailable && listening.currentTrack == nil }
-
-    /// The folded button, while the card is away and the buttons are not open.
-    private var foldedCard: WaqarShareCardAccessory? {
-        guard cardAway, !peek, let template, let item else { return nil }
-        return WaqarShareCardAccessory(template: template, item: item, kind: kind)
-    }
-
-    private var tabAccessoryCard: WaqarShareCardAccessory? { usesTabAccessory ? foldedCard : nil }
-
-    private func moveText(by step: CGFloat) {
+    private func choose(_ new: WaqarShareKind) {
         withAnimation(.easeInOut(duration: 0.2)) {
-            textShift = WaqarShareCard.clampedShift(textShift + step, brand: brand)
-        }
-    }
-
-    // MARK: - «أضف للبطاقة»
-
-    /// Two independent choices under the card (D120): the logo, the name, both (stacked), or neither.
-    private var brandToggles: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("أضف للبطاقة")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(P.muted)
-            HStack(spacing: 8) {
-                brandToggle(isOn: $brandLogo, title: "شعار وقار", id: "share.brand.logo") {
-                    Image("WaqarAppIconSmall")
-                        .resizable()
-                        .frame(width: 30, height: 30)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                brandToggle(isOn: $brandName, title: "اسم وقار", id: "share.brand.name") {
-                    Text("وقار")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(P.accent)
-                        .frame(width: 30, height: 30)
-                        .background(P.chip, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .waqarHorizonCard(radius: 18)
-    }
-
-    private func brandToggle<Icon: View>(isOn: Binding<Bool>, title: String, id: String,
-                                         @ViewBuilder icon: () -> Icon) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.25)) { isOn.wrappedValue.toggle() }
-        } label: {
-            HStack(spacing: 10) {
-                icon().accessibilityHidden(true)
-                // No description line under the title (owner, 2026-11-27, D150).
-                Text(title).font(.subheadline.weight(.semibold))
-                Spacer(minLength: 4)
-                Image(systemName: isOn.wrappedValue ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isOn.wrappedValue ? P.accent : P.muted.opacity(0.5))
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(P.ink)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity)
-            .background(P.page, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isOn.wrappedValue ? P.accent : P.muted.opacity(0.25), lineWidth: 1.5)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityValue(isOn.wrappedValue ? "مضاف" : "غير مضاف")
-        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
-        .accessibilityIdentifier(id)
-    }
-
-    // MARK: - Panels
-
-    private var textPanel: some View {
-        VStack(spacing: 12) {
-            Picker("نوع البطاقة", selection: $kind) {
-                ForEach(WaqarShareKind.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("share.kind")
-            HStack {
-                stepButton("chevron.right", label: "النص السابق") { offset -= 1 }
-                Spacer()
-                if let position {
-                    Text("النص \(WaqarArabic.digits(position.index + 1)) من \(WaqarArabic.digits(position.count))")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(P.muted)
-                }
-                Spacer()
-                stepButton("chevron.left", label: "النص التالي") { offset += 1 }
+            showsRecent = false
+            if new != kind {
+                kind = new
+                index = nil
+                textShift = 0
             }
         }
     }
 
-    private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .frame(width: 44, height: 44)
-                .background(P.chip, in: Circle())
+    private func pick(_ offset: Int) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            index = offset
+            textShift = 0
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(P.ink)
-        .accessibilityLabel(label)
     }
 
-    /// The groups this build has templates for.
-    private var groups: [WaqarShareTemplate.Group] {
-        WaqarShareTemplate.Group.allCases.filter { g in templates.contains { $0.group == g } }
+    /// The next or the previous text of the strip (VoiceOver).
+    private func step(_ by: Int) {
+        let list = strip(for: kind)
+        guard let at = chosen(in: list), !list.isEmpty else { return }
+        pick(((at + by) % list.count + list.count) % list.count)
     }
 
-    /// D103: «ثيم وقار» (the owner's designs) and «صور عامة» (photos), one strip at a time.
-    private func templatePanel(item: WaqarShareItem) -> some View {
-        let shown = groups.contains(group) ? group : (groups.first ?? .photos)
-        return VStack(spacing: 10) {
-            if groups.count > 1 {
-                Picker("القوالب", selection: $group) {
-                    ForEach(groups) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("share.group")
-            }
+    /// Every text of the kind, each whole on two lines (owner, 2026-12-20): never cut, never with dots.
+    private func textStrip(_ list: [WaqarShareItem], at: Int) -> some View {
+        ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(templates.filter { $0.group == shown }) { option in
-                        Button { templateID = option.id } label: {
-                            WaqarShareCard(template: option, item: item, kind: kind, width: 74, textFont: shareFont, brand: brand,
-                                           textShift: textShift)
-                                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                        .stroke(P.accent, lineWidth: option.id == template?.id ? 2.5 : 0)
-                                        .padding(-3)
-                                }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(option.name)
-                        .accessibilityAddTraits(option.id == template?.id ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 6)
-            }
-            .accessibilityIdentifier("share.templates")
-        }
-    }
-
-    /// D102: the typeface for duas and adhkar, each name written in its own font. Ayat keep the
-    /// mushaf font, so with an ayah the chips are dimmed and say why.
-    private func fontPanel(isQuran: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if isQuran {
-                Text("الآيات بخط المصحف دايمًا. الخط اللي تختاره يطلع مع الأدعية والأذكار.")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(P.muted)
-                    .padding(.horizontal, 6)
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(WaqarShareFont.allCases) { option in
-                        let selected = option == shareFont
-                        Button { fontChoice = option.rawValue } label: {
-                            Text(option.title)
-                                .font(option.font(size: 17))
+                LazyHStack(spacing: 9) {
+                    ForEach(Array(list.enumerated()), id: \.offset) { offset, entry in
+                        let on = offset == at
+                        Button { pick(offset) } label: {
+                            WaqarShareTile(item: entry)
                                 .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .foregroundStyle(selected ? P.onAccent : P.ink)
-                                .background(selected ? P.accent : P.card, in: Capsule())
+                                .frame(minHeight: 74)
+                                .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .overlay {
+                                    if on {
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            .strokeBorder(P.accent, lineWidth: 2.5)
+                                    }
+                                }
+                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                        .accessibilityIdentifier("share.font." + option.rawValue)
+                        .id(offset)
+                        .accessibilityLabel(entry.text)
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 2)
             }
-            .disabled(isQuran)
-            .opacity(isQuran ? 0.45 : 1)
-            .accessibilityIdentifier("share.fonts")
+            // The chosen text in the middle, when the kind or the text changes.
+            .task(id: "\(kind.rawValue)|\(at)|\(list.count)") {
+                withAnimation(.easeInOut(duration: 0.25)) { reader.scrollTo(at, anchor: .center) }
+            }
         }
+        .accessibilityIdentifier("share.texts")
     }
 
     // MARK: - Recent (D109)
 
     private var recent: [WaqarRecentShare] { WaqarRecentShares.decode(recentRaw) }
-
-    /// «الأخيرة» appears once something has been shared.
-    private var panels: [Panel] { recent.isEmpty ? [.template, .text, .font] : Panel.allCases }
 
     private struct RecentCard: Identifiable {
         let share: WaqarRecentShare
@@ -471,142 +298,472 @@ struct WaqarShareScreen: View {
     private var recentCards: [RecentCard] {
         recent.compactMap { share in
             guard let kind = WaqarShareKind(rawValue: share.kind),
-                  let item = WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
-                    .first(where: { $0.id == share.itemID })
+                  let item = own(kind).first(where: { $0.id == share.itemID })
                     ?? share.text.map({ WaqarShareItem(id: share.itemID, text: $0, reference: nil, isQuran: false) }),
                   let template = templates.first(where: { $0.id == share.templateID }) else { return nil }
             return RecentCard(share: share, kind: kind, item: item, template: template)
         }
     }
 
-    private var recentPanel: some View {
+    private var recentStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
+            LazyHStack(spacing: 9) {
                 ForEach(recentCards) { entry in
-                    Button { restore(entry.share, kind: entry.kind) } label: {
-                        WaqarShareCard(template: entry.template, item: entry.item, kind: entry.kind, width: 74,
-                                       textFont: WaqarShareFont(rawValue: entry.share.font) ?? .system, brand: brand)
-                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    Button { restore(entry) } label: {
+                        HStack(spacing: 10) {
+                            WaqarShareCard(template: entry.template, item: entry.item, kind: entry.kind, width: 34,
+                                           textFont: WaqarShareFont(rawValue: entry.share.font) ?? .system, brand: brand,
+                                           size: size, note: fridayNote)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            WaqarShareTile(item: entry.item)
+                        }
+                        .padding(.leading, 8)
+                        .padding(.trailing, 14)
+                        .frame(minHeight: 74)
+                        .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(entry.item.text)
                 }
             }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 2)
         }
-        .accessibilityIdentifier("share.recent")
+        .accessibilityIdentifier("share.recentCards")
     }
 
-    /// Puts the card back exactly: its kind, text, template and font.
-    private func restore(_ share: WaqarRecentShare, kind newKind: WaqarShareKind) {
-        let list = WaqarShareContent.items(for: newKind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
-        guard let target = list.firstIndex(where: { $0.id == share.itemID }) else {
-            // A dhikr shared from the adhkar page: show its saved text again.
-            guard let text = share.text else { return }
-            kind = newKind
-            templateID = share.templateID
-            fontChoice = share.font
-            if let template { group = template.group }
-            DispatchQueue.main.async {
-                pinned = WaqarShareItem(id: share.itemID, text: text, reference: nil, isQuran: false)
+    /// Puts the card back exactly: its kind, text, background and font.
+    private func restore(_ entry: RecentCard) {
+        templateID = entry.template.id
+        centered = entry.template.id
+        fontChoice = entry.share.font
+        withAnimation(.easeInOut(duration: 0.2)) {
+            kind = entry.kind
+            showsRecent = false
+            textShift = 0
+            if !own(entry.kind).contains(entry.item) {
+                extra = entry.item
+                extraKind = entry.kind
             }
-            return
+            index = strip(for: entry.kind).firstIndex(of: entry.item)
         }
-        let start = WaqarShareContent.todayIndex(count: list.count, now: .now, timeZone: session.currentTimeZone)
-        kind = newKind
-        templateID = share.templateID
-        fontChoice = share.font
-        if let template { group = template.group }
-        // After `.onChange(of: kind)` has reset the offset.
-        DispatchQueue.main.async { offset = target - start }
     }
 
     private func remember(_ item: WaqarShareItem, template: WaqarShareTemplate) {
         let share = WaqarRecentShare(kind: kind.rawValue, itemID: item.id, templateID: template.id, font: shareFont.rawValue,
-                                     text: pinned == nil ? nil : item.text)
+                                     text: item == extra ? item.text : nil)
         recentRaw = WaqarRecentShares.encode(WaqarRecentShares.adding(share, to: recent))
+    }
+
+    // MARK: - The card
+
+    /// The backgrounds of the chosen group, swiped sideways; the one in the middle is the chosen one, and its
+    /// text is dragged up or down (D143). The card is as large as its room allows, up to the design's size.
+    private func carousel(item: WaqarShareItem, chosen: WaqarShareTemplate) -> some View {
+        GeometryReader { proxy in
+            let hint: CGFloat = tools ? 0 : 24
+            let above: CGFloat = 8
+            let below: CGFloat = 14
+            let cardHeight = max(min(tools ? 394.7 : 412.5, proxy.size.height - hint - above - below), 72)
+            let cardWidth = cardHeight * 9 / 16
+            let edge = max((proxy.size.width - cardWidth) / 2, 0)
+            VStack(spacing: 0) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 14) {
+                        ForEach(templates.filter { $0.group == chosen.group }) { option in
+                            card(option, item: item, width: cardWidth, isChosen: option.id == chosen.id)
+                                .id(option.id)
+                                .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                                    content.scaleEffect(phase.isIdentity ? 1 : 0.93)
+                                }
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.top, above)
+                    .padding(.bottom, below)
+                }
+                .contentMargins(.horizontal, edge, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $centered, anchor: .center)
+                .frame(height: cardHeight + above + below)
+                if !tools {
+                    hintRow.frame(height: hint)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // A new carousel for the other group, so it opens on its chosen background.
+        .id(chosen.group)
+    }
+
+    @ViewBuilder
+    private func card(_ option: WaqarShareTemplate, item: WaqarShareItem, width: CGFloat, isChosen: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let face = WaqarShareCard(template: option, item: item, kind: kind, width: width, textFont: shareFont, brand: brand,
+                                  textShift: isChosen ? shownShift : 0, size: size, note: fridayNote)
+            .clipShape(shape)
+            .contentShape(shape)
+            .shadow(color: P.shadow.opacity(0.28), radius: 12, y: 8)
+        if isChosen {
+            face
+                // Sideways is the carousel's; up or down is the text's, fixed once at the start of the drag (D171).
+                .simultaneousGesture(textDrag(height: width * 16 / 9))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(item.text)
+                .accessibilityValue(tr(option.name))
+                .accessibilityIdentifier("share.preview")
+                .accessibilityAction(named: tr("النص التالي")) { step(1) }
+                .accessibilityAction(named: tr("النص السابق")) { step(-1) }
+                .accessibilityAction(named: tr("رفع النص")) { moveText(by: -0.05) }
+                .accessibilityAction(named: tr("إنزال النص")) { moveText(by: 0.05) }
+        } else {
+            face
+                .onTapGesture { withAnimation(.spring(duration: 0.35)) { centered = option.id } }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(tr(option.name))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { withAnimation(.spring(duration: 0.35)) { centered = option.id } }
+        }
+    }
+
+    private func textDrag(height: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 10)
+            .onChanged { drag in
+                // A new drag: its direction is fixed now, for the whole of it.
+                if drag.startLocation != dragStart {
+                    dragStart = drag.startLocation
+                    dragAxis = Self.axis(of: drag.translation)
+                }
+                liveShift = dragAxis == .vertical ? drag.translation.height / height : 0
+            }
+            .onEnded { drag in
+                if dragAxis == .vertical {
+                    textShift = WaqarShareCard.clampedShift(textShift + drag.translation.height / height, brand: brand)
+                    dragged = true
+                }
+                liveShift = 0
+                dragAxis = nil
+                dragStart = nil
+            }
+    }
+
+    /// The direction of a drag once it has gone 10 points.
+    private static func axis(of t: CGSize) -> Axis {
+        abs(t.height) > abs(t.width) ? .vertical : .horizontal
+    }
+
+    private func moveText(by step: CGFloat) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            textShift = WaqarShareCard.clampedShift(textShift + step, brand: brand)
+        }
+    }
+
+    /// The words go once the text has been dragged; the way back to the middle is there while it is out of it.
+    private var hintRow: some View {
+        Group {
+            if abs(textShift) > 0.005 {
+                Button(tr("إرجاعه للوسط")) {
+                    withAnimation(.easeInOut(duration: 0.2)) { textShift = 0 }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(P.accent)
+                .accessibilityIdentifier("share.textCenter")
+            } else {
+                Text(tr("اسحب النص لفوق أو لتحت"))
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .opacity(dragged ? 0 : 1)
+                    .animation(.easeOut(duration: 0.4), value: dragged)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - «ثيمات وقار» / «ثيمات عامة»
+
+    private var groups: [WaqarShareTemplate.Group] {
+        WaqarShareTemplate.Group.allCases.filter { g in templates.contains { $0.group == g } }
+    }
+
+    /// The owner's designs or the photos, never mixed (D103, D224).
+    private func groupSwitch(_ selected: WaqarShareTemplate.Group) -> some View {
+        HStack(spacing: 3) {
+            ForEach(groups) { group in
+                let on = group == selected
+                Button { use(group) } label: {
+                    Text(group.title)
+                        .font(.footnote.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .foregroundStyle(!on ? P.muted : (isDark ? P.onAccent : P.ink))
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background {
+                            if on {
+                                Capsule()
+                                    .fill(isDark ? P.accent : P.card)
+                                    .shadow(color: .black.opacity(0.14), radius: 2, y: 1)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("share.group." + group.rawValue)
+            }
+        }
+        .padding(3)
+        .background(P.track, in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("share.group")
+    }
+
+    private func use(_ group: WaqarShareTemplate.Group) {
+        guard group != template?.group, let first = templates.first(where: { $0.group == group }) else { return }
+        templateID = first.id
+        centered = first.id
+        textShift = 0
+    }
+
+    // MARK: - «الخط والشعار»
+
+    private var toolsButton: some View {
+        Button {
+            withAnimation(Self.glide) { tools = true }
+        } label: {
+            Label(tr("الخط والشعار"), systemImage: "textformat")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(P.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 46)
+                .background(P.card, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityIdentifier("share.tools")
+    }
+
+    /// In place of the lists and the share buttons, so nothing covers the card (D224).
+    private func toolsPanel(item: WaqarShareItem) -> some View {
+        VStack(spacing: 9) {
+            HStack {
+                Text(tr("الخط والشعار"))
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(P.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button {
+                    withAnimation(Self.glide) { tools = false }
+                } label: {
+                    Text(tr("تم"))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(P.onAccent)
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: 44)
+                        .background(P.accent, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("share.tools.done")
+            }
+            .padding(.horizontal, 20)
+            if item.isQuran {
+                Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"))
+                    .font(.footnote)
+                    .foregroundStyle(P.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, minHeight: 46)
+                    .padding(.horizontal, 20)
+            } else {
+                fontStrip
+            }
+            sizeSlider
+            HStack(spacing: 10) {
+                choice(isOn: $brandLogo, title: tr("شعار وقار"), id: "share.brand.logo") {
+                    Image("WaqarAppIconSmall")
+                        .resizable()
+                        .frame(width: 34, height: 34)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                }
+                choice(isOn: $brandName, title: tr("اسم وقار"), id: "share.brand.name") {
+                    Text("وقار")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(P.accent)
+                        .frame(width: 34, height: 34)
+                        .background(P.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                }
+            }
+            .padding(.horizontal, 16)
+            // Only with Friday texts; on unless the user takes it off, and remembered (D224).
+            if kind == .friday {
+                choice(isOn: $fridayNote, title: tr("سطر سورة الكهف"), id: "share.fridayNote") { EmptyView() }
+                    .padding(.horizontal, 16)
+            }
+        }
+        .padding(.top, 12)
+        .padding(.bottom, 12)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous)
+                .fill(P.card)
+                .shadow(color: .black.opacity(0.12), radius: 12, y: -4)
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    /// D102: each name is written in its own face.
+    private var fontStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(WaqarShareFont.allCases) { option in
+                    let on = option == shareFont
+                    Button { fontChoice = option.rawValue } label: {
+                        Text(option.title)
+                            .font(option.font(size: 17))
+                            .foregroundStyle(on ? P.onAccent : P.ink)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 46)
+                            .background(on ? P.accent : P.track, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityIdentifier("share.font." + option.rawValue)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .accessibilityIdentifier("share.fonts")
+    }
+
+    /// The small «أ» on the right and the large one on the left; the slider runs the same way in Arabic.
+    private var sizeSlider: some View {
+        HStack(spacing: 12) {
+            Text("أ")
+                .font(.footnote.weight(.bold))
+                .accessibilityHidden(true)
+            Slider(value: $textSize, in: WaqarShareLook.sizes, step: 0.05)
+                .tint(P.accent)
+                .accessibilityLabel(tr("حجم الخط"))
+                .accessibilityIdentifier("share.size")
+            Text("أ")
+                .font(.title2.weight(.bold))
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(P.ink)
+        .padding(.horizontal, 22)
+        .frame(minHeight: 44)
+    }
+
+    /// One thing the card has or not (D120).
+    private func choice<Icon: View>(isOn: Binding<Bool>, title: String, id: String,
+                                    @ViewBuilder icon: () -> Icon) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.25)) { isOn.wrappedValue.toggle() }
+        } label: {
+            HStack(spacing: 10) {
+                icon().accessibilityHidden(true)
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(P.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: isOn.wrappedValue ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isOn.wrappedValue ? P.accent : P.muted.opacity(0.6))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(P.track, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn.wrappedValue ? tr("مضاف") : tr("غير مضاف"))
+        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 
     // MARK: - Share
 
+    /// «مشاركة», then a round button for each other place, fixed at the bottom (D224). Snapchat and Instagram
+    /// show only when they can be used.
     private func dock(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
         let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
-                                  textShift: WaqarShareCard.clampedShift(textShift, brand: brand))
-        // One row of labelled round buttons, like the iOS share sheet (owner, 2026-11-27, D151):
-        // Snapchat, Instagram Story (each only when installed), share, save. «نسخ» was removed (D172).
-        return HStack(alignment: .top, spacing: 4) {
+                                  textShift: WaqarShareCard.clampedShift(textShift, brand: brand), size: size, note: fridayNote)
+        return HStack(spacing: 10) {
+            Button {
+                guard let image = card.storyImage() else { return }
+                remember(item, template: template)
+                sheetImage = WaqarSheetImage(image: image)
+            } label: {
+                Label(tr("مشاركة"), systemImage: "square.and.arrow.up")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(P.onAccent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(P.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("share.sheet")
             // D148: Snapchat's Preview screen through Creative Kit Lite, when Snapchat is installed.
             if WaqarSnapchatCreativeKit.isAvailable {
-                dockButton("camera.fill", title: "سناب", label: "سناب شات", id: "share.snapchat",
-                           foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
+                roundButton("camera.fill", label: tr("سناب شات"), id: "share.snapchat",
+                            foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
-                    if !WaqarSnapchatCreativeKit.share(image) { show("ما قدرنا نفتح سناب شات") }
+                    if !WaqarSnapchatCreativeKit.share(image) { show(tr("ما قدرنا نفتح سناب شات")) }
                 }
             }
             if WaqarInstagramStories.isAvailable {
-                dockButton("camera", title: "ستوري", label: "ستوري إنستقرام", id: "share.instagram",
-                           foreground: .white, background: AnyShapeStyle(Self.instagramGradient)) {
+                roundButton("camera", label: tr("ستوري إنستقرام"), id: "share.instagram",
+                            foreground: .white, background: AnyShapeStyle(Self.instagramGradient)) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
                     if WaqarInstagramStories.share(image), WaqarShareLinks.appStoreURL != nil {
-                        show("الرابط منسوخ، أضفه بملصق الرابط")
+                        show(tr("الرابط منسوخ، أضفه بملصق الرابط"))
                     }
                 }
             }
-            dockButton("square.and.arrow.up", title: "مشاركة", label: "مشاركة", id: "share.sheet",
-                       foreground: P.onAccent, background: AnyShapeStyle(P.accent)) {
-                if let image = card.storyImage() {
-                    remember(item, template: template)
-                    sheetImage = WaqarSheetImage(image: image)
-                }
-            }
-            dockButton("square.and.arrow.down", title: "حفظ", label: "حفظ الصورة", id: "share.save",
-                       foreground: P.ink, background: AnyShapeStyle(P.card)) {
+            roundButton("square.and.arrow.down", label: tr("حفظ الصورة"), id: "share.save",
+                        foreground: P.ink, background: AnyShapeStyle(P.card), edge: true) {
                 guard let image = card.storyImage() else { return }
                 remember(item, template: template)
                 Task {
                     switch await WaqarPhotoSaver.save(image) {
-                    case .saved: show("انحفظت في الصور")
-                    case .denied: show("اسمح بإضافة الصور من الإعدادات")
-                    case .failed: show("ما انحفظت، حاول مرة ثانية")
+                    case .saved: show(tr("انحفظت في الصور"))
+                    case .denied: show(tr("اسمح بإضافة الصور من الإعدادات"))
+                    case .failed: show(tr("ما انحفظت، حاول مرة ثانية"))
                     }
                 }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
     }
 
     private static let instagramGradient = LinearGradient(
         colors: [Color(hex: 0xF9CE34), Color(hex: 0xEE2A7B), Color(hex: 0x6228D7)],
         startPoint: .bottomLeading, endPoint: .topTrailing)
 
-    /// A round button with its name under it; the whole column is the tap target.
-    private func dockButton(_ symbol: String, title: String, label: String, id: String,
-                            foreground: Color, background: AnyShapeStyle,
-                            action: @escaping () -> Void) -> some View {
-        Button {
-            action()
-            // D172: opened from the folded button, the buttons fold again once one is used.
-            if peek { withAnimation(Self.fold) { peek = false } }
-        } label: {
-            VStack(spacing: 5) {
-                Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
-                    .frame(width: 52, height: 52)
-                    .foregroundStyle(foreground)
-                    .background(background, in: Circle())
-                Text(title)
-                    .font(.caption)
-                    .foregroundStyle(P.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+    private func roundButton(_ symbol: String, label: String, id: String, foreground: Color, background: AnyShapeStyle,
+                             edge: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(foreground)
+                .frame(width: 54, height: 54)
+                .background(background, in: Circle())
+                .overlay { Circle().strokeBorder(P.muted.opacity(edge ? 0.25 : 0), lineWidth: 1) }
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -619,6 +776,60 @@ struct WaqarShareScreen: View {
             try? await Task.sleep(for: .seconds(2.2))
             withAnimation { if notice == message { notice = nil } }
         }
+    }
+}
+
+/// One text in the strip, whole: the tile is as wide as two lines of it need, so nothing is ever cut or ended with
+/// dots (owner, 2026-12-20, D224). Quran text keeps the mushaf's face. Passages handed in from the adhkar page
+/// come on separate lines, so they are put in one paragraph here.
+struct WaqarShareTile: View {
+    let item: WaqarShareItem
+
+    private var text: String { item.text.replacingOccurrences(of: "\n", with: " ") }
+    private var lineSpacing: CGFloat { item.isQuran ? 6 : 4 }
+    private var uiFont: UIFont {
+        item.isQuran ? (UIFont(name: WaqarQuranLibrary.fontName, size: 18) ?? .systemFont(ofSize: 18)) : .systemFont(ofSize: 14)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(item.isQuran ? .custom(WaqarQuranLibrary.fontName, fixedSize: 18) : .system(size: 14))
+            .lineSpacing(lineSpacing)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(WaqarHorizonPalette.ink)
+            // No line limit: should the system break a line differently, the tile grows rather than cuts.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: WaqarShareTileWidth.of(text, font: uiFont, lineSpacing: lineSpacing))
+            .padding(.vertical, 6)
+    }
+}
+
+/// The narrowest width, in steps of 6 points, at which a text takes two lines; worked out once per text.
+@MainActor
+enum WaqarShareTileWidth {
+    private static var known: [String: CGFloat] = [:]
+
+    static func of(_ text: String, font: UIFont, lineSpacing: CGFloat) -> CGFloat {
+        let key = font.fontName + "|" + text
+        if let width = known[key] { return width }
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = lineSpacing
+        style.alignment = .center
+        let words = NSAttributedString(string: text, attributes: [.font: font, .paragraphStyle: style])
+        func box(_ width: CGFloat) -> CGRect {
+            words.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                               options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        }
+        func lines(_ width: CGFloat) -> Int {
+            Int(((box(width).height + lineSpacing) / (font.lineHeight + lineSpacing)).rounded())
+        }
+        let oneLine = ceil(box(.greatestFiniteMagnitude).width)
+        var width = max(92, ceil(oneLine / 2))
+        while width < oneLine && lines(width) > 2 { width += 6 }
+        // A little room, as SwiftUI can break a line a point earlier than UIKit measures.
+        width = min(width, oneLine) + 6
+        known[key] = width
+        return width
     }
 }
 

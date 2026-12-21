@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 public enum WaqarNoticeKind: String, CaseIterable, Codable, Hashable, Sendable {
     case adhan, beforePrayer = "before_prayer", iqama, afterPrayer = "after_prayer"
@@ -133,36 +134,37 @@ public struct WaqarNoticePlanner: Sendable {
 
     private static func render(kind: WaqarNoticeKind, day: WaqarPrayerDay, prayer: WaqarPrayer?, preferences: WaqarReminderPreferences) -> (title: String, body: String) {
         // Dhuhr on Friday is the Jumu'ah prayer (owner, 2026-11-21, D110).
-        let p = prayer == .dhuhr && day.isFriday ? "الجمعة" : (prayer?.arabicName ?? "")
+        let p = prayer == .dhuhr && day.isFriday ? tr("الجمعة") : (prayer?.title ?? "")
         let city = preferences.includeCityName ? day.cityName : nil
         switch kind {
         case .adhan:
-            return ("حان وقت صلاة \(p)", city.map { "دخل وقت الصلاة في \($0). تقبّل الله طاعتك." } ?? "دخل وقت صلاة \(p). تقبّل الله طاعتك.")
+            return (tr("حان وقت صلاة {}", p), city.map { tr("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", $0) } ?? tr("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
         case .beforePrayer:
-            return ("اقترب وقت صلاة \(p)", "تبقّى \(durationArabic(preferences.minutesBefore(prayer))) على الأذان.")
+            return (tr("اقترب وقت صلاة {}", p), tr("تبقّى {} على الأذان.", duration(preferences.minutesBefore(prayer))))
         case .iqama:
-            return ("إقامة صلاة \(p)", "حان موعد إقامة الصلاة")
+            return (tr("إقامة صلاة {}", p), tr("حان موعد إقامة الصلاة"))
         case .afterPrayer:
-            return ("أذكار بعد الصلاة", "تذكير بأذكار ما بعد صلاة \(p).")
+            return (tr("أذكار بعد الصلاة"), tr("تذكير بأذكار ما بعد صلاة {}.", p))
         case .morningAdhkar:
-            return ("أذكار الصباح", "ابدأ يومك بذكر الله وقراءة أذكار الصباح.")
+            return (tr("أذكار الصباح"), tr("ابدأ يومك بذكر الله وقراءة أذكار الصباح."))
         case .eveningAdhkar:
-            return ("أذكار المساء", "خصّص وقتًا لذكر الله هذا المساء.")
+            return (tr("أذكار المساء"), tr("خصّص وقتًا لذكر الله هذا المساء."))
         case .dailyQuran:
             if let r = preferences.quranResume, (1...604).contains(r.page), !r.surah.isEmpty {
-                return ("وردك اليومي من القرآن", "تابع القراءة من سورة \(r.surah)، صفحة \(arabicDigits(r.page)).")
+                return (tr("وردك اليومي من القرآن"), tr("تابع القراءة من سورة {}، صفحة {}.", r.surah, arabicDigits(r.page)))
             }
-            return ("وردك اليومي من القرآن", "حان وقت وردك اليومي من القرآن.")
+            return (tr("وردك اليومي من القرآن"), tr("حان وقت وردك اليومي من القرآن."))
         case .lastThird:
-            return ("الثلث الأخير من الليل", "وقت للدعاء والاستغفار.")
+            return (tr("الثلث الأخير من الليل"), tr("وقت للدعاء والاستغفار."))
         case .friday:
-            return ("يوم الجمعة", "اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.")
+            return (tr("يوم الجمعة"), tr("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."))
         case .iftar:
-            return ("حان وقت الإفطار", city.map { "دخل وقت المغرب في \($0). تقبّل الله صيامك." } ?? "دخل وقت المغرب. تقبّل الله صيامك.")
+            return (tr("حان وقت الإفطار"), city.map { tr("دخل وقت المغرب في {}. تقبّل الله صيامك.", $0) } ?? tr("دخل وقت المغرب. تقبّل الله صيامك."))
         }
     }
 
-    private static func durationArabic(_ m: Int) -> String {
+    private static func duration(_ m: Int) -> String {
+        guard WaqarWords.isArabic else { return arabicDigits(m) + " " + tr(m == 1 ? "دقيقة" : "دقائق") }
         if m == 1 { return "دقيقة واحدة" }
         if m == 2 { return "دقيقتان" }
         if (3...10).contains(m) { return "\(arabicDigits(m)) دقائق" }

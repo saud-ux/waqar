@@ -2,8 +2,8 @@ package com.saudux.waqar
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -17,20 +17,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DailyContent
+import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.RecentShares
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.ShareContent
@@ -38,7 +46,6 @@ import com.saudux.waqar.core.ShareItem
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
-import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.data.RemoteBackground
 import com.saudux.waqar.data.RemoteBackgrounds
 import com.saudux.waqar.ui.Look
@@ -48,18 +55,18 @@ import com.saudux.waqar.ui.share.CardArt
 import com.saudux.waqar.ui.share.FridayHomeCard
 import com.saudux.waqar.ui.share.ShareCard
 import com.saudux.waqar.ui.share.ShareFont
+import com.saudux.waqar.ui.share.SharePage
 import com.saudux.waqar.ui.share.SharePhotos
 import com.saudux.waqar.ui.share.ShareScreen
 import com.saudux.waqar.ui.share.ShareTargets
 import com.saudux.waqar.ui.share.ShareTemplates
+import com.saudux.waqar.ui.share.TemplateGroup
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.Instant
-import androidx.core.content.FileProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Before
@@ -121,9 +128,10 @@ class ShareTest : Shots() {
     @Test fun noTextIsEverCutOrBroken() {
         assertEquals(21, ShareTemplates.all.size)
         val shared = ShareKind.entries.flatMap { kind -> items(kind).map { kind to it } } + handedOver.map { ShareKind.DHIKR to it }
-        for (template in ShareTemplates.all) for ((kind, item) in shared) for (font in if (item.isQuran) listOf(ShareFont.SYSTEM) else ShareFont.entries) {
-            val text = CardArt(app, ShareCard(template, item, kind, font)).text
-            val name = "${template.id} ${item.id} $font"
+        for (template in ShareTemplates.all) for ((kind, item) in shared) for ((font, size) in
+            (if (item.isQuran) listOf(ShareFont.SYSTEM) else ShareFont.entries).map { it to 1.15f } + (ShareFont.SYSTEM to 1.5f)) {
+            val text = CardArt(app, ShareCard(template, item, kind, font, size = size)).text
+            val name = "${template.id} ${item.id} $font $size"
             assertEquals(name, item.text, text.text.toString())
             assertEquals(name, item.text.length, text.getLineEnd(text.lineCount - 1))
             for (line in 0 until text.lineCount - 1) {
@@ -169,6 +177,21 @@ class ShareTest : Shots() {
         assertTrue(await { CardArt.picture(app, card, 0f) }.sameAs(await { CardArt.picture(other, card, 0f) }))
     }
 
+    @Test fun theSizeAndTheFridayLineReachThePicture() {
+        fun draw(card: ShareCard) = await { CardArt.picture(app, card) }
+        val friday = ShareCard(ShareTemplates.all[0], items(ShareKind.FRIDAY)[0], ShareKind.FRIDAY, size = 1.15f)
+        val bare = draw(friday.copy(note = false))
+        assertFalse(draw(friday).sameAs(bare))
+        // Without the line it is the same card as any other verse.
+        assertTrue(bare.sameAs(draw(friday.copy(kind = ShareKind.AYAH))))
+        val short = ShareCard(ShareTemplates.all[0], items(ShareKind.DHIKR).minBy { it.text.length }, ShareKind.DHIKR)
+        val sizes = listOf(0.8f, 1f, 1.15f, 1.5f).map { CardArt(app, short.copy(size = it)).text.paint.textSize }
+        assertEquals(sizes.sorted().distinct(), sizes)
+        sheet("share-sizes", 4, listOf(0.8f, 1f, 1.15f, 1.5f).flatMap { size ->
+            listOf(short, ShareCard(ShareTemplates.all[0], longest(ShareKind.AYAH), ShareKind.AYAH), friday, friday.copy(note = false)).map { it.copy(size = size) to 0f }
+        })
+    }
+
     @Test fun cardPictures() {
         sheet("share-ayah-longest", 7, ShareTemplates.all.map { ShareCard(it, longest(ShareKind.AYAH), ShareKind.AYAH, logo = true, name = true) to 0f })
         sheet("share-friday-longest", 7, ShareTemplates.all.map { ShareCard(it, longest(ShareKind.FRIDAY), ShareKind.FRIDAY, name = true) to 0f })
@@ -193,37 +216,87 @@ class ShareTest : Shots() {
         shot(name, look) { ShareScreen(kind, pinned) }
     }
 
-    private fun tap(text: String) { compose.onNodeWithText(text).performScrollTo().performClick(); compose.waitForIdle() }
+    private fun tap(text: String) { compose.onNodeWithText(text).performClick(); compose.waitForIdle() }
+    private fun photosRead() = until("full photos") { ShareTemplates.all.any { SharePhotos.cached(it, small = false) != null } }
 
     @Test fun pageInLight() {
-        page("share-page")
-        compose.onNodeWithText("صور عامة").performScrollTo(); tap("صور عامة"); again("share-page-photos")
-        tap("النص"); tap("دعاء"); again("share-page-text")
-        compose.onNodeWithContentDescription("النص التالي").performScrollTo().performClick()
-        tap("الخط"); again("share-page-fonts")
+        page("share-page"); photosRead(); again("share-page")
+        tap("ثيمات عامة"); again("share-page-photos")
+        assertEquals(ShareTemplates.all.first { it.group == TemplateGroup.PHOTOS }.id, app.prefs.shareTemplate.value)
+        tap("دعاء"); again("share-page-text")
+        tap("الخط والشعار"); again("share-page-tools-quran")
+        tap("تم"); tap("ذكر"); tap("الخط والشعار"); again("share-page-fonts")
     }
 
-    @Test fun pageInDark() = page("share-page-dark", Look.CHARCOAL, ShareKind.FRIDAY)
+    @Test fun pageInDark() { page("share-page-dark", Look.CHARCOAL, ShareKind.FRIDAY); tap("الخط والشعار"); again("share-page-dark-tools") }
     @Test fun pageInOlive() { app.prefs.shareLogo.value = true; page("share-page-olive", Look.OLIVE, ShareKind.DHIKR) }
 
     @Test fun pageWithLargeText() = shot("share-page-large") {
         androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(2f, 1.6f)) { ShareScreen(ShareKind.DHIKR, null) }
     }
 
-    @Test fun choicesAreSaved() {
-        page("share-page-choices", kind = ShareKind.DHIKR)
-        tap("شعار وقار"); tap("اسم وقار")
-        assertTrue(app.prefs.shareLogo.value && app.prefs.shareName.value)
-        compose.onNodeWithContentDescription("القوس الذهبي").performScrollTo().performClick()
-        assertEquals("22-gold-arch", app.prefs.shareTemplate.value)
-        tap("الخط"); compose.onNodeWithText("أميري").performScrollTo().performClick()
-        assertEquals("amiri", app.prefs.shareFont.value)
-        until("full photo") { SharePhotos.cached(ShareTemplates.all[2], small = false) != null }
-        again("share-page-choices")
+    /** Owner, 2026-12-20: every text is seen whole in the strip, on two lines, never cut inside a word or with dots. */
+    @Test fun everyTextInTheStripIsWhole() {
+        val long = handedOver.maxBy { it.text.length }
+        page("share-strip", kind = ShareKind.DHIKR, pinned = long)
+        for ((chip, kind) in listOf("ذكر" to ShareKind.DHIKR, "آية" to ShareKind.AYAH, "دعاء" to ShareKind.DUA, "الجمعة" to ShareKind.FRIDAY)) {
+            tap(chip)
+            val texts = (if (kind == ShareKind.DHIKR) listOf(long) else emptyList()) + items(kind)
+            texts.forEachIndexed { i, item ->
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(i)
+                val shown = item.text.replace('\n', ' ')
+                val results = mutableListOf<TextLayoutResult>()
+                compose.onNodeWithText(shown).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+                val text = results.single()
+                assertEquals(shown, text.layoutInput.text.text)
+                assertTrue("${item.id} has ${text.lineCount} lines", text.lineCount <= 2)
+                assertFalse(item.id, text.hasVisualOverflow)
+                assertEquals(item.id, shown.length, text.getLineEnd(text.lineCount - 1))
+                if (text.lineCount == 2) assertTrue("${item.id} breaks a word", shown[text.getLineEnd(0) - 1] == ' ' || shown[text.getLineEnd(0)] == ' ')
+            }
+        }
     }
 
-    @Test fun draggingMovesTheTextAndSwipingChangesIt() {
-        val mine = handedOver.first { !it.isQuran }
+    /** D224: the page opens with any dhikr handed in from the adhkar page, first in its strip, also one the strip already has. */
+    @Test fun aHandedInTextComesFirstInItsStrip() {
+        val texts = items(ShareKind.DHIKR)
+        val known = texts[3]
+        val page = SharePage(ShareKind.DHIKR, known).apply { show(ShareKind.DHIKR, known, texts, first = true) }
+        assertEquals(known, page.strip(texts).first())
+        assertEquals(texts.size, page.strip(texts).size)
+        assertEquals(0, page.index)
+        page.choose(ShareKind.DUA)
+        assertEquals(items(ShareKind.DUA), page.strip(items(ShareKind.DUA)))
+        page("share-page-handed-in", Look.LIGHT, ShareKind.DHIKR, known)
+        compose.onNodeWithContentDescription(known.text).assertExists()
+    }
+
+    @Test fun choicesAreSaved() {
+        page("share-page-choices", kind = ShareKind.FRIDAY)
+        tap("الخط والشعار"); tap("شعار وقار"); tap("اسم وقار")
+        assertTrue(app.prefs.shareLogo.value && app.prefs.shareName.value)
+        assertTrue(app.prefs.shareFridayNote.value)
+        tap("سطر سورة الكهف"); assertFalse(app.prefs.shareFridayNote.value)
+        compose.onNodeWithContentDescription("حجم الخط").performSemanticsAction(SemanticsActions.SetProgress) { it(1.31f) }
+        compose.waitForIdle(); assertEquals("1.3", app.prefs.shareTextSize.value)
+        // In Arabic the small «أ» is on the right and the large one on the left, and the slider runs the same way.
+        compose.onNodeWithContentDescription("حجم الخط").performTouchInput { swipe(center, centerLeft + Offset(2f, 0f), 300) }
+        compose.waitForIdle(); assertEquals("1.5", app.prefs.shareTextSize.value)
+        compose.onNodeWithContentDescription("حجم الخط").performTouchInput { swipe(center, centerRight - Offset(2f, 0f), 300) }
+        compose.waitForIdle(); assertEquals("0.8", app.prefs.shareTextSize.value)
+        compose.onNodeWithContentDescription("حجم الخط").performSemanticsAction(SemanticsActions.SetProgress) { it(1.3f) }
+        compose.waitForIdle()
+        again("share-page-choices")
+        compose.onNodeWithContentDescription("حفظ الصورة").assertDoesNotExist()
+        tap("تم"); compose.onNodeWithContentDescription("حفظ الصورة").assertExists()
+        tap("ذكر"); tap("الخط والشعار")
+        compose.onNodeWithText("سطر سورة الكهف").assertDoesNotExist()
+        compose.onNodeWithText("أميري").performScrollTo().performClick()
+        assertEquals("amiri", app.prefs.shareFont.value)
+    }
+
+    @Test fun draggingMovesTheTextAndSwipingChangesTheBackground() {
+        val mine = handedOver.first { it !in items(ShareKind.DHIKR) && !it.isQuran }
         page("share-page-pinned", pinned = mine, kind = ShareKind.DHIKR)
         val card = compose.onNodeWithContentDescription(mine.text)
         card.performTouchInput { swipe(center, center - Offset(0f, height / 10f), 200) }
@@ -232,20 +305,59 @@ class ShareTest : Shots() {
         again("share-page-dragged")
         compose.onNodeWithText("إرجاعه للوسط").performClick(); compose.waitForIdle()
         compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
-        card.performTouchInput { swipe(center, center - Offset(width / 2f, 0f), 200) }
+        compose.onNodeWithText("اسحب النص لفوق أو لتحت").assertDoesNotExist()
+
+        // In Arabic the next one comes from the left. The text stays, back in the middle.
+        val waqar = ShareTemplates.all.filter { it.group == TemplateGroup.WAQAR }
+        card.performTouchInput { swipe(center, center - Offset(0f, height / 10f), 200) }
+        card.performTouchInput { swipe(center, center + Offset(width * 0.7f, 0f), 300) }
         compose.waitForIdle()
+        assertEquals(waqar[1].id, app.prefs.shareTemplate.value)
+        compose.onNodeWithContentDescription(mine.text).assertExists()
+        compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
+        again("share-page-swiped")
+        compose.onNodeWithContentDescription(waqar[2].name).performClick(); compose.waitForIdle()
+        assertEquals(waqar[2].id, app.prefs.shareTemplate.value)
+
+        // Another text from the strip; the handed over one is still there.
+        val second = items(ShareKind.DHIKR)[0]
+        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(1)
+        compose.onNodeWithText(second.text).performClick(); compose.waitForIdle()
+        compose.onNodeWithContentDescription(second.text).assertExists()
         compose.onNodeWithContentDescription(mine.text).assertDoesNotExist()
-        val dhikr = items(ShareKind.DHIKR)
-        val today = DailyContent.dayIndex(Instant.now(), app.session.zone).mod(dhikr.size)
-        compose.onNodeWithContentDescription(dhikr[(today + 1) % dhikr.size].text).assertExists()
+        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(0)
+        compose.onNodeWithText(mine.text).assertExists()
     }
+
+    private fun cardIsWholeWithTheToolsOpen(name: String, look: Look) {
+        router.openShare(ShareKind.FRIDAY)
+        val texts = items(ShareKind.FRIDAY)
+        val text = texts[DailyContent.dayIndex(Instant.now(), app.session.zone).mod(texts.size)].text
+        shot(name, look) { WaqarRoot(router) }
+        fun card() = compose.onNodeWithContentDescription(text).run { fetchSemanticsNode().boundsInRoot to getUnclippedBoundsInRoot() }
+        fun whole(what: String): Float {
+            val (seen, all) = card()
+            assertEquals("$what is cut", (all.bottom - all.top).value * 2, seen.height, 2f)
+            assertEquals("$what keeps its shape", 16 / 9f, seen.height / seen.width, 0.02f)
+            return seen.bottom
+        }
+        assertTrue(whole("the card") <= compose.onNodeWithText("ثيمات وقار").fetchSemanticsNode().boundsInRoot.top)
+        tap("الخط والشعار"); again("$name-tools")
+        val panel = compose.onNodeWithText("تم").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("the panel covers the card", whole("the card over the tools") <= panel)
+        compose.onNodeWithText("سطر سورة الكهف").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun theToolsNeverCoverTheCard() = cardIsWholeWithTheToolsOpen("share-root", Look.LIGHT)
+    @Config(qualifiers = "ar-rSA-w360dp-h640dp-port-xhdpi")
+    @Test fun theToolsNeverCoverTheCardOnASmallPhone() = cardIsWholeWithTheToolsOpen("share-small", Look.OLIVE)
 
     @Config(shadows = [AnyPathFileProvider::class])
     @Test fun sharingOpensTheSheetWithTheRealPictureAndIsRemembered() {
         val mine = ShareItem("only-here", "سبحان الله وبحمده")
         page("share-page-before", pinned = mine, kind = ShareKind.DHIKR)
-        compose.onNodeWithText("الأخيرة").assertDoesNotExist()
-        compose.onAllNodesWithContentDescription("مشاركة").onFirst().performClick()
+        compose.onNodeWithContentDescription("الأخيرة").assertDoesNotExist()
+        compose.onNodeWithText("مشاركة").performClick()
         val started = shadowOf(app)
         until("share sheet") { started.peekNextStartedActivity() != null }
         val chooser = started.nextStartedActivity
@@ -261,12 +373,12 @@ class ShareTest : Shots() {
         assertEquals(listOf("dhikr", "only-here", "20-wall-shadow", "system", mine.text), listOf(recent.kind, recent.itemId, recent.templateId, recent.font, recent.text))
 
         // Restoring brings back the text, the template and the font.
-        tap("النص"); tap("دعاء")
+        tap("دعاء")
         app.prefs.shareTemplate.value = "03-moon-sea"; app.prefs.shareFont.value = "amiri"
-        tap("الأخيرة"); again("share-page-recent")
-        compose.onNodeWithContentDescription(mine.text).performScrollTo().performClick(); compose.waitForIdle()
+        compose.onNodeWithContentDescription("الأخيرة").performClick(); again("share-page-recent")
+        compose.onNodeWithText(mine.text).performClick(); compose.waitForIdle()
         assertEquals("20-wall-shadow", app.prefs.shareTemplate.value); assertEquals("system", app.prefs.shareFont.value)
-        assertEquals(2, compose.onAllNodesWithContentDescription(mine.text).fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription(mine.text).assertExists()
     }
 
     @Test fun onlyTheCardsFolderCanBeShared() {
@@ -321,43 +433,35 @@ class ShareTest : Shots() {
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithTextCount(text: String) =
         onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().size
 
-    @Test fun theButtonsFoldAboveTheTabBarAndComeBack() {
-        router.openShare(ShareKind.AYAH)
-        shot("share-root") { WaqarRoot(router) }
-        assertNull(router.shareAccessory)
-        compose.onNodeWithText("اسم وقار").performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f) }
-        until("folded") { router.shareAccessory != null }
-        again("share-root-folded")
-        compose.onNodeWithContentDescription("حفظ الصورة").assertDoesNotExist()
-        compose.onNodeWithContentDescription("مشاركة البطاقة").performClick()
-        until("open again") { router.shareAccessory == null }
-        compose.onNodeWithContentDescription("حفظ الصورة").assertExists()
-        again("share-root-open-again")
+    /** Owner, 2026-12-20: «بدون القائمة», on this page only. */
+    @Test fun theTabBarIsAwayOnThisPageOnly() {
+        fun bar() = compose.onAllNodes(hasText("القبلة") and hasClickAction()).fetchSemanticsNodes().size
+        router.push(Screen.Umrah); router.back()
+        router.openShare(ShareKind.DHIKR)
+        shot("share-root-dhikr", Look.CHARCOAL) { WaqarRoot(router) }
+        assertEquals(0, bar())
+        val text = items(ShareKind.DHIKR)[1].text
+        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(1)
+        tap(text)
 
-        // Another tab and back: the same visit, still scrolled and open.
-        router.select(WaqarTab.QIBLA); compose.waitForIdle()
-        router.select(WaqarTab.MORE); compose.waitForIdle()
-        compose.onNodeWithContentDescription("حفظ الصورة").performClick()
-        until("folded after use") { router.shareAccessory != null }
-        router.back()
-        until("closed") { router.shareAccessory == null }
-        // A new visit starts at the top with the buttons.
-        router.push(Screen.Share())
-        until("new visit") { compose.onAllNodes(hasContentDescription("حفظ الصورة")).fetchSemanticsNodes().size == 1 }
-        assertNull(router.shareAccessory)
+        // Another tab and back: the same visit, with the chosen text.
+        router.select(WaqarTab.QIBLA); compose.waitForIdle(); assertEquals(1, bar())
+        router.select(WaqarTab.MORE); compose.waitForIdle(); assertEquals(0, bar())
+        compose.onNodeWithContentDescription(text).assertExists()
+        // «رجوع» closes the tools first, then the page.
+        tap("الخط والشعار")
+        compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
+        compose.onNodeWithContentDescription("حفظ الصورة").assertExists()
+        compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
+        assertEquals(1, bar())
     }
 
-    @Test fun theFoldedButtonFloatsWhileARecitationPlays() {
+    @Test fun nothingOfThePageIsCoveredWhileARecitationPlays() {
         app.listening.makePlayer = { SilentPlayer() }
         app.listening.play(app.library.audio.track(Reciter.entries.first(), 1)!!)
         router.openShare(ShareKind.AYAH)
         shot("share-page-playing", Look.OLIVE) { WaqarRoot(router) }
-        compose.onNodeWithText("اسم وقار").performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f) }
-        until("folded") { compose.onAllNodes(hasContentDescription("مشاركة البطاقة")).fetchSemanticsNodes().isNotEmpty() }
-        assertNull(router.shareAccessory)
-        again("share-page-playing")
-        compose.onNodeWithContentDescription("مشاركة البطاقة").performClick(); compose.waitForIdle()
-        compose.onNodeWithContentDescription("حفظ الصورة").assertExists()
+        compose.onNodeWithContentDescription("حفظ الصورة").assertIsDisplayed()
         app.listening.stop()
     }
 

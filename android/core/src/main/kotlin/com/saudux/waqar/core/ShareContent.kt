@@ -5,11 +5,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-enum class ShareKind(val id: String, val title: String) {
+enum class ShareKind(val id: String, private val arabic: String) {
     AYAH("ayah", "آية اليوم"),
     DUA("dua", "دعاء"),
     FRIDAY("friday", "يوم الجمعة"),
-    DHIKR("dhikr", "ذكر"),
+    DHIKR("dhikr", "ذكر");
+
+    val title get() = tr(arabic)
 }
 
 /** [reference] is the surah and ayah number, for Quran text only. */
@@ -42,7 +44,7 @@ object ShareContent {
         fun hisn(ids: List<String>) = ids.mapNotNull { id -> byId[id]?.let(::spoken)?.let { ShareItem(id, it) } }
         fun ayat(keys: List<VerseKey>) = keys.mapNotNull { key ->
             val surah = quran.surah(key.surah) ?: return@mapNotNull null
-            quran.verse(key)?.let { ShareItem("${key.surah}:${key.ayah}", QuranStore.displayText(it.uthmani), "${surah.title} · ${key.ayah}", true) }
+            quran.verse(key)?.let { ShareItem("${key.surah}:${key.ayah}", QuranStore.displayText(it.uthmani), "${surah.mushafTitle} · ${key.ayah}", true) }
         }
         return when (kind) {
             ShareKind.AYAH -> ayat(DailyContent.verses)

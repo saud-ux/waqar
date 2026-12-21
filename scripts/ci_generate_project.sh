@@ -59,6 +59,7 @@ required=(
   "$ROOT/progressive/phase-02/Package.swift"
   "$ROOT/progressive/phase-07/Package.swift"
   "$ROOT/progressive/phase-08/WaqarPresentationCore/Package.swift"
+  "$ROOT/progressive/phase-08/WaqarWords/Package.swift"
 )
 missing=0
 for path in "${required[@]}"; do
@@ -72,7 +73,7 @@ done
 echo "property lists: valid"
 
 section "Local Swift packages"
-for pkg in progressive/phase-02 progressive/phase-07 progressive/phase-08/WaqarPresentationCore; do
+for pkg in progressive/phase-02 progressive/phase-07 progressive/phase-08/WaqarPresentationCore progressive/phase-08/WaqarWords; do
   name=$(cd "$ROOT/$pkg" && xcrun swift package dump-package | /usr/bin/python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["name"], [p["name"] for p in d["products"]])') \
     || fail "Cannot read Swift package manifest: $pkg"
   echo "$pkg -> $name"

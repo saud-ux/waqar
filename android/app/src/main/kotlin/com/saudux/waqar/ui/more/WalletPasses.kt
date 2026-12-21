@@ -1,13 +1,14 @@
 package com.saudux.waqar.ui.more
 
 import com.saudux.waqar.core.TimedAdhkar
+import com.saudux.waqar.core.tr
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** [whenSaid] is under the name of an opened card. */
+/** [whenSaid] is under the name on the card's square. */
 data class WalletCard(val id: String, val name: String, val whenSaid: String, val color: Long)
 
 /**
@@ -18,14 +19,14 @@ data class WalletCard(val id: String, val name: String, val whenSaid: String, va
 object WalletPasses {
     private const val SITE = "https://waqarapp.com/cards/"
 
-    val cards = listOf(
-        WalletCard("kursi", "آية الكرسي", "دبر كل صلاة وعند النوم", 0x014558),
-        WalletCard("morning", "أذكار الصباح", "أول النهار", 0xB13D14),
-        WalletCard("evening", "أذكار المساء", "آخر النهار", 0x301935),
-        WalletCard("travel", "دعاء السفر", "إذا ركبت للسفر", 0x0A5D4D),
-        WalletCard("sleep", "دعاء النوم", "قبل النوم وبعد الاستيقاظ", 0x640032),
-        WalletCard("home", "دعاء الخروج", "إذا خرجت من البيت", 0x555D8E),
-        WalletCard("qadr", "دعاء ليلة القدر", "في العشر الأواخر من رمضان", 0xAF8A15),
+    val cards get() = listOf(
+        WalletCard("kursi", tr("آية الكرسي"), tr("دبر كل صلاة وعند النوم"), 0x014558),
+        WalletCard("morning", tr("أذكار الصباح"), tr("أول النهار"), 0xB13D14),
+        WalletCard("evening", tr("أذكار المساء"), tr("آخر النهار"), 0x301935),
+        WalletCard("travel", tr("دعاء السفر"), tr("إذا ركبت للسفر"), 0x0A5D4D),
+        WalletCard("sleep", tr("دعاء النوم"), tr("قبل النوم وبعد الاستيقاظ"), 0x640032),
+        WalletCard("home", tr("دعاء الخروج"), tr("إذا خرجت من البيت"), 0x555D8E),
+        WalletCard("qadr", tr("دعاء ليلة القدر"), tr("في العشر الأواخر من رمضان"), 0xAF8A15),
     )
 
     /** The card for this moment, by the same windows as the adhkar page (D185). */

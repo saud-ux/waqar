@@ -1,7 +1,9 @@
 package com.saudux.waqar.ui.home
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +25,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.NearMe
-import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,13 +42,17 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,6 +68,9 @@ import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.PrayerTimeline
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
@@ -104,30 +112,39 @@ internal fun Hero(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
  */
 @Composable
 private fun HeroScene(phase: SkyPhase, statusBar: Dp) {
-    val sky = rememberAssetImage("WaqarHomeHeroSunsetSky.imageset/waqar-home-hero-sunset-sky.jpg")
-    val mosque = rememberAssetImage("WaqarHomeHeroSunsetMosque.imageset/waqar-home-hero-sunset-mosque.jpg")
+    // D229: المسجد الحرام, the Kaaba by day in the light look and at night in the dark ones (Pexels
+    // 36573970 and 34956761, free licence).
+    val art = if (LocalLook.current.isDark) "WaqarHomeHeroHaramNight" to "waqar-home-hero-haram-night" else "WaqarHomeHeroHaramDay" to "waqar-home-hero-haram-day"
+    val sky = rememberAssetImage("${art.first}Sky.imageset/${art.second}-sky.jpg")
+    val mosque = rememberAssetImage("${art.first}.imageset/${art.second}.jpg")
     val page = Horizon.page
     val veil = HomeColors.heroVeil
     val stops = if (LocalLook.current.isDark) listOf(0f to 0.8f, 0.42f to 0.66f, 0.7f to 0.4f, 1f to 0.22f)
         else listOf(0f to 0.28f, 0.42f to 0.16f, 0.62f to 0f)
     val shade = Brush.verticalGradient(*stops.map { (place, alpha) -> place to veil.copy(alpha = alpha) }.toTypedArray())
+    val owners = ownersPhoto(LocalLook.current.isDark)
     Box(Modifier.fillMaxSize().clipToBounds()) {
         Box(
             Modifier.fillMaxSize().wrapContentHeight(Alignment.Bottom, unbounded = true).fillMaxWidth()
-                .height(HERO_HEIGHT + maxOf(BLEED, statusBar)).background(hex(0xE9D4CC)),
+                .height(HERO_HEIGHT + maxOf(BLEED, statusBar)).background(owners?.first ?: if (LocalLook.current.isDark) hex(0x39393A) else hex(0xA3B5D1)),
         ) {
-            Image(sky, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Image(
-                mosque, null,
-                Modifier.align(Alignment.BottomCenter).padding(bottom = PHOTO_LIFT).fillMaxWidth()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        // The photo's own sky melts into the clouds above it: no top edge.
-                        drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.24f to Color.Black), blendMode = BlendMode.DstIn)
-                    },
-                Alignment.BottomCenter, ContentScale.FillWidth,
-            )
+            if (owners != null) {
+                // D223: the owner's photo, placed on the feedback page, already carries its sky above it.
+                Image(owners.second, null, Modifier.align(Alignment.BottomCenter).padding(bottom = PHOTO_LIFT).fillMaxWidth(), Alignment.BottomCenter, ContentScale.FillWidth)
+            } else {
+                Image(sky, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Image(
+                    mosque, null,
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = PHOTO_LIFT).fillMaxWidth()
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            // The photo's own sky melts into the clouds above it: no top edge.
+                            drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.24f to Color.Black), blendMode = BlendMode.DstIn)
+                        },
+                    Alignment.BottomCenter, ContentScale.FillWidth,
+                )
+            }
             Box(Modifier.fillMaxSize().drawBehind {
                 drawRect(phase.tint)
                 drawRect(shade)
@@ -140,6 +157,21 @@ private fun HeroScene(phase: SkyPhase, statusBar: Dp) {
     }
 }
 
+/** Decoded once per photo, so going back to Home does not read the file again. */
+private val ownersPhotos = mutableMapOf<String, ImageBitmap>()
+
+/** The owner's photo for this look (D223) and the colour of its sky, or null for the app's own. */
+@Composable
+private fun ownersPhoto(dark: Boolean): Pair<Color, ImageBitmap>? {
+    val context = LocalContext.current
+    return remember(RemoteHomePhotos.revision, dark) {
+        val (photo, file) = RemoteHomePhotos.current(context, dark) ?: return@remember null
+        val bitmap = ownersPhotos[file.path] ?: runCatching { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }.getOrNull()
+            ?.also { if (ownersPhotos.size > 2) ownersPhotos.clear(); ownersPhotos[file.path] = it } ?: return@remember null
+        Color(photo.skyColor ?: 0xFFE9D4CC) to bitmap
+    }
+}
+
 @Composable
 private fun HeroHeader(session: WaqarSession, at: Instant) {
     val router = LocalRouter.current
@@ -149,38 +181,38 @@ private fun HeroHeader(session: WaqarSession, at: Instant) {
         Box(Modifier.weight(1f)) {
             Column(
                 Modifier.widthIn(max = 132.dp).heightIn(min = 44.dp).clickable(
-                    remember { MutableInteractionSource() }, null, onClickLabel = "اختيار المدينة", role = Role.Button,
+                    remember { MutableInteractionSource() }, null, onClickLabel = tr("اختيار المدينة"), role = Role.Button,
                 ) { router.push(Screen.CityPicker) },
                 Arrangement.spacedBy(2.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.NearMe, null, Modifier.size(13.dp), tint = ink)
                     // Nothing is said about the city until the saved one was read.
-                    Text(session.city ?: if (session.cities == null) "" else "حدّد مدينتك", Modifier.weight(1f, fill = false),
+                    Text(session.city ?: if (session.cities == null) "" else tr("حدّد مدينتك"), Modifier.weight(1f, fill = false),
                         style = text(14.0, FontWeight.Bold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         autoSize = TextAutoSize.StepBased(10.sp, 14.sp, 0.5.sp))
                     Icon(Icons.Rounded.ExpandMore, null, Modifier.size(14.dp), tint = ink)
                 }
-                Text(HijriCalendar.today(at, session.zone).fullText, style = text(10.5), color = ink, maxLines = 2)
+                val today = HijriCalendar.today(at, session.zone)
+                // Month names are long in Latin letters, so the weekday gives way.
+                if (Words.isArabic) Text(today.fullText, style = text(10.5), color = ink, maxLines = 2)
+                else Text("${today.day} ${today.monthYear}", style = text(10.5), color = ink, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 10.5.sp, 0.25.sp))
             }
         }
         Column(Modifier.clearAndSetSemantics { contentDescription = "وقار" }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("وقار", style = text(24.0, FontWeight.Bold), color = forest)
-                LogoArch(forest, Modifier.size(26.dp, 33.dp))
-            }
+            Text("وقار", style = text(24.0, FontWeight.Bold), color = forest)
             Text("W A Q A R", color = forest, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr))
         }
         Box(Modifier.weight(1f), Alignment.TopEnd) {
             Box(
-                Modifier.size(44.dp).softShadow(CircleShape, Color.Black.copy(alpha = 0.09f), 6.dp, 3.dp).clip(CircleShape)
-                    .background(HomeColors.bellCircle.copy(alpha = 0.92f)).clickable(role = Role.Button) { router.push(Screen.NotificationSettings) },
+                Modifier.size(44.dp).clip(CircleShape).background(HomeColors.bellGlass).border(1.dp, HomeColors.bellEdge, CircleShape)
+                    .clickable(role = Role.Button) { router.push(Screen.NotificationSettings) }
+                    .semantics { contentDescription = tr("إعدادات الإشعارات") },
                 Alignment.Center,
             ) {
-                Icon(Icons.Rounded.NotificationsNone, "إعدادات الإشعارات", Modifier.size(23.dp), tint = HomeColors.bellInk)
-                Box(Modifier.align(Alignment.TopEnd).offset((-9).dp, 9.dp).size(10.5.dp).background(HomeColors.bellCircle, CircleShape), Alignment.Center) {
-                    Box(Modifier.size(7.5.dp).background(HomeColors.alert, CircleShape))
-                }
+                BellGlyph(Modifier.size(25.dp))
+                // Only while the phone does not let the app notify, which is worth a tap.
+                if (!session.notificationsAllowed) Box(Modifier.align(Alignment.TopEnd).offset((-9).dp, 9.dp).size(8.dp).background(HomeColors.alert, CircleShape))
             }
         }
     }
@@ -196,16 +228,16 @@ private fun NextPrayer(session: WaqarSession, days: List<PrayerDay>, now: () -> 
     val next = PrayerTimeline.next(days, at)
     val forest = HomeColors.heroForest
     Box(
-        Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, onClickLabel = "عرض مواقيت الصلاة") { router.push(Screen.PrayerTimes) }
+        Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("عرض مواقيت الصلاة")) { router.push(Screen.PrayerTimes) }
             .padding(horizontal = 16.dp),
         Alignment.Center,
     ) {
         if (recent != null) Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(14.dp), Alignment.Bottom) {
-            PrayerName("دخل وقت", recent.prayer.arabicName, Modifier.weight(1f, fill = false))
+            PrayerName(tr("دخل وقت"), recent.prayer.title, Modifier.weight(1f, fill = false))
             Box(Modifier.padding(bottom = 6.dp).size(1.5.dp, 44.dp).background(forest.copy(alpha = 0.25f)))
             Elapsed(Duration.between(recent.time, at).seconds)
         } else Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
-            PrayerName("الصلاة القادمة", next?.prayer?.arabicName ?: "—", Modifier.weight(1f, fill = false))
+            PrayerName(tr("الصلاة القادمة"), next?.prayer?.title ?: "—", Modifier.weight(1f, fill = false))
             Box(Modifier.size(1.5.dp, 70.dp).background(Brush.verticalGradient(listOf(forest.copy(alpha = 0f), forest.copy(alpha = 0.35f), forest.copy(alpha = 0f)))))
             TimeLeft(next, entered, at)
         }
@@ -229,10 +261,10 @@ private fun Above(word: String) = Text(word, style = text(13.0), color = HomeCol
 /** «MM:SS» since the prayer entered. */
 @Composable
 private fun Elapsed(seconds: Long) = Column(
-    Modifier.clearAndSetSemantics { contentDescription = "منذ ${seconds / 60} دقيقة و${seconds % 60} ثانية" },
+    Modifier.clearAndSetSemantics { contentDescription = tr("منذ {} دقيقة و{} ثانية", seconds / 60, seconds % 60) },
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
-    Above("منذ")
+    Above(tr("منذ"))
     Text("${two(seconds / 60)}:${two(seconds % 60)}", style = Type.time(38).tight(), color = HomeColors.heroForest, maxLines = 1)
 }
 
@@ -243,18 +275,18 @@ private fun TimeLeft(next: PrayerMoment?, from: PrayerMoment?, at: Instant) {
     // Rounded up, so the last second shown is 00:00:01.
     val left = next?.let { (Duration.between(at, it.time).toMillis().coerceAtLeast(0) + 999) / 1000 }
     Column(
-        Modifier.clearAndSetSemantics { contentDescription = if (left == null) "الوقت غير متاح" else "متبقي للصلاة، ${Arabic.relativeTime(left)}" },
+        Modifier.clearAndSetSemantics { contentDescription = if (left == null) tr("الوقت غير متاح") else tr("متبقي للصلاة، {}", Arabic.relativeTime(left)) },
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
-        Above("متبقي")
+        Above(tr("متبقي"))
         if (left == null) Text("—", Modifier.bigLine(), style = text(38.0, FontWeight.Bold), color = forest)
         else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                TimeUnit(left / 3600, "ساعة", strong = true)
+                TimeUnit(left / 3600, tr("ساعة|عدّاد"), strong = true)
                 Colon()
-                TimeUnit(left / 60 % 60, "دقيقة", strong = true)
+                TimeUnit(left / 60 % 60, tr("دقيقة|عدّاد"), strong = true)
                 Colon()
-                TimeUnit(left % 60, "ثانية", strong = false)
+                TimeUnit(left % 60, tr("ثانية|عدّاد"), strong = false)
             }
         }
         if (next != null && from != null) {

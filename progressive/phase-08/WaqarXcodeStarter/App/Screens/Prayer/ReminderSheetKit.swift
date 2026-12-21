@@ -1,5 +1,6 @@
 import SwiftUI
 import AudioToolbox
+import WaqarWords
 
 /// D203/D204: the parts the «المسطرة» reminder sheets share: the header, the quick choices, the
 /// switch row, the save button, the bead ruler with its click, the words for durations and the
@@ -44,7 +45,7 @@ struct ReminderSheetHeader: View {
             }
             .buttonStyle(.plain)
             .frame(width: 44, height: 44)
-            .accessibilityLabel("إغلاق")
+            .accessibilityLabel(tr("إغلاق"))
         }
     }
 }
@@ -98,7 +99,7 @@ struct ReminderSwitchRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Toggle("التنبيه", isOn: Binding(get: { isOn }, set: { _ in toggle() }))
+            Toggle(tr("التنبيه"), isOn: Binding(get: { isOn }, set: { _ in toggle() }))
                 .labelsHidden()
                 .tint(AdhkarSheetColors.accent)
                 .accessibilityIdentifier("notice.sheet.toggle")
@@ -118,7 +119,7 @@ struct ReminderSaveButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(isOn ? "حفظ التذكير" : "حفظ").fontWeight(.semibold)
+                Text(isOn ? tr("حفظ التذكير") : tr("حفظ")).fontWeight(.semibold)
                 if isOn, let time {
                     Text("· " + time).fontWeight(.medium).opacity(0.85)
                 }
@@ -168,6 +169,7 @@ struct ReminderBigFigure: View {
 enum ReminderWords {
     /// «دقيقة واحدة»، «دقيقتين»، «5 دقائق»، «15 دقيقة».
     static func minutesUnit(_ value: Int) -> String {
+        guard WaqarWords.isArabic else { return value == 0 ? "" : WaqarArabic.unit(value, singular: "دقيقة", plural: "دقائق") }
         switch value {
         case 0: return ""
         case 1: return "دقيقة واحدة"
@@ -177,20 +179,16 @@ enum ReminderWords {
         }
     }
 
-    private static func minutesWord(_ value: Int) -> String {
-        switch value {
-        case 1: return "دقيقة"
-        case 2: return "دقيقتين"
-        case 3...10: return "\(value) دقائق"
-        default: return "\(value) دقيقة"
-        }
-    }
-
     /// A span after «قبل … / بعد …»: «بساعة و8 دقائق»، «بساعتين»، «بـ 3 ساعات و58 دقيقة»، «بـ 49 دقيقة».
     static func by(_ minutes: Int) -> String {
         let hours = minutes / 60, rest = minutes % 60
-        let restText = rest == 0 ? "" : minutesWord(rest)
-        guard hours > 0 else { return "بـ " + restText }
+        let restText = WaqarArabic.count(rest, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة")
+        guard WaqarWords.isArabic else {
+            guard hours > 0 else { return restText }
+            let hourText = WaqarArabic.count(hours, singular: "ساعة", dual: "ساعتين", plural: "ساعات")
+            return rest == 0 ? hourText : hourText + tr(" و") + restText
+        }
+        guard hours > 0 else { return rest == 0 ? "بـ " : "بـ " + restText }
         let hourText: String
         switch hours {
         case 1: hourText = "بساعة"
@@ -198,16 +196,16 @@ enum ReminderWords {
         case 3...10: hourText = "بـ \(hours) ساعات"
         default: hourText = "بـ \(hours) ساعة"
         }
-        return restText.isEmpty ? hourText : hourText + " و" + restText
+        return rest == 0 ? hourText : hourText + " و" + restText
     }
 
     /// «اليوم» / «غدًا»; `tonight` says «الليلة» for a time after midnight that belongs to this night.
     static func day(_ date: Date, zone: TimeZone, tonight: Bool = false) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
-        if tonight, date.timeIntervalSinceNow < 18 * 3600 { return "الليلة" }
-        if calendar.isDateInToday(date) { return "اليوم" }
-        if calendar.isDateInTomorrow(date) { return "غدًا" }
+        if tonight, date.timeIntervalSinceNow < 18 * 3600 { return tr("الليلة") }
+        if calendar.isDateInToday(date) { return tr("اليوم") }
+        if calendar.isDateInTomorrow(date) { return tr("غدًا") }
         return ""
     }
 }
@@ -224,7 +222,7 @@ struct BeadRuler: View {
     var majorEvery: Int = 5
     /// The text under a bead, if any; by default each major bead shows its value.
     var label: ((Int) -> String?)? = nil
-    var accessibilityName: String = "الدقائق بعد الأذان"
+    var accessibilityName: String = tr("الدقائق بعد الأذان")
     var accessibilityText: ((Int) -> String)? = nil
     let reduceMotion: Bool
 
@@ -267,7 +265,7 @@ struct BeadRuler: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityName)
-        .accessibilityValue(accessibilityText?(value) ?? "\(value) دقيقة")
+        .accessibilityValue(accessibilityText?(value) ?? WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق"))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: centered = min(maximum, value + step)
@@ -294,7 +292,7 @@ struct BeadRuler: View {
                     .font(WaqarBrandFont.time(size: major ? 12 : 11, relativeTo: .caption,
                                               weight: on || major ? .bold : .medium, fallback: .caption))
                     .foregroundStyle(on ? AdhkarSheetColors.accent : WaqarPalette.muted.opacity(major ? 1 : 0.75))
-                    .environment(\.layoutDirection, .rightToLeft)
+                    .environment(\.layoutDirection, .waqar)
                     .fixedSize()
                     .padding(.top, 44)
             }
@@ -326,6 +324,12 @@ enum BeadClick {
 /// Pieces every sky strip draws the same way. The strips lay out left to right.
 enum ReminderSky {
     static let cream = Color(hex: 0xFFF9EC)
+
+    /// A place along a strip, as a part of its width from the left, written for Arabic where time runs
+    /// from the right.
+    static func side(_ arabic: Double) -> CGFloat { CGFloat(WaqarWords.isRightToLeft ? arabic : 1 - arabic) }
+    /// Towards the middle from the side where time begins.
+    static var inward: CGFloat { WaqarWords.isRightToLeft ? -1 : 1 }
 
     static func mix(_ a: UInt32, _ b: UInt32, _ t: Double) -> Color {
         func part(_ v: UInt32, _ shift: UInt32) -> Double { Double((v >> shift) & 0xFF) / 255 }
@@ -423,6 +427,8 @@ enum ReminderSky {
             Text(time).fontWeight(.medium).foregroundStyle(cream)
             Text(name).foregroundStyle(cream.opacity(0.85))
         }
+        // The name is read first: on the right of its time in Arabic, on the left in English.
+        .environment(\.layoutDirection, WaqarWords.isRightToLeft ? .leftToRight : .rightToLeft)
         .font(.caption)
         .fixedSize()
     }

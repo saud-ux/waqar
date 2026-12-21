@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import WaqarPresentationCore
+import WaqarWords
 
 /// The ten Phase 07 configurations (4 small, 2 medium, 1 large, 3 Lock Screen) and six added on
 /// 2026-11-03 (دعاء اليوم، حلقة الصلاة، التقويم الهجري، الختمة، آية اليوم، مواقيت القفل). Kind
@@ -27,42 +28,42 @@ enum WaqarWidgetType: String, CaseIterable {
 
     var arabicTitle: String {
         switch self {
-        case .nextPrayer: return "الصلاة القادمة"
-        case .resumeQuran: return "متابعة القرآن"
-        case .adhkar: return "أذكار اليوم"
-        case .qibla: return "القبلة"
-        case .prayerTimes: return "مواقيت الصلاة"
-        case .dailyWird: return "ورد اليوم"
-        case .dailySummary: return "ملخص اليوم"
-        case .lockPrayer: return "الصلاة — شاشة القفل"
-        case .lockQuran: return "القرآن — شاشة القفل"
-        case .lockQibla: return "القبلة — شاشة القفل"
-        case .dailyDua: return "دعاء اليوم"
-        case .prayerRing: return "حلقة الصلاة القادمة"
-        case .hijriDate: return "التقويم الهجري"
-        case .khatma: return "تقدّم الختمة"
-        case .dailyVerse: return "آية اليوم"
-        case .lockPrayerTimes: return "مواقيت الصلاة — شاشة القفل"
-        case .approvedPrayer: return "الصلاة القادمة — التصميم المعتمد"
+        case .nextPrayer: return tr("الصلاة القادمة")
+        case .resumeQuran: return tr("متابعة القرآن")
+        case .adhkar: return tr("أذكار اليوم")
+        case .qibla: return tr("القبلة")
+        case .prayerTimes: return tr("مواقيت الصلاة")
+        case .dailyWird: return tr("ورد اليوم")
+        case .dailySummary: return tr("ملخص اليوم")
+        case .lockPrayer: return tr("الصلاة — شاشة القفل")
+        case .lockQuran: return tr("القرآن — شاشة القفل")
+        case .lockQibla: return tr("القبلة — شاشة القفل")
+        case .dailyDua: return tr("دعاء اليوم")
+        case .prayerRing: return tr("حلقة الصلاة القادمة")
+        case .hijriDate: return tr("التقويم الهجري")
+        case .khatma: return tr("تقدّم الختمة")
+        case .dailyVerse: return tr("آية اليوم")
+        case .lockPrayerTimes: return tr("مواقيت الصلاة — شاشة القفل")
+        case .approvedPrayer: return tr("الصلاة القادمة — التصميم المعتمد")
         }
     }
 
     var arabicDescription: String {
         switch self {
-        case .nextPrayer, .lockPrayer: return "الصلاة القادمة ووقتها والعدّ التنازلي، بمواقيت مدينتك المحسوبة في وقار."
-        case .resumeQuran, .lockQuran: return "موضع القراءة المحفوظ وتقدم الختمة."
-        case .adhkar: return "أذكار الصباح أو المساء بحسب الوقت، تفتحها بضغطة."
-        case .qibla, .lockQibla: return "اختصار لفتح القبلة في وقار."
-        case .prayerTimes: return "مواقيت اليوم مع الشروق والصلاة القادمة."
-        case .dailyWird: return "ورد القرآن والأذكار لهذا اليوم."
-        case .dailySummary: return "الصلاة القادمة، ما أُدّي اليوم، والقرآن والأذكار."
-        case .dailyDua: return "دعاء يتجدد كل يوم، من القرآن ومن حصن المسلم بعد اعتماده."
-        case .prayerRing: return "اسم الصلاة القادمة والعدّ التنازلي إلى أذانها؛ شاشة القفل تعرض الوقت بوضوح بدل حلقة مبهمة."
-        case .hijriDate: return "التاريخ الهجري حسب تقويم أم القرى وتصحيحك."
-        case .khatma: return "نسبة الختمة وموضع القراءة."
-        case .dailyVerse: return "آية تتجدد كل يوم من المصحف الرسمي."
-        case .lockPrayerTimes: return "مواقيت الصلاة الخمس؛ اضغط لفتح صفحة مواقيت الصلاة."
-        case .approvedPrayer: return "ويدجت الصلاة الإضافي بتصميمه العاجي والداكن، مع تأكيد صليتها؟ مباشرة بعد الأذان."
+        case .nextPrayer, .lockPrayer: return tr("الصلاة القادمة ووقتها والعدّ التنازلي، بمواقيت مدينتك المحسوبة في وقار.")
+        case .resumeQuran, .lockQuran: return tr("موضع القراءة المحفوظ وتقدم الختمة.")
+        case .adhkar: return tr("أذكار الصباح أو المساء بحسب الوقت، تفتحها بضغطة.")
+        case .qibla, .lockQibla: return tr("اختصار لفتح القبلة في وقار.")
+        case .prayerTimes: return tr("مواقيت اليوم مع الشروق والصلاة القادمة.")
+        case .dailyWird: return tr("ورد القرآن والأذكار لهذا اليوم.")
+        case .dailySummary: return tr("الصلاة القادمة، ما أُدّي اليوم، والقرآن والأذكار.")
+        case .dailyDua: return tr("دعاء يتجدد كل يوم، من القرآن ومن حصن المسلم بعد اعتماده.")
+        case .prayerRing: return tr("اسم الصلاة القادمة والعدّ التنازلي إلى أذانها؛ شاشة القفل تعرض الوقت بوضوح بدل حلقة مبهمة.")
+        case .hijriDate: return tr("التاريخ الهجري حسب تقويم أم القرى وتصحيحك.")
+        case .khatma: return tr("نسبة الختمة وموضع القراءة.")
+        case .dailyVerse: return tr("آية تتجدد كل يوم من المصحف الرسمي.")
+        case .lockPrayerTimes: return tr("مواقيت الصلاة الخمس؛ اضغط لفتح صفحة مواقيت الصلاة.")
+        case .approvedPrayer: return tr("ويدجت الصلاة الإضافي بتصميمه العاجي والداكن، مع تأكيد صليتها؟ مباشرة بعد الأذان.")
         }
     }
 
@@ -108,12 +109,14 @@ struct WaqarWidgetEntry: TimelineEntry {
 
 struct WaqarWidgetProvider: TimelineProvider {
     private func stored() -> WaqarWidgetSnapshot? {
-        WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+        WaqarLanguageStore.loadForWidgets()
+        return WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
     }
 
     func placeholder(in context: Context) -> WaqarWidgetEntry {
+        WaqarLanguageStore.loadForWidgets()
         // WidgetKit redacts placeholders; the sample only gives them a realistic shape.
-        WaqarWidgetEntry(date: .now, snapshot: WaqarWidgetTimeline.sampleSnapshot(now: .now), isSample: true)
+        return WaqarWidgetEntry(date: .now, snapshot: WaqarWidgetTimeline.sampleSnapshot(now: .now), isSample: true)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WaqarWidgetEntry) -> Void) {
@@ -155,7 +158,7 @@ struct WaqarWidgetView: View {
         let facts = WaqarWidgetFacts(entry: entry)
         content(facts)
             .environment(\.waqarLockTextScale, WaqarLockWidgetTextSize.stored.scale)
-            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.layoutDirection, .waqar)
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(destination(for: facts))
             .containerBackground(for: .widget) {
@@ -233,6 +236,9 @@ struct ApprovedPrayerWidget: Widget { var body: some WidgetConfiguration { waqar
 
 @main
 struct WaqarWidgetBundle: WidgetBundle {
+    /// The gallery's names are read as soon as the bundle exists.
+    init() { WaqarLanguageStore.loadForWidgets() }
+
     var body: some Widget {
         NextPrayerWidget()
         ResumeQuranWidget()

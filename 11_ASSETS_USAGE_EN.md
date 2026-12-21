@@ -1,6 +1,6 @@
 # Visual asset integration instructions (Claude Code)
 
-The owner has FINALLY APPROVED the name **وقار | WAQAR** and icon **C LIGHT** (light ivory + two layered arches + diamond). Preserve selected historical UI layouts; older references labeled سكينة are prototypes, not current branding.
+The owner has FINALLY APPROVED the name **وقار | WAQAR** and icon **C LIGHT** (light ivory + two layered arches; the owner removed the diamond on 2026-12-20). Preserve selected historical UI layouts; older references labeled سكينة are prototypes, not current branding.
 
 ## Drop-in asset
 

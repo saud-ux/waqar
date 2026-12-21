@@ -1,6 +1,7 @@
 import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// The Quran menu's arch «الساحة مع المواقيت» (D27, 2026-11-03), from the
 /// [horizon-and-path demo](https://claude.ai/artifact/XneGYRcdu7bk15X8kP69cG), option 2.
@@ -66,7 +67,7 @@ struct WaqarQuranSky<Courtyard: View>: View {
                 }
                 orb(clock).position(point(clock.orbPosition, size))
                 if let adhan = clock.adhanNow {
-                    Label("حان أذان \(adhan)", systemImage: "clock")
+                    Label(tr("حان أذان {}", adhan), systemImage: "clock")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Color(hex: 0x3A2C12))
                         .padding(.horizontal, 10)
@@ -256,13 +257,13 @@ struct WaqarSkyClock {
         let real: Bool
         if let day, let fajr = m(day.times[.fajr]), let sunrise = m(day.sunrise), let dhuhr = m(day.times[.dhuhr]),
            let asr = m(day.times[.asr]), let maghrib = m(day.times[.maghrib]), let isha = m(day.times[.isha]) {
-            list = [("الفجر", fajr, true), ("الشروق", sunrise, false), ("الظهر", dhuhr, true),
-                    ("العصر", asr, true), ("المغرب", maghrib, true), ("العشاء", isha, true)]
+            list = [(tr("الفجر"), fajr, true), (tr("الشروق"), sunrise, false), (tr("الظهر"), dhuhr, true),
+                    (tr("العصر"), asr, true), (tr("المغرب"), maghrib, true), (tr("العشاء"), isha, true)]
             real = true
         } else {
             // Reference hours for the colours only; nothing is shown as a time.
-            list = [("الفجر", 300, true), ("الشروق", 375, false), ("الظهر", 720, true),
-                    ("العصر", 915, true), ("المغرب", 1065, true), ("العشاء", 1155, true)]
+            list = [(tr("الفجر"), 300, true), (tr("الشروق"), 375, false), (tr("الظهر"), 720, true),
+                    (tr("العصر"), 915, true), (tr("المغرب"), 1065, true), (tr("العشاء"), 1155, true)]
             real = false
         }
         let sky = Self.colours(at: current, list.map { $0.minute })
@@ -312,28 +313,32 @@ struct WaqarSkyClock {
     }
 
     var period: String {
-        if minute < times[0].minute { return "الليل" }
-        if minute < sunrise { return "بعد الفجر" }
-        if minute < times[2].minute { return "الضحى" }
-        if minute < times[3].minute { return "بعد الظهر" }
-        if minute < maghrib { return "بعد العصر" }
-        if minute < times[5].minute { return "بعد المغرب" }
-        return "الليل"
+        if minute < times[0].minute { return tr("الليل") }
+        if minute < sunrise { return tr("بعد الفجر") }
+        if minute < times[2].minute { return tr("الضحى") }
+        if minute < times[3].minute { return tr("بعد الظهر") }
+        if minute < maghrib { return tr("بعد العصر") }
+        if minute < times[5].minute { return tr("بعد المغرب") }
+        return tr("الليل")
     }
 
     var summary: String {
-        guard hasTimes else { return "سماء الوقت الآن" }
+        guard hasTimes else { return tr("سماء الوقت الآن") }
         let next = times[nextIndex]
         var away = next.minute - minute
         if away < 0 { away += 1440 }
-        return "\(period)، \(next.name) بعد \(Self.duration(Int(away.rounded())))"
+        return tr("{}، {} بعد {}", period, next.name, Self.duration(Int(away.rounded())))
     }
 
     static func duration(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        if h == 0 { return "\(WaqarArabic.digits(m)) دقيقة" }
-        if m == 0 { return "\(WaqarArabic.digits(h)) ساعة" }
-        return "\(WaqarArabic.digits(h)) س \(WaqarArabic.digits(m)) د"
+        if !WaqarWords.isArabic {
+            if h == 0 { return WaqarArabic.count(m, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق") }
+            if m == 0 { return WaqarArabic.count(h, singular: "ساعة", dual: "ساعتين", plural: "ساعات") }
+        }
+        if h == 0 { return tr("{} دقيقة", WaqarArabic.digits(m)) }
+        if m == 0 { return tr("{} ساعة", WaqarArabic.digits(h)) }
+        return tr("{} س {} د", WaqarArabic.digits(h), WaqarArabic.digits(m))
     }
 
     // MARK: Colours

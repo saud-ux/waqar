@@ -1,6 +1,7 @@
 package com.saudux.waqar.ui.adhkar
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -51,6 +52,25 @@ class AdhkarState(app: WaqarApp) {
 
     fun choosePrayer(new: Prayer) { chosenByHand = true; switchPrayer(new) }
 
+    /** D230: the dhikr a shared link opened; its page says «وصلك هذا الذكر» until the user moves on. */
+    var received by mutableStateOf<String?>(null)
+    /** Bumped when a link asks the open list to move to [received]. */
+    var jump by mutableIntStateOf(0); private set
+
+    /** D230: opens a link's dhikr in its own list. False when this phone has no such dhikr to show. */
+    fun openDhikr(id: String): Boolean {
+        val target = AdhkarSection.entries.firstOrNull { s -> released.getValue(s).any { it.id == id } } ?: return false
+        val entry = released.getValue(target).first { it.id == id }
+        select(target)
+        if (target == AdhkarSection.AFTER_PRAYER && prayer?.let { DhikrPresentation.isSuitableAfter(entry, it) } != true) {
+            Prayer.entries.firstOrNull { DhikrPresentation.isSuitableAfter(entry, it) }?.let(::choosePrayer)
+        }
+        places[target.id] = id
+        received = id
+        jump++
+        return true
+    }
+
     private fun switchPrayer(new: Prayer?) {
         if (new == prayer) return
         prayer = new
@@ -95,7 +115,11 @@ class AdhkarState(app: WaqarApp) {
         return if (place == END) items.size else items.indexOfFirst { it.id == place }.coerceAtLeast(0)
     }
 
-    fun reached(of: AdhkarSection, item: AdhkarItem?) { places[of.id] = item?.id ?: END }
+    fun reached(of: AdhkarSection, item: AdhkarItem?) {
+        places[of.id] = item?.id ?: END
+        // Only a move in the open list counts: the list being left may still report its first page.
+        if (received != null && of == section && item?.id != received) received = null
+    }
 
     // Counts
 

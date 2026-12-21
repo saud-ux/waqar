@@ -65,6 +65,7 @@ import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.dayKey
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -102,8 +103,8 @@ private val AdhkarSection.colors: List<Color>
 internal fun SectionPicker(section: AdhkarSection, onSelect: (AdhkarSection) -> Unit) = Box {
     var open by remember { mutableStateOf(false) }
     Row(
-        Modifier.horizonCard().clickable(onClickLabel = "اختر قسمًا آخر من الأذكار", role = Role.DropdownList) { open = true }
-            .semantics { contentDescription = "القسم: ${section.title}" }
+        Modifier.horizonCard().clickable(onClickLabel = tr("اختر قسمًا آخر من الأذكار"), role = Role.DropdownList) { open = true }
+            .semantics { contentDescription = tr("القسم: {}", section.title) }
             .heightIn(min = 44.dp).padding(start = 8.dp, end = 12.dp),
         Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
     ) {
@@ -120,7 +121,7 @@ internal fun SectionPicker(section: AdhkarSection, onSelect: (AdhkarSection) -> 
                 text = { Text(entry.title, style = Type.body, color = Horizon.ink) },
                 onClick = { open = false; onSelect(entry) },
                 leadingIcon = { Icon(entry.symbol, null, Modifier.size(20.dp), tint = Horizon.ink) },
-                trailingIcon = { if (entry == section) Icon(Icons.Rounded.Check, "القسم المختار", Modifier.size(20.dp), tint = Horizon.accent) },
+                trailingIcon = { if (entry == section) Icon(Icons.Rounded.Check, tr("القسم المختار"), Modifier.size(20.dp), tint = Horizon.accent) },
             )
         }
     }
@@ -132,11 +133,11 @@ internal fun ProgressRow(state: AdhkarState, items: List<AdhkarItem>, page: Int)
     val done = items.count { state.isDone(it) }
     val position = (page + 1).coerceAtMost(items.size)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Text("الذكر $position/${items.size}", Modifier.semantics { contentDescription = "الذكر رقم $position من ${items.size}" },
+        Text(tr("الذكر {}/{}", position, items.size), Modifier.semantics { contentDescription = tr("الذكر رقم {} من {}", position, items.size) },
             style = Type.footnote.semibold().copy(fontFeatureSettings = "tnum"), color = Horizon.ink, maxLines = 1)
         // With very large phone text, where both do not fit, «أنجزت» gives way to the size control (D182).
         Box(Modifier.weight(1f), Alignment.CenterEnd) {
-            Text(if (done == items.size) "أتممتها، تقبّل الله منك" else "أنجزت $done من ${items.size}", Modifier.hiddenIfTooWide(),
+            Text(if (done == items.size) tr("أتممتها، تقبّل الله منك") else tr("أنجزت {} من {}", done, items.size), Modifier.hiddenIfTooWide(),
                 style = Type.footnote, color = Horizon.muted, maxLines = 1)
         }
         TextSizeControl()
@@ -161,21 +162,21 @@ private fun TextSizeControl() {
     val saved = LocalContext.current.waqar.prefs.adhkarTextSize
     val level = DhikrTextSize.level(saved.value)
     val largest = DhikrTextSize.levels.lastIndex
-    val value = DhikrTextSize.percent(level)?.let { "$it٪" } ?: "تكبير"
+    val value = DhikrTextSize.percent(level)?.let { "$it٪" } ?: tr("تكبير")
     fun change(new: Int) { saved.value = new.coerceIn(0, largest).toString() }
     Row(
         Modifier.horizonCard().clearAndSetSemantics {
-            contentDescription = "حجم خط الأذكار"
-            stateDescription = if (level == 0) "بلا تكبير، يصغر الذكر الطويل ليظهر كاملًا" else value
+            contentDescription = tr("حجم خط الأذكار")
+            stateDescription = if (level == 0) tr("بلا تكبير، يصغر الذكر الطويل ليظهر كاملًا") else value
             progressBarRangeInfo = ProgressBarRangeInfo(level.toFloat(), 0f..largest.toFloat(), largest - 1)
             setProgress { change(it.roundToInt()); true }
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SizeButton("أ−", enabled = level > 0) { change(level - 1) }
+        SizeButton(tr("أ−"), enabled = level > 0) { change(level - 1) }
         Text(value, Modifier.widthIn(min = 44.dp), style = Type.caption.copy(fontFeatureSettings = "tnum"), color = Horizon.muted,
             textAlign = TextAlign.Center, maxLines = 1)
-        SizeButton("أ+", enabled = level < largest) { change(level + 1) }
+        SizeButton(tr("أ+"), enabled = level < largest) { change(level + 1) }
     }
 }
 
@@ -190,14 +191,14 @@ internal fun AfterPrayerStatus(state: AdhkarState) = Column(Modifier.fillMaxWidt
     val session = LocalContext.current.waqar.session
     val prayer = state.prayer
     val time = state.suggested?.second
-    if (prayer == null) Text("المواقيت غير متاحة؛ اختر الصلاة يدويًا", style = Type.footnote, color = Horizon.muted)
-    else Text(if (state.chosenByHand) "اخترت أذكار ما بعد صلاة ${prayer.arabicName}" else "أذكار آخر صلاة دخل وقتها: ${prayer.arabicName}",
+    if (prayer == null) Text(tr("المواقيت غير متاحة؛ اختر الصلاة يدويًا"), style = Type.footnote, color = Horizon.muted)
+    else Text(if (state.chosenByHand) tr("اخترت أذكار ما بعد صلاة {}", prayer.title) else tr("أذكار آخر صلاة دخل وقتها: {}", prayer.title),
         style = Type.footnote.semibold(), color = Horizon.accent)
-    if (prayer != null && state.chosenByHand) Text("العودة للاختيار التلقائي",
+    if (prayer != null && state.chosenByHand) Text(tr("العودة للاختيار التلقائي"),
         Modifier.clickable(role = Role.Button) { state.suggestPrayer(force = true) }.padding(vertical = 4.dp), style = Type.caption, color = Horizon.accent)
     else if (prayer != null && time != null) {
-        val yesterday = if (dayKey(time, session.zone) != session.todayKey) " (أمس)" else ""
-        Text("بحسب مواقيت ${session.city ?: "الموقع المختار"} · ${Arabic.time(time, session.zone)}$yesterday — دخول الوقت لا يعني تأكيد أداء الصلاة",
+        val yesterday = if (dayKey(time, session.zone) != session.todayKey) tr(" (أمس)") else ""
+        Text(tr("بحسب مواقيت {} · {}{} — دخول الوقت لا يعني تأكيد أداء الصلاة", session.city ?: tr("الموقع المختار"), Arabic.time(time, session.zone), yesterday),
             style = Type.caption2, color = Horizon.muted)
     }
 }
@@ -215,7 +216,7 @@ internal fun AfterPrayerPicker(selected: Prayer?, onChoose: (Prayer) -> Unit) =
                     .heightIn(min = 37.dp).padding(horizontal = 14.dp),
                 Alignment.Center,
             ) {
-                Text(prayer.arabicName, style = if (on) Type.caption.semibold() else Type.caption, color = if (on) Horizon.onAccent else Horizon.ink)
+                Text(prayer.title, style = if (on) Type.caption.semibold() else Type.caption, color = if (on) Horizon.onAccent else Horizon.ink)
             }
         }
     }

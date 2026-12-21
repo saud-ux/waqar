@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["N2KXQ7MVY3.com.saudux.waqar"],
+        "components": [
+          { "/": "/d/*", "comment": "A shared dhikr opens in WAQAR (D230)" }
+        ]
+      }
+    ]
+  }
+}

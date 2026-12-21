@@ -25,11 +25,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.NotificationsNone
@@ -42,6 +44,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -75,6 +79,8 @@ import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.PlannedNotice
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.LocalRouter
@@ -123,11 +129,11 @@ fun NotificationSettingsScreen() {
         if (next != null) { delay(Duration.between(Instant.now(), next.date).toMillis().coerceAtLeast(0) + 500); arrived++ }
     }
 
-    ReminderLockPage("التنبيهات", night, "خيارات التنبيهات", menu = { close ->
-        MenuLine("شغّل كل التنبيهات", Icons.Rounded.NotificationsNone) {
+    ReminderLockPage(tr("التنبيهات"), night, tr("خيارات التنبيهات"), menu = { close ->
+        MenuLine(tr("شغّل كل التنبيهات"), Icons.Rounded.NotificationsNone) {
             close(); kinds.filter { it !in session.enabledKinds }.forEach(session::toggleNotice)
         }
-        MenuLine("طفّ كل التنبيهات", Icons.Rounded.NotificationsOff) {
+        MenuLine(tr("طفّ كل التنبيهات"), Icons.Rounded.NotificationsOff) {
             close(); kinds.filter { it in session.enabledKinds }.forEach(session::toggleNotice)
         }
         BackgroundLine(close)
@@ -137,11 +143,11 @@ fun NotificationSettingsScreen() {
         Text(ReminderWords.date(Instant.now(), session.zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = SettingsSky.ink(night).copy(alpha = 0.75f))
         val time = next?.let { Arabic.time(it.date, session.zone) }
         ReminderRollingText(time ?: "--:--", Type.time(80, FontWeight.Bold), SettingsSky.ink(night),
-            Modifier.clearAndSetSemantics { contentDescription = if (time == null) "لا تنبيهات قادمة" else "التنبيه الجاي، $time" }, shrinkTo = 40)
+            Modifier.clearAndSetSemantics { contentDescription = if (time == null) tr("لا تنبيهات قادمة") else tr("التنبيه الجاي، {}", time) }, shrinkTo = 40)
         if (next != null) NextNotice(next, night, session.zone)
-        else Text("ما فيه تنبيهات قادمة", Modifier.padding(top = 14.dp), style = Type.footnote, color = SettingsSky.ink(night).copy(alpha = 0.6f))
+        else Text(tr("ما فيه تنبيهات قادمة"), Modifier.padding(top = 14.dp), style = Type.footnote, color = SettingsSky.ink(night).copy(alpha = 0.6f))
     }, bottom = {
-        Text("اضغط مطوّلاً للإعداد", Modifier.padding(bottom = 8.dp), style = Type.caption2, color = SettingsSky.ink(night).copy(alpha = 0.5f))
+        Text(tr("اضغط مطوّلاً للإعداد"), Modifier.padding(bottom = 8.dp), style = Type.caption2, color = SettingsSky.ink(night).copy(alpha = 0.5f))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             kinds.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -158,6 +164,7 @@ fun NotificationSettingsScreen() {
                 }
             }
         }
+        LockNoticeRow(night)
     })
     editing?.let { kind -> KindSheet(kind) { editing = null } }
 }
@@ -217,7 +224,7 @@ internal fun MenuLine(text: String, icon: ImageVector?, onClick: () -> Unit) = D
 @Composable
 internal fun BackgroundLine(close: () -> Unit) {
     val night = LocalContext.current.waqar.prefs.settingsNight
-    MenuLine(if (night.value) "خلفية فاتحة" else "خلفية داكنة", if (night.value) Icons.Rounded.LightMode else Icons.Rounded.DarkMode) {
+    MenuLine(if (night.value) tr("خلفية فاتحة") else tr("خلفية داكنة"), if (night.value) Icons.Rounded.LightMode else Icons.Rounded.DarkMode) {
         close(); night.value = !night.value
     }
 }
@@ -234,7 +241,7 @@ private fun NextNotice(notice: PlannedNotice, night: Boolean, zone: ZoneId) {
         ReminderAppIcon(34.dp)
         Column(Modifier.weight(1f)) {
             Row {
-                Text("وقار", Modifier.weight(1f), style = Type.caption, color = hex(0x5F5F5F))
+                Text(tr("وقار"), Modifier.weight(1f), style = Type.caption, color = hex(0x5F5F5F))
                 Text(Arabic.time(notice.date, zone), style = Type.caption, color = hex(0x5F5F5F))
             }
             Text(notice.title, style = Type.subheadline.bold(), color = hex(0x111111), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -252,21 +259,72 @@ private fun Tile(kind: NoticeKind, on: Boolean, night: Boolean, modifier: Modifi
         modifier.then(if (on && !night) Modifier.shadow(3.dp, shape) else Modifier).clip(shape).background(shown)
             .border(1.dp, if (on) Color.Transparent else SettingsSky.ink(night).copy(alpha = 0.22f), shape)
             .combinedClickable(
-                role = Role.Switch, onClickLabel = "التشغيل أو الإيقاف", onLongClickLabel = "الإعداد", onLongClick = settings,
+                role = Role.Switch, onClickLabel = tr("التشغيل أو الإيقاف"), onLongClickLabel = tr("الإعداد"), onLongClick = settings,
                 onClick = {
                     ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.SEGMENT_TICK)
                     toggle()
                 },
             )
-            .semantics { contentDescription = kind.reminderLabel; stateDescription = if (on) "يعمل" else "متوقف" }.testTag("notice.${kind.id}")
+            .semantics { contentDescription = kind.reminderLabel; stateDescription = if (on) tr("يعمل") else tr("متوقف") }.testTag("notice.${kind.id}")
             .heightIn(min = 74.dp).padding(horizontal = 4.dp, vertical = 8.dp),
         Arrangement.spacedBy(6.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         Icon(kind.reminderIcon, null, Modifier.size(22.dp), tint = if (on) SettingsSky.gold(night) else SettingsSky.ink(night).copy(alpha = 0.5f))
         val text = Type.caption.semibold()
         // Short enough for a third of the screen.
-        Text(if (kind == NoticeKind.LAST_THIRD) "الثلث الأخير" else kind.reminderLabel, Modifier.clearAndSetSemantics {}, maxLines = 1, softWrap = false,
+        Text(if (kind == NoticeKind.LAST_THIRD) tr("الثلث الأخير") else kind.reminderLabel, Modifier.clearAndSetSemantics {}, maxLines = 1, softWrap = false,
             style = text, color = SettingsSky.ink(night).copy(alpha = if (on) 1f else 0.6f), autoSize = TextAutoSize.StepBased(8.sp, text.fontSize, 0.5.sp))
+    }
+}
+
+/**
+ * D235: the next prayer on the lock screen, on until it is turned off here («مع مفتاح يطفي الإشعار»).
+ * Without Android's permission the switch stays off and asks for it, or opens the phone's page.
+ */
+@Composable
+private fun LockNoticeRow(night: Boolean) {
+    val context = LocalContext.current
+    val app = context.waqar
+    // Read so the row redraws when the app comes back from the phone's settings.
+    app.session.notificationsAllowed
+    val allowed = LockNotice.isAllowed(context)
+    val on = app.prefs.lockNotice.value && allowed
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.prefs.askedForNotifications.value = true
+        app.session.refreshWhenOpened()
+    }
+    val shape = RoundedCornerShape(20.dp)
+    val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
+    Row(
+        Modifier.padding(top = 12.dp).fillMaxWidth().then(if (night) Modifier else Modifier.shadow(3.dp, shape)).clip(shape).background(fill)
+            .toggleable(on, role = Role.Switch) { want ->
+                when {
+                    !want -> LockNotice.turnOff(context)
+                    allowed -> LockNotice.turnOn(context)
+                    Build.VERSION.SDK_INT >= 33 && !app.prefs.askedForNotifications.value -> {
+                        app.prefs.lockNotice.value = true
+                        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    else -> {
+                        app.prefs.lockNotice.value = true
+                        context.openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                    }
+                }
+            }
+            .testTag("notifications.lockNotice").heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Lock, null, Modifier.size(22.dp), tint = SettingsSky.gold(night))
+        Column(Modifier.weight(1f)) {
+            Text(tr("الصلاة الجاية على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+            Text(if (allowed) tr("إشعار ثابت بدون صوت، فيه الوقت الباقي") else tr("يحتاج إذن الإشعارات"),
+                style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
+        }
+        Switch(on, null, colors = SwitchDefaults.colors(
+            checkedThumbColor = Color.White, checkedTrackColor = SettingsSky.gold(night), checkedBorderColor = Color.Transparent,
+            uncheckedThumbColor = SettingsSky.ink(night).copy(alpha = 0.55f), uncheckedTrackColor = Color.Transparent,
+            uncheckedBorderColor = SettingsSky.ink(night).copy(alpha = 0.35f),
+        ))
     }
 }
 
@@ -290,11 +348,11 @@ private fun PermissionCard() {
         app.prefs.askedForNotifications.value = true
         app.session.refreshWhenOpened()
     }
-    if (Build.VERSION.SDK_INT >= 33 && !app.prefs.askedForNotifications.value) AskCard("لم يُطلب الإذن بعد.") {
-        PrimaryButton("طلب إذن الإشعارات") { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    if (Build.VERSION.SDK_INT >= 33 && !app.prefs.askedForNotifications.value) AskCard(tr("لم يُطلب الإذن بعد.")) {
+        PrimaryButton(tr("طلب إذن الإشعارات")) { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
     }
-    else AskCard("الإشعارات متوقفة لوقار من إعدادات الجهاز؛ لا تُجدول أي تذكيرات.") {
-        SecondaryButton("فتح إعدادات الجهاز", icon = Icons.Rounded.Settings) {
+    else AskCard(tr("الإشعارات متوقفة لوقار من إعدادات الجهاز؛ لا تُجدول أي تذكيرات.")) {
+        SecondaryButton(tr("فتح إعدادات الجهاز"), icon = Icons.Rounded.Settings) {
             context.openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
         }
     }
@@ -304,8 +362,8 @@ private fun PermissionCard() {
 @Composable
 private fun ExactAlarmCard() {
     val context = LocalContext.current
-    AskCard("قد يتأخر الأذان والتنبيهات عن وقتها. اسمح لوقار بالمنبّهات لتصلك في وقتها.") {
-        PrimaryButton("السماح بالمنبّهات") {
+    AskCard(tr("قد يتأخر الأذان والتنبيهات عن وقتها. اسمح لوقار بالمنبّهات لتصلك في وقتها.")) {
+        PrimaryButton(tr("السماح بالمنبّهات")) {
             if (Build.VERSION.SDK_INT >= 31) context.openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, context.packageUri))
         }
     }

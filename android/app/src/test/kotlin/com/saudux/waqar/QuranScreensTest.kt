@@ -2,43 +2,37 @@ package com.saudux.waqar
 
 import android.content.ClipboardManager
 import android.database.sqlite.SQLiteDatabase
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextPainter
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.DeepLink
@@ -47,17 +41,20 @@ import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
+import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarRoot
-import com.saudux.waqar.ui.quran.MushafBlock
-import com.saudux.waqar.ui.quran.MushafLines
-import com.saudux.waqar.ui.quran.QuranIndexScreen
+import com.saudux.waqar.ui.quran.Leaf
+import com.saudux.waqar.ui.quran.MushafInk
+import com.saudux.waqar.ui.quran.MushafPages
+import com.saudux.waqar.ui.quran.KhatmaBook
+import com.saudux.waqar.ui.quran.MarksList
+import com.saudux.waqar.ui.quran.QuranFinder
+import com.saudux.waqar.ui.quran.smallPages
 import com.saudux.waqar.ui.quran.QuranScreen
 import com.saudux.waqar.ui.quran.QuranSearchScreen
 import com.saudux.waqar.ui.quran.ReaderScreen
-import com.saudux.waqar.ui.quran.readerStyle
+import com.saudux.waqar.ui.quran.VerseRing
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.annotation.Config
@@ -70,84 +67,68 @@ class QuranScreensTest : Shots() {
 
     // The text
 
-    /** Read past `QuranStore`, so a fault in it or in the blocks would show. */
-    @Test fun everyPageHasExactlyTheDatabasesVerses() {
+    /** Read past `QuranStore`, so a fault in it or in the page would show. What is checked is what is drawn. */
+    @Test fun everyPageDrawsExactlyTheDatabasesVerses() {
         val file = app.noBackupFilesDir.listFiles()!!.single { it.name.startsWith("waqar_hafs-") && it.name.endsWith(".sqlite") }
-        val pages = HashMap<Int, MutableList<Pair<VerseKey, String>>>()
+        val expected = HashMap<Int, MutableList<String>>()
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT page, sura, aya, uthmani FROM verse ORDER BY sura, aya", null).use {
-                while (it.moveToNext()) pages.getOrPut(it.getInt(0)) { mutableListOf() }.add(VerseKey(it.getInt(1), it.getInt(2)) to it.getString(3))
+            db.rawQuery("SELECT page, uthmani FROM verse ORDER BY sura, aya", null).use {
+                while (it.moveToNext()) expected.getOrPut(it.getInt(0)) { mutableListOf() }.add(it.getString(1))
             }
         }
-        assertEquals((1..604).toSet(), pages.keys)
-        for ((page, expected) in pages) {
-            val blocks = MushafBlock.of(quran.page(page))
-            assertEquals("page $page", expected.map { it.first }, blocks.flatMap { b -> b.verses.map { it.key } })
-            assertEquals("page $page", expected.joinToString(" ") { it.second }, blocks.joinToString(" ") { it.text }.replace("\u2060", ""))
-            for (block in blocks) {
-                assertEquals("a first verse always starts a block", block.heading != null, block.verses.any { it.key.ayah == 1 })
-                for (verse in block.verses) {
-                    val range = block.range(verse.key)!!
-                    assertEquals(QuranStore.displayText(verse.uthmani), block.text.substring(range))
-                    assertEquals(verse, block.verseAt(range.first)); assertEquals(verse, block.verseAt(range.last))
-                }
-            }
+        assertEquals((1..604).toSet(), expected.keys)
+        val phones = listOf("phone" to pages(390f, 700f, 1f), "small phone" to pages(320f, 480f, 1f), "largest" to pages(390f, 700f, 1.3f))
+        val smallest = HashMap<String, Float>()
+        for ((name, pages) in phones) for (page in 1..604) {
+            val sheet = pages.sheet(page)
+            assertEquals("page $page $name", expected[page]!!.joinToString(" "), sheet.screens.flatMap { it.pieces }.joinToString(" ") { it.text })
+            smallest[name] = minOf(smallest[name] ?: 99f, sheet.size)
+            if (name == "phone") assertEquals("page $page", 1, sheet.screens.size)
         }
+        println("smallest text: $smallest")
+        assertTrue("$smallest", smallest["phone"]!! >= 15f)
     }
 
-    /**
-     * The iPhone puts marks in the wrong place at line ends. Here words are drawn again alone, at the place
-     * `MushafLines` gives, and must leave the same ink as in the page: marks, taps and highlight are all right.
-     */
-    @Test fun marksAtLineEndsAreWhereTheyBelong() {
-        lateinit var measurer: TextMeasurer
-        lateinit var density: Density
-        compose.setContent { measurer = rememberTextMeasurer(0); density = LocalDensity.current }
-        compose.waitForIdle()
-        val width = with(density) { 330.dp.roundToPx() }
-        var words = 0
-        val bad = mutableListOf<String>()
-        for ((name, scale) in scales) for (page in if (scale == 1f) (1..604).toList() else checkedPages) {
-            for (block in MushafBlock.of(quran.page(page))) {
-                val style = readerStyle(scale)
-                val lines = measurer.measure(block.text, style, constraints = Constraints.fixedWidth(width))
-                val where = "page $page $name"
-                assertEquals(where, block.text.length, lines.getLineEnd(lines.lineCount - 1))
-                assertFalse(where, lines.hasVisualOverflow)
-                for (line in 0 until lines.lineCount) {
-                    assertTrue("$where line $line", lines.getLineLeft(line) >= -1f && lines.getLineRight(line) <= width + 1f)
-                    assertTrue("$where line $line", line == 0 || lines.getLineTop(line) >= lines.getLineBottom(line - 1) - 0.5f)
-                    assertFalse("$where line $line starts with a verse mark", block.text.substring(lines.getLineStart(line)).startsWith("\u2060"))
-                }
-                // On the pages that are also looked at, every word; elsewhere the first and last of each line.
-                val (checked, wrong) = InkCheck(MushafLines(block, lines), measurer, style, everyWord = page in checkedPages).run()
-                words += checked
-                bad += wrong.map { "$where $it" }
-            }
+    /** The iPhone put marks in the wrong place at line ends. Here a word alone must leave the same ink as in its verse. */
+    @Test fun aWordDrawnAloneIsTheWordInItsVerse() {
+        val ink = MushafInk(WaqarFonts.mushafFace())
+        var count = 0
+        for (verse in (1..114).flatMap(quran::surahVerses)) {
+            val words = verse.uthmani.split(' ')
+            val alone = words.sumOf { ink.width(it).toDouble() } + (words.size - 1) * ink.font.space
+            assertEquals("${verse.key}", ink.width(verse.uthmani).toDouble(), alone, 0.02 * words.size)
+            count += words.size
         }
-        println("line-end words compared: $words, different: ${bad.size}")
-        assertTrue(bad.take(20).joinToString("\n"), bad.isEmpty())
-        assertTrue(words > 20_000)
+        println("words measured alone and in their verse: $count")
+        assertTrue(count > 80_000)
     }
 
-    /** Pictures of whole pages to look at, on a very tall phone, with the same checks on the real screen. */
-    @Config(qualifiers = "ar-rSA-w390dp-h2600dp-port-xhdpi")
+    /** Pictures of whole pages to look at, and nothing of a page is drawn outside it. */
     @Test fun wholePages() {
         var page by mutableIntStateOf(1)
-        app.prefs.readerFontScale.value = "0.88"
-        shot("quran-page-001-small") { key(page) { ReaderScreen(page, null, false) } }
-        for ((name, scale) in scales) for (number in checkedPages) {
+        shot("quran-page-001-default") { key(page) { ReaderScreen(page, null, false) } }
+        for ((name, scale) in scales) for (number in if (name == "default") checkedPages else listOf(2, 42, 604)) {
             app.prefs.readerFontScale.value = scale.toString()
             page = number
+            compose.waitForIdle(); readAlone()
             again("quran-page-${number.toString().padStart(3, '0')}-$name")
-            val shown = paragraphs()
-            val expected = MushafBlock.of(quran.page(number)).map { it.text }
-            assertEquals("page $number $name", expected, shown.map { it.layoutInput.text.text })
-            for (lines in shown) { assertFalse(lines.hasVisualOverflow); assertEquals(expected.first { it == lines.layoutInput.text.text }.length, lines.getLineEnd(lines.lineCount - 1)) }
-            val headings = quran.page(number).filter { it.key.ayah == 1 }.map { it.key.surah }
-            for (surah in headings) assertTrue("heading $surah", compose.onAllNodesWithText(quran.surah(surah)!!.title).fetchSemanticsNodes().isNotEmpty())
-            assertEquals("basmalas on $number", headings.count(quran::showsBasmalaBefore), compose.onAllNodesWithText(quran.basmala).fetchSemanticsNodes().size)
+            val headings = screen(Leaf(number)).headings.map { it.surah }
+            for (surah in headings) assertTrue("heading $surah", compose.onAllNodes(isHeading()).fetchSemanticsNodes().any { quran.surah(surah)!!.title in it.config[SemanticsProperties.ContentDescription] })
         }
+    }
+
+    @Config(qualifiers = "ar-rSA-w360dp-h592dp-port-xhdpi")
+    @Test fun wholePagesOnASmallPhone() {
+        var page by mutableIntStateOf(42)
+        shot("quran-page-small-phone-042") { key(page) { ReaderScreen(page, null, false) } }
+        readAlone(); again("quran-page-small-phone-042")
+        page = 604; compose.waitForIdle(); readAlone(); again("quran-page-small-phone-604")
+    }
+
+    @Config(qualifiers = "ar-rSA-w844dp-h390dp-land-xhdpi")
+    @Test fun wholePagesOnASide() {
+        shot("quran-page-landscape") { ReaderScreen(42, null, false) }
+        readAlone(); again("quran-page-landscape")
     }
 
     // Reading
@@ -163,6 +144,87 @@ class QuranScreensTest : Shots() {
         assertEquals("turning pages never counts one", 0, app.session.confirmedPages)
     }
 
+    @Test fun aTapOnAnEdgeTurnsOnePageAndAPullMustGoAllTheWay() {
+        openReader(Screen.Reader(42))
+        fun tapEdge(label: String) { compose.onNodeWithContentDescription(label).performTouchInput { click(Offset(centerX, 300f)) }; compose.waitForIdle() }
+        tapEdge("الصفحة التالية"); assertPage(43)
+        tapEdge("الصفحة السابقة"); assertPage(42)
+        again("quran-reader-edges")
+        // Halfway the page only leans, and goes back when the finger lifts.
+        val root = compose.onRoot()
+        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(8) { moveBy(Offset(width * 0.02f, 0f)) } }
+        compose.waitForIdle(); again("quran-reader-pulling")
+        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(42)
+        // All the way, then back again before lifting: the page stays.
+        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(20) { moveBy(Offset(width * 0.02f, 0f)) } }
+        compose.waitForIdle(); again("quran-reader-pulled")
+        root.performTouchInput { repeat(20) { moveBy(Offset(width * -0.02f, 0f)) }; up() }; compose.waitForIdle(); assertPage(42)
+        // However fast, a short flick turns nothing and a long one turns a single page.
+        root.performTouchInput { swipe(Offset(width * 0.4f, height * 0.4f), Offset(width * 0.52f, height * 0.4f), 40) }
+        compose.waitForIdle(); assertPage(42)
+        root.performTouchInput { swipe(Offset(width * 0.1f, height * 0.4f), Offset(width * 0.9f, height * 0.4f), 60) }
+        compose.waitForIdle(); assertPage(43)
+    }
+
+    @Test fun largerTextTurnsThroughThePagesScreens() {
+        app.prefs.readerFontScale.value = "1.3"
+        openReader(Screen.Reader(42))
+        val count = pages().sheet(42).screens.size
+        assertTrue(count > 1)
+        readAlone(); again("quran-reader-larger")
+        repeat(count - 1) { drag(0.2f, 0.8f); assertPage(42) }
+        assertEquals("the place is the screen's own verse", pages().sheet(42).screens.last().firstVerse, position())
+        again("quran-reader-larger-last")
+        drag(0.2f, 0.8f); assertPage(43); assertEquals(quran.page(43).first().key, position())
+        // Back to the last screen of the page, not its first.
+        drag(0.8f, 0.2f); assertPage(42); assertEquals(pages().sheet(42).screens.last().firstVerse, position())
+        // The same words stay in view when the size changes.
+        showControls()
+        compose.onNodeWithContentDescription("أدوات أخرى").performClick(); compose.onNodeWithText("متوسط").performClick()
+        compose.waitForIdle(); drag(0.2f, 0.8f); assertPage(43)
+    }
+
+    @Test fun theControlsLeaveThePageAloneAndComeWithATap() {
+        openReader(Screen.Reader(42))
+        val bookmark = "إضافة علامة مرجعية لهذه الصفحة"
+        compose.onNodeWithContentDescription(bookmark).assertIsDisplayed()
+        compose.mainClock.advanceTimeBy(3500); compose.waitForIdle()
+        compose.onNodeWithContentDescription(bookmark).assertDoesNotExist(); assertPage(42)
+        again("quran-reader-alone")
+        showControls(); compose.onNodeWithContentDescription(bookmark).assertIsDisplayed()
+        // They stay until they are sent away, and turning a page sends them away.
+        compose.mainClock.advanceTimeBy(6000); compose.waitForIdle()
+        compose.onNodeWithContentDescription(bookmark).assertIsDisplayed()
+        drag(0.2f, 0.8f); assertPage(43); compose.onNodeWithContentDescription(bookmark).assertDoesNotExist()
+        // A verse's circles take their place: above the finger, or below it near the top, and never off the screen.
+        showControls()
+        val verses = pages().screen(Leaf(43)).keys
+        tapVerse(verses.last()); again("quran-ring-last"); compose.onNodeWithContentDescription(bookmark).assertDoesNotExist()
+        compose.onNodeWithContentDescription("نسخ").assertIsDisplayed()
+        tapVerse(verses.last()); compose.onNodeWithContentDescription("نسخ").assertDoesNotExist()
+        tapVerse(verses.first()); again("quran-ring-first"); compose.onNodeWithContentDescription("حفظ الموضع").assertIsDisplayed()
+    }
+
+    @Test fun theArrowsUnderThePageTurnItAndTheNumberChanges() {
+        openReader(Screen.Reader(42))
+        fun tapArrow(x: Float) {
+            val bottom = compose.onNodeWithContentDescription("الصفحة التالية").fetchSemanticsNode().boundsInRoot.bottom
+            compose.onRoot().performTouchInput { click(Offset(centerX + x.dp.toPx(), bottom - 17.dp.toPx())) }
+        }
+        readAlone()
+        tapArrow(-80f); compose.waitForIdle(); assertPage(43); again("quran-foot-changed")
+        // Taps that come before the number has gone back to its place still turn one page each.
+        tapArrow(-80f); compose.waitForIdle(); assertPage(44); tapArrow(80f); compose.waitForIdle(); assertPage(43)
+        compose.mainClock.advanceTimeBy(1500); compose.waitForIdle(); again("quran-foot")
+        val root = compose.onRoot()
+        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(8) { moveBy(Offset(width * 0.02f, 0f)) } }
+        compose.waitForIdle(); again("quran-foot-pulling")
+        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(43)
+        root.performTouchInput { down(Offset(width * 0.7f, height * 0.4f)); repeat(8) { moveBy(Offset(width * -0.02f, 0f)) } }
+        compose.waitForIdle(); again("quran-foot-pulling-back")
+        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(43)
+    }
+
     @Test fun theMushafEndsAtItsFirstAndLastPages() {
         openReader(Screen.Reader(1)); drag(0.8f, 0.2f); assertPage(1)
         compose.runOnUiThread { router.open(DeepLink.parse("waqar://quran/page/604")!!, null) }
@@ -175,23 +237,43 @@ class QuranScreensTest : Shots() {
         openReader(Screen.Reader(42))
         assertEquals(quran.page(42).first().key, position())
         tapVerse(VerseKey(2, 255))
-        compose.onNodeWithText("${quran.surah(2)!!.title} — الآية 255").assertIsDisplayed()
         again("quran-reader-verse-actions")
-        compose.onNodeWithText("نسخ").performClick()
-        compose.onNodeWithText("نُسخت").assertIsDisplayed()
+        press("نسخ"); compose.onNodeWithContentDescription("نُسخت").assertIsDisplayed(); again("quran-ring-copied")
         assertEquals("${quran.verse(VerseKey(2, 255))!!.uthmani} [${quran.surah(2)!!.title}: 255]",
             app.getSystemService(ClipboardManager::class.java).primaryClip!!.getItemAt(0).text.toString())
-        compose.onNodeWithText("حفظ الموضع").performClick()
+        // It says what it did for a moment, then leaves the page.
+        compose.mainClock.advanceTimeBy(1500); compose.waitForIdle()
+        compose.onNodeWithContentDescription("نسخ").assertDoesNotExist()
+        tapVerse(VerseKey(2, 255)); press("حفظ الموضع")
         assertEquals(VerseKey(2, 255), position())
         tapVerse(VerseKey(2, 254), long = true)
-        compose.onNodeWithText("علامة").performClick()
+        press("علامة"); compose.onNodeWithContentDescription("حُفظت العلامة").assertIsDisplayed(); again("quran-ring-bookmarked")
+        showControls()
         compose.onNodeWithContentDescription("إضافة علامة مرجعية لهذه الصفحة").performClick()
         compose.waitForIdle()
         assertEquals(listOf(254, 253), app.session.bookmarks.map { it.position.ayah })
-        compose.onNodeWithContentDescription("إضافة علامة مرجعية لهذه الصفحة").performClick()
-        assertEquals("the same verse is not added twice", 2, app.session.bookmarks.size)
+        // The same button takes it away again, and so does the verse's own.
+        compose.onNodeWithContentDescription("إزالة العلامة المرجعية من هذه الصفحة").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(254), app.session.bookmarks.map { it.position.ayah })
+        compose.onNodeWithContentDescription("إضافة علامة مرجعية لهذه الصفحة").assertExists()
+        tapVerse(VerseKey(2, 254))
+        again("quran-reader-verse-marked")
+        press("إزالة العلامة"); compose.onNodeWithContentDescription("أُزيلت العلامة").assertIsDisplayed()
+        assertTrue(app.session.bookmarks.isEmpty())
         tapVerse(VerseKey(2, 256)); tapVerse(VerseKey(2, 256))
-        compose.onNodeWithText("حفظ الموضع").assertDoesNotExist()
+        compose.onNodeWithContentDescription("حفظ الموضع").assertDoesNotExist()
+        tapVerse(VerseKey(2, 256)); press("استماع")
+        assertEquals(Screen.Recitations(), router.stack(WaqarTab.QURAN).last())
+    }
+
+    @Test fun theCirclesStayOnTheScreenAndApartWhereverTheFingerIs() {
+        for ((width, height) in listOf(320f to 480f, 390f to 700f, 700f to 320f)) for (x in 0..width.toInt() step 5) for (y in 0..height.toInt() step 5) {
+            val places = VerseRing.places(Offset(x.toFloat(), y.toFloat()), width, height)
+            val half = VerseRing.CIRCLE / 2
+            for (it in places) assertTrue("$x, $y on $width x $height: $it", it.x in half..width - half && it.y in half..height - half)
+            for ((one, two) in places.zipWithNext()) assertTrue((two - one).getDistance() > VerseRing.CIRCLE)
+        }
     }
 
     @Test fun onlyTheUserConfirmsAKhatmaPage() {
@@ -211,12 +293,13 @@ class QuranScreensTest : Shots() {
 
     @Test fun theTextSizeIsKept() {
         openReader(Screen.Reader(2))
-        val before = paragraphs().single().layoutInput.style.fontSize
+        val before = pages().sheet(2).size
+        showControls()
         compose.onNodeWithContentDescription("أدوات أخرى").performClick()
         compose.onNodeWithText("أكبر").performClick()
         compose.waitForIdle()
         assertEquals("1.3", app.prefs.readerFontScale.value)
-        assertEquals(before.value * 1.3f, paragraphs().single().layoutInput.style.fontSize.value, 0.01f)
+        assertEquals(before * 1.3f, pages().sheet(2).size, 0.01f)
         assertEquals("1.3", com.saudux.waqar.data.Prefs(app).readerFontScale.value)
     }
 
@@ -247,46 +330,100 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun readingContinuesAtTheFocusedVerse() {
-        app.prefs.readerFontScale.value = "1.3"
-        for (key in listOf(VerseKey(2, 5), VerseKey(2, 283), VerseKey(67, 1), VerseKey(55, 60), VerseKey(114, 4))) {
+        for (scale in listOf("1", "1.3", "1.15")) for (key in listOf(VerseKey(2, 5), VerseKey(2, 283), VerseKey(67, 1), VerseKey(55, 60), VerseKey(114, 4))) {
             val verse = quran.verse(key)!!
+            app.prefs.readerFontScale.value = scale
             openReader(Screen.Reader(verse.page, key))
-            val block = MushafBlock.of(quran.page(verse.page)).first { it.range(key) != null }
-            val node = paragraph(block)
-            val lines = layout(node)
-            val line = lines.getLineForOffset(block.range(key)!!.first)
-            val top = node.fetchSemanticsNode().positionInRoot.y + lines.getLineTop(line)
-            val height = lines.getLineBottom(line) - lines.getLineTop(line)
-            val window = compose.onRoot().fetchSemanticsNode().size.height
-            assertTrue("$key starts at $top of $window", top > 100f && top + height < window - 300f)
-            if (key == VerseKey(67, 1)) { compose.onNode(hasText(quran.surah(67)!!.title) and isHeading()).assertIsDisplayed(); again("quran-reader-surah-start") }
+            assertTrue("$key is on the screen at $scale", compose.onAllNodes(isParagraph).fetchSemanticsNodes().any { verse.imlaei in it.config[SemanticsProperties.ContentDescription].single() })
+            if (key == VerseKey(67, 1)) { readAlone(); compose.onNode(hasContentDescription(quran.surah(67)!!.title) and isHeading()).assertIsDisplayed(); again("quran-reader-surah-start") }
             if (key == VerseKey(114, 4)) again("quran-reader-focus-last")
         }
     }
 
     // The menu, the index and the search
 
-    @Test fun menu() {
-        app.session.addBookmark("${quran.surah(18)!!.title} — الآية 10", VerseKey(18, 10), 294)
-        app.session.confirmKhatma(1)
+    @Test fun shelf() {
+        val kahf = "${quran.surah(18)!!.title} — الآية 10"
+        app.session.addBookmark(kahf, VerseKey(18, 10), 294); app.session.addBookmark("آخر", VerseKey(67, 1), 562)
         shot("quran-menu") { QuranScreen() }
-        compose.onNodeWithText("تأكيد إتمام قراءة الصفحة").performScrollTo()
-        again("quran-menu-khatma")
-        compose.onNodeWithContentDescription("الصفحة التالية").performClick()
-        compose.onNodeWithText("تأكيد إتمام قراءة الصفحة").performClick()
-        compose.onNodeWithText("هل أتممت قراءة الصفحة 43 بالفعل؟").assertIsDisplayed()
-        compose.onNodeWithText("نعم، أتممت قراءتها").performClick()
-        assertTrue(app.session.isKhatmaConfirmed(43)); assertEquals(2, app.session.confirmedPages)
-        compose.onNodeWithText("آية اليوم").performScrollTo()
-        again("quran-menu-end")
-        compose.onNodeWithContentDescription("حذف العلامة ${quran.surah(18)!!.title} — الآية 10").performScrollTo().performClick()
-        compose.onNodeWithText("إلغاء").performClick(); assertEquals(1, app.session.bookmarks.size)
-        compose.onNodeWithContentDescription("حذف العلامة ${quran.surah(18)!!.title} — الآية 10").performClick()
-        compose.onNodeWithText("حذف").performClick(); assertEquals(0, app.session.bookmarks.size)
-        compose.onNodeWithText("التلاوات").performScrollTo().performClick()
-        compose.waitForIdle()
+        compose.onNodeWithText("البقرة").assertIsDisplayed(); compose.onNodeWithText("آخر موضع · الصفحة 42").assertIsDisplayed()
+        compose.onNodeWithText("تابع القراءة").performClick()
+        assertEquals(Screen.Reader(42, VerseKey(2, 255)), router.stack(router.tab).last())
+        // A page at the side comes to the middle first, and opens with the next tap.
+        compose.onNodeWithContentDescription("الكهف · الصفحة 294").performClick(); compose.waitForIdle()
+        assertEquals(1, router.stack(router.tab).size)
+        compose.onNodeWithText("الآية 10 · الصفحة 294").assertIsDisplayed(); again("quran-menu-mark")
+        compose.onNodeWithContentDescription("الكهف · الصفحة 294").performClick()
+        assertEquals(Screen.Reader(294, VerseKey(18, 10)), router.stack(router.tab).last())
+        // Its ribbon takes it away, and it can come back to the same place.
+        compose.onNodeWithContentDescription("حذف العلامة $kahf").performClick(); compose.waitForIdle()
+        assertEquals(listOf(67), app.session.bookmarks.map { it.position.surah }); again("quran-menu-removed")
+        compose.onNodeWithText("تراجع").performClick(); compose.waitForIdle()
+        assertEquals(listOf(18, 67), app.session.bookmarks.map { it.position.surah })
+        compose.onNodeWithContentDescription("التلاوات").performClick(); compose.waitForIdle()
         assertEquals("listening", app.prefs.quranMode.value)
         again("quran-menu-listening")
+    }
+
+    @Test fun theThreeButtonsOpenTheirSheets() {
+        app.session.addBookmark("علامة", VerseKey(18, 10), 294)
+        compose.setContent { com.saudux.waqar.ui.WaqarTheme { CompositionLocalProvider(com.saudux.waqar.ui.LocalRouter provides router) { QuranScreen() } } }
+        compose.onNodeWithText("الفهرس").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("آل عمران").performClick(); compose.waitForIdle()
+        assertEquals(Screen.Reader(50, VerseKey(3, 1)), router.stack(router.tab).last())
+        compose.onNodeWithText("العلامات").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("العلامات المرجعية").assertExists()
+        compose.onAllNodesWithContentDescription("حذف العلامة علامة")[1].performClick(); compose.waitForIdle()
+        assertTrue(app.session.bookmarks.isEmpty())
+        compose.onNodeWithText("تراجع").performClick(); compose.waitForIdle(); assertEquals(1, app.session.bookmarks.size)
+        compose.onNodeWithText("الآية 10 · الصفحة 294").performClick(); compose.waitForIdle()
+        assertEquals(Screen.Reader(294, VerseKey(18, 10)), router.stack(router.tab).last())
+        compose.onNodeWithText("الختمة").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("0 من 604 · بقي 604 صفحات").assertExists()
+    }
+
+    @Test fun nothingIsMarkedOrReadYet() {
+        app.session.bookmarks.forEach { app.session.removeBookmark(it.id) }
+        shot("quran-marks-none") { MarksList(quran, app.session, {}, {}) }
+    }
+
+    @Test fun marks() {
+        for ((surah, ayah, page) in listOf(Triple(18, 10, 294), Triple(2, 286, 49), Triple(112, 4, 604))) app.session.addBookmark("علامة", VerseKey(surah, ayah), page)
+        shot("quran-marks") { MarksList(quran, app.session, {}, {}) }
+    }
+
+    @Test fun khatma() {
+        for (page in 1..84) app.session.confirmKhatma(page)
+        shot("quran-khatma") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(18.dp)) { KhatmaBook(quran, app.session) } }
+        compose.onNodeWithContentDescription("الصفحة 85").performClick(); compose.waitForIdle()
+        assertTrue(app.session.isKhatmaConfirmed(85)); compose.onNodeWithContentDescription("الصفحة 85").assertExists()
+        compose.onNodeWithContentDescription("الصفحة 85").performClick(); compose.waitForIdle(); assertTrue(!app.session.isKhatmaConfirmed(85))
+        compose.onNodeWithContentDescription("الصفحة 86").performClick(); compose.waitForIdle()
+        // Both ticked: the leaf turns by itself to the next two.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("الصفحة 85").performClick()
+        for ((name, time) in listOf("a" to 640L, "b" to 120L, "c" to 160L)) { compose.mainClock.advanceTimeBy(time); compose.onRoot().captureRoboImage("build/shots/quran-khatma-turn-$name.png") }
+        compose.mainClock.autoAdvance = true; compose.waitForIdle()
+        compose.onNodeWithContentDescription("الصفحة 87").assertExists(); compose.onNodeWithText("86 من 604 · بقي 518 صفحة").assertExists()
+        again("quran-khatma-next")
+        compose.onNodeWithContentDescription("الصفحتان السابقتان").performClick(); compose.waitForIdle(); compose.onNodeWithContentDescription("الصفحة 86").assertExists()
+    }
+
+    @Test fun theKhatmaEnds() {
+        for (page in 1..604) app.session.confirmKhatma(page)
+        shot("quran-khatma-done") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(18.dp)) { KhatmaBook(quran, app.session) } }
+        compose.onNodeWithText("تمت الختمة").assertIsDisplayed(); compose.onNodeWithContentDescription("الصفحة 604").performClick(); compose.waitForIdle()
+        assertEquals(603, app.session.confirmedPages); compose.onNodeWithContentDescription("الصفحة 604").assertExists()
+    }
+
+    /** On the shelf and in the khatma a page is never cut or left out. */
+    @Test fun everySmallPageIsWhole() {
+        val pages = smallPages(quran, MushafInk(WaqarFonts.mushafFace()))
+        for (page in 1..604) {
+            val sheet = pages.sheet(page)
+            assertEquals("page $page", 1, sheet.screens.size)
+            assertEquals("page $page", quran.page(page).joinToString(" ") { it.uthmani }, sheet.screens.single().pieces.joinToString(" ") { it.text })
+        }
     }
 
     @Test fun menuAtNight() = shot("quran-menu-olive", Look.OLIVE) { QuranScreen() }
@@ -297,11 +434,11 @@ class QuranScreensTest : Shots() {
         var screen by mutableIntStateOf(0)
         shot("quran-huge-menu") {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
-                when (screen) { 0 -> QuranScreen(); 1 -> ReaderScreen(604, null, false); 2 -> QuranIndexScreen(); else -> QuranSearchScreen() }
+                when (screen) { 0 -> QuranScreen(); 1 -> ReaderScreen(604, null, false); 2 -> KhatmaBook(quran, app.session); else -> QuranSearchScreen() }
             }
         }
         screen = 1; again("quran-huge-reader"); tapVerse(quran.page(604).first().key); again("quran-huge-reader-actions")
-        screen = 2; again("quran-huge-index")
+        screen = 2; again("quran-huge-khatma")
         screen = 3; again("quran-huge-search")
     }
 
@@ -318,8 +455,8 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun index() {
-        shot("quran-index") { QuranIndexScreen() }
-        compose.onNodeWithText(quran.surah(2)!!.title).performClick()
+        shot("quran-index") { QuranFinder(quran, startsTyping = false) { router.push(it) } }
+        compose.onNodeWithText("البقرة").performClick()
         assertEquals(Screen.Reader(2, VerseKey(2, 1)), router.stack(router.tab).last())
         compose.onNodeWithText("الأجزاء").performClick()
         again("quran-index-juz")
@@ -327,13 +464,18 @@ class QuranScreensTest : Shots() {
         assertEquals(Screen.Reader(22, VerseKey(2, 142)), router.stack(router.tab).last())
     }
 
-    @Test fun indexAtNight() = shot("quran-index-charcoal", Look.CHARCOAL) { QuranIndexScreen() }
+    @Test fun indexAtNight() = shot("quran-index-charcoal", Look.CHARCOAL) { QuranFinder(quran, startsTyping = false) {} }
+    @Test fun indexInOlive() = shot("quran-index-olive", Look.OLIVE) { QuranFinder(quran, startsTyping = false) {} }
 
     @Test fun search() {
         shot("quran-search") { QuranSearchScreen() }
         val field = compose.onNode(hasSetTextAction())
-        field.performTextInput("ا"); compose.onNodeWithText("النتائج", substring = true).assertDoesNotExist()
-        field.performTextInput("لله لا اله الا هو الحي القيوم")
+        // A surah however it is typed, a page by its number, and the verses with the words.
+        for (typed in listOf("الاسراء", "الإسراء", "سورة الإسراء")) { field.performTextClearance(); field.performTextInput(typed); compose.onNode(hasText("111", substring = true) and hasText("الإسراء")).assertIsDisplayed() }
+        field.performTextClearance(); field.performTextInput("281"); compose.onNodeWithText("الصفحة 281").performClick()
+        assertEquals(281, (router.stack(router.tab).last() as Screen.Reader).page)
+        field.performTextClearance(); field.performTextInput("605"); compose.onNodeWithText("لا توجد نتائج مطابقة.").assertIsDisplayed()
+        field.performTextClearance(); field.performTextInput("الله لا اله الا هو الحي القيوم")
         again("quran-search-results")
         compose.onNodeWithText("النتائج: 2").assertIsDisplayed()
         compose.onNodeWithText("الآية 255", substring = true).performClick()
@@ -341,6 +483,7 @@ class QuranScreensTest : Shots() {
         field.performTextInput("zz")
         compose.onNodeWithText("لا توجد نتائج مطابقة.").assertIsDisplayed()
         again("quran-search-none")
+        compose.onNodeWithContentDescription("مسح البحث").performClick(); compose.onNodeWithText("الفاتحة").assertIsDisplayed()
     }
 
     // Helpers
@@ -358,7 +501,8 @@ class QuranScreensTest : Shots() {
     private fun assertPage(number: Int) {
         val names = quran.page(number).map { it.key.surah }.distinct().joinToString(" و") { quran.surah(it)!!.title }
         compose.onNodeWithContentDescription("الصفحة $number، $names").assertExists()
-        assertEquals(MushafBlock.of(quran.page(number)).map { it.text }, paragraphs().map { it.layoutInput.text.text })
+        val shown = compose.onAllNodes(isParagraph).fetchSemanticsNodes().flatMap { it.config[SemanticsProperties.ContentDescription].single().split("، ") }
+        assertTrue("page $number", shown.isNotEmpty() && quran.page(number).joinToString("، ") { it.imlaei }.split("، ").containsAll(shown))
     }
 
     private fun drag(from: Float, to: Float) {
@@ -366,91 +510,48 @@ class QuranScreensTest : Shots() {
         compose.waitForIdle()
     }
 
+    private fun pages(width: Float, height: Float, scale: Float) = MushafPages(quran, MushafInk(WaqarFonts.mushafFace()), width, height, scale)
+
+    /** The pages as the reader lays them out on this screen: between the status bar and the tabs. */
+    private fun pages(): MushafPages {
+        val edge = compose.onAllNodesWithContentDescription("الصفحة التالية").fetchSemanticsNodes().firstOrNull() ?: compose.onNodeWithContentDescription("الصفحة السابقة").fetchSemanticsNode()
+        top = edge.positionInRoot.y
+        return with(compose.density) { pages(compose.onRoot().fetchSemanticsNode().size.width.toDp().value, edge.size.height.toDp().value, app.prefs.readerFontScale.value.toFloat()) }
+    }
+    private var top = 0f
+    private fun screen(leaf: Leaf) = pages().screen(leaf)
+
+    /** The top and the bottom of a verse on this screen, in pixels. */
+    private fun verseBox(key: VerseKey): Pair<Float, Float> {
+        val pages = pages()
+        val screen = pages.sheet(quran.verse(key)!!.page).screens.first { key in it.keys }
+        val boxes = screen.boxes(key, screen.pitch)
+        return with(compose.density) { top + (MushafPages.BAND + boxes.first().top).dp.toPx() to top + (MushafPages.BAND + boxes.last().bottom).dp.toPx() }
+    }
+
     private fun tapVerse(key: VerseKey, long: Boolean = false) {
-        val block = MushafBlock.of(quran.page(quran.verse(key)!!.page)).first { it.range(key) != null }
-        val node = paragraph(block)
-        val box = MushafLines(block, layout(node)).boxes(block.range(key)!!).first()
-        // The first box's left end: the part furthest from where Android wrongly says the letters are.
-        val point = Offset(box.left + 6f, box.center.y)
-        val at: TouchInjectionScope.() -> Unit = { if (long) longClick(point) else { down(point); up() } }
-        node.performTouchInput(at)
+        val pages = pages()
+        val screen = pages.sheet(quran.verse(key)!!.page).screens.first { key in it.keys }
+        // In the middle of one of its words that is neither under the controls nor in the 44 dp beside the edges.
+        val height = with(compose.density) { compose.onRoot().fetchSemanticsNode().size.height.toDp().value }
+        val word = screen.pieces.filter { it.key == key && (it.left + it.right) / 2 in 40f..300f }.minBy { kotlin.math.abs(it.middle - height * 0.42f) }
+        val point = with(compose.density) { Offset((MushafPages.MARGIN + (word.left + word.right) / 2).dp.toPx(), top + (MushafPages.BAND + word.middle).dp.toPx()) }
+        compose.onRoot().performTouchInput { if (long) longClick(point) else { down(point); up() } }
         compose.waitForIdle()
     }
 
-    private val isParagraph = SemanticsMatcher("a paragraph of the mushaf") {
+    private fun press(tool: String) { compose.onNodeWithContentDescription(tool).performClick(); compose.mainClock.advanceTimeByFrame() }
+
+    /** Lets the controls go after the time they show themselves. */
+    private fun readAlone() { compose.mainClock.advanceTimeBy(3500); compose.waitForIdle() }
+
+    private fun showControls() {
+        readAlone()
+        compose.onNode(hasClickAction() and SemanticsMatcher("the page's head") { it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.startsWith("الصفحة ") && "سُورَةُ" in text } == true }).performClick()
+        compose.waitForIdle()
+    }
+
+    private val isParagraph = SemanticsMatcher("the verses of the page") {
         it.config.getOrNull(SemanticsProperties.StateDescription)?.contains("، الآيات ") == true
-    }
-
-    private fun paragraphs(): List<TextLayoutResult> =
-        compose.onAllNodes(isParagraph).let { all -> List(all.fetchSemanticsNodes().size) { layout(all[it]) } }
-
-    private fun paragraph(block: MushafBlock) = compose.onNode(isParagraph and SemanticsMatcher("this block") {
-        it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { part -> part.text } == block.text
-    })
-
-    private fun layout(node: SemanticsNodeInteraction): TextLayoutResult {
-        val results = mutableListOf<TextLayoutResult>()
-        compose.runOnUiThread { node.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(results) }
-        return results.single()
-    }
-}
-
-/** Compares the ink of words in a laid out page with the same words drawn alone at the same place. */
-private class InkCheck(private val places: MushafLines, private val measurer: TextMeasurer, style: TextStyle, private val everyWord: Boolean) {
-    private val lines = places.layout
-    private val text = places.block.text
-    private val style = style.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Start)
-    private val width = lines.size.width
-
-    /** How many words were compared, and what was wrong with those that differ. */
-    fun run(): Pair<Int, List<String>> {
-        val page = ink(lines, 0f, 0f, lines.size.height)
-        var count = 0
-        val wrong = mutableListOf<String>()
-        for (line in 0 until lines.lineCount) {
-            val start = lines.getLineStart(line)
-            val end = lines.getLineEnd(line, visibleEnd = true)
-            val breaks = listOf(start - 1) + (start until end).filter { text[it] == ' ' } + end
-            val inLine = breaks.zipWithNext { space, next -> space + 1 to next }
-            val top = lines.getLineTop(line).toInt()
-            val height = (lines.getLineBottom(line).toInt() - top).coerceAtMost(lines.size.height - top)
-            for ((from, to) in if (everyWord) inLine else setOf(inLine.first(), inLine.last())) {
-                count++
-                val alone = measurer.measure(text.substring(from, to), style)
-                val shift = places.x(from, line) - alone.getLineRight(0)
-                val word = ink(alone, shift, lines.getLineBaseline(line) - alone.getLineBaseline(0) - top, height)
-                // From the word's inner edge out to the edge of the page there is nothing but this word.
-                val own = (if (to == end) 0 else (alone.getLineLeft(0) + shift).toInt() + 2) until (if (from == start) width else (alone.getLineRight(0) + shift).toInt() - 2)
-                var lost = 0
-                var extra = 0
-                for (y in 1 until height - 1) for (x in 1 until width - 1) {
-                    val here = word[y * width + x]
-                    val there = page[(y + top) * width + x]
-                    if (here > 170 && !near(page, x, y + top)) lost++
-                    if (there > 170 && x in own && !near(word, x, y)) extra++
-                }
-                if (lost > 0 || extra > 0) wrong += "line $line «${text.substring(from, to)}»: $lost points lost, $extra extra"
-            }
-        }
-        return count to wrong
-    }
-
-    private fun near(ink: IntArray, x: Int, y: Int): Boolean {
-        for (dy in -1..1) for (dx in -1..1) {
-            val at = (y + dy) * width + x + dx
-            if (at in ink.indices && ink[at] > 40) return true
-        }
-        return false
-    }
-
-    private fun ink(layout: TextLayoutResult, x: Float, y: Float, height: Int): IntArray {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap).apply { translate(x, y) }
-        TextPainter.paint(androidx.compose.ui.graphics.Canvas(canvas), layout)
-        val pixels = IntArray(width * height)
-        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
-        bitmap.recycle()
-        for (i in pixels.indices) pixels[i] = pixels[i] ushr 24
-        return pixels
     }
 }

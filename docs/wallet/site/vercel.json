@@ -1,12 +1,84 @@
 {
   "headers": [
-    { "source": "/cards/(.*)\\.pkpass", "headers": [
-      { "key": "Content-Type", "value": "application/vnd.apple.pkpass" },
-      { "key": "Cache-Control", "value": "public, max-age=300" } ] },
-    { "source": "/all.pkpasses", "headers": [
-      { "key": "Content-Type", "value": "application/vnd.apple.pkpasses" },
-      { "key": "Cache-Control", "value": "public, max-age=300" } ] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" } ] }
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/d/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/cards/(.*)\\.pkpass",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.pkpass"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/all.pkpasses",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.pkpasses"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/d/:id([A-Z][A-Z0-9_]{0,47})",
+      "destination": "/d/:id.html"
+    }
   ]
 }

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarWords
 
 /// «جمعة مباركة» in Home's «يومك» on Fridays (owner, 2026-11-21, D113, design «ب٢»): a ready
 /// Friday card on top of a small stack, «أرسلها» beside it, and a sideways swipe for the next card.
@@ -12,6 +13,9 @@ struct WaqarFridayHomeCard: View {
     @AppStorage(WaqarRecentShares.storageKey) private var recentRaw = "[]"
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
     @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
+    /// The size and the Friday line chosen on the share page (D224).
+    @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
+    @AppStorage(WaqarShareLook.fridayNoteKey) private var fridayNote = true
     let dayIndex: Int
     @State private var shift = 0
     @State private var sheetImage: WaqarSheetImage?
@@ -46,15 +50,15 @@ struct WaqarFridayHomeCard: View {
             HStack(spacing: 18) {
                 deck
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("جمعة مباركة")
+                    Text(tr("جمعة مباركة"))
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(C.ink)
-                    Text("بطاقة الجمعة جاهزة لأهلك وأصحابك")
+                    Text(tr("بطاقة الجمعة جاهزة لأهلك وأصحابك"))
                         .font(.system(size: 12))
                         .foregroundStyle(C.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button { send(current) } label: {
-                        Label("أرسلها", systemImage: "square.and.arrow.up")
+                        Label(tr("أرسلها"), systemImage: "square.and.arrow.up")
                             .font(.system(size: 15, weight: .bold))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(Color.white)
@@ -66,7 +70,7 @@ struct WaqarFridayHomeCard: View {
                     .accessibilityIdentifier("home.friday.send")
                     HStack(spacing: 8) {
                         if WaqarInstagramStories.isAvailable {
-                            smallButton("camera", label: "ستوري إنستقرام") {
+                            smallButton("camera", label: tr("ستوري إنستقرام")) {
                                 if let image = render(current) {
                                     remember(current)
                                     _ = WaqarInstagramStories.share(image)
@@ -77,7 +81,7 @@ struct WaqarFridayHomeCard: View {
                             shareTemplateID = current.template.id
                             router.openShare(.friday, pinned: current.item)
                         } label: {
-                            Label("غيّر", systemImage: "slider.horizontal.3")
+                            Label(tr("غيّر"), systemImage: "slider.horizontal.3")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(C.ink)
                                 .padding(.horizontal, 12)
@@ -85,10 +89,10 @@ struct WaqarFridayHomeCard: View {
                                 .background(C.page, in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityHint("يفتح بطاقات للمشاركة لتغيير القالب أو النص")
+                        .accessibilityHint(tr("يفتح بطاقات للمشاركة لتغيير القالب أو النص"))
                         Spacer(minLength: 0)
                     }
-                    Text("‹ اسحب لبطاقة ثانية ›")
+                    Text(tr("‹ اسحب لبطاقة ثانية ›"))
                         .font(.system(size: 11))
                         .foregroundStyle(C.muted)
                         .frame(maxWidth: .infinity)
@@ -110,7 +114,8 @@ struct WaqarFridayHomeCard: View {
         ZStack(alignment: .bottom) {
             ForEach([2, 1, 0], id: \.self) { depth in
                 if let entry = choice(depth) {
-                    WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 96, textFont: font, brand: brand)
+                    WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 96, textFont: font, brand: brand,
+                                   size: WaqarShareLook.size(textSize), note: fridayNote)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
                         .scaleEffect(1 - CGFloat(depth) * 0.05, anchor: .bottom)
@@ -128,7 +133,7 @@ struct WaqarFridayHomeCard: View {
         })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(choice(0)?.item.text ?? "")
-        .accessibilityAction(named: "البطاقة التالية") { shift += 1 }
+        .accessibilityAction(named: tr("البطاقة التالية")) { shift += 1 }
     }
 
     private func smallButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -144,7 +149,8 @@ struct WaqarFridayHomeCard: View {
     }
 
     private func render(_ entry: Choice) -> UIImage? {
-        WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 360, textFont: font, brand: brand).storyImage()
+        WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 360, textFont: font, brand: brand,
+                       size: WaqarShareLook.size(textSize), note: fridayNote).storyImage()
     }
 
     private func send(_ entry: Choice) {

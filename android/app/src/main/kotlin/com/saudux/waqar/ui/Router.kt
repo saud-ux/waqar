@@ -1,6 +1,6 @@
 package com.saudux.waqar.ui
 
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -34,7 +34,7 @@ sealed interface Screen {
     // Quran
     /** [isTabHome]: opened by the Quran tab itself, so it has a menu button instead of a back button (D21). */
     data class Reader(val page: Int, val focus: VerseKey? = null, val isTabHome: Boolean = false) : Screen
-    data object QuranIndex : Screen
+    /** The index with its search field ready. */
     data object QuranSearch : Screen
     /** The chosen reciter's surahs, or only the [downloaded] ones; [openPlayer] shows the full player at once. */
     data class Recitations(val openPlayer: Boolean = false, val downloaded: Boolean = false) : Screen
@@ -63,6 +63,8 @@ class Router {
 
     /** Set by the root, which knows the reading position; null while the mushaf is not available. */
     var quranHome: () -> Screen.Reader? = { null }
+    /** Kept here so that choosing a language on «المزيد» leaves the page where it was. */
+    val moreScroll = ScrollState(0)
     /** The icon in flight, drawn by the root. */
     var flight by mutableStateOf<FlyingIcon?>(null)
     /** Bumped when Home is tapped while open: Home scrolls to its top. */
@@ -73,12 +75,10 @@ class Router {
     var dailyDuaDay by mutableStateOf<String?>(null)
     /** The dhikr on the adhkar page that can be shared now (D112). */
     var adhkarShareItem by mutableStateOf<ShareItem?>(null)
-
-    /**
-     * The share page's folded «مشاركة» while its card is out of sight (D172), shown above the tab bar.
-     * The page sets it and clears it when it closes; the recitation player wins the place.
-     */
-    var shareAccessory by mutableStateOf<(@Composable () -> Unit)?>(null)
+    /** «شارك الذكر» is open over the adhkar page (D230). */
+    var showsDhikrShare by mutableStateOf(false)
+    /** A dhikr link's id (D230); the adhkar page opens that dhikr once, then sets it to null. */
+    var adhkarDhikr by mutableStateOf<String?>(null)
 
     /** The full player is open over the recitations page. */
     var showsPlayer by mutableStateOf(false)
@@ -130,6 +130,7 @@ class Router {
             is DeepLink.PrayerTimes -> open(WaqarTab.MORE, Screen.PrayerTimes)
             is DeepLink.DailyDua -> { open(WaqarTab.HOME); dailyDuaDay = link.day }
             is DeepLink.Adhkar -> { open(WaqarTab.ADHKAR); adhkarSection = link.section }
+            is DeepLink.Dhikr -> { open(WaqarTab.ADHKAR); showsDhikrShare = false; adhkarDhikr = link.id }
             is DeepLink.Tab -> open(link.tab)
         }
     }

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "وقار";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.";
+"NSLocationWhenInUseUsageDescription" = "يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام، ولعدّ أشواط الطواف والسعي في «عمرتي».";
+"NSMotionUsageDescription" = "يستخدم وقار خطواتك في «عمرتي» ليتأكد من أشواط الطواف والسعي.";
+"NSPhotoLibraryAddUsageDescription" = "يحفظ وقار بطاقة المشاركة في الصور عند الضغط على «حفظ الصورة».";

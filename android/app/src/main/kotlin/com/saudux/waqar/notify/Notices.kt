@@ -22,6 +22,7 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.PlannedNotice
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.ReminderOptions
 import com.saudux.waqar.data.decode
@@ -33,22 +34,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /** The adhan notice's sound (D60): the same short clips as the iPhone. */
-enum class AdhanSound(val id: String, val arabicName: String, val detail: String, @RawRes val clip: Int?, val seconds: Double) {
+enum class AdhanSound(val id: String, private val arabic: String, private val about: String, @RawRes val clip: Int?, val seconds: Double) {
     FIRST("first", "الأذان الأول", "مقطع من أول الأذان، نحو 24 ثانية", R.raw.waqar_adhan, 24.3),
     SECOND("second", "الأذان الثاني", "مقطع من أول الأذان، نحو 21 ثانية", R.raw.waqar_adhan_2, 20.75),
     SYSTEM("system", "صوت تنبيه النظام", "بدون أذان", null, 0.0);
+
+    val title get() = tr(arabic)
+    val detail get() = tr(about)
 
     companion object { fun of(id: String): AdhanSound = entries.firstOrNull { it.id == id } ?: FIRST }
 }
 
 /** On Android the sound belongs to the channel, so each sound has its own. */
-enum class NoticeChannel(val id: String, val title: String, @RawRes val clip: Int?) {
+enum class NoticeChannel(val id: String, private val arabic: String, @RawRes val clip: Int?) {
     ADHAN_FIRST("adhan.first.v1", "الأذان (الأذان الأول)", R.raw.waqar_adhan),
     ADHAN_SECOND("adhan.second.v1", "الأذان (الأذان الثاني)", R.raw.waqar_adhan_2),
     /** The recording by the imam of the owner's mosque (D170). */
     BEFORE_FAJR("before.fajr.v1", "قبل أذان الفجر", R.raw.waqar_fajr_alert),
     REMINDERS("reminders.v1", "التذكيرات", null),
     REPLIES("replies.v1", "رد فريق وقار", null);
+
+    val title get() = tr(arabic)
 
     companion object {
         fun of(kind: NoticeKind, prayer: Prayer?, sound: AdhanSound): NoticeChannel = when {
@@ -153,8 +159,8 @@ class NoticeReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         if (kind == NoticeKind.FRIDAY) {
-            notice.addAction(0, "شارك بطاقة الجمعة", open(context, id, MainActivity.ACTION_SHARE_FRIDAY))
-            notice.addAction(0, "افتح سورة الكهف", open(context, id, MainActivity.ACTION_OPEN_KAHF))
+            notice.addAction(0, tr("شارك بطاقة الجمعة"), open(context, id, MainActivity.ACTION_SHARE_FRIDAY))
+            notice.addAction(0, tr("افتح سورة الكهف"), open(context, id, MainActivity.ACTION_OPEN_KAHF))
         }
         NotificationManagerCompat.from(context).notify(id, 1, notice.build())
     }
@@ -162,7 +168,7 @@ class NoticeReceiver : BroadcastReceiver() {
     /** The planner's own sentence, with the minutes that are really left when the alarm came late. */
     private fun minutesLeft(adhan: Long): String {
         val minutes = ((adhan - System.currentTimeMillis() + 59_999) / 60_000).toInt()
-        return "تبقّى ${Arabic.count(minutes, "دقيقة", "دقيقتان", "دقائق")} على الأذان."
+        return tr("تبقّى {} على الأذان.", Arabic.count(minutes, "دقيقة", "دقيقتان", "دقائق"))
     }
 
     /** Android closes a notice when it is tapped, but not when one of its buttons is; the activity closes it by [id]. */

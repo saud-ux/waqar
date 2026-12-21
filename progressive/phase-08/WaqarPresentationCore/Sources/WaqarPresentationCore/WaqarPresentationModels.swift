@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
     /// D23 (2026-11-03): Qibla took the Prayer tab's place; prayer times live on Home.
@@ -6,11 +7,11 @@ public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
     public var id: String { rawValue }
     public var arabicTitle: String {
         switch self {
-        case .home: return "الرئيسية"
-        case .quran: return "القرآن"
-        case .adhkar: return "الأذكار"
-        case .qibla: return "القبلة"
-        case .more: return "المزيد"
+        case .home: return tr("الرئيسية")
+        case .quran: return tr("القرآن")
+        case .adhkar: return tr("الأذكار")
+        case .qibla: return tr("القبلة")
+        case .more: return tr("المزيد")
         }
     }
     public var systemImage: String {
@@ -27,7 +28,8 @@ public enum WaqarTab: String, CaseIterable, Codable, Identifiable, Sendable {
 public extension WaqarTab {
     /// Tab opened by a `waqar://` deep link (used by the widgets): `quran`, `adhkar`, `qibla`
     /// and `more`; `prayer` opens Home, where the prayer times are (D23). Any other host opens Home.
-    /// Returns nil for URLs that are not `waqar://`, which leaves the current tab unchanged.
+    /// A waqarapp.com dhikr link (D230) opens the adhkar tab. Returns nil for any other URL, which leaves
+    /// the current tab unchanged.
     static func forDeepLink(_ url: URL) -> WaqarTab? {
         WaqarDeepLink.parse(url)?.tab
     }
@@ -39,6 +41,8 @@ public struct WaqarPrayerWidgetTime: Codable, Equatable, Sendable {
     public let name: String
     public let time: Date
     public init(name: String, time: Date) { self.name = name; self.time = time }
+    /// `name` is the stored Arabic one, which every language keeps and compares; this one is shown.
+    public var title: String { tr(name) }
 }
 
 /// One computed local day of the five obligatory prayers (in order) plus sunrise, which is a time

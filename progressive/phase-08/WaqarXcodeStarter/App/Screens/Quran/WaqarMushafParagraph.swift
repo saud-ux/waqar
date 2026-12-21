@@ -55,6 +55,10 @@ struct WaqarMushafParagraph: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
+        // Set again only when it looks different: the reader redraws whenever a page turns.
+        let look = Coordinator.Look(runs: runs, focus: focus, typeSize: typeSize, fontScale: fontScale)
+        guard context.coordinator.look != look else { return }
+        context.coordinator.look = look
         let base = UIFont(name: WaqarQuranLibrary.fontName, size: 22 * fontScale) ?? UIFont.systemFont(ofSize: 22 * fontScale)
         let font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: base, compatibleWith: view.traitCollection)
         let paragraph = NSMutableParagraphStyle()
@@ -86,7 +90,16 @@ struct WaqarMushafParagraph: UIViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        struct Look: Equatable {
+            let runs: [Run]
+            let focus: WaqarVerseKey?
+            let typeSize: DynamicTypeSize
+            let fontScale: CGFloat
+        }
+
         var parent: WaqarMushafParagraph?
+        /// What the text view shows now.
+        var look: Look?
         var ranges: [(range: NSRange, key: WaqarVerseKey)] = []
 
         /// The verse under the finger, or nil when the touch is not on text.

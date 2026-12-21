@@ -5,11 +5,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -17,7 +17,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WaqarTab
@@ -282,7 +281,8 @@ class MoreTest : Shots() {
         compose.onNodeWithText("زيتوني").performScrollTo().performClick()
         val looper = shadowOf(Looper.getMainLooper())
         compose.waitUntil(20_000) { looper.idleFor(Duration.ofMillis(16)); seen.size == 2 }
-        assertEquals(listOf("over light, alpha 1.0", "gone from olive, alpha 0.0, scale 0.92"), seen)
+        // D231 «تلاشي هادئ»: the old look only fades away, it is never scaled.
+        assertEquals(listOf("over light, alpha 1.0", "gone from olive, alpha 0.0, scale 1.0"), seen)
         assertEquals(before, root.childCount)
         looper.idleFor(Duration.ofSeconds(1))
         assertEquals(1f, root.findViewById<ViewGroup>(android.R.id.content).getChildAt(0).scaleX)
@@ -318,18 +318,36 @@ class MoreTest : Shots() {
 
     // The wallet
 
-    @Test fun walletCardsOpenAndClose() {
+    /** D225: the large card is the only one that does not answer a tap. */
+    private fun largeWalletCard() =
+        WalletPasses.cards.single { SemanticsActions.OnClick !in compose.onNodeWithContentDescription(it.name).fetchSemanticsNode().config }
+
+    private fun walletPictures() = File(app.cacheDir, "WalletPasses").let { folder -> until { WalletPasses.cards.all { File(folder, "${it.id}.etag").exists() } } }
+
+    @Test fun walletSquareSwapsWithTheLargeCard() {
         assertEquals("morning", WalletPasses.suggestion(TimedAdhkar.MORNING).id); assertEquals("evening", WalletPasses.suggestion(TimedAdhkar.EVENING).id)
         assertEquals("sleep", WalletPasses.suggestion(TimedAdhkar.SLEEP).id); assertEquals("kursi", WalletPasses.suggestion(null).id)
         shot("more-wallet") { WalletCardsScreen() }
-        val folder = File(app.cacheDir, "WalletPasses")
-        until { WalletPasses.cards.all { File(folder, "${it.id}.etag").exists() } }
+        walletPictures()
         again("more-wallet")
-        compose.onNodeWithContentDescription("دعاء السفر").performTouchInput { click(Offset(centerX, 20f)) }
-        compose.onNodeWithText("إذا ركبت للسفر").assertExists()
-        again("more-wallet-open")
-        compose.onNodeWithText("رجوع للبطاقات السبع").performClick()
-        compose.onNodeWithText("7 بطاقات من أذكار اليوم والليلة").assertExists()
+        val first = largeWalletCard()
+        assertTrue(first.id in setOf("kursi", "morning", "evening", "sleep"))
+        compose.onNodeWithText("الإضافة إلى محفظة Google قريبًا").assertExists()
+        compose.onNodeWithContentDescription("دعاء السفر").performClick()
+        again("more-wallet-swapped")
+        assertEquals("travel", largeWalletCard().id)
+        compose.onNodeWithContentDescription(first.name).assertHasClickAction()
+        compose.onNodeWithContentDescription("دعاء السفر").performClick()
+        assertEquals("tapping the large card changes nothing", "travel", largeWalletCard().id)
+    }
+
+    @Test fun walletInTheDark() {
+        shot("more-wallet-dark", Look.CHARCOAL) { WalletCardsScreen() }
+        walletPictures()
+        again("more-wallet-dark")
+        compose.onNodeWithContentDescription("دعاء الخروج").performClick()
+        assertEquals("home", largeWalletCard().id)
+        again("more-wallet-dark-swapped")
     }
 
     @Test fun walletPicturesAreKeptAndAskedForOnce() {
@@ -345,8 +363,8 @@ class MoreTest : Shots() {
     @Test fun walletWithoutPictures() {
         WalletPasses.fetch = { _, _ -> throw IOException("offline") }
         shot("more-wallet-offline", Look.CHARCOAL) { WalletCardsScreen() }
-        compose.onNodeWithContentDescription("آية الكرسي").performTouchInput { click(Offset(centerX, 20f)) }
-        compose.onNodeWithText("دبر كل صلاة وعند النوم").assertExists()
+        compose.onNodeWithContentDescription("دعاء ليلة القدر").performClick()
+        assertEquals("qadr", largeWalletCard().id)
         again("more-wallet-offline-open")
         assertNull(File(app.cacheDir, "WalletPasses").listFiles())
     }

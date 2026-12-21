@@ -6,10 +6,21 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -20,13 +31,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.AsrMethod
 import com.saudux.waqar.core.CalcMethod
 import com.saudux.waqar.core.HighLatitude
@@ -47,6 +62,8 @@ import com.saudux.waqar.ui.prayer.FocusGuideScreen
 import com.saudux.waqar.ui.prayer.PrayerAdvancedScreen
 import com.saudux.waqar.ui.prayer.PrayerLocationScreen
 import com.saudux.waqar.ui.prayer.PrayerSoundScreen
+import com.saudux.waqar.ui.prayer.TravelCard
+import com.saudux.waqar.ui.prayer.locationSky
 import java.time.Duration
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -56,6 +73,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaPlayer
 
 class PrayerSettingsTest : Shots() {
@@ -75,18 +93,62 @@ class PrayerSettingsTest : Shots() {
     @Test fun aChosenCity() {
         still()
         shot("prayer-location-city") { PrayerLocationScreen() }
-        compose.onNodeWithText("الرياض").assertExists()
-        compose.onNodeWithText("لو سافرت، تبقى المواقيت للرياض").assertExists()
-        compose.onNodeWithText("غيّر المدينة").performScrollTo().performClick()
+        compose.onNode(hasText("الرياض") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("كل المدن").performScrollTo().performClick()
         assertEquals(Screen.CityPicker, router.stack(WaqarTab.HOME).last())
         described("خلفية فاتحة").performClick()
         later()
         again("prayer-location-city-day")
         assertFalse(app.prefs.settingsNight.value)
+        compose.onNode(hasText("مكة المكرمة") and isSelectable()).performClick()
+        later(2_000)
+        assertEquals("مكة المكرمة", session.manualCity?.displayName)
+        compose.onNode(hasText("مكة المكرمة") and isSelectable()).assertIsSelected()
         session.selectCity(session.cities!!.search("أبها").first())
         later(2_000)
+        compose.onNode(hasText("أبها") and isSelectable()).assertIsSelected()
         again("prayer-location-abha")
-        compose.onNodeWithText("أبها").assertExists()
+        // A city that has no button of its own gets one, first in the row.
+        session.selectCity(session.cities!!.search("نجران").first())
+        later(2_000)
+        compose.onNode(hasText("نجران") and isSelectable()).assertIsSelected()
+        again("prayer-location-najran")
+    }
+
+    @Test @Config(qualifiers = "ar-rSA-w360dp-h740dp-port-xhdpi") fun locationOnASmallPhone() {
+        shadowOf(app).grantPermissions(LocationDriver.PERMISSION)
+        startedAt(ResolvedPlace(26.30, 44.82, "Asia/Riyadh", "SA", "الزلفي", PlaceSource.GEOCODER, 0))
+        still()
+        app.prefs.settingsNight.value = false
+        shot("prayer-location-small") { PrayerLocationScreen() }
+        compose.onNodeWithText("حدّث موقعي وأنا مسافر").assertIsDisplayed()
+    }
+
+    @Test fun thePlaneTakesOffAndComesBackToLand() {
+        still()
+        var on by mutableStateOf(false)
+        shot("travel-off") {
+            Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                for (night in listOf(false, true)) Box(Modifier.locationSky(night).padding(12.dp)) {
+                    TravelCard(on, night, "حدّث موقعي وأنا مسافر", { if (it) "يتحدّث موقعك لما تفتح وقار" else "اضغط هنا، ويتحدّث لما تفتح وقار" }) { on = !on }
+                }
+            }
+        }
+        fun tap() { compose.onAllNodesWithText("حدّث موقعي وأنا مسافر")[0].performClick() }
+        tap()
+        later(650)
+        again("travel-taking-off")
+        later(3_000)
+        compose.onAllNodesWithText("حدّث موقعي وأنا مسافر")[0].assertIsSelected()
+        again("travel-on")
+        tap()
+        later(300)
+        again("travel-leaving")
+        later(650)
+        again("travel-landing")
+        later(3_000)
+        compose.onAllNodesWithText("حدّث موقعي وأنا مسافر")[0].assertIsNotSelected()
+        again("travel-landed")
     }
 
     @Test fun theSwitchOnlyShowsAndTheRowAsksForPermission() {
@@ -96,9 +158,9 @@ class PrayerSettingsTest : Shots() {
         later()
         again("prayer-location-automatic-unused")
         assertFalse("looking is not choosing", session.isAutomatic)
-        compose.onNodeWithText("غير مستخدم الآن. اختر طريقة الإذن تحت.").assertExists()
+        compose.onNodeWithText("غير مستخدم الآن. شغّله من تحت.").assertExists()
         compose.onNodeWithText("فتح إعدادات التطبيق في الجوال").assertDoesNotExist()
-        compose.onNodeWithText("أثناء استخدام التطبيق").performScrollTo().performClick()
+        compose.onNodeWithText("حدّث موقعي وأنا مسافر").performScrollTo().performClick()
         later()
         assertTrue(session.isAutomatic); assertNull(session.place); assertTrue(session.placeStatus is PlaceStatus.Unavailable)
         compose.onNodeWithText("فتح إعدادات التطبيق في الجوال").performScrollTo()
@@ -115,7 +177,8 @@ class PrayerSettingsTest : Shots() {
         shot("prayer-location-automatic") { PrayerLocationScreen() }
         compose.onNodeWithText("آخر موقع موثوق محفوظ").assertExists()
         compose.onNodeWithText("جدة").assertExists()
-        compose.onNode(hasText("أثناء استخدام التطبيق") and isSelectable()).assertIsSelected()
+        compose.onNodeWithText("يتحدّث موقعك لما تفتح وقار").assertExists()
+        compose.onNode(hasText("حدّث موقعي وأنا مسافر") and isSelectable()).assertIsSelected()
     }
 
     @Test fun aPlaceAbroadHasNoSaudiRegion() {
@@ -355,9 +418,21 @@ class PrayerSettingsTest : Shots() {
     @Test fun largeLocation() {
         still()
         shot("prayer-large-location") { Large { PrayerLocationScreen() } }
-        compose.onNodeWithText("غيّر المدينة").performScrollTo()
+        // A cut time would be read as another time.
+        for (prayer in Prayer.entries) {
+            val time = Arabic.clock(session.today!!.time(prayer), session.zone)
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onAllNodesWithText(time, useUnmergedTree = true)[0].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertEquals("$time is cut", time.length, layouts.single().getLineEnd(0))
+        }
+        compose.onNodeWithText("كل المدن").performScrollTo()
         later()
         again("prayer-large-location-end")
+        compose.onNodeWithText("موقعي تلقائيًا").performScrollTo().performClick()
+        later()
+        compose.onNodeWithText("حدّث موقعي وأنا مسافر").performScrollTo()
+        later()
+        again("prayer-large-location-automatic")
     }
 
     @Test fun largeAdvanced() = shot("prayer-large-advanced") { Large { PrayerAdvancedScreen() } }

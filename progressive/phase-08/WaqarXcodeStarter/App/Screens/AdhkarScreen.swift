@@ -2,6 +2,7 @@ import SwiftUI
 import WaqarAdhkarCore
 import WaqarLocalStateCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// Adhkar tab in «وضع التركيز» (owner choice D22, 2026-11-03) with the large counter of design «ج»
 /// (D54, 2026-11-10): the section is picked from a small menu, the progress is a segmented bar, one
@@ -40,6 +41,18 @@ struct AdhkarScreen: View {
     @AppStorage("waqar.adhkar.h92.oneWhenTired.v1") private var oneWhenTiredState: String = ""
     /// D182: no enlargement (0, the dhikr fits its page) or a larger fixed text size chosen with «أ−» / «أ+», kept for every dhikr.
     @AppStorage("waqar.adhkar.textSize.v1") private var textSizeLevel = WaqarDhikrTextSize.fitLevel
+    /// D230: «شارك الذكر» is open for this dhikr.
+    @State private var sharing: WaqarDhikrShareSubject?
+    /// «خصّص البطاقة» was chosen: the cards page opens once the sheet has gone.
+    @State private var cardAfterSheet: WaqarShareItem?
+    /// The share cards page over this page, with the dhikr first in its strip; back returns here.
+    @State private var cardRequest: WaqarShareRequest?
+    /// The page appears again when the cards page closes; the after-prayer choice is kept then.
+    @State private var backFromCards = false
+    /// D230: a link's dhikr, waiting for its section (and prayer) to be shown before the page moves to it.
+    @State private var pendingDhikr: (id: String, section: WaqarAdhkarSection, prayer: WaqarAfterPrayerContext?)?
+    /// The dhikr that came in a link: «وصلك هذا الذكر» stays on its page until the user moves on.
+    @State private var received: String?
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
 
     private typealias P = WaqarHorizonPalette
@@ -53,8 +66,32 @@ struct AdhkarScreen: View {
     }
 
     var body: some View {
+        // D230: a stack of its own, so the share cards page opened from «خصّص البطاقة» goes back to the dhikr.
+        NavigationStack {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(item: $cardRequest) { request in
+                    WaqarShareScreen(initialKind: request.kind, pinned: request.pinned)
+                }
+        }
+        .sheet(item: $sharing, onDismiss: {
+            guard let card = cardAfterSheet else { return }
+            cardAfterSheet = nil
+            backFromCards = true
+            cardRequest = WaqarShareRequest(kind: .dhikr, pinned: card)
+        }) { subject in
+            WaqarDhikrShareSheet(subject: subject) { card in
+                cardAfterSheet = card
+                sharing = nil
+            }
+        }
+        .onChange(of: router.dhikrShareRequest) { _, _ in sharing = shareSubject() }
+        .onChange(of: cardRequest == nil) { _, closed in router.adhkarCardsOpen = !closed }
+    }
+
+    private var content: some View {
         let items = visibleItems(in: selected)
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             header(items)
             if selected == .afterPrayer && selectedPrayerContext == nil {
                 afterPrayerPrompt
@@ -70,13 +107,18 @@ struct AdhkarScreen: View {
         .onAppear {
             resetIfNewDay()
             applySectionRequest()
-            if selected == .afterPrayer { refreshAfterPrayerSuggestion(force: true) }
+            // Back from the cards page, the page is as the user left it.
+            if selected == .afterPrayer && !backFromCards { refreshAfterPrayerSuggestion(force: true) }
+            backFromCards = false
+            applyDhikrRequest()
             publishShareItem()
         }
         .onChange(of: router.adhkarSectionRequest) { _, _ in applySectionRequest() }
+        .onChange(of: router.dhikrRequest) { _, _ in applyDhikrRequest() }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
         .onChange(of: selected) { _, newSection in
+            let prayerBefore = selectedPrayerContext
             if newSection == .afterPrayer {
                 // Opening the category selects the latest entered prayer automatically.
                 // Manual choices remain accessible from the row of prayer chips.
@@ -86,18 +128,29 @@ struct AdhkarScreen: View {
             } else {
                 currentID = lastPositionBySection[newSection]
             }
+            // D230: a link's dhikr in this section; after prayer, its prayer is chosen first.
+            if let pending = pendingDhikr, pending.section == newSection {
+                if newSection == .afterPrayer, let prayer = pending.prayer, prayer != selectedPrayerContext {
+                    prayerSelectionIsManual = prayer != suggestedPrayerContext
+                    selectedPrayerContext = prayer
+                }
+                // Without a change of prayer, no other step follows: the page moves now.
+                if newSection != .afterPrayer || selectedPrayerContext == prayerBefore { finishDhikrRequest() }
+            }
             publishShareItem()
         }
-        .onChange(of: selectedPrayerContext) { _, _ in
+        .onChange(of: selectedPrayerContext) { _, newPrayer in
             if selected == .afterPrayer {
                 currentID = nil
                 lastPositionBySection[.afterPrayer] = nil
+                if let pending = pendingDhikr, pending.section == .afterPrayer, pending.prayer == newPrayer { finishDhikrRequest() }
             }
             publishShareItem()
         }
         // Remember where the user is in the current list, to resume it when they come back.
         .onChange(of: currentID) { _, newID in
             lastPositionBySection[selected] = newID
+            if let shown = received, shown != newID { received = nil }
             publishShareItem()
         }
         // Session clock advances at prayer transitions and local midnight, not on a polling timer.
@@ -125,6 +178,63 @@ struct AdhkarScreen: View {
             refreshAfterPrayerSuggestion(force: true)
         }
         selected = section
+    }
+
+    /// D230: a `https://waqarapp.com/d/<ID>` link opened the app. Its section is selected (after prayer, the
+    /// prayer that just came in if the dhikr suits it, or the first one it suits), then the page moves to it.
+    /// An id that is not on any page leaves the adhkar tab as it is.
+    private func applyDhikrRequest() {
+        guard let id = router.dhikrRequest else { return }
+        router.dhikrRequest = nil
+        guard let entry = catalog?.entries.first(where: { $0.id == id }),
+              let section = WaqarAdhkarSection.section(forSourceCategory: entry.categoryId),
+              catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable).contains(where: { $0.id == id }) == true
+        else { return }
+        // The link's dhikr comes first: the share sheet or the cards page give way to it.
+        sharing = nil
+        cardAfterSheet = nil
+        cardRequest = nil
+        var prayer: WaqarAfterPrayerContext?
+        if section == .afterPrayer {
+            let automatic = currentAutomaticPrayer()?.prayer
+            prayer = [selectedPrayerContext, automatic].compactMap { $0 }
+                .first { WaqarDhikrPresentation.isSuitableAfterPrayer(entry, prayer: $0) }
+                ?? WaqarAfterPrayerContext.allCases.first { WaqarDhikrPresentation.isSuitableAfterPrayer(entry, prayer: $0) }
+        }
+        pendingDhikr = (id: id, section: section, prayer: prayer)
+        if selected != section {
+            selected = section   // onChange(of: selected) goes on from here
+        } else if section == .afterPrayer, let prayer, prayer != selectedPrayerContext {
+            prayerSelectionIsManual = prayer != suggestedPrayerContext
+            selectedPrayerContext = prayer   // onChange(of: selectedPrayerContext) goes on from here
+        } else {
+            finishDhikrRequest()
+        }
+    }
+
+    private func finishDhikrRequest() {
+        guard let pending = pendingDhikr else { return }
+        pendingDhikr = nil
+        lastPositionBySection[pending.section] = pending.id
+        received = pending.id
+        currentID = pending.id
+    }
+
+    /// D230: what «شارك الذكر» shares: the dhikr on screen, in the words its page shows, with its count.
+    private func shareSubject() -> WaqarDhikrShareSubject? {
+        let items = visibleItems(in: selected)
+        guard selected != .afterPrayer || selectedPrayerContext != nil, currentID != Self.endID,
+              let item = items.first(where: { $0.id == currentID }) ?? items.first else { return nil }
+        var step: String?
+        var times = usesOneWhenTired(item) ? item.repeatCount : targetCount(for: item)
+        if item.id == "AFTER_PRAYER_H66" {
+            let shown = WaqarDhikrPresentation.afterPrayerIstighfarStep(at: count(of: item))
+            step = shown.text
+            times = shown.target
+        }
+        guard let words = WaqarDhikrMessage.words(for: item, section: selected, library: library, step: step) else { return nil }
+        return WaqarDhikrShareSubject(id: item.id, words: words, count: times, sectionTitle: selected.title,
+                                      source: WaqarDhikrMessage.sourceLine(item), card: router.adhkarShareItem)
     }
 
     /// Tells the tab bar which dhikr «مشاركة» shares (D112): the one on screen, Quran passages included
@@ -203,14 +313,15 @@ struct AdhkarScreen: View {
     private func header(_ items: [AdhkarItem]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
-                Text("الأذكار")
+                Text(tr("الأذكار"))
                     .font(.largeTitle.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("adhkar.title")
                 Spacer(minLength: 8)
                 // D112: before iOS 26.1 there is no tab bar slot for «مشاركة», so it sits here.
-                if !WaqarTabAccessory.isAvailable, let item = router.adhkarShareItem {
-                    Button { router.openShare(.dhikr, pinned: item) } label: {
+                if !WaqarTabAccessory.isAvailable, router.adhkarShareItem != nil {
+                    // D230: «شارك الذكر», the words first and the card a swipe away.
+                    Button { router.dhikrShareRequest += 1 } label: {
                         Image(systemName: "square.and.arrow.up")
                             .font(.body.weight(.semibold))
                             .frame(width: 44, height: 44)
@@ -218,7 +329,7 @@ struct AdhkarScreen: View {
                             .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("شارك هذا الذكر")
+                    .accessibilityLabel(tr("شارك هذا الذكر"))
                     .accessibilityIdentifier("adhkar.share")
                 }
                 sectionPicker
@@ -238,10 +349,10 @@ struct AdhkarScreen: View {
     /// D182: «أ−» «تكبير» «أ+» (the middle word was «ملاءمة» until the owner chose «تكبير»); once enlarged it shows the size, e.g. «١١٢٪». One adjustable element for VoiceOver (swipe up / down).
     private var textSizeControl: some View {
         let level = WaqarDhikrTextSize.clamped(textSizeLevel)
-        let value = WaqarDhikrTextSize.percent(forLevel: level).map { "\(WaqarArabic.digits($0))٪" } ?? "تكبير"
+        let value = WaqarDhikrTextSize.percent(forLevel: level).map { WaqarArabic.digits($0) + (WaqarWords.isArabic ? "٪" : "%") } ?? tr("تكبير")
         return HStack(spacing: 0) {
             Button { changeTextSize(by: -1) } label: {
-                Text("أ−").frame(width: 38, height: 30).contentShape(Rectangle())
+                Text(tr("أ−")).frame(width: 38, height: 30).contentShape(Rectangle())
             }
             .disabled(level == WaqarDhikrTextSize.fitLevel)
             Text(value)
@@ -251,7 +362,7 @@ struct AdhkarScreen: View {
                 .fixedSize()
                 .frame(minWidth: 44)
             Button { changeTextSize(by: 1) } label: {
-                Text("أ+").frame(width: 38, height: 30).contentShape(Rectangle())
+                Text(tr("أ+")).frame(width: 38, height: 30).contentShape(Rectangle())
             }
             .disabled(level == WaqarDhikrTextSize.largestLevel)
         }
@@ -261,8 +372,8 @@ struct AdhkarScreen: View {
         .background(P.card, in: Capsule())
         .shadow(color: P.shadow.opacity(0.07), radius: 4, y: 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("حجم خط الأذكار")
-        .accessibilityValue(level == WaqarDhikrTextSize.fitLevel ? "بلا تكبير، يصغر الذكر الطويل ليظهر كاملًا" : value)
+        .accessibilityLabel(tr("حجم خط الأذكار"))
+        .accessibilityValue(level == WaqarDhikrTextSize.fitLevel ? tr("بلا تكبير، يصغر الذكر الطويل ليظهر كاملًا") : value)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: changeTextSize(by: 1)
@@ -286,18 +397,18 @@ struct AdhkarScreen: View {
         let position = currentID == Self.endID ? items.count : index + 1
         return VStack(spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("الذكر \(WaqarArabic.digits(position))/\(WaqarArabic.digits(items.count))")
+                Text(tr("الذكر {}/{}", WaqarArabic.digits(position), WaqarArabic.digits(items.count)))
                     .font(.footnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(P.ink)
-                    .accessibilityLabel("الذكر رقم \(WaqarArabic.digits(position)) من \(WaqarArabic.digits(items.count))")
+                    .accessibilityLabel(tr("الذكر رقم {} من {}", WaqarArabic.digits(position), WaqarArabic.digits(items.count)))
                     .accessibilityIdentifier("adhkar.currentPosition")
                 Spacer(minLength: 8)
                 // D182: the text size control sits at the end of this row; at the largest text sizes,
                 // where both do not fit, «أنجزت» gives way (the gold segments below still show it).
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {
-                        Text(done == items.count ? "أتممتها، تقبّل الله منك" :
-                             "أنجزت \(WaqarArabic.digits(done)) من \(WaqarArabic.digits(items.count))")
+                        Text(done == items.count ? tr("أتممتها، تقبّل الله منك") :
+                             tr("أنجزت {} من {}", WaqarArabic.digits(done), WaqarArabic.digits(items.count)))
                             .font(.footnote)
                             .foregroundStyle(P.muted)
                             .lineLimit(1)
@@ -323,9 +434,9 @@ struct AdhkarScreen: View {
     /// The sections in one menu (design «ج»), instead of the row of chips; eight since D193.
     private var sectionPicker: some View {
         Menu {
-            Picker("القسم", selection: $selected) {
+            Picker(tr("القسم"), selection: $selected) {
                 ForEach(WaqarAdhkarSection.allCases) { section in
-                    Label(section.titleArabic, systemImage: symbol(section)).tag(section)
+                    Label(section.title, systemImage: symbol(section)).tag(section)
                 }
             }
         } label: {
@@ -337,7 +448,7 @@ struct AdhkarScreen: View {
                     .background(LinearGradient(colors: sectionColors(selected),
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                Text(selected.titleArabic)
+                Text(selected.title)
                     .font(.subheadline.weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -352,8 +463,8 @@ struct AdhkarScreen: View {
             .background(P.card, in: Capsule())
             .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
         }
-        .accessibilityLabel("القسم: \(selected.titleArabic)")
-        .accessibilityHint("اختر قسمًا آخر من الأذكار")
+        .accessibilityLabel(tr("القسم: {}", selected.title))
+        .accessibilityHint(tr("اختر قسمًا آخر من الأذكار"))
         .accessibilityIdentifier("adhkar.sectionPicker")
     }
 
@@ -387,7 +498,7 @@ struct AdhkarScreen: View {
                         prayerSelectionIsManual = true
                         selectedPrayerContext = prayer
                     } label: {
-                        Text(prayer.nameAr)
+                        Text(prayer.title)
                             .font(.caption.weight(selectedPrayer ? .semibold : .regular))
                             .padding(.horizontal, 14)
                             .frame(minHeight: 37)
@@ -408,25 +519,25 @@ struct AdhkarScreen: View {
         VStack(alignment: .leading, spacing: 3) {
             if let prayer = selectedPrayerContext {
                 Text(prayerSelectionIsManual
-                     ? "اخترت أذكار ما بعد صلاة \(prayer.nameAr)"
-                     : "أذكار آخر صلاة دخل وقتها: \(prayer.nameAr)")
+                     ? tr("اخترت أذكار ما بعد صلاة {}", prayer.title)
+                     : tr("أذكار آخر صلاة دخل وقتها: {}", prayer.title))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(P.accent)
                     .accessibilityIdentifier("adhkar.automaticPrayer")
                 if prayerSelectionIsManual {
-                    Button("العودة للاختيار التلقائي") {
+                    Button(tr("العودة للاختيار التلقائي")) {
                         refreshAfterPrayerSuggestion(force: true)
                     }
                     .font(.caption)
                     .accessibilityIdentifier("adhkar.restoreAutomaticPrayer")
                 } else if let time = suggestedPrayerTime {
-                    Text("بحسب مواقيت \(session.city ?? "الموقع المختار") · \(WaqarDates.time(time, timeZone: session.currentTimeZone))\(WaqarDayKey.make(time, timeZone: session.currentTimeZone) != session.todayKey ? " (أمس)" : "") — دخول الوقت لا يعني تأكيد أداء الصلاة")
+                    Text(tr("بحسب مواقيت {} · {}{} — دخول الوقت لا يعني تأكيد أداء الصلاة", session.city ?? tr("الموقع المختار"), WaqarDates.time(time, timeZone: session.currentTimeZone), WaqarDayKey.make(time, timeZone: session.currentTimeZone) != session.todayKey ? tr(" (أمس)") : ""))
                         .font(.caption2)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("المواقيت غير متاحة؛ اختر الصلاة يدويًا")
+                Text(tr("المواقيت غير متاحة؛ اختر الصلاة يدويًا"))
                     .font(.footnote)
                     .foregroundStyle(P.muted)
                     .accessibilityIdentifier("adhkar.automaticPrayerUnavailable")
@@ -440,9 +551,9 @@ struct AdhkarScreen: View {
             Image(systemName: "hands.sparkles.fill")
                 .font(.largeTitle)
                 .foregroundStyle(P.accent)
-            Text("بعد أي صلاة؟")
+            Text(tr("بعد أي صلاة؟"))
                 .font(.title3.weight(.bold))
-            Text("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت.")
+            Text(tr("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت."))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(P.muted)
@@ -547,6 +658,16 @@ struct AdhkarScreen: View {
     private func pageContent(_ item: AdhkarItem, index: Int) -> some View {
         WaqarDhikrScaled { dhikrScale in
             VStack(spacing: 16 * dhikrScale) {
+                // D230: this dhikr came in a link someone sent.
+                if item.id == received {
+                    Text(tr("وصلك هذا الذكر"))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(P.accent)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 5)
+                        .background(Color(light: 0xE3ECDD, dark: 0x22301F), in: Capsule())
+                        .accessibilityIdentifier("adhkar.received")
+                }
                 // Only a Quran passage gets a caption (its surah or «آية الكرسي»): other titles are
                 // the dhikr's first words, and the position is already in «الذكر n/m» above.
                 if item.segments?.contains(where: { $0.quran != nil }) == true || item.quranRef != nil {
@@ -576,18 +697,18 @@ struct AdhkarScreen: View {
                 }
                 if WaqarDhikrPresentation.permitsOneWhenTired(id: item.id) {
                     VStack(spacing: 7) {
-                        Text("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.")
+                        Text(tr("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل."))
                             .dhikrFont(.footnote, 13)
                             .foregroundStyle(P.muted)
                         if !usesOneWhenTired(item) && count(of: item) <= 1 {
-                            Button("الاكتفاء بمرة عند الكسل") {
+                            Button(tr("الاكتفاء بمرة عند الكسل")) {
                                 chooseOneWhenTired(for: item)
                             }
                             .buttonStyle(.bordered)
                             .tint(P.accent)
                             .accessibilityIdentifier("adhkar.oneWhenTired")
                         } else if usesOneWhenTired(item) {
-                            Text("اخترت مرة واحدة لهذا اليوم")
+                            Text(tr("اخترت مرة واحدة لهذا اليوم"))
                                 .dhikrFont(.caption, 12)
                                 .foregroundStyle(P.accent)
                         }
@@ -595,8 +716,8 @@ struct AdhkarScreen: View {
                 }
                 if item.id == "AFTER_PRAYER_H70", let prayer = selectedPrayerContext {
                     Text(prayer.isDawnOrSunset ?
-                         "سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد \(prayer.nameAr)." :
-                         "سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد \(prayer.nameAr).")
+                         tr("سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد {}.", prayer.title) :
+                         tr("سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد {}.", prayer.title))
                         .dhikrFont(.footnote, 13)
                         .foregroundStyle(P.muted)
                         .accessibilityIdentifier("adhkar.afterPrayerSurahs")
@@ -630,7 +751,7 @@ struct AdhkarScreen: View {
                     .font(.system(size: 38))
                     .foregroundStyle(P.accent)
                     .accessibilityHidden(true)
-                Text(allDone ? "أتممت \(selected.titleArabic)، تقبّل الله منك." : "وصلت إلى آخر \(selected.titleArabic).")
+                Text(allDone ? tr("أتممت {}، تقبّل الله منك.", selected.title) : tr("وصلت إلى آخر {}.", selected.title))
                     .font(.title3.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("adhkar.endNote")
@@ -647,8 +768,8 @@ struct AdhkarScreen: View {
                             withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85)) { selected = next }
                         } label: {
                             HStack(spacing: 6) {
-                                Text("تابع: \(next.titleArabic)")
-                                Image(systemName: "arrow.left")
+                                Text(tr("تابع: {}", next.title))
+                                Image(systemName: "arrow.forward")
                             }
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(P.onAccent)
@@ -675,7 +796,7 @@ struct AdhkarScreen: View {
     private var dailyBoard: some View {
         let sections = dailySections
         return VStack(alignment: .leading, spacing: 0) {
-            Text("أذكارك اليوم")
+            Text(tr("أذكارك اليوم"))
                 .font(.subheadline.weight(.bold))
                 .padding(.bottom, 10)
             ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
@@ -683,7 +804,7 @@ struct AdhkarScreen: View {
                 let progress = sectionProgress(section)
                 HStack(spacing: 10) {
                     Circle().fill(statusColor(progress)).frame(width: 8, height: 8)
-                    Text(section.titleArabic)
+                    Text(section.title)
                         .font(.subheadline)
                         .foregroundStyle(progress.done == 0 ? P.muted : P.ink)
                     Spacer(minLength: 8)
@@ -733,10 +854,10 @@ struct AdhkarScreen: View {
     }
 
     private func statusText(_ progress: (done: Int, total: Int)) -> String {
-        if progress.total == 0 { return "غير متاحة" }
-        if progress.done >= progress.total { return "اكتملت ✓" }
-        if progress.done == 0 { return "لم تبدأ" }
-        return "\(WaqarArabic.digits(progress.done)) من \(WaqarArabic.digits(progress.total))"
+        if progress.total == 0 { return tr("غير متاحة") }
+        if progress.done >= progress.total { return tr("اكتملت ✓") }
+        if progress.done == 0 { return tr("لم تبدأ") }
+        return tr("{} من {}", WaqarArabic.digits(progress.done), WaqarArabic.digits(progress.total))
     }
 
     private func statusColor(_ progress: (done: Int, total: Int)) -> Color {
@@ -762,13 +883,13 @@ struct AdhkarScreen: View {
                     Button {
                         if index > 0 { scrollTo(items[index - 1].id) }
                     } label: {
-                        Label("السابق", systemImage: "chevron.right")
+                        Label(tr("السابق"), systemImage: "chevron.backward")
                             .frame(minHeight: 44)
                     }
                     .disabled(index == 0)
                     .accessibilityIdentifier("adhkar.previous")
                     Spacer(minLength: 8)
-                    Text(done ? "اكتمل، اضغط للتالي" : "اضغط الدائرة للعدّ")
+                    Text(done ? tr("اكتمل، اضغط للتالي") : tr("اضغط الدائرة للعدّ"))
                         .foregroundStyle(P.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -779,8 +900,8 @@ struct AdhkarScreen: View {
                         scrollTo(index + 1 < items.count ? items[index + 1].id : Self.endID)
                     } label: {
                         HStack(spacing: 5) {
-                            Text("التالي")
-                            Image(systemName: "chevron.left").accessibilityHidden(true)
+                            Text(tr("التالي"))
+                            Image(systemName: "chevron.forward").accessibilityHidden(true)
                         }
                         .frame(minHeight: 44)
                     }
@@ -799,9 +920,9 @@ struct AdhkarScreen: View {
                 .sensoryFeedback(.success, trigger: celebration)
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("عدّاد \(WaqarDhikrPresentation.title(for: item, in: selected))")
-                .accessibilityValue("\(WaqarArabic.digits(count)) من \(WaqarArabic.digits(targetCount(for: item)))")
-                .accessibilityHint(done ? "اكتمل، اضغط للذكر التالي" : "اضغط الدائرة للعدّ")
+                .accessibilityLabel(tr("عدّاد {}", WaqarDhikrPresentation.title(for: item, in: selected)))
+                .accessibilityValue(tr("{} من {}", WaqarArabic.digits(count), WaqarArabic.digits(targetCount(for: item))))
+                .accessibilityHint(done ? tr("اكتمل، اضغط للذكر التالي") : tr("اضغط الدائرة للعدّ"))
                 .accessibilityIdentifier("adhkar.counter.\(item.id)")
                 .padding(.bottom, bar ? 0 : WaqarAdhkarCounterLayout.fullHeight - WaqarAdhkarCounterLayout.fullRing)
             }
@@ -839,7 +960,7 @@ struct AdhkarScreen: View {
                                                       fallback: .largeTitle.weight(.semibold)))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(count)))
-                        Text(verbatim: "من \(WaqarArabic.digits(targetCount(for: item)))")
+                        Text(verbatim: tr("من {}", WaqarArabic.digits(targetCount(for: item))))
                             .font(k < 1 ? .system(size: 10, weight: .semibold) : .caption.weight(.semibold))
                             .foregroundStyle(Color(hex: 0xE3C995))
                     }
@@ -959,12 +1080,12 @@ struct AdhkarScreen: View {
     private var gateCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Label(selected.titleArabic, systemImage: symbol(selected))
+                Label(selected.title, systemImage: symbol(selected))
                     .font(.title3.weight(.bold))
                 Spacer(minLength: 8)
-                WaqarStatusBadge(text: "غير متاحة")
+                WaqarStatusBadge(text: tr("غير متاحة"))
             }
-            Text("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض.")
+            Text(tr("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض."))
                 .font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1003,7 +1124,7 @@ struct WaqarDhikrText: View {
             if item.id == "SLEEP_H99" {
                 // The source's «يجمع كفيه ثم ينفث...» is a method, not spoken text.
                 // Show the method separately and read the THREE surahs from the verified Mushaf.
-                Text("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.")
+                Text(tr("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات."))
                     .dhikrFont(.footnote, 13)
                     .foregroundStyle(WaqarHorizonPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1033,6 +1154,7 @@ struct WaqarDhikrText: View {
     @ViewBuilder private func words(_ text: String) -> some View {
         if !text.isEmpty {
             Text(text)
+                .arabicContent()
                 .dhikrFont(.title2, 22)
                 .lineSpacing(10 * scale)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1052,6 +1174,7 @@ struct WaqarDhikrText: View {
             return words.dropFirst(from - 1).joined(separator: " ")
         }.joined(separator: " ")
         return Text(text)
+            .arabicContent()
             .dhikrFont(.title2, 26, custom: WaqarQuranLibrary.fontName)
             .lineSpacing(12 * scale)
             .fixedSize(horizontal: false, vertical: true)

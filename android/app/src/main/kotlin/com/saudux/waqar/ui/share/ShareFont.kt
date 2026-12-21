@@ -3,9 +3,10 @@ package com.saudux.waqar.ui.share
 import android.content.Context
 import android.graphics.Typeface
 import android.os.Build
+import com.saudux.waqar.core.tr
 
 /** The faces a user can pick for duas and adhkar (D102). Ayat always keep the mushaf font. */
-enum class ShareFont(val id: String, val title: String, private val file: String?) {
+enum class ShareFont(val id: String, private val arabic: String, private val file: String?) {
     SYSTEM("system", "خط الجوال", null),
     AMIRI("amiri", "أميري", "Amiri-Regular"),
     MARKAZI("markazi", "مركزي", "MarkaziText-Variable"),
@@ -15,6 +16,8 @@ enum class ShareFont(val id: String, val title: String, private val file: String
     READEX("readex", "ريدكس", "ReadexPro-Variable"),
     TAJAWAL("tajawal", "تجوال", "Tajawal-Medium"),
     AREF_RUQAA("arefRuqaa", "عارف رقعة", "ArefRuqaa-Bold");
+
+    val title get() = tr(arabic)
 
     /** Android keeps the faces it has already read. */
     fun typeface(context: Context): Typeface = when {

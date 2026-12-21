@@ -79,10 +79,12 @@ import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.IqamaRule
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.rightwards
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Duration
@@ -124,26 +126,26 @@ fun IqamaSettingsScreen() {
         }
     }
     val spoken = when (rule) {
-        null -> "متوقف"
-        is IqamaRule.MinutesAfterAdhan -> "${minutesText(rule.minutes)} بعد الأذان، ${time(iqama)}"
+        null -> tr("متوقف")
+        is IqamaRule.MinutesAfterAdhan -> tr("{} بعد الأذان، {}", minutesText(rule.minutes), time(iqama))
         is IqamaRule.FixedTime -> (rule.hour * 60 + rule.minute).let { "${ReminderDayMarks.clock(it)} ${ReminderDayMarks.half(it)}" }
     }
 
     Box {
         ReminderLockPage(
-            "مواعيد الإقامة", night, "خيارات الإقامة",
-            // The pages run right to left: the next prayer is on the left, so a drag to the right reaches it.
+            tr("مواعيد الإقامة"), night, tr("خيارات الإقامة"),
+            // In Arabic the pages run right to left: the next prayer is on the left, so a drag to the right reaches it.
             Modifier.pointerInput(Unit) {
                 var dragged = 0f
                 detectHorizontalDragGestures(onDragStart = { dragged = 0f }, onDragEnd = {
-                    if (abs(dragged) > 50.dp.toPx()) Prayer.entries.getOrNull(prayer.ordinal + if (dragged > 0) 1 else -1)?.let { prayer = it }
+                    if (abs(dragged) > 50.dp.toPx()) Prayer.entries.getOrNull(prayer.ordinal + if (dragged > 0) rightwards else -rightwards)?.let { prayer = it }
                 }) { _, amount -> dragged += amount }
             },
             menu = { close ->
                 if (rule != null) {
-                    MenuLine("بعد الأذان", Icons.Rounded.Check.takeIf { !isFixed }) { close(); if (isFixed) session.setIqamaRule(prayer, afterAdhan(adhan, iqama)) }
-                    MenuLine("وقت ثابت", Icons.Rounded.Check.takeIf { isFixed }) { close(); if (!isFixed) session.setIqamaRule(prayer, session.fixedTime(iqama ?: adhan)) }
-                    MenuLine("جرّب الإشعار الآن", Icons.Rounded.NotificationsNone) { close(); tries++ }
+                    MenuLine(tr("بعد الأذان"), Icons.Rounded.Check.takeIf { !isFixed }) { close(); if (isFixed) session.setIqamaRule(prayer, afterAdhan(adhan, iqama)) }
+                    MenuLine(tr("وقت ثابت"), Icons.Rounded.Check.takeIf { isFixed }) { close(); if (!isFixed) session.setIqamaRule(prayer, session.fixedTime(iqama ?: adhan)) }
+                    MenuLine(tr("جرّب الإشعار الآن"), Icons.Rounded.NotificationsNone) { close(); tries++ }
                 }
                 BackgroundLine(close)
             },
@@ -151,7 +153,7 @@ fun IqamaSettingsScreen() {
                 Text(ReminderWords.date(Instant.now(), zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = SettingsSky.ink(night).copy(alpha = 0.75f))
                 ReminderRollingText(time(iqama), Type.time(84, FontWeight.Bold), SettingsSky.ink(night).copy(alpha = if (rule == null) 0.35f else 1f),
                     Modifier.testTag("iqama.clock").clearAndSetSemantics {
-                        contentDescription = "إقامة ${prayer.arabicName}"
+                        contentDescription = tr("إقامة {}", prayer.title)
                         stateDescription = spoken
                         if (rule is IqamaRule.MinutesAfterAdhan) {
                             progressBarRangeInfo = ProgressBarRangeInfo(rule.minutes.toFloat(), 1f..180f, 178)
@@ -160,30 +162,30 @@ fun IqamaSettingsScreen() {
                     }, shrinkTo = 40)
                 Text(
                     when (rule) {
-                        null -> "تذكير إقامة ${prayer.arabicName} مطفي"
-                        is IqamaRule.MinutesAfterAdhan -> "إقامة ${prayer.arabicName} · بعد الأذان بـ ${minutesText(rule.minutes)}"
-                        is IqamaRule.FixedTime -> "إقامة ${prayer.arabicName} · وقت ثابت${adhan?.let { " (الأذان ${time(it)})" }.orEmpty()}"
+                        null -> tr("تذكير إقامة {} مطفي", prayer.title)
+                        is IqamaRule.MinutesAfterAdhan -> tr("إقامة {} · بعد الأذان بـ {}", prayer.title, minutesText(rule.minutes))
+                        is IqamaRule.FixedTime -> tr("إقامة {} · وقت ثابت{}", prayer.title, adhan?.let { tr(" (الأذان {})", time(it)) }.orEmpty())
                     },
                     style = Type.subheadline.semibold(), color = if (rule == null) SettingsSky.ink(night).copy(alpha = 0.6f) else SettingsSky.gold(night), textAlign = TextAlign.Center,
                 )
                 if (rule == null) NoNotice(prayer, SettingsSky.ink(night))
-                else NotificationCard(prayer, time(iqama), night, Modifier.padding(top = 10.dp).testTag("iqama.try"), "عرض الإشعار كما سيصلك") { tries++ }
-                Text(if (rule == null) " " else "اضغط على الإشعار لتجربته", style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.6f))
+                else NotificationCard(prayer, time(iqama), night, Modifier.padding(top = 10.dp).testTag("iqama.try"), tr("عرض الإشعار كما سيصلك")) { tries++ }
+                Text(if (rule == null) " " else tr("اضغط على الإشعار لتجربته"), style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.6f))
             },
             bottom = {
                 Pager(prayer, SettingsSky.ink(night), session.iqamaRules.keys) { prayer = it }
                 Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    RoundButton(Icons.Rounded.Remove, if (isFixed) "أبكر بدقيقة" else "أقل بدقيقة", rule != null, night) { bump(-1) }
+                    RoundButton(Icons.Rounded.Remove, if (isFixed) tr("أبكر بدقيقة") else tr("أقل بدقيقة"), rule != null, night) { bump(-1) }
                     Row(
                         Modifier.clip(CircleShape).background(SettingsSky.soft(night)).toggleable(rule != null, role = Role.Switch) { on ->
                             session.setIqamaRule(prayer, if (on) IqamaRule.MinutesAfterAdhan(10) else null)
-                        }.semantics { contentDescription = "تذكير إقامة ${prayer.arabicName}" }.testTag("iqama.toggle").padding(horizontal = 14.dp, vertical = 8.dp),
+                        }.semantics { contentDescription = tr("تذكير إقامة {}", prayer.title) }.testTag("iqama.toggle").padding(horizontal = 14.dp, vertical = 8.dp),
                         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
                     ) {
-                        Text("التذكير", Modifier.clearAndSetSemantics {}, style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+                        Text(tr("التذكير"), Modifier.clearAndSetSemantics {}, style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
                         Switch(rule != null, null, colors = reminderSwitchColors(SettingsSky.gold(night)))
                     }
-                    RoundButton(Icons.Rounded.Add, if (isFixed) "أأخر بدقيقة" else "أكثر بدقيقة", rule != null, night) { bump(1) }
+                    RoundButton(Icons.Rounded.Add, if (isFixed) tr("أأخر بدقيقة") else tr("أكثر بدقيقة"), rule != null, night) { bump(1) }
                 }
             },
         )
@@ -191,7 +193,7 @@ fun IqamaSettingsScreen() {
         AnimatedVisibility(
             island, Modifier.statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 56.dp),
             enter = slideInVertically(spring(0.78f, 160f)) { -it * 2 } + fadeIn(), exit = slideOutVertically { -it * 2 } + fadeOut(),
-        ) { NotificationCard(prayer, "الآن", night = true, Modifier.testTag("iqama.island"), "إغلاق") { island = false } }
+        ) { NotificationCard(prayer, tr("الآن"), night = true, Modifier.testTag("iqama.island"), tr("إغلاق")) { island = false } }
     }
 }
 
@@ -217,7 +219,7 @@ private fun NoNotice(prayer: Prayer, ink: Color) = Box(
         drawRoundRect(ink.copy(alpha = 0.25f), cornerRadius = CornerRadius(22.dp.toPx()), style = Stroke(1.2.dp.toPx(), pathEffect = dash))
     }.padding(12.dp),
     Alignment.Center,
-) { Text("ما بيوصلك إشعار لإقامة ${prayer.arabicName}", style = Type.footnote, color = ink.copy(alpha = 0.7f), textAlign = TextAlign.Center) }
+) { Text(tr("ما بيوصلك إشعار لإقامة {}", prayer.title), style = Type.footnote, color = ink.copy(alpha = 0.7f), textAlign = TextAlign.Center) }
 
 /** The real iqama notification, word for word, with WAQAR's icon. It stays white on either background. */
 @Composable
@@ -231,11 +233,11 @@ private fun NotificationCard(prayer: Prayer, time: String, night: Boolean, modif
         ReminderAppIcon(38.dp)
         Column(Modifier.weight(1f)) {
             Row {
-                Text("وقار", Modifier.weight(1f), style = Type.caption.bold(), color = hex(0x111111))
+                Text(tr("وقار"), Modifier.weight(1f), style = Type.caption.bold(), color = hex(0x111111))
                 Text(time, style = Type.caption, color = hex(0x5F5F5F))
             }
-            Text("إقامة صلاة ${prayer.arabicName}", style = Type.subheadline.bold(), color = hex(0x111111))
-            Text("حان موعد إقامة الصلاة", style = Type.footnote, color = hex(0x333333))
+            Text(tr("إقامة صلاة {}", prayer.title), style = Type.subheadline.bold(), color = hex(0x111111))
+            Text(tr("حان موعد إقامة الصلاة"), style = Type.footnote, color = hex(0x333333))
         }
     }
 }
@@ -243,7 +245,7 @@ private fun NotificationCard(prayer: Prayer, time: String, night: Boolean, modif
 @Composable
 private fun Pager(prayer: Prayer, ink: Color, withReminder: Set<Prayer>, choose: (Prayer) -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Crossfade(prayer, label = "prayer") { Text(it.arabicName, style = Type.title2.bold(), color = ink) }
+        Crossfade(prayer, label = "prayer") { Text(it.title, style = Type.title2.bold(), color = ink) }
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Prayer.entries.forEach { item ->
                 val on = item == prayer
@@ -251,13 +253,13 @@ private fun Pager(prayer: Prayer, ink: Color, withReminder: Set<Prayer>, choose:
                 val color by animateColorAsState(if (on) ink else ink.copy(alpha = 0.25f), label = "dot")
                 Box(
                     Modifier.size(width = 36.dp, height = 44.dp).clip(CircleShape).selectable(on, role = Role.Tab) { choose(item) }.semantics {
-                        contentDescription = item.arabicName + if (item in withReminder) "، التذكير يعمل" else ""
+                        contentDescription = item.title + if (item in withReminder) tr("، التذكير يعمل") else ""
                     }.testTag("iqama.prayer.${item.id}"),
                     Alignment.Center,
                 ) { Box(Modifier.width(width).height(8.dp).background(color, CircleShape)) }
             }
         }
-        Text("اسحب يمين ويسار لتغيير الصلاة", Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
+        Text(tr("اسحب يمين ويسار لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
     }
 
 /** One minute a tap; holding it repeats. */

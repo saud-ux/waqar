@@ -47,6 +47,20 @@ final class WaqarLocalStateTests: XCTestCase {
         XCTAssertEqual(afterRemoval.bookmarks.map(\.id), [id2])
     }
 
+    func testARemovedBookmarkComesBackToItsPlaceOnce() async throws {
+        let store = try WaqarLocalStateStore(directory: try tempDirectory())
+        for ayah in 1...3 {
+            let place = WaqarQuranReadingPosition(surahNumber: 2, ayahNumber: ayah, pageNumber: 2, scrollAnchor: 0, updatedAt: date("2026-10-26T09:42:00Z"))
+            _ = try await store.addBookmark(label: "البقرة", position: place)
+        }
+        let saved = await store.snapshot().bookmarks
+        try await store.removeBookmark(id: saved[1].id)
+        try await store.restoreBookmark(saved[1], at: 1)
+        try await store.restoreBookmark(saved[1], at: 1)
+        let restored = await store.snapshot().bookmarks
+        XCTAssertEqual(restored, saved)
+    }
+
     func testInvalidReadingPositionCannotOverwriteSavedPosition() async throws {
         let store = try WaqarLocalStateStore(directory: tempDirectory())
         try await store.saveReadingPosition(pos())

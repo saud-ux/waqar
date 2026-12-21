@@ -83,13 +83,13 @@ data class WidgetSnapshot(
  * Which adhkar belong to a moment of the day (D185), in the prayer location's zone: thirty minutes
  * after each adhan, morning until Dhuhr, evening from Asr to 11 pm, then sleep until Fajr.
  */
-enum class TimedAdhkar(val id: String, val lead: String, val word: String, val section: AdhkarSection) {
+enum class TimedAdhkar(val id: String, private val lead: String, private val word: String, val section: AdhkarSection) {
     MORNING("morning", "أذكار", "الصباح", AdhkarSection.MORNING),
     AFTER_PRAYER("afterPrayer", "أذكار بعد", "الصلاة", AdhkarSection.AFTER_PRAYER),
     EVENING("evening", "أذكار", "المساء", AdhkarSection.EVENING),
     SLEEP("sleep", "أذكار", "النوم", AdhkarSection.SLEEP_AND_WAKING);
 
-    val title get() = "$lead $word"
+    val title get() = tr("$lead $word")
 
     companion object {
         /** Null between Dhuhr and Asr: the adhkar page opens as it is. */

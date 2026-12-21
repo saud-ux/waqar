@@ -64,7 +64,7 @@ object DailyContent {
         }
     }
 
-    private fun reference(verse: Verse, quran: QuranStore) = "${quran.surah(verse.key.surah)?.name.orEmpty()} ${verse.key.ayah}"
+    private fun reference(verse: Verse, quran: QuranStore) = "${quran.surah(verse.key.surah)?.shownName.orEmpty()} ${verse.key.ayah}"
 
     /** Letters as a reader counts them: marks sit on their letter, and the ayah mark holds its number. */
     private fun visibleLength(text: String): Int =

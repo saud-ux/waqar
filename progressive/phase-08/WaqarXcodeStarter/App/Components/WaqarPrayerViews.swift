@@ -1,6 +1,7 @@
 import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// One entry of the approved daily strip: the five prayers plus sunrise (الشروق).
 struct WaqarDayTimeEntry: Identifiable {
@@ -15,13 +16,13 @@ struct WaqarDayTimeEntry: Identifiable {
 
     static func entries(day: WaqarPrayerDay?, next: WaqarPrayer?, performed: (WaqarPrayer) -> Bool) -> [WaqarDayTimeEntry] {
         func entry(_ prayer: WaqarPrayer, _ symbol: String) -> WaqarDayTimeEntry {
-            WaqarDayTimeEntry(id: prayer.rawValue, name: prayer.arabicName, symbol: symbol,
+            WaqarDayTimeEntry(id: prayer.rawValue, name: prayer.title, symbol: symbol,
                               time: day?.times[prayer], prayer: prayer,
                               isNext: prayer == next, isPerformed: performed(prayer))
         }
         return [
             entry(.fajr, "sun.horizon.fill"),
-            WaqarDayTimeEntry(id: "sunrise", name: "الشروق", symbol: "sunrise.fill", time: day?.sunrise,
+            WaqarDayTimeEntry(id: "sunrise", name: tr("الشروق"), symbol: "sunrise.fill", time: day?.sunrise,
                               prayer: nil, isNext: false, isPerformed: false),
             entry(.dhuhr, "sun.max.fill"),
             entry(.asr, "sun.min.fill"),
@@ -37,13 +38,20 @@ enum WaqarDates {
     static func hijriToday(timeZone: TimeZone, now: Date = .now) -> String {
         let shifted = now.addingTimeInterval(Double(WaqarHijriCalendar.savedOffset) * 86_400)
         let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .islamicUmmAlQura)
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = timeZone
+        formatter.calendar = hijri
         formatter.locale = WaqarArabic.locale
         formatter.timeZone = timeZone
         formatter.dateFormat = "EEEE"
         let weekday = formatter.string(from: now)          // the real day of the week
-        formatter.dateFormat = "d MMMM y"
-        return weekday + " " + formatter.string(from: shifted) + " هـ"
+        formatter.dateFormat = "d"
+        let day = formatter.string(from: shifted)
+        formatter.dateFormat = "y"
+        let year = formatter.string(from: shifted)
+        formatter.dateFormat = "MMMM"
+        let month = WaqarArabic.hijriMonth(formatter.calendar.component(.month, from: shifted)) ?? formatter.string(from: shifted)
+        return tr("{} {} {} {} هـ", weekday, day, month, year)
     }
 
     /// Clock time in Saudi Arabic with Arabic-Indic digits, e.g. "12:10 م".
@@ -104,9 +112,9 @@ struct WaqarDayTimesStrip: View {
     }
 
     private func accessibilityValue(_ entry: WaqarDayTimeEntry) -> String {
-        var parts = [entry.time.map { WaqarDates.time($0, timeZone: timeZone) } ?? "غير متاح"]
-        if entry.isNext { parts.append("الصلاة القادمة") }
-        if entry.isPerformed { parts.append("أُدّيت") }
-        return parts.joined(separator: "، ")
+        var parts = [entry.time.map { WaqarDates.time($0, timeZone: timeZone) } ?? tr("غير متاح")]
+        if entry.isNext { parts.append(tr("الصلاة القادمة")) }
+        if entry.isPerformed { parts.append(tr("أُدّيت")) }
+        return parts.joined(separator: tr("، "))
     }
 }

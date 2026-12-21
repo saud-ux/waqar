@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import WaqarPresentationCore
+import WaqarWords
 
 /// Approved WAQAR palette (same values as the app's WaqarPalette).
 enum WidgetColors {
@@ -48,13 +49,13 @@ struct WidgetHeader: View {
 
 struct SampleBadge: View {
     var body: some View {
-        Text("معاينة")
+        Text(tr("معاينة"))
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(WidgetColors.sand.opacity(0.6), in: Capsule())
             .foregroundStyle(WidgetColors.ink)
-            .accessibilityLabel("معاينة ببيانات توضيحية")
+            .accessibilityLabel(tr("معاينة ببيانات توضيحية"))
     }
 }
 
@@ -94,7 +95,7 @@ struct NextPrayerSmallView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
-                Text("الصلاة القادمة")
+                Text(tr("الصلاة القادمة"))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Self.cream.opacity(0.8))
                     .lineLimit(1)
@@ -106,7 +107,7 @@ struct NextPrayerSmallView: View {
                     .accessibilityHidden(true)
             }
             if let next = facts.next {
-                Text(next.name)
+                Text(next.title)
                     .font(.system(size: 26, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -134,8 +135,8 @@ struct NextPrayerSmallView: View {
                 }
             } else {
                 Spacer(minLength: 0)
-                Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
-                Text("افتح وقار لتحديد مدينتك وتحديث المواقيت.")
+                Text(tr("المواقيت غير محدّثة")).font(.subheadline.weight(.semibold))
+                Text(tr("افتح وقار لتحديد مدينتك وتحديث المواقيت."))
                     .font(.caption)
                     .opacity(0.85)
                     .fixedSize(horizontal: false, vertical: true)
@@ -209,7 +210,7 @@ struct ResumeQuranSmallView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
-                Text("وقفت عند")
+                Text(tr("وقفت عند"))
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
                 if let place = placeLine { Text(place).lineLimit(1).minimumScaleFactor(0.7) }
@@ -223,6 +224,7 @@ struct ResumeQuranSmallView: View {
                 let parts = ayahParts
                 if let words = parts.words {
                     Text(words)
+                        .arabicContent()
                         .font(.custom(Self.mushafFont, size: 16))
                         .foregroundStyle(forest)
                         .lineSpacing(2)
@@ -231,13 +233,13 @@ struct ResumeQuranSmallView: View {
                         .padding(.top, 8)
                 } else if let surah = facts.snapshot?.quranSurahName {
                     // A snapshot from before D159 has no ayah text: the surah and the place instead.
-                    Text("سورة " + surah)
+                    Text(tr("سورة {}", surah))
                         .font(.custom(Self.mushafFont, size: 18))
                         .foregroundStyle(forest)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                         .padding(.top, 8)
-                    Text("الصفحة " + WaqarArabic.digits(page))
+                    Text(tr("الصفحة {}", WaqarArabic.digits(page)))
                         .font(.caption)
                         .foregroundStyle(ink)
                 }
@@ -248,10 +250,10 @@ struct ResumeQuranSmallView: View {
                             .font(.custom(Self.mushafFont, size: 24))
                             .foregroundStyle(Self.gold)
                             .lineLimit(1)
-                            .accessibilityLabel("الآية " + WaqarArabic.digits(facts.snapshot?.quranAyah ?? 0))
+                            .accessibilityLabel(tr("الآية {}", WaqarArabic.digits(facts.snapshot?.quranAyah ?? 0)))
                     }
                     Spacer(minLength: 4)
-                    Text("تابع ←")
+                    Text(tr("تابع ←"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(dark ? Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0) : WidgetColors.ivory)
                         .padding(.horizontal, 11)
@@ -260,10 +262,10 @@ struct ResumeQuranSmallView: View {
                 }
             } else {
                 Spacer(minLength: 0)
-                Text("لم تبدأ القراءة بعد")
+                Text(tr("لم تبدأ القراءة بعد"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(ink)
-                Text("افتح القرآن في وقار لتبدأ.")
+                Text(tr("افتح القرآن في وقار لتبدأ."))
                     .font(.caption)
                     .foregroundStyle(muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -346,7 +348,7 @@ struct AdhkarSmallView: View {
         let look = AdhkarSkyLook(now.kind)
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("أذكار اليوم")
+                Text(tr("أذكار اليوم"))
                     .font(.system(size: 10.5, weight: .semibold))
                     .opacity(0.78)
                 Spacer(minLength: 0)
@@ -357,7 +359,7 @@ struct AdhkarSmallView: View {
                 .font(.system(size: 21, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-            Text("ابدأ ←")
+            Text(tr("ابدأ ←"))
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(look.buttonText)
                 .padding(.horizontal, 11)
@@ -385,11 +387,11 @@ struct WaqarAdhkarMoment {
         calendar.timeZone = zone ?? .current
         let hour = calendar.component(.hour, from: date)
         if hour < 12 {
-            kind = .morning; title = "أذكار الصباح"; hint = "اضغط لتبدأها في وقار"; symbol = "sun.horizon.fill"
+            kind = .morning; title = tr("أذكار الصباح"); hint = tr("اضغط لتبدأها في وقار"); symbol = "sun.horizon.fill"
         } else if hour >= 15 {
-            kind = .evening; title = "أذكار المساء"; hint = "اضغط لتبدأها في وقار"; symbol = "moon.stars.fill"
+            kind = .evening; title = tr("أذكار المساء"); hint = tr("اضغط لتبدأها في وقار"); symbol = "moon.stars.fill"
         } else {
-            kind = .midday; title = "أذكارك"; hint = "الصباح والمساء وبعد الصلاة"; symbol = "hands.sparkles.fill"
+            kind = .midday; title = tr("أذكارك"); hint = tr("الصباح والمساء وبعد الصلاة"); symbol = "hands.sparkles.fill"
         }
     }
 }
@@ -503,12 +505,12 @@ struct QiblaSmallView: View {
         VStack(spacing: 1) {
             HStack { Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
             Spacer(minLength: 0)
-            Text("وجّهني للقبلة")
+            Text(tr("وجّهني للقبلة"))
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(WidgetColors.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text("اضغط لفتح البوصلة")
+            Text(tr("اضغط لفتح البوصلة"))
                 .font(.caption2)
                 .foregroundStyle(WidgetColors.muted)
                 .lineLimit(1)
@@ -516,8 +518,8 @@ struct QiblaSmallView: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("القبلة")
-        .accessibilityHint("يفتح بوصلة القبلة في وقار")
+        .accessibilityLabel(tr("القبلة"))
+        .accessibilityHint(tr("يفتح بوصلة القبلة في وقار"))
     }
 }
 
@@ -613,7 +615,7 @@ struct PrayerTimesMediumView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 4) {
-                Text("مواقيت الصلاة")
+                Text(tr("مواقيت الصلاة"))
                     .font(.system(size: 11, weight: .semibold))
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
@@ -631,10 +633,10 @@ struct PrayerTimesMediumView: View {
                 .frame(maxHeight: .infinity)
             } else {
                 Spacer(minLength: 0)
-                Text("المواقيت غير محدّثة")
+                Text(tr("المواقيت غير محدّثة"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(scheme == .dark ? Self.cream : WidgetColors.ink)
-                EmptyHint(text: "افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.")
+                EmptyHint(text: tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."))
             }
         }
     }
@@ -647,7 +649,7 @@ struct PrayerTimesMediumView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Self.gold)
                 .accessibilityHidden(true)
-            Text(cell.name)
+            Text(cell.title)
                 .font(.system(size: 9.5, weight: cell.isNext ? .bold : .medium))
                 .opacity(0.85)
                 .lineLimit(1)
@@ -681,7 +683,7 @@ struct PrayerTimesMediumView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private struct Cell { let name: String; let time: Date; let isNext: Bool }
+    private struct Cell { let name: String; let time: Date; let isNext: Bool; var title: String { tr(name) } }
 
     /// Fajr, Sunrise (a time marker, not a prayer), Dhuhr, Asr, Maghrib, Isha.
     private func cells(_ day: WaqarWidgetPrayerDay) -> [Cell] {
@@ -758,10 +760,10 @@ struct DailyWirdMediumView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                Text("ورد اليوم")
+                Text(tr("ورد اليوم"))
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
-                Text("الختمة " + WaqarArabic.progressPercent(Double(facts.snapshot?.khatmaPagesConfirmed ?? 0) / 604))
+                Text(tr("الختمة {}", WaqarArabic.progressPercent(Double(facts.snapshot?.khatmaPagesConfirmed ?? 0) / 604)))
                     .lineLimit(1)
             }
             .font(.system(size: 10.5, weight: .semibold))
@@ -785,12 +787,13 @@ struct DailyWirdMediumView: View {
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 18)
             if facts.snapshot?.quranPage == nil {
-                Text("افتح القرآن لتبدأ وردك.")
+                Text(tr("افتح القرآن لتبدأ وردك."))
                     .font(.caption)
                     .foregroundStyle(forest)
                     .padding(.top, 6)
             } else if let words = parts.words {
                 Text(words)
+                    .arabicContent()
                     .font(.custom(ResumeQuranSmallView.mushafFont, size: 14))
                     .foregroundStyle(forest)
                     .lineSpacing(1)
@@ -798,7 +801,7 @@ struct DailyWirdMediumView: View {
                     .truncationMode(.tail)
                     .padding(.top, 3)
             } else if let surah = facts.snapshot?.quranSurahName {
-                Text("سورة " + surah)
+                Text(tr("سورة {}", surah))
                     .font(.custom(ResumeQuranSmallView.mushafFont, size: 16))
                     .foregroundStyle(forest)
                     .lineLimit(1)
@@ -815,7 +818,7 @@ struct DailyWirdMediumView: View {
                         .accessibilityHidden(true)
                 }
                 Spacer(minLength: 4)
-                Text(facts.snapshot?.quranPage == nil ? "ابدأ ←" : "تابع ←")
+                Text(facts.snapshot?.quranPage == nil ? tr("ابدأ ←") : tr("تابع ←"))
                     .font(.system(size: 10.5, weight: .bold))
                     .foregroundStyle(dark ? Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0) : WidgetColors.ivory)
                     .padding(.horizontal, 10)
@@ -842,7 +845,7 @@ struct DailyWirdMediumView: View {
         let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
         let look = AdhkarSkyLook(moment.kind)
         return VStack(alignment: .leading, spacing: 0) {
-            Text("الأذكار")
+            Text(tr("الأذكار"))
                 .font(.system(size: 10, weight: .semibold))
                 .opacity(0.8)
             Spacer(minLength: 0)
@@ -850,7 +853,7 @@ struct DailyWirdMediumView: View {
                 .font(.system(size: 15, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text("ابدأ ←")
+            Text(tr("ابدأ ←"))
                 .font(.system(size: 10.5, weight: .bold))
                 .foregroundStyle(look.buttonText)
                 .padding(.horizontal, 10)
@@ -880,9 +883,9 @@ struct DailyWirdMediumView: View {
 
     /// «وقفت عند · الأَحۡزَابِ 426», or the plain label before any reading.
     private var placeLine: String {
-        guard let page = facts.snapshot?.quranPage else { return "القرآن" }
+        guard let page = facts.snapshot?.quranPage else { return tr("القرآن") }
         let surah = facts.snapshot?.quranSurahName.map { $0 + " " } ?? ""
-        return "وقفت عند · " + surah + WaqarArabic.digits(page)
+        return tr("وقفت عند · {}", surah + WaqarArabic.digits(page))
     }
 }
 
@@ -903,7 +906,7 @@ struct DailySummaryLargeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 4) {
-                Text("ملخص اليوم")
+                Text(tr("ملخص اليوم"))
                 Spacer(minLength: 4)
                 if facts.entry.isSample { SampleBadge() }
                 if let city = facts.city {
@@ -917,9 +920,9 @@ struct DailySummaryLargeView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .bottom) {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text("الصلاة القادمة").font(.system(size: 10.5)).opacity(0.8)
+                            Text(tr("الصلاة القادمة")).font(.system(size: 10.5)).opacity(0.8)
                             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                                Text(next.name).font(.system(size: 24, weight: .bold)).lineLimit(1)
+                                Text(next.title).font(.system(size: 24, weight: .bold)).lineLimit(1)
                                 if let clock = facts.clock(next.time) {
                                     Text(clock).font(.system(size: 12, weight: .medium)).opacity(0.85)
                                 }
@@ -951,8 +954,8 @@ struct DailySummaryLargeView: View {
                 .frame(height: 66)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("المواقيت غير محدّثة").font(.subheadline.weight(.semibold))
-                    Text("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.").font(.caption).opacity(0.85)
+                    Text(tr("المواقيت غير محدّثة")).font(.subheadline.weight(.semibold))
+                    Text(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم.")).font(.caption).opacity(0.85)
                 }
             }
 
@@ -968,7 +971,7 @@ struct DailySummaryLargeView: View {
 
     // MARK: Times
 
-    private struct Cell { let name: String; let time: Date; let isNext: Bool; let performed: Bool }
+    private struct Cell { let name: String; let time: Date; let isNext: Bool; let performed: Bool; var title: String { tr(name) } }
 
     private func cells(_ day: WaqarWidgetPrayerDay) -> [Cell] {
         let performed = Set(facts.performed ?? [])
@@ -990,7 +993,7 @@ struct DailySummaryLargeView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Self.gold)
                 .accessibilityHidden(true)
-            Text(cell.name).font(.system(size: 9.5, weight: cell.isNext ? .bold : .medium)).opacity(0.85)
+            Text(cell.title).font(.system(size: 9.5, weight: cell.isNext ? .bold : .medium)).opacity(0.85)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(facts.clock(cell.time) ?? "—").font(.system(size: 11.5, weight: .bold).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -1010,7 +1013,7 @@ struct DailySummaryLargeView: View {
                     .frame(width: 13, height: 13)
                     .background(Color(red: 78.0/255.0, green: 138.0/255.0, blue: 94.0/255.0), in: Circle())
                     .padding(3)
-                    .accessibilityLabel("صلّيتها")
+                    .accessibilityLabel(tr("صلّيتها"))
             }
         }
         .opacity(passed ? (cell.performed ? 0.75 : 0.45) : 1)
@@ -1023,23 +1026,24 @@ struct DailySummaryLargeView: View {
         let parts = ResumeQuranSmallView.ayahParts(facts.snapshot)
         let page = facts.snapshot?.quranPage
         return VStack(alignment: .leading, spacing: 0) {
-            Text(page.map { "وقفت عند · " + (facts.snapshot?.quranSurahName.map { $0 + " " } ?? "") + WaqarArabic.digits($0) } ?? "القرآن")
+            Text(page.map { tr("وقفت عند · {}", (facts.snapshot?.quranSurahName.map { $0 + " " } ?? "") + WaqarArabic.digits($0)) } ?? tr("القرآن"))
                 .font(.system(size: 10, weight: .semibold))
                 .opacity(0.8)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.trailing, 18)
             if page == nil {
-                Text("افتح القرآن لتبدأ وردك.").font(.caption).padding(.top, 6)
+                Text(tr("افتح القرآن لتبدأ وردك.")).font(.caption).padding(.top, 6)
             } else if let words = parts.words {
                 Text(words)
+                    .arabicContent()
                     .font(.custom(ResumeQuranSmallView.mushafFont, size: 15))
                     .lineSpacing(1)
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .padding(.top, 3)
             } else if let surah = facts.snapshot?.quranSurahName {
-                Text("سورة " + surah).font(.custom(ResumeQuranSmallView.mushafFont, size: 17)).lineLimit(1).padding(.top, 3)
+                Text(tr("سورة {}", surah)).font(.custom(ResumeQuranSmallView.mushafFont, size: 17)).lineLimit(1).padding(.top, 3)
             }
             Spacer(minLength: 2)
             HStack {
@@ -1048,7 +1052,7 @@ struct DailySummaryLargeView: View {
                         .lineLimit(1).accessibilityHidden(true)
                 }
                 Spacer(minLength: 4)
-                Text(page == nil ? "ابدأ ←" : "تابع ←")
+                Text(page == nil ? tr("ابدأ ←") : tr("تابع ←"))
                     .font(.system(size: 10.5, weight: .bold))
                     .foregroundStyle(Color(red: 26.0/255.0, green: 20.0/255.0, blue: 7.0/255.0))
                     .padding(.horizontal, 10)
@@ -1075,10 +1079,10 @@ struct DailySummaryLargeView: View {
         let moment = WaqarAdhkarMoment(date: facts.entry.date, zone: facts.zone)
         let look = AdhkarSkyLook(moment.kind)
         return VStack(alignment: .leading, spacing: 0) {
-            Text("الأذكار").font(.system(size: 10, weight: .semibold)).opacity(0.8)
+            Text(tr("الأذكار")).font(.system(size: 10, weight: .semibold)).opacity(0.8)
             Spacer(minLength: 0)
             Text(moment.title).font(.system(size: 15, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-            Text("ابدأ ←")
+            Text(tr("ابدأ ←"))
                 .font(.system(size: 10.5, weight: .bold))
                 .foregroundStyle(look.buttonText)
                 .padding(.horizontal, 10)
@@ -1103,15 +1107,15 @@ struct LockPrayerRectangularView: View {
     @Environment(\.waqarLockTextScale) private var k
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("الصلاة القادمة").font(.system(size: 14 * k, weight: .semibold)).widgetAccentable()
+            Text(tr("الصلاة القادمة")).font(.system(size: 14 * k, weight: .semibold)).widgetAccentable()
             if let next = facts.next {
                 HStack(spacing: 4) {
-                    Text(next.name).font(.system(size: 24 * k, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(next.title).font(.system(size: 24 * k, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6)
                     if let clock = facts.clock(next.time) { Text(clock).font(.system(size: 16 * k, weight: .medium)).lineLimit(1) }
                 }
                 Countdown(to: next.time, font: .system(size: 16 * k, weight: .medium))
             } else {
-                Text("افتح وقار لتحديث المواقيت").font(.system(size: 14 * k, weight: .medium)).lineLimit(2)
+                Text(tr("افتح وقار لتحديث المواقيت")).font(.system(size: 14 * k, weight: .medium)).lineLimit(2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1133,21 +1137,21 @@ struct LockQuranCircularView: View {
                 Image(systemName: "book.closed.fill")
                     .font(.system(size: 28 * k, weight: .regular))
                     .accessibilityHidden(true)
-                Text("القرآن")
+                Text(tr("القرآن"))
                     .font(.system(size: 14.5 * k, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(facts.snapshot?.quranPage == nil
-                ? "القرآن، افتح المصحف لبدء القراءة"
-                : "متابعة قراءة القرآن من آخر موضع محفوظ")
+                ? tr("القرآن، افتح المصحف لبدء القراءة")
+                : tr("متابعة قراءة القرآن من آخر موضع محفوظ"))
         }
     }
 }
 
 struct LockQiblaInlineView: View {
     var body: some View {
-        Label("القبلة في وقار", systemImage: "location.north.circle")
+        Label(tr("القبلة في وقار"), systemImage: "location.north.circle")
     }
 }

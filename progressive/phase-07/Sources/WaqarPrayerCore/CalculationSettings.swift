@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// Prayer-time calculation methods offered to the user. Raw values match Adhan Swift's
 /// `CalculationMethod` cases so the app adapter maps them one-to-one, except `morocco`, which
@@ -9,6 +10,8 @@ public enum WaqarCalculationMethod: String, CaseIterable, Codable, Hashable, Sen
     /// Morocco's Ministry of Habous and Islamic Affairs (D147).
     case morocco
 
+    /// Its name in the language on screen.
+    public var title: String { tr(arabicName) }
     public var arabicName: String {
         switch self {
         case .ummAlQura: return "أم القرى (مكة المكرمة)"
@@ -31,12 +34,16 @@ public enum WaqarCalculationMethod: String, CaseIterable, Codable, Hashable, Sen
 /// Asr shadow ratio: standard (Shafi, Maliki, Hanbali) = 1, Hanafi = 2.
 public enum WaqarAsrMethod: String, CaseIterable, Codable, Hashable, Sendable {
     case standard, hanafi
+    /// Its name in the language on screen.
+    public var title: String { tr(arabicName) }
     public var arabicName: String { self == .standard ? "الجمهور (ظل المثل)" : "الحنفي (ظل المثلين)" }
 }
 
 /// How Fajr and Isha are approximated when twilight does not end (high latitudes).
 public enum WaqarHighLatitudeRule: String, CaseIterable, Codable, Hashable, Sendable {
     case automatic, middleOfTheNight, seventhOfTheNight, twilightAngle
+    /// Its name in the language on screen.
+    public var title: String { tr(arabicName) }
     public var arabicName: String {
         switch self {
         case .automatic: return "تلقائي (حسب خط العرض)"

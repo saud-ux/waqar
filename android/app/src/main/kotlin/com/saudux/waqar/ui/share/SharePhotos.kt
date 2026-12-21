@@ -10,12 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.saudux.waqar.data.RemoteBackgrounds
-import com.saudux.waqar.ui.hex
 import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -55,34 +52,4 @@ fun rememberSharePhoto(template: ShareTemplate, small: Boolean): Bitmap? {
     var photo by remember(template, small) { mutableStateOf(SharePhotos.cached(template, small)) }
     LaunchedEffect(template, small) { if (photo == null) photo = SharePhotos.load(context, template, small) }
     return photo
-}
-
-/** The photo's average colour, darkened so white text reads on it: the folded button's ground (D172). */
-object ShareTint {
-    /** Waqar green, until the colour is known or when the photo cannot be read. */
-    val fallback = hex(0x254D32)
-    private val known = ConcurrentHashMap<String, Color>()
-
-    suspend fun of(context: Context, template: ShareTemplate): Color = known[template.id] ?: run {
-        val photo = SharePhotos.load(context, template, small = true)
-        (if (photo == null) fallback else withContext(Dispatchers.Default) { darkAverage(photo) }).also { known[template.id] = it }
-    }
-
-    private fun darkAverage(photo: Bitmap): Color {
-        val pixels = IntArray(photo.width * photo.height)
-        photo.getPixels(pixels, 0, photo.width, 0, 0, photo.width, photo.height)
-        val (r, g, b) = listOf(16, 8, 0).map { shift -> pixels.sumOf { (it shr shift and 0xFF).toLong() } / (255f * pixels.size) }
-        val luminance = 0.2126f * r + 0.7152f * g + 0.0722f * b
-        val scale = if (luminance > 0.22f) 0.22f / luminance else 1f
-        return Color(r * scale, g * scale, b * scale)
-    }
-}
-
-/** Worked out ahead of time, so folding the buttons never waits on a photo. */
-@Composable
-fun rememberShareTint(template: ShareTemplate): Color {
-    val context = LocalContext.current
-    var tint by remember(template) { mutableStateOf(ShareTint.fallback) }
-    LaunchedEffect(template) { tint = ShareTint.of(context, template) }
-    return tint
 }

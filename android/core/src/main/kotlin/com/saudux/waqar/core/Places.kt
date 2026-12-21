@@ -19,10 +19,13 @@ data class City(
     val countryArabic: String, val countryEnglish: String, val regionArabic: String, val regionEnglish: String,
     val latitude: Double, val longitude: Double, val zoneId: String, val population: Int,
 ) {
-    val displayName get() = nameArabic.ifEmpty { nameEnglish }
-    val countryDisplayName get() = countryArabic.ifEmpty { countryEnglish }
-    val regionDisplayName get() = regionArabic.ifEmpty { regionEnglish }
+    val displayName get() = shown(nameArabic, nameEnglish)
+    val countryDisplayName get() = shown(countryArabic, countryEnglish)
+    val regionDisplayName get() = shown(regionArabic, regionEnglish)
     val point get() = GeoPoint(latitude, longitude)
+
+    /** The list has Arabic and English names; a language written in Arabic letters reads the Arabic one. */
+    private fun shown(arabic: String, english: String) = if (Words.language.isRtl) arabic.ifEmpty { english } else english.ifEmpty { arabic }
 }
 
 data class NearbyCity(val city: City, val distanceKm: Double)

@@ -82,9 +82,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.AudioTrack
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.SurahInfo
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -96,7 +99,11 @@ import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.launch
 
-private enum class SurahFilter(val title: String) { ALL("كل السور"), DOWNLOADED("المنزّلة"), AMMA("جزء عمّ") }
+private enum class SurahFilter(private val arabic: String) {
+    ALL("كل السور"), DOWNLOADED("المنزّلة"), AMMA("جزء عمّ");
+
+    val title get() = tr(arabic)
+}
 
 private class JuzGroup(val juz: Int, val surahs: List<SurahInfo>)
 
@@ -132,7 +139,7 @@ fun RecitationsScreen(openPlayer: Boolean) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        WaqarTopBar("التلاوات", tint = Horizon.ink)
+        WaqarTopBar(tr("التلاوات"), tint = Horizon.ink)
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 8.dp), Arrangement.spacedBy(10.dp)) {
             if (reciter != null) Reciters(reciter, compact)
             SearchField(query) { query = it }
@@ -146,7 +153,7 @@ fun RecitationsScreen(openPlayer: Boolean) {
                 item("top") { Spacer(Modifier.height(24.dp)) }
                 if (groups.isEmpty()) item("empty") {
                     Text(
-                        if (filter == SurahFilter.DOWNLOADED) "ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة." else "ما فيه سورة بهذا الاسم.",
+                        if (filter == SurahFilter.DOWNLOADED) tr("ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.") else tr("ما فيه سورة بهذا الاسم."),
                         Modifier.fillMaxWidth().padding(vertical = 40.dp), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center,
                     )
                 }
@@ -161,9 +168,9 @@ fun RecitationsScreen(openPlayer: Boolean) {
     LaunchedEffect(track == null) { if (track == null) router.showsPlayer = false }
     if (downloads.failed) AlertDialog(
         onDismissRequest = { downloads.failed = false },
-        title = { Text("تعذّر التنزيل", style = Type.headline) },
-        text = { Text("تحقّق من الاتصال ثم أعد المحاولة.", style = Type.subheadline) },
-        confirmButton = { TextButton({ downloads.failed = false }) { Text("حسنًا", style = Type.subheadline.bold(), color = Horizon.accent) } },
+        title = { Text(tr("تعذّر التنزيل"), style = Type.headline) },
+        text = { Text(tr("تحقّق من الاتصال ثم أعد المحاولة."), style = Type.subheadline) },
+        confirmButton = { TextButton({ downloads.failed = false }) { Text(tr("حسنًا"), style = Type.subheadline.bold(), color = Horizon.accent) } },
         containerColor = Horizon.card,
     )
 }
@@ -171,7 +178,7 @@ fun RecitationsScreen(openPlayer: Boolean) {
 /** A number finds the surahs whose number starts with it; anything else is looked for in the plain name. */
 private fun matches(surah: SurahInfo, query: String): Boolean {
     val text = query.trim().ifEmpty { return true }
-    val number = text.toIntOrNull() ?: return plainArabic(text) in plainArabic(surah.name)
+    val number = text.toIntOrNull() ?: return searchable(text) in searchable(surah.name) || text.trim().lowercase() in surah.shownName.lowercase()
     return surah.number.toString().startsWith(number.toString())
 }
 
@@ -204,8 +211,8 @@ private fun ReciterTile(reciter: Reciter, photo: Modifier, modifier: Modifier) {
     val app = LocalContext.current.waqar
     val count = app.library.audio.surahs(reciter).size
     val listed = count > 0
-    val spoken = reciter.arabicName + "، " + if (listed) "رواية حفص عن عاصم · $count سورة متاحة"
-        else "غير متوفر في المصدر — لم نعثر على تسجيلات موثّقة لهذا القارئ"
+    val spoken = reciter.title + tr("، ") + if (listed) tr("رواية حفص عن عاصم · {} متاحة", surahs(count))
+        else tr("غير متوفر في المصدر — لم نعثر على تسجيلات موثّقة لهذا القارئ")
     Column(
         modifier.alpha(if (listed) 1f else 0.5f).clip(RoundedCornerShape(14.dp)).clickable(listed, role = Role.Button) { app.prefs.reciter.value = reciter.key }
             .semantics(mergeDescendants = true) { contentDescription = spoken },
@@ -214,12 +221,15 @@ private fun ReciterTile(reciter: Reciter, photo: Modifier, modifier: Modifier) {
         val shape = RoundedCornerShape(14.dp)
         ReciterPhoto(reciter.key, 48.dp, photo.border(1.dp, Horizon.track, shape), shape)
         Column(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) {
-            Text(shortName(reciter.arabicName), style = Type.caption2.semibold(), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (listed) "$count سورة" else "غير متاح", style = Type.caption2.copy(fontSize = 9.5.sp), color = Horizon.muted, maxLines = 1)
+            Text(shortName(reciter.title), style = Type.caption2.semibold(), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (listed) surahs(count) else tr("غير متاح"), style = Type.caption2.copy(fontSize = 9.5.sp), color = Horizon.muted, maxLines = 1)
             if (reciter in newReciters) NewBadge()
         }
     }
 }
+
+/** «114 سورة» */
+private fun surahs(count: Int) = "$count ${Arabic.unit(count, "سورة", "سور")}"
 
 /** «الدوسري» from «ياسر الدوسري»; «ابن X» for «… بن X». */
 private fun shortName(name: String): String {
@@ -228,7 +238,7 @@ private fun shortName(name: String): String {
 }
 
 @Composable
-private fun NewBadge() = Text("جديد", Modifier.background(Horizon.accent, CircleShape).padding(horizontal = 6.dp),
+private fun NewBadge() = Text(tr("جديد"), Modifier.background(Horizon.accent, CircleShape).padding(horizontal = 6.dp),
     style = Type.caption2.bold().copy(fontSize = 8.5.sp, lineHeight = 14.sp), color = Horizon.onAccent)
 
 /** One gold button: the last surah, or the start. The first surah is offered again only when the last one is another. */
@@ -245,20 +255,20 @@ private fun ReciterCard(reciter: Reciter, photo: Modifier) {
             ReciterPhoto(reciter.key, 84.dp, photo.shadow(8.dp, shape).border(2.dp, Color.White.copy(alpha = 0.6f), shape), shape)
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(reciter.arabicName, Modifier.weight(1f, fill = false), style = Type.title3.bold(), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(reciter.title, Modifier.weight(1f, fill = false), style = Type.title3.bold(), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (reciter in newReciters) NewBadge()
                 }
-                Text("رواية حفص عن عاصم · ${app.library.audio.surahs(reciter).size} سورة", style = Type.caption, color = Horizon.onHero.copy(alpha = 0.8f))
+                Text(tr("رواية حفص عن عاصم · {}", surahs(app.library.audio.surahs(reciter).size)), style = Type.caption, color = Horizon.onHero.copy(alpha = 0.8f))
                 Row(
                     Modifier.padding(top = 7.dp).heightIn(min = 32.dp).clip(CircleShape).background(playerGold)
                         .clickable(role = Role.Button) { play(last ?: first) }.padding(start = 10.dp, end = 14.dp),
                     Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, Modifier.size(17.dp), tint = onPlayerGold)
-                    Text(if (last == null) "ابدأ الاستماع" else "تابع: " + app.library.plainSurahName(last), style = Type.caption.bold(), color = onPlayerGold,
+                    Text(if (last == null) tr("ابدأ الاستماع") else tr("تابع: {}", app.library.plainSurahName(last)), style = Type.caption.bold(), color = onPlayerGold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (last != null && last != first) Text("أو ابدأ من " + app.library.plainSurahName(first),
+                if (last != null && last != first) Text(tr("أو ابدأ من {}", app.library.plainSurahName(first)),
                     Modifier.clip(CircleShape).clickable(role = Role.Button) { play(first) }.padding(vertical = 5.dp),
                     style = Type.caption.semibold(), color = Horizon.onHero.copy(alpha = 0.8f))
             }
@@ -283,8 +293,8 @@ private fun CompactCard(reciter: Reciter) {
         Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             ReciterPhoto(reciter.key, 46.dp, shape = RoundedCornerShape(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(app.library.surahTitle(surah), style = Type.mushaf(18), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(reciter.arabicName + if (known) " · بقي " + clock((duration - position).coerceAtLeast(0.0)) else "",
+                Text(app.library.surahTitle(surah), style = Type.surahName(18), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(reciter.title + if (known) tr(" · بقي {}", clock((duration - position).coerceAtLeast(0.0))) else "",
                     style = Type.caption, color = Horizon.onHero.copy(alpha = 0.82f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             IconButton({
@@ -292,7 +302,7 @@ private fun CompactCard(reciter: Reciter) {
                 else if (saved != null) listening.resumeLast()
                 else app.library.audio.track(reciter, surah)?.let { listening.play(it) }
             }, Modifier.size(44.dp).background(playerGold, CircleShape)) {
-                Icon(playIcon(playing), if (playing) "إيقاف مؤقت" else "تابع " + app.library.plainSurahName(surah), tint = onPlayerGold)
+                Icon(playIcon(playing), if (playing) tr("إيقاف مؤقت") else tr("تابع {}", app.library.plainSurahName(surah)), tint = onPlayerGold)
             }
         }
         Box(Modifier.fillMaxWidth().height(4.dp).alpha(if (known) 1f else 0f).background(Horizon.onHero.copy(alpha = 0.18f))) {
@@ -313,7 +323,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) = BasicTextFi
         ) {
             Icon(Icons.Rounded.Search, null, Modifier.size(19.dp), tint = Horizon.muted)
             Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) Text("اسم السورة أو رقمها", style = Type.subheadline, color = Horizon.muted)
+                if (query.isEmpty()) Text(tr("اسم السورة أو رقمها"), style = Type.subheadline, color = Horizon.muted)
                 field()
             }
         }
@@ -343,10 +353,10 @@ private fun JuzSection(group: JuzGroup, reciter: Reciter) {
     val saved = tracks.count { it?.id in app.listening.downloads.savedIds }
     Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("الجزء " + juzOrdinals[group.juz - 1],
+            Text(if (Words.isArabic) "الجزء " + juzOrdinals[group.juz - 1] else tr("الجزء {}", group.juz),
                 Modifier.background(Horizon.goldSoft, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 3.dp).semantics { heading() },
                 style = Type.caption.bold(), color = Horizon.goldInk)
-            Text("$count" + (if (count in 3..10) " سور" else " سورة") + if (saved > 0) " · $saved منزّلة" else "",
+            Text("$count ${Arabic.unit(count, "سورة", "سور")}" + if (saved > 0) tr(" · {} منزّلة", saved) else "",
                 Modifier.weight(1f), style = Type.caption2, color = Horizon.muted)
             val playable = tracks.filterNotNull()
             if (playable.isNotEmpty()) Row(
@@ -355,7 +365,7 @@ private fun JuzSection(group: JuzGroup, reciter: Reciter) {
                 Arrangement.spacedBy(3.dp), Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.PlayArrow, null, Modifier.size(16.dp), tint = Horizon.accent)
-                Text("شغّل الجزء", style = Type.caption2.bold(), color = Horizon.accent)
+                Text(tr("شغّل الجزء"), style = Type.caption2.bold(), color = Horizon.accent)
             }
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.card)) {
@@ -378,8 +388,8 @@ private fun SurahRow(surah: SurahInfo, track: AudioTrack?) {
     ) {
         SurahNumber(surah.number)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(surah.title, style = Type.mushaf(17), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(surah.ayahCountText + " · ص ${surah.firstPage}" + if (track == null) " · غير مسجّلة لهذا القارئ" else "",
+            Text(surah.title, style = Type.surahName(17), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(surah.ayahCountText + tr(" · ص {}", surah.firstPage) + if (track == null) tr(" · غير مسجّلة لهذا القارئ") else "",
                 style = Type.caption2, color = Horizon.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (track != null) {
@@ -388,7 +398,7 @@ private fun SurahRow(surah: SurahInfo, track: AudioTrack?) {
             val playing = current && listening.isPlaying
             IconButton({ if (current) listening.togglePause() else listening.play(track) }, Modifier.size(44.dp)) {
                 Icon(if (playing) Icons.Rounded.PauseCircle else Icons.Rounded.PlayCircleOutline,
-                    (if (playing) "إيقاف مؤقت " else "تشغيل ") + surah.title, tint = Horizon.accent)
+                    if (playing) tr("إيقاف مؤقت {}", surah.title) else tr("تشغيل {}", surah.title), tint = Horizon.accent)
             }
         }
     }
@@ -401,16 +411,16 @@ private fun DownloadButton(track: AudioTrack, title: String) {
     val progress = downloads.running[track.id]
     var menu by remember { mutableStateOf(false) }
     when {
-        progress != null -> IconButton({ downloads.cancel(track) }, Modifier.size(44.dp).semantics { contentDescription = "جارٍ تنزيل $title، اضغط للإلغاء" }) {
+        progress != null -> IconButton({ downloads.cancel(track) }, Modifier.size(44.dp).semantics { contentDescription = tr("جارٍ تنزيل {}، اضغط للإلغاء", title) }) {
             // Turning until the first bytes arrive, then filling.
             if (progress > 0) CircularProgressIndicator({ progress }, Modifier.size(22.dp), Horizon.accent, 2.dp, Horizon.track)
             else CircularProgressIndicator(Modifier.size(22.dp), Horizon.accent, 2.dp)
             Icon(Icons.Rounded.Close, null, Modifier.size(12.dp), tint = Horizon.muted)
         }
         track.id in downloads.savedIds -> Box {
-            IconButton({ menu = true }, Modifier.size(44.dp)) { Icon(Icons.Rounded.CheckCircle, "$title منزّلة، اضغط للحذف", tint = Horizon.accent) }
+            IconButton({ menu = true }, Modifier.size(44.dp)) { Icon(Icons.Rounded.CheckCircle, tr("{} منزّلة، اضغط للحذف", title), tint = Horizon.accent) }
             DropdownMenu(menu, { menu = false }, containerColor = Horizon.card) {
-                DropdownMenuItem({ Text("حذف التنزيل", style = Type.subheadline, color = adaptive(0xA8402F, 0xE8907F)) }, {
+                DropdownMenuItem({ Text(tr("حذف التنزيل"), style = Type.subheadline, color = adaptive(0xA8402F, 0xE8907F)) }, {
                     menu = false
                     if (track == listening.currentTrack) listening.stop()
                     downloads.delete(track)
@@ -418,7 +428,7 @@ private fun DownloadButton(track: AudioTrack, title: String) {
             }
         }
         else -> IconButton({ downloads.start(track) }, Modifier.size(44.dp)) {
-            Icon(Icons.Outlined.ArrowCircleDown, "تنزيل $title للاستماع دون اتصال", tint = Horizon.muted)
+            Icon(Icons.Outlined.ArrowCircleDown, tr("تنزيل {} للاستماع دون اتصال", title), tint = Horizon.muted)
         }
     }
 }
@@ -434,7 +444,7 @@ private fun JuzMarks(groups: List<JuzGroup>, list: LazyListState, modifier: Modi
                 // The first juz shown at or after the mark; item 0 is the empty strip.
                 val index = groups.indexOfFirst { it.juz >= juz }
                 if (index >= 0) scope.launch { list.animateScrollToItem(index + 1) }
-            }.semantics(mergeDescendants = true) { contentDescription = "انتقل إلى الجزء $juz" },
+            }.semantics(mergeDescendants = true) { contentDescription = tr("انتقل إلى الجزء {}", juz) },
             Alignment.Center,
         ) { Text("$juz", Modifier.clearAndSetSemantics {}, style = Type.caption2.semibold().copy(fontSize = 10.sp), color = Horizon.muted) }
     }

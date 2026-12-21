@@ -23,6 +23,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.saudux.waqar.MainActivity
 import com.saudux.waqar.core.AudioTrack
 import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.decode
@@ -37,9 +38,10 @@ import kotlinx.serialization.Serializable
 
 enum class PlayState { IDLE, LOADING, PLAYING, PAUSED, FINISHED, FAILED }
 
-enum class SleepTimer(val label: String, val minutes: Int? = null) {
+enum class SleepTimer(private val arabic: String, val minutes: Int? = null) {
     OFF("مؤقت الإيقاف"), FIFTEEN("15 دقيقة", 15), THIRTY("30 دقيقة", 30), END_OF_SURAH("نهاية السورة");
 
+    val label get() = tr(arabic)
     val next get() = entries[(ordinal + 1) % entries.size]
 }
 
@@ -183,8 +185,8 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
 
     private fun describe(track: AudioTrack): MediaItem {
         val details = MediaMetadata.Builder()
-            .setTitle(library.quran?.surah(track.surah)?.let { "سورة " + it.name }.orEmpty())
-            .setArtist(Reciter.of(track.reciter)?.arabicName).setAlbumTitle("وقار")
+            .setTitle(library.quran?.surah(track.surah)?.let { tr("سورة {}", it.shownName) }.orEmpty())
+            .setArtist(Reciter.of(track.reciter)?.title).setAlbumTitle(tr("وقار"))
             .setArtworkData(context.assets.open(photoAsset(track.reciter)).use { it.readBytes() }, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
         return MediaItem.Builder().setMediaId(track.id).setMediaMetadata(details.build())
             .setUri(downloads.file(track)?.toUri() ?: track.url.toUri()).build()

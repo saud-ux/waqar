@@ -1,116 +1,215 @@
 import SwiftUI
 import WaqarQuranCore
 import WaqarPresentationCore
+import WaqarWords
 
-/// Surah and juz' index, all from the official dataset metadata.
-struct QuranIndexView: View {
-    @EnvironmentObject private var library: WaqarQuranLibrary
-    @State private var mode = 0
+/// The index as a page of its own, with the field ready: the reader's «بحث».
+struct QuranSearchView: View {
+    @EnvironmentObject private var router: WaqarRouter
 
     var body: some View {
-        List {
-            Section {
-                Picker("الفهرس", selection: $mode) {
-                    Text("السور").tag(0)
-                    Text("الأجزاء").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-            }
-            if mode == 0 {
-                Section("السور") {
-                    ForEach(library.surahs) { surah in
-                        NavigationLink(value: QuranRoute.reader(page: surah.firstPage,
-                                                                focus: WaqarVerseKey(surah: surah.number, ayah: 1))) {
-                            HStack(spacing: 12) {
-                                Text(WaqarArabic.digits(surah.number))
-                                    .font(.subheadline.monospacedDigit().weight(.semibold))
-                                    .frame(minWidth: 34, minHeight: 34)
-                                    .background(WaqarPalette.sageSoft, in: Circle())
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(library.surahTitle(surah.number))
-                                        .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .headline))
-                                    Text("\(WaqarArabic.ayahs(surah.ayahCount)) · الصفحة \(WaqarArabic.digits(surah.firstPage))")
-                                        .font(.caption).foregroundStyle(WaqarPalette.muted)
-                                }
-                            }
-                            .foregroundStyle(WaqarPalette.ink)
-                        }
-                        .accessibilityIdentifier("surah.\(surah.number)")
-                    }
-                }
-            } else {
-                Section("الأجزاء") {
-                    ForEach(library.juzStarts) { juz in
-                        NavigationLink(value: QuranRoute.reader(page: juz.page,
-                                                                focus: WaqarVerseKey(surah: juz.surah, ayah: juz.ayah))) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("الجزء \(WaqarArabic.digits(juz.juz))").font(.headline)
-                                Text("يبدأ من \(library.surahTitle(juz.surah)) الآية \(WaqarArabic.digits(juz.ayah)) · الصفحة \(WaqarArabic.digits(juz.page))")
-                                    .font(.caption).foregroundStyle(WaqarPalette.muted)
-                            }
-                            .foregroundStyle(WaqarPalette.ink)
-                        }
-                        .accessibilityIdentifier("juz.\(juz.juz)")
-                    }
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("فهرس المصحف")
-        .navigationBarTitleDisplayMode(.inline)
+        QuranFinder(startsTyping: true) { router.quranPath.append($0) }
+            .background(WaqarHorizonPalette.page.ignoresSafeArea())
+            .navigationTitle(tr("الفهرس"))
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// Offline search over the separate normalized index; results show the untouched official text.
-struct QuranSearchView: View {
+/// «الفهرس» and the search in one (owner, 2026-12-20): the surahs and the juz, and with a word in the field the page, the
+/// surahs and the verses that match. All from the official database; a result shows its text untouched.
+struct QuranFinder: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
+    let startsTyping: Bool
+    let onOpen: (QuranRoute) -> Void
     @State private var query = ""
-    @State private var results: [WaqarVerse] = []
+    @State private var showsJuz = false
+    @State private var verses: [WaqarVerse] = []
+    /// D234: in English each verse found has its meaning under it.
+    @State private var meanings: WaqarQuranMeanings?
+    private typealias P = WaqarHorizonPalette
+    private static let mostVerses = 50
 
-    var body: some View {
-        List {
-            Section {
-                // Right-aligned and RTL whatever the keyboard language (Phase 05 screenshot 13).
-                WaqarRTLTextField(placeholder: "ابحث بكلمات من الآية", text: $query, identifier: "search.field", onSubmit: run)
-                    .frame(minHeight: 44)
-                    .onChange(of: query) { _, _ in run() }
-            } footer: {
-                Text("البحث يتجاهل التشكيل في فهرس منفصل، ويعرض النص الأصلي دون تعديل.")
-            }
-            if query.trimmingCharacters(in: .whitespaces).count >= 2 {
-                Section("النتائج: \(WaqarArabic.digits(results.count))") {
-                    if results.isEmpty {
-                        Text("لا توجد نتائج مطابقة.").foregroundStyle(WaqarPalette.muted)
-                    }
-                    ForEach(results, id: \.key) { verse in
-                        NavigationLink(value: QuranRoute.reader(page: verse.page, focus: verse.key)) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                                    .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .body))
-                                    .lineLimit(3)
-                                Text("\(library.surahTitle(verse.surah)) · الآية \(WaqarArabic.digits(verse.ayah)) · الصفحة \(WaqarArabic.digits(verse.page))")
-                                    .font(.caption).foregroundStyle(WaqarPalette.muted)
-                            }
-                            .foregroundStyle(WaqarPalette.ink)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(verse.imlaeiText)
-                            .accessibilityValue("\(library.surahTitle(verse.surah))، الآية \(WaqarArabic.digits(verse.ayah))")
-                        }
-                        .accessibilityIdentifier("search.result")
-                    }
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("البحث في القرآن")
-        .navigationBarTitleDisplayMode(.inline)
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
+    private var number: Int? {
+        let digits = text.map(\.wholeNumberValue)
+        guard !digits.isEmpty, digits.count < 6, !digits.contains(nil) else { return nil }
+        return digits.reduce(0) { $0 * 10 + ($1 ?? 0) }
     }
 
-    private func run() {
-        let text = query.trimmingCharacters(in: .whitespaces)
-        results = text.count >= 2 ? library.search(text) : []
+    private var surahs: [WaqarSurahInfo] {
+        guard !text.isEmpty else { return library.surahs }
+        guard number == nil else { return [] }
+        let name = text.hasPrefix("سورة ") ? String(text.dropFirst(5)) : text
+        let wanted = WaqarSurahNames.searchable(name)
+        return library.surahs.filter {
+            WaqarSurahNames.searchable($0.nameArabic).contains(wanted) || library.surahShortName($0.number).lowercased().contains(wanted)
+        }
+    }
+
+    var body: some View {
+        let surahs = self.surahs
+        VStack(spacing: 0) {
+            field
+            if text.isEmpty {
+                HStack(spacing: 8) {
+                    choice(tr("السور"), isOn: !showsJuz, id: "index.surahs") { showsJuz = false }
+                    choice(tr("الأجزاء"), isOn: showsJuz, id: "index.juz") { showsJuz = true }
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 4)
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if text.isEmpty, showsJuz {
+                        ForEach(library.juzStarts) { juz in
+                            WaqarNumberedRow(number: juz.juz, title: tr("الجزء {}", WaqarArabic.digits(juz.juz)),
+                                             detail: tr("{} · الصفحة {}", library.surahShortName(juz.surah), WaqarArabic.digits(juz.page))) {
+                                onOpen(.reader(page: juz.page, focus: WaqarVerseKey(surah: juz.surah, ayah: juz.ayah)))
+                            }
+                            .accessibilityIdentifier("juz.\(juz.juz)")
+                        }
+                    } else {
+                        pageResult
+                        ForEach(surahs) { surah in
+                            WaqarNumberedRow(number: surah.number, title: library.surahShortName(surah.number),
+                                             detail: tr("{} · الصفحة {}", WaqarArabic.ayahs(surah.ayahCount), WaqarArabic.digits(surah.firstPage))) {
+                                onOpen(.reader(page: surah.firstPage, focus: WaqarVerseKey(surah: surah.number, ayah: 1)))
+                            }
+                            .accessibilityIdentifier("surah.\(surah.number)")
+                        }
+                        verseResults
+                        if !text.isEmpty, surahs.isEmpty, verses.isEmpty, !(1...604).contains(number ?? 0) {
+                            Text(tr("لا توجد نتائج مطابقة."))
+                                .foregroundStyle(P.muted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 36)
+                        }
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 28)
+            }
+            // A new word or the other list starts at its top; coming back from a page does not.
+            .id("\(showsJuz) \(text)")
+            .scrollDismissesKeyboard(.immediately)
+        }
+        .foregroundStyle(P.ink)
+        .task(id: WaqarWords.language) { meanings = await WaqarMeaningsCache.shared.meanings(WaqarWords.language) }
+    }
+
+    private var field: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(P.muted).accessibilityHidden(true)
+            // Right-aligned and RTL whatever the keyboard language (Phase 05 screenshot 13).
+            WaqarRTLTextField(placeholder: tr("سورة أو صفحة أو كلمة من آية"), text: $query, identifier: "search.field", startsTyping: startsTyping)
+                .frame(minHeight: 52)
+        }
+        .padding(.horizontal, 14)
+        .background(P.card, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 6)
+        .onChange(of: query) { _, _ in
+            verses = number == nil && text.count >= 2 ? library.search(text, limit: Self.mostVerses) : []
+        }
+    }
+
+    private func choice(_ title: String, isOn: Bool, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(isOn ? P.accent : P.muted)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(isOn ? P.soft : Color.clear, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+
+    @ViewBuilder private var pageResult: some View {
+        if let number, let first = library.page(number).first {
+            WaqarNumberedRow(number: number, title: tr("الصفحة {}", WaqarArabic.digits(number)),
+                             detail: tr("{} · الجزء {}", library.surahShortName(first.surah), WaqarArabic.digits(library.juz(forPage: number)))) {
+                onOpen(.reader(page: number, focus: first.key))
+            }
+            .accessibilityIdentifier("search.page")
+        }
+    }
+
+    @ViewBuilder private var verseResults: some View {
+        if !verses.isEmpty {
+            Text(verses.count == Self.mostVerses ? tr("أول {} نتيجة", WaqarArabic.digits(Self.mostVerses)) : tr("النتائج: {}", WaqarArabic.digits(verses.count)))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(P.goldInk)
+                .padding(.horizontal, 4)
+                .padding(.top, 16)
+                .accessibilityAddTraits(.isHeader)
+        }
+        ForEach(verses, id: \.key) { verse in
+            Button { onOpen(.reader(page: verse.page, focus: verse.key)) } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(WaqarQuranLibrary.displayText(verse.uthmaniText)).arabicContent()
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .body))
+                        .lineLimit(3)
+                    if let meaning = meanings?.meaning(surah: verse.surah, ayah: verse.ayah) {
+                        Text(verbatim: meaning.text)
+                            .font(.footnote)
+                            .foregroundStyle(P.muted)
+                            .lineLimit(3)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    Text(tr("{} · الآية {} · الصفحة {}", library.surahShortName(verse.surah), WaqarArabic.digits(verse.ayah), WaqarArabic.digits(verse.page)))
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(verse.imlaeiText)
+            .accessibilityValue(tr("{}، الآية {}", library.surahTitle(verse.surah), WaqarArabic.digits(verse.ayah)))
+            .accessibilityAction { onOpen(.reader(page: verse.page, focus: verse.key)) }
+            .accessibilityIdentifier("search.result")
+            Rectangle().fill(P.track).frame(height: 1)
+        }
+    }
+}
+
+/// A row of the index, the juz and the bookmarks: its number in the mushaf's own verse mark (owner, 2026-12-20, look «ج»).
+struct WaqarNumberedRow: View {
+    let number: Int
+    let title: String
+    let detail: String
+    var hasLine = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                WaqarVerseSeal(number: number)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.body.weight(.bold)).foregroundStyle(WaqarHorizonPalette.ink)
+                    Text(detail).font(.footnote).foregroundStyle(WaqarHorizonPalette.muted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 7)
+            .frame(minHeight: 66)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .bottom) {
+            if hasLine { Rectangle().fill(WaqarHorizonPalette.track).frame(height: 1) }
+        }
     }
 }

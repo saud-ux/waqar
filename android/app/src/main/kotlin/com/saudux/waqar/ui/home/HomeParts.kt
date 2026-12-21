@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -31,10 +33,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerMoment
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.LocalLook
+import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.hex
 import java.time.Duration
@@ -60,9 +66,10 @@ internal object HomeColors {
     val heroVeil @Composable @ReadOnlyComposable get() = adaptive(0xF5E5D8, 0x0E1526)
     val heroInk @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xF6EEDF)
     val heroForest @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0xD9E8D0)
-    /** The bell sits on its own cream circle in every look. */
-    val bellInk = hex(0x254D32)
-    val bellCircle = hex(0xFFFAF3)
+    /** D219: the bell sits on clear glass, so the sky shows through it. */
+    val bellGlass @Composable @ReadOnlyComposable get() = Color.White.copy(alpha = if (LocalLook.current == Look.LIGHT) 0.2f else 0.1f)
+    val bellEdge @Composable @ReadOnlyComposable get() = Color.White.copy(alpha = if (LocalLook.current == Look.LIGHT) 0.42f else 0.2f)
+    val bellGold @Composable @ReadOnlyComposable get() = adaptive(0xB5873F, 0xE6C684)
     val alert = hex(0xB5451F)
     val green = corner(0x3F8A63, 0x1F4A35)
     val amber = corner(0xD6A954, 0xA5742C)
@@ -121,22 +128,17 @@ internal enum class SkyPhase(val tint: Color) {
 internal data class DayTime(val id: String, val name: String, val time: Instant?, val isNext: Boolean)
 
 internal fun dayTimes(day: PrayerDay?, next: Prayer?): List<DayTime> =
-    Prayer.entries.map { DayTime(it.id, it.arabicName, day?.time(it), it == next) }.toMutableList()
-        .apply { add(1, DayTime("sunrise", "الشروق", day?.sunrise, false)) }
+    Prayer.entries.map { DayTime(it.id, it.title, day?.time(it), it == next) }.toMutableList()
+        .apply { add(1, DayTime("sunrise", tr("الشروق"), day?.sunrise, false)) }
 
 /** «قبل 13 ساعة»، «بعد 34 د»: rounded hours beyond an hour, minutes under it (D131). */
 internal fun shortRelative(from: Instant, to: Instant): String {
     val seconds = Duration.between(from, to).toMillis() / 1000.0
     val minutes = (abs(seconds) / 60).roundToInt()
-    if (minutes < 1) return "الحين"
-    val prefix = if (seconds >= 0) "بعد" else "قبل"
-    if (minutes < 60) return "$prefix $minutes د"
-    return when (val hours = (minutes / 60.0).roundToInt()) {
-        1 -> "$prefix ساعة"
-        2 -> "$prefix ساعتين"
-        in 3..10 -> "$prefix $hours ساعات"
-        else -> "$prefix $hours ساعة"
-    }
+    if (minutes < 1) return tr("الحين")
+    fun at(span: String) = if (seconds >= 0) tr("بعد {}", span) else tr("قبل {}", span)
+    if (minutes < 60) return at(tr("{} د", minutes))
+    return at(Arabic.count((minutes / 60.0).roundToInt(), "ساعة", "ساعتين", "ساعات", one = "ساعة"))
 }
 
 /** A thin bar that fills from the right, the way Arabic reads. */
@@ -146,22 +148,30 @@ internal fun ThinBar(fraction: Double, track: Color, fill: Brush, modifier: Modi
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0.0, 1.0).toFloat()).height(4.dp).background(fill, CircleShape))
     }
 
-/** The two-line arch of the WAQAR logo. */
+/** The bell of the notifications button, on a 24-point square (D219). */
 @Composable
-internal fun LogoArch(color: Color, modifier: Modifier) = Canvas(modifier) {
-    val x = size.width / 2
-    val top = 2.dp.toPx()
-    val bottom = size.height - 1.dp.toPx()
-    val half = size.width * 0.42f
-    fun arch(half: Float, shoulder: Dp, tip: Dp) = Path().apply {
-        moveTo(x - half, bottom)
-        lineTo(x - half, top + shoulder.toPx())
-        lineTo(x, top + tip.toPx())
-        lineTo(x + half, top + shoulder.toPx())
-        lineTo(x + half, bottom)
+internal fun BellGlyph(modifier: Modifier) {
+    val ink = HomeColors.heroForest
+    val gold = HomeColors.bellGold
+    Canvas(modifier) {
+        val unit = size.minDimension / 24
+        val bell = Path().apply {
+            moveTo(12f, 3.1f)
+            cubicTo(8.5f, 3.1f, 6.1f, 5.7f, 6.1f, 9.2f)
+            cubicTo(6.1f, 12.7f, 5.2f, 14.2f, 4.2f, 15.4f)
+            cubicTo(3.6f, 16.1f, 4.1f, 17.1f, 5f, 17.1f)
+            lineTo(19f, 17.1f)
+            cubicTo(19.9f, 17.1f, 20.4f, 16.1f, 19.8f, 15.4f)
+            cubicTo(18.8f, 14.2f, 17.9f, 12.7f, 17.9f, 9.2f)
+            cubicTo(17.9f, 5.7f, 15.5f, 3.1f, 12f, 3.1f)
+            close()
+        }
+        val clapper = Path().apply { moveTo(14.3f, 19.7f); cubicTo(13.6f, 21.84f, 10.4f, 21.84f, 9.7f, 19.7f); close() }
+        scale(unit, unit, Offset.Zero) {
+            drawPath(bell, ink, style = Stroke(1.8f, join = StrokeJoin.Round))
+            drawPath(clapper, gold)
+        }
     }
-    drawPath(arch(half, 12.dp, 0.dp), color, style = Stroke(2.dp.toPx()))
-    drawPath(arch(half * 0.65f, 17.dp, 8.dp), color, style = Stroke(2.dp.toPx()))
 }
 
 /** Prayer beads with their tassel, for the adhkar shortcut. */

@@ -1,6 +1,7 @@
 import Foundation
 import AVFoundation
 import WaqarAudioPlaybackCore
+import WaqarWords
 
 /// Recorded, evidence-backed audio grants (D28, 2026-11-03). MP3Quran.net states in writing on its
 /// policy page that every visitor or developer may use any of its material or links
@@ -121,11 +122,11 @@ final class WaqarRecitationPlayer: ObservableObject {
     /// Arabic reason shown when a track may not be streamed.
     static func reason(for error: Error) -> String {
         switch error as? WaqarAudioError {
-        case .unreviewedRights?, .missingScope?, .mismatchedLicense?: return "بانتظار إذن البث المكتوب من المصدر"
-        case .expiredLicense?: return "انتهت صلاحية إذن البث"
-        case .insecureURL?: return "رابط التسجيل غير موثوق"
-        case .unsupportedTrack?: return "تسجيل غير مدعوم"
-        default: return "التشغيل غير متاح"
+        case .unreviewedRights?, .missingScope?, .mismatchedLicense?: return tr("بانتظار إذن البث المكتوب من المصدر")
+        case .expiredLicense?: return tr("انتهت صلاحية إذن البث")
+        case .insecureURL?: return tr("رابط التسجيل غير موثوق")
+        case .unsupportedTrack?: return tr("تسجيل غير مدعوم")
+        default: return tr("التشغيل غير متاح")
         }
     }
 
@@ -153,7 +154,7 @@ final class WaqarRecitationPlayer: ObservableObject {
                 state = .unavailable(Self.reason(for: error))
                 return
             }
-            guard localURL.isFileURL else { state = .unavailable("تسجيل غير مدعوم"); return }
+            guard localURL.isFileURL else { state = .unavailable(tr("تسجيل غير مدعوم")); return }
         }
         if currentTrack != track {
             transport.stop()                 // safe cancellation of the previous recording
@@ -267,7 +268,7 @@ final class WaqarAVPlayerTransport: WaqarAudioTransport {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
-            onEvent?(.failed("تعذّر تهيئة الصوت"))
+            onEvent?(.failed(tr("تعذّر تهيئة الصوت")))
             return
         }
         let item = AVPlayerItem(url: url)
@@ -277,7 +278,7 @@ final class WaqarAVPlayerTransport: WaqarAudioTransport {
             Task { @MainActor in
                 switch status {
                 case .readyToPlay: self?.onEvent?(.ready(duration: seconds.isFinite ? seconds : 0))
-                case .failed: self?.onEvent?(.failed("تعذّر تحميل التسجيل. تحقّق من الاتصال ثم أعد المحاولة."))
+                case .failed: self?.onEvent?(.failed(tr("تعذّر تحميل التسجيل. تحقّق من الاتصال ثم أعد المحاولة.")))
                 default: break
                 }
             }

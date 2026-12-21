@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// Presentation-only selection of the *words to recite* from the approved Hisn al-Muslim
 /// source. The full, unmodified source, review, rights and repetitions stay in JSON.
@@ -10,6 +11,8 @@ import Foundation
 public enum WaqarAfterPrayerContext: String, CaseIterable, Identifiable, Sendable {
     case fajr, dhuhr, asr, maghrib, isha
     public var id: String { rawValue }
+    /// Its name in the language on screen.
+    public var title: String { tr(nameAr) }
     public var nameAr: String {
         switch self {
         case .fajr: return "الفجر"
@@ -158,10 +161,10 @@ public enum WaqarDhikrPresentation {
 
     public static func afterPrayerIstighfarStep(at completed: Int) -> (text: String, label: String, step: Int, target: Int) {
         if completed < 3 {
-            return ("أَسْتَغْفِرُ اللَّهَ", "الاستغفار", max(0, completed), 3)
+            return ("أَسْتَغْفِرُ اللَّهَ", tr("الاستغفار"), max(0, completed), 3)
         }
         return ("اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
-                "دعاء ما بعد الاستغفار", min(completed - 3, 1), 1)
+                tr("دعاء ما بعد الاستغفار"), min(completed - 3, 1), 1)
     }
 
     // Tasbih, tahmid and takbir are separate dhikr pages in the data (D66), each with its own
@@ -172,11 +175,11 @@ public enum WaqarDhikrPresentation {
     public static func sourceUsageNote(itemID: String) -> String? {
         switch itemID {
         case "AFTER_PRAYER_H66":
-            return "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
+            return tr("الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام».")
         case "AFTER_PRAYER_H72":
-            return "خاص بما بعد صلاتَي الفجر والمغرب."
+            return tr("خاص بما بعد صلاتَي الفجر والمغرب.")
         case "AFTER_PRAYER_H73":
-            return "خاص بما بعد صلاة الفجر."
+            return tr("خاص بما بعد صلاة الفجر.")
         default:
             return nil
         }

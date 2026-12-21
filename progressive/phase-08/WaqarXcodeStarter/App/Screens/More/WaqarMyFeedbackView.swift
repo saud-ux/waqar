@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarWords
 
 /// «ملاحظاتي» (owner, 2026-12-03, D183): the notes sent from this phone, newest first, each with
 /// where it is: «وصلت ← قيد المعالجة ← تمت», or «اطّلعنا عليها» for a note the owner set aside.
@@ -14,7 +15,7 @@ struct WaqarMyFeedbackView: View {
         ScrollView {
             LazyVStack(spacing: 12) {
                 if store.notes.isEmpty {
-                    Text("لم ترسل ملاحظات بعد.")
+                    Text(tr("لم ترسل ملاحظات بعد."))
                         .font(.body)
                         .foregroundStyle(P.muted)
                         .padding(.top, 40)
@@ -29,7 +30,7 @@ struct WaqarMyFeedbackView: View {
             .padding(.bottom, 28)
         }
         .background(P.page.ignoresSafeArea())
-        .navigationTitle("ملاحظاتي")
+        .navigationTitle(tr("ملاحظاتي"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar(.visible, for: .navigationBar)
         .refreshable { await store.refresh(force: true) }
@@ -64,7 +65,7 @@ struct WaqarMyFeedbackView: View {
             if let step = note.status.step {
                 progress(step)
             } else {
-                Text("اطّلعنا عليها، شكرًا لك.")
+                Text(tr("اطّلعنا عليها، شكرًا لك."))
                     .font(.footnote)
                     .foregroundStyle(P.muted)
                     .padding(.horizontal, 12)
@@ -86,7 +87,7 @@ struct WaqarMyFeedbackView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue("الحالة: \(note.status.title)")
+        .accessibilityValue(tr("الحالة: {}", note.status.title))
         .accessibilityIdentifier("more.myFeedback.note")
     }
 
@@ -94,7 +95,7 @@ struct WaqarMyFeedbackView: View {
     private func replyBubble(_ reply: String, at date: Date?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Label("رد فريق وقار", systemImage: "leaf.fill")
+                Label(tr("رد فريق وقار"), systemImage: "leaf.fill")
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(Color(light: 0x23472F, dark: 0xCFE3D5))
                 Spacer(minLength: 8)

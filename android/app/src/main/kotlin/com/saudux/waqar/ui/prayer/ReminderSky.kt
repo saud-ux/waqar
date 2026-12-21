@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.Words
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
@@ -55,6 +56,12 @@ internal object ReminderSky {
     val cream = hex(0xFFF9EC)
     val pin @Composable get() = adaptive(0xFFF9EC, 0xD9B56E)
     private val onPin @Composable get() = adaptive(0x183F29, 0x1A1407)
+
+    /** A place along a strip, as a part of its width from the left, written for Arabic where time runs from the right. */
+    fun side(arabic: Float): Float = if (Words.language.isRtl) arabic else 1 - arabic
+
+    /** Towards the middle from the side where time begins. */
+    val inward: Int get() = if (Words.language.isRtl) -1 else 1
 
     private fun mix(a: Long, b: Long, t: Float): Color {
         fun part(shift: Int): Float {

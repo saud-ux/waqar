@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.SkyClock
+import com.saudux.waqar.core.tr
 import java.time.Instant
 import java.time.ZoneId
 
@@ -98,10 +99,13 @@ internal fun WidgetPainter.paperOrNight(prayer: Prayer?, dark: Boolean) =
     canvas.drawRect(all, if (dark) vertical(all, nightSky(prayer)) else fill(Ink.ivory))
 
 /** «أذكار اليوم» by the clock of the prayer location (D80): morning to noon, evening from 3 pm, both in between. */
-internal enum class AdhkarMoment(val title: String, val hint: String, val text: Int, val button: Int, val buttonText: Int) {
+internal enum class AdhkarMoment(private val arabic: String, private val about: String, val text: Int, val button: Int, val buttonText: Int) {
     MORNING("أذكار الصباح", "اضغط لتبدأها في وقار", rgb(0x2B3A2E), rgb(0x294936), rgb(0xF8F6EF)),
     MIDDAY("أذكارك", "الصباح والمساء وبعد الصلاة", Ink.cream, Ink.cream, rgb(0x1F4E7A)),
     EVENING("أذكار المساء", "اضغط لتبدأها في وقار", Ink.cream, Ink.skyGold, Ink.onGold);
+
+    val title get() = tr(arabic)
+    val hint get() = tr(about)
 
     companion object {
         fun at(now: Instant, zone: ZoneId): AdhkarMoment = now.atZone(zone).hour.let { if (it < 12) MORNING else if (it >= 15) EVENING else MIDDAY }

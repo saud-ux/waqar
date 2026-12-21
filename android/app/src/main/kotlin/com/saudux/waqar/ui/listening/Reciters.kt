@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -58,10 +59,10 @@ fun RecitersScreen() {
     val router = LocalRouter.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ router.back() }, Modifier.size(44.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع", tint = Horizon.ink) }
-            Text("التلاوات", Modifier.semantics { heading() }, style = Type.title.bold(), color = Horizon.ink)
+            IconButton({ router.back() }, Modifier.size(44.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع"), tint = Horizon.ink) }
+            Text(tr("التلاوات"), Modifier.semantics { heading() }, style = Type.title.bold(), color = Horizon.ink)
         }
-        Text("استمع إلى القرآن بأصوات قراء معتمدين", Modifier.padding(start = 4.dp, top = 6.dp), style = Type.subheadline, color = Horizon.muted)
+        Text(tr("استمع إلى القرآن بأصوات قراء معتمدين"), Modifier.padding(start = 4.dp, top = 6.dp), style = Type.subheadline, color = Horizon.muted)
         val shape = RoundedCornerShape(20.dp)
         Column(Modifier.padding(top = 20.dp).fillMaxWidth().background(Horizon.card, shape).border(1.dp, Horizon.track, shape).padding(6.dp)) {
             Reciter.entries.filter { app.library.audio.surahs(it).isNotEmpty() }.forEachIndexed { index, reciter ->
@@ -74,7 +75,7 @@ fun RecitersScreen() {
                 .clickable(role = Role.Button) { router.push(Screen.Recitations()) }.padding(horizontal = 22.dp),
             Arrangement.SpaceBetween, Alignment.CenterVertically,
         ) {
-            Text("اختيار سورة للاستماع", style = Type.subheadline.bold(), color = Horizon.onAccent)
+            Text(tr("اختيار سورة للاستماع"), style = Type.subheadline.bold(), color = Horizon.onAccent)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Horizon.onAccent)
         }
     }
@@ -90,7 +91,7 @@ private fun ReciterRow(reciter: Reciter) {
     val highlighted = reciter.key == (loaded ?: app.prefs.reciter.value)
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (highlighted) Horizon.soft else Color.Transparent)
-            .clickable(onClickLabel = "يفتح السور لاختيار ما تسمعه بصوته", role = Role.Button) {
+            .clickable(onClickLabel = tr("يفتح السور لاختيار ما تسمعه بصوته"), role = Role.Button) {
                 app.prefs.reciter.value = reciter.key
                 router.push(Screen.Recitations())
             }
@@ -98,7 +99,7 @@ private fun ReciterRow(reciter: Reciter) {
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         ReciterPhoto(reciter.key, 50.dp)
-        Text(reciter.arabicName, Modifier.weight(1f), style = Type.body.semibold(), color = Horizon.ink)
+        Text(reciter.title, Modifier.weight(1f), style = Type.body.semibold(), color = Horizon.ink)
         IconButton({
             app.prefs.reciter.value = reciter.key
             // The reciter already loaded pauses or goes on; another one starts at their last surah.
@@ -106,7 +107,7 @@ private fun ReciterRow(reciter: Reciter) {
             else app.library.audio.track(reciter, listening.lastSurah(reciter) ?: app.library.firstSurah(reciter))?.let { listening.play(it) }
         }, Modifier.size(44.dp)) {
             Box(Modifier.size(40.dp).background(if (playing) Horizon.accent else Horizon.soft, CircleShape), Alignment.Center) {
-                Icon(playIcon(playing), (if (playing) "إيقاف " else "تشغيل ") + reciter.arabicName, Modifier.size(22.dp),
+                Icon(playIcon(playing), if (playing) tr("إيقاف {}", reciter.title) else tr("تشغيل {}", reciter.title), Modifier.size(22.dp),
                     tint = if (playing) Horizon.onAccent else Horizon.accent)
             }
         }
@@ -115,16 +116,16 @@ private fun ReciterRow(reciter: Reciter) {
 
 /** «المفضلة»: the surahs marked ♡, in the chosen reciter's voice. */
 @Composable
-fun FavoriteRecitationsScreen() = WaqarPage("المفضلة", Horizon.page) {
+fun FavoriteRecitationsScreen() = WaqarPage(tr("المفضلة"), Horizon.page) {
     val app = LocalContext.current.waqar
     val reciter = app.library.chosenReciter(app.prefs.reciter.value)
     val favorites = app.listening.favorites
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (reciter != null) Text("بصوت " + reciter.arabicName, style = Type.subheadline, color = Horizon.muted)
+        if (reciter != null) Text(tr("بصوت {}", reciter.title), style = Type.subheadline, color = Horizon.muted)
         if (favorites.isEmpty()) Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
             Icon(Icons.Rounded.FavoriteBorder, null, Modifier.size(40.dp), tint = Horizon.gold)
-            Text("لا توجد سور في المفضلة بعد", style = Type.headline, color = Horizon.ink)
-            Text("اضغط ♡ بجانب أي سورة في «فهرس السور» لتظهر هنا.", style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
+            Text(tr("لا توجد سور في المفضلة بعد"), style = Type.headline, color = Horizon.ink)
+            Text(tr("اضغط ♡ بجانب أي سورة في «فهرس السور» لتظهر هنا."), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
         }
         else Column(Modifier.fillMaxWidth().background(Horizon.card, RoundedCornerShape(18.dp))) {
             favorites.forEachIndexed { index, surah ->
@@ -147,7 +148,7 @@ private fun FavoriteRow(surah: Int, reciter: Reciter?) {
         FavoriteButton(surah, title)
         val playing = track != null && track == listening.currentTrack && listening.isPlaying
         IconButton({ if (playing) listening.togglePause() else track?.let { listening.play(it) } }, Modifier.size(44.dp), enabled = track != null) {
-            Icon(if (playing) Icons.Rounded.PauseCircle else Icons.Rounded.PlayCircleOutline, (if (playing) "إيقاف مؤقت " else "تشغيل ") + title,
+            Icon(if (playing) Icons.Rounded.PauseCircle else Icons.Rounded.PlayCircleOutline, if (playing) tr("إيقاف مؤقت {}", title) else tr("تشغيل {}", title),
                 tint = if (track != null) Horizon.accent else Horizon.muted)
         }
     }
@@ -159,6 +160,6 @@ internal fun FavoriteButton(surah: Int, title: String) {
     val marked = surah in listening.favorites
     IconButton({ listening.toggleFavorite(surah) }, Modifier.size(44.dp)) {
         Icon(if (marked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            if (marked) "إزالة $title من المفضلة" else "إضافة $title إلى المفضلة", Modifier.size(21.dp), tint = if (marked) Horizon.gold else Horizon.muted)
+            if (marked) tr("إزالة {} من المفضلة", title) else tr("إضافة {} إلى المفضلة", title), Modifier.size(21.dp), tint = if (marked) Horizon.gold else Horizon.muted)
     }
 }

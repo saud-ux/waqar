@@ -24,13 +24,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.audio.PlayState
 import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.waqar
 
 /** Said when a recording cannot be loaded. */
-internal const val LOAD_FAILED = "تعذّر تحميل التسجيل. تحقّق من الاتصال ثم أعد المحاولة."
+internal val LOAD_FAILED: String get() = tr("تعذّر تحميل التسجيل. تحقّق من الاتصال ثم أعد المحاولة.")
 
 /** The recitation player above the tab bar, on every page (D78). */
 @Composable
@@ -44,20 +45,20 @@ fun ListeningBar(onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).clickable(onClickLabel = "يفتح شاشة التشغيل الكاملة", onClick = onOpen).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.weight(1f).clickable(onClickLabel = tr("يفتح شاشة التشغيل الكاملة"), onClick = onOpen).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
             Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
         ) {
             ReciterPhoto(track.reciter, 34.dp)
             Column {
                 Text(app.library.surahLabel(track.surah), style = Type.subheadline.bold(), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (failed) LOAD_FAILED else Reciter.of(track.reciter)?.arabicName.orEmpty(), style = Type.caption2, color = Horizon.muted,
+                Text(if (failed) LOAD_FAILED else Reciter.of(track.reciter)?.title.orEmpty(), style = Type.caption2, color = Horizon.muted,
                     maxLines = if (failed) 2 else 1, overflow = TextOverflow.Ellipsis)
             }
         }
         IconButton(listening::togglePause, Modifier.size(44.dp)) {
-            Icon(playIcon(listening.isPlaying), when { listening.isPlaying -> "إيقاف مؤقت"; failed -> "إعادة المحاولة"; else -> "متابعة" },
+            Icon(playIcon(listening.isPlaying), when { listening.isPlaying -> tr("إيقاف مؤقت"); failed -> tr("إعادة المحاولة"); else -> tr("متابعة") },
                 Modifier.size(26.dp), tint = Horizon.ink)
         }
-        IconButton(listening::stop, Modifier.size(44.dp)) { Icon(Icons.Rounded.Close, "إيقاف التلاوة", Modifier.size(19.dp), tint = Horizon.ink) }
+        IconButton(listening::stop, Modifier.size(44.dp)) { Icon(Icons.Rounded.Close, tr("إيقاف التلاوة"), Modifier.size(19.dp), tint = Horizon.ink) }
     }
 }

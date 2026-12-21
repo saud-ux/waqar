@@ -31,6 +31,8 @@ import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerTimeline
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -45,7 +47,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 
-private const val CHOOSE_CITY = "اختر مدينتك عشان تظهر المواقيت"
+private val CHOOSE_CITY: String get() = tr("اختر مدينتك عشان تظهر المواقيت")
 
 private fun Instant.plusMinutes(minutes: Int): Instant = plusSeconds(minutes * 60L)
 
@@ -77,19 +79,19 @@ internal fun AdhkarReminderSheet(morning: Boolean, close: () -> Unit) {
     val reminder = start?.plusMinutes(minutes)
     val time = reminder?.let { Arabic.time(it, session.zone) }
 
-    ReminderSheetColumn(kind.reminderLabel, "تذكير يومي بعد أذان ${adhan.arabicName}", close) {
+    ReminderSheetColumn(kind.reminderLabel, tr("تذكير يومي بعد أذان {}", adhan.title), close) {
         ReminderDimmed(isOn) {
             AdhkarSkyStrip(morning, minutes, start, end, session.zone)
             ReminderBigFigure(
-                if (minutes == 0) "التذكير" else "بعد أذان ${adhan.arabicName} بـ", if (minutes > 2) "$minutes" else null,
-                if (minutes == 0) "مع الأذان مباشرة" else ReminderWords.minutesUnit(minutes),
+                if (minutes == 0) tr("التذكير") else tr("بعد أذان {} بـ", adhan.title), if (minutes > 2) "$minutes" else null,
+                if (minutes == 0) tr("مع الأذان مباشرة") else ReminderWords.minutesUnit(minutes),
             )
-            BeadRuler(beads, 5, "الدقائق بعد الأذان", Modifier.edgeToEdge())
-            ReminderQuickChoices(listOf(0, 10, 15, 20, 30).map { ReminderChoice(if (it == 0) "مع الأذان" else "$it د", it) }, minutes) {
+            BeadRuler(beads, 5, tr("الدقائق بعد الأذان"), Modifier.edgeToEdge())
+            ReminderQuickChoices(listOf(0, 10, 15, 20, 30).map { ReminderChoice(if (it == 0) tr("مع الأذان") else tr("{} د", it), it) }, minutes) {
                 scope.launch { beads.goTo(it) }
             }
         }
-        ReminderSwitchRow("يجيك التذكير", reminder?.let { "${ReminderWords.day(it, session.zone)} الساعة $time" }, isOn) { session.toggleNotice(kind) }
+        ReminderSwitchRow(tr("يجيك التذكير"), reminder?.let { tr("{} الساعة {}", ReminderWords.day(it, session.zone), time) }, isOn) { session.toggleNotice(kind) }
         ReminderSaveButton(isOn, time) {
             session.saveReminderOptions(
                 if (morning) options.copy(morningAdhkarMinutesAfterFajr = minutes) else options.copy(eveningAdhkarMinutesAfterAsr = minutes),
@@ -100,24 +102,24 @@ internal fun AdhkarReminderSheet(morning: Boolean, close: () -> Unit) {
 }
 
 /**
- * The adhan on the right, sunrise or maghrib on the left, and the reminder's pin between them. In the morning
+ * The adhan on the reading side (the right in Arabic), sunrise or maghrib on the other, and the reminder's pin between them. In the morning
  * the night lightens toward dawn; in the evening the sun sinks and birds fly home.
  */
 @Composable
 private fun AdhkarSkyStrip(morning: Boolean, minutes: Int, start: Instant?, end: Instant?, zone: ZoneId) {
     val span = if (start == null || end == null) 90f else maxOf(30f, Duration.between(start, end).seconds / 60f)
-    val (startName, endName) = if (morning) "الفجر" to "الشروق" else "العصر" to "المغرب"
-    val left = if (start == null || end == null) null else "قبل $endName ${ReminderWords.by(maxOf(0, span.roundToInt() - minutes))}"
+    val (startName, endName) = if (morning) tr("الفجر") to tr("الشروق") else tr("العصر") to tr("المغرب")
+    val left = if (start == null || end == null) null else tr("قبل {} {}", endName, ReminderWords.by(maxOf(0, span.roundToInt() - minutes)))
     fun clock(at: Instant?) = at?.let { Arabic.time(it, zone) } ?: "—"
     val spoken = if (start == null) CHOOSE_CITY
-    else listOfNotNull("أذان $startName ${clock(start)}", end?.let { "$endName ${clock(it)}" }, left).joinToString("، ")
+    else listOfNotNull(tr("أذان {} {}", startName, clock(start)), end?.let { "$endName ${clock(it)}" }, left).joinToString(tr("، "))
     val shown by animateFloatAsState(minutes.toFloat(), tween(200), label = "minutes")
     val light = ((shown + if (morning) 15 else 25) / span).coerceAtMost(1f)
 
     ReminderSky.Strip(spoken) {
         val (w, h) = maxWidth to maxHeight
-        val startX = w * 0.91f
-        val endX = w * 0.09f
+        val startX = w * ReminderSky.side(0.91f)
+        val endX = w * ReminderSky.side(0.09f)
         val pinX = startX + (endX - startX) * (shown / span).coerceAtMost(1f)
         val railY = h - 39.dp
         Canvas(Modifier.fillMaxSize()) {
@@ -128,7 +130,8 @@ private fun AdhkarSkyStrip(morning: Boolean, minutes: Int, start: Instant?, end:
             } else {
                 drawRect(ReminderSky.between(listOf(0x2E608C, 0x7098B2, 0xE2C086, 0xF8DEA4), listOf(0x24264C, 0x764868, 0xD67458, 0xF2B06C), light))
                 stars((light - 0.55f) * 2)
-                birds(Offset((w * 0.28f - 40.dp * light).toPx(), 22.dp.toPx()), 0.35f + light * 0.6f)
+                // On their way to the end of the day.
+                birds(Offset((if (Words.language.isRtl) w * 0.28f - 40.dp * light else w * 0.55f + 40.dp * light).toPx(), 22.dp.toPx()), 0.35f + light * 0.6f)
                 sun(Offset(endX.toPx(), (h - 14.dp + 44.dp * light).toPx()), hex(0xFFC478), hex(0xEC8C50))
             }
         }
@@ -138,10 +141,10 @@ private fun AdhkarSkyStrip(morning: Boolean, minutes: Int, start: Instant?, end:
             ring(startX, railY)
             ring(endX, railY)
         }
-        ReminderSky.EndLabel(startName, clock(start), startX - 14.dp, h - 15.dp)
-        ReminderSky.EndLabel(endName, clock(end), endX + 16.dp, h - 15.dp)
+        ReminderSky.EndLabel(startName, clock(start), startX + 14.dp * ReminderSky.inward, h - 15.dp)
+        ReminderSky.EndLabel(endName, clock(end), endX - 16.dp * ReminderSky.inward, h - 15.dp)
         ReminderSky.Pin(pinX, railY, w, clock(start?.plusMinutes(minutes)))
-        if (left != null) Text(left, Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 14.dp), style = Type.caption,
+        if (left != null) Text(left, Modifier.align(if (Words.language.isRtl) Alignment.TopEnd else Alignment.TopStart).padding(top = 10.dp, start = 14.dp, end = 14.dp), style = Type.caption,
             color = ReminderSky.cream.copy(alpha = 0.85f))
     }
 }
@@ -182,11 +185,11 @@ internal fun WirdReminderSheet(close: () -> Unit) {
         if (new != session.reminderOptions) session.saveReminderOptions(new)
     }
 
-    ReminderSheetColumn("الورد اليومي", "تذكير كل يوم بقراءة وردك", close) {
+    ReminderSheetColumn(tr("الورد اليومي"), tr("تذكير كل يوم بقراءة وردك"), close) {
         ReminderDimmed(isOn) {
             WirdSkyStrip(clock, marks)
-            ReminderBigFigure(marks?.relation(clock) ?: "التذكير الساعة", ReminderDayMarks.clock(clock), ReminderDayMarks.half(clock))
-            BeadRuler(beads, 60, "وقت التذكير", Modifier.edgeToEdge(),
+            ReminderBigFigure(marks?.relation(clock) ?: tr("التذكير الساعة"), ReminderDayMarks.clock(clock), ReminderDayMarks.half(clock))
+            BeadRuler(beads, 60, tr("وقت التذكير"), Modifier.edgeToEdge(),
                 label = {
                     if (it % 60 == 0) "${ReminderDayMarks.hour(it)} ${ReminderDayMarks.half(it)}" else if (it % 30 == 0) ReminderDayMarks.clock(it) else null
                 },
@@ -194,7 +197,7 @@ internal fun WirdReminderSheet(close: () -> Unit) {
             if (marks != null) ReminderQuickChoices(marks.presets, clock) { scope.launch { beads.goTo(it) } }
         }
         // The time shown is the one that comes, so turning it on also saves it.
-        ReminderSwitchRow("التذكير القادم", "${ReminderWords.day(reminder, session.zone)} الساعة $time", isOn) {
+        ReminderSwitchRow(tr("التذكير القادم"), tr("{} الساعة {}", ReminderWords.day(reminder, session.zone), time), isOn) {
             if (!isOn) store()
             session.toggleNotice(NoticeKind.DAILY_QURAN)
         }
@@ -207,15 +210,15 @@ internal class ReminderDayMarks private constructor(
     private val fajr: Int, private val sunrise: Int, private val dhuhr: Int, private val asr: Int, private val maghrib: Int, private val isha: Int,
 ) {
     /** [name] is on the strip, [spoken] in a sentence. */
-    class Event(val name: String, val minute: Int, val spoken: String = "أذان $name")
+    class Event(val name: String, val minute: Int, val spoken: String = tr("أذان {}", name))
 
-    val events = listOf(Event("الفجر", fajr), Event("الشروق", sunrise, "الشروق"), Event("الظهر", dhuhr), Event("العصر", asr),
-        Event("المغرب", maghrib), Event("العشاء", isha))
+    val events = listOf(Event(tr("الفجر"), fajr), Event(tr("الشروق"), sunrise, tr("الشروق")), Event(tr("الظهر"), dhuhr), Event(tr("العصر"), asr),
+        Event(tr("المغرب"), maghrib), Event(tr("العشاء"), isha))
     private val anchors = listOf(0, fajr, sunrise, dhuhr, asr, maghrib, isha, 1440)
 
     val presets = listOf(
-        ReminderChoice("بعد الفجر", round5(fajr + 30)), ReminderChoice("الضحى", round5(sunrise + (dhuhr - sunrise) / 2)),
-        ReminderChoice("بعد العصر", round5(asr + 30)), ReminderChoice("بعد العشاء", round5(isha + 30)),
+        ReminderChoice(tr("بعد الفجر"), round5(fajr + 30)), ReminderChoice(tr("الضحى"), round5(sunrise + (dhuhr - sunrise) / 2)),
+        ReminderChoice(tr("بعد العصر"), round5(asr + 30)), ReminderChoice(tr("بعد العشاء"), round5(isha + 30)),
     )
 
     /** 0 at the first midnight, 1 at the next; each gap between two events has the same width. */
@@ -226,11 +229,11 @@ internal class ReminderDayMarks private constructor(
 
     /** «مع أذان الظهر»، «بعد الشروق بساعة و25 دقيقة»، «قبل أذان المغرب بـ 20 دقيقة»، «قبل أذان الفجر بـ 3 ساعات». */
     fun relation(t: Int): String {
-        events.firstOrNull { it.minute == t }?.let { return "مع ${it.spoken}" }
-        val last = events.lastOrNull { it.minute < t } ?: return "قبل أذان الفجر ${ReminderWords.by(fajr - t)}"
+        events.firstOrNull { it.minute == t }?.let { return tr("مع {}", it.spoken) }
+        val last = events.lastOrNull { it.minute < t } ?: return tr("قبل أذان الفجر {}", ReminderWords.by(fajr - t))
         val next = events.firstOrNull { it.minute > t }
-        if (next != null && next.minute - t < t - last.minute && next.minute - t <= 60) return "قبل ${next.spoken} ${ReminderWords.by(next.minute - t)}"
-        return "بعد ${last.spoken} ${ReminderWords.by(t - last.minute)}"
+        if (next != null && next.minute - t < t - last.minute && next.minute - t <= 60) return tr("قبل {} {}", next.spoken, ReminderWords.by(next.minute - t))
+        return tr("بعد {} {}", last.spoken, ReminderWords.by(t - last.minute))
     }
 
     fun isDay(t: Float) = t >= sunrise && t <= maghrib
@@ -279,12 +282,12 @@ internal class ReminderDayMarks private constructor(
         fun round5(minute: Int): Int = ((minute / 5.0).roundToInt() * 5).coerceAtMost(1435)
         fun hour(t: Int): Int = (t / 60 + 11) % 12 + 1
         fun clock(t: Int): String = "${hour(t)}:${"${t % 60}".padStart(2, '0')}"
-        fun half(t: Int): String = if (t % 1440 < 720) "ص" else "م"
+        fun half(t: Int): String = Arabic.half(t % 1440 / 60)
     }
 }
 
 /**
- * Midnight on the right, midnight again on the left, the prayers evenly spaced between them. The sun rides an
+ * Midnight on the reading side (the right in Arabic), midnight again on the other, the prayers evenly spaced between them. The sun rides an
  * arc over the chosen time by day, the moon by night.
  */
 @Composable
@@ -298,8 +301,8 @@ private fun WirdSkyStrip(clock: Int, marks: ReminderDayMarks?) = ReminderSky.Str
         return@Strip
     }
     val t by animateFloatAsState(clock.toFloat(), tween(250), label = "clock")
-    // 5% of the width for the first midnight, 95% for the next, counted from the right.
-    fun x(minute: Float) = w * (0.95f - marks.position(minute) * 0.9f)
+    // 5% of the width for the first midnight, 95% for the next, counted from the reading side.
+    fun x(minute: Float) = w * ReminderSky.side(0.95f - marks.position(minute) * 0.9f)
     val railY = h - 39.dp
     val lift = if (marks.isDay(t)) 6.dp + 36.dp * marks.height(t) else 30.dp
     val pin = ReminderSky.pin
@@ -313,7 +316,7 @@ private fun WirdSkyStrip(clock: Int, marks: ReminderDayMarks?) = ReminderSky.Str
         } else moon(at)
     }
     ReminderSky.Land()
-    val prayers = marks.events.filter { it.name != "الشروق" }
+    val prayers = marks.events.filter { it.name != tr("الشروق") }
     fun near(event: ReminderDayMarks.Event) = abs(event.minute - clock) <= 30
     Canvas(Modifier.fillMaxSize()) {
         bar(w / 2, railY, w * 0.92f, 2.dp, ReminderSky.cream.copy(alpha = 0.35f))
@@ -350,20 +353,20 @@ internal fun LastThirdReminderSheet(close: () -> Unit) {
     val reminder = night?.start?.plusMinutes(minutes)
     val time = reminder?.let { Arabic.time(it, session.zone) }
 
-    ReminderSheetColumn("الثلث الأخير من الليل", "تذكير كل ليلة بوقت القيام والدعاء", close) {
+    ReminderSheetColumn(tr("الثلث الأخير من الليل"), tr("تذكير كل ليلة بوقت القيام والدعاء"), close) {
         ReminderDimmed(isOn) {
             LastThirdSkyStrip(minutes, night, session.zone)
             ReminderBigFigure(
-                if (minutes == 0) "التذكير" else "بعد بداية الثلث الأخير بـ", if (minutes > 2) "$minutes" else null,
-                if (minutes == 0) "مع بدايته" else ReminderWords.minutesUnit(minutes),
+                if (minutes == 0) tr("التذكير") else tr("بعد بداية الثلث الأخير بـ"), if (minutes > 2) "$minutes" else null,
+                if (minutes == 0) tr("مع بدايته") else ReminderWords.minutesUnit(minutes),
             )
-            BeadRuler(beads, 5, "الدقائق بعد بداية الثلث الأخير", Modifier.edgeToEdge(), label = { if (it % 10 == 0) "$it" else null })
-            ReminderQuickChoices(listOf(0, 15, 30, 60, 90).map { ReminderChoice(if (it == 0) "مع بدايته" else "$it د", it) }, minutes) {
+            BeadRuler(beads, 5, tr("الدقائق بعد بداية الثلث الأخير"), Modifier.edgeToEdge(), label = { if (it % 10 == 0) "$it" else null })
+            ReminderQuickChoices(listOf(0, 15, 30, 60, 90).map { ReminderChoice(if (it == 0) tr("مع بدايته") else tr("{} د", it), it) }, minutes) {
                 scope.launch { beads.goTo(it) }
             }
         }
-        val detail = reminder?.let { "${ReminderWords.day(it, session.zone, tonight = true)} الساعة $time · يبدأ الثلث ${Arabic.time(night.start, session.zone)}" }
-        ReminderSwitchRow("يجيك التذكير", detail, isOn) { session.toggleNotice(NoticeKind.LAST_THIRD) }
+        val detail = reminder?.let { tr("{} الساعة {} · يبدأ الثلث {}", ReminderWords.day(it, session.zone, tonight = true), time, Arabic.time(night.start, session.zone)) }
+        ReminderSwitchRow(tr("يجيك التذكير"), detail, isOn) { session.toggleNotice(NoticeKind.LAST_THIRD) }
         ReminderSaveButton(isOn, time) {
             if (session.reminderOptions.lastThirdMinutesAfterStart != minutes) session.saveReminderOptions(session.reminderOptions.copy(lastThirdMinutesAfterStart = minutes))
             close()
@@ -371,33 +374,36 @@ internal fun LastThirdReminderSheet(close: () -> Unit) {
     }
 }
 
-/** Maghrib on the right, fajr on the left, the night in three with the last lit and the pin inside it. */
+/** Maghrib on the reading side (the right in Arabic), fajr on the other, the night in three with the last lit and the pin inside it. */
 @Composable
 private fun LastThirdSkyStrip(minutes: Int, night: ReminderNightSpan?, zone: ZoneId) {
     val third = (if (night == null) 660f else maxOf(1f, Duration.between(night.maghrib, night.fajr).seconds / 60f)) / 3
-    val left = night?.let { "قبل الفجر ${ReminderWords.by(maxOf(0, third.roundToInt() - minutes))}" }
+    val left = night?.let { tr("قبل الفجر {}", ReminderWords.by(maxOf(0, third.roundToInt() - minutes))) }
     fun clock(at: Instant?) = at?.let { Arabic.time(it, zone) } ?: "—"
     val spoken = if (night == null) CHOOSE_CITY
-    else "المغرب ${clock(night.maghrib)}، يبدأ الثلث الأخير ${clock(night.start)}، الفجر ${clock(night.fajr)}، $left"
+    else tr("المغرب {}، يبدأ الثلث الأخير {}، الفجر {}، {}", clock(night.maghrib), clock(night.start), clock(night.fajr), left)
     val shown by animateFloatAsState(minutes.toFloat(), tween(200), label = "minutes")
     val progress = (shown / third).coerceAtMost(1f)
 
     ReminderSky.Strip(spoken) {
         val (w, h) = maxWidth to maxHeight
-        // Counted from the right: maghrib at 5%, the cuts at 35% and 65%, fajr at 95%.
-        fun x(fromRight: Float) = w * (1 - fromRight)
+        // Counted from the reading side: maghrib at 5%, the cuts at 35% and 65%, fajr at 95%.
+        fun x(part: Float) = w * ReminderSky.side(1 - part)
         val pinX = x(0.65f + 0.3f * progress)
         val railY = h - 39.dp
         Canvas(Modifier.fillMaxSize()) {
             drawRect(ReminderSky.between(listOf(0x0A1028, 0x1A2046, 0x2C2C56, 0x423A62), listOf(0x101A3A, 0x2C3060, 0x6E5C82, 0xAA828C), progress * 0.8f))
             stars(1f, count = 40)
             val glow = hex(0xFFECBE)
-            val corner = Offset(size.width * 0.05f, 0f)
+            val corner = Offset(minOf(x(0.65f), x(0.95f)).toPx(), 0f)
             val lit = Size(size.width * 0.3f, size.height)
             drawRect(Brush.verticalGradient(0f to glow.copy(alpha = 0f), 0.55f to glow.copy(alpha = 0.10f), 1f to hex(0xFFE2AA).copy(alpha = 0.22f)), corner, lit)
-            drawRect(glow.copy(alpha = 0.12f), corner, Size(1.dp.toPx(), size.height))
-            drawRect(glow.copy(alpha = 0.35f), corner + Offset(lit.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height))
-            moon(Offset((x(0.12f) - 11.dp).toPx(), 25.dp.toPx()))
+            // The brighter edge is where the last third begins.
+            fun edge(x: Float, alpha: Float) = drawRect(glow.copy(alpha = alpha), Offset(x, 0f), Size(1.dp.toPx(), size.height))
+            val far = corner.x + lit.width - 1.dp.toPx()
+            edge(corner.x, if (Words.language.isRtl) 0.12f else 0.35f)
+            edge(far, if (Words.language.isRtl) 0.35f else 0.12f)
+            moon(Offset((x(0.12f) + 11.dp * ReminderSky.inward).toPx(), 25.dp.toPx()))
         }
         ReminderSky.Land()
         Canvas(Modifier.fillMaxSize()) {
@@ -406,15 +412,15 @@ private fun LastThirdSkyStrip(minutes: Int, night: ReminderNightSpan?, zone: Zon
             ring(x(0.05f), railY)
             ring(x(0.95f), railY)
         }
-        listOf("الأول", "الثاني", "الأخير").forEachIndexed { index, name ->
+        listOf(tr("الأول"), tr("الثاني"), tr("الأخير")).forEachIndexed { index, name ->
             val last = index == 2
             Text(name, Modifier.centerAt(x(0.2f + 0.3f * index), h - 54.dp), style = if (last) Type.caption2.bold() else Type.caption2,
                 color = if (last) hex(0xFFF1CF) else ReminderSky.cream.copy(alpha = 0.6f), maxLines = 1)
         }
-        ReminderSky.EndLabel("المغرب", clock(night?.maghrib), w, h - 15.dp)
-        ReminderSky.EndLabel("الفجر", clock(night?.fajr), 0.dp, h - 15.dp)
+        ReminderSky.EndLabel(tr("المغرب"), clock(night?.maghrib), w * ReminderSky.side(1f), h - 15.dp)
+        ReminderSky.EndLabel(tr("الفجر"), clock(night?.fajr), w * ReminderSky.side(0f), h - 15.dp)
         ReminderSky.Pin(pinX, railY, w, clock(night?.start?.plusMinutes(minutes)))
-        if (left != null) Box(Modifier.fillMaxSize().padding(top = 10.dp, start = 14.dp)) {
+        if (left != null) Box(Modifier.fillMaxSize().padding(top = 10.dp, start = 14.dp, end = 14.dp), if (Words.language.isRtl) Alignment.TopStart else Alignment.TopEnd) {
             Text(left, style = Type.caption, color = ReminderSky.cream.copy(alpha = 0.8f))
         }
     }

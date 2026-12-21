@@ -4,6 +4,7 @@ import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
 import WaqarPresentationCore
 import WaqarQuranCore
+import WaqarWords
 
 /// «فهرس المصحف المسموع» (owner-approved 2026-11-04, option هـ; prototype in
 /// docs/design-proposals/2026-11-04-recitations/). The five owner-approved reciters stay in the
@@ -52,10 +53,10 @@ struct RecitationsView: View {
         case off, fifteen, thirty, endOfSurah
         var label: String {
             switch self {
-            case .off: return "مؤقت الإيقاف"
-            case .fifteen: return "15 دقيقة"
-            case .thirty: return "30 دقيقة"
-            case .endOfSurah: return "نهاية السورة"
+            case .off: return tr("مؤقت الإيقاف")
+            case .fifteen: return tr("15 دقيقة")
+            case .thirty: return tr("30 دقيقة")
+            case .endOfSurah: return tr("نهاية السورة")
             }
         }
         var next: SleepOption {
@@ -76,7 +77,7 @@ struct RecitationsView: View {
             surahIndex
         }
         .background(P.page.ignoresSafeArea())
-        .navigationTitle("التلاوات")
+        .navigationTitle(tr("التلاوات"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) { miniPlayer }
         .sheet(isPresented: $showFullPlayer) { fullPlayer }
@@ -88,8 +89,8 @@ struct RecitationsView: View {
             router.presentPlayerHere = nil
         }
         .onChange(of: player.state) { _, state in if state == .finished { playbackFinished() } }
-        .alert("تعذّر التنزيل", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("حسنًا", role: .cancel) { }
+        .alert(tr("تعذّر التنزيل"), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button(tr("حسنًا"), role: .cancel) { }
         } message: {
             Text(message ?? "")
         }
@@ -110,7 +111,7 @@ struct RecitationsView: View {
             }
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(P.muted).accessibilityHidden(true)
-                TextField("اسم السورة أو رقمها", text: $query)
+                TextField(tr("اسم السورة أو رقمها"), text: $query)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("recitations.search")
@@ -120,9 +121,9 @@ struct RecitationsView: View {
             .frame(minHeight: 38)
             .background(P.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             HStack(spacing: 6) {
-                chip("كل السور", .all)
-                chip("المنزّلة", .downloaded)
-                chip("جزء عمّ", .amma)
+                chip(tr("كل السور"), .all)
+                chip(tr("المنزّلة"), .downloaded)
+                chip(tr("جزء عمّ"), .amma)
                 Spacer(minLength: 0)
             }
         }
@@ -153,7 +154,7 @@ struct RecitationsView: View {
                         image.resizable().scaledToFill()
                     } else {
                         LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)
-                        Text(String(reciter.nameArabic.prefix(1)))
+                        Text(String(reciter.title.prefix(1)))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(Color(hex: 0x6E5530))
                     }
@@ -164,16 +165,16 @@ struct RecitationsView: View {
                     .strokeBorder(isSelected ? P.gold : P.track, lineWidth: isSelected ? 2.5 : 1))
                 .matchedGeometryEffect(id: "photo." + reciter.ownerKey, in: photos)
                 .grayscale(listed ? 0 : 1)
-                Text(shortName(reciter.nameArabic))
+                Text(shortName(reciter.title))
                     .font(.caption2.weight(isSelected ? .bold : .semibold))
                     .foregroundStyle(isSelected ? P.accent : P.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(listed ? WaqarArabic.digits(reciter.availableSurahs.count) + " سورة" : "غير متاح")
+                Text(listed ? surahs(reciter.availableSurahs.count) : tr("غير متاح"))
                     .font(.system(size: 9.5))
                     .foregroundStyle(P.muted)
                 if Self.newKeys.contains(reciter.ownerKey) {
-                    Text("جديد")
+                    Text(tr("جديد"))
                         .font(.system(size: 8.5, weight: .bold))
                         .foregroundStyle(P.onAccent)
                         .padding(.horizontal, 6)
@@ -185,15 +186,23 @@ struct RecitationsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(reciter.nameArabic + "، " + availabilityText(reciter))
+        .accessibilityLabel(tr("{}، {}", reciter.title, availabilityText(reciter)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("reciter.\(reciter.ownerKey)")
+    }
+
+    private func surahs(_ count: Int) -> String {
+        WaqarArabic.digits(count) + " " + WaqarArabic.unit(count, singular: "سورة", plural: "سور")
+    }
+
+    private func ayahs(_ count: Int) -> String {
+        WaqarArabic.digits(count) + " " + WaqarArabic.unit(count, singular: "آية", plural: "آيات")
     }
 
     /// «الدوسري» from «ياسر الدوسري», «المنشاوي» from «محمد صديق المنشاوي»; «ابن X» for «… بن X».
     private func shortName(_ name: String) -> String {
         let parts = name.split(separator: " ")
-        if parts.count >= 3, parts[parts.count - 2] == "بن" { return "ابن " + parts[parts.count - 1] }
+        if WaqarWords.isArabic, parts.count >= 3, parts[parts.count - 2] == "بن" { return "ابن " + parts[parts.count - 1] }
         return parts.last.map(String.init) ?? name
     }
 
@@ -212,8 +221,8 @@ struct RecitationsView: View {
         let position = current != nil ? player.position : (saved?.position ?? 0)
         let duration = current != nil ? player.duration : (saved?.duration ?? 0)
         let playing = current != nil && (player.state == .playing || player.state == .buffering || player.state == .loading)
-        var subtitle = reciter.nameArabic
-        if duration > 0, position > 0 { subtitle += " · بقي " + clock(max(0, duration - position)) }
+        var subtitle = reciter.title
+        if duration > 0, position > 0 { subtitle += tr(" · بقي {}", clock(max(0, duration - position))) }
         return VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Group {
@@ -254,7 +263,7 @@ struct RecitationsView: View {
                         .background(Color(hex: 0xD9B56E), in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(playing ? "إيقاف مؤقت" : "تابع " + plainName(surah))
+                .accessibilityLabel(playing ? tr("إيقاف مؤقت") : tr("تابع {}", plainName(surah)))
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 68)
@@ -304,23 +313,23 @@ struct RecitationsView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(reciter.nameArabic).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(reciter.title).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
                     if Self.newKeys.contains(reciter.ownerKey) {
-                        Text("جديد")
+                        Text(tr("جديد"))
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(P.onAccent)
                             .padding(.horizontal, 7)
                             .background(P.accent, in: Capsule())
                     }
                 }
-                Text("رواية حفص عن عاصم · " + WaqarArabic.digits(reciter.availableSurahs.count) + " سورة")
+                Text(tr("رواية حفص عن عاصم · {}", surahs(reciter.availableSurahs.count)))
                     .font(.caption).opacity(0.8)
                 if let last {
-                    heroButton("تابع: " + plainName(last), primary: true) { play(last) }
+                    heroButton(tr("تابع: {}", plainName(last)), primary: true) { play(last) }
                         .padding(.top, 7)
                     if last != first {
                         Button { play(first) } label: {
-                            Text("أو ابدأ من " + plainName(first))
+                            Text(tr("أو ابدأ من {}", plainName(first)))
                                 .font(.caption.weight(.semibold))
                                 .opacity(0.8)
                                 .frame(minHeight: 26)
@@ -328,7 +337,7 @@ struct RecitationsView: View {
                         .buttonStyle(.plain)
                     }
                 } else {
-                    heroButton("ابدأ الاستماع", primary: true) { play(first) }
+                    heroButton(tr("ابدأ الاستماع"), primary: true) { play(first) }
                         .padding(.top, 7)
                 }
             }
@@ -412,22 +421,10 @@ struct RecitationsView: View {
             return ch
         })
         if let number = Int(western) { return String(surah.number).hasPrefix(String(number)) }
-        return Self.plain(surah.nameArabic).contains(Self.plain(q))
+        return WaqarSurahNames.searchable(surah.nameArabic).contains(WaqarSurahNames.searchable(q))
     }
 
-    /// Letters only: harakat and Quranic marks removed, «ٱ» read as «ا», so «الانعام» finds «الأَنۡعَامِ».
-    static func plain(_ text: String) -> String {
-        let scalars = text.unicodeScalars.compactMap { s -> Unicode.Scalar? in
-            switch s.value {
-            case 0x064B...0x065F, 0x0670, 0x06D6...0x06ED, 0x0640: return nil
-            case 0x0671, 0x0622, 0x0623, 0x0625: return "ا"
-            default: return s
-            }
-        }
-        return String(String.UnicodeScalarView(scalars))
-    }
-
-    private func plainName(_ surah: Int) -> String { Self.plain(library.surah(surah)?.nameArabic ?? "") }
+    private func plainName(_ surah: Int) -> String { library.surahShortName(surah) }
 
     private var surahIndex: some View {
         ScrollViewReader { proxy in
@@ -442,8 +439,8 @@ struct RecitationsView: View {
                         .onAppear { compactHero = false }
                         .onDisappear { compactHero = true }
                     if groups.isEmpty {
-                        Text(filter == .downloaded ? "ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة."
-                                                   : "ما فيه سورة بهذا الاسم.")
+                        Text(filter == .downloaded ? tr("ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.")
+                                                   : tr("ما فيه سورة بهذا الاسم."))
                             .font(.subheadline).foregroundStyle(P.muted)
                             .frame(maxWidth: .infinity).padding(.vertical, 40)
                     }
@@ -485,7 +482,7 @@ struct RecitationsView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("انتقل إلى الجزء " + WaqarArabic.digits(juz))
+                .accessibilityLabel(tr("انتقل إلى الجزء {}", WaqarArabic.digits(juz)))
                 if juz != marks.last { Spacer(minLength: 0) }
             }
         }
@@ -505,22 +502,22 @@ struct RecitationsView: View {
         let saved = group.surahs.filter { track(for: $0.number).map { localURLs[$0.id] != nil } ?? false }.count
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text("الجزء " + (Self.juzOrdinals.indices.contains(group.juz) ? Self.juzOrdinals[group.juz] : WaqarArabic.digits(group.juz)))
+                Text(tr("الجزء {}", (WaqarWords.isArabic && Self.juzOrdinals.indices.contains(group.juz) ? Self.juzOrdinals[group.juz] : WaqarArabic.digits(group.juz))))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(P.goldInk)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
                     .background(P.goldSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityAddTraits(.isHeader)
-                Text(WaqarArabic.digits(group.surahs.count) + (group.surahs.count > 2 && group.surahs.count < 11 ? " سور" : " سورة")
-                     + (saved > 0 ? " · " + WaqarArabic.digits(saved) + " منزّلة" : ""))
+                Text(surahs(group.surahs.count)
+                     + (saved > 0 ? tr(" · {} منزّلة", WaqarArabic.digits(saved)) : ""))
                     .font(.caption2).foregroundStyle(P.muted)
                 Spacer(minLength: 4)
                 if let first = playable.first {
                     Button {
                         play(first.number, then: playable.dropFirst().map(\.number))
                     } label: {
-                        Label("شغّل الجزء", systemImage: "play.fill").font(.caption2.weight(.bold))
+                        Label(tr("شغّل الجزء"), systemImage: "play.fill").font(.caption2.weight(.bold))
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(P.accent)
@@ -558,9 +555,9 @@ struct RecitationsView: View {
                 Text(title)
                     .font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
                     .lineLimit(1)
-                Text(WaqarArabic.digits(surah.ayahCount) + (surah.ayahCount >= 3 && surah.ayahCount <= 10 ? " آيات" : " آية")
-                     + " · ص " + WaqarArabic.digits(surah.firstPage)
-                     + (track == nil ? " · غير مسجّلة لهذا القارئ" : ""))
+                Text(ayahs(surah.ayahCount)
+                     + tr(" · ص {}", WaqarArabic.digits(surah.firstPage))
+                     + (track == nil ? tr(" · غير مسجّلة لهذا القارئ") : ""))
                     .font(.caption2)
                     .foregroundStyle(P.muted)
             }
@@ -580,11 +577,11 @@ struct RecitationsView: View {
     private func availabilityText(_ reciter: ResolvedReciter) -> String {
         switch reciter.status {
         case .listed:
-            return "رواية حفص عن عاصم · \(WaqarArabic.digits(reciter.availableSurahs.count)) سورة متاحة"
+            return tr("رواية حفص عن عاصم · {} متاحة", surahs(reciter.availableSurahs.count))
         case .missingFromCatalog:
-            return "غير متوفر في المصدر — لم نعثر على تسجيلات موثّقة لهذا القارئ"
+            return tr("غير متوفر في المصدر — لم نعثر على تسجيلات موثّقة لهذا القارئ")
         default:
-            return "بيانات المصدر غير مكتملة"
+            return tr("بيانات المصدر غير مكتملة")
         }
     }
 
@@ -611,25 +608,25 @@ struct RecitationsView: View {
         .buttonStyle(.plain)
         .foregroundStyle(track == nil ? P.muted : P.accent)
         .disabled(track == nil)
-        .accessibilityLabel((playing ? "إيقاف مؤقت " : "تشغيل ") + title)
-        .accessibilityValue(track == nil ? "غير متاح: بانتظار إذن البث المكتوب من المصدر" : "")
+        .accessibilityLabel(playing ? tr("إيقاف مؤقت {}", title) : tr("تشغيل {}", title))
+        .accessibilityValue(track == nil ? tr("غير متاح: بانتظار إذن البث المكتوب من المصدر") : "")
     }
 
     @ViewBuilder private func downloadButton(_ track: WaqarAudioTrack, title: String) -> some View {
         if downloading.contains(track.id) {
             ProgressView()
                 .frame(minWidth: 44, minHeight: 44)
-                .accessibilityLabel("جارٍ تنزيل " + title)
+                .accessibilityLabel(tr("جارٍ تنزيل {}", title))
         } else if localURLs[track.id] != nil {
             Menu {
-                Button("حذف التنزيل", role: .destructive) { Task { await delete(track) } }
+                Button(tr("حذف التنزيل"), role: .destructive) { Task { await delete(track) } }
             } label: {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title3)
                     .foregroundStyle(P.accent)
                     .frame(minWidth: 44, minHeight: 44)
             }
-            .accessibilityLabel(title + " منزّلة، اضغط للحذف")
+            .accessibilityLabel(tr("{} منزّلة، اضغط للحذف", title))
         } else {
             Button { Task { await download(track) } } label: {
                 Image(systemName: "arrow.down.circle")
@@ -639,7 +636,7 @@ struct RecitationsView: View {
             }
             .buttonStyle(.plain)
             .disabled(offline == nil)
-            .accessibilityLabel("تنزيل " + title + " للاستماع دون اتصال")
+            .accessibilityLabel(tr("تنزيل {} للاستماع دون اتصال", title))
         }
     }
 
@@ -651,7 +648,7 @@ struct RecitationsView: View {
                 if player.duration > 0 {
                     ProgressView(value: min(player.position, player.duration), total: player.duration)
                         .tint(P.accent)
-                        .accessibilityLabel("موضع التلاوة")
+                        .accessibilityLabel(tr("موضع التلاوة"))
                 }
                 HStack(spacing: 10) {
                     Button { showFullPlayer = true } label: {
@@ -667,10 +664,10 @@ struct RecitationsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint("يفتح شاشة التشغيل الكاملة")
+                    .accessibilityHint(tr("يفتح شاشة التشغيل الكاملة"))
                     .accessibilityIdentifier("recitation.openFullPlayer")
                     if case .failed = player.state {
-                        Button("إعادة المحاولة") { player.retry() }.font(.caption.weight(.semibold))
+                        Button(tr("إعادة المحاولة")) { player.retry() }.font(.caption.weight(.semibold))
                     } else {
                         Button {
                             if player.state == .paused { player.resume() } else { player.pause() }
@@ -680,12 +677,12 @@ struct RecitationsView: View {
                                 .frame(width: 40, height: 40)
                                 .background(P.accent, in: Circle())
                         }
-                        .accessibilityLabel(player.state == .paused ? "متابعة" : "إيقاف مؤقت")
+                        .accessibilityLabel(player.state == .paused ? tr("متابعة") : tr("إيقاف مؤقت"))
                     }
                     Button { stopAll() } label: {
                         Image(systemName: "xmark").frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel("إيقاف التلاوة")
+                    .accessibilityLabel(tr("إيقاف التلاوة"))
                 }
             }
             .foregroundStyle(P.ink)
@@ -716,14 +713,14 @@ struct RecitationsView: View {
 
     private var fullPlayer: some View {
         let track = player.currentTrackID.flatMap(trackFromID)
-        let name = track.flatMap { t in reciters.first { $0.ownerKey == t.reciterKey }?.nameArabic } ?? ""
+        let name = track.flatMap { t in reciters.first { $0.ownerKey == t.reciterKey }?.title } ?? ""
         let surah = track.flatMap { library.surah($0.surahNumber) }
         let timing = track.flatMap { WaqarAyahTimings.timings(reciterKey: $0.reciterKey, moshaf: $0.mushafID, surah: $0.surahNumber) }
         return VStack(spacing: 16) {
                 HStack {
                     Text(name).font(.footnote.weight(.semibold))
                     Spacer()
-                    Text("رواية حفص عن عاصم").font(.footnote)
+                    Text(tr("رواية حفص عن عاصم")).font(.footnote)
                 }
                 .opacity(0.85)
                 .padding(.top, 8)
@@ -740,8 +737,7 @@ struct RecitationsView: View {
                     VStack(spacing: 2) {
                         Text(library.surahTitle(surah.number))
                             .font(.custom(WaqarQuranLibrary.fontName, size: 28, relativeTo: .title))
-                        Text(WaqarArabic.digits(surah.ayahCount) + (surah.ayahCount >= 3 && surah.ayahCount <= 10 ? " آيات" : " آية")
-                             + " · من الصفحة " + WaqarArabic.digits(surah.firstPage))
+                        Text(tr("{} · من الصفحة {}", ayahs(surah.ayahCount), WaqarArabic.digits(surah.firstPage)))
                             .font(.caption).opacity(0.8)
                     }
                     if let timing {
@@ -755,7 +751,7 @@ struct RecitationsView: View {
                         Slider(value: Binding(get: { min(player.position, player.duration) }, set: { player.seek(to: $0) }),
                                in: 0...max(player.duration, 1))
                             .tint(Color(hex: 0xD9B56E))
-                            .accessibilityLabel("موضع التلاوة")
+                            .accessibilityLabel(tr("موضع التلاوة"))
                         HStack {
                             Text(clock(player.position))
                             Spacer()
@@ -771,13 +767,13 @@ struct RecitationsView: View {
                 // repeat and the sleep timer, so the verses get the room.
                 HStack {
                     Button { step(-1) } label: { Image(systemName: "backward.end.fill").frame(width: 40, height: 40) }
-                        .accessibilityLabel("السورة السابقة")
+                        .accessibilityLabel(tr("السورة السابقة"))
                     Spacer(minLength: 0)
                     Button { player.seek(to: player.position - 5) } label: {
                         Image(systemName: "gobackward.5").frame(width: 40, height: 40)
                     }
                     .disabled(player.duration <= 0)
-                    .accessibilityLabel("رجوع ٥ ثوانٍ")
+                    .accessibilityLabel(tr("رجوع ٥ ثوانٍ"))
                     .accessibilityIdentifier("player.back5")
                     Spacer(minLength: 0)
                     Button {
@@ -793,32 +789,32 @@ struct RecitationsView: View {
                             .frame(width: 54, height: 54)
                             .background(Color(hex: 0xFFF9EC), in: Circle())
                     }
-                    .accessibilityLabel(player.state == .paused ? "متابعة" : "إيقاف مؤقت")
+                    .accessibilityLabel(player.state == .paused ? tr("متابعة") : tr("إيقاف مؤقت"))
                     Spacer(minLength: 0)
                     Button { player.seek(to: player.position + 5) } label: {
                         Image(systemName: "goforward.5").frame(width: 40, height: 40)
                     }
                     .disabled(player.duration <= 0)
-                    .accessibilityLabel("تقديم ٥ ثوانٍ")
+                    .accessibilityLabel(tr("تقديم ٥ ثوانٍ"))
                     .accessibilityIdentifier("player.forward5")
                     Spacer(minLength: 0)
                     Button { step(1) } label: { Image(systemName: "forward.end.fill").frame(width: 40, height: 40) }
-                        .accessibilityLabel("السورة التالية")
+                        .accessibilityLabel(tr("السورة التالية"))
                 }
                 .font(.title3)
                 .padding(.horizontal, 6)
                 .environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: 10) {
-                    playerPill(repeatOne ? "تكرار السورة" : "تكرار", symbol: repeatOne ? "repeat.1" : "repeat", on: repeatOne) {
+                    playerPill(repeatOne ? tr("تكرار السورة") : tr("تكرار"), symbol: repeatOne ? "repeat.1" : "repeat", on: repeatOne) {
                         repeatOne.toggle()
                     }
-                    .accessibilityLabel(repeatOne ? "إيقاف تكرار السورة" : "تكرار السورة")
-                    playerPill(sleep == .off ? "مؤقت" : "يتوقف بعد " + sleep.label,
+                    .accessibilityLabel(repeatOne ? tr("إيقاف تكرار السورة") : tr("تكرار السورة"))
+                    playerPill(sleep == .off ? tr("مؤقت") : tr("يتوقف بعد {}", sleep.label),
                                symbol: sleep == .off ? "moon" : "moon.fill", on: sleep != .off) {
                         setSleep(sleep.next)
                     }
-                    .accessibilityLabel("مؤقت الإيقاف")
-                    .accessibilityValue(sleep == .off ? "متوقف" : sleep.label)
+                    .accessibilityLabel(tr("مؤقت الإيقاف"))
+                    .accessibilityValue(sleep == .off ? tr("متوقف") : sleep.label)
                 }
                 Spacer(minLength: 0)
         }
@@ -878,9 +874,9 @@ struct RecitationsView: View {
                                 return .handled
                             })
                             .accessibilityLabel(recitedSpoken(surah, through: current))
-                            .accessibilityHint("اضغط آية لتشغيل التلاوة منها")
+                            .accessibilityHint(tr("اضغط آية لتشغيل التلاوة منها"))
                     } else {
-                        Text("تظهر كل آية حين يبدأ القارئ بها")
+                        Text(tr("تظهر كل آية حين يبدأ القارئ بها"))
                             .font(.caption).foregroundStyle(Color(hex: 0x5A6F68))
                     }
                     Color.clear.frame(height: 1).id("live-end")
@@ -936,7 +932,7 @@ struct RecitationsView: View {
                 Text(basmala).font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
             }
             if let first {
-                Text(WaqarQuranLibrary.displayText(first.uthmaniText))
+                Text(WaqarQuranLibrary.displayText(first.uthmaniText)).arabicContent()
                     .font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
@@ -1020,11 +1016,11 @@ struct RecitationsView: View {
     }
 
     private func statusLine(_ track: WaqarAudioTrack) -> String {
-        let name = snapshot?.reciters.first { $0.ownerKey == track.reciterKey }?.nameArabic ?? ""
+        let name = snapshot?.reciters.first { $0.ownerKey == track.reciterKey }?.title ?? ""
         switch player.state {
-        case .loading, .buffering: return name + " · جارٍ التحميل…"
-        case .paused: return name + " · متوقفة مؤقتًا"
-        case .finished: return name + " · انتهت"
+        case .loading, .buffering: return tr("{} · جارٍ التحميل…", name)
+        case .paused: return tr("{} · متوقفة مؤقتًا", name)
+        case .finished: return tr("{} · انتهت", name)
         case .failed(let reason), .unavailable(let reason): return reason
         default:
             guard player.duration > 0 else { return name }
@@ -1079,7 +1075,7 @@ struct RecitationsView: View {
             try await offline.download(track: track, grant: grant)
             if let url = try await offline.localPlaybackURL(track: track, grant: grant) { localURLs[track.id] = url }
         } catch {
-            message = "تحقّق من الاتصال ثم أعد المحاولة."
+            message = tr("تحقّق من الاتصال ثم أعد المحاولة.")
         }
     }
 

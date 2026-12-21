@@ -79,7 +79,9 @@ class ContentTest {
     }
 
     @Test fun umrahStorage() {
-        assertEquals("3,7,3,0", UmrahProgress(UmrahStep.SAI, 7, 3).stored())
+        // D228: six parts now (mode and the walk back to Safa); the old four-part form still reads.
+        assertEquals("3,7,3,0,${CountMode.AUTO.id},0", UmrahProgress(UmrahStep.SAI, 7, 3).stored())
+        assertEquals(UmrahProgress(UmrahStep.SAI, 7, 3), UmrahProgress.parse(UmrahProgress(UmrahStep.SAI, 7, 3).stored()))
         assertEquals(UmrahProgress(UmrahStep.SAI, 7, 3), UmrahProgress.parse("3,7,3,0")); assertEquals(true, UmrahProgress.parse("4,7,7,1")?.finished)
         for (bad in listOf(null, "", "3,7,3", "9,0,0,0", "1,8,0,0", "1,0,-1,0", "1,0,0,2", "a,b,c,d")) assertNull(UmrahProgress.parse(bad), "$bad")
     }

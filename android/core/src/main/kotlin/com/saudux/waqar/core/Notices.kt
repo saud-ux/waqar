@@ -117,30 +117,25 @@ object NoticePlanner {
     }
 
     private fun render(kind: NoticeKind, day: PrayerDay, prayer: Prayer?, prefs: ReminderPreferences): Pair<String, String> {
-        val p = if (prayer == Prayer.DHUHR && day.isFriday) "الجمعة" else prayer?.arabicName.orEmpty()
+        val p = if (prayer == Prayer.DHUHR && day.isFriday) tr("الجمعة") else prayer?.title.orEmpty()
         val city = day.cityName.takeIf { prefs.includeCityName }
         return when (kind) {
-            NoticeKind.ADHAN -> "حان وقت صلاة $p" to
-                (city?.let { "دخل وقت الصلاة في $it. تقبّل الله طاعتك." } ?: "دخل وقت صلاة $p. تقبّل الله طاعتك.")
-            NoticeKind.BEFORE_PRAYER -> "اقترب وقت صلاة $p" to "تبقّى ${duration(prefs.minutesBefore(prayer))} على الأذان."
-            NoticeKind.IQAMA -> "إقامة صلاة $p" to "حان موعد إقامة الصلاة"
-            NoticeKind.AFTER_PRAYER -> "أذكار بعد الصلاة" to "تذكير بأذكار ما بعد صلاة $p."
-            NoticeKind.MORNING_ADHKAR -> "أذكار الصباح" to "ابدأ يومك بذكر الله وقراءة أذكار الصباح."
-            NoticeKind.EVENING_ADHKAR -> "أذكار المساء" to "خصّص وقتًا لذكر الله هذا المساء."
-            NoticeKind.DAILY_QURAN -> "وردك اليومي من القرآن" to
+            NoticeKind.ADHAN -> tr("حان وقت صلاة {}", p) to
+                (city?.let { tr("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", it) } ?: tr("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
+            NoticeKind.BEFORE_PRAYER -> tr("اقترب وقت صلاة {}", p) to tr("تبقّى {} على الأذان.", duration(prefs.minutesBefore(prayer)))
+            NoticeKind.IQAMA -> tr("إقامة صلاة {}", p) to tr("حان موعد إقامة الصلاة")
+            NoticeKind.AFTER_PRAYER -> tr("أذكار بعد الصلاة") to tr("تذكير بأذكار ما بعد صلاة {}.", p)
+            NoticeKind.MORNING_ADHKAR -> tr("أذكار الصباح") to tr("ابدأ يومك بذكر الله وقراءة أذكار الصباح.")
+            NoticeKind.EVENING_ADHKAR -> tr("أذكار المساء") to tr("خصّص وقتًا لذكر الله هذا المساء.")
+            NoticeKind.DAILY_QURAN -> tr("وردك اليومي من القرآن") to
                 (prefs.quranResume?.takeIf { it.page in 1..604 && it.surah.isNotEmpty() }
-                    ?.let { "تابع القراءة من سورة ${it.surah}، صفحة ${it.page}." } ?: "حان وقت وردك اليومي من القرآن.")
-            NoticeKind.LAST_THIRD -> "الثلث الأخير من الليل" to "وقت للدعاء والاستغفار."
-            NoticeKind.FRIDAY -> "يوم الجمعة" to "اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."
-            NoticeKind.IFTAR -> "حان وقت الإفطار" to
-                (city?.let { "دخل وقت المغرب في $it. تقبّل الله صيامك." } ?: "دخل وقت المغرب. تقبّل الله صيامك.")
+                    ?.let { tr("تابع القراءة من سورة {}، صفحة {}.", it.surah, it.page) } ?: tr("حان وقت وردك اليومي من القرآن."))
+            NoticeKind.LAST_THIRD -> tr("الثلث الأخير من الليل") to tr("وقت للدعاء والاستغفار.")
+            NoticeKind.FRIDAY -> tr("يوم الجمعة") to tr("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.")
+            NoticeKind.IFTAR -> tr("حان وقت الإفطار") to
+                (city?.let { tr("دخل وقت المغرب في {}. تقبّل الله صيامك.", it) } ?: tr("دخل وقت المغرب. تقبّل الله صيامك."))
         }
     }
 
-    private fun duration(m: Int): String = when (m) {
-        1 -> "دقيقة واحدة"
-        2 -> "دقيقتان"
-        in 3..10 -> "$m دقائق"
-        else -> "$m دقيقة"
-    }
+    private fun duration(m: Int): String = Arabic.count(m, "دقيقة", "دقيقتان", "دقائق")
 }

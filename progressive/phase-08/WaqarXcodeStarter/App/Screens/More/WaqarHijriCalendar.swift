@@ -1,5 +1,6 @@
 import SwiftUI
 import WaqarPresentationCore
+import WaqarWords
 
 /// Umm al-Qura Hijri calendar (D24, 2026-11-03): month grid, occasions and white days, computed on
 /// the device by iOS (`Calendar(identifier: .islamicUmmAlQura)`) in the prayer location's time zone.
@@ -13,7 +14,7 @@ struct WaqarHijriCalendar {
         let gregorianDay: Int
         var id: Date { date }
         var isWhiteDay: Bool { (13...15).contains(day) }
-        var occasion: String? { WaqarHijriCalendar.occasions[month * 100 + day] }
+        var occasion: String? { WaqarHijriCalendar.occasions[month * 100 + day].map { tr($0) } }
     }
 
     struct Month: Equatable {
@@ -108,24 +109,24 @@ struct WaqarHijriCalendar {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0 - back, to: today) }.map(day)
     }
 
-    func monthName(_ day: Day) -> String { format(shifted(day.date), "MMMM", hijri: true) }
+    func monthName(_ day: Day) -> String { WaqarArabic.hijriMonth(day.month) ?? format(shifted(day.date), "MMMM", hijri: true) }
     func weekdayName(_ date: Date) -> String { format(date, "EEEE", hijri: false) }
-    func gregorianText(_ date: Date) -> String { format(date, "d MMMM y", hijri: false) + " م" }
+    func gregorianText(_ date: Date) -> String { tr("{} {} م", format(date, "d", hijri: false), format(date, "MMMM y", hijri: false)) }
     /// «نوفمبر 2026» for the leaf's Gregorian box.
     func gregorianMonthYear(_ day: Day) -> String { format(day.date, "MMMM y", hijri: false) }
     func gregorianMonths(_ month: Month) -> String {
         guard let first = month.days.first?.date, let last = month.days.last?.date else { return "" }
         let a = format(first, "MMMM", hijri: false), b = format(last, "MMMM", hijri: false)
-        return (a == b ? a : "\(a) – \(b)") + " " + format(last, "y", hijri: false) + " م"
+        return tr("{} {} م", a == b ? a : "\(a) – \(b)", format(last, "y", hijri: false))
     }
     func fullText(_ day: Day) -> String {
-        "\(weekdayName(day.date)) \(WaqarArabic.digits(day.day)) \(monthName(day)) \(WaqarArabic.digits(day.year)) هـ"
+        tr("{} {} {} {} هـ", weekdayName(day.date), WaqarArabic.digits(day.day), monthName(day), WaqarArabic.digits(day.year))
     }
     /// One-letter weekday headers, Sunday first.
     var weekdayLetters: [String] {
         let formatter = DateFormatter()
         formatter.locale = WaqarArabic.locale
-        return formatter.veryShortStandaloneWeekdaySymbols ?? ["ح", "ن", "ث", "ر", "خ", "ج", "س"]
+        return formatter.veryShortStandaloneWeekdaySymbols ?? []
     }
 
     private func format(_ date: Date, _ pattern: String, hijri: Bool) -> String {
@@ -140,100 +141,258 @@ struct WaqarHijriCalendar {
     /// «اليوم», «غدًا», «بعد يومين», «بعد 5 أيام», «بعد 97 يومًا».
     static func distance(_ days: Int) -> String {
         switch days {
-        case 0: return "اليوم"
-        case 1: return "غدًا"
-        case 2: return "بعد يومين"
-        case 3...10: return "بعد \(WaqarArabic.digits(days)) أيام"
-        default: return "بعد \(WaqarArabic.digits(days)) يومًا"
+        case 0: return tr("اليوم")
+        case 1: return tr("غدًا")
+        default: return tr("بعد {}", WaqarArabic.days(days))
         }
     }
 }
 
-/// The calendar screen opened from «المزيد».
+/// The calendar screen opened from «المزيد»: the month as a sheet of a wall calendar on its wire (D221).
+/// Another month turns the sheet over the wire, by the arrows, a drag or the folded corner.
 struct WaqarHijriCalendarView: View {
     @EnvironmentObject private var session: WaqarSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @State private var offset = 0
     @State private var selected: WaqarHijriCalendar.Day?
+    /// The month the sheet turns from, while it turns.
+    @State private var leaving: Int?
+    @ScaledMetric(relativeTo: .footnote) private var cardWidth: CGFloat = 112
+
     private typealias P = WaqarHorizonPalette
+    private static let paper = Color(hex: 0xFFFDF6)
+    private static let rule = Color(hex: 0xE2D6BD)
+    private static let warmShade = Color(hex: 0x3C280A)
+    private static let sheetShape = UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 20,
+                                                           bottomTrailingRadius: 20, topTrailingRadius: 4, style: .continuous)
 
     var body: some View {
         let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
         let today = model.day(.now)
-        let month = model.month(containing: .now, offset: offset)
-        let pick = selected ?? today
-        ScrollView {
-            VStack(spacing: 14) {
-                monthHeader(model, month)
-                grid(model, month, today: today)
-                dayInfo(model, pick, today: today)
-                upcoming(model)
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(spacing: 20) {
+                    VStack(spacing: 0) {
+                        header(model, today: today)
+                        sheets(model, today: today)
+                            .padding(.bottom, 10)
+                            .background(alignment: .bottom) { thickness }
+                            .padding(.top, -4)
+                            .zIndex(1)
+                    }
+                    .padding(.horizontal, 14)
+                    .id("calendar.sheet")
+                    upcoming(model, today: today) { day in
+                        show((day.year - today.year) * 12 + day.month - today.month, day)
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { scroll.scrollTo("calendar.sheet", anchor: .top) }
+                    }
+                }
+                .foregroundStyle(P.ink)
+                .padding(.vertical, 12)
             }
-            .foregroundStyle(P.ink)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
         }
         .background(P.page.ignoresSafeArea())
-        .navigationTitle("التقويم الهجري")
+        .navigationTitle(tr("التقويم الهجري"))
         .navigationBarTitleDisplayMode(.inline)
-        .animation(.easeOut(duration: 0.25), value: offset)
+        .sensoryFeedback(.selection, trigger: offset)
     }
 
-    private func monthHeader(_ model: WaqarHijriCalendar, _ month: WaqarHijriCalendar.Month) -> some View {
-        HStack {
-            arrow("chevron.right", label: "الشهر السابق") { offset -= 1; selected = nil }
-            Spacer(minLength: 8)
+    // MARK: - Turning
+
+    private func show(_ month: Int, _ day: WaqarHijriCalendar.Day?) {
+        selected = day
+        guard month != offset else { return }
+        leaving = reduceMotion ? nil : offset
+        offset = month
+    }
+
+    private func move(_ step: Int) { show(offset + step, nil) }
+
+    /// A sheet that was overtaken by another turn ends nothing.
+    private func finish(_ month: Int) { if month == offset { leaving = nil } }
+
+    /// The month on show. While it turns, the sheet that lifts (to a later month) or comes down (to an
+    /// earlier one) is drawn over the other, and the taller of the two keeps the room.
+    private func sheets(_ model: WaqarHijriCalendar, today: WaqarHijriCalendar.Day) -> some View {
+        let goesBack = leaving.map { offset < $0 } ?? false
+        let shown = offset
+        return ZStack(alignment: .top) {
+            sheet(model, offset: offset, today: today, pick: selected)
+                .opacity(goesBack ? 0 : 1)
+            if let leaving {
+                let old = sheet(model, offset: leaving, today: today, pick: nil)
+                ZStack(alignment: .top) {
+                    if goesBack {
+                        old
+                        WaqarTurningSheet(lifts: false, shape: Self.sheetShape, done: { finish(shown) }) {
+                            sheet(model, offset: offset, today: today, pick: selected)
+                        }
+                    } else {
+                        WaqarTurningSheet(lifts: true, shape: Self.sheetShape, done: { finish(shown) }) { old }
+                    }
+                }
+                .id(offset)
+                .transition(.identity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+            .contentShape(Rectangle())
+            .simultaneousGesture(
+                // The same distances as the day's leaf, so the page still scrolls.
+                DragGesture(minimumDistance: 24, coordinateSpace: .global)
+                    .onEnded { value in
+                        let dx = value.translation.width * (WaqarWords.isRightToLeft ? 1 : -1), dy = value.translation.height
+                        guard abs(dx) > 40, abs(dx) > abs(dy) * 1.5 else { return }
+                        move(dx > 0 ? 1 : -1)
+                    })
+    }
+
+    // MARK: - Header and wire
+
+    private func header(_ model: WaqarHijriCalendar, today: WaqarHijriCalendar.Day) -> some View {
+        let month = model.month(containing: .now, offset: offset)
+        let isAway = offset != 0 || (selected ?? today) != today
+        return HStack(spacing: 8) {
+            arrow("chevron.backward", label: tr("الشهر السابق")) { move(-1) }
             VStack(spacing: 2) {
-                Text(month.days.first.map { "\(model.monthName($0)) \(WaqarArabic.digits(month.year)) هـ" } ?? "")
+                Text(month.days.first.map { tr("{} {} هـ", model.monthName($0), WaqarArabic.digits(month.year)) } ?? "")
                     .font(.title3.weight(.bold))
                     .accessibilityIdentifier("calendar.month")
-                Text(model.gregorianMonths(month))
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
+                if isAway {
+                    Button { show(0, nil) } label: {
+                        Text(tr("عودة لليوم"))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color(hex: 0xF3D999))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 3)
+                            .background(P.onHero.opacity(0.16), in: Capsule())
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("calendar.today")
+                } else {
+                    Text(model.gregorianMonths(month))
+                        .font(.caption)
+                        .opacity(0.86)
+                }
             }
-            Spacer(minLength: 8)
-            arrow("chevron.left", label: "الشهر التالي") { offset += 1; selected = nil }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            arrow("chevron.forward", label: tr("الشهر التالي")) { move(1) }
         }
+        .foregroundStyle(P.onHero)
+        .padding(.horizontal, 12)
+        .padding(.top, 14)
+        .padding(.bottom, 22)
+        .background(
+            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom),
+            in: UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
+                                       topTrailingRadius: 22, style: .continuous))
+        .overlay(alignment: .bottom) { wire }
+        .shadow(color: Color(hex: 0x173B32).opacity(0.25), radius: 6, y: 3)
+        .zIndex(2)
+    }
+
+    private var wire: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<14, id: \.self) { index in
+                if index > 0 { Spacer(minLength: 0) }
+                Capsule()
+                    .fill(LinearGradient(colors: [Color(hex: 0x7F796C), Color(hex: 0xF6F1E6), Color(hex: 0x8A8375)],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 7, height: 24)
+                    .shadow(color: .black.opacity(0.22), radius: 1, y: 1)
+            }
+        }
+        .padding(.horizontal, 16)
+        .offset(y: 11)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func arrow(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(P.accent)
                 .frame(width: 44, height: 44)
-                .background(P.card, in: Circle())
-                .overlay(Circle().stroke(P.track))
+                .background(P.onHero.opacity(0.14), in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
 
-    private func grid(_ model: WaqarHijriCalendar, _ month: WaqarHijriCalendar.Month, today: WaqarHijriCalendar.Day) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-        return VStack(spacing: 6) {
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(Array(model.weekdayLetters.enumerated()), id: \.offset) { _, letter in
-                    Text(letter).font(.caption2).foregroundStyle(P.muted)
-                }
-                ForEach(0..<month.leadingBlanks, id: \.self) { _ in Color.clear.frame(height: 50) }
-                ForEach(month.days) { day in dayCell(model, day, isToday: day == today) }
-            }
-            HStack(spacing: 14) {
-                legend(P.accent, "اليوم")
-                legend(P.gold, "مناسبة")
-                legend(P.goldSoft, "الأيام البيض")
-            }
-            .font(.caption2)
-            .foregroundStyle(P.muted)
-            .accessibilityHidden(true)
+    /// The sheets still under this one.
+    private var thickness: some View {
+        let edge = UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous)
+        return ZStack(alignment: .bottom) {
+            edge.fill(Color(hex: 0xE9E0CB)).frame(height: 40).padding(.horizontal, 12)
+                .shadow(color: Self.warmShade.opacity(0.12), radius: 8, y: 6)
+            edge.fill(Color(hex: 0xF1EADA)).frame(height: 40).padding(.horizontal, 6).padding(.bottom, 5)
         }
-        .padding(10)
-        .waqarHorizonCard(radius: 22)
+        .accessibilityHidden(true)
     }
 
-    private func dayCell(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, isToday: Bool) -> some View {
-        let isSelected = selected == day
-        return Button { selected = isSelected ? nil : day } label: {
+    // MARK: - One month
+
+    /// Cream paper in every look (D31). Under the month is the chosen day: today, or the 1st of another month.
+    private func sheet(_ model: WaqarHijriCalendar, offset: Int, today: WaqarHijriCalendar.Day, pick: WaqarHijriCalendar.Day?) -> some View {
+        let month = model.month(containing: .now, offset: offset)
+        let day = pick ?? (offset == 0 ? today : month.days.first ?? today)
+        return VStack(spacing: 0) {
+            grid(model, month, today: today, pick: day)
+            Rectangle().fill(Self.rule).frame(height: 1).padding(.top, 8).padding(.bottom, 12)
+            dayInfo(model, day, today: today)
+        }
+        .foregroundStyle(P.ink)
+        .padding(.horizontal, 12)
+        .padding(.top, 24)
+        .padding(.bottom, 44)
+        .frame(maxWidth: .infinity)
+        .background(Self.paper, in: Self.sheetShape)
+        .overlay(alignment: .bottomTrailing) {
+            WaqarFoldedCorner()
+                .frame(width: 48, height: 48)
+                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: 20, style: .continuous))
+                .contentShape(Rectangle())
+                .onTapGesture { move(1) }
+                // The arrow above says the same, so the corner is silent.
+                .accessibilityHidden(true)
+        }
+        .shadow(color: Self.warmShade.opacity(0.10), radius: 8, y: 4)
+        .environment(\.colorScheme, .light)
+        .brightness(scheme == .dark ? -0.08 : 0)
+    }
+
+    private func grid(_ model: WaqarHijriCalendar, _ month: WaqarHijriCalendar.Month, today: WaqarHijriCalendar.Day,
+                      pick: WaqarHijriCalendar.Day) -> some View {
+        // Plain rows, not a lazy grid: a turning sheet is drawn whole from its first frame.
+        let cells: [WaqarHijriCalendar.Day?] = Array(repeating: nil, count: month.leadingBlanks) + month.days
+        let weeks = stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<min($0 + 7, cells.count)]) }
+        return VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                ForEach(Array(model.weekdayLetters.enumerated()), id: \.offset) { _, letter in
+                    Text(letter).font(.caption2).foregroundStyle(P.muted).frame(maxWidth: .infinity)
+                }
+            }
+            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+                HStack(spacing: 4) {
+                    ForEach(0..<7, id: \.self) { index in
+                        if index < week.count, let day = week[index] {
+                            dayCell(model, day, isToday: day == today, isPicked: day == pick && day != today)
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity).frame(height: 50)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func dayCell(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, isToday: Bool, isPicked: Bool) -> some View {
+        Button { selected = day } label: {
             VStack(spacing: 1) {
                 Text(WaqarArabic.digits(day.day)).font(.subheadline.weight(.bold))
                 Text(WaqarArabic.digits(day.gregorianDay)).font(.system(size: 10))
@@ -248,73 +407,158 @@ struct WaqarHijriCalendarView: View {
             .background(isToday ? P.accent : (day.isWhiteDay ? P.goldSoft : Color.clear),
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(P.accent, lineWidth: isSelected ? 2 : 0))
+                .strokeBorder(P.accent, lineWidth: isPicked ? 2 : 0))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.fullText(day))
-        .accessibilityValue([day.occasion, day.isWhiteDay ? "من الأيام البيض" : nil, isToday ? "اليوم" : nil]
-            .compactMap { $0 }.joined(separator: "، "))
-    }
-
-    private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 4) { Circle().fill(color).frame(width: 9, height: 9); Text(text) }
+        .accessibilityValue([day.occasion, day.isWhiteDay ? tr("من الأيام البيض") : nil, isToday ? tr("اليوم") : nil]
+            .compactMap { $0 }.joined(separator: tr("، ")))
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 
     private func dayInfo(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, today: WaqarHijriCalendar.Day) -> some View {
         let away = model.calendar.dateComponents([.day], from: today.date, to: day.date).day ?? 0
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(model.fullText(day)).font(.headline)
-            Text(model.gregorianText(day.date)).font(.subheadline).foregroundStyle(P.muted)
-            if let occasion = day.occasion {
-                Label(occasion, systemImage: "sparkles").font(.subheadline.weight(.semibold)).foregroundStyle(P.gold)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.fullText(day)).font(.callout.weight(.bold))
+                Text(model.gregorianText(day.date)).font(.footnote).foregroundStyle(P.muted)
+                if let note = day.occasion ?? (day.isWhiteDay ? tr("من الأيام البيض") : nil) {
+                    Text(note).font(.footnote.weight(.bold)).foregroundStyle(P.goldInk)
+                }
             }
-            if day.isWhiteDay {
-                Text("من الأيام البيض").font(.subheadline).foregroundStyle(P.muted)
-            }
-            if away != 0 {
-                Text(away > 0 ? WaqarHijriCalendar.distance(away) : "قبل \(WaqarArabic.digits(-away)) يومًا")
-                    .font(.footnote).foregroundStyle(P.muted)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(away >= 0 ? WaqarHijriCalendar.distance(away) : tr("قبل {}", WaqarArabic.days(-away)))
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(P.goldInk)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 4)
+                .background(P.goldSoft, in: Capsule())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .waqarHorizonCard(radius: 22)
+        .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
     }
 
-    private func upcoming(_ model: WaqarHijriCalendar) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("المناسبات القادمة").font(.headline).padding(.horizontal, 4)
+    // MARK: - Occasions
+
+    /// The occasions ahead as small sheets of their own; a tap opens the month of one.
+    private func upcoming(_ model: WaqarHijriCalendar, today: WaqarHijriCalendar.Day,
+                          open: @escaping (WaqarHijriCalendar.Day) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(tr("المناسبات القادمة")).font(.headline).padding(.horizontal, 18)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("calendar.upcoming")
-            VStack(spacing: 0) {
-                ForEach(Array(model.upcomingOccasions(from: .now).enumerated()), id: \.offset) { index, item in
-                    if index > 0 { Divider().padding(.leading, 16) }
-                    HStack(spacing: 12) {
-                        VStack(spacing: 0) {
-                            Text(WaqarArabic.digits(item.day.day)).font(.title3.weight(.bold)).foregroundStyle(P.accent)
-                            Text(model.monthName(item.day)).font(.caption2).foregroundStyle(P.muted)
-                        }
-                        .frame(width: 64)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.day.occasion ?? "").font(.subheadline.weight(.semibold))
-                            Text("\(model.weekdayName(item.day.date)) · \(model.gregorianText(item.day.date))")
-                                .font(.caption).foregroundStyle(P.muted)
-                        }
-                        Spacer(minLength: 6)
-                        Text(WaqarHijriCalendar.distance(item.daysAway))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(P.goldInk)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(P.goldSoft, in: Capsule())
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Array(model.upcomingOccasions(from: .now).enumerated()), id: \.offset) { _, item in
+                        Button { open(item.day) } label: { occasionCard(model, item.day, away: item.daysAway) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel([item.day.occasion ?? "", model.fullText(item.day), model.gregorianText(item.day.date),
+                                                 WaqarHijriCalendar.distance(item.daysAway)].joined(separator: tr("، ")))
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .accessibilityElement(children: .combine)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
             }
-            .waqarHorizonCard(radius: 22)
+            .scrollClipDisabled()
         }
+    }
+
+    private func occasionCard(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day, away: Int) -> some View {
+        VStack(spacing: 0) {
+            Text(model.monthName(day))
+                .font(.footnote.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(P.onHero)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom))
+            Text(WaqarArabic.digits(day.day))
+                .font(.system(size: 34, weight: .bold))
+                .padding(.top, 4)
+            Text(shortOccasion(model, day))
+                .font(.footnote.weight(.bold))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 6)
+            Spacer(minLength: 2)
+            Text(WaqarHijriCalendar.distance(away))
+                .font(.footnote.weight(.bold))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(P.goldInk)
+                .padding(.horizontal, 6)
+                .padding(.bottom, 11)
+        }
+        .foregroundStyle(P.ink)
+        .frame(width: min(cardWidth, 190))
+        .frame(maxHeight: .infinity)
+        .background(Self.paper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .shadow(color: Self.warmShade.opacity(0.16), radius: 5, y: 3)
+        .contentShape(Rectangle())
+        .environment(\.colorScheme, .light)
+    }
+
+    /// The month stands above it, so «بداية شهر رمضان» is only «رمضان».
+    private func shortOccasion(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day) -> String {
+        switch day.month * 100 + day.day {
+        case 901: return model.monthName(day)
+        case 101: return tr("رأس السنة")
+        default: return day.occasion ?? ""
+        }
+    }
+}
+
+/// A sheet that lifts over the wire at its top, or comes down again, once, as soon as it appears.
+private struct WaqarTurningSheet<Content: View>: View {
+    let lifts: Bool
+    let shape: UnevenRoundedRectangle
+    let done: () -> Void
+    let content: Content
+    /// 0 lies flat, 1 stands on its edge.
+    @State private var turned: Double
+
+    init(lifts: Bool, shape: UnevenRoundedRectangle, done: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.lifts = lifts
+        self.shape = shape
+        self.done = done
+        self.content = content()
+        _turned = State(initialValue: lifts ? 0 : 1)
+    }
+
+    var body: some View {
+        content
+            .overlay(shape.fill(Color.black).opacity(0.22 * turned))
+            .rotation3DEffect(.degrees(90 * turned), axis: (x: 1, y: 0, z: 0), anchor: .top, perspective: 0.35)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 0.55)) { turned = lifts ? 1 : 0 } completion: { done() }
+            }
+    }
+}
+
+/// The corner folded up where the next page is, with a glimpse of the sheet under it. Drawn for a corner
+/// at the left; a language read from left to right mirrors it.
+private struct WaqarFoldedCorner: View {
+    var body: some View {
+        Canvas { context, size in
+            let s = size.width
+            let middle = CGPoint(x: s / 2, y: s / 2)
+            let under = Path { $0.move(to: .zero); $0.addLine(to: CGPoint(x: s, y: s)); $0.addLine(to: CGPoint(x: 0, y: s)); $0.closeSubpath() }
+            context.fill(under, with: .linearGradient(
+                Gradient(stops: [.init(color: Color(hex: 0xA8966F), location: 0), .init(color: Color(hex: 0xE4D9C1), location: 0.22),
+                                 .init(color: Color(hex: 0xEFE7D5), location: 1)]),
+                startPoint: middle, endPoint: CGPoint(x: 0, y: s)))
+            let fold = Path { $0.move(to: .zero); $0.addLine(to: CGPoint(x: s, y: 0)); $0.addLine(to: CGPoint(x: s, y: s)); $0.closeSubpath() }
+            context.fill(fold, with: .linearGradient(
+                Gradient(stops: [.init(color: Color(hex: 0xE2D5B8), location: 0), .init(color: Color(hex: 0xFFFEFA), location: 0.55),
+                                 .init(color: Color(hex: 0xF3EBDA), location: 1)]),
+                startPoint: middle, endPoint: CGPoint(x: s, y: 0)))
+            let edge = Path { $0.move(to: .zero); $0.addLine(to: CGPoint(x: s, y: 0)); $0.addLine(to: CGPoint(x: s, y: s)) }
+            context.stroke(edge, with: .color(Color(hex: 0x3C280A).opacity(0.10)), lineWidth: 1)
+        }
+        .scaleEffect(x: WaqarWords.isRightToLeft ? 1 : -1, y: 1)
+        // The drawing is turned by hand above, never a second time by the screen's direction.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }

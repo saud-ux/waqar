@@ -67,6 +67,7 @@ import com.saudux.waqar.core.HighLatitude
 import com.saudux.waqar.core.MethodPolicy
 import com.saudux.waqar.core.MethodResolution
 import com.saudux.waqar.core.MethodResolution.Source
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.PrimaryButton
@@ -80,9 +81,13 @@ import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
 /** The three lists that open over «إعدادات متقدمة», as the iPhone's pickers do. */
-private enum class Choice(val title: String) { METHOD("طريقة الحساب"), ASR("حساب وقت العصر"), HIGH_LATITUDE("خطوط العرض العليا") }
+private enum class Choice(private val arabic: String) {
+    METHOD("طريقة الحساب"), ASR("حساب وقت العصر"), HIGH_LATITUDE("خطوط العرض العليا");
 
-private const val AUTOMATIC_METHOD = "تلقائي (أم القرى داخل المملكة)"
+    val title get() = tr(arabic)
+}
+
+private val AUTOMATIC_METHOD: String get() = tr("تلقائي (أم القرى داخل المملكة)")
 
 @Composable
 fun PrayerAdvancedScreen() {
@@ -108,8 +113,8 @@ fun PrayerAdvancedScreen() {
                     choice.title, listOf(null to AUTOMATIC_METHOD) + CalcMethod.entries.map { it to methodLabel(it, session) },
                     session.calculation.method, close, session::setCalculationMethod,
                 )
-                Choice.ASR -> ChoicePage(choice.title, AsrMethod.entries.map { it to it.arabicName }, session.calculation.asr, close, session::setAsrMethod)
-                Choice.HIGH_LATITUDE -> ChoicePage(choice.title, HighLatitude.entries.map { it to it.arabicName }, session.calculation.highLatitude, close, session::setHighLatitude)
+                Choice.ASR -> ChoicePage(choice.title, AsrMethod.entries.map { it to it.title }, session.calculation.asr, close, session::setAsrMethod)
+                Choice.HIGH_LATITUDE -> ChoicePage(choice.title, HighLatitude.entries.map { it to it.title }, session.calculation.highLatitude, close, session::setHighLatitude)
             }
         }
     }
@@ -119,34 +124,34 @@ fun PrayerAdvancedScreen() {
 private fun AdvancedPage(session: WaqarSession, onOpen: (Choice) -> Unit) {
     val router = LocalRouter.current
     val settings = session.calculation
-    WaqarPage("إعدادات متقدمة") {
-        InfoPanel("إعدادات متقدمة", "اختر طريقة حساب المواقيت ووقت العصر، وخصّص الحساب في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة.", Icons.Rounded.Tune)
+    WaqarPage(tr("إعدادات متقدمة")) {
+        InfoPanel(tr("إعدادات متقدمة"), tr("اختر طريقة حساب المواقيت ووقت العصر، وخصّص الحساب في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة."), Icons.Rounded.Tune)
 
-        Heading("طريقة حساب المواقيت")
+        Heading(tr("طريقة حساب المواقيت"))
         Card(20.dp) {
             ChoiceRow(Icons.Rounded.Tune, Choice.METHOD.title, settings.method?.let { methodLabel(it, session) } ?: AUTOMATIC_METHOD) { onOpen(Choice.METHOD) }
             HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = WaqarPalette.sand.copy(alpha = 0.35f))
-            ChoiceRow(Icons.Rounded.WbSunny, Choice.ASR.title, settings.asr.arabicName) { onOpen(Choice.ASR) }
+            ChoiceRow(Icons.Rounded.WbSunny, Choice.ASR.title, settings.asr.title) { onOpen(Choice.ASR) }
         }
         Text(methodExplanation(session.method), style = Type.caption, color = WaqarPalette.muted)
 
-        Heading("حساب الفجر والعشاء")
+        Heading(tr("حساب الفجر والعشاء"))
         Card(19.dp) {
-            ChoiceRow(Icons.Rounded.Public, Choice.HIGH_LATITUDE.title, settings.highLatitude.arabicName) { onOpen(Choice.HIGH_LATITUDE) }
+            ChoiceRow(Icons.Rounded.Public, Choice.HIGH_LATITUDE.title, settings.highLatitude.title) { onOpen(Choice.HIGH_LATITUDE) }
             // This method has its own rule for each season and ignores the choice above, so the page says so.
             val ownRule = (session.method as? MethodResolution.Resolved)?.method == CalcMethod.MOONSIGHTING_COMMITTEE
             Text(
-                if (ownRule) "طريقة لجنة رؤية الهلال لها تقديرها الخاص للفجر والعشاء حسب الفصل، فلا يغيّرها هذا الخيار."
-                else "يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة.",
+                if (ownRule) tr("طريقة لجنة رؤية الهلال لها تقديرها الخاص للفجر والعشاء حسب الفصل، فلا يغيّرها هذا الخيار.")
+                else tr("يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة."),
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), style = Type.caption, color = WaqarPalette.muted,
             )
         }
-        if (session.highLatitudeApproximation) InfoPanel("حساب تقريبي مستخدم اليوم", "الفجر أو العشاء مقدّر بسبب خط العرض الحالي؛ راجع الطريقة المستخدمة.")
-        if (session.ramadanIshaRule) InfoPanel("قاعدة العشاء في رمضان", "طبّقت طريقة الحساب المختارة قاعدتها الخاصة للعشاء في رمضان.")
+        if (session.highLatitudeApproximation) InfoPanel(tr("حساب تقريبي مستخدم اليوم"), tr("الفجر أو العشاء مقدّر بسبب خط العرض الحالي؛ راجع الطريقة المستخدمة."))
+        if (session.ramadanIshaRule) InfoPanel(tr("قاعدة العشاء في رمضان"), tr("طبّقت طريقة الحساب المختارة قاعدتها الخاصة للعشاء في رمضان."))
 
-        Heading("إقامة الصلاة")
-        RouteRow("مواعيد الإقامة", "اضبط موعدًا مستقلًا لكل صلاة حسب مسجدك", Icons.Rounded.AccountBalance) { router.push(Screen.IqamaSettings) }
-        InfoPanel("تنبيه مهم", "لا يفترض وقار توقيت الإقامة لأي مسجد. تبقى جميع قواعد الإقامة غير مفعّلة حتى تضبطها بنفسك.", Icons.Rounded.ErrorOutline)
+        Heading(tr("إقامة الصلاة"))
+        RouteRow(tr("مواعيد الإقامة"), tr("اضبط موعدًا مستقلًا لكل صلاة حسب مسجدك"), Icons.Rounded.AccountBalance) { router.push(Screen.IqamaSettings) }
+        InfoPanel(tr("تنبيه مهم"), tr("لا يفترض وقار توقيت الإقامة لأي مسجد. تبقى جميع قواعد الإقامة غير مفعّلة حتى تضبطها بنفسك."), Icons.Rounded.ErrorOutline)
     }
 }
 
@@ -155,20 +160,20 @@ private fun methodLabel(method: CalcMethod, session: WaqarSession): String {
     // A NeedsUserChoice with no suggestion stays without one, as on the iPhone.
     val resolution = session.method
     val suggested = if (resolution is MethodResolution.NeedsUserChoice) resolution.suggested else MethodPolicy.suggested(country)
-    return if (method == suggested && country?.uppercase() != "SA") method.arabicName + " — مقترحة لبلدك" else method.arabicName
+    return if (method == suggested && country?.uppercase() != "SA") tr("{} — مقترحة لبلدك", method.title) else method.title
 }
 
 private fun methodExplanation(resolution: MethodResolution): String = when (resolution) {
     is MethodResolution.Resolved -> {
-        val name = resolution.method.arabicName
+        val name = resolution.method.title
         when (resolution.source) {
-            Source.SAUDI_DEFAULT -> "داخل المملكة تُستخدم $name تلقائيًا، ويمكنك تغييرها."
-            Source.USER_CHOICE -> "الطريقة المحفوظة: $name."
-            Source.MOROCCO_DEFAULT -> "داخل المغرب تُستخدم طريقة $name تلقائيًا، ويمكنك تغييرها."
-            Source.UK_DEFAULT -> "داخل المملكة المتحدة تُستخدم طريقة $name تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها."
+            Source.SAUDI_DEFAULT -> tr("داخل المملكة تُستخدم {} تلقائيًا، ويمكنك تغييرها.", name)
+            Source.USER_CHOICE -> tr("الطريقة المحفوظة: {}.", name)
+            Source.MOROCCO_DEFAULT -> tr("داخل المغرب تُستخدم طريقة {} تلقائيًا، ويمكنك تغييرها.", name)
+            Source.UK_DEFAULT -> tr("داخل المملكة المتحدة تُستخدم طريقة {} تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها.", name)
         }
     }
-    is MethodResolution.NeedsUserChoice -> "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
+    is MethodResolution.NeedsUserChoice -> tr("خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك.")
 }
 
 /** One list of choices; a tap saves and goes back. */
@@ -246,15 +251,15 @@ private fun InfoPanel(title: String, body: String, icon: ImageVector = Icons.Rou
 @Composable
 fun FocusGuideScreen() {
     val context = LocalContext.current
-    WaqarPage("وضع عدم الإزعاج") {
-        InfoPanel("الهدوء وقت الصلاة", "يمكنك استخدام وضع «عدم الإزعاج» في جوالك لتقليل الإشعارات غير الضرورية أثناء الصلاة.", Icons.Rounded.NightsStay)
+    WaqarPage(tr("وضع عدم الإزعاج")) {
+        InfoPanel(tr("الهدوء وقت الصلاة"), tr("يمكنك استخدام وضع «عدم الإزعاج» في جوالك لتقليل الإشعارات غير الضرورية أثناء الصلاة."), Icons.Rounded.NightsStay)
         WaqarSurface {
             Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-                Heading("ضبط «عدم الإزعاج» في أندرويد")
+                Heading(tr("ضبط «عدم الإزعاج» في أندرويد"))
                 listOf(
-                    "افتح الإعدادات في جوالك، ثم «عدم الإزعاج».",
-                    "أنشئ جدولًا أو وضعًا مخصصًا للصلاة وحدد التطبيقات المسموح بها.",
-                    "اضبط تشغيله من إعدادات الجوال حسب ما يناسبك.",
+                    tr("افتح الإعدادات في جوالك، ثم «عدم الإزعاج»."),
+                    tr("أنشئ جدولًا أو وضعًا مخصصًا للصلاة وحدد التطبيقات المسموح بها."),
+                    tr("اضبط تشغيله من إعدادات الجوال حسب ما يناسبك."),
                 ).forEachIndexed { index, step ->
                     Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.size(22.dp).border(1.5.dp, WaqarPalette.muted, CircleShape), Alignment.Center) {
@@ -263,11 +268,11 @@ fun FocusGuideScreen() {
                         Text(step, Modifier.weight(1f), style = Type.subheadline, color = WaqarPalette.muted)
                     }
                 }
-                PrimaryButton("فتح إعدادات «عدم الإزعاج»", Modifier.fillMaxWidth(), icon = Icons.Rounded.Settings) { openDoNotDisturb(context) }
+                PrimaryButton(tr("فتح إعدادات «عدم الإزعاج»"), Modifier.fillMaxWidth(), icon = Icons.Rounded.Settings) { openDoNotDisturb(context) }
             }
         }
-        InfoPanel("الأذان أثناء «عدم الإزعاج»", "قد لا تسمع أذان وقار وتنبيهاته إذا كان «عدم الإزعاج» شغّالًا، إلا إذا أضفت وقار إلى التطبيقات المسموح بها.")
-        InfoPanel("لا يوجد تبديل وهمي", "وقار لا يشغّل وضع «عدم الإزعاج» في جوالك ولا يوقفه، ولا يطلب صلاحية ذلك. الإرشادات هنا فقط.", Icons.Rounded.PanTool)
+        InfoPanel(tr("الأذان أثناء «عدم الإزعاج»"), tr("قد لا تسمع أذان وقار وتنبيهاته إذا كان «عدم الإزعاج» شغّالًا، إلا إذا أضفت وقار إلى التطبيقات المسموح بها."))
+        InfoPanel(tr("لا يوجد تبديل وهمي"), tr("وقار لا يشغّل وضع «عدم الإزعاج» في جوالك ولا يوقفه، ولا يطلب صلاحية ذلك. الإرشادات هنا فقط."), Icons.Rounded.PanTool)
     }
 }
 

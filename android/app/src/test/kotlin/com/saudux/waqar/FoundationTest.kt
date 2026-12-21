@@ -105,7 +105,7 @@ class FoundationTest : Shots() {
         fun query() = compose.onNode(hasSetTextAction())
         compose.runOnIdle { router.open(WaqarTab.QURAN, Screen.QuranSearch) }
         query().performTextInput("الرحمن"); query().assertTextContains("الرحمن")
-        compose.runOnIdle { router.push(Screen.QuranIndex) }
+        compose.runOnIdle { router.push(Screen.Reciters) }
         compose.runOnIdle { router.back() }
         query().assertTextContains("الرحمن")
         compose.runOnIdle { router.back() }

@@ -4,7 +4,6 @@
     <group android:pivotX="0" android:pivotY="0" android:scaleX="0.0715" android:scaleY="0.0715" android:translateX="17.39" android:translateY="18.54">
         <path android:pathData="M218,812L218,520Q218,336 512,165Q806,336 806,520L806,812" android:strokeColor="#FFFFFF" android:strokeWidth="40" android:strokeLineJoin="round" android:strokeLineCap="round" />
         <path android:pathData="M327,813L327,558Q327,433 512,328Q697,433 697,558L697,813" android:strokeColor="#FFFFFF" android:strokeWidth="31" android:strokeLineJoin="round" android:strokeLineCap="round" />
-        <path android:pathData="M512,466L563,518L512,570L461,518Z" android:fillColor="#FFFFFF" />
         <path android:pathData="M300,840Q512,810 723,840" android:strokeColor="#FFFFFF" android:strokeAlpha="0.86" android:strokeWidth="17" android:strokeLineCap="round" />
     </group>
 </vector>

@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,7 +49,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,8 +62,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.Arabic
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import java.time.Instant
 import kotlinx.coroutines.delay
 
@@ -91,13 +98,26 @@ fun WaqarTopBar(
 ) {
     Box(modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 52.dp).padding(horizontal = 4.dp)) {
         if (onBack != null) IconButton(onBack, Modifier.align(Alignment.CenterStart)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "رجوع", tint = tint)
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع"), tint = tint)
         }
         Text(title, Modifier.align(Alignment.Center).padding(horizontal = 60.dp).semantics { heading() },
             style = Type.headline, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = actions)
     }
 }
+
+/** A pair of arrows points where reading comes from and where it goes: right and left in Arabic. */
+internal val backChevron: ImageVector get() = if (Words.language.isRtl) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft
+internal val aheadChevron: ImageVector get() = if (Words.language.isRtl) Icons.Rounded.ChevronLeft else Icons.Rounded.ChevronRight
+
+/** A drag to the right goes ahead, like a page of an Arabic book (1), or back in a language read from the left (-1). */
+internal val rightwards: Int get() = if (Words.language.isRtl) 1 else -1
+
+/** The side where a line of the language on screen begins, whatever is typed on it. */
+internal val readingSide: TextAlign get() = if (Words.language.isRtl) TextAlign.Right else TextAlign.Left
+
+/** For a drawing made for Arabic, from the right: the same one from the left for the other languages. */
+internal fun DrawScope.fromReadingSide(draw: DrawScope.() -> Unit) = scale(if (layoutDirection == LayoutDirection.Rtl) 1f else -1f, 1f, block = draw)
 
 /** `WaqarSurface`: the bordered card of settings-style pages. */
 @Composable
@@ -178,7 +198,7 @@ fun ConfirmDialog(title: String, confirm: String, message: String? = null, destr
                 Text(confirm, style = Type.subheadline.bold(), color = if (destructive) adaptive(0xA8402F, 0xE8907F) else Horizon.accent)
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text("إلغاء", style = Type.subheadline, color = Horizon.muted) } },
+        dismissButton = { TextButton(onDismiss) { Text(tr("إلغاء"), style = Type.subheadline, color = Horizon.muted) } },
         containerColor = Horizon.card,
     )
 

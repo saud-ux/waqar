@@ -2,6 +2,7 @@ import SwiftUI
 import WaqarAdhkarCore
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// Ramadan (D30, 2026-11-03): owner's choice from the [Ramadan demo](https://claude.ai/artifact/LLefpuPA2NGsm1omaqKvci).
 /// Home turns into Ramadan mode during the Hijri month (option د), and «المزيد ← رمضان» opens the
@@ -21,15 +22,15 @@ enum WaqarRamadan {
 
         var title: String {
             switch kind {
-            case .suhoor: return "وقت السحور"
-            case .fasting: return "صائم"
-            case .afterIftar: return "بعد الإفطار"
+            case .suhoor: return tr("وقت السحور")
+            case .fasting: return tr("صائم")
+            case .afterIftar: return tr("بعد الإفطار")
             }
         }
         var countdownLabel: String {
             switch kind {
-            case .fasting: return "يبقى على الإفطار"
-            case .suhoor, .afterIftar: return "يبقى على أذان الفجر (نهاية السحور)"
+            case .fasting: return tr("يبقى على الإفطار")
+            case .suhoor, .afterIftar: return tr("يبقى على أذان الفجر (نهاية السحور)")
             }
         }
     }

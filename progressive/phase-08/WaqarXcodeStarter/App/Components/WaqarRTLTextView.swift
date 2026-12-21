@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarWords
 
 /// A multi-line text box that stays right-aligned and right-to-left whatever the keyboard
 /// language, like `WaqarRTLTextField` (SwiftUI's editors follow the keyboard for alignment).
@@ -13,8 +14,8 @@ struct WaqarRTLTextView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
-        view.textAlignment = .right
-        view.semanticContentAttribute = .forceRightToLeft
+        view.textAlignment = WaqarWords.isRightToLeft ? .right : .left
+        view.semanticContentAttribute = WaqarWords.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
         view.backgroundColor = .clear
         view.adjustsFontForContentSizeCategory = true
         view.font = UIFont.preferredFont(forTextStyle: .body)

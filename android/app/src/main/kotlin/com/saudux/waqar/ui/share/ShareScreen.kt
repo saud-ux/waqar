@@ -1,41 +1,49 @@
 package com.saudux.waqar.ui.share
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -44,18 +52,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,18 +78,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -86,72 +91,96 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.DailyContent
-import com.saudux.waqar.core.RecentShare
 import com.saudux.waqar.core.RecentShares
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareItem
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.RemoteBackgrounds
 import com.saudux.waqar.ui.Horizon
+import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
-import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
-import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.rememberAssetImage
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Instant
 import kotlin.math.abs
+import kotlin.math.absoluteValue
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class Panel(val title: String) { TEMPLATE("القالب"), TEXT("النص"), FONT("الخط"), RECENT("الأخيرة") }
-
 /** What the user is doing on the page. It lasts for one visit, also while another tab is open. */
-internal class SharePage(val startKind: ShareKind, val startPinned: ShareItem?, group: TemplateGroup) {
+internal class SharePage(val startKind: ShareKind, val startPinned: ShareItem?) {
     var kind by mutableStateOf(startKind); private set
-    var offset by mutableIntStateOf(0); private set
-    /** A text chosen elsewhere (the dhikr on the adhkar page), shown until another text is picked. */
-    var pinned by mutableStateOf(startPinned); private set
-    /** The panel's place in the row. The template is what the owner cares about most (D107), so it opens first. */
-    var panel by mutableIntStateOf(0)
-    var group by mutableStateOf(group)
+    /** The text's place in the strip of [kind]; null until one is chosen, which is the text of the day. */
+    var index by mutableStateOf<Int?>(null); private set
+    /** A text that is not in the app's own lists, from the adhkar page or «الأخيرة» (D112): the first in the strip of [extraKind]. */
+    var extra by mutableStateOf<ShareItem?>(null); private set
+    private var extraKind by mutableStateOf(startKind)
     /** The text's place on the card (D143). */
     var shift by mutableFloatStateOf(0f)
-    val scroll = ScrollState(0)
-    /** The card has scrolled up, so the share buttons fold into one button (D172). */
-    var cardAway by mutableStateOf(false)
-    /** The folded button was tapped, so the share buttons show again until one is used. */
-    var peek by mutableStateOf(false)
+    /** The text was dragged once, so the words that explain it are not needed any more. */
+    var dragged by mutableStateOf(false)
+    /** «الخط والشعار» is open in place of the lists and the share buttons. */
+    var tools by mutableStateOf(false)
+    /** The strip shows the last shared cards instead of the texts (D109). */
+    var recent by mutableStateOf(false)
 
-    fun step(by: Int) { offset += by; pinned = null }
-    fun choose(new: ShareKind) { if (new != kind) show(new) }
-    fun show(new: ShareKind, at: Int = 0, text: ShareItem? = null) { kind = new; offset = at; pinned = text }
+    fun strip(texts: List<ShareItem>): List<ShareItem> {
+        val first = extra?.takeIf { extraKind == kind } ?: return texts
+        return listOf(first) + texts.filter { it != first }
+    }
+    fun choose(new: ShareKind) {
+        recent = false
+        if (new != kind) { kind = new; index = null; shift = 0f }
+    }
+    fun pick(at: Int) { index = at; shift = 0f }
+    /**
+     * Shows [item], which joins the strip when [texts] does not have it. A text handed in when the page opens
+     * (any dhikr from the adhkar page, D224) always comes [first] in its strip.
+     */
+    fun show(new: ShareKind, item: ShareItem, texts: List<ShareItem>, first: Boolean = false) {
+        kind = new
+        recent = false
+        if (first || item !in texts) { extra = item; extraKind = new }
+        pick(strip(texts).indexOf(item))
+    }
 }
 
 /** Kept while the page is still open in «المزيد» behind another tab. */
 private var openPage: SharePage? = null
 
-/** The spring of folding and unfolding the share buttons. */
-private fun <T> fold() = spring<T>(dampingRatio = 0.78f, stiffness = 195f)
+private fun <T> glide(): FiniteAnimationSpec<T> = tween(280, easing = CubicBezierEasing(0.2f, 0.8f, 0.3f, 1f))
 
 /**
- * «بطاقات للمشاركة» (D101, D106): a large card, one panel under it at a time, and the share buttons at the
- * bottom while the card is in sight; they fold into one «مشاركة» in the card's colour once it scrolls up (D172).
+ * «بطاقات للمشاركة» (D101, D224): the kinds, every text of the kind in full, the card on its backgrounds, and the
+ * share buttons, always in reach. «الخط والشعار» takes the place of the lists and the buttons, so nothing covers the card.
  */
 @Composable
 fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
@@ -163,89 +192,79 @@ fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
     val templates = remember(RemoteBackgrounds.revision) { ShareTemplates.available(context) }
     LaunchedEffect(Unit) { RemoteBackgrounds.refresh(context) }
     val template = templates.firstOrNull { it.id == prefs.shareTemplate.value } ?: templates.first()
-    val font = ShareFont.of(prefs.shareFont.value)
-    val page = remember {
-        openPage?.takeIf { it.startKind == kind && it.startPinned === pinned } ?: SharePage(kind, pinned, template.group)
-    }
-    DisposableEffect(page) {
-        onDispose { openPage = page.takeIf { router.stack(WaqarTab.MORE).lastOrNull() is Screen.Share } }
-    }
 
     val texts = remember {
         val quran = app.library.quran
         ShareKind.entries.associateWith { if (quran == null) emptyList() else ShareContent.items(it, quran, app.library.adhkar) }
     }
-    fun today(count: Int) = DailyContent.dayIndex(Instant.now(), app.session.zone).mod(count)
-    val items = texts.getValue(page.kind)
-    val position = if (items.isEmpty()) 0 else (today(items.size) + page.offset).mod(items.size)
-    val item = page.pinned ?: items.getOrNull(position)
+    val page = remember {
+        openPage?.takeIf { it.startKind == kind && it.startPinned === pinned }
+            ?: SharePage(kind, pinned).apply { pinned?.let { show(kind, it, texts.getValue(kind), first = true) } }
+    }
+    DisposableEffect(page) {
+        onDispose { openPage = page.takeIf { router.stack(WaqarTab.MORE).lastOrNull() is Screen.Share } }
+    }
+    BackHandler(page.tools) { page.tools = false }
+
+    val own = texts.getValue(page.kind)
+    val strip = page.strip(own)
+    val at = page.index?.takeIf { it in strip.indices }
+        ?: (strip.size - own.size + DailyContent.dayIndex(Instant.now(), app.session.zone).mod(own.size.coerceAtLeast(1)))
+    val item = strip.getOrNull(at)
 
     Column(Modifier.fillMaxSize().background(Horizon.page)) {
-        WaqarTopBar("بطاقات للمشاركة")
+        WaqarTopBar(tr("بطاقات للمشاركة"))
         if (item == null) {
-            Text("المحتوى غير متاح الآن.", Modifier.fillMaxWidth().padding(vertical = 52.dp), style = Type.subheadline,
+            Text(tr("المحتوى غير متاح الآن."), Modifier.fillMaxWidth().padding(vertical = 52.dp), style = Type.subheadline,
                 color = Horizon.muted, textAlign = TextAlign.Center)
             return@Column
         }
-        val card = ShareCard(template, item, page.kind, font, prefs.shareLogo.value, prefs.shareName.value)
-        val folded = page.cardAway && !page.peek
-        val playing = app.listening.currentTrack != null
-        val tint = rememberShareTint(template)
-
-        // The player wins the place above the tab bar; the button then floats on the page instead.
-        DisposableEffect(folded, playing, card, tint) {
-            val accessory: (@Composable () -> Unit)? = if (folded && !playing) ({ FoldedAccessory(card, tint) { page.peek = true } }) else null
-            router.shareAccessory = accessory
-            onDispose { if (router.shareAccessory === accessory) router.shareAccessory = null }
-        }
+        val card = prefs.card(template, item, page.kind)
+        fun use(new: ShareTemplate) { if (new.id != prefs.shareTemplate.value) { prefs.shareTemplate.value = new.id; page.shift = 0f } }
+        val recent = remember(prefs.recentShares.value, templates) { rebuild(prefs, templates, texts) }
+        var notice by remember { mutableStateOf<String?>(null) }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            val density = LocalDensity.current
-            // The page always keeps the buttons' room, so folding them never moves it (D177).
-            var dockRoom by remember { mutableStateOf(104.dp) }
-            Column(
-                Modifier.fillMaxSize().verticalScroll(page.scroll).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp + dockRoom),
-                Arrangement.spacedBy(16.dp),
-            ) {
-                Preview(page, card)
-                BrandToggles(prefs)
-                val recent = remember(prefs.recentShares.value) { RecentShares.parse(prefs.recentShares.value) }
-                // «الأخيرة» appears once something has been shared.
-                val panels = if (recent.isEmpty()) Panel.entries - Panel.RECENT else Panel.entries
-                val panel = panels.getOrElse(page.panel) { Panel.TEMPLATE }
-                Segments(panels, panel, { it.title }) { page.panel = it.ordinal }
-                when (panel) {
-                    Panel.TEMPLATE -> TemplatePanel(page, templates, card) { prefs.shareTemplate.value = it.id }
-                    Panel.TEXT -> TextPanel(page, position, items.size)
-                    Panel.FONT -> FontPanel(item.isQuran, font) { prefs.shareFont.value = it.id }
-                    Panel.RECENT -> RecentPanel(recent, templates, texts, card) { old ->
-                        prefs.shareTemplate.value = old.template.id
-                        prefs.shareFont.value = old.font.id
-                        page.group = old.template.group
-                        val list = texts.getValue(old.kind)
-                        val index = list.indexOfFirst { it.id == old.item.id }
-                        if (index >= 0) page.show(old.kind, at = index - today(list.size)) else page.show(old.kind, text = old.item)
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val full = maxHeight
+                // Under this the lists and a card that can be read do not fit together, so the page scrolls.
+                val scrolls = !page.tools && full < 530.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+                val scroll = rememberScrollState()
+                Column(if (scrolls) Modifier.verticalScroll(scroll) else Modifier.fillMaxSize()) {
+                    Part(!page.tools) {
+                        Kinds(page, hasRecent = recent.isNotEmpty())
+                        if (page.recent && recent.isNotEmpty()) RecentStrip(recent) { old ->
+                            prefs.shareTemplate.value = old.template.id
+                            prefs.shareFont.value = old.font.id
+                            page.show(old.kind, old.item, texts.getValue(old.kind))
+                        } else TextStrip(page.kind, strip, at, page::pick)
                     }
+                    Cards(
+                        page, templates.filter { it.group == template.group }, card, ::use, { page.pick((at + it).mod(strip.size)) },
+                        if (scrolls) Modifier.height(330.dp) else Modifier.weight(1f),
+                    )
+                    Part(!page.tools) {
+                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                            GroupSwitch(template.group, Modifier.weight(1f)) { group ->
+                                if (group != template.group) templates.firstOrNull { it.group == group }?.let(::use)
+                            }
+                            ToolsButton { page.tools = true }
+                        }
+                        ShareDock(card, page, Modifier.navigationBarsPadding()) { notice = it }
+                    }
+                    Part(page.tools) { Tools(prefs, card, Modifier.heightIn(max = full - 200.dp)) { page.tools = false } }
                 }
             }
-            FoldWithScroll(page)
-
-            // While the buttons are open from the folded one, a tap on the page folds them.
-            if (page.peek && page.cardAway) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { page.peek = false } })
-            val corner = TransformOrigin(1f, 1f)
-            androidx.compose.animation.AnimatedVisibility(
-                folded && playing, Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 12.dp),
-                enter = scaleIn(fold(), 0.4f, corner) + fadeIn(), exit = scaleOut(fold(), 0.4f, corner) + fadeOut(),
-            ) { FloatingShareButton(card, tint) { page.peek = true } }
-            var notice by remember { mutableStateOf<String?>(null) }
-            androidx.compose.animation.AnimatedVisibility(
-                !folded, Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically(fold()) { it } + fadeIn(), exit = slideOutVertically(fold()) { it } + fadeOut(),
-            ) { ShareDock(card, page, Modifier.onSizeChanged { dockRoom = with(density) { it.height.toDp() } }) { notice = it } }
-            Notice(notice, Modifier.align(Alignment.BottomCenter).padding(bottom = 90.dp)) { notice = null }
+            Notice(notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) { notice = null }
         }
     }
 }
+
+/** A part of the page that gives its room to the card, or takes it, when «الخط والشعار» opens and closes. */
+@Composable
+private fun ColumnScope.Part(visible: Boolean, content: @Composable ColumnScope.() -> Unit) = AnimatedVisibility(
+    visible, enter = expandVertically(glide()) + fadeIn(tween(200)), exit = shrinkVertically(glide()) + fadeOut(tween(120)),
+) { Column(content = content) }
 
 @Composable
 private fun Notice(message: String?, modifier: Modifier, onEnd: () -> Unit) {
@@ -259,22 +278,110 @@ private fun Notice(message: String?, modifier: Modifier, onEnd: () -> Unit) {
     }
 }
 
-private val previewWidth = 196.dp
-private val previewHeight = previewWidth * 16 / 9
+// The texts
 
-/**
- * The buttons fold once a quarter of the card has scrolled up, and unfold only when it is back near the top,
- * so a small scroll never makes them flicker (D177).
- */
+/** One short word each, in the order of the approved design. */
+private val ShareKind.short get() = when (this) {
+    ShareKind.AYAH -> tr("آية")
+    ShareKind.FRIDAY -> tr("الجمعة")
+    else -> title
+}.replaceFirstChar(Char::uppercase)
+
 @Composable
-private fun FoldWithScroll(page: SharePage) {
+private fun Kinds(page: SharePage, hasRecent: Boolean) = Row(
+    Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp).selectableGroup(), Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+) {
+    listOf(ShareKind.AYAH, ShareKind.DUA, ShareKind.DHIKR, ShareKind.FRIDAY).forEach { kind ->
+        val on = kind == page.kind && !page.recent
+        Box(
+            Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).padding(vertical = 2.dp).clip(CircleShape)
+                .background(if (on) Horizon.accent else Horizon.card).selectable(on, role = Role.Tab) { page.choose(kind) }.padding(horizontal = 4.dp),
+            Alignment.Center,
+        ) { Text(kind.short, style = Type.subheadline.bold(), color = if (on) Horizon.onAccent else Horizon.ink, maxLines = 1) }
+    }
+    // «الأخيرة» appears once something has been shared (D109).
+    if (hasRecent) Box(
+        Modifier.size(48.dp).padding(2.dp).clip(CircleShape).background(if (page.recent) Horizon.accent else Horizon.card)
+            .selectable(page.recent, role = Role.Tab) { page.recent = true },
+        Alignment.Center,
+    ) { Icon(Icons.Rounded.History, tr("الأخيرة"), Modifier.size(21.dp), tint = if (page.recent) Horizon.onAccent else Horizon.muted) }
+}
+
+/** Nothing is ever cut: the tile is as wide as two lines of the text need. Quran text is in the mushaf's face only. */
+@Composable
+private fun TileWords(item: ShareItem) {
+    // In one paragraph: passages handed over from the adhkar page come on separate lines.
+    val text = remember(item) { item.text.replace('\n', ' ') }
+    val style = (if (item.isQuran) Type.mushaf(18).copy(lineHeight = 1.55.em) else Type.subheadline.copy(fontSize = 14.sp, lineHeight = 1.6.em)).copy(
+        textAlign = TextAlign.Center, platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    val measurer = rememberTextMeasurer(0)
     val density = LocalDensity.current
-    LaunchedEffect(page) {
-        val top = with(density) { 12.dp.toPx() }
-        val height = with(density) { previewHeight.toPx() }
-        snapshotFlow { (page.scroll.value - top) / height }.collect { gone ->
-            page.cardAway = if (page.cardAway) gone > 0.06f else gone > 0.25f
-            if (!page.cardAway) page.peek = false
+    val width = remember(text, density) {
+        val step = with(density) { 6.dp.roundToPx() }
+        var width = maxOf(with(density) { 92.dp.roundToPx() }, ceil(measurer.measure(text, style).size.width / 2f).toInt())
+        while (measurer.measure(text, style, constraints = Constraints(maxWidth = width)).lineCount > 2) width += step
+        with(density) { (width + 1).toDp() }
+    }
+    Text(text, Modifier.width(width), style = style, color = Horizon.ink)
+}
+
+/** The strip is for choosing, so its words grow only a little with the phone's text size and leave the room to the card. */
+@Composable
+private fun Strip(content: @Composable (height: Dp) -> Unit) {
+    val density = LocalDensity.current
+    val scale = density.fontScale.coerceAtMost(1.3f)
+    CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { content(74.dp * scale.coerceAtLeast(1f)) }
+}
+
+private val tile = RoundedCornerShape(16.dp)
+private val stripEdges = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
+
+/** Every text of the kind, on two lines each. */
+@Composable
+private fun TextStrip(kind: ShareKind, texts: List<ShareItem>, at: Int, onPick: (Int) -> Unit) = Strip { height ->
+    val list = key(kind) { rememberLazyListState(at) }
+    LaunchedEffect(kind, at, texts.size) {
+        // In the middle when there is room; a long text starts at the edge.
+        fun place() = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at }
+        if (place() == null) list.scrollToItem(at)
+        val chosen = place() ?: return@LaunchedEffect
+        val room = with(list.layoutInfo) { viewportSize.width - beforeContentPadding - afterContentPadding }
+        list.animateScrollToItem(at, -((room - chosen.size) / 2).coerceAtLeast(0))
+    }
+    LazyRow(Modifier.fillMaxWidth().selectableGroup(), list, stripEdges, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        itemsIndexed(texts) { index, item ->
+            val on = index == at
+            Box(
+                Modifier.height(height).clip(tile).background(Horizon.card).then(if (on) Modifier.border(2.5.dp, Horizon.accent, tile) else Modifier)
+                    .selectable(on, role = Role.RadioButton) { onPick(index) }.padding(horizontal = 14.dp),
+                Alignment.Center,
+            ) { TileWords(item) }
+        }
+    }
+}
+
+/** The last shared cards that can still be rebuilt from today's content and templates (D109). */
+private fun rebuild(prefs: Prefs, templates: List<ShareTemplate>, texts: Map<ShareKind, List<ShareItem>>): List<ShareCard> =
+    RecentShares.parse(prefs.recentShares.value).mapNotNull { share ->
+        val kind = ShareKind.entries.firstOrNull { it.id == share.kind } ?: return@mapNotNull null
+        val item = texts.getValue(kind).firstOrNull { it.id == share.itemId } ?: share.text?.let { ShareItem(share.itemId, it) }
+        val template = templates.firstOrNull { it.id == share.templateId }
+        if (item == null || template == null) null else ShareCard(template, item, kind, ShareFont.of(share.font))
+    }
+
+@Composable
+private fun RecentStrip(cards: List<ShareCard>, onRestore: (ShareCard) -> Unit) = Strip { height ->
+    LazyRow(Modifier.fillMaxWidth(), contentPadding = stripEdges, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        items(cards) { old ->
+            Row(
+                Modifier.height(height).clip(tile).background(Horizon.card).clickable(role = Role.Button) { onRestore(old) }.padding(start = 8.dp, end = 14.dp),
+                Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+            ) {
+                ShareCardView(old, (height - 14.dp) * 9 / 16, Modifier.clip(RoundedCornerShape(6.dp)))
+                TileWords(old.item)
+            }
         }
     }
 }
@@ -282,200 +389,225 @@ private fun FoldWithScroll(page: SharePage) {
 // The card
 
 /**
- * Swipe the card sideways for the next or previous text; drag it up or down to move the text itself. The
- * shared picture uses the same place.
+ * Swipe the card sideways for the next background of its group; drag it up or down to move the text itself. The
+ * shared picture uses the same place. The card is as large as its room, up to the design's size.
  */
 @Composable
-private fun Preview(page: SharePage, card: ShareCard) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+private fun Cards(
+    page: SharePage, templates: List<ShareTemplate>, card: ShareCard, onUse: (ShareTemplate) -> Unit, onStep: (Int) -> Unit, modifier: Modifier,
+) = BoxWithConstraints(modifier.fillMaxWidth(), Alignment.Center) {
+    val hint = if (page.tools) 0.dp else 22.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val (above, below) = 8.dp to 14.dp
+    val width = (min(if (page.tools) 394.7.dp else 412.5.dp, maxHeight - hint - above - below) * 9 / 16).coerceAtLeast(40.dp)
+    val edge = ((maxWidth - width) / 2).coerceAtLeast(0.dp)
+    val scope = rememberCoroutineScope()
+    val chosen = templates.indexOfFirst { it.id == card.template.id }.coerceAtLeast(0)
+    val current by rememberUpdatedState(templates)
+    val use by rememberUpdatedState(onUse)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        key(card.template.group) {
+            val pager = rememberPagerState(chosen) { current.size }
+            // The card in the middle is the chosen one. One chosen elsewhere («الأخيرة») comes to the middle.
+            LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { if (pager.isScrollInProgress) current.getOrNull(it)?.let(use) } }
+            LaunchedEffect(chosen) { if (!pager.isScrollInProgress && pager.currentPage != chosen) pager.scrollToPage(chosen) }
+            HorizontalPager(
+                pager, Modifier.fillMaxWidth(), contentPadding = PaddingValues(start = edge, end = edge, top = above, bottom = below),
+                pageSize = PageSize.Fixed(width), pageSpacing = 14.dp, beyondViewportPageCount = 1,
+                // The list of the group just left can still be asked once while the switch lands.
+                key = { current.getOrNull(it)?.id ?: "page $it" },
+                flingBehavior = PagerDefaults.flingBehavior(pager, PagerSnapDistance.atMost(3)),
+            ) { index ->
+                val template = current.getOrNull(index) ?: return@HorizontalPager
+                val far = Modifier.graphicsLayer {
+                    scaleX = 1f - 0.07f * pager.getOffsetDistanceInPages(index).absoluteValue.coerceAtMost(1f)
+                    scaleY = scaleX
+                }
+                if (template.id == card.template.id) ChosenCard(page, card, width, far, onStep)
+                else ShareCardView(
+                    card.copy(template = template), width, small = false,
+                    modifier = far.framed().clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } }
+                        .semantics { contentDescription = template.name },
+                )
+            }
+        }
+        if (!page.tools) Hint(page, Modifier.height(hint))
+    }
+}
+
+@Composable
+private fun Modifier.framed(): Modifier {
+    val shape = RoundedCornerShape(24.dp)
+    return shadow(12.dp, shape, ambientColor = Horizon.shadow.copy(alpha = 0.35f), spotColor = Horizon.shadow.copy(alpha = 0.45f)).clip(shape)
+}
+
+@Composable
+private fun ChosenCard(page: SharePage, card: ShareCard, width: Dp, far: Modifier, onStep: (Int) -> Unit) {
     val scope = rememberCoroutineScope()
     val art = rememberCardArt(card)
     val current by rememberUpdatedState(art)
     var live by remember { mutableFloatStateOf(0f) }
     fun shown() = current.clampShift(current.clampShift(page.shift) + live)
-    fun glide(to: Float) { scope.launch { animate(page.shift, to, animationSpec = tween(200)) { value, _ -> page.shift = value } } }
-    val shape = RoundedCornerShape(18.dp)
+    fun move(by: Float) { scope.launch { page.slide(current.clampShift(page.shift + by)) } }
     ShareCardView(
-        card, previewWidth, small = false, art = art, shift = ::shown,
-        modifier = Modifier
-            .shadow(14.dp, shape, ambientColor = Horizon.shadow.copy(alpha = 0.35f), spotColor = Horizon.shadow.copy(alpha = 0.45f))
-            .clip(shape)
+        card, width, small = false, art = art, shift = ::shown,
+        modifier = far.framed()
             .pointerInput(page) {
-                // The card takes the whole touch, so the page cannot take a text drag over half way; the
-                // drag's direction is fixed once, in its first 10 points (D171).
+                // The drag's direction is fixed once, at its start (D171): up or down is the text's, and nothing can
+                // take it over half way; sideways is left to the backgrounds.
                 awaitEachGesture {
-                    val down = awaitFirstDown()
-                    var axis: Orientation? = null
+                    val down = awaitFirstDown(requireUnconsumed = false)
                     var moved = Offset.Zero
+                    var mine = false
                     do {
                         val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        if (!mine && change.isConsumed) break
                         moved += change.positionChange()
-                        val lifted = change.changedToUp()
-                        change.consume()
-                        if (axis == null && maxOf(abs(moved.x), abs(moved.y)) >= 10.dp.toPx()) {
-                            axis = if (abs(moved.y) > abs(moved.x)) Orientation.Vertical else Orientation.Horizontal
+                        if (!mine && maxOf(abs(moved.x), abs(moved.y)) >= viewConfiguration.touchSlop * 0.8f) {
+                            if (abs(moved.y) <= abs(moved.x)) break
+                            mine = true
                         }
-                        if (axis == Orientation.Vertical) live = moved.y / size.height
-                        if (lifted && axis == Orientation.Vertical) page.shift = shown()
-                        if (lifted && axis == Orientation.Horizontal && abs(moved.x) > 40.dp.toPx()) page.step(if (moved.x < 0) 1 else -1)
+                        if (mine) { live = moved.y / size.height; change.consume() }
                     } while (change.pressed)
+                    if (mine) { page.shift = shown(); page.dragged = true }
                     live = 0f
                 }
             }
             .semantics {
                 contentDescription = card.item.text
+                stateDescription = card.template.name
                 fun action(label: String, run: () -> Unit) = CustomAccessibilityAction(label) { run(); true }
                 customActions = listOf(
-                    action("النص التالي") { page.step(1) }, action("النص السابق") { page.step(-1) },
-                    action("رفع النص") { glide(current.clampShift(page.shift - 0.05f)) },
-                    action("إنزال النص") { glide(current.clampShift(page.shift + 0.05f)) },
+                    action(tr("النص التالي")) { onStep(1) }, action(tr("النص السابق")) { onStep(-1) },
+                    action(tr("رفع النص")) { move(-0.05f) }, action(tr("إنزال النص")) { move(0.05f) },
                 )
             },
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("اسحب النص لفوق أو لتحت", style = Type.caption, color = Horizon.muted)
-        if (abs(page.shift) > 0.005f) {
-            Text("إرجاعه للوسط", Modifier.clickable(role = Role.Button) { glide(0f) }, style = Type.caption.semibold(), color = Horizon.accent)
-        }
-    }
 }
 
-/** Two separate choices under the card (D120): the logo, the name, both, or neither. */
+private suspend fun SharePage.slide(to: Float) = animate(shift, to, animationSpec = tween(200)) { value, _ -> shift = value }
+
+/** The words go once the text has been dragged; the way back to the middle is there while it is out of it. */
 @Composable
-private fun BrandToggles(prefs: Prefs) = Column(
-    Modifier.fillMaxWidth().horizonCard(18.dp).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp),
+private fun Hint(page: SharePage, modifier: Modifier) = Box(modifier, Alignment.Center) {
+    val scope = rememberCoroutineScope()
+    val words by animateFloatAsState(if (page.dragged) 0f else 1f, tween(400), label = "hint")
+    if (abs(page.shift) > 0.005f) Text(
+        tr("إرجاعه للوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
+        style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1,
+    ) else if (words > 0f) Text(tr("اسحب النص لفوق أو لتحت"), Modifier.alpha(words), style = Type.footnote, color = Horizon.muted, maxLines = 1)
+}
+
+/** «ثيمات وقار» (the owner's designs) or «ثيمات عامة» (photos), never mixed (D103, D224). */
+@Composable
+private fun GroupSwitch(selected: TemplateGroup, modifier: Modifier, onSelect: (TemplateGroup) -> Unit) = Row(
+    modifier.height(IntrinsicSize.Min).background(Horizon.track, CircleShape).padding(3.dp).selectableGroup(), Arrangement.spacedBy(3.dp),
 ) {
-    Text("أضف للبطاقة", style = Type.subheadline.semibold(), color = Horizon.muted)
-    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
-        BrandToggle("شعار وقار", prefs.shareLogo) {
-            Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)))
-        }
-        BrandToggle("اسم وقار", prefs.shareName) {
-            Box(Modifier.size(30.dp).background(Horizon.chip, RoundedCornerShape(8.dp)), Alignment.Center) {
-                val size = with(LocalDensity.current) { 12.dp.toSp() }
-                Text("وقار", Modifier.clearAndSetSemantics {}, style = Type.caption.bold().copy(fontSize = size), color = Horizon.accent, maxLines = 1)
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.BrandToggle(title: String, choice: Prefs.Stored<Boolean>, icon: @Composable () -> Unit) {
-    val on = choice.value
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        Modifier.weight(1f).fillMaxHeight().clip(shape).background(Horizon.page)
-            .border(1.5.dp, if (on) Horizon.accent else Horizon.muted.copy(alpha = 0.25f), shape)
-            .toggleable(on, role = Role.Checkbox) { choice.value = it }
-            .semantics { stateDescription = if (on) "مضاف" else "غير مضاف" }
-            .padding(horizontal = 10.dp, vertical = 9.dp),
-        Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
-    ) {
-        icon()
-        Text(title, Modifier.weight(1f), style = Type.subheadline.semibold(), color = Horizon.ink)
-        Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.size(22.dp),
-            tint = if (on) Horizon.accent else Horizon.muted.copy(alpha = 0.5f))
-    }
-}
-
-// Panels
-
-/** The iPhone's segmented control. */
-@Composable
-private fun <T> Segments(options: List<T>, selected: T, title: (T) -> String, onSelect: (T) -> Unit) = Row(
-    Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(Horizon.track, RoundedCornerShape(11.dp)).padding(3.dp).selectableGroup(),
-) {
-    options.forEach { option ->
-        val on = option == selected
-        val shape = RoundedCornerShape(9.dp)
+    val dark = LocalLook.current.isDark
+    TemplateGroup.entries.forEach { group ->
+        val on = group == selected
         Box(
-            Modifier.weight(1f).fillMaxHeight().heightIn(min = 36.dp)
-                .then(if (on) Modifier.shadow(2.dp, shape).background(adaptive(0xFFFAF3, 0x494237), shape) else Modifier)
-                .clip(shape).selectable(on, role = Role.Tab) { onSelect(option) }.padding(horizontal = 4.dp, vertical = 6.dp),
+            Modifier.weight(1f).fillMaxHeight().heightIn(min = 42.dp)
+                .then(if (on) Modifier.shadow(2.dp, CircleShape).background(if (dark) Horizon.accent else Horizon.card, CircleShape) else Modifier)
+                .clip(CircleShape).selectable(on, role = Role.Tab) { onSelect(group) }.padding(horizontal = 4.dp),
             Alignment.Center,
-        ) { Text(title(option), style = if (on) Type.footnote.semibold() else Type.footnote, color = Horizon.ink, textAlign = TextAlign.Center) }
-    }
-}
-
-@Composable
-private fun TextPanel(page: SharePage, position: Int, count: Int) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Segments(ShareKind.entries, page.kind, { it.title }, page::choose)
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        // These icons turn themselves round: the arrow back points right.
-        StepButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "النص السابق") { page.step(-1) }
-        Text("النص ${position + 1} من $count", style = Type.subheadline.semibold(), color = Horizon.muted)
-        StepButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "النص التالي") { page.step(1) }
-    }
-}
-
-@Composable
-private fun StepButton(icon: ImageVector, label: String, onClick: () -> Unit) = Box(
-    Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(2.dp).background(Horizon.chip, CircleShape),
-    Alignment.Center,
-) { Icon(icon, label, tint = Horizon.ink) }
-
-/** D103: «ثيم وقار» (the owner's designs) and «صور عامة» (photos), one strip at a time. */
-@Composable
-private fun TemplatePanel(page: SharePage, templates: List<ShareTemplate>, card: ShareCard, onChoose: (ShareTemplate) -> Unit) =
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Segments(TemplateGroup.entries, page.group, { it.title }) { page.group = it }
-        LazyRow(
-            Modifier.selectableGroup(), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(templates.filter { it.group == page.group }, key = { it.id }) { option ->
-                val on = option.id == card.template.id
-                SmallCard(card.copy(template = option), option.name, Modifier.selectable(on, role = Role.RadioButton) { onChoose(option) }, on) { page.shift }
-            }
+            Text(group.title, style = Type.footnote.bold(), textAlign = TextAlign.Center,
+                color = if (!on) Horizon.muted else if (dark) Horizon.onAccent else Horizon.ink)
         }
     }
-
-@Composable
-private fun SmallCard(card: ShareCard, label: String, modifier: Modifier, selected: Boolean = false, shift: () -> Float = { 0f }) {
-    val accent = Horizon.accent
-    ShareCardView(
-        card, 74.dp, shift = shift,
-        modifier = Modifier.drawBehind {
-            if (!selected) return@drawBehind
-            val gap = 3.dp.toPx()
-            drawRoundRect(accent, Offset(-gap, -gap), Size(size.width + 2 * gap, size.height + 2 * gap), CornerRadius(11.dp.toPx()), Stroke(2.5.dp.toPx()))
-        }.clip(RoundedCornerShape(9.dp)).then(modifier).semantics { contentDescription = label },
-    )
 }
 
-/** D102: each name is written in its own face. Ayat keep the mushaf font, so with an ayah the names are dimmed. */
+// «الخط والشعار»
+
 @Composable
-private fun FontPanel(isQuran: Boolean, chosen: ShareFont, onChoose: (ShareFont) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    if (isQuran) {
-        Text("الآيات بخط المصحف دايمًا. الخط اللي تختاره يطلع مع الأدعية والأذكار.", Modifier.padding(horizontal = 6.dp),
-            style = Type.caption.semibold(), color = Horizon.muted)
-    }
-    val context = LocalContext.current
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).selectableGroup().alpha(if (isQuran) 0.45f else 1f).padding(horizontal = 4.dp),
-        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+private fun ToolsButton(onClick: () -> Unit) = Row(
+    Modifier.heightIn(min = 48.dp).clip(CircleShape).background(Horizon.card).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
+    Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
+) {
+    Icon(Icons.Rounded.TextFields, null, Modifier.size(20.dp), tint = Horizon.ink)
+    Text(tr("الخط والشعار"), style = Type.footnote.bold(), color = Horizon.ink)
+}
+
+@Composable
+private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () -> Unit) {
+    val shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    Column(
+        Modifier.fillMaxWidth().shadow(14.dp, shape).background(Horizon.card, shape).then(modifier)
+            .verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 12.dp, bottom = 16.dp),
+        Arrangement.spacedBy(9.dp),
     ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Text(tr("الخط والشعار"), Modifier.semantics { heading() }, style = Type.headline.bold(), color = Horizon.ink)
+            Box(
+                Modifier.heightIn(min = 48.dp).clip(CircleShape).background(Horizon.accent).clickable(role = Role.Button, onClick = onDone).padding(horizontal = 20.dp),
+                Alignment.Center,
+            ) { Text(tr("تم"), style = Type.subheadline.bold(), color = Horizon.onAccent) }
+        }
+        if (card.item.isQuran) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp), Alignment.Center) {
+            Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+        } else Fonts(card.font) { prefs.shareFont.value = it.id }
+        TextSize(prefs)
+        Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) {
+            Choice(tr("شعار وقار"), prefs.shareLogo, Modifier.weight(1f).fillMaxHeight()) {
+                Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)))
+            }
+            Choice(tr("اسم وقار"), prefs.shareName, Modifier.weight(1f).fillMaxHeight()) {
+                Box(Modifier.size(34.dp).background(Horizon.card, RoundedCornerShape(9.dp)), Alignment.Center) {
+                    val size = with(LocalDensity.current) { 12.dp.toSp() }
+                    Text("وقار", Modifier.clearAndSetSemantics {}, style = Type.caption.bold().copy(fontSize = size), color = Horizon.accent, maxLines = 1)
+                }
+            }
+        }
+        if (card.kind == ShareKind.FRIDAY) Choice(tr("سطر سورة الكهف"), prefs.shareFridayNote, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
+    }
+}
+
+/** D102: each name is written in its own face. */
+@Composable
+private fun Fonts(chosen: ShareFont, onChoose: (ShareFont) -> Unit) {
+    val context = LocalContext.current
+    Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         ShareFont.entries.forEach { option ->
             val on = option == chosen
             val family = remember(option) { FontFamily(option.typeface(context)) }
             Box(
-                Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (on) Horizon.accent else Horizon.card)
-                    .selectable(on, enabled = !isQuran, role = Role.RadioButton) { onChoose(option) }.padding(horizontal = 14.dp, vertical = 6.dp),
+                Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (on) Horizon.accent else Horizon.track)
+                    .selectable(on, role = Role.RadioButton) { onChoose(option) }.padding(horizontal = 16.dp, vertical = 6.dp),
                 Alignment.Center,
             ) { Text(option.title, style = TextStyle(fontFamily = family, fontSize = 17.sp), color = if (on) Horizon.onAccent else Horizon.ink) }
         }
     }
 }
 
-/** The last shared cards that can still be rebuilt from today's content and templates (D109). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RecentPanel(
-    recent: List<RecentShare>, templates: List<ShareTemplate>, texts: Map<ShareKind, List<ShareItem>>, card: ShareCard, onRestore: (ShareCard) -> Unit,
-) = LazyRow(contentPadding = PaddingValues(horizontal = 5.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-    val cards = recent.mapNotNull { share ->
-        val kind = ShareKind.entries.firstOrNull { it.id == share.kind } ?: return@mapNotNull null
-        val item = texts.getValue(kind).firstOrNull { it.id == share.itemId } ?: share.text?.let { ShareItem(share.itemId, it) }
-        val template = templates.firstOrNull { it.id == share.templateId }
-        if (item == null || template == null) null else ShareCard(template, item, kind, ShareFont.of(share.font), card.logo, card.name)
+private fun TextSize(prefs: Prefs) = Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    Text("أ", Modifier.clearAndSetSemantics {}, style = Type.footnote.bold(), color = Horizon.ink)
+    Slider(
+        prefs.cardTextSize, { prefs.shareTextSize.value = ((it * 20).roundToInt() / 20f).toString() },
+        Modifier.weight(1f).height(44.dp).semantics { contentDescription = tr("حجم الخط") }, valueRange = textSizes,
+        thumb = { Box(Modifier.size(24.dp).shadow(2.dp, CircleShape).background(Horizon.accent, CircleShape)) },
+        track = {
+            SliderDefaults.Track(it, Modifier.height(5.dp), drawStopIndicator = null, thumbTrackGapSize = 0.dp,
+                colors = SliderDefaults.colors(activeTrackColor = Horizon.accent, inactiveTrackColor = Horizon.track))
+        },
+    )
+    Text("أ", Modifier.clearAndSetSemantics {}, style = Type.title2.bold(), color = Horizon.ink)
+}
+
+/** One thing the card has or not (D120). */
+@Composable
+private fun Choice(title: String, choice: Prefs.Stored<Boolean>, modifier: Modifier, icon: (@Composable () -> Unit)? = null) {
+    val on = choice.value
+    Row(
+        modifier.clip(RoundedCornerShape(18.dp)).background(Horizon.track).toggleable(on, role = Role.Checkbox) { choice.value = it }
+            .semantics { stateDescription = if (on) tr("مضاف") else tr("غير مضاف") }
+            .heightIn(min = 54.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+        Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+    ) {
+        icon?.invoke()
+        Text(title, Modifier.weight(1f), style = Type.subheadline.bold(), color = Horizon.ink)
+        Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.size(25.dp),
+            tint = if (on) Horizon.accent else Horizon.muted.copy(alpha = 0.6f))
     }
-    items(cards) { old -> SmallCard(old, old.item.text, Modifier.clickable(role = Role.Button) { onRestore(old) }) }
 }

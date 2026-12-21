@@ -1,0 +1,208 @@
+package com.saudux.waqar.ui.quran
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.MushafFont
+import com.saudux.waqar.core.MushafScreen
+import com.saudux.waqar.core.MushafSheet
+import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.hex
+
+/** The official font, one word at a time: no word is ever stretched, so every mark stays on its letter. */
+class MushafInk(face: Typeface) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { typeface = face }
+    /** Widths at size 1. */
+    val font = MushafFont(width(" "), ::width)
+
+    fun width(text: String): Float { paint.textSize = 100f; return paint.measureText(text) / 100f }
+
+    /** [middle] is the middle of the line; the script rises more above its baseline than it falls below it. */
+    fun draw(scope: DrawScope, text: String, left: Float, middle: Float, size: Float, color: Color) {
+        paint.textSize = size
+        paint.color = color.toArgb()
+        scope.drawContext.canvas.nativeCanvas.drawText(text, left, middle + RISE * size, paint)
+    }
+
+    private companion object { const val RISE = 0.267f }
+}
+
+/** One screenful of a page: the page, and the number of the word it starts with. */
+data class Leaf(val page: Int, val start: Int = 0)
+
+/** The pages laid out for one size of screen. [width] and [height] are in dp and include the margins. */
+class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float) {
+    private val inside = Size(width - 2 * MARGIN, height - 2 * BAND)
+    private val sheets = HashMap<Int, MushafSheet>()
+
+    fun sheet(page: Int): MushafSheet = sheets.getOrPut(page) {
+        if (sheets.size > 12) sheets.clear()
+        MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
+    }
+    fun screen(leaf: Leaf): MushafScreen = sheet(leaf.page).let { it.screens[it.screenAt(leaf.start)] }
+
+    /** The number under a page; «42 · 1/2» when the page takes more than one screen. */
+    fun label(leaf: Leaf): String {
+        val sheet = sheet(leaf.page)
+        return if (sheet.screens.size == 1) "${leaf.page}" else "${leaf.page} · ${sheet.screenAt(leaf.start) + 1}/${sheet.screens.size}"
+    }
+
+    /** The screen after this one or before it, on this page or the next; null at the mushaf's ends. */
+    fun beside(leaf: Leaf, forward: Boolean): Leaf? {
+        val screens = sheet(leaf.page).screens
+        val index = sheet(leaf.page).screenAt(leaf.start) + if (forward) 1 else -1
+        if (index in screens.indices) return Leaf(leaf.page, screens[index].start)
+        val page = leaf.page + if (forward) 1 else -1
+        return if (page !in 1..604) null else Leaf(page, if (forward) 0 else sheet(page).screens.last().start)
+    }
+
+    companion object {
+        /** In dp: beside the text, and above and below it. */
+        const val MARGIN = 17f
+        const val BAND = 34f
+    }
+}
+
+private val ink = hex(0x1C2924)
+private val gold = hex(0xB5873F)
+private val markGold = hex(0x9A6F26)
+private val forest = hex(0x254D32)
+private val plaque = hex(0xF3EAD0)
+private val highlight = hex(0xC4923A).copy(alpha = 0.27f)
+
+/**
+ * A page as in a mushaf in the hand: all of it on the paper, between the surah's name and its number
+ * (owner, 2026-12-19). [onTap] gets null beside the verses. Both tell where the finger is, in dp.
+ */
+@Composable
+fun MushafPageView(pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit) {
+    val sheet = pages.sheet(leaf.page)
+    val index = sheet.screenAt(leaf.start)
+    val screen = sheet.screens[index]
+    val quran = pages.quran
+    val tap by rememberUpdatedState(onTap)
+    val press by rememberUpdatedState(onLongPress)
+    Box(
+        modifier.fillMaxSize().pointerInput(screen) {
+            fun verse(at: Offset) = screen.verseAt(at.x.toDp().value - MushafPages.MARGIN, at.y.toDp().value - MushafPages.BAND, reach = 10f)
+            fun place(at: Offset) = Offset(at.x.toDp().value, at.y.toDp().value)
+            detectTapGestures(onLongPress = { at -> verse(at)?.let { press(it, place(at)) } }) { tap(verse(it), place(it)) }
+        },
+    ) {
+        Canvas(Modifier.fillMaxSize()) { drawMushaf(pages, leaf, focus, size.width) }
+        Spoken(quran, leaf.page, screen)
+    }
+}
+
+/** One screenful of a page, [full] wide with its margins: the same marks in the reader, on the shelf and in the khatma. */
+internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKey?, full: Float) {
+    val sheet = pages.sheet(leaf.page)
+    val screen = pages.screen(leaf)
+    val quran = pages.quran
+    translate(MushafPages.MARGIN.dp.toPx(), MushafPages.BAND.dp.toPx()) {
+        val width = full - 2 * MushafPages.MARGIN.dp.toPx()
+        val text = sheet.size.dp.toPx()
+        if (focus != null) drawPath(marked(screen.boxes(focus, screen.pitch).map {
+            Rect(it.left.dp.toPx() - text * 0.13f, it.top.dp.toPx(), it.right.dp.toPx() + text * 0.13f, it.bottom.dp.toPx())
+        }, CornerRadius(text * 0.35f)), highlight)
+        for (heading in screen.headings) surahPlaque(pages.ink, quran.surah(heading.surah)?.mushafTitle.orEmpty(), heading.middle.dp.toPx(), Size(width, heading.height.dp.toPx()), text * 0.98f)
+        for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), text, width, ink)
+        for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) markGold else ink)
+    }
+}
+
+/** What a screen reader finds on the page: each surah's heading and its verses, in everyday spelling. */
+@Composable
+private fun Spoken(quran: QuranStore, page: Int, screen: MushafScreen) {
+    val half = screen.pitch / 2
+    val top = MushafPages.BAND
+    for (heading in screen.headings) Box(Modifier.offset(y = (top + heading.middle - heading.height / 2).dp).fillMaxWidth().height(heading.height.dp)
+        .semantics { heading(); contentDescription = quran.surahTitle(heading.surah) })
+    for (middle in screen.basmalas) Box(Modifier.offset(y = (top + middle - half).dp).fillMaxWidth().height((2 * half).dp)
+        .semantics { contentDescription = "بسم الله الرحمن الرحيم" })
+    val verses = quran.page(page).associateBy { it.key }
+    for ((surah, pieces) in screen.pieces.groupBy { it.key.surah }) {
+        val from = pieces.first().middle - half
+        val keys = pieces.map { it.key }.distinct()
+        Box(Modifier.offset(y = (top + from).dp).fillMaxWidth().height((pieces.last().middle + half - from).dp).semantics {
+            contentDescription = keys.joinToString(tr("، ")) { verses.getValue(it).imlaei }
+            stateDescription = tr("{}، الآيات {} إلى {}", quran.surahTitle(surah), keys.first().ayah, keys.last().ayah)
+        })
+    }
+}
+
+/** One shape over a verse's lines: a corner is round only where the line above or below does not go on. */
+private fun marked(lines: List<Rect>, round: CornerRadius) = Path().apply {
+    lines.forEachIndexed { index, line ->
+        fun corner(x: Float, next: Rect?) = if (next != null && x in next.left - 1..next.right + 1) CornerRadius.Zero else round
+        val above = lines.getOrNull(index - 1)
+        val below = lines.getOrNull(index + 1)
+        addRoundRect(RoundRect(line, corner(line.left, above), corner(line.right, above), corner(line.right, below), corner(line.left, below)))
+    }
+}
+
+/** In the middle of [width], and smaller when it would be wider than [room]. */
+private fun DrawScope.centred(ink: MushafInk, text: String, width: Float, middle: Float, size: Float, room: Float, color: Color) {
+    val wide = ink.width(text)
+    val fitted = minOf(size, room / wide)
+    ink.draw(this, text, (width - wide * fitted) / 2, middle, fitted, color)
+}
+
+/** The surah's name between two ornaments, as on mushaf headings. */
+private fun DrawScope.surahPlaque(ink: MushafInk, title: String, middle: Float, size: Size, text: Float) {
+    translate(0f, middle - size.height / 2) {
+        fun outline(inset: Float) = SurahPlaque.createOutline(Size(size.width - 2 * inset, size.height - 2 * inset), LayoutDirection.Ltr, this)
+        val edge = outline(1.dp.toPx())
+        translate(1.dp.toPx(), 1.dp.toPx()) {
+            drawOutline(edge, plaque)
+            drawOutline(edge, gold, style = Stroke(1.5.dp.toPx()))
+        }
+        val inner = 5.dp.toPx()
+        translate(inner, inner) { drawOutline(outline(inner), forest.copy(alpha = 0.7f), style = Stroke(0.8.dp.toPx())) }
+        val y = size.height / 2
+        val unit = 1.dp.toPx()
+        for ((x, way) in listOf(23 * unit to 1f, size.width - 23 * unit to -1f)) {
+            for (angle in 0..3) rotate(90f * angle, Offset(x, y)) {
+                drawPath(Path().apply { moveTo(x, y); quadraticTo(x + 3.4f * unit, y - 3.6f * unit, x, y - 9 * unit); quadraticTo(x - 3.4f * unit, y - 3.6f * unit, x, y) }, gold)
+            }
+            val from = x + way * 14 * unit
+            drawPath(Path().apply { moveTo(from, y); lineTo(from + way * 3 * unit, y - 3 * unit); lineTo(from + way * 6 * unit, y); lineTo(from + way * 3 * unit, y + 3 * unit); close() }, gold)
+            drawLine(gold, Offset(from + way * 8 * unit, y), Offset(from + way * 8 * unit + way * maxOf(6 * unit, size.width * 0.08f), y), unit)
+        }
+    }
+    centred(ink, title, size.width, middle, text, size.width * 0.62f, forest)
+}

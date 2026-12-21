@@ -12,7 +12,7 @@ exhausted). Real background and travel behaviour needs **device testing**.
 |---|---|---|
 | First launch | Home opens immediately. A small, dismissible sheet offers: while in use; travel updates (Always); manual city; not now. No prompt appears before a tap. | UI tests `testFirstLaunchLocationChoiceIsDismissibleWithoutPermissionPrompt`, `testLocationDenialOffersSettingsWithoutRepeatedPrompts` |
 | While in use | `requestWhenInUseAuthorization` only when iOS has never asked. Then one `requestLocation()` per foreground, at most every 5 minutes; no continuous GPS. | driver + session code |
-| Always | Asked in stages (While Using first, then one upgrade request). Significant-change monitoring starts only with Always and in automatic mode. The UI says iOS does not guarantee immediate or continuous updates. | driver code; settings and sheet wording |
+| Always | Asked in stages (While Using first, then one upgrade request). Significant-change monitoring starts only with Always, in automatic mode, and while «حدّث موقعي وأنا مسافر» is on (D222); turning it off stops the monitoring even if iOS still allows Always. The first-launch sheet says iOS does not guarantee immediate or continuous updates. | driver code; settings and sheet wording |
 | Denied or restricted | No further prompts. The app explains, keeps any last valid place, and offers **iOS Settings** and **manual city**. | UI test (denial, then no re-prompt) |
 | Manual city | Kept while travelling (`WaqarLocationPolicy` → `ignoreManualMode`). Fixes and significant-change monitoring stop until the user picks "use my location". | package tests `testLocationManualModeWins`; `driver.automaticMode` |
 

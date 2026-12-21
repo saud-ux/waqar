@@ -1,0 +1,124 @@
+package com.saudux.waqar.ui.quran
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.PinDrop
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.more.motionAllowed
+import com.saudux.waqar.ui.semibold
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlinx.coroutines.delay
+
+enum class VerseTool { SAVE, BOOKMARK, LISTEN, COPY }
+
+/** Where the four circles stand: an arc around the finger, above it, or below it near the top. All in dp. */
+object VerseRing {
+    const val CIRCLE = 64f
+    private const val REACH = 100f
+    /** From a circle's middle to the side of the screen, at the least. */
+    private const val KEEP = CIRCLE / 2 + 4
+
+    /** The middles of the circles, from left to right. */
+    fun places(finger: Offset, width: Float, height: Float): List<Offset> {
+        val arc = List(VerseTool.entries.size) { (-153 + it * 42) * PI / 180 }.map { Offset((REACH * cos(it)).toFloat(), (REACH * sin(it)).toFloat()) }
+        val rise = -arc.minOf { it.y }
+        val isAbove = finger.y - rise >= KEEP
+        val x = between(finger.x, KEEP - arc.first().x, width - KEEP - arc.last().x)
+        val y = if (isAbove) between(finger.y, KEEP + rise, height - KEEP) else between(finger.y, KEEP, height - KEEP - rise)
+        return arc.map { Offset(x + it.x, if (isAbove) y + it.y else y - it.y) }
+    }
+
+    /** [most] gives way when a screen is too small for both. */
+    private fun between(value: Float, least: Float, most: Float) = value.coerceAtMost(most).coerceAtLeast(least)
+}
+
+private val gold = hex(0x9A6F26)
+private val forest = hex(0x254D32)
+private val card = hex(0xFFFAF3)
+private val shade = hex(0x3C2A12)
+
+/**
+ * A verse's tools in four circles that come out from under the finger (owner, 2026-12-19, choice «ز»).
+ * [done] is the tool just used: its circle turns gold and says what happened.
+ */
+@Composable
+fun VerseRing(finger: Offset, width: Float, height: Float, isBookmarked: Boolean, done: VerseTool?, onTool: (VerseTool) -> Unit) = Box(Modifier.fillMaxSize()) {
+    val places = remember(finger, width, height) { VerseRing.places(finger, width, height) }
+    for ((index, tool) in VerseTool.entries.withIndex()) {
+        val isDone = tool == done
+        val bookmark = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder
+        // What is read aloud, and the shorter word in the circle.
+        val (spoken, title, icon) = when (tool) {
+            VerseTool.SAVE -> if (isDone) Triple(tr("حُفظ الموضع"), tr("حُفظ"), Icons.Rounded.Check) else Triple(tr("حفظ الموضع"), tr("الموضع"), Icons.Rounded.PinDrop)
+            VerseTool.BOOKMARK -> if (isDone) (if (isBookmarked) tr("حُفظت") else tr("أُزيلت")).let { Triple(tr("{} العلامة", it), it, bookmark) }
+                else if (isBookmarked) Triple(tr("إزالة العلامة"), tr("إزالة"), bookmark) else Triple(tr("علامة"), tr("علامة"), bookmark)
+            VerseTool.LISTEN -> Triple(tr("استماع"), tr("استماع"), Icons.Rounded.Headphones)
+            VerseTool.COPY -> if (isDone) Triple(tr("نُسخت"), tr("نُسخت"), Icons.Rounded.Check) else Triple(tr("نسخ"), tr("نسخ"), Icons.Rounded.ContentCopy)
+        }
+        Circle(spoken, title, icon, isDone, index, places[index], finger) { onTool(tool) }
+    }
+}
+
+@Composable
+private fun Circle(spoken: String, title: String, icon: ImageVector, isDone: Boolean, index: Int, place: Offset, finger: Offset, onClick: () -> Unit) {
+    val out = remember { Animatable(if (motionAllowed) 0f else 1f) }
+    LaunchedEffect(Unit) { if (out.value < 1f) { delay(index * 35L); out.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 500f)) } }
+    val color = if (isDone) Color.White else forest
+    Box(Modifier.fillMaxSize(), AbsoluteAlignment.TopLeft) {
+        Column(
+            Modifier.absoluteOffset((place.x - VerseRing.CIRCLE / 2).dp, (place.y - VerseRing.CIRCLE / 2).dp).size(VerseRing.CIRCLE.dp)
+                .graphicsLayer {
+                    translationX = (finger.x - place.x).dp.toPx() * (1 - out.value)
+                    translationY = (finger.y - place.y).dp.toPx() * (1 - out.value)
+                    scaleX = 0.3f + 0.7f * out.value; scaleY = scaleX
+                    alpha = out.value.coerceIn(0f, 1f)
+                }
+                .shadow(8.dp, CircleShape, ambientColor = shade, spotColor = shade).background(if (isDone) gold else card, CircleShape)
+                .border(1.dp, if (isDone) gold else paperEdge, CircleShape).clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = spoken }.padding(horizontal = 7.dp),
+            Arrangement.Center, Alignment.CenterHorizontally,
+        ) {
+            Icon(icon, null, Modifier.size(22.dp), tint = color)
+            FittedText(title, Type.caption2.semibold(), color, Modifier.clearAndSetSemantics {})
+        }
+    }
+}

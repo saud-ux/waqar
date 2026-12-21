@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <title>وقار — Approved C Light Icon</title>
-  <desc>Nested Islamic mihrab arches in forest and sage with a central diamond and sand accent on an opaque ivory square.</desc>
+  <desc>Nested Islamic mihrab arches in forest and sage with a sand accent on an opaque ivory square.</desc>
   <rect width="1024" height="1024" fill="#F8F6EF"/>
   <path d="M218 812 L218 520 Q218 336 512 165 Q806 336 806 520 L806 812" fill="none" stroke="#234F40" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M327 813 L327 558 Q327 433 512 328 Q697 433 697 558 L697 813" fill="none" stroke="#748D7B" stroke-width="31" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M512 466 L563 518 L512 570 L461 518 Z" fill="#8CA695"/>
   <path d="M300 840 Q512 810 723 840" fill="none" stroke="#D7C49E" stroke-width="17" stroke-linecap="round" opacity=".86"/>
 </svg>

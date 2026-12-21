@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quick-settings tile of D235. -->
+<resources>
+    <string name="tile_adhkar">أذكار وقار</string>
+    <string name="tile_adhkar_subtitle">اضغط وعدّ</string>
+</resources>

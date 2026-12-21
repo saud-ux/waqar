@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import WaqarPresentationCore
+import WaqarWords
 
 /// D185 (2026-12-04): quick access to the adhkar from the Lock Screen, as the owner approved on the
 /// design page: a circle with the adhkar name written large («أذكار» small, «المساء» big), the card
@@ -24,11 +25,13 @@ struct WaqarLockAdhkarEntry: TimelineEntry {
 /// midnight in the prayer location's zone) across the next two days.
 struct WaqarLockAdhkarProvider: TimelineProvider {
     private func stored() -> WaqarWidgetSnapshot? {
-        WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+        WaqarLanguageStore.loadForWidgets()
+        return WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
     }
 
     func placeholder(in context: Context) -> WaqarLockAdhkarEntry {
-        WaqarLockAdhkarEntry(date: .now, snapshot: nil)
+        WaqarLanguageStore.loadForWidgets()
+        return WaqarLockAdhkarEntry(date: .now, snapshot: nil)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WaqarLockAdhkarEntry) -> Void) {
@@ -84,7 +87,7 @@ struct LockAdhkarCircleView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(moment.title)
-        .accessibilityHint("اضغط لتفتحها في وقار")
+        .accessibilityHint(tr("اضغط لتفتحها في وقار"))
     }
 }
 
@@ -101,7 +104,8 @@ struct LockAdhkarCardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .widgetAccentable()
-            Text(opener ?? (moment.section == nil ? "الصباح والمساء وبعد الصلاة" : "اضغط لتبدأها في وقار"))
+            Text(opener ?? (moment.section == nil ? tr("الصباح والمساء وبعد الصلاة") : tr("اضغط لتبدأها في وقار")))
+                .environment(\.layoutDirection, opener == nil ? .waqar : .rightToLeft)
                 .font(.system(size: 16 * k, weight: .medium))
                 .lineLimit(2)
                 .truncationMode(.tail)
@@ -109,7 +113,7 @@ struct LockAdhkarCardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("اضغط لتفتحها في وقار")
+        .accessibilityHint(tr("اضغط لتفتحها في وقار"))
     }
 }
 
@@ -126,7 +130,7 @@ struct LockAdhkarWidgetView: View {
             }
         }
         .environment(\.waqarLockTextScale, WaqarLockWidgetTextSize.stored.scale)
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL(moment.deepLink.url)
         // Transparent: the user's wallpaper shows through, as on every Lock Screen widget here.
@@ -139,8 +143,8 @@ struct LockAdhkarCircleWidget: Widget {
         StaticConfiguration(kind: WaqarLockAdhkarKind.circle.rawValue, provider: WaqarLockAdhkarProvider()) { entry in
             LockAdhkarWidgetView(entry: entry, kind: .circle)
         }
-        .configurationDisplayName("الأذكار — دائرة")
-        .description("تتبدّل مع وقت الذكر: الصباح، بعد الصلاة، المساء، النوم. اضغط لتفتحها.")
+        .configurationDisplayName(tr("الأذكار — دائرة"))
+        .description(tr("تتبدّل مع وقت الذكر: الصباح، بعد الصلاة، المساء، النوم. اضغط لتفتحها."))
         .supportedFamilies([.accessoryCircular])
     }
 }
@@ -150,8 +154,8 @@ struct LockAdhkarCardWidget: Widget {
         StaticConfiguration(kind: WaqarLockAdhkarKind.card.rawValue, provider: WaqarLockAdhkarProvider()) { entry in
             LockAdhkarWidgetView(entry: entry, kind: .card)
         }
-        .configurationDisplayName("الأذكار — أول ذكر")
-        .description("عنوان أذكار الوقت وبداية أول ذكر فيها. اضغط لتكملها.")
+        .configurationDisplayName(tr("الأذكار — أول ذكر"))
+        .description(tr("عنوان أذكار الوقت وبداية أول ذكر فيها. اضغط لتكملها."))
         .supportedFamilies([.accessoryRectangular])
     }
 }
@@ -174,6 +178,7 @@ struct WaqarAdhkarControl: ControlWidget {
         var previewValue: WaqarLockAdhkarMoment { WaqarLockAdhkarMoment(section: .evening) }
 
         func currentValue() async throws -> WaqarLockAdhkarMoment {
+            WaqarLanguageStore.loadForWidgets()
             let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
             return WaqarLockAdhkar.moment(snapshot: snapshot, at: Date())
         }

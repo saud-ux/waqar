@@ -14,12 +14,14 @@ import kotlinx.serialization.Serializable
 
 /** Port of WaqarPrayerCore/PrayerModels.swift. `id` is the Swift raw value used in storage. */
 @Serializable
-enum class Prayer(val id: String, val arabicName: String) {
+enum class Prayer(val id: String, private val arabic: String) {
     FAJR("fajr", "الفجر"),
     DHUHR("dhuhr", "الظهر"),
     ASR("asr", "العصر"),
     MAGHRIB("maghrib", "المغرب"),
     ISHA("isha", "العشاء");
+
+    val title get() = tr(arabic)
 
     companion object {
         fun fromId(id: String): Prayer? = entries.firstOrNull { it.id == id }

@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// One entry of the bundled offline city list (GeoNames, CC BY 4.0; some Arabic labels from
 /// Wikidata, CC0). See docs/content/CITY_DATASET_REPORT.md. Prayer days for a city are always
@@ -17,9 +18,14 @@ public struct WaqarCity: Identifiable, Hashable, Sendable {
     public let timeZoneIdentifier: String
     public let population: Int
 
-    public var displayName: String { nameArabic.isEmpty ? nameEnglish : nameArabic }
-    public var countryDisplayName: String { countryArabic.isEmpty ? countryEnglish : countryArabic }
-    public var regionDisplayName: String { regionArabic.isEmpty ? regionEnglish : regionArabic }
+    public var displayName: String { Self.shown(nameArabic, nameEnglish) }
+    public var countryDisplayName: String { Self.shown(countryArabic, countryEnglish) }
+    public var regionDisplayName: String { Self.shown(regionArabic, regionEnglish) }
+    /// The list has Arabic and English names; a language written in Arabic letters reads the Arabic one.
+    private static func shown(_ arabic: String, _ english: String) -> String {
+        if WaqarWords.isRightToLeft { return arabic.isEmpty ? english : arabic }
+        return english.isEmpty ? arabic : english
+    }
     public var coordinates: WaqarCoordinates? { WaqarCoordinates(latitude: latitude, longitude: longitude) }
 }
 

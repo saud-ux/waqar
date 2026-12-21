@@ -92,6 +92,12 @@ class LocalStateStore(directory: File) {
 
     fun removeBookmark(id: String) = update { s -> s.copy(bookmarks = s.bookmarks.filterNot { it.id == id }) }
 
+    /** Puts back a bookmark just removed, where it was; nothing when its verse has one again. */
+    fun restoreBookmark(bookmark: Bookmark, index: Int) = update { s ->
+        if (s.bookmarks.any { it.id == bookmark.id || it.position.surah == bookmark.position.surah && it.position.ayah == bookmark.position.ayah }) s
+        else s.copy(bookmarks = s.bookmarks.toMutableList().apply { add(index.coerceIn(0, size), bookmark) })
+    }
+
     /** One deliberate tap = one increment, capped at the approved repetition count. */
     fun incrementAdhkar(id: String, period: AdhkarPeriod, target: Int, day: String): LocalState {
         require(id.isNotBlank() && target > 0)

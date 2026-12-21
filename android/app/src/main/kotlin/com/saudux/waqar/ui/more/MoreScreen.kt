@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,6 +58,7 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.UmrahProgress
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.data.appVersion
 import com.saudux.waqar.ui.Appearance
@@ -83,7 +83,7 @@ private const val SHOWS_LOCK_WIDGET_TEXT = false
 /** The calendar leaf, then rows in groups, with the appearance and feedback on the page itself (D51). */
 @Composable
 fun MoreScreen() {
-    val scroll = rememberScrollState()
+    val scroll = LocalRouter.current.moreScroll
     val focus = LocalFocusManager.current
     val dragged by scroll.interactionSource.collectIsDraggedAsState()
     LaunchedEffect(dragged) { if (dragged) focus.clearFocus() }
@@ -97,23 +97,24 @@ fun MoreScreen() {
             .statusBarsPadding().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
         Arrangement.spacedBy(14.dp),
     ) {
-        Text("المزيد", Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
+        Text(tr("المزيد"), Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
         CalendarLeaf()
-        GroupTitle("الصلاة")
+        GroupTitle(tr("الصلاة"))
         PrayerGroup()
-        GroupTitle("المواسم والأماكن")
+        GroupTitle(tr("المواسم والأماكن"))
         SeasonsGroup()
-        GroupTitle("التطبيق")
+        GroupTitle(tr("التطبيق"))
         ShareCardsGroup()
+        LanguageCard()
         AppearanceCard()
         if (SHOWS_LOCK_WIDGET_TEXT) LockWidgetTextCard()
         FeedbackCard()
         Group {
-            Destination("الحقوق والتراخيص", "القرآن، التلاوات، الأذكار، المدن والخطوط", Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
+            Destination(tr("الحقوق والتراخيص"), tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
         }
         val context = LocalContext.current
         val version = remember { Arabic.westernDigits(appVersion(context)) }
-        Text("الإصدار $version", Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+        Text(tr("الإصدار {}", version), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
     }
 }
 
@@ -133,19 +134,19 @@ private fun PrayerGroup() {
     val app = LocalContext.current.waqar
     val session = app.session
     Group {
-        Destination("مواقيت الصلاة", "أوقات اليوم والسنن الرواتب", Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
+        Destination(tr("مواقيت الصلاة"), tr("أوقات اليوم والسنن الرواتب"), Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
         GroupDivider()
-        Destination("الموقع", locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
+        Destination(tr("الموقع"), locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
         GroupDivider()
         val scheduled = app.prefs.scheduledIds.value.split(',').count { it.isNotEmpty() }
         val status = when {
-            session.notificationsAllowed -> "مسموح · المجدول الآن: $scheduled"
-            app.prefs.askedForNotifications.value -> "متوقفة من إعدادات أندرويد"
-            else -> "لم يُطلب الإذن بعد"
+            session.notificationsAllowed -> tr("مسموح · المجدول الآن: {}", scheduled)
+            app.prefs.askedForNotifications.value -> tr("متوقفة من إعدادات أندرويد")
+            else -> tr("لم يُطلب الإذن بعد")
         }
-        Destination("التنبيهات", status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
+        Destination(tr("التنبيهات"), status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
         GroupDivider()
-        Destination("صوت الأذان", session.adhanSound.arabicName, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
+        Destination(tr("صوت الأذان"), session.adhanSound.title, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
     }
 }
 
@@ -154,30 +155,30 @@ private fun SeasonsGroup() {
     val app = LocalContext.current.waqar
     Group {
         // D30: all year, a countdown before the month and the board during it.
-        Destination("رمضان", ramadanDetail(app.session.clock, app.session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
+        Destination(tr("رمضان"), ramadanDetail(app.session.clock, app.session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
         GroupDivider()
-        Destination("العمرة", umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
+        Destination(tr("العمرة"), umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
     }
 }
 
 @Composable
 private fun ShareCardsGroup() = Group {
-    Destination("بطاقات للمشاركة", "آية أو دعاء أو ذكر بصورة للستوري", Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
+    Destination(tr("بطاقات للمشاركة"), tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
     if (SHOWS_WALLET_CARDS) {
         GroupDivider()
-        Destination("بطاقات المحفظة", "أذكار على بطاقات في محفظة Google، قريبًا", Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+        Destination(tr("بطاقات المحفظة"), tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
     }
 }
 
-/** D31, D129: chosen on the page; the change animates with «عمق» (D174). */
+/** D31, D129: chosen on the page; the change fades softly, «تلاشي هادئ» (D231). */
 @Composable
 private fun AppearanceCard() {
     val prefs = LocalContext.current.waqar.prefs
     val activity = LocalActivity.current
     val deviceIsDark = isSystemInDarkTheme()
     val chosen = Appearance.of(prefs.appearance.value)
-    ChoiceCard("المظهر", null, Icons.Rounded.Contrast, 0xC39A72, 0x87592F) {
-        SegmentedChoice("المظهر", Appearance.entries.map { it to it.title }, chosen) { new ->
+    ChoiceCard(tr("المظهر"), null, Icons.Rounded.Contrast, 0xC39A72, 0x87592F) {
+        SegmentedChoice(tr("المظهر"), Appearance.entries.map { it to it.title }, chosen) { new ->
             val apply = { prefs.appearance.value = new.id }
             if (new.look(deviceIsDark) == chosen.look(deviceIsDark)) apply() else changeLook(activity, apply)
         }
@@ -189,15 +190,15 @@ private fun AppearanceCard() {
 private fun LockWidgetTextCard() {
     val context = LocalContext.current
     val saved = context.waqar.prefs.lockWidgetTextSize
-    val sizes = listOf("small" to "صغير", "medium" to "متوسط", "large" to "كبير")
+    val sizes = listOf("small" to tr("صغير"), "medium" to tr("متوسط"), "large" to tr("كبير"))
     val chosen = sizes.firstOrNull { it.first == saved.value }?.first ?: "large"
-    ChoiceCard("خط ويدجت شاشة القفل", "لكل ويدجتات وقار على شاشة القفل", Icons.Rounded.FormatSize, 0x7C8FB5, 0x4A5C86) {
-        SegmentedChoice("خط ويدجت شاشة القفل", sizes, chosen) { saved.value = it; Widgets.refresh(context) }
+    ChoiceCard(tr("خط ويدجت شاشة القفل"), tr("لكل ويدجتات وقار على شاشة القفل"), Icons.Rounded.FormatSize, 0x7C8FB5, 0x4A5C86) {
+        SegmentedChoice(tr("خط ويدجت شاشة القفل"), sizes, chosen) { saved.value = it; Widgets.refresh(context) }
     }
 }
 
 @Composable
-private fun ChoiceCard(title: String, detail: String?, icon: ImageVector, top: Long, bottom: Long, choice: @Composable () -> Unit) =
+internal fun ChoiceCard(title: String, detail: String?, icon: ImageVector, top: Long, bottom: Long, choice: @Composable () -> Unit) =
     Column(Modifier.fillMaxWidth().horizonCard(22.dp).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RowIcon(icon, top, bottom)
@@ -226,20 +227,20 @@ private fun Destination(title: String, detail: String, icon: ImageVector, top: L
 }
 
 private fun locationDetail(session: WaqarSession): String {
-    val city = session.city ?: return "لم يُحدّد الموقع بعد"
-    return city + " · " + if (session.isAutomatic) "تلقائي" else "مدينة مختارة"
+    val city = session.city ?: return tr("لم يُحدّد الموقع بعد")
+    return city + " · " + if (session.isAutomatic) tr("تلقائي") else tr("مدينة مختارة")
 }
 
 internal fun ramadanDetail(now: Instant, zone: ZoneId): String {
-    Ramadan.day(now, zone)?.let { return "اليوم ${it.day} · عدّاد الإفطار وورد اليوم" }
-    return "رمضان ${HijriCalendar.distance(Ramadan.untilRamadan(now, zone).second)} · خطة الختمة"
+    Ramadan.day(now, zone)?.let { return tr("اليوم {} · عدّاد الإفطار وورد اليوم", it.day) }
+    return tr("رمضان {} · خطة الختمة", HijriCalendar.distance(Ramadan.untilRamadan(now, zone).second))
 }
 
 /** The saved place in the Umrah, so the row says where a tap resumes. */
 internal fun umrahDetail(saved: String): String {
     val progress = UmrahProgress.parse(saved) ?: UmrahProgress()
-    if (progress.finished) return "تمّت العمرة"
-    if (progress == UmrahProgress()) return "خطوات العمرة وعدّاد أشواط الطواف والسعي"
-    progress.currentRound?.let { return "${progress.step.fullName} · الشوط $it من 7" }
-    return "متابعة: ${progress.step.fullName}"
+    if (progress.finished) return tr("تمّت العمرة")
+    if (progress == UmrahProgress()) return tr("خطوات العمرة وعدّاد أشواط الطواف والسعي")
+    progress.currentRound?.let { return tr("{} · الشوط {} من 7", progress.step.fullName, it) }
+    return tr("متابعة: {}", progress.step.fullName)
 }

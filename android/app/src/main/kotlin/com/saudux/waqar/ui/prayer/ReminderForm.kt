@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
@@ -88,12 +90,12 @@ internal fun ReminderForm(kind: NoticeKind) {
     ) {
         Text(kind.reminderLabel, Modifier.fillMaxWidth().semantics { heading() }, style = Type.headline, color = Horizon.ink, textAlign = TextAlign.Center)
         FormCard {
-            SwitchLine("التنبيه", kind in session.enabledKinds, "notice.sheet.toggle") { session.toggleNotice(kind) }
+            SwitchLine(tr("التنبيه"), kind in session.enabledKinds, "notice.sheet.toggle") { session.toggleNotice(kind) }
             // «قبل الصلاة» says each prayer's own time on its card (D189).
             val next = planned.firstOrNull { it.kind == kind }
             if (kind != NoticeKind.BEFORE_PRAYER && next != null) {
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Horizon.track)
-                Line("الموعد القادم") { Text(Arabic.time(next.date, session.zone), style = Type.body, color = Horizon.muted) }
+                Line(tr("الموعد القادم")) { Text(Arabic.time(next.date, session.zone), style = Type.body, color = Horizon.muted) }
             }
         }
         when (kind) {
@@ -105,15 +107,15 @@ internal fun ReminderForm(kind: NoticeKind) {
                     }
                 }
             }
-            NoticeKind.FRIDAY -> Section("يجيك يوم الجمعة في هذا الوقت.") {
+            NoticeKind.FRIDAY -> Section(tr("يجيك يوم الجمعة في هذا الوقت.")) {
                 TimeLine(session.reminderOptions.friday, session.zone) {
                     session.saveReminderOptions(session.reminderOptions.copy(fridayHour = it.hour, fridayMinute = it.minute))
                 }
             }
-            NoticeKind.IFTAR -> Section("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.") {
+            NoticeKind.IFTAR -> Section(tr("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.")) {
                 session.fastingCandidateDays.forEachIndexed { index, day ->
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Horizon.track)
-                    SwitchLine(if (index == 0) "صائم اليوم" else "صائم غدًا", day in session.fastingDays, "fasting.$index") { session.setFasting(it, day) }
+                    SwitchLine(if (index == 0) tr("صائم اليوم") else tr("صائم غدًا"), day in session.fastingDays, "fasting.$index") { session.setFasting(it, day) }
                 }
             }
             else -> Unit
@@ -150,7 +152,7 @@ private fun SwitchLine(title: String, isOn: Boolean, tag: String, set: (Boolean)
 private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     val text = Arabic.time(time.atDate(Instant.now().atZone(zone).toLocalDate()).atZone(zone).toInstant(), zone)
-    Line("الوقت", Modifier.clickable { choosing = true }.testTag("notice.time.friday")) {
+    Line(tr("الوقت"), Modifier.clickable { choosing = true }.testTag("notice.time.friday")) {
         Text(text, Modifier.background(Horizon.chip, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.body, color = Horizon.ink)
     }
     if (!choosing) return
@@ -159,9 +161,9 @@ private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
         onDismissRequest = { choosing = false },
         text = { Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), Alignment.Center) { TimePicker(picker) } },
         confirmButton = {
-            TextButton({ save(LocalTime.of(picker.hour, picker.minute)); choosing = false }) { Text("حفظ", style = Type.subheadline.bold(), color = Horizon.accent) }
+            TextButton({ save(LocalTime.of(picker.hour, picker.minute)); choosing = false }) { Text(tr("حفظ"), style = Type.subheadline.bold(), color = Horizon.accent) }
         },
-        dismissButton = { TextButton({ choosing = false }) { Text("إلغاء", style = Type.subheadline, color = Horizon.muted) } },
+        dismissButton = { TextButton({ choosing = false }) { Text(tr("إلغاء"), style = Type.subheadline, color = Horizon.muted) } },
         containerColor = Horizon.card,
     )
 }
@@ -175,10 +177,10 @@ private val cream = hex(0xFFF9EC)
 @Composable
 private fun BeforePrayerCard(prayer: Prayer, minutes: Int, next: Instant?, zone: ZoneId, save: (Int) -> Unit) {
     val alert = next?.let { Arabic.time(it, zone) }
-    val before = "قبل الأذان بـ ${Arabic.count(minutes, "دقيقة", "دقيقتين", "دقائق", one = "دقيقة واحدة")}"
+    val before = tr("قبل الأذان بـ {}", Arabic.count(minutes, "دقيقة", "دقيقتين", "دقائق", one = "دقيقة واحدة"))
     Row(
         Modifier.fillMaxWidth().testTag("notice.minutesBefore.${prayer.id}").clearAndSetSemantics {
-            contentDescription = prayer.arabicName
+            contentDescription = prayer.title
             stateDescription = if (alert == null) before else "$before · $alert"
             progressBarRangeInfo = ProgressBarRangeInfo(minutes.toFloat(), 1f..60f, 58)
             setProgress { save(it.roundToInt().coerceIn(1, 60)); true }
@@ -191,21 +193,24 @@ private fun BeforePrayerCard(prayer: Prayer, minutes: Int, next: Instant?, zone:
         Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(prayer.symbol, null, Modifier.size(22.dp), tint = hex(0xF2D9A6))
-                Text(prayer.arabicName, style = Type.title3.bold(), color = cream)
+                Text(prayer.title, style = Type.title3.bold(), color = cream)
             }
             if (next != null) {
-                Text("الأذان ${Arabic.time(next.plusSeconds(minutes * 60L), zone)}", style = Type.footnote, color = cream.copy(alpha = 0.85f))
-                Text("يجيك $alert", Modifier.padding(top = 2.dp).background(Color.Black.copy(alpha = 0.22f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
+                Text(tr("الأذان {}", Arabic.time(next.plusSeconds(minutes * 60L), zone)), style = Type.footnote, color = cream.copy(alpha = 0.85f))
+                Text(tr("يجيك {}", alert), Modifier.padding(top = 2.dp).background(Color.Black.copy(alpha = 0.22f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
                     style = Type.caption.semibold(), color = cream)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepButton(Icons.Rounded.Add, minutes < 60, "plus") { save(minutes + 1) }
+            val plus = @Composable { StepButton(Icons.Rounded.Add, minutes < 60, "plus") { save(minutes + 1) } }
+            val minus = @Composable { StepButton(Icons.Rounded.Remove, minutes > 1, "minus") { save(minutes - 1) } }
+            // More is on the right in every language.
+            if (Words.language.isRtl) plus() else minus()
             Column(Modifier.widthIn(min = 62.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 ReminderRollingText("$minutes", Type.time(40, FontWeight.Bold), cream)
-                Text(if (minutes == 1) "دقيقة" else ReminderWords.minutesUnit(minutes), style = Type.caption, color = cream.copy(alpha = 0.85f))
+                Text(if (minutes == 1) tr("دقيقة") else ReminderWords.minutesUnit(minutes), style = Type.caption, color = cream.copy(alpha = 0.85f))
             }
-            StepButton(Icons.Rounded.Remove, minutes > 1, "minus") { save(minutes - 1) }
+            if (Words.language.isRtl) minus() else plus()
         }
     }
 }

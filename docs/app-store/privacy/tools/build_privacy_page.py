@@ -145,7 +145,6 @@ ICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" ari
             'stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>'
             '<path d="M327 813 L327 558 Q327 433 512 328 Q697 433 697 558 L697 813" fill="none" stroke="#748D7B" '
             'stroke-width="31" stroke-linejoin="round" stroke-linecap="round"/>'
-            '<path d="M512 466 L563 518 L512 570 L461 518 Z" fill="#8CA695"/>'
             '<path d="M300 840 Q512 810 723 840" fill="none" stroke="#D7C49E" stroke-width="17" stroke-linecap="round" '
             'opacity=".86"/></svg>')
 

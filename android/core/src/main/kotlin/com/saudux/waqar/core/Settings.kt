@@ -3,7 +3,7 @@ package com.saudux.waqar.core
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class CalcMethod(val arabicName: String) {
+enum class CalcMethod(private val arabic: String) {
     UMM_AL_QURA("أم القرى (مكة المكرمة)"),
     MUSLIM_WORLD_LEAGUE("رابطة العالم الإسلامي"),
     EGYPTIAN("الهيئة المصرية العامة للمساحة"),
@@ -16,18 +16,26 @@ enum class CalcMethod(val arabicName: String) {
     TEHRAN("معهد الجيوفيزياء بجامعة طهران"),
     NORTH_AMERICA("أمريكا الشمالية (ISNA)"),
     MOONSIGHTING_COMMITTEE("لجنة رؤية الهلال"),
-    MOROCCO("وزارة الأوقاف المغربية"),
+    MOROCCO("وزارة الأوقاف المغربية");
+
+    val title get() = tr(arabic)
 }
 
 @Serializable
-enum class AsrMethod(val arabicName: String) { STANDARD("الجمهور (ظل المثل)"), HANAFI("الحنفي (ظل المثلين)") }
+enum class AsrMethod(private val arabic: String) {
+    STANDARD("الجمهور (ظل المثل)"), HANAFI("الحنفي (ظل المثلين)");
+
+    val title get() = tr(arabic)
+}
 
 @Serializable
-enum class HighLatitude(val arabicName: String) {
+enum class HighLatitude(private val arabic: String) {
     AUTOMATIC("تلقائي (حسب خط العرض)"),
     MIDDLE_OF_THE_NIGHT("منتصف الليل"),
     SEVENTH_OF_THE_NIGHT("سُبع الليل"),
-    TWILIGHT_ANGLE("زاوية الشفق"),
+    TWILIGHT_ANGLE("زاوية الشفق");
+
+    val title get() = tr(arabic)
 }
 
 /** `method == null` is "automatic", defined only for the countries in [MethodPolicy]. */

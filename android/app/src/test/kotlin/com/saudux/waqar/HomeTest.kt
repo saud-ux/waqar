@@ -1,6 +1,10 @@
 package com.saudux.waqar
 
 import android.Manifest
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.location.LocationManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,9 +32,11 @@ import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.ResolvedPlace
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.Prefs
+import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.data.encode
 import com.saudux.waqar.ui.Look
@@ -41,6 +47,7 @@ import com.saudux.waqar.ui.home.shortRelative
 import com.saudux.waqar.ui.prayer.PrayerTimes
 import com.saudux.waqar.ui.prayer.currentPrayer
 import com.saudux.waqar.ui.prayer.prayerEmptyMessage
+import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -119,6 +126,25 @@ class HomeTest : Shots() {
         again("home-large-text-bubble")
     }
 
+    @Test @Config(qualifiers = "ar-rSA-w360dp-h740dp-port-xhdpi")
+    fun longSurahNameBesideItsPage() {
+        session.saveReadingPosition(VerseKey(63, 1), 554)
+        home("home-long-surah", time(Prayer.DHUHR, 37))
+        compose.onNodeWithText("الصفحة 554 من 604").performScrollTo()
+        again("home-long-surah")
+    }
+
+    /** Before any reading the card shows the first page and does not say that reading stopped there. */
+    @Test fun nothingReadYet() {
+        app.filesDir.listFiles()!!.filter { it.name.startsWith("waqar-local-state") }.forEach { assertTrue(it.delete()) }
+        val fresh = WaqarSession(app, Prefs(app), app.library).also { await { it.load() } }
+        assertNull(fresh.readingPosition)
+        home("home-nothing-read", time(Prayer.DHUHR, 37), session = fresh)
+        compose.onNodeWithText("ابدأ قراءة القرآن").performScrollTo()
+        compose.onNodeWithText("وقفت هنا").assertDoesNotExist()
+        again("home-nothing-read")
+    }
+
     @Test fun noPlace() {
         val fresh = restarted(null)
         home("home-no-place", Instant.now(), days = fresh.days, session = fresh)
@@ -156,7 +182,7 @@ class HomeTest : Shots() {
         compose.onNodeWithText("القبلة").performClick()
         assertEquals(WaqarTab.QIBLA, router.tab)
         assertTrue("the icon flies from its tile", router.flight!!.frame.width > 0)
-        compose.onNodeWithText("متابعة القراءة").performScrollTo().performClick()
+        compose.onNodeWithText("وقفت هنا").performScrollTo().performClick()
         assertEquals(listOf(Screen.Reader(42, isTabHome = true)), router.stack(WaqarTab.QURAN).toList())
         assertNull("cards do not fly", router.flight)
         val verse = DailyContent.verseOfDay(at, session.zone, app.library.quran!!)!!
@@ -203,6 +229,75 @@ class HomeTest : Shots() {
         assertEquals(SkyPhase.DUSK, SkyPhase.of(null, Instant.EPOCH))
         assertEquals(listOf(SkyPhase.NIGHT, SkyPhase.DAY, SkyPhase.DAY, SkyPhase.SUNSET, SkyPhase.DUSK),
             listOf(phase(Prayer.FAJR, 60), phase(Prayer.ASR, 10), phase(Prayer.MAGHRIB, 61), phase(Prayer.MAGHRIB, 60), phase(Prayer.ISHA, 5)))
+    }
+
+    /** D223: the owner's photo for each look reaches Home; with none, or rights not confirmed in a store build, Home keeps its own. */
+    @Test fun ownersPhotoForEachLook() {
+        fun jpeg(top: Int, bottom: Int): ByteArray {
+            val picture = Bitmap.createBitmap(1170, 1479, Bitmap.Config.ARGB_8888)
+            Canvas(picture).apply {
+                drawColor(top)
+                drawRect(0f, 900f, 1170f, 1479f, Paint().apply { color = bottom })
+            }
+            return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+        }
+        val light = jpeg(0xFFF2C9A0.toInt(), 0xFF7A5A3A.toInt())
+        val dark = jpeg(0xFF1D2A44.toInt(), 0xFF3A3020.toInt())
+        fun row(id: String, look: String, rights: Boolean = true) =
+            """{"id":"$id","path":"home-$id.jpg","look":"$look","sky":"#a0b0c0","rights_confirmed":$rights}"""
+        var list: String? = "[${row("a", "light")},${row("b", "dark")},${row("old", "light")},${row("bad", "dusk")}]"
+        val asked = mutableListOf<String>()
+        RemoteHomePhotos.fetch = { url, _ ->
+            asked += url
+            when {
+                url == RemoteHomePhotos.LIST_URL -> list?.encodeToByteArray()
+                url.endsWith("home-b.jpg") -> dark
+                else -> light
+            }
+        }
+        fun refresh() = await { RemoteHomePhotos.refresh(app, "test-key") }
+
+        assertTrue(refresh())
+        assertEquals("one photo per look, the newest", "a", RemoteHomePhotos.current(app, dark = false)?.first?.id)
+        assertEquals("b", RemoteHomePhotos.current(app, dark = true)?.first?.id)
+        assertEquals(0xFFA0B0C0, RemoteHomePhotos.current(app, dark = false)?.first?.skyColor)
+        assertEquals("each photo is downloaded once", 2, asked.count { it.startsWith(RemoteHomePhotos.PHOTO_URL) })
+        assertTrue("nothing new", !refresh())
+        home("home-owners-light", time(Prayer.ASR, -50))
+
+        for (bad in listOf(null, "<html>", "{\"message\":\"no\"}")) { list = bad; refresh(); assertNotNull("a failure keeps the photo", RemoteHomePhotos.current(app, dark = false)) }
+
+        list = "[${row("b", "dark", rights = false)}]"
+        assertTrue(refresh())
+        assertNull("the owner hid it: the app's own photo", RemoteHomePhotos.current(app, dark = false))
+        app.applicationInfo.flags = app.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+        assertNotNull("TestFlight and debug builds show it", RemoteHomePhotos.current(app, dark = true))
+        app.applicationInfo.flags = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE.inv()
+        try {
+            assertNull("rights not confirmed: not in a store build", RemoteHomePhotos.current(app, dark = true))
+        } finally {
+            app.applicationInfo.flags = app.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+        }
+        list = "[]"
+        refresh()
+        assertNull(RemoteHomePhotos.current(app, dark = true))
+    }
+
+    /** D229: the built-in Haram photo, the Kaaba at night in the dark looks. */
+    @Test fun haramAtNight() = home("home-haram-night", time(Prayer.ISHA, -80), Look.CHARCOAL)
+    @Test fun haramAtNightOlive() = home("home-haram-night-olive", time(Prayer.ISHA, -80), Look.OLIVE)
+
+    /** The same, at night on the dark look. */
+    @Test fun ownersPhotoOnTheDarkLook() {
+        val picture = Bitmap.createBitmap(1170, 1479, Bitmap.Config.ARGB_8888)
+        Canvas(picture).apply { drawColor(0xFF1D2A44.toInt()); drawRect(0f, 900f, 1170f, 1479f, Paint().apply { color = 0xFF6A5A3A.toInt() }) }
+        val jpeg = ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+        RemoteHomePhotos.fetch = { url, _ ->
+            if (url == RemoteHomePhotos.LIST_URL) """[{"id":"d","path":"home-d.jpg","look":"dark","sky":"#1d2a44","rights_confirmed":true}]""".encodeToByteArray() else jpeg
+        }
+        assertTrue(await { RemoteHomePhotos.refresh(app, "test-key") })
+        assertNull("the light look keeps the app's own", RemoteHomePhotos.current(app, dark = false))
+        home("home-owners-dark", time(Prayer.FAJR, -95), Look.CHARCOAL)
     }
 
     // Prayer times

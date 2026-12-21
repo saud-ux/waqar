@@ -50,7 +50,6 @@ header.hero { position: relative; overflow: hidden; color: var(--on-forest);
 .mihrab path { fill: none; stroke-linecap: round; stroke-linejoin: round }
 .mihrab .a1 { stroke: var(--sand); stroke-width: 12; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 2.2s .2s var(--ease) forwards }
 .mihrab .a2 { stroke: var(--sand); stroke-width: 9; opacity: .6; stroke-dasharray: 1300; stroke-dashoffset: 1300; animation: draw 2.2s .5s var(--ease) forwards }
-.mihrab .d { fill: var(--sand); opacity: 0; transform-origin: 512px 518px; animation: pop .6s 1.9s var(--ease) forwards }
 .mihrab g { animation: breathe 7s 2.6s ease-in-out infinite }
 @keyframes draw { to { stroke-dashoffset: 0 } }
 @keyframes pop { from { opacity: 0; transform: scale(.2) } to { opacity: .9; transform: none } }
@@ -264,6 +263,47 @@ body:not(.signed-in) .chips, body:not(.signed-in) .tools, body:not(.signed-in) #
 .bg-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 10px 0 0 }
 body:not(.signed-in) .bgs { display: none }
 @media (max-width: 420px) { .bg-row2 { grid-template-columns: 1fr } }
+
+/* Home photos (D223): one photo per look, placed by dragging it on a copy of Home. */
+.hp { grid-column: 1 / -1; min-width: 0 }
+.hp[hidden] { display: none }
+.hp .bg-hint { margin: 2px 0 8px }
+.pv { position: relative; width: 100%; max-width: 420px; aspect-ratio: 390 / 460; border-radius: 20px; overflow: hidden; touch-action: none; cursor: grab; box-shadow: 0 0 0 1px var(--rule) }
+.pv:active { cursor: grabbing }
+.zm { display: flex; align-items: center; gap: 12px; margin: 10px 0 2px; font-size: 14px; color: var(--muted); max-width: 420px }
+.zm input { flex: 1; min-width: 0; height: 30px; margin: 0; accent-color: var(--sage) }
+.hp .msg-box { margin: 8px 0 0; animation: none }
+.hp .btn { width: 100%; max-width: 420px; margin-top: 12px; padding: 12px 18px; font-size: 15.5px }
+.hb-item img { width: 54px; height: 56px; aspect-ratio: auto; object-fit: cover; object-position: center bottom }
+.bg-kind label:has(input:focus-visible) { outline: 2px solid var(--sand); outline-offset: 2px }
+.hm { position: absolute; top: 0; left: 0; width: 390px; height: 460px; transform: scale(var(--k, .8)); transform-origin: top left; user-select: none; -webkit-user-select: none; direction: rtl; font-family: var(--text); line-height: 1.5;
+  --pg: #F5F0E8; --cd: #FFFAF3; --hi: #25372B; --hf: #254D32; --mu: #6B6459; --nx: #254D32; --on2: #FFF9EE; background: var(--pg) }
+.hm.dark { --pg: #121110; --cd: #1C1A17; --hi: #F6EEDF; --hf: #D9E8D0; --mu: #ABA294; --nx: #9FC2A3; --on2: #14251A }
+.hm canvas { position: absolute; inset: 0 0 auto; width: 390px; height: 407px }
+.hm .i { position: absolute; top: 12px; left: 50%; width: 118px; height: 34px; margin-left: -59px; border-radius: 99px; background: #000 }
+.hm .cy { position: absolute; right: 16px; top: 73px; color: var(--hi); line-height: 1.4 }
+.hm .cy b { display: flex; align-items: center; gap: 4px; font-size: 14px }
+.hm .cy span { font-size: 10.5px }
+.hm .wm { position: absolute; left: 0; right: 0; top: 71px; text-align: center; color: var(--hf) }
+.hm .wm b { display: block; font-family: var(--display); font-size: 24px; line-height: 1.3 }
+.hm .wm i { font: 700 7.5px/1 Georgia, serif; letter-spacing: .28em; direction: ltr; display: block; padding-left: .28em }
+.hm .be { position: absolute; left: 16px; top: 73px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.42); display: grid; place-items: center; color: var(--hf) }
+.hm.dark .be { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2) }
+.hm .nx { position: absolute; left: 0; right: 0; top: 128px; display: flex; justify-content: center; align-items: center; gap: 18px; color: var(--hf) }
+.hm .nx p { margin: 0; font-size: 13px; color: var(--hi); opacity: .85; text-align: center; line-height: 1.5 }
+.hm .nx .p b { display: block; font-size: 38px; line-height: 1.22; text-align: center }
+.hm .nx > i { width: 1.5px; height: 70px; background: linear-gradient(transparent, currentColor, transparent); opacity: .4 }
+.hm .tm { direction: ltr; display: flex; gap: 2px }
+.hm .tm > span { text-align: center; min-width: 50px; font-weight: 700; font-size: 38px; line-height: 1.22 }
+.hm .tm small { display: block; font-weight: 400; font-size: 12px; line-height: 1.5; color: var(--hi); opacity: .85 }
+.hm .tm > u { text-decoration: none; font-weight: 700; font-size: 34px; line-height: 1.25; opacity: .5 }
+.hm .tm .s { opacity: .62 }
+.hm .ba { height: 4px; border-radius: 9px; margin: 5px 24px 0; direction: ltr; background: linear-gradient(90deg, rgba(90,110,95,.28) 78%, #C9A047 78%, var(--hf)) }
+.hm .pr { position: absolute; left: 12px; right: 12px; top: 369px; height: 76px; border-radius: 24px; background: var(--cd); box-shadow: 0 4px 14px rgba(75,54,32,.1); display: flex; padding: 8px; color: var(--mu); font-size: 12px; text-align: center }
+.hm .pr span { flex: 1; display: flex; flex-direction: column; justify-content: center; border-radius: 15px; line-height: 1.6 }
+.hm .pr b { font-size: 13.5px; color: var(--hi) }
+.hm .pr .on { background: var(--nx); color: var(--on2) }
+.hm .pr .on b { color: inherit }
 </style>
 </head>
 <body>
@@ -271,7 +311,6 @@ body:not(.signed-in) .bgs { display: none }
   <svg class="mihrab" viewBox="0 0 1024 1024" aria-hidden="true"><g>
     <path class="a1" d="M218 812 L218 520 Q218 336 512 165 Q806 336 806 520 L806 812"/>
     <path class="a2" d="M327 813 L327 558 Q327 433 512 328 Q697 433 697 558 L697 813"/>
-    <path class="d" d="M512 466 L563 518 L512 570 L461 518 Z"/>
   </g></svg>
   <div class="wrap">
     <div class="top">
@@ -305,6 +344,10 @@ body:not(.signed-in) .bgs { display: none }
   <details class="bgs" id="bgs" style="margin:18px 0 0">
     <summary><span>خلفيات المشاركة</span><small id="bgCount"></small></summary>
     <div class="bg-body" id="bgBody"></div>
+  </details>
+  <details class="bgs" id="hbs" style="margin:14px 0 0">
+    <summary><span>خلفيات الرئيسية</span><small id="hbCount"></small></summary>
+    <div class="bg-body" id="hbBody"></div>
   </details>
   <div class="tools">
     <label class="search">
@@ -1122,6 +1165,294 @@ body:not(.signed-in) .bgs { display: none }
     }, function (err) { bgLoading = false; bgRender(bgMessage(err)); });
   }
   $('bgs').addEventListener('toggle', function () { if ($('bgs').open && !bgRows) loadBgs(); });
+
+  // ---------- Home photos (D223) ----------
+  // One photo per look (النهاري / الداكن). With none shown for a look, the app keeps its own photo.
+  // The owner places the photo on a copy of Home; the page uploads that scene ready-made (the photo as placed,
+  // with its own sky carried on above it), and the app adds its own veil and fade, as for its own photo.
+  var HB_BUCKET = 'home-backgrounds', hbRows = null, hbLoading = false, hbSure = {}, hbEd = null, hbLook = null, hbDrag = null, hbTimer;
+  // Home's own measures in pt: the scene is 407 tall with the status bar, and the photo ends 34 above its foot.
+  var HB_W = 390, HB_H = 407, HB_EDGE = 373, HB_TOP = 120, HB_PX = 3;
+  var HB_LOOKS = [['light', 'النهاري'], ['dark', 'الداكن']];
+  var HB_TIMES = [['الفجر', '5:09'], ['الشروق', '6:31'], ['الظهر', '11:51'], ['العصر', '2:49'], ['المغرب', '5:09'], ['العشاء', '6:39']];
+  var HB_LOOK = {
+    light: { page: '#F5F0E8', tint: 'rgba(255,246,219,.10)', veil: '245,229,216', stops: [[0, .28], [.42, .16], [.62, 0]], ink: [37, 77, 50], next: 3, name: 'العصر', h: '02', m: '21' },
+    dark: { page: '#121110', tint: 'rgba(18,35,68,.22)', veil: '14,21,38', stops: [[0, .8], [.42, .66], [.7, .4], [1, .22]], ink: [217, 232, 208], next: 0, name: 'الفجر', h: '09', m: '10' }
+  };
+  function hbLookName(k) { return k === 'dark' ? 'الداكن' : 'النهاري'; }
+  function hbPublic(path) { return SB + '/storage/v1/object/public/' + HB_BUCKET + '/' + encodeURIComponent(path); }
+  function hbApi(method, query, body) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/rest/v1/home_backgrounds' + query, { method: method, cache: 'no-store',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: body ? JSON.stringify(body) : undefined });
+    }).then(function (r) { return r.ok ? r.text().then(function (t) { return t ? JSON.parse(t) : null; }) : bgFail(r); });
+  }
+  function hbUpload(blob, path) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/storage/v1/object/' + HB_BUCKET + '/' + path, { method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob });
+    }).then(function (r) { if (!r.ok) return bgFail(r); });
+  }
+  function hbRemovePhoto(path) {
+    return freshToken().then(function (token) {
+      return fetch(SB + '/storage/v1/object/' + HB_BUCKET, { method: 'DELETE',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) });
+    });
+  }
+  // Only one photo is shown per look: the others of that look are hidden first.
+  function hbHideOthers(look, keepId) {
+    return hbApi('PATCH', '?look=eq.' + look + '&active=is.true' + (keepId ? '&id=neq.' + encodeURIComponent(keepId) : ''), { active: false }).then(function () {
+      (hbRows || []).forEach(function (r) { if (r.look === look && r.id !== keepId) r.active = false; });
+    });
+  }
+  function hbMessage(err) {
+    if (err && (err.code === 'PGRST205' || err.code === '42P01' || err.status === 404)) return 'الجدول مو موجود بعد: شغّل ملف SQL الخاص بخلفيات الرئيسية في Supabase أول.';
+    return bgMessage(err);
+  }
+
+  function hbSize(p) { var w = HB_W * p.z; return [w, w * p.im.naturalHeight / p.im.naturalWidth]; }
+  // Never an empty side, and never a gap above the prayer times.
+  function hbHold(p) {
+    var s = hbSize(p);
+    p.x = Math.min(0, Math.max(HB_W - s[0], p.x));
+    p.y = Math.max(HB_EDGE - s[1], Math.min(p.y, Math.max(HB_EDGE - s[1], 170)));
+  }
+  // The photo placed as set, `top` pt lower, on its own sky (the colours along its top edge), its edge melting into it.
+  function hbScene(c, p, top, height) {
+    var k = c.width / HB_W, g = c.getContext('2d'), im = p.im, s = hbSize(p), y = p.y + top;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high';
+    // The middle of the top edge only: a dark corner at a side must not run up the whole sky.
+    var sk = document.createElement('canvas'); sk.width = 12; sk.height = 1;
+    sk.getContext('2d').drawImage(im, 0, 0, im.naturalWidth, Math.max(1, Math.round(im.naturalHeight * .04)), 0, 0, 12, 1);
+    g.drawImage(sk, 2, 0, 8, 1, 0, 0, c.width, Math.ceil(height * k));
+    var t = document.createElement('canvas'); t.width = Math.ceil(s[0] * k); t.height = Math.ceil(s[1] * k);
+    var tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(im, 0, 0, t.width, t.height);
+    if (y > 0) {
+      var f = tg.createLinearGradient(0, 0, 0, Math.min(s[1] * .16, 80) * k);
+      f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000');
+      tg.globalCompositeOperation = 'destination-in'; tg.fillStyle = f; tg.fillRect(0, 0, t.width, t.height);
+    }
+    g.drawImage(t, Math.round(p.x * k), Math.round(y * k));
+  }
+  // The preview: the scene plus what the app lays over it.
+  function hbPaint(c, p, look) {
+    var q = HB_LOOK[look], k = c.width / HB_W, g = c.getContext('2d');
+    hbScene(c, p, 0, HB_H);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.fillStyle = q.tint; g.fillRect(0, 0, HB_W, HB_H);
+    var v = g.createLinearGradient(0, 0, 0, HB_H);
+    q.stops.forEach(function (s) { v.addColorStop(s[0], 'rgba(' + q.veil + ',' + s[1] + ')'); });
+    g.fillStyle = v; g.fillRect(0, 0, HB_W, HB_H);
+    var e = g.createLinearGradient(0, HB_EDGE - 34, 0, HB_EDGE); e.addColorStop(0, q.page + '00'); e.addColorStop(1, q.page);
+    g.fillStyle = e; g.fillRect(0, HB_EDGE - 34, HB_W, 34);
+    g.fillStyle = q.page; g.fillRect(0, HB_EDGE, HB_W, HB_H - HB_EDGE);
+  }
+  function hbSkyHex(im) {
+    var c = document.createElement('canvas'); c.width = c.height = 1;
+    var g = c.getContext('2d'); g.drawImage(im, im.naturalWidth * .17, 0, im.naturalWidth * .66, Math.max(1, Math.round(im.naturalHeight * .04)), 0, 0, 1, 1);
+    var d = g.getImageData(0, 0, 1, 1).data;
+    return '#' + [d[0], d[1], d[2]].map(function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
+  }
+  // What the app gets: 1170 px wide, from 120 pt above the top of the screen down to where the photo ends.
+  function hbExport(p) {
+    var c = document.createElement('canvas'); c.width = HB_W * HB_PX; c.height = (HB_EDGE + HB_TOP) * HB_PX;
+    hbScene(c, p, HB_TOP, HB_EDGE + HB_TOP);
+    return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('ما قدرنا نجهز الصورة')); }, 'image/jpeg', 0.88); });
+  }
+  // How much of the words' place is too close to their colour.
+  function hbLum(r, g, b) { var f = function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
+  function hbWeak(look) {
+    var q = HB_LOOK[look], a = hbLum(q.ink[0], q.ink[1], q.ink[2]), c = $('hbCv'), t = document.createElement('canvas');
+    t.width = HB_W / 2; t.height = HB_H / 2;
+    var g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, t.width, t.height);
+    var bad = 0, all = 0;
+    [[16, 73, 358, 44], [60, 130, 290, 106]].forEach(function (b) {
+      var d = g.getImageData(b[0] / 2, b[1] / 2, b[2] / 2, b[3] / 2).data;
+      for (var i = 0; i < d.length; i += 4) { var l = hbLum(d[i], d[i + 1], d[i + 2]); all++; if ((Math.max(a, l) + .05) / (Math.min(a, l) + .05) < 4) bad++; }
+    });
+    return bad / all;
+  }
+  function hbHome() {
+    var day = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    return '<div class="hm" id="hbHm"><canvas id="hbCv" width="780" height="814"></canvas><div class="i"></div>' +
+      '<div class="cy"><b>الرياض<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></b><span>' + day + '</span></div>' +
+      '<div class="wm"><b>وقار</b><i>WAQAR</i></div>' +
+      '<div class="be"><svg width="25" height="25" viewBox="0 0 24 24"><path d="M12 3.1c-3.5 0-5.9 2.6-5.9 6.1 0 3.5-.9 5-1.9 6.2-.6.7-.1 1.7.8 1.7h14c.9 0 1.4-1 .8-1.7-1-1.2-1.9-2.7-1.9-6.2 0-3.5-2.4-6.1-5.9-6.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.7 19.7a2.45 2.45 0 0 0 4.6 0z" fill="#B5873F"/></svg></div>' +
+      '<div class="nx"><div class="p"><p>الصلاة القادمة</p><b id="hbPn"></b></div><i></i><div><p>متبقي</p><div class="tm"><span id="hbTh"></span><u>:</u><span id="hbTn"></span><u>:</u><span class="s">00<small>ثانية</small></span></div><div class="ba"></div></div></div>' +
+      '<div class="pr" id="hbPr"></div></div>';
+  }
+  function hbAgain() { hbPaint($('hbCv'), hbEd, hbLook); clearTimeout(hbTimer); hbTimer = setTimeout(hbSay, 120); }
+  function hbScenery() {
+    var q = HB_LOOK[hbLook];
+    $('hbHm').className = 'hm ' + hbLook; $('hbPn').textContent = q.name;
+    $('hbTh').innerHTML = q.h + '<small>ساعة</small>'; $('hbTn').innerHTML = q.m + '<small>دقيقة</small>';
+    $('hbPr').innerHTML = HB_TIMES.map(function (n, i) { return '<span class="' + (i === q.next ? 'on' : '') + '">' + n[0] + '<b>' + n[1] + '</b></span>'; }).join('');
+    hbAgain(); hbSay();
+  }
+  // It starts where the words read best, as near the photo's middle as it can be.
+  function hbPlace() {
+    if (hbEd.moved) return;
+    var h = hbSize(hbEd)[1], mid = hbEd.y0 != null ? hbEd.y0 : (hbEd.y0 = hbEd.y), c = [], best = mid, low = 9;
+    for (var y = HB_EDGE - h; y <= Math.max(HB_EDGE - h, 170); y += 18) c.push(y);
+    c.sort(function (a, b) { return Math.abs(a - mid) - Math.abs(b - mid); });
+    for (var i = 0; i < c.length; i++) {
+      hbEd.y = c[i]; hbPaint($('hbCv'), hbEd, hbLook);
+      var v = hbWeak(hbLook); if (v < low - .02) { low = v; best = c[i]; } if (v < .01) break;
+    }
+    hbEd.y = best;
+  }
+  function hbSay() {
+    var c = $('hbChk'); if (!hbEd || !hbLook || !c) return; c.textContent = '';
+    if (hbWeak(hbLook) > .2) c.appendChild(el('div', 'msg-box err', hbLook === 'light' ? 'الكتابة ما تنقرأ زين فوق هالصورة. النهاري يبي صورة فاتحة من فوق.' : 'الكتابة ما تنقرأ زين فوق هالصورة. الداكن يبي صورة غامقة من فوق.'));
+    if (hbEd.im.naturalWidth / hbEd.z < 1100) c.appendChild(el('div', 'msg-box err', 'الصورة صغيرة، بتطلع مو صافية. الأفضل عرضها 1500 أو أكثر.'));
+  }
+  function hbFit() { var p = document.querySelector('#hbBody .pv'); if (p) p.style.setProperty('--k', p.clientWidth / 390); }
+  function hbRender(notice, kind) {
+    var body = $('hbBody'); body.textContent = ''; hbEd = null; hbLook = null;
+    $('hbCount').textContent = hbRows ? (hbRows.length ? hbRows.filter(function (r) { return r.active; }).length + ' ظاهرة' : 'لا توجد') : '';
+    body.appendChild(el('p', 'bg-hint', 'لكل مظهر صورة وحدة ظاهرة. الصورة توصل للتطبيق أول ما يفتحه أحد، وإذا ما فيه صورة ظاهرة يرجع لصورته الأصلية. نسخة App Store تعرض بس الصور اللي حقوقها مؤكدة، وTestFlight يعرضها كلها.'));
+    if (notice) { var m = el('div', 'msg-box ' + (kind || 'err'), notice); m.setAttribute('role', 'status'); body.appendChild(m); }
+
+    var form = el('form', 'bg-form'); form.noValidate = true;
+    var pick = el('label', 'bg-pick'), pickText = el('span', null, 'اختر صورة'); pick.appendChild(pickText);
+    var file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.setAttribute('aria-label', 'اختر صورة'); pick.appendChild(file);
+    var fields = el('div', 'bg-fields'), looks = el('div', 'bg-kind'), rights = bgCheck('الحقوق مؤكدة (أملكها أو مسموح لي)', false);
+    var go = el('button', 'btn', 'رفع'); go.type = 'submit'; go.disabled = true;
+    looks.setAttribute('role', 'radiogroup'); looks.setAttribute('aria-label', 'المظهر');
+    var hp = el('div', 'hp'); hp.hidden = true;
+    function show() {
+      if (!hbEd || !hbLook) return;
+      go.disabled = false;
+      if (hp.hidden) {
+        hp.hidden = false;
+        hp.appendChild(el('p', 'bg-hint', 'كذا بتطلع في الرئيسية. اسحبها لين يضبط مكانها.'));
+        var pv = el('div', 'pv'); pv.tabIndex = 0; pv.setAttribute('aria-label', 'مكان الصورة، حرّكها بالأسهم'); pv.innerHTML = hbHome(); hp.appendChild(pv);
+        var z = el('div', 'zm'); z.innerHTML = '<span>تكبير</span><input type="range" id="hbZm" min="1" max="2.5" step=".01" aria-label="تكبير الصورة">';
+        var chk = el('div'); chk.id = 'hbChk';
+        hp.appendChild(z); hp.appendChild(chk); hp.appendChild(go); hbFit();
+        $('hbZm').addEventListener('input', function (e) {
+          hbEd.moved = true;
+          var s = hbSize(hbEd), cx = (HB_W / 2 - hbEd.x) / s[0], cy = (230 - hbEd.y) / s[1];
+          hbEd.z = +e.target.value; var s2 = hbSize(hbEd); hbEd.x = HB_W / 2 - cx * s2[0]; hbEd.y = 230 - cy * s2[1]; hbHold(hbEd); hbAgain();
+        });
+        pv.addEventListener('pointerdown', function (e) { hbDrag = [e.clientX, e.clientY, hbEd.x, hbEd.y]; try { pv.setPointerCapture(e.pointerId); } catch (x) {} });
+        pv.addEventListener('pointermove', function (e) {
+          if (!hbDrag) return; hbEd.moved = true; var k = pv.clientWidth / 390;
+          hbEd.x = hbDrag[2] + (e.clientX - hbDrag[0]) / k; hbEd.y = hbDrag[3] + (e.clientY - hbDrag[1]) / k; hbHold(hbEd); hbAgain();
+        });
+        pv.addEventListener('pointerup', function () { hbDrag = null; });
+        pv.addEventListener('pointercancel', function () { hbDrag = null; });
+        pv.addEventListener('keydown', function (e) {
+          var m = { ArrowUp: [0, -6], ArrowDown: [0, 6], ArrowLeft: [-6, 0], ArrowRight: [6, 0] }[e.key];
+          if (m) { e.preventDefault(); hbEd.moved = true; hbEd.x += m[0]; hbEd.y += m[1]; hbHold(hbEd); hbAgain(); }
+        });
+      }
+      $('hbZm').value = hbEd.z; hbScenery(); hbPlace(); hbAgain();
+    }
+    HB_LOOKS.forEach(function (k) {
+      var l = el('label'), i = document.createElement('input'); i.type = 'radio'; i.name = 'hbLook'; i.value = k[0];
+      i.addEventListener('change', function () { hbLook = k[0]; show(); });
+      l.appendChild(i); l.appendChild(document.createTextNode(k[1])); looks.appendChild(l);
+    });
+    fields.appendChild(el('p', 'bg-hint', 'وين تظهر في الرئيسية؟ كل مظهر له صورته.'));
+    [looks, rights.label].forEach(function (x) { fields.appendChild(x); });
+    form.appendChild(pick); form.appendChild(fields); form.appendChild(hp);
+    file.addEventListener('change', function () {
+      var x = file.files && file.files[0]; if (!x) return;
+      var u = URL.createObjectURL(x), im = new Image();
+      im.onload = function () {
+        var old = pick.querySelector('img'); if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+        var s = document.createElement('img'); s.src = u; s.alt = ''; pick.insertBefore(s, file); pickText.hidden = true;
+        var p = { im: im, z: 1, x: 0, y: 0 }, h = hbSize(p)[1];
+        if (h < 300) { p.z = Math.min(2.5, 300 / h); h = hbSize(p)[1]; }
+        p.x = (HB_W - HB_W * p.z) / 2; p.y = h > HB_EDGE ? (HB_EDGE - h) / 2 : HB_EDGE - h; hbHold(p);
+        hbEd = p; show();
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); hbRender('ما قدرنا نقرأ الصورة، جرّب صورة JPG أو PNG.'); };
+      im.src = u;
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!hbEd || !hbLook) return;
+      var ed = hbEd, look = hbLook, sure = rights.input.checked;
+      var title = 'خلفية ' + new Intl.DateTimeFormat('ar-SA-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long' }).format(new Date());
+      var path = 'home-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+      var before = (hbRows || []).filter(function (r) { return r.active && r.look === look; });
+      go.disabled = true; go.textContent = 'يرفع…';
+      hbExport(ed).then(function (blob) { return hbUpload(blob, path); }).then(function () {
+        return hbHideOthers(look).then(function () {
+          return hbApi('POST', '', { name: title, path: path, look: look, sky: hbSkyHex(ed.im), active: true, rights_confirmed: sure });
+        }).catch(function (err) {
+          hbRemovePhoto(path);
+          // Show again what was shown before.
+          before.forEach(function (r) { hbApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), { active: true }).then(function () { r.active = true; }); });
+          throw err;
+        });
+      }).then(function (back) {
+        hbRows = (back || []).concat(hbRows || []);
+        hbRender(sure ? 'تمت الإضافة. بتظهر في التطبيق أول ما يفتحه أحد.' : 'تمت الإضافة. بتظهر في TestFlight بس، لين تأكد حقوقها.', 'ok');
+        $('hbs').scrollIntoView({ block: 'start' });
+      }, function (err) { hbRender(hbMessage(err)); });
+    });
+    body.appendChild(form);
+
+    if (!hbRows) { body.appendChild(el('p', 'bg-empty', hbLoading ? 'يحمّل…' : '')); return; }
+    if (!hbRows.length) { body.appendChild(el('p', 'bg-empty', 'ما فيه خلفيات مضافة من هنا بعد. الرئيسية تعرض صورة التطبيق الأصلية.')); return; }
+    var list = el('ul', 'bg-list');
+    hbRows.forEach(function (r) {
+      var li = el('li', 'bg-item hb-item' + (r.active ? '' : ' off'));
+      var im = document.createElement('img'); im.src = hbPublic(r.path); im.alt = ''; im.loading = 'lazy'; li.appendChild(im);
+      var mid = el('div'); mid.appendChild(el('b', null, r.name)); mid.appendChild(el('div', 'meta', r.rights_confirmed ? 'تظهر في App Store وTestFlight' : 'تظهر في TestFlight بس'));
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'المظهر');
+      HB_LOOKS.forEach(function (k) { var o = document.createElement('option'); o.value = k[0]; o.textContent = k[1]; o.selected = r.look === k[0]; sel.appendChild(o); });
+      sel.addEventListener('change', function () {
+        var to = sel.value; sel.disabled = true;
+        (r.active ? hbHideOthers(to, r.id) : Promise.resolve()).then(function () {
+          return hbApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), { look: to });
+        }).then(function (back) { if (back && back[0]) Object.assign(r, back[0]); hbRender(); }, function (err) { hbRender(hbMessage(err)); });
+      });
+      mid.appendChild(sel); li.appendChild(mid);
+      var ctl = el('div', 'ctl'), shown = bgCheck('ظاهرة', r.active), ok = bgCheck('الحقوق مؤكدة', r.rights_confirmed);
+      shown.input.addEventListener('change', function () {
+        var on = shown.input.checked; shown.input.disabled = true;
+        (on ? hbHideOthers(r.look, r.id) : Promise.resolve()).then(function () {
+          return hbApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), { active: on });
+        }).then(function (back) {
+          if (back && back[0]) Object.assign(r, back[0]);
+          var none = !hbRows.some(function (q) { return q.active && q.look === r.look; });
+          hbRender(none ? 'رجعت صورة التطبيق الأصلية في ' + hbLookName(r.look) + '.' : '', 'ok');
+        }, function (err) { hbRender(hbMessage(err)); });
+      });
+      ok.input.addEventListener('change', function () {
+        ok.input.disabled = true;
+        hbApi('PATCH', '?id=eq.' + encodeURIComponent(r.id), { rights_confirmed: ok.input.checked }).then(function (back) {
+          if (back && back[0]) Object.assign(r, back[0]); hbRender();
+        }, function (err) { hbRender(hbMessage(err)); });
+      });
+      var del = el('button', 'bg-del' + (hbSure[r.id] ? ' sure' : ''), hbSure[r.id] ? 'متأكد؟ اضغط للحذف' : 'حذف'); del.type = 'button';
+      del.addEventListener('click', function () {
+        if (!hbSure[r.id]) { hbSure[r.id] = setTimeout(function () { delete hbSure[r.id]; if (!hbEd) hbRender(); }, 3500); hbRender(); return; }
+        clearTimeout(hbSure[r.id]); delete hbSure[r.id]; del.disabled = true;
+        hbApi('DELETE', '?id=eq.' + encodeURIComponent(r.id)).then(function () {
+          hbRemovePhoto(r.path);
+          hbRows = hbRows.filter(function (x) { return x.id !== r.id; }); hbRender('انحذفت.', 'ok');
+        }, function (err) { hbRender(hbMessage(err)); });
+      });
+      [shown.label, ok.label, del].forEach(function (x) { ctl.appendChild(x); });
+      li.appendChild(ctl); list.appendChild(li);
+    });
+    body.appendChild(list);
+  }
+  function loadHbs() {
+    if (!session || hbLoading) return;
+    hbLoading = true; hbRender();
+    hbApi('GET', '?select=id,created_at,name,path,look,sky,active,rights_confirmed&order=created_at.desc').then(function (list) {
+      hbRows = Array.isArray(list) ? list : []; hbLoading = false; hbRender();
+    }, function (err) { hbLoading = false; hbRender(hbMessage(err)); });
+  }
+  $('hbs').addEventListener('toggle', function () { if ($('hbs').open && !hbRows) loadHbs(); });
+  window.addEventListener('resize', hbFit);
 
   // ---------- Wiring ----------
   function bindChips(groupId, onPick) {

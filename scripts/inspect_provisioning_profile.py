@@ -65,6 +65,8 @@ def main() -> int:
     if kind == 'app':
         check(entitlements.get('aps-environment') == 'production',
               'Push Notifications (production): enable it on the App ID, then make the profile again (D184)')
+        check('com.apple.developer.associated-domains' in entitlements,
+              'Associated Domains: enable it on the App ID, then make the profile again (D230)')
     else:
         check('aps-environment' not in entitlements, 'no Push Notifications entitlement')
     check(entitlements.get('get-task-allow') is False, 'distribution profile (debugging not allowed)')

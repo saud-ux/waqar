@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -67,12 +69,12 @@ internal fun QiblaDial(deviation: Double?, heading: Double?, bearing: Double?, a
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(
             modifier.aspectRatio(1f).clearAndSetSemantics {
-                contentDescription = "بوصلة اتجاه القبلة"
+                contentDescription = tr("بوصلة اتجاه القبلة")
                 stateDescription = when {
-                    bearing == null -> "الاتجاه غير متاح قبل تحديد الموقع"
-                    deviation == null -> "تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي"
-                    aligned -> "الهاتف بمحاذاة القبلة تقريبًا"
-                    else -> "استدر حتى تصل الكعبة إلى أعلى الحلقة"
+                    bearing == null -> tr("الاتجاه غير متاح قبل تحديد الموقع")
+                    deviation == null -> tr("تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي")
+                    aligned -> tr("الهاتف بمحاذاة القبلة تقريبًا")
+                    else -> tr("استدر حتى تصل الكعبة إلى أعلى الحلقة")
                 }
             },
             Alignment.Center,
@@ -89,7 +91,7 @@ internal fun QiblaDial(deviation: Double?, heading: Double?, bearing: Double?, a
                 val turn by animateFloatAsState(unwrapped(deviation ?: QiblaMath.turn(bearing, 0.0)), spring(0.72f, 195f), label = "kaaba")
                 Marker(s, Modifier.graphicsLayer { rotationZ = turn }.alpha(if (deviation == null) 0.45f else 1f))
             }
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { Centre(s, deviation, bearing, aligned) }
+            CompositionLocalProvider(LocalLayoutDirection provides if (Words.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { Centre(s, deviation, bearing, aligned) }
         }
     }
 
@@ -136,7 +138,7 @@ private fun polygon(points: List<Offset>) = Path().apply {
 /** North, east, south and west; north in the alert colour. */
 @Composable
 private fun Letters(s: Dp, modifier: Modifier) = Box(modifier.size(s), Alignment.Center) {
-    listOf("ش", "ق", "ج", "غ").forEachIndexed { i, letter ->
+    listOf(tr("ش|جهة"), tr("ق|جهة"), tr("ج|جهة"), tr("غ|جهة")).forEachIndexed { i, letter ->
         Box(Modifier.size(s).graphicsLayer { rotationZ = i * 90f }, Alignment.Center) {
             Text(letter, Modifier.offset(y = s * -0.31f), style = dialText(s * 0.05f).bold(), color = if (i == 0) hex(0xB5451F) else Horizon.muted)
         }
@@ -192,7 +194,7 @@ private fun Centre(s: Dp, deviation: Double?, bearing: Double?, aligned: Boolean
             Text(caption, style = dialText(s * 0.045f), color = Horizon.muted)
         }
         if (aligned) Icon(Icons.Rounded.Check, null, Modifier.size(s * 0.23f), tint = Horizon.accent)
-        else if (deviation != null) Number(abs(deviation), s * 0.19f, Horizon.accent, if (deviation > 0) "إلى يمينك" else "إلى يسارك")
-        else if (bearing != null) Number(bearing, s * 0.17f, Horizon.muted, "من الشمال")
+        else if (deviation != null) Number(abs(deviation), s * 0.19f, Horizon.accent, if (deviation > 0) tr("إلى يمينك") else tr("إلى يسارك"))
+        else if (bearing != null) Number(bearing, s * 0.17f, Horizon.muted, tr("من الشمال"))
         else Text("—", style = dialText(s * 0.16f), color = Horizon.muted)
     }

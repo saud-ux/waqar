@@ -49,6 +49,26 @@ final class WidgetDataTests: XCTestCase {
         }
     }
 
+    /// D230: a shared dhikr's link opens that dhikr; any other web address is not the app's.
+    func testDhikrWebLinks() {
+        let parse = { (s: String) in WaqarDeepLink.parse(URL(string: s)!) }
+        XCTAssertEqual(parse("https://waqarapp.com/d/MORNING_H98"), .dhikr(id: "MORNING_H98"))
+        XCTAssertEqual(parse("https://www.waqarapp.com/d/AFTER_PRAYER_H69_4"), .dhikr(id: "AFTER_PRAYER_H69_4"))
+        XCTAssertEqual(parse("https://WAQARAPP.com/d/EVENING_H86"), .dhikr(id: "EVENING_H86"), "the host is case-insensitive")
+        XCTAssertEqual(parse("https://waqarapp.com/d/MORNING_H98")?.tab, .adhkar)
+        XCTAssertEqual(WaqarDeepLink.dhikr(id: "SLEEP_H104").url.absoluteString, "https://waqarapp.com/d/SLEEP_H104")
+        XCTAssertEqual(WaqarDeepLink.parse(WaqarDeepLink.dhikr(id: "MORNING_H91").url), .dhikr(id: "MORNING_H91"), "round trip")
+        for other in ["https://waqarapp.com/", "https://waqarapp.com/#morning", "https://waqarapp.com/d/",
+                      "https://waqarapp.com/d/morning_h98", "https://waqarapp.com/d/1MORNING", "https://waqarapp.com/d/MORNING-H98",
+                      "https://waqarapp.com/d/MORNING_H98/more", "https://waqarapp.com/x/MORNING_H98",
+                      "https://evil.com/d/MORNING_H98", "https://waqarapp.com.evil.com/d/MORNING_H98",
+                      "https://user@waqarapp.com/d/MORNING_H98", "https://waqarapp.com:8443/d/MORNING_H98",
+                      "http://waqarapp.com/d/MORNING_H98", "https://waqarapp.com/d/" + String(repeating: "A", count: 49)] {
+            XCTAssertNil(parse(other), other)
+        }
+        XCTAssertEqual(parse("waqar://adhkar/morning"), .adhkarSection(.morning), "waqar:// links are unchanged")
+    }
+
     func testMalformedAndHostileLinksNeverGuessAPage() {
         let parse = { (s: String) in WaqarDeepLink.parse(URL(string: s)!) }
         for bad in ["waqar://quran/page/0", "waqar://quran/page/605", "waqar://quran/page/-1", "waqar://quran/page/abc",

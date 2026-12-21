@@ -1,17 +1,20 @@
 import SwiftUI
 import UIKit
 import WaqarPresentationCore
+import WaqarWords
 
-/// «عمرتي» (D61, owner 2026-11-16): the five steps of the Umrah as a strip, and under it one large
-/// button that counts the rounds of the tawaf and the sa'i. It merges the owner's two choices: the
-/// step path («ب») and the crowd mode («ج»). The screen is dark in both appearances, keeps the
-/// display awake while it is open and saves every tap, so a call or a closed app loses nothing.
-/// Counting is by the user's tap only; the app never reads location or motion here.
+/// «عمرتي» (D61, D228): the five steps as a strip and one large card. «ابدأ العمرة» starts the tawaf;
+/// the phone then counts each round by itself when it is certain and asks «خلصت الشوط؟» when it is
+/// not (owner-approved mockup app-designs/3-umrah-auto.html, option «أ — سبع خانات»). The seven boxes
+/// show the counted rounds, the asked ones and the round being walked. «أعدّ بنفسي» keeps D61's
+/// counting by tap. The screen is dark in both appearances, keeps the display awake while it is open,
+/// and saves every change; with the phone locked `WaqarUmrahLive` keeps counting.
 struct UmrahScreen: View {
-    @AppStorage(WaqarUmrahProgress.storageKey) private var progress = WaqarUmrahProgress()
+    @ObservedObject private var live = WaqarUmrahLive.shared
     @State private var confirmReset = false
-    @State private var taps = 0
-    @State private var completions = 0
+    @State private var sheet = false
+    @State private var startMode: WaqarCountMode = .auto
+    @State private var safaLater = false
     @State private var didApplyTestReset = false
 
     /// The approved night palette of this screen (fixed; it does not follow the appearance).
@@ -25,25 +28,27 @@ struct UmrahScreen: View {
         static let onGold = Color(hex: 0x1A1407)
     }
 
+    private var run: WaqarUmrahRun { live.run }
+    private var progress: WaqarUmrahProgress { live.run.progress }
+
     var body: some View {
-        VStack(spacing: 16) {
+        let _ = live.version // every change draws again
+        VStack(spacing: 12) {
             Text(stepLine)
                 .font(.subheadline)
                 .foregroundStyle(Night.sub)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("umrah.stepLine")
             stepStrip
-            if progress.step.isCounted, !progress.finished {
-                roundBar
-            }
-            bigButton
-            footer
+            if progress.isCounting, !sheet { sevenBoxes }
+            card
+            if progress.isCounting, !sheet { footer }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 14)
         .background(Night.page.ignoresSafeArea())
-        .navigationTitle("عمرتي")
+        .navigationTitle(tr("عمرتي"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(Night.page, for: .navigationBar)
@@ -57,26 +62,28 @@ struct UmrahScreen: View {
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
                 }
-                .accessibilityLabel("بدء من جديد")
+                .accessibilityLabel(tr("بدء من جديد"))
                 .accessibilityIdentifier("umrah.reset")
             }
         }
         .tint(Night.gold)
-        .confirmationDialog("بدء عمرة جديدة؟", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("ابدأ من جديد", role: .destructive) { progress = WaqarUmrahProgress() }
-            Button("إلغاء", role: .cancel) {}
+        .confirmationDialog(tr("بدء عمرة جديدة؟"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(tr("ابدأ من جديد"), role: .destructive) { live.act { $0.newUmrah() } }
+            Button(tr("إلغاء"), role: .cancel) {}
         } message: {
-            Text("يُمسح عدّ الأشواط والخطوات الحالية.")
+            Text(tr("يُمسح عدّ الأشواط والخطوات الحالية."))
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: taps)
-        .sensoryFeedback(.success, trigger: completions)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             // UI tests start from a clean Umrah (launch argument, like the prayer-settings reset).
             if !didApplyTestReset, UserDefaults.standard.bool(forKey: "waqar.uitest.resetUmrah") {
-                progress = WaqarUmrahProgress()
+                UserDefaults.standard.set(WaqarUmrahProgress().rawValue, forKey: WaqarUmrahProgress.storageKey)
             }
             didApplyTestReset = true
+            live.reloadIfChanged()
+            startMode = progress.mode
+            // A run saved before the app was closed carries on reading the phone.
+            live.follow()
         }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
@@ -89,9 +96,9 @@ struct UmrahScreen: View {
                 let done = progress.isDone(step)
                 let current = !progress.finished && step == progress.step
                 Button {
-                    progress.jump(to: step)
+                    live.act { $0.jump(to: step) }
                 } label: {
-                    VStack(spacing: 6) {
+                    VStack(spacing: 4) {
                         ZStack {
                             Circle().fill(done ? Night.gold : (current ? Night.text : Night.surface))
                             if done {
@@ -112,7 +119,7 @@ struct UmrahScreen: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 64, alignment: .top)
+                    .frame(maxWidth: .infinity, minHeight: 58, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -131,97 +138,259 @@ struct UmrahScreen: View {
     }
 
     private func stepLabel(_ step: WaqarUmrahProgress.Step, done: Bool, current: Bool) -> String {
-        let state = done ? "تمّت" : (current ? "الخطوة الحالية" : "لم تبدأ")
-        return "\(step.fullName)، \(state)"
+        let state = done ? tr("تمّت") : (current ? tr("الخطوة الحالية") : tr("لم تبدأ"))
+        return tr("{}، {}", step.fullName, state)
     }
 
-    /// One segment per round: gold when confirmed, light for the round being walked.
-    private var roundBar: some View {
-        let done = progress.completedRounds ?? 0
+    /// Option «أ», the seven boxes: gold for a counted round, a gold ring for one waiting for its answer,
+    /// and the round being walked filling up from the leading side as the phone sees it go.
+    private var sevenBoxes: some View {
+        let done = run.counter?.count ?? (progress.completedRounds ?? 0)
+        let pending = run.counter?.pending ?? 0
+        let part = run.automatic ? (run.counter?.progress ?? 0) : 0
         return HStack(spacing: 6) {
             ForEach(0..<WaqarUmrahProgress.rounds, id: \.self) { index in
-                Capsule()
-                    .fill(index < done ? Night.gold : (index == done ? Night.text : Night.line))
-                    .frame(height: 8)
+                if index < done {
+                    Capsule().fill(Night.gold)
+                } else if index < done + pending {
+                    Capsule().fill(Night.line).overlay(Capsule().strokeBorder(Night.gold, lineWidth: 2))
+                } else if index == done, done < WaqarUmrahProgress.rounds {
+                    Capsule().fill(Night.line).overlay(alignment: .leading) {
+                        GeometryReader { box in
+                            Capsule().fill(Night.text).frame(width: box.size.width * min(max(part, 0.04), 1))
+                        }
+                    }
+                    .clipShape(Capsule())
+                } else {
+                    Capsule().fill(Night.line)
+                }
             }
         }
-        .accessibilityHidden(true)
+        .frame(height: 8)
+        .accessibilityElement()
+        .accessibilityLabel(tr("{} من 7", WaqarArabic.digits(done)))
+        .accessibilityIdentifier("umrah.boxes")
     }
 
-    // MARK: - The large button
+    // MARK: - The large card
 
-    private var bigButton: some View {
-        Button {
-            let wasComplete = progress.roundsComplete || progress.finished
-            progress.advance()
-            taps += 1
-            if !wasComplete, progress.roundsComplete || progress.finished { completions += 1 }
-        } label: {
-            VStack(spacing: 6) {
-                if let round = progress.currentRound {
-                    Text("أنت في الشوط")
-                        .font(.title3)
-                        .foregroundStyle(Night.sub)
-                    Text(WaqarArabic.digits(round))
-                        .font(WaqarBrandFont.time(size: 200, relativeTo: .largeTitle, weight: .medium,
-                                                  fallback: .system(size: 200, weight: .medium, design: .rounded)))
-                        .foregroundStyle(Night.gold)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.3)
-                    Text("من \(WaqarArabic.digits(WaqarUmrahProgress.rounds))")
-                        .font(.title3)
-                        .foregroundStyle(Night.sub)
-                    Text(headline)
-                        .font(.title2.weight(.bold))
-                        .padding(.top, 6)
-                } else {
-                    if showsMaqamPhoto {
-                        maqamPhoto
-                    }
-                    if progress.finished || progress.roundsComplete {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 84, weight: .semibold))
-                            .foregroundStyle(Night.gold)
-                            .accessibilityHidden(true)
-                    } else {
-                        Text("الخطوة \(WaqarArabic.digits(progress.step.rawValue + 1))")
-                            .font(.title3)
-                            .foregroundStyle(Night.sub)
-                    }
-                    Text(headline)
-                        .font(.largeTitle.weight(.bold))
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.6)
-                    Text(detail)
-                        .font(.body)
-                        .foregroundStyle(Night.sub)
-                        .multilineTextAlignment(.center)
-                }
-                Text(hint)
-                    .font(.body.weight(.semibold))
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 12)
-                    .background(Night.line, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .padding(.top, 14)
+    @ViewBuilder private var card: some View {
+        if sheet {
+            bigCard {
+                Text(tr("طريقة العدّ")).font(.title2.weight(.bold)).padding(.bottom, 12)
+                modes(progress.mode) { mode in live.act { $0.choose(mode) } }
+                goButton(tr("تم"), id: "umrah.modes.done") { sheet = false }
             }
+        } else if progress.step == .ihram, !progress.finished {
+            bigCard {
+                modes(startMode) { startMode = $0 }
+                goButton(tr("ابدأ العمرة"), id: "umrah.start") { live.start(startMode) }
+                Text(tr("اضغطه قبل ما توصل الحجر الأسود"))
+                    .font(.subheadline)
+                    .foregroundStyle(Night.sub)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+            }
+        } else if progress.finished {
+            tapCard(label: tr("تمّت العمرة، عمرة جديدة")) { live.act { $0.newUmrah() } } content: {
+                check
+                Text(tr("تمّت العمرة")).font(.title.weight(.bold))
+                pill(tr("عمرة جديدة"))
+            }
+        } else if progress.isCounting {
+            countCard
+        } else if progress.step == .prayer, progress.toSafa {
+            bigCard {
+                Text(tr("الخطوة {}", WaqarArabic.digits(4))).font(.title3).foregroundStyle(Night.sub)
+                Text(tr("وصلت الصفا؟")).font(.title.weight(.bold))
+                Text(safaLater ? tr("تمام، نسألك بعد شوي") : tr("نبدأ عدّ السعي")).font(.title3).foregroundStyle(Night.sub)
+                answers(yes: tr("إي، ابدأ"), onYes: { safaLater = false; live.act { $0.startSai() } }, onNo: { safaLater = true })
+            }
+        } else if progress.step == .prayer {
+            bigCard {
+                maqamPhoto
+                Text(tr("الخطوة {}", WaqarArabic.digits(3))).font(.title3).foregroundStyle(Night.sub)
+                Text(tr("ركعتان خلف المقام")).font(.title.weight(.bold)).multilineTextAlignment(.center).minimumScaleFactor(0.6)
+                Text(tr("أو في أي مكان من المسجد")).font(.title3).foregroundStyle(Night.sub).multilineTextAlignment(.center)
+                pill(tr("إذا وصلت الصفا نسألك ونكمل"))
+                goButton(tr("امشِ إلى الصفا"), id: "umrah.toSafa") { live.act { $0.walkToSafa() } }
+                    .padding(.top, 16)
+            }
+        } else {
+            tapCard(label: tr("الحلق أو التقصير، وبه تتم العمرة")) { live.act { $0.trim() } } content: {
+                Text(tr("الخطوة {}", WaqarArabic.digits(5))).font(.title3).foregroundStyle(Night.sub)
+                Text(tr("الحلق أو التقصير")).font(.title.weight(.bold)).multilineTextAlignment(.center)
+                Text(tr("وبه تتم العمرة")).font(.title3).foregroundStyle(Night.sub)
+                pill(tr("اضغط عند الإتمام"))
+            }
+        }
+    }
+
+    @ViewBuilder private var countCard: some View {
+        if WaqarUmrahWords.isDone(run) {
+            bigCard {
+                check
+                Text(WaqarUmrahWords.doneText(run)).font(.title.weight(.bold))
+                Text(tr("7 أشواط")).font(.title3).foregroundStyle(Night.sub)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(tr("{}، 7 أشواط", WaqarUmrahWords.doneText(run)))
+        } else if run.asking {
+            bigCard(gold: true) {
+                Text(WaqarUmrahWords.questionHeader(run)).font(.title3).foregroundStyle(Night.sub)
+                Text(WaqarUmrahWords.question(run))
+                    .font(.system(size: 33, weight: .bold))
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 8)
+                    .accessibilityIdentifier("umrah.question")
+                Text(WaqarUmrahWords.questionDetail(run)).font(.title3).foregroundStyle(Night.sub).multilineTextAlignment(.center)
+                answers(yes: tr("إي، خلصته"), onYes: { live.act { $0.yes() } }, onNo: { live.act { $0.no() } })
+            }
+        } else if run.lateStart {
+            bigCard(gold: true) {
+                Text(tr("الشوط {} من 7", WaqarArabic.digits(run.round))).font(.title3).foregroundStyle(Night.sub)
+                Text(WaqarUmrahWords.lateTitle).font(.title.weight(.bold)).multilineTextAlignment(.center).padding(.vertical, 8)
+                Text(WaqarUmrahWords.lateDetail).font(.title3).foregroundStyle(Night.sub).multilineTextAlignment(.center)
+                goButton(tr("تمام"), id: "umrah.late.ok") { live.act { $0.dismissLate() } }
+                    .padding(.top, 18)
+            }
+        } else if run.automatic {
+            bigCard { roundWords(manual: false) }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(roundLabel)
+                .accessibilityIdentifier("umrah.round")
+        } else {
+            tapCard(label: roundLabel) { live.act { $0.plus() } } content: { roundWords(manual: true) }
+        }
+    }
+
+    @ViewBuilder private func roundWords(manual: Bool) -> some View {
+        Text(tr("أنت في الشوط")).font(.title3).foregroundStyle(Night.sub)
+        Text(WaqarArabic.digits(run.round))
+            .font(WaqarBrandFont.time(size: 148, relativeTo: .largeTitle, weight: .bold,
+                                      fallback: .system(size: 148, weight: .bold, design: .rounded)))
+            .foregroundStyle(Night.gold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.3)
+        Text(tr("من {}", WaqarArabic.digits(WaqarUmrahProgress.rounds))).font(.title3).foregroundStyle(Night.sub)
+        Text(WaqarUmrahWords.headline(run)).font(.title2.weight(.bold)).padding(.top, 2)
+        pill(WaqarUmrahWords.pill(run, signal: live.signal), dot: !manual, pulse: run.counter?.checking == true)
+    }
+
+    private var roundLabel: String {
+        tr("{}، الشوط {} من 7، {}", progress.step.fullName, WaqarArabic.digits(run.round), WaqarUmrahWords.headline(run))
+    }
+
+    private var check: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 84, weight: .semibold))
+            .foregroundStyle(Night.gold)
+            .accessibilityHidden(true)
+    }
+
+    private func bigCard<Content: View>(gold: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 4, content: content)
             .foregroundStyle(Night.text)
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Night.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(Night.line, lineWidth: 2))
-            .contentShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(gold ? Night.gold : Night.line, lineWidth: 2))
+    }
+
+    private func tapCard<Content: View>(label: String, action: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
+        Button(action: action) {
+            bigCard(content: content)
+                .contentShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(buttonLabel)
-        .accessibilityHint(hint)
+        .accessibilityLabel(label)
         .accessibilityIdentifier("umrah.tap")
     }
 
-    /// D152 (owner, 2026-11-27, option «أ»): the owner's picture of the Kaaba and Maqam Ibrahim fills
-    /// the top of the big button on the two-rak'ah step only. It is decoration; the button's label
-    /// already says the step.
-    private var showsMaqamPhoto: Bool { progress.step == .prayer && !progress.finished }
+    private func pill(_ text: String, dot: Bool = false, pulse: Bool = false) -> some View {
+        HStack(spacing: 8) {
+            if dot {
+                Circle().fill(Night.gold).frame(width: 8, height: 8)
+                    .phaseAnimator(pulse ? [1.0, 0.2] : [1.0]) { view, fade in view.opacity(fade) } animation: { _ in .easeInOut(duration: 1) }
+                    .accessibilityHidden(true)
+            }
+            Text(text).font(.subheadline.weight(.bold)).multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(minHeight: 42)
+        .background(Night.line, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .padding(.top, 10)
+    }
 
+    private func goButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 21, weight: .bold))
+                .foregroundStyle(Night.onGold)
+                .frame(maxWidth: .infinity, minHeight: 66)
+                .background(Night.gold, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func answers(yes: String, onYes: @escaping () -> Void, onNo: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            Button(action: onYes) {
+                Text(yes).font(.system(size: 19, weight: .bold)).foregroundStyle(Night.onGold).lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .background(Night.gold, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .layoutPriority(1.5)
+            .accessibilityIdentifier("umrah.yes")
+            Button(action: onNo) {
+                Text(tr("لا")).font(.system(size: 19, weight: .bold)).foregroundStyle(Night.text)
+                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .background(Night.line, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: 120)
+            .accessibilityIdentifier("umrah.no")
+        }
+        .padding(.top, 16)
+    }
+
+    /// «طريقة العدّ»: the three ways, as radio rows.
+    private func modes(_ selected: WaqarCountMode, pick: @escaping (WaqarCountMode) -> Void) -> some View {
+        VStack(spacing: 8) {
+            ForEach(WaqarCountMode.allCases) { mode in
+                let on = mode == selected
+                Button { pick(mode) } label: {
+                    HStack(spacing: 12) {
+                        Circle()
+                            .strokeBorder(on ? Night.gold : Night.sub, lineWidth: on ? 7 : 2)
+                            .frame(width: 22, height: 22)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(WaqarUmrahWords.modeTitle(mode)).font(.system(size: 15.5, weight: .bold)).foregroundStyle(Night.text)
+                            Text(WaqarUmrahWords.modeDetail(mode)).font(.footnote).foregroundStyle(Night.sub)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .frame(minHeight: 58)
+                    .background(Night.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? Night.gold : .clear, lineWidth: 2))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+                .accessibilityIdentifier("umrah.mode.\(mode.rawValue)")
+            }
+        }
+        .padding(.bottom, 12)
+    }
+
+    /// D152 (owner, 2026-11-27, option «أ»): the owner's picture of the Kaaba and Maqam Ibrahim fills
+    /// the top of the big card on the two-rak'ah step only. It is decoration.
     private var maqamPhoto: some View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -236,74 +405,41 @@ struct UmrahScreen: View {
     }
 
     private var footer: some View {
-        HStack(spacing: 10) {
-            Button {
-                progress.undo()
-            } label: {
-                Label("تراجع", systemImage: "arrow.uturn.backward")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(Night.text)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 52)
-                    .background(Night.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        let c = run.counter
+        let canUndo = (c?.count ?? 0) > 0 || (c?.pending ?? 0) > 0 || progress.roundsComplete
+        let canPlus = c.map { !$0.done } ?? false
+        return HStack(spacing: 10) {
+            footButton(enabled: canUndo, id: "umrah.undo", action: { live.act { $0.undo() } }) {
+                Label(tr("تراجع"), systemImage: "arrow.uturn.backward").font(.callout.weight(.bold))
             }
-            .buttonStyle(.plain)
-            .disabled(!progress.canUndo)
-            .opacity(progress.canUndo ? 1 : 0.5)
-            .accessibilityIdentifier("umrah.undo")
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text("الشاشة تبقى مضاءة")
-                Text("العدّ محفوظ على جهازك")
+            footButton(enabled: canPlus, id: "umrah.plus", action: { live.act { $0.plus() } }) {
+                Text(verbatim: "+1").font(.system(size: 20, weight: .bold)).environment(\.layoutDirection, .leftToRight)
             }
-            .font(.footnote)
-            .foregroundStyle(Night.sub)
+            .accessibilityLabel(tr("زد شوط"))
+            footButton(enabled: true, id: "umrah.modes", action: { sheet = true }) {
+                Text(tr("طريقة العدّ")).font(.subheadline.weight(.bold)).foregroundStyle(Night.sub).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .layoutPriority(1)
         }
+    }
+
+    private func footButton<Content: View>(enabled: Bool, id: String, action: @escaping () -> Void, @ViewBuilder label: () -> Content) -> some View {
+        Button(action: action) {
+            label()
+                .foregroundStyle(Night.text)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(Night.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityIdentifier(id)
     }
 
     // MARK: - Words
 
     private var stepLine: String {
-        if progress.finished { return "اكتملت الخطوات الخمس" }
-        return "الخطوة \(WaqarArabic.digits(progress.step.rawValue + 1)) من 5 · \(progress.step.fullName)"
-    }
-
-    private var headline: String {
-        if progress.finished { return "تمّت العمرة" }
-        switch progress.step {
-        case .tawaf: return progress.roundsComplete ? "اكتمل الطواف" : "حول الكعبة"
-        case .sai:
-            if progress.roundsComplete { return "اكتمل السعي" }
-            return progress.saiHeadsToMarwa ? "إلى المروة" : "إلى الصفا"
-        default: return progress.step.fullName
-        }
-    }
-
-    private var detail: String {
-        if progress.finished { return "تقبّل الله منك" }
-        switch progress.step {
-        case .ihram: return "من الميقات"
-        case .tawaf: return "7 أشواط"
-        case .prayer: return "أو في أي مكان من المسجد"
-        case .sai: return "انتهيت عند المروة"
-        case .trim: return "وبه تتم العمرة"
-        }
-    }
-
-    private var hint: String {
-        if progress.finished { return "عمرة جديدة" }
-        if progress.roundsComplete { return "اضغط للخطوة التالية" }
-        switch progress.step {
-        case .tawaf: return "اضغط عند إتمام الشوط"
-        case .sai: return progress.saiHeadsToMarwa ? "اضغط عند وصول المروة" : "اضغط عند وصول الصفا"
-        default: return "اضغط عند الإتمام"
-        }
-    }
-
-    private var buttonLabel: String {
-        if let round = progress.currentRound {
-            return "\(progress.step.fullName)، الشوط \(WaqarArabic.digits(round)) من 7، \(headline)"
-        }
-        return "\(headline)، \(detail)"
+        if progress.finished { return tr("اكتملت الخطوات الخمس") }
+        return tr("الخطوة {} من 5 · {}", WaqarArabic.digits(progress.step.rawValue + 1), progress.step.fullName)
     }
 }

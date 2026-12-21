@@ -47,14 +47,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.City
 import com.saudux.waqar.core.CityCatalog
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.WaqarTopBar
+import com.saudux.waqar.ui.readingSide
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.util.Locale
@@ -83,11 +84,11 @@ fun CityPickerScreen() {
     fun choose(city: City) { session.selectCity(city); router.back() }
 
     Column(Modifier.fillMaxSize().background(WaqarPalette.ivory)) {
-        WaqarTopBar("اختيار المدينة")
+        WaqarTopBar(tr("اختيار المدينة"))
         LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp)) {
             item("search") {
                 Group { SearchField(query) { query = it } }
-                Text("قائمة المدن محفوظة على جهازك وتعمل دون اتصال بالإنترنت.", Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                Text(tr("قائمة المدن محفوظة على جهازك وتعمل دون اتصال بالإنترنت."), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     style = Type.footnote, color = WaqarPalette.muted)
             }
             if (!session.isAutomatic) item("location") {
@@ -95,22 +96,22 @@ fun CityPickerScreen() {
                     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = useLocation).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp),
                         Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         Icon(Icons.Rounded.NearMe, null, Modifier.size(20.dp), tint = WaqarPalette.forest)
-                        Text("استخدام موقعي الحالي بدلًا من المدينة المختارة", style = Type.body, color = WaqarPalette.forest)
+                        Text(tr("استخدام موقعي الحالي بدلًا من المدينة المختارة"), style = Type.body, color = WaqarPalette.forest)
                     }
                 }
             }
             if (!searching && current != null) item("current") {
-                Header("المدينة المختارة")
+                Header(tr("المدينة المختارة"))
                 Group { CityRow(current, selected = true, showCoordinates = false) { choose(current) } }
             }
             if (catalog == null) item("state") {
-                if (loaded) Message("تعذّر تحميل قائمة المدن. استخدم تحديد الموقع بدلًا من ذلك.")
+                if (loaded) Message(tr("تعذّر تحميل قائمة المدن. استخدم تحديد الموقع بدلًا من ذلك."))
                 else Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator(color = WaqarPalette.forest) }
             }
             else {
-                item("title") { Header(if (searching) "النتائج" else "مدن مقترحة") }
+                item("title") { Header(if (searching) tr("النتائج") else tr("مدن مقترحة")) }
                 if (cities.isEmpty()) item("state") {
-                    Message("لا توجد مدينة بهذا الاسم في القائمة. جرّب كتابة الاسم بطريقة أخرى أو بالإنجليزية، أو استخدم تحديد الموقع.")
+                    Message(tr("لا توجد مدينة بهذا الاسم في القائمة. جرّب كتابة الاسم بطريقة أخرى أو بالإنجليزية، أو استخدم تحديد الموقع."))
                 }
                 itemsIndexed(cities, { _, city -> city.id }) { index, city ->
                     val top = if (index == 0) 20.dp else 0.dp
@@ -137,12 +138,12 @@ private fun Header(title: String) =
 @Composable
 private fun Message(text: String) = Group { Text(text, Modifier.padding(16.dp), style = Type.subheadline, color = WaqarPalette.muted) }
 
-/** `WaqarRTLTextField`: on the right whatever the keyboard's language is, and never rewriting what was typed. */
+/** `WaqarRTLTextField`: on the reading side whatever the keyboard's language is, and never rewriting what was typed. */
 @Composable
 private fun SearchField(text: String, onChange: (String) -> Unit) {
     val focus = LocalFocusManager.current
-    val style = Type.body.copy(color = WaqarPalette.ink, textAlign = TextAlign.Right)
-    val hint = "ابحث باسم المدينة بالعربية أو الإنجليزية"
+    val style = Type.body.copy(color = WaqarPalette.ink, textAlign = readingSide)
+    val hint = tr("ابحث باسم المدينة بالعربية أو الإنجليزية")
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
             text, onChange, Modifier.weight(1f).padding(vertical = 10.dp).semantics { contentDescription = hint },
@@ -155,7 +156,7 @@ private fun SearchField(text: String, onChange: (String) -> Unit) {
                 field()
             }
         }
-        if (text.isNotEmpty()) IconButton({ onChange("") }) { Icon(Icons.Rounded.Cancel, "مسح البحث", Modifier.size(20.dp), tint = WaqarPalette.muted) }
+        if (text.isNotEmpty()) IconButton({ onChange("") }) { Icon(Icons.Rounded.Cancel, tr("مسح البحث"), Modifier.size(20.dp), tint = WaqarPalette.muted) }
     }
 }
 
@@ -175,8 +176,8 @@ private fun CityRow(city: City, selected: Boolean, showCoordinates: Boolean, onC
 private fun detailLine(city: City, showCoordinates: Boolean): String = buildList {
     if (city.regionDisplayName.isNotEmpty() && city.regionDisplayName != city.displayName) add(city.regionDisplayName)
     add(city.countryDisplayName)
-    if (showCoordinates) add(coordinate(city.latitude, "ش", "ج") + " " + coordinate(city.longitude, "ق", "غ"))
-}.joinToString("، ")
+    if (showCoordinates) add(coordinate(city.latitude, tr("ش|جهة"), tr("ج|جهة")) + " " + coordinate(city.longitude, tr("ق|جهة"), tr("غ|جهة")))
+}.joinToString(tr("، "))
 
 private fun coordinate(value: Double, positive: String, negative: String) =
     String.format(Locale.US, "%.2f", abs(value)) + "° " + if (value >= 0) positive else negative

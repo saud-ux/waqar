@@ -1,13 +1,11 @@
 import UIKit
 
-/// D174 (owner, 2026-11-30, «عمق»): changing «المظهر» no longer flips every colour at once. A picture
-/// of the app as it was is laid over everything; the new look is applied underneath it (for
-/// «زيتوني» that includes the fresh view tree of D129, hidden under the picture); then the picture
-/// steps back and fades out early while the app, already in its new colours, settles from a little
-/// closer. The two looks never show together as a double image.
+/// D231 (owner, 2026-12-21, «تلاشي هادئ», replaces D174 «عمق»): changing «المظهر» lays a picture of the
+/// app as it was over everything, applies the new look underneath it, then simply fades the picture
+/// away (about 0.38 s, eased). Nothing moves or scales, so the two looks cross softly.
 @MainActor
 enum WaqarAppearanceTransition {
-    /// Applies `change` with the depth animation when the visible look really changes; otherwise
+    /// Applies `change` with the fade when the visible look really changes; otherwise
     /// (the same look, Reduce Motion, no window) applies it directly.
     static func change(from old: String, to new: String, apply: () -> Void) {
         guard let window = keyWindow, !UIAccessibility.isReduceMotionEnabled,
@@ -20,34 +18,20 @@ enum WaqarAppearanceTransition {
         picture.isUserInteractionEnabled = false
         window.addSubview(picture)
         apply()
-        // The new look (and, for «زيتوني», the fresh view tree) is built on the next pass; the motion
-        // starts only after that, so the rebuild never eats its first frames. Until then the picture
+        // The new look is drawn on the next pass; the motion starts only after that, so drawing it
+        // never eats its first frames. Until then the picture
         // simply covers the screen, unchanged.
         DispatchQueue.main.async {
             window.layoutIfNeeded()
-            animate(picture, over: window.rootViewController?.view)
+            fade(picture)
         }
     }
 
-    private static func animate(_ picture: UIView, over app: UIView?) {
-        // The app underneath, in its new colours, starts a touch closer and settles in place.
-        app?.transform = CGAffineTransform(scaleX: 1.04, y: 1.04)
-        UIView.animate(withDuration: 0.56, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
-            app?.transform = .identity
-        }
-        // The old look steps back and is nearly gone by 40% of the way.
-        UIView.animateKeyframes(withDuration: 0.42, delay: 0, options: [.calculationModeCubic]) {
-            UIView.addKeyframe(withRelativeStartTime: 0, relativeDuration: 0.4) {
-                picture.alpha = 0.12
-                picture.transform = CGAffineTransform(scaleX: 0.955, y: 0.955)
-            }
-            UIView.addKeyframe(withRelativeStartTime: 0.4, relativeDuration: 0.6) {
-                picture.alpha = 0
-                picture.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
-            }
+    private static func fade(_ picture: UIView) {
+        UIView.animate(withDuration: 0.38, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+            picture.alpha = 0
         } completion: { _ in
             picture.removeFromSuperview()
-            app?.transform = .identity
         }
     }
 

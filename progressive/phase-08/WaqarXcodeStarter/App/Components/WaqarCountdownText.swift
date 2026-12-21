@@ -26,7 +26,7 @@ struct WaqarCountdownText: View {
         return WaqarArabic.digits(parts.joined(separator: ":"))
     }
 
-    private static let spokenFormatter: DateComponentsFormatter = {
+    private static var spokenFormatter: DateComponentsFormatter {
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = [.hour, .minute, .second]
         formatter.unitsStyle = .full
@@ -34,7 +34,7 @@ struct WaqarCountdownText: View {
         calendar.locale = WaqarArabic.locale
         formatter.calendar = calendar
         return formatter
-    }()
+    }
 
     var body: some View {
         // Ticks fall a whole number of seconds before `target`, so the digits change on the second.

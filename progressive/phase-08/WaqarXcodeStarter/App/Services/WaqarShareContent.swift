@@ -1,6 +1,7 @@
 import Foundation
 import WaqarAdhkarCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// «بطاقات للمشاركة» (owner, 2026-11-21, D96–D101): what a story card can say. Every text is read
 /// from approved content at run time, as on the review pages in
@@ -14,10 +15,10 @@ enum WaqarShareKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .ayah: return "آية اليوم"
-        case .dua: return "دعاء"
-        case .friday: return "يوم الجمعة"
-        case .dhikr: return "ذكر"
+        case .ayah: return tr("آية اليوم")
+        case .dua: return tr("دعاء")
+        case .friday: return tr("يوم الجمعة")
+        case .dhikr: return tr("ذكر")
         }
     }
 }
@@ -72,7 +73,7 @@ enum WaqarShareContent {
                 guard let verse = library.verse(key) else { return nil }
                 return WaqarShareItem(id: "\(key.surah):\(key.ayah)",
                                       text: WaqarQuranLibrary.displayText(verse.uthmaniText),
-                                      reference: "\(library.surahTitle(key.surah)) · \(WaqarArabic.digits(key.ayah))",
+                                      reference: "\(library.mushafTitle(key.surah)) · \(WaqarArabic.digits(key.ayah))",
                                       isQuran: true)
             }
         }

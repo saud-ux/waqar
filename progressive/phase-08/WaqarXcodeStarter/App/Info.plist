@@ -15,6 +15,7 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ar</string>
+		<string>en</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
@@ -47,7 +48,9 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>السماح دائمًا يساعد وقار على تعديل مواقيت الصلاة عند انتقالك إلى مدينة أخرى.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام.</string>
+	<string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام، ولعدّ أشواط الطواف والسعي في «عمرتي».</string>
+	<key>NSMotionUsageDescription</key>
+	<string>يستخدم وقار خطواتك في «عمرتي» ليتأكد من أشواط الطواف والسعي.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>يحفظ وقار بطاقة المشاركة في الصور عند الضغط على «حفظ الصورة».</string>
 	<key>UIAppFonts</key>
@@ -57,6 +60,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>location</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>

@@ -1,6 +1,7 @@
 import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// Manual city selection (decision D10): the bundled list, searched on the device without a network.
 /// Selecting a city keeps it while travelling until the user switches back to automatic location.
@@ -12,31 +13,31 @@ struct CityPickerView: View {
     var body: some View {
         List {
             Section {
-                WaqarRTLTextField(placeholder: "ابحث باسم المدينة بالعربية أو الإنجليزية", text: $query, identifier: "city.search")
+                WaqarRTLTextField(placeholder: tr("ابحث باسم المدينة بالعربية أو الإنجليزية"), text: $query, identifier: "city.search")
                     .frame(minHeight: 44)
             } footer: {
-                Text("قائمة المدن محفوظة على جهازك وتعمل دون اتصال بالإنترنت.")
+                Text(tr("قائمة المدن محفوظة على جهازك وتعمل دون اتصال بالإنترنت."))
             }
             if session.locationMode != .automatic {
                 Section {
                     Button {
-                        session.chooseLocation(allowAlways: false)
+                        session.useCurrentLocation()
                         dismiss()
                     } label: {
-                        Label("استخدام موقعي الحالي بدلًا من المدينة المختارة", systemImage: "location.fill")
+                        Label(tr("استخدام موقعي الحالي بدلًا من المدينة المختارة"), systemImage: "location.fill")
                     }
                     .accessibilityIdentifier("city.useLocation")
                 }
             }
             if query.trimmingCharacters(in: .whitespaces).isEmpty, let current = session.manualCity {
-                Section("المدينة المختارة") { row(current, duplicates: []) }
+                Section(tr("المدينة المختارة")) { row(current, duplicates: []) }
             }
             resultsSection
         }
         .scrollDismissesKeyboard(.immediately)
         .scrollContentBackground(.hidden)
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("اختيار المدينة")
+        .navigationTitle(tr("اختيار المدينة"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -45,10 +46,10 @@ struct CityPickerView: View {
             let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
             let cities = searching ? catalog.search(query, limit: 60) : suggestions(catalog)
             let duplicates = duplicateKeys(cities)
-            let title: LocalizedStringKey = searching ? "النتائج" : "مدن مقترحة"
+            let title = searching ? tr("النتائج") : tr("مدن مقترحة")
             Section(title) {
                 if cities.isEmpty {
-                    Text("لا توجد مدينة بهذا الاسم في القائمة. جرّب كتابة الاسم بطريقة أخرى أو بالإنجليزية، أو استخدم تحديد الموقع.")
+                    Text(tr("لا توجد مدينة بهذا الاسم في القائمة. جرّب كتابة الاسم بطريقة أخرى أو بالإنجليزية، أو استخدم تحديد الموقع."))
                         .font(.subheadline)
                         .foregroundStyle(WaqarPalette.muted)
                         .accessibilityIdentifier("city.noResults")
@@ -66,7 +67,7 @@ struct CityPickerView: View {
             }
         } else {
             Section {
-                Text("تعذّر تحميل قائمة المدن. استخدم تحديد الموقع بدلًا من ذلك.")
+                Text(tr("تعذّر تحميل قائمة المدن. استخدم تحديد الموقع بدلًا من ذلك."))
                     .foregroundStyle(WaqarPalette.muted)
             }
         }
@@ -89,7 +90,7 @@ struct CityPickerView: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         // Plain String concatenation: no bidi-isolation marks in the spoken label.
-        .accessibilityLabel(city.displayName + "، " + detail)
+        .accessibilityLabel(tr("{}، {}", city.displayName, detail))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -98,9 +99,9 @@ struct CityPickerView: View {
         if !city.regionDisplayName.isEmpty && city.regionDisplayName != city.displayName { parts.append(city.regionDisplayName) }
         parts.append(city.countryDisplayName)
         if showCoordinates {
-            parts.append(coordinate(city.latitude, positive: "ش", negative: "ج") + " " + coordinate(city.longitude, positive: "ق", negative: "غ"))
+            parts.append(coordinate(city.latitude, positive: tr("ش|جهة"), negative: tr("ج|جهة")) + " " + coordinate(city.longitude, positive: tr("ق|جهة"), negative: tr("غ|جهة")))
         }
-        return parts.joined(separator: "، ")
+        return parts.joined(separator: tr("، "))
     }
 
     private func coordinate(_ value: Double, positive: String, negative: String) -> String {

@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// D185: which adhkar the Lock Screen circle, card and control point to at a given moment.
 ///
@@ -20,17 +21,24 @@ public enum WaqarLockAdhkarSection: String, CaseIterable, Sendable, Codable {
     case sleep
 
     /// The small line above the name in the circle: «أذكار» or «أذكار بعد».
-    public var lead: String { self == .afterPrayer ? "أذكار بعد" : "أذكار" }
+    public var lead: String { self == .afterPrayer ? tr("أذكار بعد") : tr("أذكار") }
     /// The big word in the circle (D185: the name must read at a glance).
     public var name: String {
         switch self {
-        case .morning: return "الصباح"
-        case .afterPrayer: return "الصلاة"
-        case .evening: return "المساء"
-        case .sleep: return "النوم"
+        case .morning: return tr("الصباح")
+        case .afterPrayer: return tr("الصلاة")
+        case .evening: return tr("المساء")
+        case .sleep: return tr("النوم")
         }
     }
-    public var title: String { "\(lead) \(name)" }
+    public var title: String {
+        switch self {
+        case .morning: return tr("أذكار الصباح")
+        case .afterPrayer: return tr("أذكار بعد الصلاة")
+        case .evening: return tr("أذكار المساء")
+        case .sleep: return tr("أذكار النوم")
+        }
+    }
 }
 
 public struct WaqarLockAdhkarMoment: Equatable, Sendable {
@@ -39,9 +47,9 @@ public struct WaqarLockAdhkarMoment: Equatable, Sendable {
 
     public init(section: WaqarLockAdhkarSection?) { self.section = section }
 
-    public var lead: String { section?.lead ?? "أذكار" }
-    public var name: String { section?.name ?? "اليوم" }
-    public var title: String { section?.title ?? "أذكار اليوم" }
+    public var lead: String { section?.lead ?? tr("أذكار") }
+    public var name: String { section?.name ?? tr("اليوم") }
+    public var title: String { section?.title ?? tr("أذكار اليوم") }
     public var deepLink: WaqarDeepLink { section.map { .adhkarSection($0) } ?? .tab(.adhkar) }
 }
 

@@ -3,6 +3,8 @@ package com.saudux.waqar
 import android.app.Application
 import android.content.Context
 import com.saudux.waqar.audio.Listening
+import com.saudux.waqar.core.Language
+import com.saudux.waqar.data.Languages
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.WaqarSession
@@ -13,6 +15,7 @@ import com.saudux.waqar.ui.WaqarFonts
 /** Holds the one copy of everything the screens, alarms and widgets share. */
 class WaqarApp : Application() {
     val prefs by lazy { Prefs(this) }
+    val languages by lazy { Languages(this, prefs) }
     val library by lazy { Library(this) }
     val session by lazy { WaqarSession(this, prefs, library) }
     val listening by lazy { Listening(this, prefs, library) }
@@ -23,7 +26,21 @@ class WaqarApp : Application() {
     override fun onCreate() {
         super.onCreate()
         WaqarFonts.install(assets)
+        // Before anything is written: alarms and widgets wake the app without a screen.
+        languages.follow()
         NoticeChannel.createAll(this)
+    }
+
+    fun choose(language: Language) {
+        if (languages.isChosen && language == languages.current) return
+        languages.choose(language)
+        languageChanged()
+    }
+
+    /** Names the notice channels, the place, the waiting notices and the widgets again. */
+    fun languageChanged() {
+        NoticeChannel.createAll(this)
+        session.languageChanged()
     }
 }
 

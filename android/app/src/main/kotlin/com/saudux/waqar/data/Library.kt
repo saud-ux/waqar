@@ -6,9 +6,14 @@ import android.database.sqlite.SQLiteDatabase
 import com.saudux.waqar.core.AdhkarCatalog
 import com.saudux.waqar.core.AudioCatalog
 import com.saudux.waqar.core.AyahTimings
+import com.saudux.waqar.core.Language
+import com.saudux.waqar.core.Meaning
 import com.saudux.waqar.core.QuranDatabase
+import com.saudux.waqar.core.QuranMeanings
 import com.saudux.waqar.core.QuranRow
 import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.Words
 import java.io.File
 
 /** The bundled content, opened once and read only. Nothing here uses the network. */
@@ -18,6 +23,19 @@ class Library(private val context: Context) {
     val adhkar: AdhkarCatalog by lazy { AdhkarCatalog.parse(text("waqar_adhkar_candidates_ar.json")) }
     val audio: AudioCatalog by lazy { AudioCatalog.parse(text("Audio/mp3quran_verified_tracks.json")) }
     val timings: AyahTimings by lazy { AyahTimings.parse(text("Audio/mp3quran_ayah_timings.json")) }
+
+    private val meaningsByLanguage = mutableMapOf<Language, QuranMeanings?>()
+
+    /** D234: the Quran's meanings in [language], or null when the app has none in it (Arabic among them). */
+    fun meanings(language: Language = Words.language): QuranMeanings? = synchronized(meaningsByLanguage) {
+        meaningsByLanguage.getOrPut(language) {
+            if (language == Language.ARABIC) null
+            else runCatching { QuranMeanings.parse(text(QuranMeanings.asset(language))) }.getOrNull()
+        }
+    }
+
+    /** The verse's meaning in the language on screen; null in Arabic. */
+    fun meaning(key: VerseKey): Meaning? = meanings()?.meaning(key)
 
     fun text(asset: String): String = context.assets.open(asset).bufferedReader().use { it.readText() }
 }

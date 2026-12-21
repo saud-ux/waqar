@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// «التنبيهات» as a quiet Lock Screen (owner, 2026-11-26, D128; the
 /// [prototype](https://claude.ai/artifact/EQWhqtdQqsBBHfcrHgNo99)): the date, the next notice's time as
@@ -54,16 +55,16 @@ struct NotificationSettingsView: View {
                 .lineLimit(1)
                 .environment(\.layoutDirection, .leftToRight)
                 .contentTransition(.numericText())
-                .accessibilityLabel(next == nil ? "لا تنبيهات قادمة" : "التنبيه الجاي")
+                .accessibilityLabel(next == nil ? tr("لا تنبيهات قادمة") : tr("التنبيه الجاي"))
                 .accessibilityIdentifier("notifications.next")
             if let next {
                 notice(next).padding(.top, 14)
             } else {
-                Text("ما فيه تنبيهات قادمة").font(.footnote).opacity(0.6).padding(.top, 14)
+                Text(tr("ما فيه تنبيهات قادمة")).font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
             // D200 (owner, 2026-12-08): the hint sits above the tiles, not below them.
-            Text("اضغط مطوّلاً للإعداد")
+            Text(tr("اضغط مطوّلاً للإعداد"))
                 .font(.caption2)
                 .opacity(0.5)
                 .padding(.bottom, 8)
@@ -78,7 +79,7 @@ struct NotificationSettingsView: View {
         .background(WaqarSettingsSky.gradient(night: night).ignoresSafeArea())
         .animation(.easeInOut(duration: 0.25), value: session.enabledNoticeKinds)
         .animation(.easeInOut(duration: 0.4), value: night)
-        .navigationTitle("التنبيهات")
+        .navigationTitle(tr("التنبيهات"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .sheet(item: $editing) { edited in
@@ -88,7 +89,7 @@ struct NotificationSettingsView: View {
                 .environmentObject(session)
                 // D203/D204: the «المسطرة» sheets need more room than the others.
                 .presentationDetents(NoticeKindSettings.usesRuler(edited.kind) ? [.height(640), .large] : [.medium])
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, .waqar)
         }
         .navigationDestination(isPresented: $openIqama) { IqamaSettingsView() }
         .navigationDestination(isPresented: $openSound) { PrayerSoundInfoView() }
@@ -105,7 +106,7 @@ struct NotificationSettingsView: View {
         HStack(spacing: 10) {
             WaqarAppIconImage(size: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text("وقار").font(.caption).foregroundStyle(Color(hex: 0x6B6B6B))
+                Text(tr("وقار")).font(.caption).foregroundStyle(Color(hex: 0x6B6B6B))
                 Text(item.title).font(.subheadline.weight(.bold)).lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -155,10 +156,10 @@ struct NotificationSettingsView: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { toggle(kind) }
         .accessibilityLabel(WaqarNoticeKind.label(kind))
-        .accessibilityValue(on ? "يعمل" : "متوقف")
+        .accessibilityValue(on ? tr("يعمل") : tr("متوقف"))
         .accessibilityAddTraits(on ? .isSelected : [])
-        .accessibilityHint("اضغط للتشغيل أو الإيقاف")
-        .accessibilityAction(named: "الإعداد") { openSettings(kind) }
+        .accessibilityHint(tr("اضغط للتشغيل أو الإيقاف"))
+        .accessibilityAction(named: tr("الإعداد")) { openSettings(kind) }
         .accessibilityIdentifier("notice." + kind.rawValue)
     }
 
@@ -190,17 +191,17 @@ struct NotificationSettingsView: View {
         Menu {
             Button {
                 for kind in kinds where !session.enabledNoticeKinds.contains(kind) { toggle(kind) }
-            } label: { Label("شغّل كل التنبيهات", systemImage: "bell") }
+            } label: { Label(tr("شغّل كل التنبيهات"), systemImage: "bell") }
             Button {
                 for kind in kinds where session.enabledNoticeKinds.contains(kind) { session.toggleNotice(kind) }
-            } label: { Label("طفّ كل التنبيهات", systemImage: "bell.slash") }
+            } label: { Label(tr("طفّ كل التنبيهات"), systemImage: "bell.slash") }
             Button { night.toggle() } label: {
-                Label(night ? "خلفية فاتحة" : "خلفية داكنة", systemImage: night ? "sun.max" : "moon")
+                Label(night ? tr("خلفية فاتحة") : tr("خلفية داكنة"), systemImage: night ? "sun.max" : "moon")
             }
         } label: {
             Image(systemName: "ellipsis")
         }
-        .accessibilityLabel("خيارات التنبيهات")
+        .accessibilityLabel(tr("خيارات التنبيهات"))
         .accessibilityIdentifier("notifications.more")
     }
 }
@@ -241,13 +242,13 @@ private struct NoticeKindSettings: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("التنبيه", isOn: Binding(
+                    Toggle(tr("التنبيه"), isOn: Binding(
                         get: { session.enabledNoticeKinds.contains(kind) },
                         set: { _ in session.toggleNotice(kind) }))
                         .accessibilityIdentifier("notice.sheet.toggle")
                     // D189: «قبل الصلاة» shows each prayer's own time on its card, so no next-notice line.
                     if kind != .beforePrayer, let next = session.plannedNotices().first(where: { $0.kind == kind }) {
-                        LabeledContent("الموعد القادم", value: WaqarDates.time(next.date, timeZone: zone))
+                        LabeledContent(tr("الموعد القادم"), value: WaqarDates.time(next.date, timeZone: zone))
                     }
                 }
                 switch kind {
@@ -275,33 +276,33 @@ private struct NoticeKindSettings: View {
                     }
                 case .adhan:
                     Section {
-                        Button(action: openSound) { Text("صوت الأذان: " + session.adhanSound.arabicName) }
+                        Button(action: openSound) { Text(tr("صوت الأذان: {}", session.adhanSound.title)) }
                     } footer: {
-                        Text("يجيك مع دخول وقت كل صلاة.")
+                        Text(tr("يجيك مع دخول وقت كل صلاة."))
                     }
                 // D191: every reminder's sheet says when it comes, and lets you choose it where there
                 // is a choice. D203/D204: the adhkar, the wird and the last third have their own sheets.
                 case .iqama:
                     Section {
-                        Button(action: openIqama) { Text("تحديد مواعيد الإقامة") }
+                        Button(action: openIqama) { Text(tr("تحديد مواعيد الإقامة")) }
                             .accessibilityIdentifier("notice.iqamaSettings")
                     }
                 case .friday:
                     Section {
                         timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday")
                     } footer: {
-                        Text("يجيك يوم الجمعة في هذا الوقت.")
+                        Text(tr("يجيك يوم الجمعة في هذا الوقت."))
                     }
                 case .iftar:
                     Section {
                         ForEach(Array(session.fastingCandidateDays.enumerated()), id: \.element) { index, key in
-                            Toggle(index == 0 ? "صائم اليوم" : "صائم غدًا", isOn: Binding(
+                            Toggle(index == 0 ? tr("صائم اليوم") : tr("صائم غدًا"), isOn: Binding(
                                 get: { session.fastingDays.contains(key) },
                                 set: { session.setFasting($0, onLocalDay: key) }))
                                 .accessibilityIdentifier("fasting." + String(index))
                         }
                     } footer: {
-                        Text("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.")
+                        Text(tr("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه."))
                     }
                 default:
                     EmptyView()
@@ -316,7 +317,7 @@ private struct NoticeKindSettings: View {
     private func timePicker(hour: WritableKeyPath<WaqarReminderOptions, Int?>,
                             minute: WritableKeyPath<WaqarReminderOptions, Int?>,
                             fallback: Int, id: String) -> some View {
-        DatePicker("الوقت", selection: Binding(
+        DatePicker(tr("الوقت"), selection: Binding(
             get: {
                 var calendar = Calendar(identifier: .gregorian)
                 calendar.timeZone = zone
@@ -352,11 +353,11 @@ private struct NoticeKindSettings: View {
 
     /// The word under a card's number: دقيقة / دقيقتين / دقائق.
     private func unit(_ value: Int) -> String {
-        value == 1 ? "دقيقة" : value == 2 ? "دقيقتين" : (3...10).contains(value) ? "دقائق" : "دقيقة"
+        WaqarWords.isArabic && value == 2 ? tr("دقيقتين") : WaqarArabic.unit(value, singular: "دقيقة", plural: "دقائق")
     }
 
     private func subtitle(_ prayer: WaqarPrayer, next: Date?) -> String {
-        let before = "قبل الأذان بـ " + minutes(session.reminderOptions.minutesBefore(prayer))
+        let before = tr("قبل الأذان بـ {}", minutes(session.reminderOptions.minutesBefore(prayer)))
         guard let next else { return before }
         return before + " · " + WaqarDates.time(next, timeZone: zone)
     }
@@ -392,15 +393,15 @@ private struct BeforePrayerCard: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Label {
-                    Text(prayer.arabicName).font(.title3.weight(.bold))
+                    Text(prayer.title).font(.title3.weight(.bold))
                 } icon: {
                     Image(systemName: symbol).foregroundStyle(Self.gold)
                 }
                 if let adhan {
-                    Text("الأذان " + adhan).font(.footnote).foregroundStyle(Self.cream.opacity(0.85))
+                    Text(tr("الأذان {}", adhan)).font(.footnote).foregroundStyle(Self.cream.opacity(0.85))
                 }
                 if let alert {
-                    Text("يجيك " + alert)
+                    Text(tr("يجيك {}", alert))
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10).padding(.vertical, 3)
                         .background(Color.black.opacity(0.22), in: Capsule())
@@ -431,7 +432,7 @@ private struct BeforePrayerCard: View {
             in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 10, y: 6)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(prayer.arabicName)
+        .accessibilityLabel(prayer.title)
         .accessibilityValue(spoken)
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -483,7 +484,7 @@ struct WaqarNotificationPermissionRow: View {
             switch session.notificationAuthorization {
             case .notDetermined:
                 Button { Task { await session.requestNotificationPermission() } } label: {
-                    Text("طلب إذن الإشعارات").foregroundStyle(.white)
+                    Text(tr("طلب إذن الإشعارات")).foregroundStyle(.white)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(WaqarPalette.forest)
@@ -491,7 +492,7 @@ struct WaqarNotificationPermissionRow: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Label("فتح إعدادات iOS", systemImage: "gear")
+                    Label(tr("فتح إعدادات iOS"), systemImage: "gear")
                 }
                 .accessibilityIdentifier("notifications.openSystemSettings")
             case .authorized, .provisional, .ephemeral:
@@ -502,10 +503,10 @@ struct WaqarNotificationPermissionRow: View {
 
     private var statusText: String {
         switch session.notificationAuthorization {
-        case .notDetermined: return "لم يُطلب الإذن بعد."
-        case .denied: return "الإشعارات متوقفة لوقار من إعدادات iOS؛ لا تُجدول أي تذكيرات."
+        case .notDetermined: return tr("لم يُطلب الإذن بعد.")
+        case .denied: return tr("الإشعارات متوقفة لوقار من إعدادات iOS؛ لا تُجدول أي تذكيرات.")
         case .authorized, .provisional, .ephemeral:
-            return "مسموح · المجدول الآن: " + WaqarArabic.digits(session.scheduledNoticeCount)
+            return tr("مسموح · المجدول الآن: {}", WaqarArabic.digits(session.scheduledNoticeCount))
         }
     }
 }
@@ -513,7 +514,7 @@ struct WaqarNotificationPermissionRow: View {
 extension WaqarNoticeKind {
     /// The tile's name (D128): short enough for a third of the screen.
     static func shortLabel(_ kind: WaqarNoticeKind) -> String {
-        kind == .lastThird ? "الثلث الأخير" : label(kind)
+        kind == .lastThird ? tr("الثلث الأخير") : label(kind)
     }
 
     static func symbol(_ kind: WaqarNoticeKind) -> String {
@@ -533,16 +534,16 @@ extension WaqarNoticeKind {
 
     static func label(_ kind: WaqarNoticeKind) -> String {
         switch kind {
-        case .adhan: return "الأذان"
-        case .beforePrayer: return "قبل الصلاة"
-        case .iqama: return "الإقامة"
-        case .afterPrayer: return "أذكار بعد الصلاة"
-        case .morningAdhkar: return "أذكار الصباح"
-        case .eveningAdhkar: return "أذكار المساء"
-        case .dailyQuran: return "الورد اليومي"
-        case .lastThird: return "الثلث الأخير من الليل"
-        case .friday: return "يوم الجمعة"
-        case .iftar: return "الإفطار"
+        case .adhan: return tr("الأذان")
+        case .beforePrayer: return tr("قبل الصلاة")
+        case .iqama: return tr("الإقامة")
+        case .afterPrayer: return tr("أذكار بعد الصلاة")
+        case .morningAdhkar: return tr("أذكار الصباح")
+        case .eveningAdhkar: return tr("أذكار المساء")
+        case .dailyQuran: return tr("الورد اليومي")
+        case .lastThird: return tr("الثلث الأخير من الليل")
+        case .friday: return tr("يوم الجمعة")
+        case .iftar: return tr("الإفطار")
         }
     }
 }

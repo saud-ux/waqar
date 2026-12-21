@@ -84,7 +84,7 @@ data class AdhkarItem(
 data class AdhkarCategory(val id: String, val titleAr: String, val hisnChapterNumber: Int, val resetBucket: String)
 
 /** The eight owner-approved sections (D16, D193). Source categories are mapped explicitly, never guessed. */
-enum class AdhkarSection(val id: String, val title: String, val categories: Set<String>) {
+enum class AdhkarSection(val id: String, private val arabic: String, val categories: Set<String>) {
     MORNING("morning", "أذكار الصباح", setOf("morning")),
     EVENING("evening", "أذكار المساء", setOf("evening")),
     AFTER_PRAYER("afterPrayer", "أذكار بعد الصلاة", setOf("after_prayer")),
@@ -102,6 +102,8 @@ enum class AdhkarSection(val id: String, val title: String, val categories: Set<
         "sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
         "sick_trust", "sick_hawqala", "calamity",
     ));
+
+    val title get() = tr(arabic)
 
     companion object {
         fun ofCategory(id: String): AdhkarSection? = entries.firstOrNull { id in it.categories }
@@ -231,16 +233,16 @@ object DhikrPresentation {
         if (item.id == "AFTER_PRAYER_H70" && prayer in dawnOrSunset) 3 else item.repeatCount
 
     fun istighfarStep(completed: Int): StagedDhikr =
-        if (completed < 3) StagedDhikr("أَسْتَغْفِرُ اللَّهَ", "الاستغفار", completed.coerceAtLeast(0), 3)
+        if (completed < 3) StagedDhikr("أَسْتَغْفِرُ اللَّهَ", tr("الاستغفار"), completed.coerceAtLeast(0), 3)
         else StagedDhikr(
             "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
-            "دعاء ما بعد الاستغفار", (completed - 3).coerceAtMost(1), 1,
+            tr("دعاء ما بعد الاستغفار"), (completed - 3).coerceAtMost(1), 1,
         )
 
     fun usageNote(itemId: String): String? = when (itemId) {
-        "AFTER_PRAYER_H66" -> "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام»."
-        "AFTER_PRAYER_H72" -> "خاص بما بعد صلاتَي الفجر والمغرب."
-        "AFTER_PRAYER_H73" -> "خاص بما بعد صلاة الفجر."
+        "AFTER_PRAYER_H66" -> tr("الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام».")
+        "AFTER_PRAYER_H72" -> tr("خاص بما بعد صلاتَي الفجر والمغرب.")
+        "AFTER_PRAYER_H73" -> tr("خاص بما بعد صلاة الفجر.")
         else -> null
     }
 

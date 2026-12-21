@@ -14,7 +14,8 @@ struct WaqarDuaSelection: Identifiable {
     var id: String { day }
 }
 
-/// App navigation driven by `waqar://` links (widgets). Foreign schemes are ignored; malformed
+/// App navigation driven by `waqar://` links (widgets) and the dhikr links of waqarapp.com (D230, Universal
+/// Links, delivered to `onOpenURL` like any URL). Foreign schemes are ignored; malformed
 /// `waqar://` links open a tab (see `WaqarDeepLink.parse`), never a guessed page.
 @MainActor
 final class WaqarRouter: ObservableObject {
@@ -35,9 +36,6 @@ final class WaqarRouter: ObservableObject {
     }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
-    /// Where «المظهر» was on screen when a choice to or from «زيتوني» rebuilt the app (D129); the
-    /// More page scrolls back there once. Not published: only the rebuilt page reads it.
-    var appearanceCardSpot: CGFloat?
     /// D184: «ملاحظاتي» in More, opened by a reply notification.
     @Published var showMyFeedback = false
     /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page
@@ -50,6 +48,14 @@ final class WaqarRouter: ObservableObject {
     @Published var shareRequest: WaqarShareRequest?
     /// The dhikr on the adhkar page that can be shared now; nil for Quran passages or other tabs.
     @Published var adhkarShareItem: WaqarShareItem?
+    /// D230: bumped by «مشاركة» on the adhkar page (its header or the tab bar accessory); the page opens
+    /// «شارك الذكر» for the dhikr on screen.
+    @Published var dhikrShareRequest = 0
+    /// D230: the dhikr a `https://waqarapp.com/d/<ID>` link opened; the adhkar page shows it once and clears it.
+    @Published var dhikrRequest: String?
+    /// D230: the share cards page is open over the adhkar page («خصّص البطاقة»), so the tab bar accessory
+    /// shows the cards page's own folded button there, as in «المزيد».
+    @Published var adhkarCardsOpen = false
     /// D172: the share cards page's folded «مشاركة» button, while the card is out of sight; the
     /// tab bar accessory shows it. Nil when the page is closed or its own buttons are showing.
     @Published var shareCardAccessory: WaqarShareCardAccessory?
@@ -126,6 +132,8 @@ final class WaqarRouter: ObservableObject {
             dailyDuaSelection = WaqarDuaSelection(day: day)
         case .adhkarSection(let section):
             adhkarSectionRequest = section
+        case .dhikr(let id):
+            dhikrRequest = id
         case .qibla, .tab:
             break   // waqar://qibla opens the Qibla tab (D23)
         }

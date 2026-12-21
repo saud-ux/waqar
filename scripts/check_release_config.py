@@ -12,7 +12,7 @@ Checks, failing with a non-zero exit code on any violation:
      data, only allowed reason codes, and every required-reason API category found in the
      sources each target links (WAQAR code only; the remote Adhan package is not scanned).
   3. project.yml copies both manifests as resources.
-  4. Info.plist: location usage strings present, no background mode but «audio» (D63), no tracking prompt,
+  4. Info.plist: location usage strings present, background modes only «audio» (D63) and «location» for Umrah (D228), no tracking prompt,
      ITSAppUsesNonExemptEncryption = NO (owner decision X9), portrait only with
      UIRequiresFullScreen (owner decision D13).
   5. No credential files tracked or anywhere in Git history; .gitignore covers them.
@@ -355,8 +355,10 @@ def check_identifiers() -> None:
     check(APP_ID in bundle_ids and WIDGET_ID in bundle_ids, f'project.yml bundle IDs include {APP_ID} and {WIDGET_ID}')
     check(WIDGET_ID.startswith(APP_ID + '.'), 'widget bundle ID is prefixed by the app bundle ID')
     app_ent = plist(STARTER / 'App/Waqar.entitlements')
-    check(app_ent == {'com.apple.security.application-groups': [APP_GROUP], 'aps-environment': 'production'},
-          f'App/Waqar.entitlements: the App Group {APP_GROUP} and production Push Notifications (D184), nothing else')
+    check(app_ent == {'com.apple.security.application-groups': [APP_GROUP], 'aps-environment': 'production',
+                      'com.apple.developer.associated-domains': ['applinks:waqarapp.com']},
+          f'App/Waqar.entitlements: the App Group {APP_GROUP}, production Push Notifications (D184) and the '
+          'waqarapp.com dhikr links (D230), nothing else')
     widget_ent = plist(STARTER / 'Widgets/WaqarWidgets.entitlements')
     check(widget_ent == {'com.apple.security.application-groups': [APP_GROUP]},
           f'Widgets/WaqarWidgets.entitlements: only the App Group {APP_GROUP} (no Push Notifications)')
@@ -419,10 +421,12 @@ def check_info_plists() -> None:
     info = plist(STARTER / 'App/Info.plist')
     for key in ('NSLocationWhenInUseUsageDescription', 'NSLocationAlwaysAndWhenInUseUsageDescription'):
         check(bool(str(info.get(key, '')).strip()), f'App/Info.plist: {key} present')
-    # D63 (owner, 2026-11-19): recitations keep playing in the background, so «audio» is the one
-    # allowed mode; location and every other background mode stay forbidden.
-    check(info.get('UIBackgroundModes', []) in ([], ['audio']),
-          'App/Info.plist: UIBackgroundModes is at most «audio» (no continuous background location)')
+    # D63 (owner, 2026-11-19): recitations keep playing in the background, so «audio» is allowed;
+    # every other background mode stays forbidden except the one below.
+    # D228 (owner, 2026-12-21: «ايه اضف اذن الموقع للعمره»): «location» too, so Umrah keeps counting
+    # rounds with the phone locked. Only the Umrah screen starts background updates.
+    check(set(info.get('UIBackgroundModes', [])) <= {'audio', 'location'},
+          'App/Info.plist: UIBackgroundModes is at most «audio» and «location» (Umrah, D228)')
     check('NSUserTrackingUsageDescription' not in info, 'App/Info.plist: no tracking permission prompt')
     widget = plist(STARTER / 'Widgets/Info.plist')
     check(widget.get('NSExtension', {}).get('NSExtensionPointIdentifier') == 'com.apple.widgetkit-extension',

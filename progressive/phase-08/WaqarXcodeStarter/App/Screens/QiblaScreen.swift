@@ -2,6 +2,7 @@ import SwiftUI
 import CoreLocation
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// Qibla compass, option «أ» of docs/design-proposals/2026-11-10-qibla/ (owner, 2026-11-10, D47).
 /// It replaces the needle ring below:
@@ -30,7 +31,7 @@ struct QiblaScreen: View {
         guard let place = session.place,
               let km = WaqarQiblaBearing.distanceKm(latitude: place.latitude, longitude: place.longitude) else { return nil }
         let rounded = km >= 100 ? Int((km / 10).rounded()) * 10 : Int(km.rounded())
-        return "\(WaqarArabic.digits(rounded)) كم"
+        return tr("{} كم", WaqarArabic.digits(rounded))
     }
 
     /// Accepted up to 35° of reported uncertainty: indoors iOS often reports 20–30° while the
@@ -49,28 +50,28 @@ struct QiblaScreen: View {
     private var aligned: Bool { deviation.map { abs($0) <= 5 } ?? false }
 
     private var statusTitle: String {
-        guard bearing != nil else { return "حدّد موقعك لتحديد القبلة" }
-        if aligned { return "أنت الآن باتجاه القبلة" }
-        guard let deviation else { return "تم حساب اتجاه القبلة" }
-        return deviation > 0 ? "الكعبة إلى يمينك" : "الكعبة إلى يسارك"
+        guard bearing != nil else { return tr("حدّد موقعك لتحديد القبلة") }
+        if aligned { return tr("أنت الآن باتجاه القبلة") }
+        guard let deviation else { return tr("تم حساب اتجاه القبلة") }
+        return deviation > 0 ? tr("الكعبة إلى يمينك") : tr("الكعبة إلى يسارك")
     }
 
     /// «استدر يمينًا 24°»; the degrees are isolated so the sign stays after the number.
     private var turnText: String? {
         guard let deviation, !aligned else { return nil }
         let degrees = "\u{2066}\(WaqarArabic.digits(Int(abs(deviation).rounded())))°\u{2069}"
-        return (deviation > 0 ? "استدر يمينًا " : "استدر يسارًا ") + degrees
+        return deviation > 0 ? tr("استدر يمينًا {}", degrees) : tr("استدر يسارًا {}", degrees)
     }
 
     /// nil while the live guidance works: the «أمسك الهاتف مستويًا…» card was removed (owner, 2026-11-19, D81),
     /// and so was «المحاذاة تقريبية…» once aligned (owner, 2026-11-24, D84).
     private var statusExplanation: String? {
-        guard bearing != nil else { return "اختر مدينتك أو فعّل الموقع من إعدادات الصلاة." }
+        guard bearing != nil else { return tr("اختر مدينتك أو فعّل الموقع من إعدادات الصلاة.") }
         if !CLLocationManager.headingAvailable() {
-            return "حساس الاتجاه غير متاح. الزاوية محسوبة من المدينة، وليست توجيهًا حيًا."
+            return tr("حساس الاتجاه غير متاح. الزاوية محسوبة من المدينة، وليست توجيهًا حيًا.")
         }
         if accurateHeading == nil {
-            return "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
+            return tr("للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة.")
         }
         return nil
     }
@@ -99,18 +100,18 @@ struct QiblaScreen: View {
                 }
 
                 HStack(spacing: 10) {
-                    fact(title: "اتجاه القبلة", top: 0x3F8A63, bottom: 0x1F4A35) {
+                    fact(title: tr("اتجاه القبلة"), top: 0x3F8A63, bottom: 0x1F4A35) {
                         if let bearing {
                             Text(verbatim: "\u{2066}\(Int(bearing.rounded()))°\u{2069}")
                                 .accessibilityIdentifier("qibla.bearing")
-                                .accessibilityLabel("زاوية اتجاه القبلة")
-                                .accessibilityValue("\(Int(bearing.rounded())) درجة من الشمال الحقيقي")
+                                .accessibilityLabel(tr("زاوية اتجاه القبلة"))
+                                .accessibilityValue(tr("{} درجة من الشمال الحقيقي", Int(bearing.rounded())))
                         } else {
                             Text(verbatim: "—°")
                                 .accessibilityIdentifier("qibla.bearingUnavailable")
                         }
                     }
-                    fact(title: "المسافة إلى مكة", top: 0xD6A954, bottom: 0xA5742C) {
+                    fact(title: tr("المسافة إلى مكة"), top: 0xD6A954, bottom: 0xA5742C) {
                         Text(distanceText ?? "—")
                     }
                 }
@@ -139,7 +140,7 @@ struct QiblaScreen: View {
                     NavigationLink {
                         CityPickerView()
                     } label: {
-                        Label("اختيار المدينة", systemImage: "location")
+                        Label(tr("اختيار المدينة"), systemImage: "location")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(P.onAccent)
                             .padding(.horizontal, 20)
@@ -204,21 +205,21 @@ struct QiblaScreen: View {
         HStack(alignment: .center, spacing: 10) {
             if showsBack {
                 Button { dismiss() } label: {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.backward")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(P.accent)
                         .frame(width: 44, height: 44)
                         .background(P.card, in: Circle())
                 }
-                .accessibilityLabel("رجوع")
+                .accessibilityLabel(tr("رجوع"))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("القبلة")
+                Text(tr("القبلة"))
                     .font(.largeTitle.weight(.bold))
                     .foregroundStyle(P.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("qibla.title")
-                Label(session.city ?? "الموقع غير محدد", systemImage: "location.fill")
+                Label(session.city ?? tr("الموقع غير محدد"), systemImage: "location.fill")
                     .font(.subheadline)
                     .foregroundStyle(P.muted)
                     .accessibilityIdentifier("qibla.city")
@@ -393,10 +394,10 @@ private struct WaqarQiblaRing: View {
         // Geometry only, like the Kaaba cube: never mirrored by the RTL layout.
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("بوصلة اتجاه القبلة")
-        .accessibilityValue(!hasBearing ? "الاتجاه غير متاح قبل تحديد الموقع" :
-            deviation == nil ? "تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي" :
-            aligned ? "الهاتف بمحاذاة القبلة تقريبًا" : "استدر حتى تصل الكعبة إلى أعلى الحلقة")
+        .accessibilityLabel(tr("بوصلة اتجاه القبلة"))
+        .accessibilityValue(!hasBearing ? tr("الاتجاه غير متاح قبل تحديد الموقع") :
+            deviation == nil ? tr("تم حساب الاتجاه، في انتظار قراءة الشمال الحقيقي") :
+            aligned ? tr("الهاتف بمحاذاة القبلة تقريبًا") : tr("استدر حتى تصل الكعبة إلى أعلى الحلقة"))
     }
 
     /// Rim, fine degree ticks, the target zone at the top and the notch above it.
@@ -442,7 +443,7 @@ private struct WaqarQiblaRing: View {
     /// ش ق ج غ around the dial; north in the alert colour. Shown only with a live heading.
     private func letters(s: CGFloat) -> some View {
         ZStack {
-            ForEach(Array(["ش", "ق", "ج", "غ"].enumerated()), id: \.offset) { index, letter in
+            ForEach(Array([tr("ش|جهة"), tr("ق|جهة"), tr("ج|جهة"), tr("غ|جهة")].enumerated()), id: \.offset) { index, letter in
                 Text(letter)
                     .font(.system(size: s * 0.05, weight: .bold))
                     .foregroundStyle(index == 0 ? Color(hex: 0xB5451F) : P.muted)
@@ -482,7 +483,7 @@ private struct WaqarQiblaRing: View {
                     .foregroundStyle(P.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(deviation > 0 ? "إلى يمينك" : "إلى يسارك")
+                Text(deviation > 0 ? tr("إلى يمينك") : tr("إلى يسارك"))
                     .font(.system(size: s * 0.045, weight: .medium))
                     .foregroundStyle(P.muted)
             } else if let bearing {
@@ -492,7 +493,7 @@ private struct WaqarQiblaRing: View {
                     .foregroundStyle(P.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text("من الشمال")
+                Text(tr("من الشمال"))
                     .font(.system(size: s * 0.045, weight: .medium))
                     .foregroundStyle(P.muted)
             } else {
@@ -503,7 +504,7 @@ private struct WaqarQiblaRing: View {
         }
         .frame(width: s * 0.5)
         // Text reads right-to-left again inside the left-to-right dial.
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
     }
 }
 

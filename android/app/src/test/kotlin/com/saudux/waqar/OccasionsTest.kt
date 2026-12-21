@@ -6,16 +6,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,15 +19,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.saudux.waqar.core.CalcMethod
 import com.saudux.waqar.core.City
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.RamadanLog
-import com.saudux.waqar.core.UmrahProgress
-import com.saudux.waqar.core.UmrahStep
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.calendar.CalendarLeaf
@@ -46,7 +39,6 @@ import com.saudux.waqar.ui.ramadan.clockLine
 import com.saudux.waqar.ui.ramadan.countWord
 import com.saudux.waqar.ui.ramadan.planStatus
 import com.saudux.waqar.ui.ramadan.savedPlan
-import com.saudux.waqar.ui.umrah.UmrahScreen
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -61,7 +53,7 @@ import org.robolectric.annotation.Config
 
 private const val TALL = "ar-rSA-w390dp-h1280dp-port-xhdpi"
 
-/** The calendar leaf, the Hijri calendar, Ramadan and the Umrah. */
+/** The calendar leaf, the Hijri calendar and Ramadan; the Umrah is in [UmrahTest]. */
 class OccasionsTest : Shots() {
     private val today get() = HijriCalendar.today(Instant.now(), app.session.zone)
     private fun says(label: String) = compose.onNodeWithContentDescription(label)
@@ -169,12 +161,50 @@ class OccasionsTest : Shots() {
         again("calendar-chosen")
         compose.onNodeWithText(white.gregorianText, useUnmergedTree = true).assertIsDisplayed()
         says("الشهر التالي").performClick()
-        compose.onNodeWithText(HijriCalendar.month(today.date, 1).title).assertIsDisplayed()
+        val next = HijriCalendar.month(today.date, 1)
+        compose.onNodeWithText(next.title).assertIsDisplayed()
+        // Another month shows its own 1st, and a way back to today.
+        compose.onNodeWithText(next.days.first().gregorianText, useUnmergedTree = true).assertIsDisplayed()
+        again("calendar-next")
+        compose.onNodeWithText("عودة لليوم").performClick()
+        compose.onNodeWithText(month.title).assertIsDisplayed()
         compose.onNodeWithText(today.gregorianText, useUnmergedTree = true).assertIsDisplayed()
-        says("الشهر السابق").performClick()
+        compose.onNodeWithText("عودة لليوم").assertDoesNotExist()
         says("الشهر السابق").performClick()
         compose.onNodeWithText(HijriCalendar.month(today.date, -1).title).assertIsDisplayed()
     }
+
+    @Test @Config(qualifiers = TALL) fun calendarSheetFollowsADragAndAnOccasion() {
+        shot("calendar") { HijriCalendarScreen() }
+        fun title(offset: Int) = compose.onNodeWithText(HijriCalendar.month(today.date, offset).title)
+        fun drag(dx: Float, dy: Float) = says(HijriCalendar.month(today.date).days[14].fullText).performTouchInput { swipe(center, center + Offset(dx, dy), 200) }
+        drag(50f, 0f); title(0).assertIsDisplayed()
+        drag(200f, 10f); title(1).assertIsDisplayed()
+        compose.onNodeWithText("عودة لليوم").performClick()
+        drag(-200f, 10f); title(-1).assertIsDisplayed()
+        val (day, away) = HijriCalendar.upcoming(today.date).first()
+        compose.onNode(hasContentDescription(day.occasion!!, substring = true) and hasContentDescription(HijriCalendar.distance(away), substring = true)).performClick()
+        compose.onNodeWithText(day.monthYear).assertIsDisplayed()
+        compose.onNodeWithText(day.gregorianText, useUnmergedTree = true).assertIsDisplayed()
+        again("calendar-occasion")
+    }
+
+    @Test @Config(qualifiers = TALL) fun calendarMidTurn() {
+        shot("calendar", Look.LIGHT) { HijriCalendarScreen() }
+        for ((arrow, name) in listOf("الشهر التالي" to "calendar-turning", "الشهر السابق" to "calendar-turning-back")) {
+            compose.mainClock.autoAdvance = false
+            says(arrow).performClick()
+            repeat(2) { compose.mainClock.advanceTimeByFrame() }
+            compose.mainClock.advanceTimeBy(240)
+            again(name)
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+        }
+    }
+
+    @Test @Config(qualifiers = TALL, fontScale = 1.6f) fun calendarWithLargeText() = shot("calendar-large-text") { HijriCalendarScreen() }
+
+    @Test @Config(qualifiers = "ar-rSA-w360dp-h740dp-port-xhdpi") fun calendarOnASmallPhone() = shot("calendar-small") { HijriCalendarScreen() }
 
     @Test @Config(qualifiers = TALL) fun calendarInOlive() = shot("calendar-olive", Look.OLIVE) { HijriCalendarScreen() }
 
@@ -202,7 +232,7 @@ class OccasionsTest : Shots() {
         compose.onNodeWithText("صيام اليوم").assertIsOff().performClick().assertIsOn()
         assertEquals(setOf(key), app.session.fastingDays); assertEquals(key, app.prefs.fastingDays.value)
         compose.onNodeWithText("صلاة التراويح").performClick().assertIsOn()
-        compose.onNodeWithText("ورد اليوم من القرآن").performClick().assertIsOn()
+        compose.onNodeWithText("ورد القرآن").performClick().assertIsOn()
         compose.onNodeWithText("متأخر 20 صفحة عن الخطة").assertIsDisplayed()
         val log = RamadanLog.parse(app.prefs.ramadanLog.value)
         assertTrue(log.prayedTarawih(year, 12)); assertTrue(log.finishedWird(year, 12)); assertEquals(11, log.wirdDays(year))
@@ -217,6 +247,19 @@ class OccasionsTest : Shots() {
         // Three khatmas, day 12: 11 days of 60.4 pages are 664, so the wird starts on page 61.
         says("ابدأ ورد اليوم من الصفحة 61").performScrollTo().performClick()
         assertEquals(listOf<Screen>(Screen.Reader(61)), router.stack(router.tab).toList())
+    }
+
+    // The page is the same night in both appearances (D89, D226).
+    @Test @Config(qualifiers = TALL) fun beforeRamadanInTheDark() {
+        assumeTrue("during Ramadan the page shows the month itself", Ramadan.day(Instant.now(), app.session.zone) == null)
+        shot("ramadan-before-dark", Look.CHARCOAL) { RamadanScreen() }
+        compose.onNodeWithText("يعني تقريبًا 4 صفحات بعد كل صلاة. وإذا دخل الشهر يطلع لك ورد كل يوم هنا.").assertIsDisplayed()
+    }
+
+    @Test @Config(qualifiers = TALL) fun ramadanFastingInTheDark() {
+        goWhereItIs(15)
+        shot("ramadan-fasting-dark", Look.CHARCOAL) { RamadanScreen(previewDay = 12) }
+        says("مضى من الصيام").assertIsDisplayed()
     }
 
     @Test fun ramadanAtNight() {
@@ -249,64 +292,5 @@ class OccasionsTest : Shots() {
         assertEquals(listOf(1, 1, 3, 1), listOf("", "x", "3", "4").map(::savedPlan))
         assertEquals("4 ساعات · 58 دقيقة · 17 ثانية", clockLine(86_400L * 3 + 4 * 3_600 + 58 * 60 + 17))
         assertEquals(listOf("يوم", "يومان", "أيام", "يومًا", "يومًا", "يوم", "أيام"), listOf(1, 2, 10, 11, 99, 100, 103).map { countWord(it, "يوم", "يومان", "أيام", "يومًا") })
-    }
-
-    // Umrah
-
-    private val progress get() = UmrahProgress.parse(app.prefs.umrah.value)
-    private fun tapLabel(label: String) = says(label).performClick()
-
-    @Test fun umrahCountsSavesAndStartsAgain() {
-        shot("umrah-ihram") { UmrahScreen() }
-        compose.onNodeWithText("تراجع").assertIsNotEnabled()
-        tapLabel("الإحرام والنية، من الميقات")
-        for (round in 1..3) tapLabel("الطواف، الشوط $round من 7، حول الكعبة")
-        again("umrah-tawaf")
-        assertEquals("1,3,0,0", app.prefs.umrah.value)
-        compose.onNodeWithText("تراجع").performClick()
-        for (round in 3..7) tapLabel("الطواف، الشوط $round من 7، حول الكعبة")
-        again("umrah-tawaf-complete")
-        assertEquals(UmrahStep.TAWAF, progress!!.step)
-        tapLabel("اكتمل الطواف، 7 أشواط")
-        again("umrah-prayer")
-        tapLabel("ركعتان خلف المقام، أو في أي مكان من المسجد")
-        tapLabel("السعي، الشوط 1 من 7، إلى المروة")
-        again("umrah-sai")
-        for (round in 2..7) tapLabel("السعي، الشوط $round من 7، ${if (round % 2 == 0) "إلى الصفا" else "إلى المروة"}")
-        tapLabel("اكتمل السعي، انتهيت عند المروة")
-        tapLabel("الحلق أو التقصير، وبه تتم العمرة")
-        again("umrah-finished")
-        assertEquals("4,7,7,1", app.prefs.umrah.value)
-
-        // A step marker goes back to it and keeps the rounds; starting again asks first.
-        tapLabel("السعي، تمّت")
-        assertEquals(UmrahProgress(UmrahStep.SAI, 7, 7), progress)
-        tapLabel("بدء من جديد")
-        compose.onNode(isDialog()).captureRoboImage("build/shots/umrah-reset.png")
-        compose.onNodeWithText("إلغاء").performClick()
-        assertEquals(UmrahProgress(UmrahStep.SAI, 7, 7), progress)
-        tapLabel("بدء من جديد")
-        compose.onNodeWithText("ابدأ من جديد").performClick()
-        assertEquals(UmrahProgress(), progress)
-        says("الإحرام والنية، من الميقات").assertIsDisplayed()
-    }
-
-    @Test fun umrahKeepsTheScreenOnOnlyWhileOpen() {
-        app.prefs.umrah.value = "damaged"
-        var open by mutableStateOf(true)
-        shot("umrah-damaged-record") { if (open) UmrahScreen() }
-        says("الإحرام والنية، من الميقات").assertIsDisplayed()
-        val view = compose.activity.window.decorView.let { root -> generateSequence(listOf(root)) { level -> level.flatMap { v -> (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).map(g::getChildAt) }.orEmpty() }.ifEmpty { null } }.flatten().toList() }
-        assertTrue(view.any { it.keepScreenOn })
-        open = false
-        compose.waitForIdle()
-        assertFalse(view.any { it.keepScreenOn })
-    }
-
-    @Test @Config(fontScale = 1.6f) fun umrahWithLargeText() {
-        app.prefs.umrah.value = UmrahProgress(UmrahStep.PRAYER, 7).stored()
-        shot("umrah-prayer-large-text") { UmrahScreen() }
-        compose.runOnIdle { app.prefs.umrah.value = UmrahProgress(UmrahStep.SAI, 7, 3).stored() }
-        again("umrah-sai-large-text")
     }
 }

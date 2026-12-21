@@ -2,6 +2,7 @@ import Combine
 import Foundation
 import UIKit
 import UserNotifications
+import WaqarWords
 
 /// D183 (owner, 2026-12-03, option «أ» without its summary chips or privacy line): «ملاحظاتي» shows
 /// the person who sent a note what became of it. The notes sent from this phone are kept here (their
@@ -31,14 +32,14 @@ enum WaqarFeedbackStatus: String, Codable, Equatable, CaseIterable {
     /// What the sender reads. «متجاهلة» on the owner's board reads «اطّلعنا عليها» here.
     var title: String {
         switch self {
-        case .new: return "وصلت"
-        case .inProgress: return "قيد المعالجة"
-        case .done: return "تمت"
-        case .ignored: return "اطّلعنا عليها"
+        case .new: return tr("وصلت")
+        case .inProgress: return tr("قيد المعالجة")
+        case .done: return tr("تمت")
+        case .ignored: return tr("اطّلعنا عليها")
         }
     }
 
-    static let steps = ["وصلت", "قيد المعالجة", "تمت"]
+    static var steps: [String] { [tr("وصلت"), tr("قيد المعالجة"), tr("تمت")] }
 }
 
 struct WaqarSentFeedback: Codable, Equatable, Identifiable {

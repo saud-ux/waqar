@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// Beta feedback written in «المزيد» and sent without leaving the app (owner, 2026-11-25, D92).
 ///
@@ -21,16 +22,16 @@ enum WaqarFeedbackKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .suggestion: return "اقتراح"
-        case .problem: return "مشكلة"
+        case .suggestion: return tr("اقتراح")
+        case .problem: return tr("مشكلة")
         }
     }
 
     var placeholder: String {
         switch self {
         // D176 (owner, 2026-11-30, option «أ»): light Arabic any Arab reader understands.
-        case .suggestion: return "عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…"
-        case .problem: return "ماذا حدث؟ وفي أي صفحة؟"
+        case .suggestion: return tr("عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…")
+        case .problem: return tr("ماذا حدث؟ وفي أي صفحة؟")
         }
     }
 }

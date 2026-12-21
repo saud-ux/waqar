@@ -19,13 +19,15 @@ data class AudioTrack(val reciter: String, val moshaf: Int, val surah: Int, val 
 }
 
 /** The owner's reciters, in the owner's order (D28, D132, D175, D207). */
-enum class Reciter(val key: String, val arabicName: String) {
+enum class Reciter(val key: String, private val arabic: String) {
     YASSER("yasser_aldossary", "ياسر الدوسري"),
     MINSHAWI("muhammad_alminshawi", "محمد صديق المنشاوي"),
     BADR("badr_alturki", "بدر التركي"),
     MAHER("maher_almuaiqly", "ماهر المعيقلي"),
     BUAYJAN("abdullah_albuayjan", "عبدالله البعيجان"),
     ALI_JABER("ali_jaber", "علي جابر");
+
+    val title get() = tr(arabic)
 
     companion object {
         fun of(key: String): Reciter? = entries.firstOrNull { it.key == key }

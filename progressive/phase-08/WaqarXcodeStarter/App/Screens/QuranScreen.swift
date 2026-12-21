@@ -1,145 +1,95 @@
 import SwiftUI
-import WaqarAudioPlaybackCore
 import WaqarLocalStateCore
-import WaqarPrayerCore
 import WaqarPresentationCore
 import WaqarQuranCore
+import WaqarWords
 
-/// Quran tab. The reader opens only when the bundled official database passes the store's
-/// publication gate (owner-approved KFGQPC Hafs v15.0); otherwise the honest gate stays.
+/// The Quran tab behind the mushaf (owner, 2026-12-20, «الرف»): the page reading stopped at, the bookmarks after it, and
+/// three buttons. The reader opens only when the bundled official database passes the store's publication gate
+/// (owner-approved KFGQPC Hafs v15.0); otherwise the honest gate stays.
 struct QuranScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
-    @State private var requestedPage: Int = 1
-    @State private var confirmingPage = false
-    @State private var undoingPage = false
-    @State private var bookmarkToDelete: WaqarQuranBookmark?
-
-    @State private var pickedInitialPage = false
     /// «التلاوات · القراءة» (owner, 2026-11-04); reading stays the default.
     @AppStorage(QuranMode.storageKey) private var mode = QuranMode.reading.rawValue
     @State private var openPlayer = false
+    @State private var sheet: QuranSheet?
+    /// Where a sheet leads once it has gone.
+    @State private var afterSheet: QuranRoute?
+    @State private var removed: Removed?
     private typealias P = WaqarHorizonPalette
-    private static let paper = Color(hex: 0xFBF6E9)
-    private static let paperEdge = Color(hex: 0xE3D2A6)
-    private static let paperInk = Color(hex: 0x25372B)
-    private static let paperMuted = Color(hex: 0x6B6459)
+
+    private enum QuranSheet: String, Identifiable {
+        case index, marks, khatma
+        var id: String { rawValue }
+    }
+
+    /// A bookmark just taken away, kept for a moment so that it can come back to its place.
+    private struct Removed: Equatable {
+        let bookmark: WaqarQuranBookmark
+        let index: Int
+    }
 
     var body: some View {
         NavigationStack(path: $router.quranPath) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    // One container INSIDE the NavigationStack so destinations and dialogs register once.
-                    VStack(alignment: .leading, spacing: 16) {
-                        header
-                        modePicker
-                        if mode == QuranMode.listening.rawValue {
-                            // The only entry to recitations is the upper segmented tab.
-                            QuranListeningHome()
-                        } else {
-                            if library.isAvailable {
-                                readingResumeCard
-                            } else {
-                                sourceCard
-                            }
-                            readingActions(proxy)
-                            bookmarksSection.id("bookmarks")
-                            khatmaSection.id("khatma")
-                            readingDailyVerse
-                        }
-                        // حقوق النص والخط تُعرض في «الحقوق والتراخيص» فقط (owner, 2026-11-04).
-                    }
-                    .foregroundStyle(P.ink)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 28)
-                }
-                .background(P.page.ignoresSafeArea())
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)
-                }
-                // While reading, a recitation that is playing stays one tap away.
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if mode == QuranMode.reading.rawValue {
-                        WaqarListeningBar { openPlayer = true }
+            ScrollView {
+                // One container INSIDE the NavigationStack so destinations and dialogs register once.
+                VStack(spacing: 0) {
+                    header.padding(.bottom, 20)
+                    if mode == QuranMode.listening.rawValue {
+                        QuranListeningHome()
+                    } else if library.isAvailable {
+                        QuranReadingShelf(onIndex: { sheet = .index }, onMarks: { sheet = .marks }, onKhatma: { sheet = .khatma }, onRemove: remove)
+                    } else {
+                        WaqarEmptyState(symbol: "book.closed.fill", title: tr("المصحف برواية حفص"),
+                                        explanation: tr("لن نعرض آيات من مصدر غير موثق. بعد استيراد قاعدة مجمع الملك فهد واجتياز فحوصات الآيات ستظهر صفحات المصحف والبحث والتفسير."))
+                            .padding(.horizontal, 16)
                     }
                 }
-                .toolbar(.hidden, for: .navigationBar)
+                .padding(.top, 14)
+                .padding(.bottom, 28)
             }
+            .background(P.page.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    if sheet == nil { undoNote }
+                    // While reading, a recitation that is playing stays one tap away.
+                    if mode == QuranMode.reading.rawValue { WaqarListeningBar { openPlayer = true } }
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
             .onChange(of: router.playerRequest) { _, _ in openPlayer = true }
             // Widget deep links, Home shortcuts and the tab's own mushaf set the path (router.quranRoute).
             .navigationDestination(for: QuranRoute.self) { route in destination(route) }
-            .confirmationDialog("هل أتممت قراءة الصفحة \(WaqarArabic.digits(requestedPage)) بالفعل؟",
-                                isPresented: $confirmingPage, titleVisibility: .visible) {
-                Button("نعم، أتممت قراءتها") { Task { await session.confirmKhatma(page: requestedPage) } }
-                Button("إلغاء", role: .cancel) { }
+            .sheet(item: $sheet, onDismiss: openAfterSheet) { content($0) }
+            .task(id: removed) {
+                guard removed != nil, (try? await Task.sleep(for: .seconds(5))) != nil else { return }
+                withAnimation { removed = nil }
             }
-            .confirmationDialog("التراجع عن تأكيد الصفحة \(WaqarArabic.digits(requestedPage))؟",
-                                isPresented: $undoingPage, titleVisibility: .visible) {
-                Button("نعم، تراجع عن التأكيد", role: .destructive) { Task { await session.undoKhatma(page: requestedPage) } }
-                Button("إلغاء", role: .cancel) { }
-            } message: {
-                Text("لن يؤثر ذلك في موضع القراءة أو العلامات المرجعية.")
-            }
-            .confirmationDialog("حذف العلامة المرجعية؟", isPresented: Binding(
-                get: { bookmarkToDelete != nil }, set: { if !$0 { bookmarkToDelete = nil } }),
-                                titleVisibility: .visible) {
-                Button("حذف", role: .destructive) {
-                    if let id = bookmarkToDelete?.id { Task { await session.removeBookmark(id) } }
-                }
-                Button("إلغاء", role: .cancel) { }
-            }
-        }
-        .onAppear {
-            guard !pickedInitialPage else { return }
-            pickedInitialPage = true
-            if let page = session.lastReadPage { requestedPage = page }
         }
     }
-
-    // MARK: - Quran reading dashboard (owner-approved 2026-11-06)
-    // The actual QuranReaderView is intentionally NOT changed.
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text("القرآن الكريم")
-                .font(.largeTitle.weight(.bold))
+        HStack(spacing: 12) {
+            Text(tr("القرآن الكريم"))
+                .font(.title.weight(.bold))
+                .foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text("قراءة واستماع لكتاب الله")
-                .font(.subheadline)
-                .foregroundStyle(P.muted)
-            if library.isAvailable {
-                Text("رواية حفص عن عاصم")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(P.goldInk)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(P.goldSoft, in: Capsule())
-                    .padding(.top, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                modeButton(.listening, title: tr("التلاوات"), symbol: "headphones")
+                modeButton(.reading, title: tr("القراءة"), symbol: "book")
             }
+            .padding(3)
+            .background(P.card, in: Capsule())
+            .shadow(color: P.shadow.opacity(0.12), radius: 6, y: 3)
         }
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-        .padding(.horizontal, 4)
-        .padding(.top, 10)
-        // Art on the far side from the title; reaches the screen edge (trailing is the left in RTL).
-        .background(alignment: .topTrailing) {
-            WaqarQuranHeroArt()
-                .frame(width: 170, height: 132)
-                .padding(.trailing, -16)
-        }
-    }
-
-    /// «التلاوات · القراءة» as in the owner's reference image: التلاوات on the right.
-    private var modePicker: some View {
-        HStack(spacing: 4) {
-            modeButton(.listening, title: "التلاوات", symbol: "headphones")
-            modeButton(.reading, title: "القراءة", symbol: "book")
-        }
-        .padding(5)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: Color(hex: 0x3C321E).opacity(0.07), radius: 10, y: 4)
+        .padding(.horizontal, 20)
     }
 
     private func modeButton(_ value: QuranMode, title: String, symbol: String) -> some View {
@@ -147,335 +97,286 @@ struct QuranScreen: View {
         return Button {
             withAnimation(.easeInOut(duration: 0.2)) { mode = value.rawValue }
         } label: {
-            Label(title, systemImage: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(on ? P.onAccent : P.ink)
-                .frame(maxWidth: .infinity, minHeight: 42)
-                .background(on ? P.accent : Color.clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .contentShape(Rectangle())
+            Image(systemName: symbol)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(on ? P.onAccent : P.muted)
+                .frame(width: 52, height: 46)
+                .background(on ? P.accent : Color.clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("quran.mode.\(value.rawValue)")
-    }
-
-    /// Paper-coloured resume card (owner-approved «ب», 2026-11-10): the verse the reader stopped at,
-    /// in the mushaf font on mushaf paper, so it stays cream in dark mode like the reader (D31).
-    private var readingResumeCard: some View {
-        let position = session.readingPosition
-        let page = position?.pageNumber ?? 1
-        let focus = position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) }
-        let verse = library.verse(focus ?? WaqarVerseKey(surah: 1, ayah: 1))
-        return VStack(spacing: 12) {
-            Text(resumeLine(position))
-                .font(.caption)
-                .foregroundStyle(Self.paperMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("quran.resumeLine")
-            if let verse {
-                Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 23, relativeTo: .title3))
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(8)
-                    .lineLimit(3)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(verse.imlaeiText)
-            }
-            HStack(spacing: 10) {
-                Text(position.map { "سورة \(library.surahTitle($0.surahNumber))" } ?? "سورة الفاتحة")
-                    .font(.title3.weight(.bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 8)
-                NavigationLink(value: QuranRoute.reader(page: page, focus: focus)) {
-                    HStack(spacing: 6) {
-                        Text("تابع القراءة")
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 11, weight: .bold))
-                            .accessibilityHidden(true)
-                    }
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Color(hex: 0xFFF9EE))
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .background(Color(hex: 0x254D32), in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("تابع القراءة من الصفحة \(WaqarArabic.digits(page))")
-                .accessibilityIdentifier("quran.resume")
-            }
-        }
-        .foregroundStyle(Self.paperInk)
-        .padding(18)
-        .frame(maxWidth: .infinity)
-        .background(Self.paper, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 19, style: .continuous)
-                .stroke(Self.paperEdge, lineWidth: 1)
-                .padding(6)
-        }
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
-        .shadow(color: P.shadow.opacity(0.12), radius: 12, y: 6)
-        // Preserve the accessibility identities of resumeLine and resume link.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("quran.readingResumeCard")
-    }
-
-    private func resumeLine(_ position: WaqarQuranReadingPosition?) -> String {
-        guard let position else { return "ابدأ من أول المصحف · الصفحة 1" }
-        let juz = position.pageNumber < 22 ? 1 : min(30, (position.pageNumber - 2) / 20 + 1)
-        return "آخر موضع: الآية \(WaqarArabic.digits(position.ayahNumber)) · الصفحة \(WaqarArabic.digits(position.pageNumber)) · الجزء \(WaqarArabic.digits(juz))"
-    }
-
-    /// The reading tools as one list, each with its current value (count of bookmarks, khatma percent).
-    private func readingActions(_ proxy: ScrollViewProxy) -> some View {
-        VStack(spacing: 0) {
-            NavigationLink(value: QuranRoute.index) {
-                toolRow("فهرس السور والأجزاء", detail: "114 سورة · 30 جزءًا",
-                        symbol: "list.bullet", top: 0x3F8A63, bottom: 0x1F4A35)
-            }
-            .buttonStyle(.plain)
-            .disabled(!library.isAvailable)
-            .accessibilityLabel("فهرس السور والأجزاء")
-            .accessibilityHint(library.isAvailable ? "افتح فهرس المصحف" : "الفهرس غير متاح قبل التحقق من المصحف")
-            .accessibilityIdentifier("quran.index")
-            toolDivider
-            NavigationLink(value: QuranRoute.search) {
-                toolRow("البحث في القرآن", detail: "بالكلمة أو جزء من الآية",
-                        symbol: "magnifyingglass", top: 0xD6A954, bottom: 0xA5742C)
-            }
-            .buttonStyle(.plain)
-            .disabled(!library.isAvailable)
-            .accessibilityLabel("البحث في القرآن")
-            .accessibilityHint(library.isAvailable ? "ابحث في المصحف" : "البحث غير متاح قبل التحقق من المصحف")
-            .accessibilityIdentifier("quran.search")
-            toolDivider
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("bookmarks", anchor: .top) }
-            } label: {
-                toolRow("العلامات المرجعية",
-                        detail: session.bookmarks.first.map { "آخرها: \($0.label)" } ?? "لا توجد علامات بعد",
-                        symbol: "bookmark.fill", top: 0x58B0AC, bottom: 0x27727A,
-                        value: session.bookmarks.isEmpty ? nil : WaqarArabic.digits(session.bookmarks.count))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("quran.bookmarksAction")
-            toolDivider
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("khatma", anchor: .top) }
-            } label: {
-                toolRow("الختمة", detail: "\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحة",
-                        symbol: "square.stack.fill", top: 0xC39A72, bottom: 0x87592F,
-                        value: WaqarArabic.progressPercent(session.khatmaFraction))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("quran.khatmaAction")
-        }
-        .waqarHorizonCard(radius: 22)
-        // Expose every individual Quran navigation button to VoiceOver/XCTest.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("quran.readingActions")
-    }
-
-    private var toolDivider: some View {
-        Rectangle().fill(P.track).frame(height: 1).padding(.leading, 64)
-    }
-
-    private func toolRow(_ title: String, detail: String, symbol: String,
-                         top: UInt32, bottom: UInt32, value: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Color.white)
-                .frame(width: 38, height: 38)
-                .background(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold))
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .lineLimit(2)
-            }
-            Spacer(minLength: 8)
-            if let value {
-                Text(verbatim: value)
-                    .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
-                    .foregroundStyle(P.muted)
-            }
-            Image(systemName: "chevron.left")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(P.muted)
-                .accessibilityHidden(true)
-        }
-        .foregroundStyle(P.ink)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(minHeight: 60)
-        .contentShape(Rectangle())
     }
 
     @ViewBuilder private func destination(_ route: QuranRoute) -> some View {
         switch route {
         case .reader(let page, let focus): QuranReaderView(page: page, focus: focus)
         case .mushaf(let page, let focus): QuranReaderView(page: page, focus: focus, isTabHome: true)
-        case .index: QuranIndexView()
         case .search: QuranSearchView()
         case .recitations: RecitationsView()
         }
     }
 
-    @ViewBuilder private var sourceCard: some View {
-        if library.isAvailable {
-            WaqarEmptyState(symbol: "book.closed.fill", title: "المصحف برواية حفص",
-                            explanation: "النص الرسمي من \(WaqarQuranLibrary.datasetLabel)، دون أي تعديل، في صفحات بإطار المصحف مرتبة حسب صفحاته.")
-        } else {
-            WaqarEmptyState(symbol: "book.closed.fill", title: "المصحف برواية حفص",
-                            explanation: "لن نعرض آيات من مصدر غير موثق. بعد استيراد قاعدة مجمع الملك فهد واجتياز فحوصات الآيات ستظهر صفحات المصحف والبحث والتفسير.")
-        }
-    }
+    // MARK: - The three sheets
 
-    private var bookmarksSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("العلامات المرجعية").font(.headline)
-            if session.bookmarks.isEmpty {
-                Text(library.isAvailable ? "لا توجد علامات مرجعية بعد. أضفها من شريط صفحة القراءة أو بالضغط المطوّل على آية."
-                                         : "لا توجد علامات مرجعية بعد. تُضاف من صفحات المصحف بعد استيراده.")
-                    .font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                ForEach(session.bookmarks) { bookmark in
-                    HStack {
-                        NavigationLink(value: QuranRoute.reader(page: bookmark.position.pageNumber,
-                                                                focus: WaqarVerseKey(surah: bookmark.position.surahNumber,
-                                                                                     ayah: bookmark.position.ayahNumber))) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "bookmark.fill")
-                                    .foregroundStyle(.white)
-                                    .frame(width: 34, height: 34)
-                                    .background(Color(hex: 0xB5873F), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(bookmark.label).font(.subheadline.weight(.semibold))
-                                    Text("الصفحة \(WaqarArabic.digits(bookmark.position.pageNumber))")
-                                        .font(.caption).foregroundStyle(P.muted)
-                                }
-                                Spacer()
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(!library.isAvailable)
-                        .accessibilityIdentifier("bookmark.open")
-                        Button { bookmarkToDelete = bookmark } label: {
-                            Image(systemName: "trash").foregroundStyle(P.muted).frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel("حذف العلامة " + bookmark.label)
-                        .accessibilityIdentifier("bookmark.delete")
+    @ViewBuilder private func content(_ sheet: QuranSheet) -> some View {
+        Group {
+            switch sheet {
+            case .index:
+                VStack(alignment: .leading, spacing: 4) {
+                    sheetTitle(tr("الفهرس"))
+                    QuranFinder(startsTyping: false, onOpen: leave)
+                }
+                .presentationDetents([.large])
+            case .marks:
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        sheetTitle(tr("العلامات المرجعية"))
+                        QuranMarksList(onRemove: remove, onOpen: leave)
                     }
+                    .padding(.bottom, 24)
                 }
+                .safeAreaInset(edge: .bottom, spacing: 0) { undoNote }
+                .presentationDetents([.medium, .large])
+            case .khatma:
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        sheetTitle(tr("الختمة"))
+                        WaqarKhatmaBook().padding(.horizontal, 18)
+                    }
+                    .padding(.bottom, 24)
+                }
+                .presentationDetents([.fraction(0.75), .large])
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .waqarHorizonCard(radius: 22)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(P.page)
     }
 
-    /// Khatma confirmation is explicit; viewing or swiping a page does not count it.
-    /// Previous controls in the former arch are now here, so nothing is lost.
-    private var khatmaSection: some View {
-        let confirmed = session.isKhatmaConfirmed(page: requestedPage)
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("الختمة").font(.headline)
-            Text("\(WaqarArabic.digits(session.confirmedPages)) من 604 صفحات مؤكدة")
-                .font(.caption)
-                .foregroundStyle(P.muted)
-                .accessibilityIdentifier("khatma.summary")
-            ProgressView(value: session.khatmaFraction)
-                .tint(P.accent)
-                .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
-            Stepper(value: $requestedPage, in: 1...604) {
-                Text("الصفحة \(WaqarArabic.digits(requestedPage))")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .accessibilityLabel("رقم الصفحة")
-            .accessibilityValue(WaqarArabic.digits(requestedPage))
-            Label(confirmed ? "مؤكدة" : "غير مؤكدة",
-                  systemImage: confirmed ? "checkmark.circle.fill" : "circle")
-                .font(.subheadline)
-                .foregroundStyle(confirmed ? P.accent : P.muted)
-                .accessibilityIdentifier("khatma.pageStatus")
-            if confirmed {
-                Button("التراجع عن تأكيد الصفحة") { undoingPage = true }
-                    .buttonStyle(.bordered)
-                    .tint(P.accent)
-            } else {
-                // The label colour is set, since iOS chose a dark text on the green fill (owner, 2026-11-26).
-                Button { confirmingPage = true } label: {
-                    Text("تأكيد إتمام قراءة الصفحة").foregroundStyle(P.onAccent)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(P.accent)
-            }
-            Text("تُحسب الصفحة بتأكيدك فقط؛ لا تُحسب أثناء التمرير، ويمكنك التراجع عن أي تأكيد.")
-                .font(.caption)
-                .foregroundStyle(P.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .waqarHorizonCard(radius: 22)
-        // Keep khatma.summary and the confirmation controls separately queryable.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("quran.khatmaSection")
+    private func sheetTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.title2.weight(.bold))
+            .foregroundStyle(P.ink)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 22)
+            .padding(.top, 26)
     }
 
-    /// Same verified, location-day-rotated Quran verse as Home and the widget.
-    /// The whole card opens the *exact* ayah displayed; never hard-code Quran text.
-    private var dailyVerse: WaqarVerse? {
-        guard library.isAvailable, !WaqarDailyContent.verses.isEmpty else { return nil }
-        let items = WaqarDailyContent.verses
-        let index = WaqarDailyContent.dayIndex(.now, timeZone: session.currentTimeZone)
-        return library.verse(items[index % items.count])
+    private func leave(to route: QuranRoute) {
+        afterSheet = route
+        sheet = nil
     }
 
-    @ViewBuilder private var readingDailyVerse: some View {
-        if let verse = dailyVerse {
-            NavigationLink(value: QuranRoute.reader(page: verse.page, focus: verse.key)) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("آية اليوم", systemImage: "sparkle")
-                        .font(.subheadline.weight(.bold))
-                    Text(WaqarQuranLibrary.displayText(verse.uthmaniText))
-                        .font(.custom(WaqarQuranLibrary.fontName, size: 23, relativeTo: .title3))
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(8)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                    Text("\(library.surahTitle(verse.surah)) · الآية \(WaqarArabic.digits(verse.ayah))")
-                        .font(.caption)
-                        .foregroundStyle(P.muted)
-                        .frame(maxWidth: .infinity)
-                }
-                .foregroundStyle(P.ink)
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background {
-                    RoundedRectangle(cornerRadius: 23, style: .continuous)
-                        .fill(LinearGradient(colors: [P.goldSoft, P.soft],
-                                             startPoint: .top, endPoint: .bottom))
-                }
-                .contentShape(RoundedRectangle(cornerRadius: 23))
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("يفتح الآية المعروضة نفسها في المصحف")
-            .accessibilityIdentifier("quran.dailyVerse")
-        } else {
-            WaqarEmptyState(symbol: "book.closed", title: "آية اليوم",
-                            explanation: "ستظهر آية اليوم بعد التحقق من النص الرسمي للمصحف.")
+    private func openAfterSheet() {
+        guard let route = afterSheet else { return }
+        afterSheet = nil
+        router.quranPath.append(route)
+    }
+
+    // MARK: - Removing a bookmark, and taking it back
+
+    private func remove(_ bookmark: WaqarQuranBookmark) {
+        guard let index = session.bookmarks.firstIndex(of: bookmark) else { return }
+        Task { @MainActor in
+            await session.removeBookmark(bookmark.id)
+            guard !session.bookmarks.contains(bookmark) else { return }
+            withAnimation { removed = Removed(bookmark: bookmark, index: index) }
         }
     }
 
+    @ViewBuilder private var undoNote: some View {
+        if let removed {
+            HStack(spacing: 4) {
+                Text(tr("انحذفت العلامة")).foregroundStyle(P.onHero)
+                Button {
+                    Task { @MainActor in
+                        await session.restoreBookmark(removed.bookmark, at: removed.index)
+                        withAnimation { self.removed = nil }
+                    }
+                } label: {
+                    Text(tr("تراجع"))
+                        .fontWeight(.bold)
+                        .foregroundStyle(Color(hex: 0xEBCB86))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("bookmark.undo")
+            }
+            .font(.subheadline)
+            .padding(.leading, 20)
+            .padding(.trailing, 6)
+            .frame(minHeight: 50)
+            .background(Color(hex: 0x26302A), in: Capsule())
+            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .transition(.opacity)
+        }
+    }
+}
+
+/// The place reading stopped at, then every bookmark, each as its own page of the mushaf.
+private struct QuranReadingShelf: View {
+    @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
+    @EnvironmentObject private var router: WaqarRouter
+    let onIndex: () -> Void
+    let onMarks: () -> Void
+    let onKhatma: () -> Void
+    let onRemove: (WaqarQuranBookmark) -> Void
+    @State private var middle: Place? = .reading
+
+    private enum Place: Hashable {
+        case reading
+        case mark(UUID)
+    }
+
+    private var places: [Place] { [.reading] + session.bookmarks.map { Place.mark($0.id) } }
+
+    private func bookmark(_ place: Place) -> WaqarQuranBookmark? {
+        guard case .mark(let id) = place else { return nil }
+        return session.bookmarks.first { $0.id == id }
+    }
+
+    private func position(_ place: Place) -> WaqarQuranReadingPosition? {
+        place == .reading ? session.readingPosition : bookmark(place)?.position
+    }
+
+    private func route(_ place: Place) -> QuranRoute {
+        guard let position = self.position(place) else { return .reader(page: 1, focus: nil) }
+        return .reader(page: position.pageNumber, focus: WaqarVerseKey(surah: position.surahNumber, ayah: position.ayahNumber))
+    }
+
+    var body: some View {
+        let places = self.places
+        let at = middle.flatMap { places.firstIndex(of: $0) } ?? 0
+        let shown = places[at]
+        let position = self.position(shown)
+        let page = WaqarArabic.digits(position?.pageNumber ?? 1)
+        VStack(spacing: 0) {
+            WaqarShelf(ids: places, middle: $middle) { leaf($0, isMiddle: $0 == shown) }
+            WaqarShelfCaption(title: library.surahShortName(position?.surahNumber ?? 1),
+                              detail: position == nil ? tr("الصفحة {}", page)
+                                : shown == .reading ? tr("آخر موضع · الصفحة {}", page)
+                                : tr("الآية {} · الصفحة {}", WaqarArabic.digits(position?.ayahNumber ?? 1), page),
+                              identifier: "quran.resumeLine")
+            WaqarShelfDots(count: places.count, at: at)
+            WaqarShelfButton(title: position == nil ? tr("ابدأ القراءة") : shown == .reading ? tr("تابع القراءة") : tr("افتح العلامة")) {
+                router.quranPath.append(route(shown))
+            }
+            .accessibilityIdentifier("quran.resume")
+            HStack(spacing: 0) {
+                WaqarShelfTool(title: tr("الفهرس"), symbol: "list.bullet", identifier: "quran.index", action: onIndex)
+                WaqarShelfTool(title: tr("العلامات"), symbol: "bookmark", identifier: "quran.bookmarksAction", badge: session.bookmarks.count, action: onMarks)
+                WaqarShelfTool(title: tr("الختمة"), symbol: "checkmark.circle", identifier: "quran.khatmaAction", action: onKhatma)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 24)
+        }
+        // When the page in the middle is taken away, the one that stood after it comes to its place.
+        .onChange(of: places) { old, new in
+            guard let middle, !new.contains(middle) else { return }
+            self.middle = new[min(old.firstIndex(of: middle) ?? 0, new.count - 1)]
+        }
+    }
+
+    private func leaf(_ place: Place, isMiddle: Bool) -> some View {
+        let position = self.position(place)
+        let page = position?.pageNumber ?? 1
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        return Button {
+            // A page at the side comes forward first.
+            if isMiddle { router.quranPath.append(route(place)) } else { withAnimation(.snappy) { middle = place } }
+        } label: {
+            WaqarMushafLeaf(page: page, width: 206, focus: position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) })
+                .clipShape(shape)
+                .shadow(color: WaqarHorizonPalette.shadow.opacity(0.2), radius: 12, y: 8)
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tr("{} · الصفحة {}", library.surahShortName(position?.surahNumber ?? 1), WaqarArabic.digits(page)))
+        .accessibilityIdentifier("quran.leaf")
+        .overlay(alignment: .bottomTrailing) {
+            if let bookmark = self.bookmark(place) {
+                // The bookmark hangs below the page, never over its words; one tap takes it away.
+                Button { onRemove(bookmark) } label: {
+                    WaqarRibbon()
+                        .fill(LinearGradient(colors: [Color(hex: 0xC99A4B), Color(hex: 0xA97A33)], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 20, height: 38)
+                        .frame(width: 48, height: 48, alignment: .top)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 12)
+                .offset(y: 47)
+                .accessibilityLabel(tr("حذف العلامة {}", library.bookmarkTitle(bookmark)))
+                .accessibilityIdentifier("bookmark.ribbon")
+            }
+        }
+    }
+}
+
+private struct WaqarRibbon: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.78))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
+        }
+    }
+}
+
+private struct QuranMarksList: View {
+    @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
+    let onRemove: (WaqarQuranBookmark) -> Void
+    let onOpen: (QuranRoute) -> Void
+    private typealias P = WaqarHorizonPalette
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if session.bookmarks.isEmpty {
+                Text(tr("لا توجد علامات مرجعية بعد. أضفها من شريط صفحة القراءة أو بالضغط المطوّل على آية."))
+                    .font(.subheadline)
+                    .foregroundStyle(P.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 36)
+            }
+            ForEach(session.bookmarks) { bookmark in
+                let place = bookmark.position
+                HStack(spacing: 0) {
+                    WaqarNumberedRow(number: place.ayahNumber, title: library.surahShortName(place.surahNumber),
+                                     detail: tr("الآية {} · الصفحة {}", WaqarArabic.digits(place.ayahNumber), WaqarArabic.digits(place.pageNumber)),
+                                     hasLine: false) {
+                        onOpen(.reader(page: place.pageNumber, focus: WaqarVerseKey(surah: place.surahNumber, ayah: place.ayahNumber)))
+                    }
+                    .accessibilityIdentifier("bookmark.open")
+                    Button { onRemove(bookmark) } label: {
+                        Image(systemName: "trash").foregroundStyle(P.muted).frame(width: 48, height: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("حذف العلامة {}", library.bookmarkTitle(bookmark)))
+                    .accessibilityIdentifier("bookmark.delete")
+                }
+                Rectangle().fill(P.track).frame(height: 1)
+            }
+        }
+        .padding(.horizontal, 18)
+    }
+}
+
+private extension WaqarQuranLibrary {
+    /// The label is stored in Arabic; the screen writes it from the verse, in the language on screen.
+    func bookmarkTitle(_ bookmark: WaqarQuranBookmark) -> String {
+        tr("{} — الآية {}", surahTitle(bookmark.position.surahNumber), WaqarArabic.digits(bookmark.position.ayahNumber))
+    }
 }

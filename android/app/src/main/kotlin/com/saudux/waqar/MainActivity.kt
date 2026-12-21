@@ -1,6 +1,7 @@
 package com.saudux.waqar
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -8,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.core.app.NotificationManagerCompat
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ShareKind
@@ -37,7 +39,8 @@ class MainActivity : ComponentActivity() {
                 val bars = if (look.isDark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
                 enableEdgeToEdge(bars, bars)
             }
-            WaqarTheme(look) { WaqarRoot(router) }
+            // Every word is read again in the new language.
+            key(app.languages.current) { WaqarTheme(look) { WaqarRoot(router) } }
         }
         // After a rotation or a restore, the link that first opened the app was already followed.
         if (savedInstanceState == null) follow(intent)
@@ -46,6 +49,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         follow(intent)
+    }
+
+    /** The language was changed in the phone's own settings while the app was open. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (waqar.languages.follow()) waqar.languageChanged()
     }
 
     override fun onResume() {
@@ -59,6 +68,8 @@ class MainActivity : ComponentActivity() {
             ACTION_SHARE_FRIDAY -> router.openShare(ShareKind.FRIDAY)
             ACTION_OPEN_KAHF -> waqar.library.quran?.surah(18)?.let { router.openQuran(it.firstPage, VerseKey(18, 1)) }
             ACTION_MY_FEEDBACK -> router.open(WaqarTab.MORE, Screen.MyFeedback)
+            // The next prayer on the lock screen (D235).
+            ACTION_OPEN_HOME -> router.open(WaqarTab.HOME)
             else -> intent.dataString?.let(DeepLink::parse)?.let { router.open(it, waqar.session.readingPosition) }
         }
     }
@@ -68,5 +79,6 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SHARE_FRIDAY = "com.saudux.waqar.SHARE_FRIDAY"
         const val ACTION_OPEN_KAHF = "com.saudux.waqar.OPEN_KAHF"
         const val ACTION_MY_FEEDBACK = "com.saudux.waqar.MY_FEEDBACK"
+        const val ACTION_OPEN_HOME = "com.saudux.waqar.OPEN_HOME"
     }
 }

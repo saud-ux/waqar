@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import WaqarWords
 
 /// D206 (owner, 2026-12-08, «اعتمد 1»): the user picks how large the text of Waqar's Lock Screen
 /// widgets is, once, for all of them, on «المزيد» under «المظهر». «كبير» is the D199 size, the
@@ -18,9 +19,9 @@ enum WaqarLockWidgetTextSize: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .small: return "صغير"
-        case .medium: return "متوسط"
-        case .large: return "كبير"
+        case .small: return tr("صغير")
+        case .medium: return tr("متوسط")
+        case .large: return tr("كبير")
         }
     }
 

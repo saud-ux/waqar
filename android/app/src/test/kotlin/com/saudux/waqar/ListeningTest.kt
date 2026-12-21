@@ -283,18 +283,24 @@ class ListeningTest : Shots() {
     // Screens
 
     @Test fun homePictureAndItsWaysIn() {
-        shot("listening-home-first") { Box(Modifier.padding(16.dp)) { ListeningHome() } }
-        compose.onNodeWithText("سورة الفاتحة · ياسر الدوسري").assertIsDisplayed()
-        compose.onNodeWithContentDescription("ابدأ الاستماع").performClick()
+        shot("listening-home-first") { ListeningHome() }
+        compose.onNodeWithText("سورة الفاتحة").assertIsDisplayed()
+        compose.onNodeWithText("استمع").performClick()
         assertEquals(track(1), listening.currentTrack)
         play(67, seconds = 500, at = 200_000)
         again("listening-home-playing")
-        compose.onNodeWithContentDescription("إيقاف مؤقت").performClick(); assertEquals(PlayState.PAUSED, state)
+        compose.onNodeWithText("سورة الملك · 3:20 من 8:20").assertIsDisplayed()
+        compose.onNodeWithText("إيقاف مؤقت").performClick(); assertEquals(PlayState.PAUSED, state)
+        compose.onNodeWithText("تابع الاستماع").assertIsDisplayed()
+        // The reciter at the side comes to the middle first; the pages behind the buttons then open in that voice.
+        compose.onNodeWithContentDescription("محمد صديق المنشاوي").performClick(); compose.waitForIdle()
+        assertEquals(track(67), listening.currentTrack); compose.onNodeWithText("استمع").assertIsDisplayed(); again("listening-home-next")
         compose.onNodeWithText("التنزيلات").performClick()
-        assertEquals(Screen.Recitations(downloaded = true), router.stack(router.tab).last())
+        assertEquals(Screen.Recitations(downloaded = true), router.stack(router.tab).last()); assertEquals("muhammad_alminshawi", app.prefs.reciter.value)
+        compose.onNodeWithText("استمع").performClick(); assertEquals("muhammad_alminshawi", listening.currentTrack!!.reciter)
     }
 
-    @Test fun homePictureOlive() { play(67, seconds = 500, at = 200_000); shot("listening-home-olive", Look.OLIVE) { Box(Modifier.padding(16.dp)) { ListeningHome() } } }
+    @Test fun homePictureOlive() { play(67, seconds = 500, at = 200_000); shot("listening-home-olive", Look.OLIVE) { ListeningHome() } }
 
     @Test fun recitersPictureAndChoice() {
         play(18, Reciter.BADR)
@@ -409,7 +415,7 @@ class ListeningTest : Shots() {
 
     @Test fun largeTextIndex() = largeText("index") { RecitationsScreen(false) }
     @Test fun largeTextPlayer() = largeText("player") { FullPlayer() }
-    @Test fun largeTextHome() = largeText("home") { Box(Modifier.padding(16.dp)) { ListeningHome() } }
+    @Test fun largeTextHome() = largeText("home") { ListeningHome() }
 
     private fun largeText(name: String, content: @Composable () -> Unit) {
         play(67, seconds = 500, at = 60_000)

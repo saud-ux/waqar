@@ -54,6 +54,7 @@ import com.saudux.waqar.core.MethodResolution
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerTimeline
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.EmptyState
@@ -83,7 +84,7 @@ fun PrayerTimesScreen() = LocalContext.current.waqar.session.let { PrayerTimes(i
  * [days] and [now] are apart from the session so that pictures can show any hour.
  */
 @Composable
-internal fun PrayerTimes(session: WaqarSession, days: List<PrayerDay>, now: () -> Instant) = WaqarPage("مواقيت الصلاة") {
+internal fun PrayerTimes(session: WaqarSession, days: List<PrayerDay>, now: () -> Instant) = WaqarPage(tr("مواقيت الصلاة")) {
     val at = ticking(now, 60_000, session.clock)
     val day = PrayerTimeline.today(days, at)
     // A prayer tapped to read its counts; the current prayer always shows its own.
@@ -93,10 +94,10 @@ internal fun PrayerTimes(session: WaqarSession, days: List<PrayerDay>, now: () -
         val current = currentPrayer(days, day, at)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (prayer in Prayer.entries) {
-                TimeRow(prayer, prayer.arabicName, day.time(prayer), session.zone, prayer == current, prayer == selected && prayer != current) {
+                TimeRow(prayer, prayer.title, day.time(prayer), session.zone, prayer == current, prayer == selected && prayer != current) {
                     selected = if (selected == prayer || prayer == current) null else prayer
                 }
-                if (prayer == Prayer.FAJR) TimeRow(null, "الشروق", day.sunrise, session.zone, isCurrent = false, isSelected = false) {}
+                if (prayer == Prayer.FAJR) TimeRow(null, tr("الشروق"), day.sunrise, session.zone, isCurrent = false, isSelected = false) {}
             }
         }
     }
@@ -109,22 +110,22 @@ internal fun currentPrayer(days: List<PrayerDay>, day: PrayerDay, at: Instant): 
 /** Why there are no times, in plain words. Times are never invented. */
 fun prayerEmptyMessage(session: WaqarSession): String = when {
     session.place == null -> when (val status = session.placeStatus) {
-        is PlaceStatus.Unavailable -> status.explanation
-        PlaceStatus.Locating -> "جارٍ تحديد موقعك…"
-        else -> "حدّد موقعك أو اختر مدينتك لعرض المواقيت الفعلية."
+        is PlaceStatus.Unavailable -> tr(status.explanation)
+        PlaceStatus.Locating -> tr("جارٍ تحديد موقعك…")
+        else -> tr("حدّد موقعك أو اختر مدينتك لعرض المواقيت الفعلية.")
     }
-    session.method is MethodResolution.NeedsUserChoice -> "اختر طريقة الحساب المعتمدة في بلدك من إعدادات الصلاة."
-    session.calculationUnavailable -> "لا تُحسب مواقيت موثوقة لهذا اليوم في موقعك (الشمس لا تشرق أو لا تغرب)."
-    else -> "لا توجد مواقيت محسوبة حاليًا."
+    session.method is MethodResolution.NeedsUserChoice -> tr("اختر طريقة الحساب المعتمدة في بلدك من إعدادات الصلاة.")
+    session.calculationUnavailable -> tr("لا تُحسب مواقيت موثوقة لهذا اليوم في موقعك (الشمس لا تشرق أو لا تغرب).")
+    else -> tr("لا توجد مواقيت محسوبة حاليًا.")
 }
 
 @Composable
 private fun NoTimes(session: WaqarSession) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
     val router = LocalRouter.current
-    EmptyState(Icons.Rounded.HistoryToggleOff, "المواقيت غير متاحة", prayerEmptyMessage(session))
+    EmptyState(Icons.Rounded.HistoryToggleOff, tr("المواقيت غير متاحة"), prayerEmptyMessage(session))
     when {
-        session.place == null -> ForestButton("حدّد موقعك أو مدينتك") { router.push(Screen.PrayerLocation) }
-        session.method is MethodResolution.NeedsUserChoice -> ForestButton("اختر طريقة الحساب") { router.push(Screen.PrayerAdvanced) }
+        session.place == null -> ForestButton(tr("حدّد موقعك أو مدينتك")) { router.push(Screen.PrayerLocation) }
+        session.method is MethodResolution.NeedsUserChoice -> ForestButton(tr("اختر طريقة الحساب")) { router.push(Screen.PrayerAdvanced) }
     }
 }
 
@@ -134,16 +135,16 @@ private fun ForestButton(title: String, onClick: () -> Unit) =
         Text(title, style = Type.subheadline.bold())
     }
 
-private const val NO_SUNNAH = "لا سنّة راتبة لها"
+private val NO_SUNNAH: String get() = tr("لا سنّة راتبة لها")
 
 private data class Sunnah(val before: Int, val after: Int) {
     val spoken: List<String>
         get() = listOfNotNull(
-            "السنّة قبلها ${rakahs(before)}".takeIf { before > 0 },
-            "السنّة بعدها ${rakahs(after)}".takeIf { after > 0 },
+            tr("السنّة قبلها {}", rakahs(before)).takeIf { before > 0 },
+            tr("السنّة بعدها {}", rakahs(after)).takeIf { after > 0 },
         ).ifEmpty { listOf(NO_SUNNAH) }
 
-    private fun rakahs(count: Int) = if (count == 2) "ركعتان" else "$count ركعات"
+    private fun rakahs(count: Int) = Arabic.count(count, "ركعة", "ركعتان", "ركعات")
 }
 
 /** The twelve regular rak'ahs of a day, as the owner approved them. Shown only; nothing is tracked. */
@@ -173,7 +174,7 @@ private fun TimeRow(prayer: Prayer?, name: String, time: Instant?, zone: ZoneId,
     val height by animateDpAsState(if (isCurrent) 82.dp else if (isSelected) 70.dp else 56.dp, tween(250), label = "height")
     val shape = RoundedCornerShape(if (detailed) 22.dp else 18.dp)
     val (light, deep) = prayer?.colors ?: (0L to 0L)
-    val spoken = listOfNotNull(time?.let { Arabic.time(it, zone) } ?: "الوقت غير متاح", "وقتها الآن".takeIf { isCurrent }) + prayer?.sunnah?.spoken.orEmpty()
+    val spoken = listOfNotNull(time?.let { Arabic.time(it, zone) } ?: tr("الوقت غير متاح"), tr("وقتها الآن").takeIf { isCurrent }) + prayer?.sunnah?.spoken.orEmpty()
     Box(
         Modifier.fillMaxWidth().heightIn(min = height)
             .then(
@@ -182,8 +183,8 @@ private fun TimeRow(prayer: Prayer?, name: String, time: Instant?, zone: ZoneId,
             )
             .then(if (isSelected) Modifier.border(2.dp, hex(light), shape) else Modifier)
             .clip(shape)
-            .then(if (prayer != null) Modifier.clickable(onClickLabel = "يعرض عدد السنن الرواتب لهذه الصلاة", role = Role.Button, onClick = onTap) else Modifier)
-            .semantics(mergeDescendants = true) { contentDescription = name; stateDescription = spoken.joinToString("، ") }
+            .then(if (prayer != null) Modifier.clickable(onClickLabel = tr("يعرض عدد السنن الرواتب لهذه الصلاة"), role = Role.Button, onClick = onTap) else Modifier)
+            .semantics(mergeDescendants = true) { contentDescription = name; stateDescription = spoken.joinToString(tr("، ")) }
             .padding(horizontal = 16.dp),
         Alignment.Center,
     ) {
@@ -214,7 +215,7 @@ private fun Clock(time: Instant?, zone: ZoneId, size: Int, ink: Color, modifier:
     buildAnnotatedString {
         if (time == null) append("—") else {
             withStyle(SpanStyle(fontFamily = WaqarFonts.rubik, fontFeatureSettings = "tnum")) { append(Arabic.clock(time, zone)) }
-            withStyle(SpanStyle(ink.copy(alpha = 0.8f), fontSize = (12f / size).em)) { append(" " + Arabic.time(time, zone).takeLast(1)) }
+            withStyle(SpanStyle(ink.copy(alpha = 0.8f), fontSize = (12f / size).em)) { append(" " + Arabic.half(time.atZone(zone).hour)) }
         }
     },
     modifier, ink, maxLines = 1, softWrap = false, style = text(size.toDouble()).copy(textAlign = TextAlign.End), autoSize = shrinking(size),
@@ -231,7 +232,7 @@ private fun SunnahMarks(sunnah: Sunnah, isCurrent: Boolean, detailed: Boolean, i
         }, { Dots(sunnah.after, isCurrent) })
         if (detailed) {
             if (sunnah.before == 0 && sunnah.after == 0) Count(NO_SUNNAH, ink)
-            else Sides({ if (sunnah.before > 0) Count("${sunnah.before} قبلها", ink) }, {}, { if (sunnah.after > 0) Count("${sunnah.after} بعدها", ink) })
+            else Sides({ if (sunnah.before > 0) Count(tr("{} قبلها", sunnah.before), ink) }, {}, { if (sunnah.after > 0) Count(tr("{} بعدها", sunnah.after), ink) })
         }
     }
 

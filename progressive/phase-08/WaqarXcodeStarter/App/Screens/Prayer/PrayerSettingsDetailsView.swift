@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// Shared premium setting row for the approved ivory/forest settings family.
 private struct PrayerSettingsRouteRow: View {
@@ -28,7 +29,7 @@ private struct PrayerSettingsRouteRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 5)
-            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.forward")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(WaqarPalette.muted)
                 .accessibilityHidden(true)
@@ -104,10 +105,10 @@ enum WaqarSettingsSky {
     }
 }
 
-/// «الموقع», design «١» of the 2026-11-19 canvas (owner, D74): night blue (☀︎/☾ for cream), the two
-/// ways as one switch, a map of Saudi Arabia with the place as a gold dot (it moves when the city
-/// changes; in the automatic way it pulses), the city's name and region, today's five times, and a
-/// gold «غيّر المدينة». The automatic way keeps the iOS permission choice.
+/// «الموقع» (D74, D222): the two ways as one switch, a drawn map of Saudi Arabia with the place as a
+/// gold mark, the city's name and region, and today's five times with the next prayer in gold. A chosen
+/// city has its quick cities below; the phone's own place has the card that is a sky, which turns the
+/// travel updates on and off. Olive night, or warm sand by day (☀︎/☾).
 struct PrayerLocationSettingsView: View {
     @EnvironmentObject private var session: WaqarSession
     @Environment(\.openURL) private var openURL
@@ -117,15 +118,23 @@ struct PrayerLocationSettingsView: View {
     /// The way on show. Nil follows the saved mode; the switch only changes what is shown.
     @State private var way: Way?
     @State private var pulse = false
+    /// The user turned the travel updates on here. iOS asks for «Always» only once, so if it is still
+    /// missing after that the way on is the phone's own settings.
+    @State private var askedAlways = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isAutomatic: Bool { session.locationMode == .automatic }
     private var shownWay: Way { way ?? (isAutomatic ? .automatic : .city) }
     private var permissionRefused: Bool {
         session.locationAuthorization == .denied || session.locationAuthorization == .restricted
     }
-    private var ink: Color { WaqarSettingsSky.ink(night: night) }
-    private var gold: Color { WaqarSettingsSky.gold(night: night) }
-    private var soft: Color { WaqarSettingsSky.soft(night: night) }
+    private var mayLocate: Bool {
+        session.locationAuthorization == .whenInUse || session.locationAuthorization == .always
+    }
+    private var ink: Color { WaqarLocationSky.ink(night: night) }
+    private var muted: Color { WaqarLocationSky.muted(night: night) }
+    private var gold: Color { WaqarLocationSky.gold(night: night) }
+    private var soft: Color { WaqarLocationSky.soft(night: night) }
     /// The place the map and times describe, only when it belongs to the way on show.
     private var shownPlace: WaqarResolvedPlace? {
         guard let place = session.place else { return nil }
@@ -143,41 +152,46 @@ struct PrayerLocationSettingsView: View {
             VStack(spacing: 14) {
                 waySwitch
                 SaudiMap(place: shownPlace, automatic: shownWay == .automatic, night: night, pulse: pulse)
-                    .frame(height: 230)
-                    .accessibilityHidden(true)
                 nameBlock
                 if shownPlace != nil { timesStrip }
-                if shownWay == .automatic { permissionBox } else { cityFooter }
+                if shownWay == .automatic { automaticPlace } else { cityChoice }
             }
             .padding(.horizontal, 16)
             .padding(.top, 6)
             .padding(.bottom, 24)
         }
         .foregroundStyle(ink)
-        .background(WaqarSettingsSky.gradient(night: night).ignoresSafeArea())
+        .background(WaqarLocationSky.gradient(night: night).ignoresSafeArea())
         .animation(.easeInOut(duration: 0.4), value: night)
-        .navigationTitle("الموقع")
+        .navigationTitle(tr("الموقع"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // The page has its own light and dark, so its title follows it and not the phone.
+            ToolbarItem(placement: .principal) {
+                Text(tr("الموقع")).font(.headline).foregroundStyle(ink).accessibilityAddTraits(.isHeader)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { night.toggle() } label: { Image(systemName: night ? "sun.max" : "moon") }
-                    .accessibilityLabel(night ? "خلفية فاتحة" : "خلفية داكنة")
+                    .accessibilityLabel(night ? tr("خلفية فاتحة") : tr("خلفية داكنة"))
                     .accessibilityIdentifier("settings.location.theme")
             }
         }
-        .onAppear { withAnimation(.easeOut(duration: 2.4).repeatForever(autoreverses: false)) { pulse = true } }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 2.4).repeatForever(autoreverses: false)) { pulse = true }
+        }
     }
 
     // MARK: - Switch
 
     private var waySwitch: some View {
         HStack(spacing: 4) {
-            wayButton(.automatic, title: "موقعي تلقائيًا", id: "settings.way.automatic")
-            wayButton(.city, title: "مدينة أختارها", id: "settings.way.city")
+            wayButton(.automatic, title: tr("موقعي تلقائيًا"), id: "settings.way.automatic")
+            wayButton(.city, title: tr("مدينة أختارها"), id: "settings.way.city")
         }
         .padding(4)
-        .background(night ? Color.white.opacity(0.12) : Color(hex: 0x16302A).opacity(0.08),
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(WaqarLocationSky.track(night: night),
+                    in: RoundedRectangle(cornerRadius: 15, style: .continuous))
     }
 
     private func wayButton(_ target: Way, title: String, id: String) -> some View {
@@ -187,10 +201,10 @@ struct PrayerLocationSettingsView: View {
         } label: {
             Text(title)
                 .font(.subheadline.weight(selected ? .bold : .semibold))
-                .foregroundStyle(selected ? Color(hex: 0x16302A) : ink.opacity(0.8))
+                .foregroundStyle(selected && night ? Color(hex: 0x16302A) : ink)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Color(hex: 0xFFF9EC) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .shadow(color: .black.opacity(selected ? 0.12 : 0), radius: 3, y: 2)
                 .contentShape(Rectangle())
         }
@@ -204,16 +218,16 @@ struct PrayerLocationSettingsView: View {
     private var nameBlock: some View {
         VStack(spacing: 0) {
             Text(caption)
-                .font(.caption)
-                .opacity(0.7)
+                .font(.footnote)
+                .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
-            Text(shownPlace.flatMap { _ in session.city } ?? (shownWay == .city ? "لم تختر مدينة" : "موقعي تلقائيًا"))
-                .font(.system(size: 36, weight: .bold))
+            Text(shownPlace.flatMap { _ in session.city } ?? (shownWay == .city ? tr("لم تختر مدينة") : tr("موقعي تلقائيًا")))
+                .font(.system(size: 38, weight: .bold))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             if let region, shownPlace != nil {
-                Text(region).font(.subheadline).opacity(0.7)
+                Text(region).font(.subheadline).foregroundStyle(muted)
             }
         }
         .frame(maxWidth: .infinity)
@@ -223,34 +237,44 @@ struct PrayerLocationSettingsView: View {
 
     private var caption: String {
         if shownWay == .city {
-            return shownPlace == nil ? "اختر مدينة لتبقى مواقيتك لها حتى أثناء السفر" : "مواقيتك محسوبة لـ"
+            return shownPlace == nil ? tr("اختر مدينة لتبقى مواقيتك لها حتى أثناء السفر") : tr("مواقيتك محسوبة لـ")
         }
-        guard isAutomatic else { return "غير مستخدم الآن. اختر طريقة الإذن تحت." }
+        guard isAutomatic else { return tr("غير مستخدم الآن. شغّله من تحت.") }
         switch session.placeStatus {
-        case .notSet: return "اسمح بتحديد موقعك لعرض المواقيت"
-        case .locating: return "جاري تحديد المدينة…"
-        case .lastKnown: return "آخر موقع موثوق محفوظ"
+        case .notSet: return tr("اسمح بتحديد موقعك لعرض المواقيت")
+        case .locating: return tr("جاري تحديد المدينة…")
+        case .lastKnown: return tr("آخر موقع موثوق محفوظ")
         case .unavailable(let message): return message
-        case .resolved: return "يُحدَّد من موقعك الآن"
+        case .resolved: return tr("يُحدَّد من موقعك الآن")
         }
     }
 
+    /// The gold box is on the next prayer, and moves on by itself when its time comes (`session.clock`).
     private var timesStrip: some View {
-        HStack {
+        let next = session.upcoming?.prayer
+        return HStack(spacing: 2) {
             ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
-                VStack(spacing: 2) {
-                    Text(prayer.arabicName).font(.caption2).opacity(0.7)
+                let isNext = prayer == next
+                VStack(spacing: 0) {
+                    Text(prayer.title)
+                        .font(.caption)
+                        .foregroundStyle(isNext ? WaqarLocationSky.onGold : muted)
                     Text(clock(session.today?.times[prayer]))
-                        .font(WaqarBrandFont.time(size: 16, relativeTo: .subheadline, weight: .medium,
-                                                  fallback: .system(size: 15, weight: .semibold).monospacedDigit()))
+                        .font(WaqarBrandFont.time(size: 17, relativeTo: .subheadline, weight: .medium,
+                                                  fallback: .system(size: 16, weight: .semibold).monospacedDigit()))
+                        .foregroundStyle(isNext ? WaqarLocationSky.onGold : ink)
                 }
-                .frame(maxWidth: .infinity)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.vertical, 7)
+                .frame(maxWidth: .infinity, minHeight: 58)
+                .background(gold.opacity(isNext ? 1 : 0), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .animation(.easeInOut(duration: 0.4), value: isNext)
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 6)
-        .background(soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .environment(\.layoutDirection, .rightToLeft)
+        .padding(6)
+        .background(soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .environment(\.layoutDirection, .waqar)
         .accessibilityElement(children: .combine)
     }
 
@@ -265,181 +289,96 @@ struct PrayerLocationSettingsView: View {
 
     // MARK: - A fixed city
 
-    private var cityFooter: some View {
-        let chosen = !isAutomatic && session.city != nil
-        return VStack(spacing: 10) {
-            if chosen, let city = session.city {
-                Label("لو سافرت، تبقى المواقيت لـ" + city, systemImage: "airplane")
-                    .font(.caption)
-                    .opacity(0.75)
-                    .multilineTextAlignment(.center)
+    /// Riyadh, Makkah, Madinah, Jeddah, Dammam, Abha, Tabuk and Hail, by their numbers in the city list.
+    private static let quickCities = [108410, 104515, 109223, 105343, 110336, 110690, 101628, 106281]
+
+    /// A city that is not one of the quick ones comes first while it is the chosen one.
+    private var cities: [WaqarCity] {
+        let quick = Self.quickCities.compactMap { session.cityCatalog?.city(id: $0) }
+        guard let chosen = session.manualCity, !Self.quickCities.contains(chosen.id) else { return quick }
+        return [chosen] + quick
+    }
+
+    private var cityChoice: some View {
+        VStack(spacing: 14) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(cities) { city in cityButton(city) }
+                }
+                .padding(.horizontal, 16)
             }
+            .padding(.horizontal, -16)   // the row runs to the edges of the screen
             NavigationLink {
                 CityPickerView()
             } label: {
-                Text(chosen ? "غيّر المدينة" : "اختر مدينة")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(Color(hex: 0x1A1407))
+                Label(tr("كل المدن"), systemImage: "magnifyingglass")
+                    .font(.callout.weight(.bold))
+                    .foregroundStyle(WaqarLocationSky.onGold)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(gold, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .shadow(color: .black.opacity(0.2), radius: 10, y: 6)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.chooseCity")
         }
-        .padding(.top, 6)
+    }
+
+    private func cityButton(_ city: WaqarCity) -> some View {
+        let selected = city.id == session.manualCity?.id
+        return Button {
+            session.selectCity(city)
+        } label: {
+            Text(city.displayName)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(selected ? WaqarLocationSky.onGold : ink)
+                .lineLimit(1)
+                .padding(.horizontal, 17)
+                .frame(minHeight: 44)
+                .background(selected ? gold : soft, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .animation(.easeOut(duration: 0.25), value: selected)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("settings.city.\(city.id)")
     }
 
     // MARK: - The automatic location
 
-    private var permissionBox: some View {
+    private var automaticPlace: some View {
         VStack(spacing: 10) {
-            VStack(spacing: 0) {
-                automaticRow(title: "أثناء استخدام التطبيق",
-                             detail: "يتحدّث موقعك لما تفتح وقار",
-                             selected: isAutomatic && session.locationAuthorization == .whenInUse,
-                             id: "settings.locationWhenInUse") {
-                    session.chooseLocation(allowAlways: false)
+            if isAutomatic, mayLocate {
+                TravelCard(on: session.travelUpdatesOn, night: night, title: tr("حدّث موقعي وأنا مسافر"),
+                           onDetail: tr("يتحدّث لحاله حتى والتطبيق مقفل"), offDetail: tr("يتحدّث لما تفتح وقار بس")) {
+                    askedAlways = !session.travelUpdatesOn
+                    session.chooseLocation(allowAlways: askedAlways)
                 }
-                automaticRow(title: "دائمًا، للتحديث عند السفر",
-                             detail: nil,
-                             selected: isAutomatic && session.locationAuthorization == .always,
-                             id: "settings.locationAlways") {
-                    session.chooseLocation(allowAlways: true)
+                .accessibilityIdentifier("settings.locationAlways")
+            } else {
+                Button {
+                    session.useCurrentLocation()
+                } label: {
+                    Label(tr("استخدم موقعي الآن"), systemImage: "location.fill")
+                        .font(.callout.weight(.bold))
+                        .foregroundStyle(WaqarLocationSky.onGold)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(gold, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.locationWhenInUse")
             }
-            .background(soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
-            if permissionRefused {
+            if permissionRefused || (askedAlways && session.locationAuthorization == .whenInUse) {
                 Button {
                     guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                     openURL(url)
                 } label: {
-                    Label("فتح إعدادات الموقع في iOS", systemImage: "gearshape")
+                    Label(tr("فتح إعدادات الموقع في iOS"), systemImage: "gearshape")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.openSystemSettings")
-            }
-        }
-    }
-
-    private func automaticRow(title: String, detail: String?, selected: Bool, id: String,
-                              action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().strokeBorder(night ? Color.white.opacity(0.35) : WaqarPalette.sand, lineWidth: 2)
-                        .opacity(selected ? 0 : 1)
-                    if selected {
-                        Circle().fill(gold)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .heavy))
-                            .foregroundStyle(Color(hex: 0x1A1407))
-                    }
-                }
-                .frame(width: 24, height: 24)
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.bold))
-                    if let detail { Text(detail).font(.caption).opacity(0.7) }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(id)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// A simplified outline of Saudi Arabia with the place as a gold dot, placed by its coordinates.
-/// Decorative only (not a map service); the dot moves when the place changes.
-private struct SaudiMap: View {
-    let place: WaqarResolvedPlace?
-    let automatic: Bool
-    let night: Bool
-    let pulse: Bool
-
-    /// (longitude, latitude) points of the border, simplified.
-    private static let outline: [(Double, Double)] = [
-        (34.6, 28.1), (36.5, 29.4), (37.9, 30.0), (39.0, 32.0), (42.0, 31.1), (44.7, 29.2), (46.5, 29.1),
-        (47.7, 28.5), (48.4, 28.5), (49.6, 27.0), (50.2, 26.2), (50.8, 24.7), (51.6, 24.2), (55.6, 22.7),
-        (55.2, 20.0), (52.0, 19.0), (49.0, 18.6), (47.0, 17.0), (46.0, 17.3), (44.0, 17.4), (43.2, 17.0),
-        (42.8, 16.4), (42.0, 18.5), (40.8, 19.8), (39.2, 21.5), (38.5, 23.7), (37.0, 25.0), (35.6, 27.3),
-    ]
-    /// Major cities, as faint reference dots.
-    private static let landmarks: [(Double, Double)] = [
-        (46.67, 24.71), (39.83, 21.42), (39.17, 21.54), (39.61, 24.47), (50.10, 26.43), (43.97, 26.33),
-        (41.69, 27.52), (42.50, 18.22), (36.57, 28.38), (42.55, 16.89), (44.13, 17.49), (49.59, 25.38),
-    ]
-
-    private static func point(_ lon: Double, _ lat: Double, in size: CGSize) -> CGPoint {
-        // Keep the country's proportions and centre it in the frame.
-        let scale = min((size.width - 24) / 22, (size.height - 20) / 16.5)
-        let originX = (size.width - 22 * scale) / 2
-        let originY = (size.height - 16.5 * scale) / 2
-        return CGPoint(x: originX + (lon - 34) * scale, y: originY + (32.5 - lat) * scale)
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let gold = WaqarSettingsSky.gold(night: night)
-            ZStack {
-                Path { path in
-                    for (index, pt) in Self.outline.enumerated() {
-                        let p = Self.point(pt.0, pt.1, in: geo.size)
-                        if index == 0 { path.move(to: p) } else { path.addLine(to: p) }
-                    }
-                    path.closeSubpath()
-                }
-                .fill(night ? Color.white.opacity(0.07) : Color.white.opacity(0.55))
-                .overlay(
-                    Path { path in
-                        for (index, pt) in Self.outline.enumerated() {
-                            let p = Self.point(pt.0, pt.1, in: geo.size)
-                            if index == 0 { path.move(to: p) } else { path.addLine(to: p) }
-                        }
-                        path.closeSubpath()
-                    }
-                    .stroke(night ? Color.white.opacity(0.38) : Color(hex: 0x16302A).opacity(0.25), lineWidth: 1.5)
-                )
-                ForEach(Array(Self.landmarks.enumerated()), id: \.offset) { _, pt in
-                    Circle()
-                        .fill(night ? Color.white.opacity(0.35) : Color(hex: 0x16302A).opacity(0.25))
-                        .frame(width: 5, height: 5)
-                        .position(Self.point(pt.0, pt.1, in: geo.size))
-                }
-                if let place, (16...33).contains(place.latitude), (34...56).contains(place.longitude) {
-                    let p = Self.point(place.longitude, place.latitude, in: geo.size)
-                    ZStack {
-                        Circle()
-                            .fill(gold.opacity(0.35))
-                            .frame(width: 30, height: 30)
-                            .scaleEffect(pulse ? 2.8 : 0.4)
-                            .opacity(pulse ? 0 : 0.8)
-                        Circle()
-                            .fill(gold)
-                            .frame(width: automatic ? 28 : 16, height: automatic ? 28 : 16)
-                            .overlay {
-                                if automatic {
-                                    Image(systemName: "location.fill")
-                                        .font(.system(size: 12, weight: .bold))
-                                        .foregroundStyle(Color(hex: 0x1A1407))
-                                }
-                            }
-                            .overlay(Circle().strokeBorder(night ? Color(hex: 0xFFF9EC) : .white, lineWidth: 3))
-                            .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
-                    }
-                    .position(p)
-                    .animation(.spring(response: 0.7, dampingFraction: 0.8), value: place.latitude)
-                    .animation(.spring(response: 0.7, dampingFraction: 0.8), value: place.longitude)
-                }
             }
         }
     }
@@ -494,15 +433,15 @@ struct PrayerTimesSettingsView: View {
                                         selected = (selected == prayer || prayer == current) ? nil : prayer
                                     }
                                 } label: {
-                                    row(name: prayer.arabicName, time: day.times[prayer], sunnah: Self.sunnah(prayer),
+                                    row(name: prayer.title, time: day.times[prayer], sunnah: Self.sunnah(prayer),
                                         colors: Self.colors(prayer), isCurrent: prayer == current,
                                         isSelected: prayer == selected && prayer != current)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("settings.time.\(prayer)")
-                                .accessibilityHint("يعرض عدد السنن الرواتب لهذه الصلاة")
+                                .accessibilityHint(tr("يعرض عدد السنن الرواتب لهذه الصلاة"))
                             case .sunrise:
-                                row(name: "الشروق", time: day.sunrise, sunnah: nil, colors: [],
+                                row(name: tr("الشروق"), time: day.sunrise, sunnah: nil, colors: [],
                                     isCurrent: false, isSelected: false)
                                     .accessibilityIdentifier("settings.time.sunrise")
                             }
@@ -514,16 +453,16 @@ struct PrayerTimesSettingsView: View {
             } else {
                 VStack(spacing: 12) {
                     WaqarEmptyState(symbol: "clock.badge.questionmark",
-                                    title: "المواقيت غير متاحة",
+                                    title: tr("المواقيت غير متاحة"),
                                     explanation: WaqarPrayerEmptyMessage.text(for: session))
                     // The only ways in once «أُدّيت» and «إعدادات متقدمة» left «المزيد» (D69, D71).
                     if session.place == nil {
-                        NavigationLink("حدّد موقعك أو مدينتك") { PrayerLocationSettingsView() }
+                        NavigationLink(tr("حدّد موقعك أو مدينتك")) { PrayerLocationSettingsView() }
                             .buttonStyle(.borderedProminent)
                             .tint(WaqarPalette.forest)
                             .accessibilityIdentifier("times.setLocation")
                     } else if case .needsUserChoice = session.methodResolution {
-                        NavigationLink("اختر طريقة الحساب") { PrayerAdvancedSettingsView() }
+                        NavigationLink(tr("اختر طريقة الحساب")) { PrayerAdvancedSettingsView() }
                             .buttonStyle(.borderedProminent)
                             .tint(WaqarPalette.forest)
                             .accessibilityIdentifier("times.chooseMethod")
@@ -533,7 +472,7 @@ struct PrayerTimesSettingsView: View {
             }
         }
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("مواقيت الصلاة")
+        .navigationTitle(tr("مواقيت الصلاة"))
         .navigationBarTitleDisplayMode(.large)
     }
 
@@ -577,13 +516,13 @@ struct PrayerTimesSettingsView: View {
                         if detailed {
                             Group {
                                 if sunnah.before == 0 && sunnah.after == 0 {
-                                    Text("لا سنّة راتبة لها")
+                                    Text(tr("لا سنّة راتبة لها"))
                                 } else {
                                     HStack(spacing: 0) {
-                                        Text(verbatim: sunnah.before > 0 ? "\(sunnah.before) قبلها" : "")
+                                        Text(verbatim: sunnah.before > 0 ? tr("{} قبلها", sunnah.before) : "")
                                             .frame(width: Self.sideWidth, alignment: .trailing)
                                         Color.clear.frame(width: Self.markWidth, height: 1)
-                                        Text(verbatim: sunnah.after > 0 ? "\(sunnah.after) بعدها" : "")
+                                        Text(verbatim: sunnah.after > 0 ? tr("{} بعدها", sunnah.after) : "")
                                             .frame(width: Self.sideWidth, alignment: .leading)
                                     }
                                 }
@@ -634,9 +573,9 @@ struct PrayerTimesSettingsView: View {
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
-        .accessibilityValue(([time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? "الوقت غير متاح"]
-                             + (isCurrent ? ["وقتها الآن"] : [])
-                             + Self.spoken(sunnah)).joined(separator: "، "))
+        .accessibilityValue(([time.map { WaqarDates.time($0, timeZone: session.currentTimeZone) } ?? tr("الوقت غير متاح")]
+                             + (isCurrent ? [tr("وقتها الآن")] : [])
+                             + Self.spoken(sunnah)).joined(separator: tr("، ")))
     }
 
     /// One dot per rak'ah.
@@ -654,11 +593,11 @@ struct PrayerTimesSettingsView: View {
 
     private static func spoken(_ sunnah: (before: Int, after: Int)?) -> [String] {
         guard let sunnah else { return [] }
-        func rakahs(_ count: Int) -> String { count == 2 ? "ركعتان" : "\(count) ركعات" }
+        func rakahs(_ count: Int) -> String { WaqarArabic.count(count, singular: "ركعة", dual: "ركعتان", plural: "ركعات") }
         var parts: [String] = []
-        if sunnah.before > 0 { parts.append("السنّة قبلها " + rakahs(sunnah.before)) }
-        if sunnah.after > 0 { parts.append("السنّة بعدها " + rakahs(sunnah.after)) }
-        return parts.isEmpty ? ["لا سنّة راتبة لها"] : parts
+        if sunnah.before > 0 { parts.append(tr("السنّة قبلها {}", rakahs(sunnah.before))) }
+        if sunnah.after > 0 { parts.append(tr("السنّة بعدها {}", rakahs(sunnah.after))) }
+        return parts.isEmpty ? [tr("لا سنّة راتبة لها")] : parts
     }
 
     /// Each prayer's own colour, from the time of day it belongs to. Maghrib is «عنّابي»
@@ -694,11 +633,11 @@ struct PrayerAdvancedSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 PrayerSettingsInfoPanel(
-                    title: "إعدادات متقدمة",
-                    bodyText: "اختر طريقة حساب المواقيت ووقت العصر، وخصّص الحساب في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة.",
+                    title: tr("إعدادات متقدمة"),
+                    bodyText: tr("اختر طريقة حساب المواقيت ووقت العصر، وخصّص الحساب في خطوط العرض العليا، وحدّد مواعيد الإقامة لمسجدك عند الحاجة."),
                     symbol: "slider.horizontal.3")
 
-                Text("طريقة حساب المواقيت")
+                Text(tr("طريقة حساب المواقيت"))
                     .font(.headline)
                     .foregroundStyle(WaqarPalette.ink)
 
@@ -707,13 +646,13 @@ struct PrayerAdvancedSettingsView: View {
                         get: { session.calculationSettings.method },
                         set: { session.setCalculationMethod($0) }
                     )) {
-                        Text("تلقائي (أم القرى داخل المملكة)")
+                        Text(tr("تلقائي (أم القرى داخل المملكة)"))
                             .tag(WaqarCalculationMethod?.none)
                         ForEach(WaqarCalculationMethod.allCases, id: \.self) { method in
                             Text(methodLabel(method)).tag(Optional(method))
                         }
                     } label: {
-                        Label("طريقة الحساب", systemImage: "slider.horizontal.3")
+                        Label(tr("طريقة الحساب"), systemImage: "slider.horizontal.3")
                     }
                     .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("settings.method")
@@ -725,10 +664,10 @@ struct PrayerAdvancedSettingsView: View {
                         set: { session.setAsrMethod($0) }
                     )) {
                         ForEach(WaqarAsrMethod.allCases, id: \.self) { method in
-                            Text(method.arabicName).tag(method)
+                            Text(method.title).tag(method)
                         }
                     } label: {
-                        Label("حساب وقت العصر", systemImage: "sun.max")
+                        Label(tr("حساب وقت العصر"), systemImage: "sun.max")
                     }
                     .pickerStyle(.navigationLink)
                     .accessibilityIdentifier("settings.asr")
@@ -744,7 +683,7 @@ struct PrayerAdvancedSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
 
-                Text("حساب الفجر والعشاء")
+                Text(tr("حساب الفجر والعشاء"))
                     .font(.headline)
                     .foregroundStyle(WaqarPalette.ink)
 
@@ -754,18 +693,18 @@ struct PrayerAdvancedSettingsView: View {
                         set: { session.setHighLatitudeRule($0) }
                     )) {
                         ForEach(WaqarHighLatitudeRule.allCases, id: \.self) { rule in
-                            Text(rule.arabicName).tag(rule)
+                            Text(rule.title).tag(rule)
                         }
                     } label: {
-                        Label("خطوط العرض العليا", systemImage: "globe.europe.africa")
+                        Label(tr("خطوط العرض العليا"), systemImage: "globe.europe.africa")
                     }
                     .pickerStyle(.navigationLink)
                     .tint(WaqarPalette.forest)
                     .accessibilityIdentifier("settings.highLatitude")
 
                     Text(usesMoonsightingCommittee
-                         ? "طريقة لجنة رؤية الهلال لها تقديرها الخاص للفجر والعشاء حسب الفصل، فلا يغيّرها هذا الخيار."
-                         : "يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة.")
+                         ? tr("طريقة لجنة رؤية الهلال لها تقديرها الخاص للفجر والعشاء حسب الفصل، فلا يغيّرها هذا الخيار.")
+                         : tr("يُستخدم هذا التقدير فقط عندما لا يمكن حساب الشفق بصورة معتادة."))
                         .font(.caption)
                         .foregroundStyle(WaqarPalette.muted)
                 }
@@ -776,38 +715,38 @@ struct PrayerAdvancedSettingsView: View {
 
                 if session.highLatitudeApproximation {
                     PrayerSettingsInfoPanel(
-                        title: "حساب تقريبي مستخدم اليوم",
-                        bodyText: "الفجر أو العشاء مقدّر بسبب خط العرض الحالي؛ راجع الطريقة المستخدمة.")
+                        title: tr("حساب تقريبي مستخدم اليوم"),
+                        bodyText: tr("الفجر أو العشاء مقدّر بسبب خط العرض الحالي؛ راجع الطريقة المستخدمة."))
                 }
                 if session.ramadanIshaRule {
                     PrayerSettingsInfoPanel(
-                        title: "قاعدة العشاء في رمضان",
-                        bodyText: "طبّقت طريقة الحساب المختارة قاعدتها الخاصة للعشاء في رمضان.")
+                        title: tr("قاعدة العشاء في رمضان"),
+                        bodyText: tr("طبّقت طريقة الحساب المختارة قاعدتها الخاصة للعشاء في رمضان."))
                 }
 
-                Text("إقامة الصلاة")
+                Text(tr("إقامة الصلاة"))
                     .font(.headline)
                     .foregroundStyle(WaqarPalette.ink)
                 NavigationLink {
                     IqamaSettingsView()
                 } label: {
                     PrayerSettingsRouteRow(
-                        title: "مواعيد الإقامة",
-                        detail: "اضبط موعدًا مستقلًا لكل صلاة حسب مسجدك",
+                        title: tr("مواعيد الإقامة"),
+                        detail: tr("اضبط موعدًا مستقلًا لكل صلاة حسب مسجدك"),
                         symbol: "building.columns")
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.iqama")
 
                 PrayerSettingsInfoPanel(
-                    title: "تنبيه مهم",
-                    bodyText: "لا يفترض وقار توقيت الإقامة لأي مسجد. تبقى جميع قواعد الإقامة غير مفعّلة حتى تضبطها بنفسك.",
+                    title: tr("تنبيه مهم"),
+                    bodyText: tr("لا يفترض وقار توقيت الإقامة لأي مسجد. تبقى جميع قواعد الإقامة غير مفعّلة حتى تضبطها بنفسك."),
                     symbol: "exclamationmark.circle")
             }
             .padding(16)
         }
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("إعدادات متقدمة")
+        .navigationTitle(tr("إعدادات متقدمة"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -825,23 +764,23 @@ struct PrayerAdvancedSettingsView: View {
 
     private func methodLabel(_ method: WaqarCalculationMethod) -> String {
         if method == suggested && session.place?.countryCode?.uppercased() != "SA" {
-            return method.arabicName + " — مقترحة لبلدك"
+            return tr("{} — مقترحة لبلدك", method.title)
         }
-        return method.arabicName
+        return method.title
     }
 
     private var methodExplanation: String {
         switch session.methodResolution {
         case .resolved(let method, source: .saudiDefault):
-            return "داخل المملكة تُستخدم " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
+            return tr("داخل المملكة تُستخدم {} تلقائيًا، ويمكنك تغييرها.", method.title)
         case .resolved(let method, source: .userChoice):
-            return "الطريقة المحفوظة: " + method.arabicName + "."
+            return tr("الطريقة المحفوظة: {}.", method.title)
         case .resolved(let method, source: .moroccoDefault):
-            return "داخل المغرب تُستخدم طريقة " + method.arabicName + " تلقائيًا، ويمكنك تغييرها."
+            return tr("داخل المغرب تُستخدم طريقة {} تلقائيًا، ويمكنك تغييرها.", method.title)
         case .resolved(let method, source: .ukDefault):
-            return "داخل المملكة المتحدة تُستخدم طريقة " + method.arabicName + " تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها."
+            return tr("داخل المملكة المتحدة تُستخدم طريقة {} تلقائيًا، وهي الأقرب لجدول لندن الموحّد، ويمكنك تغييرها.", method.title)
         case .needsUserChoice:
-            return "خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك."
+            return tr("خارج المملكة لا يفترض وقار طريقة حساب؛ اختر طريقة معتمدة لبلدك.")
         }
     }
 }
@@ -853,32 +792,32 @@ struct PrayerFocusGuideView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) {
                 PrayerSettingsInfoPanel(
-                    title: "الهدوء وقت الصلاة",
-                    bodyText: "يمكنك استخدام وضع «التركيز» في الآيفون لتقليل الإشعارات غير الضرورية أثناء الصلاة.",
+                    title: tr("الهدوء وقت الصلاة"),
+                    bodyText: tr("يمكنك استخدام وضع «التركيز» في الآيفون لتقليل الإشعارات غير الضرورية أثناء الصلاة."),
                     symbol: "moon.stars")
 
                 WaqarSurface {
                     VStack(alignment: .leading, spacing: 13) {
-                        Text("ضبط التركيز في iOS")
+                        Text(tr("ضبط التركيز في iOS"))
                             .font(.headline)
                             .foregroundStyle(WaqarPalette.ink)
-                        Label("افتح الإعدادات في الآيفون، ثم «التركيز».", systemImage: "1.circle")
-                        Label("أنشئ وضع تركيز مخصصًا للصلاة وحدد التطبيقات المسموح بها.", systemImage: "2.circle")
-                        Label("اضبط تشغيله من داخل iOS حسب ما يناسبك.", systemImage: "3.circle")
+                        Label(tr("افتح الإعدادات في الآيفون، ثم «التركيز»."), systemImage: "1.circle")
+                        Label(tr("أنشئ وضع تركيز مخصصًا للصلاة وحدد التطبيقات المسموح بها."), systemImage: "2.circle")
+                        Label(tr("اضبط تشغيله من داخل iOS حسب ما يناسبك."), systemImage: "3.circle")
                     }
                     .font(.subheadline)
                     .foregroundStyle(WaqarPalette.muted)
                 }
 
                 PrayerSettingsInfoPanel(
-                    title: "لا يوجد تبديل وهمي",
-                    bodyText: "وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط.",
+                    title: tr("لا يوجد تبديل وهمي"),
+                    bodyText: tr("وقار لا يستطيع تشغيل وضع التركيز على مستوى الآيفون تلقائيًا، ولا يفعّله أو يعطّله دون تدخل المستخدم. الإرشادات هنا فقط."),
                     symbol: "hand.raised")
             }
             .padding(16)
         }
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("وضع التركيز")
+        .navigationTitle(tr("وضع التركيز"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -923,7 +862,7 @@ struct PrayerSoundInfoView: View {
     private var sounds: [WaqarAdhanSound] { WaqarAdhanSound.allCases }
     private var prayers: [WaqarPrayer] { WaqarPrayer.allCases }
     private var sound: WaqarAdhanSound { session.adhanSound }
-    private var title: String { "حان وقت صلاة " + prayer.arabicName }
+    private var title: String { tr("حان وقت صلاة {}", prayer.title) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -946,7 +885,7 @@ struct PrayerSoundInfoView: View {
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.8), value: showBanner)
         .animation(.easeInOut(duration: 0.4), value: night)
-        .navigationTitle("صوت الأذان")
+        .navigationTitle(tr("صوت الأذان"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .navigationDestination(isPresented: $showNotificationSettings) { NotificationSettingsView() }
@@ -974,14 +913,14 @@ struct PrayerSoundInfoView: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .environment(\.layoutDirection, .leftToRight)
-                .accessibilityLabel("وقت " + prayer.arabicName)
+                .accessibilityLabel(tr("وقت {}", prayer.title))
             notification
                 .offset(x: noteOffset)
                 .highPriorityGesture(soundSwipe)
                 .padding(.top, 14)
             soundDots.padding(.top, 8)
-            Text(sound.arabicName).font(.caption.weight(.semibold)).opacity(0.7)
-            Text("اسحب الإشعار لتغيير الصوت · اضغطه لتجربته بالصوت")
+            Text(sound.title).font(.caption.weight(.semibold)).opacity(0.7)
+            Text(tr("اسحب الإشعار لتغيير الصوت · اضغطه لتجربته بالصوت"))
                 .font(.caption)
                 .opacity(0.55)
                 .multilineTextAlignment(.center)
@@ -999,9 +938,9 @@ struct PrayerSoundInfoView: View {
                 WaqarAppIconImage(size: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
-                        Text("وقار").fontWeight(.bold)
+                        Text(tr("وقار")).fontWeight(.bold)
                         Spacer()
-                        Text("الآن")
+                        Text(tr("الآن"))
                     }
                     .font(.caption)
                     .foregroundStyle(Color(hex: 0x6B6B6B))
@@ -1018,8 +957,8 @@ struct PrayerSoundInfoView: View {
             .environment(\.colorScheme, .light)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title + "، " + sound.arabicName)
-        .accessibilityHint("يعرض الإشعار بصوته. اسحب يمين أو يسار لتغيير الصوت")
+        .accessibilityLabel(tr("{}، {}", title, sound.title))
+        .accessibilityHint(tr("يعرض الإشعار بصوته. اسحب يمين أو يسار لتغيير الصوت"))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: stepSound(1)
@@ -1067,7 +1006,7 @@ struct PrayerSoundInfoView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(item.arabicName)
+                .accessibilityLabel(item.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("settings.adhanSound.\(item.rawValue)")
             }
@@ -1079,7 +1018,7 @@ struct PrayerSoundInfoView: View {
         VStack(spacing: 8) {
             // D173: the name slides in from the side the finger came from, the old one out the other.
             ZStack {
-                Text(prayer.arabicName)
+                Text(prayer.title)
                     .font(.title2.weight(.bold))
                     .id(prayer)
                     .transition(.asymmetric(
@@ -1100,13 +1039,13 @@ struct PrayerSoundInfoView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(item.arabicName)
+                    .accessibilityLabel(item.title)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             // D167: Fajr's dot is at the left in every device language, then Dhuhr … Isha.
             .environment(\.layoutDirection, .leftToRight)
-            Text("اسحب يمين ويسار لتغيير الصلاة").font(.caption).opacity(0.6).accessibilityHidden(true)
+            Text(tr("اسحب يمين ويسار لتغيير الصلاة")).font(.caption).opacity(0.6).accessibilityHidden(true)
         }
     }
 
@@ -1133,7 +1072,7 @@ struct PrayerSoundInfoView: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(preview.playing == sound ? "إيقاف" : "استماع إلى " + sound.arabicName)
+            .accessibilityLabel(preview.playing == sound ? tr("إيقاف") : tr("استماع إلى {}", sound.title))
             .accessibilityIdentifier("settings.adhanSound.play")
             Spacer()
             Button(action: tryNow) {
@@ -1144,7 +1083,7 @@ struct PrayerSoundInfoView: View {
                     .overlay(Circle().strokeBorder(ink.opacity(0.12), lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("جرّب الإشعار الآن")
+            .accessibilityLabel(tr("جرّب الإشعار الآن"))
             .accessibilityIdentifier("settings.adhanSound.try")
         }
         .padding(.horizontal, 12)
@@ -1153,17 +1092,17 @@ struct PrayerSoundInfoView: View {
     private var moreMenu: some View {
         Menu {
             Button { night.toggle() } label: {
-                Label(night ? "خلفية فاتحة" : "خلفية داكنة", systemImage: night ? "sun.max" : "moon")
+                Label(night ? tr("خلفية فاتحة") : tr("خلفية داكنة"), systemImage: night ? "sun.max" : "moon")
             }
             .accessibilityIdentifier("settings.adhanSound.theme")
             Button { showNotificationSettings = true } label: {
-                Label("إعدادات التنبيهات", systemImage: "bell.badge")
+                Label(tr("إعدادات التنبيهات"), systemImage: "bell.badge")
             }
             .accessibilityIdentifier("settings.soundNotifications")
         } label: {
             Image(systemName: "ellipsis")
         }
-        .accessibilityLabel("خيارات صوت الأذان")
+        .accessibilityLabel(tr("خيارات صوت الأذان"))
     }
 
     /// How the notification arrives: it drops in from the top with the chosen sound (in the app).
@@ -1172,9 +1111,9 @@ struct PrayerSoundInfoView: View {
             WaqarAppIconImage(size: 38)
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
-                    Text("وقار")
+                    Text(tr("وقار"))
                     Spacer()
-                    Text("الآن")
+                    Text(tr("الآن"))
                 }
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -1203,8 +1142,10 @@ struct PrayerSoundInfoView: View {
         }
     }
 
-    // MARK: Swipes (sounds: RTL, the next sound sits to the left; prayers: D167, the next prayer sits to the right)
+    // MARK: Swipes (sounds: the next one sits where reading goes, to the left in Arabic; prayers: D167, the next prayer sits to the right)
 
+    /// 1 when a drag to the right moves on, as in Arabic; -1 when one to the left does.
+    private static var reading: CGFloat { WaqarWords.isRightToLeft ? 1 : -1 }
     private static func isSideways(_ t: CGSize) -> Bool { abs(t.width) > abs(t.height) * 1.5 }
     private static func passes(_ v: DragGesture.Value) -> Bool {
         abs(v.translation.width) > 60 || (abs(v.translation.width) > 18 && abs(v.predictedEndTranslation.width) > 160)
@@ -1215,11 +1156,12 @@ struct PrayerSoundInfoView: View {
             .onChanged { v in
                 guard Self.isSideways(v.translation) else { return }
                 draggingSound = true
-                let atEdge = (v.translation.width > 0 && sound == sounds.last) || (v.translation.width < 0 && sound == sounds.first)
+                let onward = v.translation.width * Self.reading
+                let atEdge = (onward > 0 && sound == sounds.last) || (onward < 0 && sound == sounds.first)
                 noteOffset = v.translation.width * (atEdge ? 0.25 : 0.9)
             }
             .onEnded { v in
-                if Self.isSideways(v.translation), Self.passes(v) { stepSound(v.translation.width > 0 ? 1 : -1) }
+                if Self.isSideways(v.translation), Self.passes(v) { stepSound(v.translation.width * Self.reading > 0 ? 1 : -1) }
                 withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { noteOffset = 0 }
                 DispatchQueue.main.async { draggingSound = false }
             }

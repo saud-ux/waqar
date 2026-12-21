@@ -25,6 +25,14 @@ public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationMana
         }
     }
 
+    /// The user's own choice in «الموقع» (D222). iOS keeps its «Always» permission after the switch is
+    /// turned off, so the app itself stops the travel updates.
+    public var travelUpdatesWanted = true {
+        didSet {
+            if travelUpdatesWanted { resumeTravelUpdatesIfAllowed() } else { stopTravelUpdates() }
+        }
+    }
+
     public override init() {
         super.init()
         manager.delegate = self
@@ -88,7 +96,7 @@ public final class WaqarLocationDriver: NSObject, @preconcurrency CLLocationMana
     }
 
     public func resumeTravelUpdatesIfAllowed() {
-        if automaticMode, manager.authorizationStatus == .authorizedAlways { manager.startMonitoringSignificantLocationChanges() }
+        if automaticMode, travelUpdatesWanted, manager.authorizationStatus == .authorizedAlways { manager.startMonitoringSignificantLocationChanges() }
     }
 
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

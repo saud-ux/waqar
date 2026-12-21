@@ -1,5 +1,6 @@
 import Foundation
 import WaqarQuranCore
+import WaqarWords
 
 /// A verse key used for navigation, anchors and bookmarks.
 struct WaqarVerseKey: Hashable, Codable {
@@ -25,8 +26,8 @@ final class WaqarQuranLibrary: ObservableObject {
     }
 
     /// PostScript name of the official kfgqpc_hafs_v30.ttf (registered through UIAppFonts).
-    static let fontName = "kfgqpchafsv3"
-    static let datasetLabel = "مجمع الملك فهد لطباعة المصحف الشريف — الخط الحاسوبي يونيكود (رواية حفص) الإصدار 15.0"
+    nonisolated static let fontName = "kfgqpchafsv3"
+    static var datasetLabel: String { tr("مجمع الملك فهد لطباعة المصحف الشريف — الخط الحاسوبي يونيكود (رواية حفص) الإصدار 15.0") }
 
     let availability: Availability
     let surahs: [WaqarSurahInfo]
@@ -76,9 +77,14 @@ final class WaqarQuranLibrary: ObservableObject {
         surahs.indices.contains(number - 1) ? surahs[number - 1] : nil
     }
 
-    /// "سُورَةُ" + the official surah name string, used for headings and labels.
-    func surahTitle(_ number: Int) -> String {
+    /// "سُورَةُ" + the official surah name string, as the mushaf writes it.
+    func mushafTitle(_ number: Int) -> String {
         surah(number).map { "سُورَةُ \($0.nameArabic)" } ?? ""
+    }
+
+    /// The surah's name in a label: the mushaf's own in Arabic, «Surah Al-Kahf» in English.
+    func surahTitle(_ number: Int) -> String {
+        WaqarWords.surah(number).map { tr("سورة {}", $0) } ?? mushafTitle(number)
     }
 
     func juz(forPage page: Int) -> Int {

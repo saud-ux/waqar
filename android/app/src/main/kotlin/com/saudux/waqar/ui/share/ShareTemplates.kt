@@ -2,11 +2,16 @@ package com.saudux.waqar.ui.share
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteBackground
 import com.saudux.waqar.data.RemoteBackgrounds
 
-/** «ثيم وقار» are the owner's drawn designs in the app's colours; «صور عامة» are photos (D103). */
-enum class TemplateGroup(val title: String) { WAQAR("ثيم وقار"), PHOTOS("صور عامة") }
+/** «ثيمات وقار» are the owner's drawn designs in the app's colours; «ثيمات عامة» are photos (D103, D224). */
+enum class TemplateGroup(private val arabic: String) {
+    WAQAR("ثيمات وقار"), PHOTOS("ثيمات عامة");
+
+    val title get() = tr(arabic)
+}
 
 /**
  * One approved photo template (D96–D100). Sizes are percent of the card's width, so the text stays clear
@@ -14,7 +19,7 @@ enum class TemplateGroup(val title: String) { WAQAR("ثيم وقار"), PHOTOS("
  */
 data class ShareTemplate(
     val id: String,
-    val name: String,
+    private val arabic: String,
     val box: TextBox,
     /** The text size before it is fitted to the text's length. */
     val base: Double,
@@ -34,6 +39,8 @@ data class ShareTemplate(
     /** Set for a photo the owner added (D186), kept in the cache folder. */
     val remote: RemoteBackground? = null,
 ) {
+    val name get() = tr(arabic)
+
     /** [start] is the right side: cards are always right to left. */
     data class TextBox(val top: Float, val bottom: Float, val start: Float, val end: Float)
 

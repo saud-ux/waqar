@@ -2,6 +2,7 @@ import SwiftUI
 import AppIntents
 import WidgetKit
 import WaqarPresentationCore
+import WaqarWords
 
 /// New, SEPARATE 17th widget. Does not alter the owner's sixteen existing widget designs.
 /// The light / dark architecture, headings, sage confirmation pill and check/cross state
@@ -29,9 +30,9 @@ struct WaqarApprovedPrayerWidgetView: View {
             switch state {
             case .unavailable:
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("الصلاة القادمة", systemImage: "bell")
+                    Label(tr("الصلاة القادمة"), systemImage: "bell")
                         .font(.caption.weight(.bold))
-                    Text("افتح وقار لتحديث المواقيت")
+                    Text(tr("افتح وقار لتحديث المواقيت"))
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -53,9 +54,9 @@ struct WaqarApprovedPrayerWidgetView: View {
     @ViewBuilder private func upcoming(_ next: WaqarPrayerWidgetTime) -> some View {
         if compact {
             VStack(alignment: .leading, spacing: 5) {
-                title("الصلاة القادمة")
+                title(tr("الصلاة القادمة"))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(next.name)
+                    Text(next.title)
                         .font(.system(size: 24, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -66,7 +67,7 @@ struct WaqarApprovedPrayerWidgetView: View {
                             .minimumScaleFactor(0.7)
                     }
                 }
-                Text("متبقي على الأذان")
+                Text(tr("متبقي على الأذان"))
                     .font(.system(size: 10))
                     .foregroundStyle(muted)
                 countdownPill(next, size: 15)
@@ -74,7 +75,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                title("الصلاة القادمة")
+                title(tr("الصلاة القادمة"))
                 nextRow(next)
                 Spacer(minLength: 0)
             }
@@ -89,7 +90,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             ornament
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 1) {
-                Text(next.name)
+                Text(next.title)
                     .font(.system(size: 28, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -104,7 +105,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             .layoutPriority(1)
             Spacer(minLength: 6)
             VStack(spacing: 4) {
-                Text("متبقي على الأذان")
+                Text(tr("متبقي على الأذان"))
                     .font(.system(size: 11))
                     .foregroundStyle(muted)
                     .lineLimit(1)
@@ -135,22 +136,22 @@ struct WaqarApprovedPrayerWidgetView: View {
     private func entered(_ prayer: WaqarPrayerWidgetTime,
                          next: WaqarPrayerWidgetTime?) -> some View {
         VStack(alignment: .leading, spacing: compact ? 7 : 12) {
-            title("دخل وقت الصلاة")
-            Text(prayer.name)
+            title(tr("دخل وقت الصلاة"))
+            Text(prayer.title)
                 .font(.system(size: compact ? 26 : 31, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
             // System-relative dates update while the widget is onscreen, without
             // exhausting WidgetKit's refresh budget every minute.
             HStack(spacing: 4) {
-                Text("منذ الأذان")
+                Text(tr("منذ الأذان"))
                 Text(prayer.time, style: .relative)
             }
             .font(.system(size: compact ? 11 : 13))
             .foregroundStyle(muted)
 
             if let next {
-                Text("التالية: \(next.name) \(facts.clock(next.time) ?? "")")
+                Text(tr("التالية: {} {}", next.title, facts.clock(next.time) ?? ""))
                     .font(.system(size: compact ? 10 : 12))
                     .foregroundStyle(muted)
                     .lineLimit(1)
@@ -163,8 +164,8 @@ struct WaqarApprovedPrayerWidgetView: View {
     private func confirmed(_ current: WaqarPrayerWidgetTime,
                            next: WaqarPrayerWidgetTime?) -> some View {
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
-            title("الصلاة القادمة")
-            Label("تم تأكيد \(current.name)", systemImage: "checkmark.circle.fill")
+            title(tr("الصلاة القادمة"))
+            Label(tr("تم تأكيد {}", current.title), systemImage: "checkmark.circle.fill")
                 .font(.system(size: compact ? 11 : 13, weight: .semibold))
                 .foregroundStyle(dark ? Color(red: 0.75, green: 0.9, blue: 0.74) :
                                          Color(red: 0.15, green: 0.45, blue: 0.27))
@@ -173,7 +174,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             if let next, !compact {
                 nextRow(next)
             } else if let next {
-                Text(next.name)
+                Text(next.title)
                     .font(.system(size: 25, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -182,7 +183,7 @@ struct WaqarApprovedPrayerWidgetView: View {
                 }
                 countdownPill(next, size: 14)
             } else {
-                Text("افتح وقار لتحديث المواقيت").font(.caption)
+                Text(tr("افتح وقار لتحديث المواقيت")).font(.caption)
             }
             Spacer(minLength: 0)
         }

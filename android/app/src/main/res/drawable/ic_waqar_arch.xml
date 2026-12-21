@@ -1,0 +1,8 @@
+<!-- The mihrab arch of the lock-screen design (58-lock-android): the small icon of the next-prayer notice and the adhkar tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M6,21V11a6,6 0,0 1,12 0v10" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M9.5,21v-8.5a2.5,2.5 0,0 1,5 0V21" />
+</vector>

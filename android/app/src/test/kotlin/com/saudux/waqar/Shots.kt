@@ -25,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import com.saudux.waqar.data.FeedbackServer
 import com.saudux.waqar.data.RemoteBackgrounds
+import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.ui.more.WalletPasses
 import java.io.IOException
 import java.time.Duration
@@ -52,6 +53,7 @@ abstract class Shots {
     /** No test may reach a real server by itself; those that need an answer put their own here. */
     @Before fun closeTheNetwork() {
         RemoteBackgrounds.fetch = { _, _ -> null }
+        RemoteHomePhotos.fetch = { _, _ -> null }
         FeedbackServer.transport = { throw IOException("no network in tests") }
         WalletPasses.fetch = { _, _ -> throw IOException("no network in tests") }
     }

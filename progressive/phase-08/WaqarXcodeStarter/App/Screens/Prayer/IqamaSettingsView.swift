@@ -1,6 +1,7 @@
 import SwiftUI
 import WaqarPrayerCore
 import WaqarPresentationCore
+import WaqarWords
 
 /// «مواعيد الإقامة» as a full Lock Screen, option «ب» (owner, 2026-11-26, D125; the
 /// [prototype](https://claude.ai/artifact/8JCo5axe1osKxcivXJFDNB)): the date, the chosen prayer's iqama
@@ -44,7 +45,7 @@ struct IqamaSettingsView: View {
                 .foregroundStyle(rule == nil ? ink.opacity(0.6) : gold)
                 .multilineTextAlignment(.center)
             notification.padding(.top, 10)
-            Text(rule == nil ? " " : "اضغط على الإشعار لتجربته")
+            Text(rule == nil ? " " : tr("اضغط على الإشعار لتجربته"))
                 .font(.caption)
                 .opacity(0.6)
             Spacer(minLength: 12)
@@ -70,7 +71,7 @@ struct IqamaSettingsView: View {
         .animation(.easeInOut(duration: 0.4), value: night)
         .animation(.easeInOut(duration: 0.25), value: rule)
         .animation(.easeInOut(duration: 0.25), value: prayer)
-        .navigationTitle("مواعيد الإقامة")
+        .navigationTitle(tr("مواعيد الإقامة"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         .onAppear {
@@ -94,7 +95,7 @@ struct IqamaSettingsView: View {
             .contentTransition(.numericText())
             .opacity(rule == nil ? 0.35 : 1)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("إقامة " + prayer.arabicName)
+            .accessibilityLabel(tr("إقامة {}", prayer.title))
             .accessibilityValue(accessibilityValue)
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -108,17 +109,17 @@ struct IqamaSettingsView: View {
 
     private var summary: String {
         switch rule {
-        case nil: return "تذكير إقامة " + prayer.arabicName + " مطفي"
-        case .minutesAfterAdhan(let m)?: return "إقامة " + prayer.arabicName + " · بعد الأذان بـ " + minutesText(m)
+        case nil: return tr("تذكير إقامة {} مطفي", prayer.title)
+        case .minutesAfterAdhan(let m)?: return tr("إقامة {} · بعد الأذان بـ {}", prayer.title, minutesText(m))
         case .fixedTime?:
-            return "إقامة " + prayer.arabicName + " · وقت ثابت" + (adhan(prayer).map { " (الأذان " + time($0) + ")" } ?? "")
+            return tr("إقامة {} · وقت ثابت{}", prayer.title, (adhan(prayer).map { tr(" (الأذان {})", time($0)) } ?? ""))
         }
     }
 
     private var accessibilityValue: String {
         switch rule {
-        case nil: return "متوقف"
-        case .minutesAfterAdhan(let m)?: return minutesText(m) + " بعد الأذان، " + time(iqama(prayer))
+        case nil: return tr("متوقف")
+        case .minutesAfterAdhan(let m)?: return tr("{} بعد الأذان، {}", minutesText(m), time(iqama(prayer)))
         case .fixedTime(let h, let m)?: return clockText(hour: h, minute: m)
         }
     }
@@ -127,7 +128,7 @@ struct IqamaSettingsView: View {
     /// Tapping it drops the same notification in from the top.
     @ViewBuilder private var notification: some View {
         if rule == nil {
-            Text("ما بيوصلك إشعار لإقامة " + prayer.arabicName)
+            Text(tr("ما بيوصلك إشعار لإقامة {}", prayer.title))
                 .font(.footnote)
                 .opacity(0.7)
                 .frame(maxWidth: .infinity, minHeight: 62)
@@ -137,7 +138,7 @@ struct IqamaSettingsView: View {
         } else {
             Button(action: tryNow) { notificationCard(time: time(iqama(prayer)), timeLabel: nil) }
                 .buttonStyle(.plain)
-                .accessibilityHint("يعرض الإشعار كما سيصلك")
+                .accessibilityHint(tr("يعرض الإشعار كما سيصلك"))
                 .accessibilityIdentifier("iqama.try")
         }
     }
@@ -147,14 +148,14 @@ struct IqamaSettingsView: View {
             WaqarAppIconImage(size: 38)
             VStack(alignment: .leading, spacing: 1) {
                 HStack {
-                    Text("وقار").fontWeight(.bold).foregroundStyle(Color(hex: 0x111111))
+                    Text(tr("وقار")).fontWeight(.bold).foregroundStyle(Color(hex: 0x111111))
                     Spacer()
                     Text(timeLabel ?? time)
                 }
                 .font(.caption)
                 .foregroundStyle(Color(hex: 0x6B6B6B))
-                Text("إقامة صلاة " + prayer.arabicName).font(.subheadline.weight(.bold))
-                Text("حان موعد إقامة الصلاة").font(.footnote).foregroundStyle(Color(hex: 0x333333))
+                Text(tr("إقامة صلاة {}", prayer.title)).font(.subheadline.weight(.bold))
+                Text(tr("حان موعد إقامة الصلاة")).font(.footnote).foregroundStyle(Color(hex: 0x333333))
             }
         }
         .foregroundStyle(Color(hex: 0x111111))
@@ -167,7 +168,7 @@ struct IqamaSettingsView: View {
 
     /// The trial: the same notification, WAQAR's icon included, drops in from the top and goes away.
     private var islandView: some View {
-        notificationCard(time: "", timeLabel: "الآن")
+        notificationCard(time: "", timeLabel: tr("الآن"))
             .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
             .onTapGesture { island = false }
             .accessibilityIdentifier("iqama.island")
@@ -186,11 +187,11 @@ struct IqamaSettingsView: View {
 
     // MARK: Prayers: swipe or dots
 
-    /// RTL pages: the next prayer sits to the left, so a drag to the right reaches it.
+    /// The next prayer sits where reading goes: to the left in Arabic, so a drag to the right reaches it.
     private var prayerSwipe: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { value in
-                let dx = value.translation.width, dy = value.translation.height
+                let dx = value.translation.width * (WaqarWords.isRightToLeft ? 1 : -1), dy = value.translation.height
                 guard abs(dx) > 50, abs(dx) > abs(dy) * 1.5 else { return }
                 step(dx > 0 ? 1 : -1)
             }
@@ -203,7 +204,7 @@ struct IqamaSettingsView: View {
 
     private var pager: some View {
         VStack(spacing: 10) {
-            Text(prayer.arabicName)
+            Text(prayer.title)
                 .font(.title2.weight(.bold))
                 .contentTransition(.opacity)
             HStack(spacing: 2) {
@@ -217,12 +218,12 @@ struct IqamaSettingsView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(item.arabicName + (session.iqamaRules[item] != nil ? "، التذكير يعمل" : ""))
+                    .accessibilityLabel(item.title + (session.iqamaRules[item] != nil ? tr("، التذكير يعمل") : ""))
                     .accessibilityAddTraits(on ? .isSelected : [])
                     .accessibilityIdentifier("iqama.prayer." + item.rawValue)
                 }
             }
-            Text("اسحب يمين ويسار لتغيير الصلاة")
+            Text(tr("اسحب يمين ويسار لتغيير الصلاة"))
                 .font(.caption)
                 .opacity(0.6)
                 .accessibilityHidden(true)
@@ -235,22 +236,22 @@ struct IqamaSettingsView: View {
 
     private var controls: some View {
         HStack {
-            roundButton("minus", isFixed ? "أبكر بدقيقة" : "أقل بدقيقة", id: "iqama.minus") { bump(-1) }
+            roundButton("minus", isFixed ? tr("أبكر بدقيقة") : tr("أقل بدقيقة"), id: "iqama.minus") { bump(-1) }
             Spacer()
             Toggle(isOn: Binding(
                 get: { rule != nil },
                 set: { on in session.setIqamaRule(on ? .minutesAfterAdhan(10) : nil, for: prayer) })) {
-                Text("التذكير").font(.subheadline.weight(.semibold))
+                Text(tr("التذكير")).font(.subheadline.weight(.semibold))
             }
             .fixedSize()
             .tint(gold)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(soft, in: Capsule())
-            .accessibilityLabel("تذكير إقامة " + prayer.arabicName)
+            .accessibilityLabel(tr("تذكير إقامة {}", prayer.title))
             .accessibilityIdentifier("iqama.toggle." + prayer.rawValue)
             Spacer()
-            roundButton("plus", isFixed ? "أأخر بدقيقة" : "أكثر بدقيقة", id: "iqama.plus") { bump(1) }
+            roundButton("plus", isFixed ? tr("أأخر بدقيقة") : tr("أكثر بدقيقة"), id: "iqama.plus") { bump(1) }
         }
         .padding(.horizontal, 12)
     }
@@ -291,26 +292,26 @@ struct IqamaSettingsView: View {
     private var moreMenu: some View {
         Menu {
             if let rule {
-                Picker("طريقة الإقامة", selection: Binding(
+                Picker(tr("طريقة الإقامة"), selection: Binding(
                     get: { isFixed },
                     set: { fixed in
                         guard fixed != isFixed else { return }
                         session.setIqamaRule(fixed ? fixedRule(from: rule) : afterRule(from: rule), for: prayer)
                     })) {
-                    Text("بعد الأذان").tag(false)
-                    Text("وقت ثابت").tag(true)
+                    Text(tr("بعد الأذان")).tag(false)
+                    Text(tr("وقت ثابت")).tag(true)
                 }
                 .accessibilityIdentifier("iqama.mode")
-                Button(action: tryNow) { Label("جرّب الإشعار الآن", systemImage: "bell") }
+                Button(action: tryNow) { Label(tr("جرّب الإشعار الآن"), systemImage: "bell") }
             }
             Button { night.toggle() } label: {
-                Label(night ? "خلفية فاتحة" : "خلفية داكنة", systemImage: night ? "sun.max" : "moon")
+                Label(night ? tr("خلفية فاتحة") : tr("خلفية داكنة"), systemImage: night ? "sun.max" : "moon")
             }
             .accessibilityIdentifier("iqama.theme")
         } label: {
             Image(systemName: "ellipsis")
         }
-        .accessibilityLabel("خيارات الإقامة")
+        .accessibilityLabel(tr("خيارات الإقامة"))
         .accessibilityIdentifier("iqama.more")
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarWords
 
 /// Attribution and license notices for bundled or referenced content (config/WAQAR_CONTENT_SOURCES.json).
 /// D165 (owner, 2026-11-28, option «ب»): a short list grouped into content, data and fonts; each row
@@ -7,23 +8,24 @@ import SwiftUI
 struct SourcesView: View {
     var body: some View {
         List {
-            Section("المحتوى") {
+            Section(tr("المحتوى")) {
                 row(.quran)
+                row(.meanings)
                 row(.recitations)
                 row(.adhkar)
             }
-            Section("البيانات") {
+            Section(tr("البيانات")) {
                 row(.prayerTimes)
                 row(.cities)
             }
-            Section("الخطوط") {
+            Section(tr("الخطوط")) {
                 row(.mushafFont)
                 row(.appFonts)
             }
         }
         .scrollContentBackground(.hidden)
         .background(WaqarPalette.ivory.ignoresSafeArea())
-        .navigationTitle("الحقوق والتراخيص")
+        .navigationTitle(tr("الحقوق والتراخيص"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -44,36 +46,39 @@ struct SourcesView: View {
 
 /// Every source the app credits, with its summary, links and bundled license files.
 enum WaqarSource: String, CaseIterable, Identifiable {
-    case quran, recitations, adhkar, prayerTimes, cities, mushafFont, appFonts
+    case quran, meanings, recitations, adhkar, prayerTimes, cities, mushafFont, appFonts
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .quran: return "القرآن الكريم"
-        case .recitations: return "التلاوات"
-        case .adhkar: return "الأذكار"
-        case .prayerTimes: return "مواقيت الصلاة"
-        case .cities: return "المدن"
-        case .mushafFont: return "خط المصحف"
-        case .appFonts: return "خطوط التطبيق والبطاقات"
+        case .quran: return tr("القرآن الكريم")
+        case .meanings: return tr("معاني القرآن بالإنجليزية")
+        case .recitations: return tr("التلاوات")
+        case .adhkar: return tr("الأذكار")
+        case .prayerTimes: return tr("مواقيت الصلاة")
+        case .cities: return tr("المدن")
+        case .mushafFont: return tr("خط المصحف")
+        case .appFonts: return tr("خطوط التطبيق والبطاقات")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .quran: return "مجمع الملك فهد لطباعة المصحف الشريف"
+        case .quran: return tr("مجمع الملك فهد لطباعة المصحف الشريف")
+        case .meanings: return tr("مركز رواد الترجمة · QuranEnc.com")
         case .recitations: return "MP3Quran.net"
-        case .adhkar: return "حصن المسلم"
+        case .adhkar: return tr("حصن المسلم")
         case .prayerTimes: return "Adhan · MIT"
         case .cities: return "GeoNames · CC BY 4.0"
-        case .mushafFont: return "مجمع الملك فهد"
-        case .appFonts: return "10 خطوط · SIL Open Font License 1.1"
+        case .mushafFont: return tr("مجمع الملك فهد")
+        case .appFonts: return tr("10 خطوط · SIL Open Font License 1.1")
         }
     }
 
     var symbol: String {
         switch self {
         case .quran: return "book.closed.fill"
+        case .meanings: return "character.bubble.fill"
         case .recitations: return "waveform"
         case .adhkar: return "hands.sparkles.fill"
         case .prayerTimes: return "clock.fill"
@@ -86,6 +91,7 @@ enum WaqarSource: String, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .quran, .mushafFont: return Color(hex: 0x294936)
+        case .meanings: return Color(hex: 0x3E6B5A)
         case .recitations: return Color(hex: 0xB98A3E)
         case .adhkar: return Color(hex: 0x7A6A9E)
         case .prayerTimes: return Color(hex: 0x3F80B0)
@@ -98,35 +104,44 @@ enum WaqarSource: String, CaseIterable, Identifiable {
     var notes: [String] {
         switch self {
         case .quran:
-            return ["نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة.",
-                    "الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص."]
+            return [tr("نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة."),
+                    tr("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص.")]
+        case .meanings:
+            // D234: QuranEnc's terms: the publisher, the source and the version, with the text unchanged.
+            return [tr("ترجمة معاني القرآن الكريم إلى الإنجليزية من مركز رواد الترجمة، بالتعاون مع جمعية الربوة للدعوة وجمعية خدمة المحتوى الإسلامي باللغات وموقع IslamHouse.com، كما ينشرها موقع موسوعة القرآن الكريم QuranEnc.com، بلا أي تعديل أو إضافة أو حذف."),
+                    tr("الإصدار 1.0.22 (آخر تحديث في QuranEnc.com: 9 ديسمبر 2026، ونُزّلت للتطبيق في 21 ديسمبر 2026)."),
+                    tr("تظهر المعاني تحت الآية حين تفتح أدواتها والتطبيق بالإنجليزية. هي ترجمة لمعانيه، وليست القرآن نفسه."),
+                    tr("ملاحظاتك على الترجمة تُرسل إلى QuranEnc.com من صفحة الآية هناك.")]
         case .recitations:
-            return ["التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط.",
-                    "أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي وعلي جابر."]
+            return [tr("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط."),
+                    tr("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي وعلي جابر.")]
         case .adhkar:
-            return ["حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد.",
-                    "الرقية الشرعية: آيات من القرآن الكريم تُعرض من نص مجمع الملك فهد، والرقية النبوية من حصن المسلم، ورقيتان من رياض الصالحين (٩٠٢ و٩٠٨) كما في شرح الشيخ عبدالعزيز بن باز على موقعه binbaz.org.sa. وأدعية المرض: آيات من نص مجمع الملك فهد، وأدعية من حصن المسلم (الألم، والعافية، والكرب، والهم والحزن، وما استصعب من أمر، وحسبنا الله، والحوقلة، والمصيبة)."]
+            return [tr("حصن المسلم من أذكار الكتاب والسنة — الشيخ سعيد بن علي بن وهف القحطاني، من موقع hisnmuslim.com، نصًّا وعددًا كما نُشرت. الآيات ضمن الأذكار تُعرض من نص مجمع الملك فهد."),
+                    tr("الرقية الشرعية: آيات من القرآن الكريم تُعرض من نص مجمع الملك فهد، والرقية النبوية من حصن المسلم، ورقيتان من رياض الصالحين (٩٠٢ و٩٠٨) كما في شرح الشيخ عبدالعزيز بن باز على موقعه binbaz.org.sa. وأدعية المرض: آيات من نص مجمع الملك فهد، وأدعية من حصن المسلم (الألم، والعافية، والكرب، والهم والحزن، وما استصعب من أمر، وحسبنا الله، والحوقلة، والمصيبة).")]
         case .prayerTimes:
-            return ["تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية). وطريقة لجنة رؤية الهلال في المملكة المتحدة قورنت بجدول لندن الموحّد لأوقات الصلاة (مسجد شرق لندن والمسجد المركزي في لندن)."]
+            return [tr("تُحسب المواقيت على جهازك بمكتبة Adhan (رخصة MIT). طريقة أم القرى قورنت بجداول تقويم أم القرى الرسمي (مدينة الملك عبدالعزيز للعلوم والتقنية). وطريقة لجنة رؤية الهلال في المملكة المتحدة قورنت بجدول لندن الموحّد لأوقات الصلاة (مسجد شرق لندن والمسجد المركزي في لندن).")]
         case .cities:
-            return ["بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0)."]
+            return [tr("بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0).")]
         case .mushafFont:
-            return ["خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت."]
+            return [tr("خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت.")]
         case .appFonts:
-            return ["أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1.",
-                    "عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1.",
-                    "الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1."]
+            return [tr("أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1."),
+                    tr("عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1."),
+                    tr("الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1.")]
         }
     }
 
     var links: [(title: String, url: URL)] {
         switch self {
         case .quran, .mushafFont:
-            return [("منصة مطوري برمجيات القرآن الكريم", URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)]
+            return [(tr("منصة مطوري برمجيات القرآن الكريم"), URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)]
+        case .meanings:
+            return [(tr("الترجمة في QuranEnc.com"), URL(string: "https://quranenc.com/en/browse/english_rwwad")!),
+                    (tr("شروط QuranEnc.com"), URL(string: "https://quranenc.com/en/home/api/")!)]
         case .recitations:
             return [("MP3Quran.net", URL(string: "https://www.mp3quran.net/ar/privacy")!)]
         case .cities:
-            return [("ترخيص CC BY 4.0", URL(string: "https://creativecommons.org/licenses/by/4.0/")!),
+            return [(tr("ترخيص CC BY 4.0"), URL(string: "https://creativecommons.org/licenses/by/4.0/")!),
                     ("GeoNames", URL(string: "https://www.geonames.org/")!)]
         case .adhkar, .prayerTimes, .appFonts:
             return []
@@ -137,7 +152,7 @@ enum WaqarSource: String, CaseIterable, Identifiable {
     var licenses: [(name: String, file: String)] {
         switch self {
         case .mushafFont:
-            return [("ترخيص خط المجمع (النص الأصلي)", "KFGQPC_FONT_LICENSE")]
+            return [(tr("ترخيص خط المجمع (النص الأصلي)"), "KFGQPC_FONT_LICENSE")]
         case .appFonts:
             return [("Noto Kufi Arabic", "NOTO_KUFI_ARABIC_OFL"), ("Rubik", "RUBIK_OFL"),
                     ("Amiri", "AMIRI_OFL"), ("Markazi Text", "MARKAZI_TEXT_OFL"),
@@ -189,7 +204,7 @@ struct SourceDetailView: View {
                     }
                     ForEach(Array(source.links.enumerated()), id: \.offset) { _, link in
                         Link(destination: link.url) {
-                            Label(link.title, systemImage: "arrow.up.left")
+                            Label(link.title, systemImage: "arrow.up.forward")
                                 .font(.footnote.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -204,7 +219,7 @@ struct SourceDetailView: View {
 
                 ForEach(Array(source.licenses.enumerated()), id: \.offset) { _, license in
                     if source.licenses.count == 1 {
-                        Text("النص الأصلي للترخيص")
+                        Text(tr("النص الأصلي للترخيص"))
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(WaqarPalette.muted)
                             .padding(.horizontal, 4)

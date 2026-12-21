@@ -107,9 +107,12 @@ import androidx.compose.ui.zIndex
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.saudux.waqar.R
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
@@ -141,16 +144,16 @@ internal val NoticeKind.reminderIcon: ImageVector
 
 internal val NoticeKind.reminderLabel: String
     get() = when (this) {
-        NoticeKind.ADHAN -> "الأذان"
-        NoticeKind.BEFORE_PRAYER -> "قبل الصلاة"
-        NoticeKind.IQAMA -> "الإقامة"
-        NoticeKind.AFTER_PRAYER -> "أذكار بعد الصلاة"
-        NoticeKind.MORNING_ADHKAR -> "أذكار الصباح"
-        NoticeKind.EVENING_ADHKAR -> "أذكار المساء"
-        NoticeKind.DAILY_QURAN -> "الورد اليومي"
-        NoticeKind.LAST_THIRD -> "الثلث الأخير من الليل"
-        NoticeKind.FRIDAY -> "يوم الجمعة"
-        NoticeKind.IFTAR -> "الإفطار"
+        NoticeKind.ADHAN -> tr("الأذان")
+        NoticeKind.BEFORE_PRAYER -> tr("قبل الصلاة")
+        NoticeKind.IQAMA -> tr("الإقامة")
+        NoticeKind.AFTER_PRAYER -> tr("أذكار بعد الصلاة")
+        NoticeKind.MORNING_ADHKAR -> tr("أذكار الصباح")
+        NoticeKind.EVENING_ADHKAR -> tr("أذكار المساء")
+        NoticeKind.DAILY_QURAN -> tr("الورد اليومي")
+        NoticeKind.LAST_THIRD -> tr("الثلث الأخير من الليل")
+        NoticeKind.FRIDAY -> tr("يوم الجمعة")
+        NoticeKind.IFTAR -> tr("الإفطار")
     }
 
 // Words
@@ -158,36 +161,31 @@ internal val NoticeKind.reminderLabel: String
 internal object ReminderWords {
     /** «الخميس، 26 نوفمبر» */
     fun date(at: Instant, zone: ZoneId): String =
-        HijriDay(at.atZone(zone).toLocalDate()).let { "${it.weekday}، ${it.date.dayOfMonth} ${it.gregorianMonth}" }
+        HijriDay(at.atZone(zone).toLocalDate()).let { tr("{}، {} {}", it.weekday, it.date.dayOfMonth, it.gregorianMonth) }
 
     /** The word beside the minutes: «دقيقة واحدة»، «دقيقتين»، «5 دقائق»، «15 دقيقة». */
-    fun minutesUnit(value: Int): String = when (value) {
-        0 -> ""
-        1 -> "دقيقة واحدة"
-        2 -> "دقيقتين"
-        in 3..10 -> "دقائق"
-        else -> "دقيقة"
-    }
-
-    private fun minutesWord(value: Int): String = when (value) {
-        1 -> "دقيقة"
-        2 -> "دقيقتين"
-        in 3..10 -> "$value دقائق"
-        else -> "$value دقيقة"
+    fun minutesUnit(value: Int): String = when {
+        value == 0 -> ""
+        !Words.isArabic -> Arabic.unit(value, "دقيقة", "دقائق")
+        value <= 2 -> Arabic.count(value, "دقيقة", "دقيقتين", "دقائق")
+        else -> Arabic.unit(value, "دقيقة", "دقائق")
     }
 
     /** A span after «قبل … / بعد …»: «بساعة و8 دقائق»، «بساعتين»، «بـ 3 ساعات و58 دقيقة»، «بـ 49 دقيقة». */
     fun by(minutes: Int): String {
         val hours = minutes / 60
-        val rest = if (minutes % 60 == 0) "" else minutesWord(minutes % 60)
+        if (!Words.isArabic) return listOf(
+            hours to Arabic.count(hours, "ساعة", "ساعتين", "ساعات"), minutes % 60 to Arabic.count(minutes % 60, "دقيقة", "دقيقتين", "دقائق"),
+        ).filter { it.first > 0 }.ifEmpty { listOf(0 to Arabic.count(0, "دقيقة", "دقيقتين", "دقائق")) }.joinToString(tr(" و")) { it.second }
+        val rest = if (minutes % 60 == 0) "" else Arabic.count(minutes % 60, "دقيقة", "دقيقتين", "دقائق", one = "دقيقة")
         val hourText = when (hours) {
-            0 -> return "بـ $rest"
-            1 -> "بساعة"
-            2 -> "بساعتين"
-            in 3..10 -> "بـ $hours ساعات"
-            else -> "بـ $hours ساعة"
+            0 -> return tr("بـ {}", rest)
+            1 -> tr("بساعة")
+            2 -> tr("بساعتين")
+            in 3..10 -> tr("بـ {} ساعات", hours)
+            else -> tr("بـ {} ساعة", hours)
         }
-        return if (rest.isEmpty()) hourText else "$hourText و$rest"
+        return if (rest.isEmpty()) hourText else tr("{} و{}", hourText, rest)
     }
 
     /** «اليوم» / «غدًا»; [tonight] says «الليلة» for a time after midnight that belongs to this night. */
@@ -195,9 +193,9 @@ internal object ReminderWords {
         val today = Instant.now().atZone(zone).toLocalDate()
         val day = at.atZone(zone).toLocalDate()
         return when {
-            tonight && Duration.between(Instant.now(), at) < Duration.ofHours(18) -> "الليلة"
-            day == today -> "اليوم"
-            day == today.plusDays(1) -> "غدًا"
+            tonight && Duration.between(Instant.now(), at) < Duration.ofHours(18) -> tr("الليلة")
+            day == today -> tr("اليوم")
+            day == today.plusDays(1) -> tr("غدًا")
             else -> ""
         }
     }
@@ -240,7 +238,7 @@ internal fun ReminderSheetColumn(title: String, subtitle: String, close: () -> U
             }
             IconButton(close) {
                 Box(Modifier.size(36.dp).background(Horizon.chip, CircleShape), Alignment.Center) {
-                    Icon(Icons.Rounded.Close, "إغلاق", Modifier.size(18.dp), tint = WaqarPalette.ink)
+                    Icon(Icons.Rounded.Close, tr("إغلاق"), Modifier.size(18.dp), tint = WaqarPalette.ink)
                 }
             }
         }
@@ -308,7 +306,7 @@ internal fun ReminderSaveButton(isOn: Boolean, time: String?, save: () -> Unit) 
             .clickable(role = Role.Button, onClick = save).testTag("notice.save").heightIn(min = 54.dp).padding(horizontal = 12.dp),
         Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {
-        Text(if (isOn) "حفظ التذكير" else "حفظ", style = Type.body.semibold(), color = Horizon.onAccent)
+        Text(if (isOn) tr("حفظ التذكير") else tr("حفظ"), style = Type.body.semibold(), color = Horizon.onAccent)
         if (isOn && time != null) Text("· $time", style = Type.body, color = Horizon.onAccent.copy(alpha = 0.85f))
     }
 
@@ -350,7 +348,7 @@ private val beadSpacing = 16.dp
 @Composable
 internal fun BeadRuler(
     state: BeadState, majorEvery: Int, name: String, modifier: Modifier = Modifier,
-    label: (Int) -> String? = { if (it % majorEvery == 0) "$it" else null }, spoken: (Int) -> String = { "$it دقيقة" },
+    label: (Int) -> String? = { if (it % majorEvery == 0) "$it" else null }, spoken: (Int) -> String = { tr("{} دقيقة", it) },
 ) {
     val view = LocalView.current
     val click = rememberBeadClick()

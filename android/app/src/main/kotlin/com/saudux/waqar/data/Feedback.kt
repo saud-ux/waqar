@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.pm.PackageInfoCompat
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.waqar
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -32,9 +33,12 @@ import kotlinx.serialization.json.contentOrNull
 /** Supabase publishable key, meant to ship in clients. With it the table accepts inserts only. */
 internal const val PUBLISHABLE_KEY = "sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo"
 
-enum class FeedbackKind(val id: String, val title: String, val placeholder: String) {
+enum class FeedbackKind(val id: String, private val arabic: String, private val hint: String) {
     SUGGESTION("suggestion", "اقتراح", "عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…"),
-    PROBLEM("problem", "مشكلة", "ماذا حدث؟ وفي أي صفحة؟"),
+    PROBLEM("problem", "مشكلة", "ماذا حدث؟ وفي أي صفحة؟");
+
+    val title get() = tr(arabic)
+    val placeholder get() = tr(hint)
 }
 
 /**
@@ -64,11 +68,13 @@ data class FeedbackNote(
 
 /** [step] is the place on «وصلت ← قيد المعالجة ← تمت»; null for a note the owner set aside. */
 @Serializable
-enum class FeedbackStatus(val id: String, val title: String, val step: Int?) {
+enum class FeedbackStatus(val id: String, private val arabic: String, val step: Int?) {
     @SerialName("new") NEW("new", "وصلت", 0),
     @SerialName("in_progress") IN_PROGRESS("in_progress", "قيد المعالجة", 1),
     @SerialName("done") DONE("done", "تمت", 2),
-    @SerialName("ignored") IGNORED("ignored", "اطّلعنا عليها", null),
+    @SerialName("ignored") IGNORED("ignored", "اطّلعنا عليها", null);
+
+    val title get() = tr(arabic)
 }
 
 /** A note sent from this phone. A status or a reply the sender has not seen yet marks it «جديد». */

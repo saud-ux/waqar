@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.adhkar
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.rememberScrollState
@@ -37,9 +39,14 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.AdhkarItem
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrPresentation
+import com.saudux.waqar.core.DhikrMessage
 import com.saudux.waqar.core.ShareContent
+import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
+import com.saudux.waqar.ui.Screen
+import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.StatusBadge
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -61,6 +68,7 @@ fun AdhkarScreen() {
     LaunchedEffect(Unit) { state.refresh(opened = true) }
     LaunchedEffect(app.session.clock) { state.refresh() }
     LaunchedEffect(router.adhkarSection) { router.adhkarSection?.let { router.adhkarSection = null; state.open(it) } }
+    LaunchedEffect(router.adhkarDhikr) { router.adhkarDhikr?.let { router.adhkarDhikr = null; state.openDhikr(it) } }
 
     val section = state.section
     val afterPrayer = section == AdhkarSection.AFTER_PRAYER
@@ -80,15 +88,42 @@ fun AdhkarScreen() {
             else app.library.quran?.let { ShareContent.item(shown, section, it) }
         }
         LaunchedEffect(share) { router.adhkarShareItem = share }
+        // D230: a link moves the open list to its dhikr.
+        LaunchedEffect(state.jump) {
+            val at = items.indexOfFirst { it.id == state.received }
+            if (state.jump > 0 && at >= 0 && at != pager.currentPage) pager.scrollToPage(at)
+        }
+        // «شارك الذكر» (D230): the words as this page shows them, and the same card as «شارك هذا الذكر» had.
+        val toShare = remember(shown, stage, state.prayer) {
+            shown?.let { item ->
+                val count = when {
+                    stage != null -> DhikrPresentation.istighfarStep(state.count(item)).target
+                    state.usesOneWhenTired(item) -> item.repeatCount
+                    else -> state.target(item)
+                }
+                DhikrMessage.words(item, section, app.library.quran, stage)?.let { words ->
+                    DhikrToShare(item.id, words, count, section.title, DhikrMessage.sourceLine(item), share)
+                }
+            }
+        }
+        if (router.showsDhikrShare) {
+            if (toShare == null) LaunchedEffect(Unit) { router.showsDhikrShare = false }
+            else DhikrShareSheet(toShare, onDismiss = { router.showsDhikrShare = false }) { card ->
+                router.showsDhikrShare = false
+                // On this tab, so back comes home to the same dhikr.
+                router.push(Screen.Share(ShareKind.DHIKR, card))
+            }
+        }
 
         Column(Modifier.fillMaxSize().background(Horizon.page).statusBarsPadding()) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                    Text("الأذكار", Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink, maxLines = 1)
+                    Text(tr("الأذكار"), Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink, maxLines = 1)
                     Box(Modifier.weight(1f), Alignment.CenterEnd) { SectionPicker(section, state::select) }
                 }
                 if (afterPrayer) { AfterPrayerStatus(state); AfterPrayerPicker(prayer, state::choosePrayer) }
                 if (items.isNotEmpty()) ProgressRow(state, items, pager.targetPage)
+                AnimatedVisibility(shown != null && state.received == shown.id, Modifier.align(Alignment.CenterHorizontally)) { ReceivedPill() }
             }
             when {
                 afterPrayer && prayer == null -> AfterPrayerPrompt()
@@ -126,11 +161,18 @@ private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState
 private fun AfterPrayerPrompt() = Column(Modifier.verticalScroll(rememberScrollState())) {
     Column(Modifier.padding(16.dp).fillMaxWidth().horizonCard().padding(24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
         Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(38.dp), tint = Horizon.accent)
-        Text("بعد أي صلاة؟", style = Type.title3.bold(), color = Horizon.ink)
-        Text("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت.",
+        Text(tr("بعد أي صلاة؟"), style = Type.title3.bold(), color = Horizon.ink)
+        Text(tr("لم تتوفر مواقيت صلاة موثوقة لهذا الموقع. اختر الصلاة من الأعلى لعرض أذكارها، أو حدّد مدينتك من إعدادات المواقيت."),
             style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
     }
 }
+
+/** D230: on the dhikr a shared link opened (design 51, «عنده وقار»). */
+@Composable
+private fun ReceivedPill() = Text(
+    tr("وصلك هذا الذكر"), Modifier.background(adaptive(0xE3ECDD, 0x22382A), CircleShape).padding(horizontal = 16.dp, vertical = 5.dp),
+    style = Type.subheadline.bold(), color = Horizon.accent,
+)
 
 /** Shown only when a section has nothing that passes the gate, e.g. the Quran text is missing. */
 @Composable
@@ -139,8 +181,8 @@ private fun GateCard(section: AdhkarSection) =
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Icon(section.symbol, null, Modifier.size(22.dp), tint = Horizon.ink)
             Text(section.title, Modifier.weight(1f), style = Type.title3.bold(), color = Horizon.ink)
-            StatusBadge("غير متاحة")
+            StatusBadge(tr("غير متاحة"))
         }
-        Text("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض.",
+        Text(tr("تعذّر عرض أذكار هذا القسم الآن. الأذكار التي فيها آيات تُعرض من نص المصحف الرسمي، فإن لم يكن متاحًا لا تُعرض."),
             style = Type.subheadline, color = Horizon.muted)
     }

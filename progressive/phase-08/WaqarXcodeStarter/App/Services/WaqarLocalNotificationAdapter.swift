@@ -5,6 +5,7 @@
 import Foundation
 import UserNotifications
 import WaqarPrayerCore
+import WaqarWords
 
 /// The sound of the adhan notice (D60). Each recording is a clip of at most 30 seconds, pinned by
 /// checksum in config/WAQAR_CONTENT_SOURCES.json; no other recording may be offered here.
@@ -18,6 +19,9 @@ public enum WaqarAdhanSound: String, CaseIterable, Sendable {
 
     public static let fallback = WaqarAdhanSound.first
 
+    /// Its name in the language on screen.
+    public var title: String { tr(arabicName) }
+
     public var arabicName: String {
         switch self {
         case .first: return "الأذان الأول"
@@ -28,9 +32,9 @@ public enum WaqarAdhanSound: String, CaseIterable, Sendable {
 
     public var arabicDetail: String {
         switch self {
-        case .first: return "مقطع من أول الأذان، نحو 24 ثانية"
-        case .second: return "مقطع من أول الأذان، نحو 21 ثانية"
-        case .system: return "بدون أذان"
+        case .first: return tr("مقطع من أول الأذان، نحو 24 ثانية")
+        case .second: return tr("مقطع من أول الأذان، نحو 21 ثانية")
+        case .system: return tr("بدون أذان")
         }
     }
 

@@ -41,6 +41,7 @@ import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.QuranPassage
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -88,7 +89,7 @@ private fun DhikrContent(state: AdhkarState, item: AdhkarItem, index: Int, scale
     @Composable fun Note(text: String, style: TextStyle = Type.footnote, color: Color = Horizon.muted) = Text(text, style = style.scaled(scale), color = color)
 
     // Only a Quran passage has a caption: other titles are the dhikr's first words.
-    if (item.quranRef != null || item.segments.orEmpty().any { it.quran != null }) Note(DhikrPresentation.title(item, section))
+    if (item.quranRef != null || item.segments.orEmpty().any { it.quran != null }) Note(tr(DhikrPresentation.title(item, section)))
     if (index == 0 && (section == AdhkarSection.MORNING || section == AdhkarSection.EVENING)) {
         Note("الحمد لله وحده، والصلاة والسلام على من لا نبي بعده", Type.subheadline)
     }
@@ -100,17 +101,17 @@ private fun DhikrContent(state: AdhkarState, item: AdhkarItem, index: Int, scale
         }
     } else DhikrWords(item, section, scale)
     if (DhikrPresentation.permitsOneWhenTired(item.id)) Column(verticalArrangement = Arrangement.spacedBy(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Note("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.")
-        if (state.usesOneWhenTired(item)) Note("اخترت مرة واحدة لهذا اليوم", Type.caption, Horizon.accent)
+        Note(tr("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل."))
+        if (state.usesOneWhenTired(item)) Note(tr("اخترت مرة واحدة لهذا اليوم"), Type.caption, Horizon.accent)
         else if (state.count(item) <= 1) Box(
             Modifier.clip(CircleShape).background(Horizon.accent.copy(alpha = 0.15f)).clickable(role = Role.Button) { state.chooseOneWhenTired(item) }
                 .heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 6.dp),
             Alignment.Center,
-        ) { Text("الاكتفاء بمرة عند الكسل", style = Type.body, color = Horizon.accent, textAlign = TextAlign.Center) }
+        ) { Text(tr("الاكتفاء بمرة عند الكسل"), style = Type.body, color = Horizon.accent, textAlign = TextAlign.Center) }
     }
     if (item.id == "AFTER_PRAYER_H70" && prayer != null) Note(
-        if (prayer == Prayer.FAJR || prayer == Prayer.MAGHRIB) "سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد ${prayer.arabicName}."
-        else "سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد ${prayer.arabicName}.",
+        if (prayer == Prayer.FAJR || prayer == Prayer.MAGHRIB) tr("سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد {}.", prayer.title)
+        else tr("سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد {}.", prayer.title),
     )
     DhikrPresentation.usageNote(item.id)?.let { Note(it) }
 }
@@ -129,7 +130,7 @@ private fun DhikrWords(item: AdhkarItem, section: AdhkarSection, scale: Float) =
         }
         if (item.id == "SLEEP_H99") {
             // The source's own words here describe the method; they are not said aloud.
-            Text("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.",
+            Text(tr("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات."),
                 style = Type.footnote.scaled(scale), color = Horizon.muted)
             item.segments.orEmpty().mapNotNull { it.quran }.forEach {
                 Text("بسم الله الرحمن الرحيم", style = Type.subheadline.scaled(scale), color = Horizon.ink)
@@ -165,7 +166,7 @@ internal fun ClosingPage(state: AdhkarState, items: List<AdhkarItem>) = Column(
 ) {
     val done = items.all { state.isDone(it) }
     Icon(if (done) Icons.Rounded.Verified else Icons.Rounded.SportsScore, null, Modifier.padding(top = 24.dp, bottom = 16.dp).size(44.dp), tint = Horizon.accent)
-    Text(if (done) "أتممت ${state.section.title}، تقبّل الله منك." else "وصلت إلى آخر ${state.section.title}.",
+    Text(if (done) tr("أتممت {}، تقبّل الله منك.", state.section.title) else tr("وصلت إلى آخر {}.", state.section.title),
         style = Type.title3.bold(), color = Horizon.ink, textAlign = TextAlign.Center)
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         DailyBoard(state)
@@ -175,7 +176,7 @@ internal fun ClosingPage(state: AdhkarState, items: List<AdhkarItem>) = Column(
                     .heightIn(min = 46.dp).padding(horizontal = 18.dp),
                 Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
             ) {
-                Text("تابع: ${next.title}", style = Type.subheadline.bold(), color = Horizon.onAccent)
+                Text(tr("تابع: {}", next.title), style = Type.subheadline.bold(), color = Horizon.onAccent)
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(18.dp), tint = Horizon.onAccent)
             }
         }
@@ -184,14 +185,14 @@ internal fun ClosingPage(state: AdhkarState, items: List<AdhkarItem>) = Column(
 
 @Composable
 private fun DailyBoard(state: AdhkarState) = Column(Modifier.fillMaxWidth().horizonCard(20.dp).padding(16.dp)) {
-    Text("أذكارك اليوم", Modifier.padding(bottom = 10.dp), style = Type.subheadline.bold(), color = Horizon.ink)
+    Text(tr("أذكارك اليوم"), Modifier.padding(bottom = 10.dp), style = Type.subheadline.bold(), color = Horizon.ink)
     state.board.forEachIndexed { index, section ->
         if (index > 0) HorizontalDivider(Modifier.padding(vertical = 9.dp), color = Horizon.track)
         val (done, total) = state.progress(section)
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(if (done >= total) Horizon.accent else if (done > 0) Horizon.gold else Horizon.track, CircleShape))
             Text(section.title, Modifier.weight(1f), style = Type.subheadline, color = if (done == 0) Horizon.muted else Horizon.ink)
-            Text(if (done >= total) "اكتملت ✓" else if (done == 0) "لم تبدأ" else "$done من $total", style = Type.caption, color = Horizon.muted)
+            Text(if (done >= total) tr("اكتملت ✓") else if (done == 0) tr("لم تبدأ") else tr("{} من {}", done, total), style = Type.caption, color = Horizon.muted)
         }
     }
 }

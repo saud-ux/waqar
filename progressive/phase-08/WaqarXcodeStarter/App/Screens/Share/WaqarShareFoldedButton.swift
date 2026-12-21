@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreImage
+import WaqarWords
 
 /// D172 (owner, 2026-11-30, «د٢» in the colour of the card): once the card has scrolled out of
 /// sight, the share buttons fold into one «مشاركة» button. On iOS 26.1 and later it is the system
@@ -90,7 +91,7 @@ struct WaqarShareFoldedLabel: View {
             Image(systemName: "square.and.arrow.up")
                 .font(.footnote.weight(.semibold))
                 .accessibilityHidden(true)
-            Text("مشاركة")
+            Text(tr("مشاركة"))
                 .font(.subheadline.weight(.bold))
             Text(card.title)
                 .font(.caption)
@@ -117,8 +118,8 @@ struct WaqarShareFloatingButton: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("مشاركة البطاقة")
-        .accessibilityHint("يفتح أزرار المشاركة")
+        .accessibilityLabel(tr("مشاركة البطاقة"))
+        .accessibilityHint(tr("يفتح أزرار المشاركة"))
         .accessibilityIdentifier("share.folded")
     }
 }

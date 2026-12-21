@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -94,17 +96,17 @@ fun QiblaScreen() {
     LaunchedEffect(aligned) { if (aligned) haptics.success() }
 
     val title = when {
-        bearing == null -> "حدّد موقعك لتحديد القبلة"
-        aligned -> "أنت الآن باتجاه القبلة"
-        deviation == null -> "تم حساب اتجاه القبلة"
-        deviation > 0 -> "الكعبة إلى يمينك"
-        else -> "الكعبة إلى يسارك"
+        bearing == null -> tr("حدّد موقعك لتحديد القبلة")
+        aligned -> tr("أنت الآن باتجاه القبلة")
+        deviation == null -> tr("تم حساب اتجاه القبلة")
+        deviation > 0 -> tr("الكعبة إلى يمينك")
+        else -> tr("الكعبة إلى يسارك")
     }
     // Nothing is shown while the live guidance works (D81, D84).
     val guidance = when {
-        bearing == null -> "اختر مدينتك أو فعّل الموقع من إعدادات الصلاة."
-        !compass.isAvailable -> "حساس الاتجاه غير متاح. الزاوية محسوبة من المدينة، وليست توجيهًا حيًا."
-        heading == null -> "للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة."
+        bearing == null -> tr("اختر مدينتك أو فعّل الموقع من إعدادات الصلاة.")
+        !compass.isAvailable -> tr("حساس الاتجاه غير متاح. الزاوية محسوبة من المدينة، وليست توجيهًا حيًا.")
+        heading == null -> tr("للمحاذاة الحية أبعد الهاتف عن المعادن وحرّكه بهدوء للمعايرة.")
         else -> null
     }
 
@@ -121,9 +123,9 @@ fun QiblaScreen() {
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
             val degrees = bearing?.roundToInt()
-            Fact("اتجاه القبلة", if (degrees == null) "—°" else "\u2066$degrees°\u2069", hex(0x3F8A63), hex(0x1F4A35), Modifier.weight(1f),
-                spoken = degrees?.let { "زاوية اتجاه القبلة، $it درجة من الشمال الحقيقي" })
-            Fact("المسافة إلى مكة", point?.let { distance(it.distanceMeters(QiblaMath.kaaba) / 1000) } ?: "—", hex(0xD6A954), hex(0xA5742C), Modifier.weight(1f))
+            Fact(tr("اتجاه القبلة"), if (degrees == null) "—°" else "\u2066$degrees°\u2069", hex(0x3F8A63), hex(0x1F4A35), Modifier.weight(1f),
+                spoken = degrees?.let { tr("زاوية اتجاه القبلة، {} درجة من الشمال الحقيقي", it) })
+            Fact(tr("المسافة إلى مكة"), point?.let { distance(it.distanceMeters(QiblaMath.kaaba) / 1000) } ?: "—", hex(0xD6A954), hex(0xA5742C), Modifier.weight(1f))
         }
         if (guidance != null) Guidance(guidance)
         if (point == null) Row(
@@ -132,29 +134,29 @@ fun QiblaScreen() {
             Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.NearMe, null, Modifier.size(18.dp), tint = Horizon.onAccent)
-            Text("اختيار المدينة", style = Type.subheadline.semibold(), color = Horizon.onAccent)
+            Text(tr("اختيار المدينة"), style = Type.subheadline.semibold(), color = Horizon.onAccent)
         }
     }
 }
 
 /** Whole kilometres, and whole tens from 100 km on. */
-internal fun distance(km: Double): String = "${if (km >= 100) (km / 10).roundToInt() * 10 else km.roundToInt()} كم"
+internal fun distance(km: Double): String = tr("{} كم", if (km >= 100) (km / 10).roundToInt() * 10 else km.roundToInt())
 
 /** Title and city; on the other side, how far to turn while not aligned. */
 @Composable
 private fun Header(city: String?, turn: Double?) = Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-        Text("القبلة", Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
+        Text(tr("القبلة"), Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.NearMe, null, Modifier.size(16.dp), tint = Horizon.muted)
-            Text(city ?: "الموقع غير محدد", style = Type.subheadline, color = Horizon.muted)
+            Text(city ?: tr("الموقع غير محدد"), style = Type.subheadline, color = Horizon.muted)
         }
     }
     // The arrow is a real direction: never mirrored.
     if (turn != null) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.background(Horizon.goldSoft, CircleShape).heightIn(min = 36.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
             Icon(if (turn > 0) Icons.Rounded.TurnRight else Icons.Rounded.TurnLeft, null, Modifier.size(18.dp), tint = Horizon.goldInk)
-            Text((if (turn > 0) "استدر يمينًا " else "استدر يسارًا ") + "\u2066${abs(turn).roundToInt()}°\u2069", style = Type.footnote.bold(), color = Horizon.goldInk)
+            Text("\u2066${abs(turn).roundToInt()}°\u2069".let { if (turn > 0) tr("استدر يمينًا {}", it) else tr("استدر يسارًا {}", it) }, style = Type.footnote.bold(), color = Horizon.goldInk)
         }
     }
 }
@@ -169,7 +171,7 @@ private fun Fact(title: String, value: String, top: Color, bottom: Color, modifi
     ) {
         Box(Modifier.offset((-22).dp, (-28).dp).size(70.dp).background(Color.White.copy(alpha = 0.14f), CircleShape))
         Column(Modifier.heightIn(min = 88.dp).padding(horizontal = 14.dp, vertical = 10.dp).align(Alignment.CenterStart), Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
-            Text(value, style = Type.time(26).copy(textDirection = TextDirection.Rtl), color = Color.White)
+            Text(value, style = Type.time(26).copy(textDirection = if (Words.language.isRtl) TextDirection.Rtl else TextDirection.Ltr), color = Color.White)
             Text(title, style = Type.caption, color = Color.White.copy(alpha = 0.9f))
         }
     }

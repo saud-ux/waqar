@@ -1,5 +1,8 @@
 package com.saudux.waqar.ui.quran
 
+import android.graphics.Paint
+import android.graphics.Rect
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,28 +13,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,143 +45,172 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.SurahInfo
 import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.WaqarPalette
+import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarTopBar
+import com.saudux.waqar.ui.adaptive
+import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.listening.plainName
+import com.saudux.waqar.ui.listening.searchable
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
-/** Surahs and juz, all from the official database's own data. */
+/** The index as a page of its own, with the field ready: the reader's «بحث». */
 @Composable
-fun QuranIndexScreen() = QuranPage("فهرس المصحف") { quran ->
+fun QuranSearchScreen() = Column(Modifier.fillMaxSize().background(Horizon.page)) {
     val router = LocalRouter.current
-    var mode by rememberSaveable { mutableIntStateOf(0) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding) {
-        item { Segments(listOf("السور" to null, "الأجزاء" to null), mode) { mode = it } }
-        item { ListTitle(if (mode == 0) "السور" else "الأجزاء") }
-        if (mode == 0) itemsIndexed(quran.surahs) { index, surah ->
-            ListRow(index, quran.surahs.size, { router.push(Screen.Reader(surah.firstPage, VerseKey(surah.number, 1))) }) {
-                Box(Modifier.widthIn(min = 34.dp).heightIn(min = 34.dp).background(WaqarPalette.sageSoft, CircleShape), Alignment.Center) {
-                    Text("${surah.number}", Modifier.padding(horizontal = 6.dp), style = Type.subheadline.semibold().copy(fontFeatureSettings = "tnum"), color = WaqarPalette.ink)
-                }
-                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                    Text(surah.title, style = mushafStyle(22f), color = WaqarPalette.ink)
-                    Text("${Arabic.ayahs(surah.ayahCount)} · الصفحة ${surah.firstPage}", style = Type.caption, color = WaqarPalette.muted)
-                }
+    WaqarTopBar(tr("الفهرس"), tint = Horizon.ink)
+    LocalContext.current.waqar.library.quran?.let { QuranFinder(it, startsTyping = true, Modifier.weight(1f)) { to -> router.push(to) } }
+}
+
+private const val MOST_VERSES = 50
+
+/**
+ * «الفهرس» and the search in one (owner, 2026-12-20): the surahs and the juz, and with a word in the field the page, the
+ * surahs and the verses that match. All from the official database; a result shows its text untouched.
+ */
+@Composable
+fun QuranFinder(quran: QuranStore, startsTyping: Boolean, modifier: Modifier = Modifier, onOpen: (Screen.Reader) -> Unit) {
+    val focus = LocalFocusManager.current
+    val field = remember { FocusRequester() }
+    var query by rememberSaveable { mutableStateOf("") }
+    var showsJuz by rememberSaveable { mutableStateOf(false) }
+    val text = query.trim()
+    val number = text.toIntOrNull()
+    val surahs = remember(text) { if (number != null) emptyList() else quran.surahs.filter { it.matches(text) } }
+    val verses = remember(text) { if (number == null && text.length >= 2) quran.search(text, MOST_VERSES) else emptyList() }
+    val list = rememberLazyListState()
+    // A new word or the other list starts at its top; coming back from a page does not.
+    var shown by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(text, showsJuz) { "$showsJuz $text".let { if (shown.isNotEmpty() && shown != it) list.scrollToItem(0); shown = it } }
+    var didFocus by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { if (startsTyping && !didFocus) { didFocus = true; field.requestFocus() } }
+
+    // D234: in English each verse found has its meaning under it.
+    val meanings = rememberMeanings()
+    fun openPage(page: Int) = onOpen(Screen.Reader(page, quran.page(page).first().key))
+    fun name(surah: Int) = quran.surah(surah)?.plainName.orEmpty()
+
+    Column(modifier.fillMaxWidth()) {
+        Field(query, Modifier.padding(horizontal = 18.dp, vertical = 6.dp).focusRequester(field), { focus.clearFocus() }) { query = it }
+        if (text.isEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
+            Choice(tr("السور"), !showsJuz) { showsJuz = false }
+            Choice(tr("الأجزاء"), showsJuz) { showsJuz = true }
+        }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().imePadding(), list, PaddingValues(start = 18.dp, end = 18.dp, bottom = 28.dp)) {
+            if (text.isEmpty() && showsJuz) items(quran.juzStarts) { juz ->
+                NumberedRow(juz.juz, tr("الجزء {}", juz.juz), tr("{} · الصفحة {}", name(juz.key.surah), juz.page)) { onOpen(Screen.Reader(juz.page, juz.key)) }
             }
-        } else itemsIndexed(quran.juzStarts) { index, juz ->
-            ListRow(index, quran.juzStarts.size, { router.push(Screen.Reader(juz.page, juz.key)) }) {
-                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                    Text("الجزء ${juz.juz}", style = Type.headline, color = WaqarPalette.ink)
-                    Text("يبدأ من ${quran.surahTitle(juz.key.surah)} الآية ${juz.key.ayah} · الصفحة ${juz.page}", style = Type.caption, color = WaqarPalette.muted)
+            else {
+                if (number != null && number in 1..604) item {
+                    NumberedRow(number, tr("الصفحة {}", number), tr("{} · الجزء {}", name(quran.page(number).first().key.surah), quran.juzForPage(number))) { openPage(number) }
+                }
+                items(surahs) { surah ->
+                    NumberedRow(surah.number, surah.plainName, tr("{} · الصفحة {}", Arabic.ayahs(surah.ayahCount), surah.firstPage)) { onOpen(Screen.Reader(surah.firstPage, VerseKey(surah.number, 1))) }
+                }
+                if (verses.isNotEmpty()) item {
+                    Text(if (verses.size == MOST_VERSES) tr("أول {} نتيجة", MOST_VERSES) else tr("النتائج: {}", verses.size),
+                        Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp).semantics { heading() }, style = Type.footnote.semibold(), color = Horizon.goldInk)
+                }
+                items(verses, key = { "${it.key.surah}:${it.key.ayah}" }) { verse ->
+                    Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(Screen.Reader(verse.page, verse.key)) }.padding(horizontal = 4.dp, vertical = 12.dp), Arrangement.spacedBy(6.dp)) {
+                        VersePreview(verse, mushafStyle(21f), Horizon.ink)
+                        meanings?.meaning(verse.key)?.let { MeaningPreview(it, Horizon.muted) }
+                        Text(tr("{} · الآية {} · الصفحة {}", name(verse.key.surah), verse.key.ayah, verse.page), style = Type.caption, color = Horizon.muted)
+                    }
+                    HorizontalDivider(color = Horizon.track)
+                }
+                if (text.isNotEmpty() && surahs.isEmpty() && verses.isEmpty() && number !in 1..604) item {
+                    Text(tr("لا توجد نتائج مطابقة."), Modifier.fillMaxWidth().padding(vertical = 36.dp), style = Type.body, color = Horizon.muted, textAlign = TextAlign.Center)
                 }
             }
         }
     }
 }
 
-/** Offline search in the separate index without marks; the results show the official text untouched. */
+private operator fun IntRange.contains(value: Int?) = value != null && value >= first && value <= last
+
+private fun SurahInfo.matches(text: String): Boolean {
+    val wanted = searchable(text.removePrefix("سورة ").trim())
+    return wanted.isEmpty() || wanted in searchable(name) || wanted in shownName.lowercase()
+}
+
 @Composable
-fun QuranSearchScreen() = QuranPage("البحث في القرآن") { quran ->
-    val router = LocalRouter.current
-    val focus = LocalFocusManager.current
-    var query by rememberSaveable { mutableStateOf("") }
-    val text = query.trim()
-    val results = remember(text) { if (text.length >= 2) quran.search(text) else emptyList() }
-    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = listPadding) {
-        item {
-            val none = Color.Transparent
-            // The font's low dots need more than its own line height, or the field cuts them.
-            val style = Type.body.copy(textDirection = TextDirection.Rtl, lineHeight = 1.8.em,
-                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
-            TextField(query, { query = it }, Modifier.fillMaxWidth(), textStyle = style.copy(color = WaqarPalette.ink), singleLine = true,
-                placeholder = { Text("ابحث بكلمات من الآية", style = style, color = WaqarPalette.muted) }, shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() },
-                colors = TextFieldDefaults.colors(focusedContainerColor = WaqarPalette.cream, unfocusedContainerColor = WaqarPalette.cream,
-                    focusedIndicatorColor = none, unfocusedIndicatorColor = none, cursorColor = Horizon.accent))
-        }
-        item {
-            Text("البحث يتجاهل التشكيل في فهرس منفصل، ويعرض النص الأصلي دون تعديل.", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                style = Type.footnote, color = WaqarPalette.muted)
-        }
-        if (text.length < 2) return@LazyColumn
-        item { ListTitle("النتائج: ${results.size}") }
-        if (results.isEmpty()) item { ListRow(0, 1, null) { Text("لا توجد نتائج مطابقة.", style = Type.body, color = WaqarPalette.muted) } }
-        itemsIndexed(results, key = { _, verse -> "${verse.key.surah}:${verse.key.ayah}" }) { index, verse ->
-            ListRow(index, results.size, { router.push(Screen.Reader(verse.page, verse.key)) }) {
-                Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
-                    VersePreview(verse, mushafStyle(22f), WaqarPalette.ink)
-                    Text("${quran.surahTitle(verse.key.surah)} · الآية ${verse.key.ayah} · الصفحة ${verse.page}", style = Type.caption, color = WaqarPalette.muted)
-                }
+private fun Field(query: String, modifier: Modifier, onDone: () -> Unit, onChange: (String) -> Unit) {
+    val none = Color.Transparent
+    val shape = RoundedCornerShape(17.dp)
+    val shade = Horizon.shadow.copy(alpha = 0.25f)
+    // The font's low dots need more than its own line height, or the field cuts them.
+    val style = Type.body.copy(lineHeight = 1.8.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
+    TextField(query, onChange, modifier.fillMaxWidth().shadow(4.dp, shape, ambientColor = shade, spotColor = shade),
+        textStyle = style.copy(color = Horizon.ink), singleLine = true, shape = shape,
+        placeholder = { Text(tr("سورة أو صفحة أو كلمة من آية"), style = style, color = Horizon.muted, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Horizon.muted) },
+        trailingIcon = if (query.isEmpty()) null else { { IconButton({ onChange("") }) { Icon(Icons.Rounded.Close, tr("مسح البحث"), tint = Horizon.muted) } } },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { onDone() },
+        colors = TextFieldDefaults.colors(focusedContainerColor = Horizon.card, unfocusedContainerColor = Horizon.card, focusedIndicatorColor = none, unfocusedIndicatorColor = none, cursorColor = Horizon.accent))
+}
+
+@Composable
+private fun RowScope.Choice(title: String, on: Boolean, onClick: () -> Unit) = Box(
+    Modifier.weight(1f).clip(CircleShape).background(if (on) Horizon.soft else Color.Transparent).selectable(on, role = Role.Tab, onClick = onClick).heightIn(min = 46.dp),
+    Alignment.Center,
+) { Text(title, style = Type.subheadline.bold(), color = if (on) Horizon.accent else Horizon.muted) }
+
+/** A row of the index, the juz and the bookmarks: its number in the mushaf's own verse mark (owner, 2026-12-20, look «ج»). */
+@Composable
+internal fun NumberedRow(number: Int, title: String, detail: String, modifier: Modifier = Modifier, hasLine: Boolean = true, onClick: () -> Unit) {
+    Column(modifier) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 66.dp).padding(horizontal = 4.dp, vertical = 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            VerseSeal(number)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = Type.body.bold(), color = Horizon.ink)
+                Text(detail, style = Type.footnote, color = Horizon.muted)
             }
         }
+        if (hasLine) HorizontalDivider(color = Horizon.track)
+    }
+}
+
+private val sealFace by lazy { WaqarFonts.mushafFace() }
+
+/** The official font joins the mark and the digits after it into one sign; it is placed by its own edges, so none of it is cut. */
+@Composable
+internal fun VerseSeal(number: Int) {
+    val color = adaptive(0x8A6224, 0xD9B56E)
+    val sign = remember(number) { "\u06DD" + "$number".map { '٠' + (it - '0') }.joinToString("") }
+    Canvas(Modifier.size(46.dp).clearAndSetSemantics {}) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = sealFace; textSize = 100f; this.color = color.toArgb() }
+        val edges = Rect().also { paint.getTextBounds(sign, 0, sign.length, it) }
+        if (edges.isEmpty) return@Canvas
+        val fit = minOf(size.width / edges.width(), size.height / edges.height())
+        paint.textSize = 100f * fit
+        drawContext.canvas.nativeCanvas.drawText(sign, size.width / 2 - edges.exactCenterX() * fit, size.height / 2 - edges.exactCenterY() * fit, paint)
     }
 }
 
 fun QuranStore.surahTitle(number: Int): String = surah(number)?.title.orEmpty()
-
-@Composable
-private fun QuranPage(title: String, content: @Composable (QuranStore) -> Unit) = Column(Modifier.fillMaxSize().background(WaqarPalette.ivory)) {
-    WaqarTopBar(title)
-    LocalContext.current.waqar.library.quran?.let { content(it) }
-}
-
-private val listPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp)
-
-@Composable
-private fun ListTitle(text: String) =
-    Text(text, Modifier.padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 6.dp).semantics { heading() }, style = Type.footnote.semibold(), color = WaqarPalette.muted)
-
-/** One row of an iOS-style grouped list: only the first and last rows have round corners. */
-@Composable
-private fun ListRow(index: Int, count: Int, onClick: (() -> Unit)?, content: @Composable RowScope.() -> Unit) {
-    val top = if (index == 0) 14.dp else 0.dp
-    val bottom = if (index == count - 1) 14.dp else 0.dp
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(top, top, bottom, bottom)).background(WaqarPalette.cream)) {
-        if (index > 0) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Horizon.track))
-        Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp),
-            Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            content()
-            if (onClick != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(20.dp), tint = WaqarPalette.muted)
-        }
-    }
-}
-
-/** A choice of one: the Quran tab's «التلاوات · القراءة» and the index's «السور · الأجزاء». */
-@Composable
-fun Segments(choices: List<Pair<String, ImageVector?>>, chosen: Int, onChoose: (Int) -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Row(Modifier.fillMaxWidth().shadow(4.dp, shape, ambientColor = Horizon.shadow.copy(alpha = 0.3f), spotColor = Horizon.shadow.copy(alpha = 0.3f)).background(Horizon.card, shape).padding(5.dp), Arrangement.spacedBy(4.dp)) {
-        choices.forEachIndexed { index, (title, icon) ->
-            val on = index == chosen
-            val tint = if (on) Horizon.onAccent else Horizon.ink
-            val inner = RoundedCornerShape(18.dp)
-            Row(
-                Modifier.weight(1f).clip(inner).background(if (on) Horizon.accent else Color.Transparent)
-                    .selectable(on, role = Role.Tab) { onChoose(index) }.heightIn(min = 42.dp).padding(horizontal = 6.dp),
-                Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
-            ) {
-                if (icon != null) Icon(icon, null, Modifier.size(18.dp), tint = tint)
-                Text(title, style = Type.subheadline.semibold(), color = tint)
-            }
-        }
-    }
-}

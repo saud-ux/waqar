@@ -90,6 +90,7 @@ import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.SurahInfo
 import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.hex
@@ -124,15 +125,15 @@ internal fun FullPlayer(modifier: Modifier = Modifier) {
         ) {
             Box(Modifier.size(36.dp, 5.dp).background(Horizon.onHero.copy(alpha = 0.4f), CircleShape))
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                Text(Reciter.of(track.reciter)?.arabicName.orEmpty(), style = Type.footnote.semibold(), color = Horizon.onHero.copy(alpha = 0.85f))
-                Text("رواية حفص عن عاصم", style = Type.footnote, color = Horizon.onHero.copy(alpha = 0.85f))
+                Text(Reciter.of(track.reciter)?.title.orEmpty(), style = Type.footnote.semibold(), color = Horizon.onHero.copy(alpha = 0.85f))
+                Text(tr("رواية حفص عن عاصم"), style = Type.footnote, color = Horizon.onHero.copy(alpha = 0.85f))
             }
             // Smaller when the verses follow the recitation, so they get the room.
             Arch(track.reciter, if (timing == null) 150.dp else 96.dp)
             if (surah != null) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(surah.title, style = Type.mushaf(28), color = Horizon.onHero, textAlign = TextAlign.Center)
-                    Text(surah.ayahCountText + " · من الصفحة ${surah.firstPage}", style = Type.caption, color = Horizon.onHero.copy(alpha = 0.8f))
+                    Text(surah.title, style = Type.surahName(28), color = Horizon.onHero, textAlign = TextAlign.Center)
+                    Text(tr("{} · من الصفحة {}", surah.ayahCountText, surah.firstPage), style = Type.caption, color = Horizon.onHero.copy(alpha = 0.8f))
                 }
                 if (timing != null) LiveVerses(surah, timing, Modifier.weight(1f)) else OpeningCard(surah, Modifier.weight(1f, fill = false))
             }
@@ -140,12 +141,12 @@ internal fun FullPlayer(modifier: Modifier = Modifier) {
             Controls(listening)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val repeat = listening.repeatOne
-                Pill(if (repeat) "تكرار السورة" else "تكرار", if (repeat) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, repeat,
-                    if (repeat) "إيقاف تكرار السورة" else "تكرار السورة") { listening.repeatOne = !repeat }
+                Pill(if (repeat) tr("تكرار السورة") else tr("تكرار"), if (repeat) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, repeat,
+                    if (repeat) tr("إيقاف تكرار السورة") else tr("تكرار السورة")) { listening.repeatOne = !repeat }
                 val sleep = listening.sleep
                 val on = sleep != SleepTimer.OFF
-                Pill(if (on) "يتوقف بعد " + sleep.label else "مؤقت", if (on) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime, on,
-                    "مؤقت الإيقاف", if (on) sleep.label else "متوقف") { listening.chooseSleep(sleep.next) }
+                Pill(if (on) tr("يتوقف بعد {}", sleep.label) else tr("مؤقت"), if (on) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime, on,
+                    tr("مؤقت الإيقاف"), if (on) sleep.label else tr("متوقف")) { listening.chooseSleep(sleep.next) }
             }
         }
     }
@@ -180,11 +181,11 @@ private fun Position(listening: Listening) {
     val light = Horizon.onHero
     val total = listening.duration
     if (listening.state == PlayState.FAILED || total <= 0) {
-        val name = Reciter.of(track.reciter)?.arabicName.orEmpty()
+        val name = Reciter.of(track.reciter)?.title.orEmpty()
         val status = when (listening.state) {
             PlayState.FAILED -> LOAD_FAILED
-            PlayState.LOADING -> "$name · جارٍ التحميل…"
-            PlayState.PAUSED -> "$name · متوقفة مؤقتًا"
+            PlayState.LOADING -> tr("{} · جارٍ التحميل…", name)
+            PlayState.PAUSED -> tr("{} · متوقفة مؤقتًا", name)
             else -> name
         }
         Text(status, style = Type.caption, color = light.copy(alpha = 0.8f), textAlign = TextAlign.Center)
@@ -195,7 +196,7 @@ private fun Position(listening: Listening) {
     val shown = dragged?.toDouble() ?: listening.position.coerceAtMost(total)
     Column {
         Slider(
-            shown.toFloat(), { dragged = it }, Modifier.height(32.dp).semantics { contentDescription = "موضع التلاوة"; stateDescription = clock(shown) },
+            shown.toFloat(), { dragged = it }, Modifier.height(32.dp).semantics { contentDescription = tr("موضع التلاوة"); stateDescription = clock(shown) },
             onValueChangeFinished = { dragged?.let { listening.seek(it.toDouble()) }; dragged = null },
             valueRange = 0f..total.toFloat(),
             thumb = { Box(Modifier.size(20.dp).shadow(3.dp, CircleShape).background(Color.White, CircleShape)) },
@@ -216,18 +217,18 @@ private fun Position(listening: Listening) {
 private fun Controls(listening: Listening) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val known = listening.duration > 0
-        ControlButton(Icons.Rounded.SkipPrevious, "السورة السابقة") { listening.step(-1) }
-        ControlButton(Icons.Rounded.Replay5, "رجوع ٥ ثوانٍ", known) { listening.seek(listening.position - 5) }
+        ControlButton(Icons.Rounded.SkipPrevious, tr("السورة السابقة")) { listening.step(-1) }
+        ControlButton(Icons.Rounded.Replay5, tr("رجوع ٥ ثوانٍ"), known) { listening.seek(listening.position - 5) }
         IconButton(listening::togglePause, Modifier.size(54.dp).background(hex(0xFFF9EC), CircleShape)) {
             val name = when {
-                listening.isPlaying -> "إيقاف مؤقت"
-                listening.state == PlayState.FAILED -> "إعادة المحاولة"
-                else -> "متابعة"
+                listening.isPlaying -> tr("إيقاف مؤقت")
+                listening.state == PlayState.FAILED -> tr("إعادة المحاولة")
+                else -> tr("متابعة")
             }
             Icon(playIcon(listening.isPlaying), name, Modifier.size(30.dp), tint = Horizon.heroBottom)
         }
-        ControlButton(Icons.Rounded.Forward5, "تقديم ٥ ثوانٍ", known) { listening.seek(listening.position + 5) }
-        ControlButton(Icons.Rounded.SkipNext, "السورة التالية") { listening.step(1) }
+        ControlButton(Icons.Rounded.Forward5, tr("تقديم ٥ ثوانٍ"), known) { listening.seek(listening.position + 5) }
+        ControlButton(Icons.Rounded.SkipNext, tr("السورة التالية")) { listening.step(1) }
     }
 }
 
@@ -285,7 +286,7 @@ private fun LiveVerses(surah: SurahInfo, timing: AyahTimings.Surah, modifier: Mo
     ) {
         SurahHeading(surah, titleSize = 16, basmalaSize = 20)
         val last = current
-        if (last == null) Text("تظهر كل آية حين يبدأ القارئ بها", style = Type.caption, color = hex(0x5A6F68))
+        if (last == null) Text(tr("تظهر كل آية حين يبدأ القارئ بها"), style = Type.caption, color = hex(0x5A6F68))
         else Text(
             remember(surah, last) {
                 buildAnnotatedString {
@@ -301,7 +302,7 @@ private fun LiveVerses(surah: SurahInfo, timing: AyahTimings.Surah, modifier: Mo
                     }
                 }
             },
-            Modifier.fillMaxWidth().semantics { stateDescription = "اضغط آية لتشغيل التلاوة منها" },
+            Modifier.fillMaxWidth().semantics { stateDescription = tr("اضغط آية لتشغيل التلاوة منها") },
             style = Type.mushaf(21).copy(lineHeight = 42.sp), color = pageInk, textAlign = TextAlign.Start,
         )
     }

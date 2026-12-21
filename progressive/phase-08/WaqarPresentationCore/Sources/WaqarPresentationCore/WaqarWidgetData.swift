@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// Routes of the `waqar://` URL scheme (widgets and external links).
 ///
@@ -7,6 +8,7 @@ import Foundation
 ///     waqar://qibla                                   → prayer tab (qibla lives there)
 ///     waqar://quran/resume                            → reader at the saved reading position
 ///     waqar://quran/page/<1…604>                      → reader at that Mushaf page
+///     https://waqarapp.com/d/<ID>                     → that dhikr and its counter (D230, Universal Link)
 ///
 /// Parsing is strict and never crashes: foreign schemes return nil (the app ignores them); any
 /// malformed `waqar://` URL (unknown host, credentials, port, page out of range, non-ASCII digits,
@@ -22,10 +24,15 @@ public enum WaqarDeepLink: Equatable, Sendable {
     case dailyDua(day: String)
     /// D185: the adhkar section the Lock Screen circle, card or control showed.
     case adhkarSection(WaqarLockAdhkarSection)
+    /// D230: a dhikr someone shared, `https://waqarapp.com/d/<ID>`. An id the app does not know opens the adhkar tab.
+    case dhikr(id: String)
 
     public static let maximumLength = 256
+    /// The site whose `/d/<ID>` pages open in the app (applinks:waqarapp.com in the entitlements).
+    public static let webHost = "waqarapp.com"
 
     public static func parse(_ url: URL) -> WaqarDeepLink? {
+        if url.scheme?.lowercased() == "https" { return dhikrID(in: url).map { .dhikr(id: $0) } }
         guard url.scheme?.lowercased() == "waqar" else { return nil }
         let text = url.absoluteString
         guard text.count <= maximumLength,
@@ -49,6 +56,20 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case "more": return .tab(.more)
         default: return .tab(.home)
         }
+    }
+
+    /// The dhikr id of `https://waqarapp.com/d/<ID>` (or www.), checked for shape only: an uppercase ASCII
+    /// letter, then up to 47 uppercase ASCII letters, digits or «_». Anything else gives nil.
+    private static func dhikrID(in url: URL) -> String? {
+        guard url.absoluteString.count <= maximumLength, url.user == nil, url.password == nil,
+              url.port == nil || url.port == 443,
+              let host = url.host?.lowercased(), host == webHost || host == "www." + webHost else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard parts.count == 2, parts[0] == "d" else { return nil }
+        let scalars = Array(parts[1].unicodeScalars)
+        guard (1...48).contains(scalars.count), (65...90).contains(scalars[0].value) else { return nil }
+        let allowed = scalars.allSatisfy { (65...90).contains($0.value) || (48...57).contains($0.value) || $0.value == 95 }
+        return allowed ? parts[1] : nil
     }
 
     /// Strict YYYY-MM-DD key from the app-generated widget snapshot; never accept arbitrary paths.
@@ -77,7 +98,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .quranResume, .quranPage: return .quran
         case .prayerTimes: return .more
         case .dailyDua: return .home
-        case .adhkarSection: return .adhkar
+        case .adhkarSection, .dhikr: return .adhkar
         }
     }
 
@@ -90,6 +111,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .prayerTimes: return URL(string: "waqar://prayer/times")!
         case .dailyDua(let day): return URL(string: "waqar://dua/\(day)")!
         case .adhkarSection(let section): return URL(string: "waqar://adhkar/\(section.rawValue)")!
+        case .dhikr(let id): return URL(string: "https://\(Self.webHost)/d/\(id)") ?? URL(string: "https://\(Self.webHost)")!
         }
     }
 }
@@ -212,28 +234,32 @@ public enum WaqarWidgetTimeline {
         let prayers = zip(names, offsets).map { WaqarPrayerWidgetTime(name: $0.0, time: now.addingTimeInterval($0.1)) }
         let today = WaqarWidgetPrayerDay(localDay: dayString(now, timeZone: zone), prayers: prayers,
                                          sunrise: now.addingTimeInterval(-6 * 3600))
-        return WaqarWidgetSnapshot(savedAt: now, city: "مثال", nextPrayerArabicName: "العصر",
+        return WaqarWidgetSnapshot(savedAt: now, city: tr("مثال"), nextPrayerArabicName: "العصر",
                                    nextPrayerDate: now.addingTimeInterval(42 * 60), prayerTimes: prayers,
                                    quranPage: 50, khatmaPagesConfirmed: 49, timeZoneIdentifier: zone.identifier,
                                    days: [today], performedLocalDay: today.localDay,
-                                   performedPrayerNames: ["الفجر", "الظهر"], quranSurahName: "آلِ عِمۡرَانَ",
+                                   performedPrayerNames: ["الفجر", "الظهر"], quranSurahName: WaqarWords.surah(3) ?? "آلِ عِمۡرَانَ",
                                    quranAyah: 1, adhkarReleased: false,
                                    dailyTexts: [WaqarWidgetDailyText(localDay: today.localDay,
-                                                                     dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: "الصافات 100",
+                                                                     dua: "رَبِّ هَبۡ لِي مِنَ ٱلصَّٰلِحِينَ", duaReference: (WaqarWords.surah(37) ?? "الصافات") + " 100",
                                                                      duaIsQuran: true,
-                                                                     verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: "الشرح 6")],
+                                                                     verse: "إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا", verseReference: (WaqarWords.surah(94) ?? "الشرح") + " 6")],
                                    hijriDayOffset: 0, quranAyahText: "الٓمٓ \u{06DD}١")
     }
 }
 
 public extension WaqarArabic {
-    /// Clock time in the PRAYER LOCATION's zone with Arabic-Indic digits, e.g. "3:25 م".
+    /// Clock time in the PRAYER LOCATION's zone with Western digits, e.g. "3:25 م" or "3:25 PM".
     static func time(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.timeZone = timeZone
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
+        if WaqarWords.isArabic {
+            formatter.dateStyle = .none
+            formatter.timeStyle = .short
+        } else {
+            formatter.dateFormat = "h:mm a"
+        }
         return formatter.string(from: date)
     }
 }

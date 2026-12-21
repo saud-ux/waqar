@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarWords
 
 /// One approved photo template (owner, 2026-11-21, D96–D100). Sizes are a share of the card width,
 /// as on the review pages (docs/design-proposals/2026-11-20-share-cards/README_AR.md). The text box
@@ -12,11 +13,12 @@ struct WaqarShareTemplate: Identifiable {
         case top(height: CGFloat, fill: UInt32)
     }
 
-    /// «ثيم وقار» are the owner's drawn designs in the app's colours; «صور عامة» are photos.
+    /// «ثيمات وقار» are the owner's drawn designs in the app's colours; «ثيمات عامة» are photos. The
+    /// share page keeps them apart (D103, D224).
     enum Group: String, CaseIterable, Identifiable {
         case waqar, photos
         var id: String { rawValue }
-        var title: String { self == .waqar ? "ثيم وقار" : "صور عامة" }
+        var title: String { self == .waqar ? tr("ثيمات وقار") : tr("ثيمات عامة") }
     }
 
     struct TextBox { let top: CGFloat; let bottom: CGFloat; let start: CGFloat; let end: CGFloat }

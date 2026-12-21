@@ -151,6 +151,8 @@ def verify_bundle(kind: str, bundle: Path, build: str) -> dict:
     check(ent.get('beta-reports-active') is True, f'{kind}: beta-reports-active (App Store / TestFlight)')
     if kind == 'app':
         check(ent.get('aps-environment') == 'production', f'{kind}: production Push Notifications (D184)')
+        check(ent.get('com.apple.developer.associated-domains') == ['applinks:waqarapp.com'],
+              f'{kind}: Associated Domains applinks:waqarapp.com (D230)')
     else:
         check('aps-environment' not in ent, f'{kind}: no Push Notifications entitlement')
     embedded = bundle / 'embedded.mobileprovision'

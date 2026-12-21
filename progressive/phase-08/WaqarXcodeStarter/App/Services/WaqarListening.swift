@@ -4,6 +4,7 @@ import MediaPlayer
 import UIKit
 import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
+import WaqarWords
 
 /// Storage shared by every recitation screen. The offline library is an actor that reads its saved
 /// index once, so the app must keep exactly one.
@@ -17,7 +18,7 @@ enum WaqarAudioStorage {
     static let reciters: [ResolvedReciter] = WaqarContentCatalogs.reciters()?.reciters ?? []
 
     static func reciterName(_ key: String) -> String {
-        reciters.first { $0.ownerKey == key }?.nameArabic ?? ""
+        reciters.first { $0.ownerKey == key }?.title ?? ""
     }
 
     /// "yasser_aldossary__102__67" → the verified track, or nil when no grant covers it.
@@ -118,9 +119,9 @@ final class WaqarListening: ObservableObject {
         nowPlayingKey = key
         nowPlayingPublished = (player.position, Date())
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: surahName(track.surahNumber).map { "سورة " + $0 } ?? "",
+            MPMediaItemPropertyTitle: surahName(track.surahNumber).map { tr("سورة {}", $0) } ?? "",
             MPMediaItemPropertyArtist: WaqarAudioStorage.reciterName(track.reciterKey),
-            MPMediaItemPropertyAlbumTitle: "وقار",
+            MPMediaItemPropertyAlbumTitle: tr("وقار"),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.position,
             MPNowPlayingInfoPropertyPlaybackRate: rate,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
@@ -320,4 +321,9 @@ final class WaqarListening: ObservableObject {
             defaults.set(data, forKey: Key.resume)
         }
     }
+}
+
+extension ResolvedReciter {
+    /// The reciter's name in the language on screen. `nameArabic` is the one stored and searched.
+    var title: String { tr(nameArabic) }
 }

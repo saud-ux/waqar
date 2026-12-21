@@ -4,17 +4,20 @@ import java.net.URI
 import java.time.LocalDate
 
 /** The five tabs (D23). Prayer times live on Home. */
-enum class WaqarTab(val id: String, val title: String) {
+enum class WaqarTab(val id: String, private val arabic: String) {
     HOME("home", "الرئيسية"),
     QURAN("quran", "القرآن"),
     ADHKAR("adhkar", "الأذكار"),
     QIBLA("qibla", "القبلة"),
-    MORE("more", "المزيد"),
+    MORE("more", "المزيد");
+
+    val title get() = tr(arabic)
 }
 
 /**
- * Routes of the `waqar://` scheme, used by widgets, notices and outside links. Foreign schemes give
- * null; a malformed `waqar://` link opens a plain tab, never a guessed page.
+ * Routes of the `waqar://` scheme, used by widgets, notices and outside links, and the dhikr links of
+ * waqarapp.com (D230). Foreign schemes and other web addresses give null; a malformed `waqar://` link opens
+ * a plain tab, never a guessed page.
  */
 sealed interface DeepLink {
     val tab: WaqarTab
@@ -27,6 +30,8 @@ sealed interface DeepLink {
     /** The dua the widget showed on that local day. */
     data class DailyDua(val day: String) : DeepLink { override val tab get() = WaqarTab.HOME; override val url get() = "waqar://dua/$day" }
     data class Adhkar(val section: TimedAdhkar) : DeepLink { override val tab get() = WaqarTab.ADHKAR; override val url get() = "waqar://adhkar/${section.id}" }
+    /** `https://waqarapp.com/d/<id>`, a dhikr someone shared (D230). An id the app does not know opens the adhkar tab. */
+    data class Dhikr(val id: String) : DeepLink { override val tab get() = WaqarTab.ADHKAR; override val url get() = DhikrLinks.url(id) }
 
     companion object {
         private const val MAX_LENGTH = 256
@@ -34,6 +39,7 @@ sealed interface DeepLink {
         private val dayKey = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
         fun parse(link: String): DeepLink? {
+            DhikrLinks.parse(link)?.let { return Dhikr(it) }
             if (!link.substringBefore(':').equals("waqar", ignoreCase = true) || ':' !in link) return null
             val home = Tab(WaqarTab.HOME)
             if (link.length > MAX_LENGTH) return home

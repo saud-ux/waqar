@@ -1,5 +1,6 @@
 import SwiftUI
 import WaqarPresentationCore
+import WaqarWords
 
 @main
 struct WaqarApp: App {
@@ -12,6 +13,8 @@ struct WaqarApp: App {
     @StateObject private var router = WaqarRouter()
     /// One recitation player for the whole app, so listening continues between screens (owner, 2026-11-04).
     @StateObject private var listening = WaqarListening()
+    /// D215: the language on screen.
+    @StateObject private var languages = WaqarLanguages.shared
     @Environment(\.scenePhase) private var scenePhase
     /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
@@ -19,14 +22,17 @@ struct WaqarApp: App {
     var body: some Scene {
         WindowGroup {
             WaqarRootView()
-                // D129: «داكن» and «زيتوني» are both the dark appearance, so switching between them
-                // changes no trait; a fresh tree makes every colour resolve to the new palette.
-                .id(WaqarAppearance(rawValue: appearance)?.isOlive == true ? "olive" : "plain")
+                // «داكن» and «زيتوني» are both the dark appearance; this is what tells them apart.
+                .environment(\.waqarOlive, WaqarAppearance(rawValue: appearance)?.isOlive == true)
                 .environmentObject(session)
                 .environmentObject(quran)
                 .environmentObject(router)
                 .environmentObject(listening)
-                .environment(\.layoutDirection, .rightToLeft)
+                // D215: a new language rebuilds every page, as none of them watches its own words.
+                .id(languages.current)
+                .environmentObject(languages)
+                .environment(\.layoutDirection, .waqar)
+                .modifier(WaqarWindowDirection(direction: .waqar))
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
@@ -34,9 +40,9 @@ struct WaqarApp: App {
                 .task {
                     // The daily-Quran reminder names the resume point with the official surah name.
                     let library = quran
-                    session.surahName = { number in library.surah(number)?.nameArabic }
+                    session.surahName = { number in WaqarWords.surah(number) ?? library.surah(number)?.nameArabic }
                     // The Lock Screen names the surah being recited.
-                    listening.surahName = { number in library.surah(number)?.nameArabic }
+                    listening.surahName = { number in WaqarWords.surah(number) ?? library.surah(number)?.nameArabic }
                     // «دعاء اليوم» and «آية اليوم» widgets read ayat from the official mushaf.
                     session.verseText = { key in library.verse(key) }
                     await session.loadPersistedData()
@@ -44,6 +50,7 @@ struct WaqarApp: App {
                     WaqarMyFeedback.shared.registerPushAtLaunch()
                 }
         }
+        .onChange(of: languages.current) { _, _ in session.languageChanged() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session.refreshWhenOpened() }
         }
@@ -64,6 +71,9 @@ final class WaqarAppDelegate: NSObject, UIApplicationDelegate {
 struct WaqarRootView: View {
     @AppStorage("waqar.didShowLocationChoice") private var didShowLocationChoice = false
     @State private var showLocationChoice = false
+    @State private var showLanguageWelcome = false
+    @State private var pickedLanguage: WaqarLanguage?
+    @EnvironmentObject private var languages: WaqarLanguages
     @State private var showCityPicker = false
     @State private var cityPickerAfterChoice = false
     @EnvironmentObject private var session: WaqarSession
@@ -73,16 +83,16 @@ struct WaqarRootView: View {
         // Tab-bar changes fade (D205); Home shortcuts fly their icon (D20).
         TabView(selection: WaqarReveal.tabSelection(router)) {
             HomeScreen(tab: WaqarReveal.tabSelection(router))
-                .tabItem { Label("الرئيسية", systemImage: "house.fill") }.tag(WaqarTab.home)
+                .tabItem { Label(tr("الرئيسية"), systemImage: "house.fill") }.tag(WaqarTab.home)
             QuranScreen()
-                .tabItem { Label("القرآن", systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
+                .tabItem { Label(tr("القرآن"), systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
             AdhkarScreen()
-                .tabItem { Label("الأذكار", systemImage: "hands.sparkles.fill") }.tag(WaqarTab.adhkar)
+                .tabItem { Label(tr("الأذكار"), systemImage: "hands.sparkles.fill") }.tag(WaqarTab.adhkar)
             // D23: Qibla took the Prayer tab's place; the prayer screen opens from Home («المواقيت»).
             NavigationStack { QiblaScreen(showsBack: false) }
-                .tabItem { Label("القبلة", systemImage: "location.north.circle.fill") }.tag(WaqarTab.qibla)
+                .tabItem { Label(tr("القبلة"), systemImage: "location.north.circle.fill") }.tag(WaqarTab.qibla)
             MoreScreen()
-                .tabItem { Label("المزيد", systemImage: "square.grid.2x2.fill") }.tag(WaqarTab.more)
+                .tabItem { Label(tr("المزيد"), systemImage: "square.grid.2x2.fill") }.tag(WaqarTab.more)
         }
         .background(WaqarPalette.ivory)
         .modifier(WaqarTabBarPlayer { router.openPlayer() })
@@ -100,7 +110,19 @@ struct WaqarRootView: View {
                                focus: position.map { WaqarVerseKey(surah: $0.surahNumber, ayah: $0.ayahNumber) })
             }
             // Home first, no mandatory onboarding: the choice is a small, dismissible sheet over Home.
-            if !didShowLocationChoice { showLocationChoice = true }
+            // D215: a new user picks the language before it.
+            if !didShowLocationChoice {
+                if languages.isChosen { showLocationChoice = true } else { showLanguageWelcome = true }
+            }
+        }
+        // Closed without a choice, it is the phone's language. A new language rebuilds this page, whose
+        // `onAppear` then asks for the location; with the same one it is asked here.
+        .sheet(isPresented: $showLanguageWelcome, onDismiss: {
+            let before = languages.current
+            languages.choose(pickedLanguage ?? before)
+            if languages.current == before, !didShowLocationChoice { showLocationChoice = true }
+        }) {
+            WaqarLanguageWelcome(languages: languages.offered) { pickedLanguage = $0; showLanguageWelcome = false }
         }
         .sheet(isPresented: $showLocationChoice, onDismiss: {
             if cityPickerAfterChoice {
@@ -112,11 +134,11 @@ struct WaqarRootView: View {
         }
         .sheet(isPresented: $showCityPicker) {
             NavigationStack { CityPickerView() }
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, .waqar)
         }
         .sheet(item: $router.dailyDuaSelection) { selection in
             WaqarDailyDuaDetailView(localDay: selection.day)
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, .waqar)
         }
         .onOpenURL { url in
             router.open(url, readingPosition: session.readingPosition)
@@ -127,34 +149,34 @@ struct WaqarRootView: View {
     private var locationChoice: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("مواقيت الصلاة في مدينتك").font(.title2.weight(.bold))
-                Text("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة.")
+                Text(tr("مواقيت الصلاة في مدينتك")).font(.title2.weight(.bold))
+                Text(tr("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة."))
                     .foregroundStyle(WaqarPalette.muted)
                 Button {
                     finishChoice()
                     session.chooseLocation(allowAlways: false)
                 } label: {
-                    Text("تحديد الموقع أثناء الاستخدام").foregroundStyle(.white).frame(maxWidth: .infinity)
+                    Text(tr("تحديد الموقع أثناء الاستخدام")).foregroundStyle(.white).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 Button {
                     finishChoice()
                     session.chooseLocation(allowAlways: true)
                 } label: {
-                    Text("السماح بالتحديثات أثناء السفر (دائمًا)").frame(maxWidth: .infinity)
+                    Text(tr("السماح بالتحديثات أثناء السفر (دائمًا)")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                Text("مع «دائمًا» قد يحدّث iOS مدينتك بعد السفر، دون ضمان تحديث فوري.")
+                Text(tr("مع «دائمًا» قد يحدّث iOS مدينتك بعد السفر، دون ضمان تحديث فوري."))
                     .font(.caption).foregroundStyle(WaqarPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     cityPickerAfterChoice = true
                     finishChoice()
                 } label: {
-                    Text("اختيار المدينة يدويًا").frame(maxWidth: .infinity)
+                    Text(tr("اختيار المدينة يدويًا")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                Button("ليس الآن") { finishChoice() }
+                Button(tr("ليس الآن")) { finishChoice() }
                     .foregroundStyle(WaqarPalette.muted)
             }
             .tint(WaqarPalette.forest)
@@ -162,38 +184,12 @@ struct WaqarRootView: View {
         }
         // .large keeps every choice reachable at accessibility text sizes.
         .presentationDetents([.medium, .large])
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, .waqar)
     }
 
     private func finishChoice() {
         didShowLocationChoice = true
         showLocationChoice = false
-    }
-}
-
-/// The user's appearance choice (D31): follow the iPhone, or always light, or always dark; and
-/// since D129 «زيتوني», the dark appearance in a deep green-olive instead of warm charcoal.
-enum WaqarAppearance: String, CaseIterable, Identifiable {
-    case system, light, dark, olive
-    static let key = "waqar.appearance"
-    var isOlive: Bool { self == .olive }
-    /// Read by the dynamic colours; safe from any thread.
-    static var oliveIsChosen: Bool { UserDefaults.standard.string(forKey: key) == WaqarAppearance.olive.rawValue }
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .system: return "تلقائي"
-        case .light: return "فاتح"
-        case .dark: return "داكن"
-        case .olive: return "زيتوني"
-        }
-    }
-    var scheme: ColorScheme? {
-        switch self {
-        case .system: return nil
-        case .light: return .light
-        case .dark, .olive: return .dark
-        }
     }
 }
 
@@ -218,11 +214,12 @@ private struct WaqarDailyDuaDetailView: View {
                         .font(.title)
                         .foregroundStyle(WaqarPalette.forest)
                         .accessibilityHidden(true)
-                    Text("دعاء اليوم")
+                    Text(tr("دعاء اليوم"))
                         .font(.title2.weight(.bold))
                         .foregroundStyle(WaqarPalette.forest)
                     if let item, let dua = item.dua {
                         Text(dua)
+                            .arabicContent()
                             .font(item.duaIsQuran ? .custom("kfgqpchafsv3", size: 29, relativeTo: .title2)
                                                   : .system(size: 23, weight: .medium))
                             .multilineTextAlignment(.center)
@@ -236,7 +233,7 @@ private struct WaqarDailyDuaDetailView: View {
                                 .foregroundStyle(WaqarPalette.muted)
                         }
                     } else {
-                        Text("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى.")
+                        Text(tr("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى."))
                             .foregroundStyle(WaqarPalette.muted)
                             .multilineTextAlignment(.center)
                     }
@@ -245,13 +242,31 @@ private struct WaqarDailyDuaDetailView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(WaqarPalette.ivory.ignoresSafeArea())
-            .navigationTitle("دعاء اليوم")
+            .navigationTitle(tr("دعاء اليوم"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("إغلاق") { dismiss() }
+                    Button(tr("إغلاق")) { dismiss() }
                 }
             }
+        }
+    }
+}
+
+/// D215: the navigation bars, the tab bar and the swipe back belong to UIKit, which takes its direction
+/// from the language the app was launched in. This gives the window that of the language on screen.
+private struct WaqarWindowDirection: ViewModifier {
+    let direction: LayoutDirection
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: apply)
+            .onChange(of: direction) { _, _ in apply() }
+    }
+
+    private func apply() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.traitOverrides.layoutDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight
         }
     }
 }

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "“Always” lets WAQAR adjust the prayer times when you move to another city.";
+"NSLocationWhenInUseUsageDescription" = "WAQAR uses your location to update the prayer times when you open the app and while you use it, and to count the tawaf and sa’i rounds in “My Umrah”.";
+"NSMotionUsageDescription" = "WAQAR uses your steps in “My Umrah” to make sure of the tawaf and sa’i rounds.";
+"NSPhotoLibraryAddUsageDescription" = "WAQAR saves the share card to Photos when you tap “Save image”.";

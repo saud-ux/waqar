@@ -1,7 +1,11 @@
 import Foundation
+import WaqarWords
 
 public enum WaqarPrayer: String, CaseIterable, Codable, Hashable, Sendable {
     case fajr, dhuhr, asr, maghrib, isha
+
+    /// Its name in the language on screen. `arabicName` is the one stored and compared.
+    public var title: String { tr(arabicName) }
 
     public var arabicName: String {
         switch self {

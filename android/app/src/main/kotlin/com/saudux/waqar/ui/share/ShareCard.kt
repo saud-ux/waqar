@@ -28,13 +28,17 @@ import androidx.compose.ui.unit.Dp
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareItem
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.data.Prefs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Everything on a 9:16 story card. [logo] and [name] are added under the text by the user (D120). */
+/**
+ * Everything on a 9:16 story card. [logo] and [name] are added under the text by the user (D120). [note] is the
+ * line under a Friday text, and [size] the text's size against the template's own (D224).
+ */
 data class ShareCard(
     val template: ShareTemplate,
     val item: ShareItem,
@@ -42,7 +46,17 @@ data class ShareCard(
     val font: ShareFont = ShareFont.SYSTEM,
     val logo: Boolean = false,
     val name: Boolean = false,
+    val note: Boolean = true,
+    val size: Float = 1f,
 )
+
+/** The user's font, text size, logo, name and Friday line: the same for every card in the app. */
+internal fun Prefs.card(template: ShareTemplate, item: ShareItem, kind: ShareKind) = ShareCard(
+    template, item, kind, ShareFont.of(shareFont.value), shareLogo.value, shareName.value, shareFridayNote.value, cardTextSize,
+)
+
+internal val textSizes = 0.8f..1.5f
+internal val Prefs.cardTextSize get() = (shareTextSize.value.toFloatOrNull() ?: 1.15f).coerceIn(textSizes)
 
 /**
  * A card laid out once at 1080 x 1920 and drawn at any size, so the preview, the small cards and the shared
@@ -59,7 +73,7 @@ class CardArt(context: Context, private val card: ShareCard) {
     /** The logo and the name never move or cover the text (D120). */
     private val boxHeight = HEIGHT - w(max(template.box.bottom, MIN_TEXT_BOTTOM)) - boxTop
 
-    private val note = if (card.kind != ShareKind.FRIDAY) null else
+    private val note = if (card.kind != ShareKind.FRIDAY || !card.note) null else
         // The note uses the brand colour, not faded ink, so it reads on every template (D116).
         lines(ShareContent.FRIDAY_NOTE, interfacePaint(context, 2.8f, template.brandInk).shadow(template.textShadow), width, 0f)
     /** The note with its line and the spaces above it. */
@@ -79,7 +93,7 @@ class CardArt(context: Context, private val card: ShareCard) {
 
     /** The largest size at which the whole text fits its box without breaking a word. */
     private fun fitText(context: Context): StaticLayout {
-        val full = (ShareContent.textSize(item, template.base) * WIDTH).toFloat()
+        val full = (ShareContent.textSize(item, template.base) * card.size * WIDTH).toFloat()
         val face = if (item.isQuran) Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf") else card.font.typeface(context)
         val room = boxHeight - noteRoom
         fun at(scale: Float): StaticLayout {
@@ -227,13 +241,14 @@ fun rememberCardArt(card: ShareCard): CardArt {
     return remember(card) { CardArt(context, card) }
 }
 
-/** The card at [width]. The caller clips its corners. [small] reads the light copy of the photo. */
+/** The card at [width]. The caller clips its corners. [small] reads the light copy of the photo, which also stands in until the full one is read. */
 @Composable
 fun ShareCardView(
     card: ShareCard, width: Dp, modifier: Modifier = Modifier, small: Boolean = true,
     art: CardArt = rememberCardArt(card), shift: () -> Float = { 0f },
 ) {
-    val photo = rememberSharePhoto(card.template, small)
+    val light = rememberSharePhoto(card.template, small = true)
+    val photo = if (small) light else rememberSharePhoto(card.template, small = false) ?: light
     androidx.compose.foundation.Canvas(modifier.size(width, width * 16 / 9)) {
         drawIntoCanvas {
             val canvas = it.nativeCanvas

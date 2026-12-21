@@ -1,6 +1,7 @@
 package com.saudux.waqar.ui
 
 import android.content.res.AssetManager
+import android.graphics.Typeface
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -21,10 +22,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
+import kotlin.math.roundToInt
 
 /** The user's choice in «المظهر» (D31, D129). */
-enum class Appearance(val id: String, val title: String) {
+enum class Appearance(val id: String, private val arabic: String) {
     SYSTEM("system", "تلقائي"), LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني");
+
+    val title get() = tr(arabic)
 
     fun look(deviceIsDark: Boolean): Look = when (this) {
         SYSTEM -> if (deviceIsDark) Look.CHARCOAL else Look.LIGHT
@@ -50,16 +56,31 @@ fun adaptive(light: Long, dark: Long): Color = hex(
     when (LocalLook.current) {
         Look.LIGHT -> light
         Look.CHARCOAL -> dark
-        Look.OLIVE -> oliveNight[dark] ?: dark
+        Look.OLIVE -> oliveNight(dark)
     },
 )
 
-private val oliveNight = mapOf(
-    0x121110L to 0x1C2620L, 0x1C1A17L to 0x252F28L, 0x1E1B17L to 0x18221CL, 0x24211DL to 0x29332BL, 0x2A2620L to 0x2F3A31L,
-    0x2B2722L to 0x2E382FL, 0x3A3226L to 0x33402FL, 0x494237L to 0x3F4A3AL, 0x4D3D34L to 0x46473AL, 0x1A1407L to 0x1C2620L,
-    0xEEE8DFL to 0xF1EBDDL, 0xF2EBDFL to 0xF1EBDDL, 0xABA294L to 0xB3AE9CL, 0xC2B8A8L to 0xC5C0AEL, 0x8A7A5EL to 0x8C8A62L,
-    0x8C8476L to 0x8E9078L, 0x0E1526L to 0x121B15L,
-)
+/** Called for every colour drawn, so it looks nothing up and makes nothing. */
+private fun oliveNight(dark: Long): Long = when (dark) {
+    0x121110L -> 0x1C2620L
+    0x1C1A17L -> 0x252F28L
+    0x1E1B17L -> 0x18221CL
+    0x24211DL -> 0x29332BL
+    0x2A2620L -> 0x2F3A31L
+    0x2B2722L -> 0x2E382FL
+    0x3A3226L -> 0x33402FL
+    0x494237L -> 0x3F4A3AL
+    0x4D3D34L -> 0x46473AL
+    0x1A1407L -> 0x1C2620L
+    0xEEE8DFL -> 0xF1EBDDL
+    0xF2EBDFL -> 0xF1EBDDL
+    0xABA294L -> 0xB3AE9CL
+    0xC2B8A8L -> 0xC5C0AEL
+    0x8A7A5EL -> 0x8C8A62L
+    0x8C8476L -> 0x8E9078L
+    0x0E1526L -> 0x121B15L
+    else -> dark
+}
 
 /** `WaqarPalette`: settings-style screens. */
 object WaqarPalette {
@@ -108,6 +129,8 @@ object WaqarFonts {
     val plex by lazy { family("ShareFonts/IBMPlexSansArabic-Medium.ttf" to FontWeight.Medium) }
     /** The mushaf. Nothing but Quran text and surah names uses it. */
     val mushaf by lazy { family("Quran/kfgqpc_hafs_v30.ttf" to FontWeight.Normal) }
+    /** The same file for the page that is drawn word by word. */
+    fun mushafFace(): Typeface = Typeface.createFromAsset(assets, "Quran/kfgqpc_hafs_v30.ttf")
     /** Clock times and counters, with Western digits. */
     val rubik by lazy { family("Rubik/Rubik-Medium.ttf" to FontWeight.Medium, "Rubik/Rubik-Bold.ttf" to FontWeight.Bold) }
     val kufi by lazy {
@@ -119,34 +142,37 @@ object WaqarFonts {
 /** The iOS text styles by name, at their default sizes; `sp` follows the phone's own text size. */
 object Type {
     private fun style(size: Int, weight: FontWeight = FontWeight.Medium) =
-        TextStyle(fontFamily = WaqarFonts.plex, fontSize = size.sp, fontWeight = weight, textDirection = TextDirection.ContentOrRtl)
+        TextStyle(fontFamily = WaqarFonts.plex, fontSize = size.sp, fontWeight = weight, textDirection = if (Words.language.isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr)
 
-    val largeTitle by lazy { style(34) }
-    val title by lazy { style(28) }
-    val title2 by lazy { style(22) }
-    val title3 by lazy { style(20) }
-    val headline by lazy { style(17, FontWeight.SemiBold) }
-    val body by lazy { style(17) }
-    val callout by lazy { style(16) }
-    val subheadline by lazy { style(15) }
-    val footnote by lazy { style(13) }
-    val caption by lazy { style(12) }
-    val caption2 by lazy { style(11) }
+    val largeTitle get() = style(34)
+    val title get() = style(28)
+    val title2 get() = style(22)
+    val title3 get() = style(20)
+    val headline get() = style(17, FontWeight.SemiBold)
+    val body get() = style(17)
+    val callout get() = style(16)
+    val subheadline get() = style(15)
+    val footnote get() = style(13)
+    val caption get() = style(12)
+    val caption2 get() = style(11)
 
     /** Clock digits, read left to right and all one width. */
     fun time(size: Int, weight: FontWeight = FontWeight.Medium) =
         TextStyle(fontFamily = WaqarFonts.rubik, fontSize = size.sp, fontWeight = weight, fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr)
 
     fun mushaf(size: Int) = TextStyle(fontFamily = WaqarFonts.mushaf, fontSize = size.sp, textDirection = TextDirection.Rtl)
+
+    /** A surah's name: in the mushaf's face in Arabic, which has no other letters. */
+    fun surahName(size: Int) = if (Words.isArabic) mushaf(size) else style((size * 0.82f).roundToInt(), FontWeight.SemiBold)
 }
 
 fun TextStyle.semibold() = copy(fontWeight = FontWeight.SemiBold)
 fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
 
-/** Arabic, right to left, whatever the phone's language is. */
+/** In the app's own language and its direction, whatever the phone's language is (D215). */
 @Composable
 fun WaqarTheme(look: Look = if (isSystemInDarkTheme()) Look.CHARCOAL else Look.LIGHT, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalLook provides look, LocalLayoutDirection provides LayoutDirection.Rtl) {
+    CompositionLocalProvider(LocalLook provides look, LocalLayoutDirection provides if (Words.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val scheme = (if (look.isDark) darkColorScheme() else lightColorScheme()).copy(
             primary = Horizon.accent, onPrimary = Horizon.onAccent, secondary = WaqarPalette.forest, onSecondary = Color.White,
             background = Horizon.page, onBackground = Horizon.ink, surface = Horizon.page, onSurface = Horizon.ink,

@@ -51,13 +51,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -88,14 +88,20 @@ import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.FlyingIcon
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.ProgressRing
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
+import com.saudux.waqar.ui.quran.MushafInk
+import com.saudux.waqar.ui.quran.MushafLeaf
+import com.saudux.waqar.ui.quran.smallPages
 import com.saudux.waqar.ui.ramadan.RamadanHomeCard
 import com.saudux.waqar.ui.share.FridayHomeCard
 import com.saudux.waqar.waqar
@@ -104,7 +110,12 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun HomeScreen() = LocalContext.current.waqar.session.let { Home(it, it.days, Instant::now) }
+fun HomeScreen() {
+    val context = LocalContext.current
+    // D223: the owner's Home photo for each look, from the feedback page.
+    LaunchedEffect(Unit) { RemoteHomePhotos.refresh(context) }
+    context.waqar.session.let { Home(it, it.days, Instant::now) }
+}
 
 /** [days] and [now] are apart from the session so that pictures can show any hour. */
 @Composable
@@ -129,7 +140,7 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
                 TimesStrip(dayTimes(PrayerTimeline.today(days, at), next?.prayer), session.zone, at)
                 if (Ramadan.day(at, session.zone) != null) RamadanHomeCard()
                 Shortcuts()
-                Text("يومك", Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() },
+                Text(tr("يومك"), Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() },
                     style = text(17.0, FontWeight.Bold), color = HomeColors.ink)
                 if (local.dayOfWeek == DayOfWeek.FRIDAY) FridayHomeCard()
                 // The saved progress and the mushaf are read once when the app starts.
@@ -213,7 +224,7 @@ private fun TimeCell(entry: DayTime, zone: ZoneId, at: Instant, isSelected: Bool
         entry.time != null && entry.time < at -> HomeColors.muted
         else -> HomeColors.ink
     }
-    val spoken = listOfNotNull(entry.time?.let { Arabic.time(it, zone) } ?: "الوقت غير متاح", "الصلاة القادمة".takeIf { entry.isNext }).joinToString("، ")
+    val spoken = listOfNotNull(entry.time?.let { Arabic.time(it, zone) } ?: tr("الوقت غير متاح"), tr("الصلاة القادمة").takeIf { entry.isNext }).joinToString(tr("، "))
     Column(
         modifier.heightIn(min = 60.dp)
             .then(if (entry.isNext) Modifier.background(HomeColors.forest, shape) else Modifier)
@@ -236,7 +247,7 @@ private fun TimeBubble(name: String, time: Instant, at: Instant) {
     val fill = if (upcoming) HomeColors.gold else HomeColors.ink
     val words = shortRelative(at, time)
     Box(
-        Modifier.semantics { contentDescription = "$name، $words" }.heightIn(min = 24.dp).drawBehind {
+        Modifier.semantics { contentDescription = tr("{}، {}", name, words) }.heightIn(min = 24.dp).drawBehind {
             val x = size.width / 2
             val tip = 5.dp.toPx()
             drawPath(Path().apply { moveTo(x, -tip); lineTo(x + tip, 0.5f); lineTo(x - tip, 0.5f); close() }, fill)
@@ -254,11 +265,11 @@ private fun TimeBubble(name: String, time: Instant, at: Instant) {
 private fun Shortcuts() {
     val glyph = Modifier.size(38.dp)
     @Composable fun tiles(tile: Modifier) {
-        Shortcut(WaqarTab.QURAN, "القرآن", 0x3F8A63, 0x1F4A35, tile) {
+        Shortcut(WaqarTab.QURAN, tr("القرآن"), 0x3F8A63, 0x1F4A35, tile) {
             Icon(ImageVector.vectorResource(R.drawable.ic_mushaf), null, glyph, tint = Color.White)
         }
-        Shortcut(WaqarTab.ADHKAR, "الأذكار", 0xD6A954, 0xA5742C, tile) { BeadsGlyph(glyph) }
-        Shortcut(WaqarTab.QIBLA, "القبلة", 0x8EA372, 0x587446, tile) { KaabaGlyph(glyph) }
+        Shortcut(WaqarTab.ADHKAR, tr("الأذكار"), 0xD6A954, 0xA5742C, tile) { BeadsGlyph(glyph) }
+        Shortcut(WaqarTab.QIBLA, tr("القبلة"), 0x8EA372, 0x587446, tile) { KaabaGlyph(glyph) }
     }
     if (hasLargeText) Column(Modifier.padding(top = 1.dp), Arrangement.spacedBy(9.dp)) { tiles(Modifier.fillMaxWidth()) }
     else Row(Modifier.padding(top = 1.dp), Arrangement.spacedBy(9.dp)) { tiles(Modifier.weight(1f)) }
@@ -272,7 +283,7 @@ private fun Shortcut(tab: WaqarTab, name: String, top: Long, bottom: Long, modif
     var frame by remember { mutableStateOf(Rect.Zero) }
     Box(
         modifier.softShadow(card, hex(bottom).copy(alpha = 0.32f), 8.dp, 5.dp).clip(card).background(corner(top, bottom))
-            .clickable(onClickLabel = "يفتح قسم $name", role = Role.Button) { router.select(tab, FlyingIcon(frame, flying)) },
+            .clickable(onClickLabel = tr("يفتح قسم {}", name), role = Role.Button) { router.select(tab, FlyingIcon(frame, flying)) },
         Alignment.Center,
     ) {
         Box(Modifier.align(Alignment.TopStart).offset((-24).dp, (-28).dp).size(74.dp).background(Color.White.copy(alpha = 0.16f), CircleShape))
@@ -287,33 +298,39 @@ private fun Shortcut(tab: WaqarTab, name: String, top: Long, bottom: Long, modif
 
 // «يومك»
 
+/** The page reading stopped at, drawn small as in the mushaf, the surah, and the play button opposite it (D220). */
 @Composable
 private fun ReadingCard(session: WaqarSession) {
     val quran = LocalContext.current.waqar.library.quran
     val router = LocalRouter.current
     val position = session.readingPosition
-    Column(
+    Row(
         Modifier.fillMaxWidth().homeCard()
-            .clickable(onClickLabel = "يتابع القرآن من آخر موضع قراءة محفوظ", role = Role.Button) { router.select(WaqarTab.QURAN) }.padding(14.dp),
-        Arrangement.spacedBy(10.dp),
+            .clickable(onClickLabel = tr("يتابع القرآن من آخر موضع قراءة محفوظ"), role = Role.Button) { router.select(WaqarTab.QURAN) }
+            .padding(start = 16.dp, top = 18.dp, end = 30.dp, bottom = 18.dp),
+        Arrangement.spacedBy(if (hasLargeText) 12.dp else 18.dp), Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                val size = if (position != null) 18 else 17
-                Text("متابعة القراءة", style = text(12.0), color = HomeColors.muted)
-                Text(position?.let { quran?.surah(it.surah)?.title } ?: "ابدأ قراءة القرآن", style = text(size.toDouble(), FontWeight.Bold),
-                    color = HomeColors.ink, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, size.sp, 0.5.sp))
-                Text(when {
-                    position != null -> "الصفحة ${position.page} من 604"
-                    quran != null -> "من سورة الفاتحة"
-                    else -> "بانتظار استيراد المصحف"
-                }, style = text(12.0), color = HomeColors.muted)
-            }
-            Box(Modifier.size(44.dp).softShadow(CircleShape, hex(0x1F4A35).copy(alpha = 0.3f), 6.dp, 4.dp).background(HomeColors.green, CircleShape), Alignment.Center) {
-                Icon(Icons.Rounded.PlayArrow, null, Modifier.size(25.dp), tint = Color.White)
-            }
+        if (quran != null) {
+            val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
+            val pages = remember(quran) { smallPages(quran, ink) }
+            val paper = RoundedCornerShape(5.dp)
+            MushafLeaf(pages, position?.page ?: 1, if (hasLargeText) 84.dp else 108.dp,
+                Modifier.rotate(-3f).softShadow(paper, Horizon.shadow.copy(alpha = 0.22f), 7.dp, 5.dp), shape = paper)
         }
-        if (position != null) ThinBar(position.page / 604.0, Horizon.track, SolidColor(HomeColors.forest), Modifier.fillMaxWidth())
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            val size = if (position != null) 21 else 17
+            if (position != null) Text(tr("وقفت هنا"), style = text(12.0), color = HomeColors.muted)
+            Text(position?.let { quran?.surah(it.surah)?.title } ?: tr("ابدأ قراءة القرآن"), style = text(size.toDouble(), FontWeight.Bold),
+                color = HomeColors.ink, maxLines = 1, autoSize = TextAutoSize.StepBased(12.sp, size.sp, 0.5.sp))
+            Text(when {
+                position != null -> tr("الصفحة {} من 604", position.page)
+                quran != null -> tr("من سورة الفاتحة")
+                else -> tr("بانتظار استيراد المصحف")
+            }, style = text(12.0), color = HomeColors.muted, maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, 12.sp, 0.5.sp))
+        }
+        Box(Modifier.size(56.dp).softShadow(CircleShape, hex(0x1F4A35).copy(alpha = 0.3f), 6.dp, 4.dp).background(HomeColors.green, CircleShape), Alignment.Center) {
+            Icon(Icons.Rounded.PlayArrow, null, Modifier.size(32.dp), tint = Color.White)
+        }
     }
 }
 
@@ -325,7 +342,7 @@ private fun AdhkarCard(session: WaqarSession, evening: Boolean, modifier: Modifi
     val period = if (evening) AdhkarPeriod.EVENING else AdhkarPeriod.MORNING
     val items = remember(section) { library.adhkar.released(section, verifiedQuran = library.quran != null) }
     val done = items.count { session.adhkarCount(it.id, period) >= it.repeatCount }
-    ProgressCard(section.title, if (items.isEmpty()) "بانتظار اعتماد الأذكار" else "$done من ${items.size}", modifier, { router.select(WaqarTab.ADHKAR) }) {
+    ProgressCard(section.title, if (items.isEmpty()) tr("بانتظار اعتماد الأذكار") else tr("{} من {}", done, items.size), modifier, { router.select(WaqarTab.ADHKAR) }) {
         Box(Modifier.size(44.dp).background(HomeColors.amber, RoundedCornerShape(14.dp)), Alignment.Center) {
             Icon(if (evening) Icons.Rounded.Bedtime else Icons.Rounded.LightMode, null, Modifier.size(24.dp), tint = Color.White)
         }
@@ -337,8 +354,8 @@ private fun KhatmaCard(session: WaqarSession, modifier: Modifier) {
     val router = LocalRouter.current
     val fraction = session.saved.khatmaFraction
     val percent = Arabic.progressPercent(fraction)
-    ProgressCard("الختمة", "${session.confirmedPages} من 604",
-        modifier.semantics { contentDescription = "ختمة القرآن"; stateDescription = percent }, { router.select(WaqarTab.QURAN) }) {
+    ProgressCard(tr("الختمة"), tr("{} من 604", session.confirmedPages),
+        modifier.semantics { contentDescription = tr("ختمة القرآن"); stateDescription = percent }, { router.select(WaqarTab.QURAN) }) {
         ProgressRing(fraction, Modifier.size(44.dp)) {
             Text(percent, Modifier.padding(6.dp).clearAndSetSemantics {}, style = text(11.0, FontWeight.Bold), color = HomeColors.forest, maxLines = 1,
                 autoSize = TextAutoSize.StepBased(5.sp, 11.sp, 0.5.sp))
@@ -372,19 +389,19 @@ private fun VerseCard(session: WaqarSession, at: Instant) {
         Dunes(Modifier.matchParentSize())
         Column(Modifier.heightIn(min = 124.dp).fillMaxWidth().padding(17.dp), Arrangement.spacedBy(9.dp)) {
             Column(
-                Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, verse != null, "يفتح الآية المعروضة نفسها في المصحف", Role.Button) { open() },
+                Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, verse != null, tr("يفتح الآية المعروضة نفسها في المصحف"), Role.Button) { open() },
                 Arrangement.spacedBy(9.dp),
             ) {
-                Text("آية اليوم", style = text(12.0, FontWeight.SemiBold), color = ivory.copy(alpha = 0.85f))
+                Text(tr("آية اليوم"), style = text(12.0, FontWeight.SemiBold), color = ivory.copy(alpha = 0.85f))
                 if (verse != null) Text(QuranStore.displayText(verse.uthmani), Modifier.fillMaxWidth(),
                     style = Type.mushaf(22).copy(lineHeight = 48.sp, textAlign = TextAlign.Center), color = ivory)
-                else Text("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه.", style = Type.subheadline, color = ivory)
+                else Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."), style = Type.subheadline, color = ivory)
             }
             if (verse != null) {
-                val place = "${quran?.surah(verse.key.surah)?.title} • الآية ${verse.key.ayah}"
+                val place = tr("{} • الآية {}", quran?.surah(verse.key.surah)?.title, verse.key.ayah)
                 @Composable fun pills() {
-                    VersePill("مشاركة", Icons.Rounded.IosShare) { router.openShare(ShareKind.AYAH) }
-                    VersePill("اقرأ في المصحف", Icons.AutoMirrored.Rounded.MenuBook, ::open)
+                    VersePill(tr("مشاركة"), Icons.Rounded.IosShare) { router.openShare(ShareKind.AYAH) }
+                    VersePill(tr("اقرأ في المصحف"), Icons.AutoMirrored.Rounded.MenuBook, ::open)
                 }
                 if (hasLargeText) {
                     Text(place, style = text(11.0), color = ivory)

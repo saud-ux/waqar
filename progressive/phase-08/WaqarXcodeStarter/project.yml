@@ -32,6 +32,9 @@ packages:
     path: ../../phase-07
   WaqarPresentationCore:
     path: ../WaqarPresentationCore
+  # D215: the app's words in its languages.
+  WaqarWords:
+    path: ../WaqarWords
   # Phase 05 content packages (Quran store, adhkar review gate, reciter catalog, audio policies).
   WaqarQuranCore:
     path: ../../phase-05
@@ -69,6 +72,7 @@ targets:
     - package: WaqarLocalStateCore
     - package: WaqarPrayerCore
     - package: WaqarPresentationCore
+    - package: WaqarWords
     - package: Adhan
     - package: WaqarQuranCore
     - package: WaqarAdhkarCore
@@ -96,6 +100,10 @@ targets:
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the user's Lock Screen widget text size, saved by the app and read by the widgets.
     - path: App/Shared/WaqarLockWidgetTextSize.swift
+    # D215: the language chosen in the app, and the words of each language but Arabic.
+    - path: App/Shared/WaqarLanguageStore.swift
+    - path: App/Resources/Languages/waqar_words_en.json
+      buildPhase: resources
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
     # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.
@@ -111,6 +119,7 @@ targets:
         SKIP_INSTALL: 'YES'
     dependencies:
     - package: WaqarPresentationCore
+    - package: WaqarWords
     scheme: {}
   # Unit tests run on the iOS Simulator WITHOUT a host app: the bundle links the packages
   # itself (a hosted bundle would link a second copy of the app's static package code).
@@ -135,6 +144,9 @@ targets:
     - path: App/Services/WaqarWidgetSnapshotBuilder.swift
     # D61: the Umrah step and round state machine (no UI, Foundation only).
     - path: App/Screens/Umrah/WaqarUmrahProgress.swift
+    # D228: the Umrah round counter and the run behind the screen (Foundation only).
+    - path: App/Screens/Umrah/WaqarUmrahCounter.swift
+    - path: App/Screens/Umrah/WaqarUmrahRun.swift
     # D92: the beta feedback request (built and checked without sending anything).
     - path: App/Services/WaqarFeedback.swift
     # D183: «ملاحظاتي», the sent notes kept on the phone and the status lookup (no SwiftUI).
@@ -146,12 +158,30 @@ targets:
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift
+    # D230: the dhikr shared as words, and its link (no SwiftUI).
+    - path: App/Services/WaqarDhikrMessage.swift
     # D180: when the adhkar counter becomes one bar (layout rule only, no SwiftUI).
     - path: App/Screens/WaqarAdhkarCounterLayout.swift
     # D182: the adhkar text sizes (fitting steps and «أ+» levels, no SwiftUI).
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the Lock Screen widget text size choice (no SwiftUI).
     - path: App/Shared/WaqarLockWidgetTextSize.swift
+    # One swipe turns one page (no SwiftUI).
+    - path: App/Screens/Quran/WaqarPageTurnGate.swift
+    # The small mushaf pages and the surah names (D217): the whole official text, drawn with its own font.
+    - path: App/Screens/Quran/WaqarMushafPrinter.swift
+    - path: App/Services/WaqarSurahNames.swift
+    - path: App/Resources/Quran/kfgqpc_hafs_v30.ttf
+      buildPhase: resources
+    # «زيتوني» reaches the open pages without rebuilding the app (colours drawn and read back).
+    - path: App/Components/WaqarAppearance.swift
+    # D215: every word of the English file.
+    - path: App/Resources/Languages/waqar_words_en.json
+      buildPhase: resources
+    # D234: the Quran's meanings in English (QuranEnc, Rowwad), read as the app reads them.
+    - path: App/Services/WaqarQuranMeanings.swift
+    - path: App/Resources/Meanings/quran_meanings_en.json
+      buildPhase: resources
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources
     - path: App/Resources/Quran/waqar_hafs.sqlite
@@ -184,6 +214,7 @@ targets:
     - package: WaqarLocalStateCore
     - package: WaqarPrayerCore
     - package: WaqarPresentationCore
+    - package: WaqarWords
     - package: Adhan
     - package: WaqarQuranCore
     - package: WaqarAdhkarCore

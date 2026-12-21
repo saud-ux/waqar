@@ -1,6 +1,7 @@
 import CoreText
 import SwiftUI
 import UIKit
+import WaqarWords
 
 /// The typefaces a user can pick for duas and adhkar on a share card (owner, 2026-11-21, D102).
 /// Ayat always keep the official mushaf font. The files are in App/Resources/ShareFonts/ from the
@@ -15,15 +16,15 @@ enum WaqarShareFont: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: return "خط الجوال"
-        case .amiri: return "أميري"
-        case .markazi: return "مركزي"
-        case .elMessiri: return "المسيري"
-        case .reemKufi: return "ريم كوفي"
-        case .ibmPlex: return "بلكس"
-        case .readex: return "ريدكس"
-        case .tajawal: return "تجوال"
-        case .arefRuqaa: return "عارف رقعة"
+        case .system: return tr("خط الجوال")
+        case .amiri: return tr("أميري")
+        case .markazi: return tr("مركزي")
+        case .elMessiri: return tr("المسيري")
+        case .reemKufi: return tr("ريم كوفي")
+        case .ibmPlex: return tr("بلكس")
+        case .readex: return tr("ريدكس")
+        case .tajawal: return tr("تجوال")
+        case .arefRuqaa: return tr("عارف رقعة")
         }
     }
 

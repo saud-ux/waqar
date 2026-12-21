@@ -1,21 +1,43 @@
 import SwiftUI
 import UIKit
+import WaqarWords
 
 /// «شاركنا رأيك» in «المزيد» (owner, 2026-11-25, D92): during the beta, people write a suggestion
 /// or describe a problem and send it from here, without leaving the app. See `WaqarFeedbackService`
 /// for where it goes and exactly what is sent.
 ///
-/// Sending, option «د» (owner, 2026-11-25): there is no «جارٍ الإرسال» state on the button; the note
-/// itself rises and fades as it is sent, then the thanks slides up in its place. If the send fails,
-/// the note comes back down with the text kept. With Reduce Motion the change is immediate.
+/// Sending, D227 «الشعار ينرسم» (48-send-all number 7): the send button shrinks into the sand ground
+/// line, the line rises, the logo's two arches grow from their feet and meet at the top, then the logo
+/// shrinks up into the sign above the thanks and a check draws inside it. If the send fails, the drawing
+/// runs back into the button, the text stays and the error line shows. With Reduce Motion the thanks
+/// comes at once.
 struct WaqarFeedbackCard: View {
     private enum Phase: Equatable { case editing, sending, sent, failed }
+
+    // D227 timing, in seconds.
+    private static let squeeze = 0.38, rise = 0.38, grow = 1.0, hold = 0.26
+    private static let drawn = squeeze + rise + grow + hold
+    private static let fly = 0.56, tick = 0.46
+    private static let ungrow = 0.65, unrise = 0.26, unsqueeze = 0.26
+    /// Logo units to points while it is drawn, and as the sign.
+    private static let drawScale: CGFloat = 0.2, signScale: CGFloat = 0.112
+    private static let space = "more.feedback.area"
 
     @State private var kind: WaqarFeedbackKind = .suggestion
     @State private var message = ""
     @State private var phase: Phase = .editing
-    /// The note box is on its way up (option «د»).
-    @State private var noteLifted = false
+    /// When the logo started drawing, when it started running back (a failed note), and when it
+    /// started landing above the thanks. All nil when nothing moves.
+    @State private var drawingSince: Date?
+    @State private var backSince: Date?
+    @State private var landingSince: Date?
+    /// The form fades while the button becomes the ground line.
+    @State private var formDimmed = false
+    @State private var wordsShown = true
+    @State private var shakes = 0
+    @State private var buttonFrame: CGRect = .zero
+    @State private var signFrame: CGRect = .zero
+    @State private var formHeight: CGFloat = 0
     /// D183: the notes sent from this phone, for the «ملاحظاتي» row.
     @ObservedObject private var myFeedback = WaqarMyFeedback.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,21 +65,29 @@ struct WaqarFeedbackCard: View {
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("شاركنا رأيك").font(.body.weight(.semibold))
-                    Text("وقار في نسخته التجريبية، ورأيك يساعدنا نحسّنه")
+                    Text(tr("شاركنا رأيك")).font(.body.weight(.semibold))
+                    Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا نحسّنه"))
                         .font(.caption)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
-            if phase == .sent {
-                sentView
-                    .transition(.offset(y: 24).combined(with: .opacity))
-            } else {
-                form
-                    .transition(.opacity)
+            ZStack {
+                if phase == .sent {
+                    sentView
+                        .transition(.opacity)
+                } else {
+                    form
+                        .opacity(formDimmed ? 0 : 1)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { formHeight = $0 }
+                        .transition(.opacity)
+                }
             }
+            // The thanks keeps the form's height, so the logo lands where it was drawn.
+            .frame(maxWidth: .infinity, minHeight: thanksHeight)
+            .coordinateSpace(.named(Self.space))
+            .overlay { sendDrawing }
 
             // D183 (owner, 2026-12-03): once a note is sent, «ملاحظاتي» under the form opens the
             // notes with their status. Outside, only «جديد» when a status changed since the last look.
@@ -65,9 +95,9 @@ struct WaqarFeedbackCard: View {
                 Divider().overlay(P.track)
                 NavigationLink { WaqarMyFeedbackView() } label: {
                     HStack(spacing: 8) {
-                        Text("ملاحظاتي").font(.body.weight(.semibold))
+                        Text(tr("ملاحظاتي")).font(.body.weight(.semibold))
                         if myFeedback.hasUpdate {
-                            Text("جديد")
+                            Text(tr("جديد"))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(Color.white)
                                 .padding(.horizontal, 8)
@@ -85,7 +115,7 @@ struct WaqarFeedbackCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(myFeedback.hasUpdate ? "ملاحظاتي، فيها جديد" : "ملاحظاتي")
+                .accessibilityLabel(myFeedback.hasUpdate ? tr("ملاحظاتي، فيها جديد") : tr("ملاحظاتي"))
                 .accessibilityIdentifier("more.myFeedback")
             }
         }
@@ -99,7 +129,7 @@ struct WaqarFeedbackCard: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("نوع الملاحظة", selection: $kind) {
+            Picker(tr("نوع الملاحظة"), selection: $kind) {
                 ForEach(WaqarFeedbackKind.allCases) { option in
                     Text(option.title).tag(option)
                 }
@@ -123,17 +153,12 @@ struct WaqarFeedbackCard: View {
             }
             .frame(minHeight: 120, maxHeight: 180)
             .background(P.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            // Option «د»: the note rises and fades as it is sent.
-            .scaleEffect(noteLifted ? 0.85 : 1)
-            .offset(y: noteLifted ? -90 : 0)
-            .opacity(noteLifted ? 0 : 1)
-            .zIndex(1)
             .onChange(of: message) { _, _ in
                 if phase == .failed { phase = .editing }
             }
 
             if phase == .failed {
-                Label("لم تُرسل، تأكد من الإنترنت وجرّب مرة أخرى",
+                Label(tr("لم تُرسل، تأكد من الإنترنت وجرّب مرة أخرى"),
                       systemImage: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(Color(light: 0xB04E2F, dark: 0xF0A07A))
@@ -142,7 +167,7 @@ struct WaqarFeedbackCard: View {
             }
 
             Button(action: send) {
-                Text("إرسال")
+                Text(tr("إرسال"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 46)
@@ -151,32 +176,143 @@ struct WaqarFeedbackCard: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
+            // While it is drawn as the ground line, the real button is not there.
+            .opacity(drawingSince == nil ? 1 : 0)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { buttonFrame = $0 }
+            // A failed note: the button shakes once the drawing is back in it.
+            .keyframeAnimator(initialValue: CGFloat(0), trigger: shakes) { content, x in
+                content.offset(x: x)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    LinearKeyframe(-7, duration: 0.09)
+                    LinearKeyframe(6, duration: 0.09)
+                    LinearKeyframe(-4, duration: 0.09)
+                    LinearKeyframe(0, duration: 0.09)
+                }
+            }
             .accessibilityIdentifier("more.feedback.send")
         }
     }
 
     private var sentView: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 36))
-                .foregroundStyle(P.accent)
+        VStack(spacing: 8) {
+            // D227: the logo, drawn by `sendDrawing`, lands here as the sign above the thanks.
+            Color.clear
+                .frame(width: 56, height: 56)
+                .padding(.bottom, 4)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { signFrame = $0 }
                 .accessibilityHidden(true)
-            // D176: the owner's wording, a thank-you and a line saying every note is read.
-            Text("وصلتنا ملاحظتك، جزاك الله خيرًا")
+            // D176: the owner's wording. D227: the line «نقرأ كل ملاحظة بأنفسنا» is gone.
+            Text(tr("وصلتنا ملاحظتك، جزاك الله خيرًا"))
                 .font(.body.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .opacity(wordsShown ? 1 : 0)
                 .accessibilityIdentifier("more.feedback.sent")
-            Text("نقرأ كل ملاحظة بأنفسنا")
-                .font(.footnote)
-                .foregroundStyle(P.muted)
-            Button("إرسال ملاحظة أخرى") {
+            Button(tr("إرسال ملاحظة أخرى")) {
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { phase = .editing }
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(P.accent)
+            .opacity(wordsShown ? 1 : 0)
             .accessibilityIdentifier("more.feedback.another")
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
+    }
+
+    private var thanksHeight: CGFloat? {
+        guard phase == .sent else { return nil }
+        return formHeight > 0 ? formHeight : 240
+    }
+
+    /// D227 «الشعار ينرسم»: the button, the ground line and the logo, drawn over the form and the thanks.
+    private var sendDrawing: some View {
+        // Read here, not inside the Canvas, so a change redraws it.
+        let scene = SendScene(sent: phase == .sent, drawingSince: drawingSince, backSince: backSince,
+                              landingSince: landingSince, button: buttonFrame, sign: signFrame)
+        return TimelineView(.animation(paused: scene.drawingSince == nil && scene.landingSince == nil)) { timeline in
+            Canvas { context, size in
+                drawSend(scene, in: context, size: size, now: timeline.date)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func drawSend(_ s: SendScene, in context: GraphicsContext, size: CGSize, now: Date) {
+        typealias M = WaqarSendMark
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        if s.sent, s.drawingSince == nil {
+            guard s.sign != .zero else { return }
+            let sign = CGPoint(x: s.sign.midX, y: s.sign.midY - 5)
+            let since = s.landingSince.map { now.timeIntervalSince($0) } ?? (Self.fly + Self.tick)
+            if since < Self.fly {
+                let m = M.inOut(CGFloat(max(since, 0) / Self.fly))
+                let at = CGPoint(x: center.x + (sign.x - center.x) * m, y: center.y + (sign.y - center.y) * m)
+                M.draw(in: context, center: at, scale: Self.drawScale + (Self.signScale - Self.drawScale) * m,
+                       outerGrown: 1, innerGrown: 1, check: 0)
+            } else {
+                let u = M.easeOut(CGFloat(min((since - Self.fly) / Self.tick, 1)))
+                M.draw(in: context, center: sign, scale: Self.signScale * (1 + 0.1 * sin(.pi * u)),
+                       outerGrown: 1, innerGrown: 1, check: u)
+            }
+            return
+        }
+        guard let since = s.drawingSince else { return }
+        let t = drawingTime(since: since, back: s.backSince, now: now)
+        guard t > 0 else { return }
+        let button = s.button
+        if t < Self.squeeze {
+            let q = M.inOut(CGFloat(t / Self.squeeze))
+            let w = button.width + (90 - button.width) * q
+            let h = button.height + (4 - button.height) * q
+            let rect = CGRect(x: button.midX - w / 2, y: button.midY - h / 2, width: w, height: h)
+            let shape = RoundedRectangle(cornerRadius: 14 + (2 - 14) * q, style: .continuous).path(in: rect)
+            context.fill(shape, with: .color(mix(P.accent, M.sand, q, in: context.environment)))
+            let word = min(max(1 - q * 2.5, 0), 1)
+            if word > 0 {
+                var c = context
+                c.opacity = Double(word)
+                c.draw(Text(tr("إرسال")).font(.body.weight(.semibold)).foregroundStyle(P.onAccent),
+                       at: CGPoint(x: button.midX, y: button.midY), anchor: .center)
+            }
+        } else if t < Self.squeeze + Self.rise {
+            let q = M.inOut(CGFloat((t - Self.squeeze) / Self.rise))
+            let x = button.midX
+            let y = button.midY + (center.y + M.groundY * Self.drawScale - button.midY) * q
+            var line = Path()
+            line.move(to: CGPoint(x: x - 42, y: y))
+            line.addQuadCurve(to: CGPoint(x: x + 42, y: y), control: CGPoint(x: x, y: y - 6 * q))
+            context.stroke(line, with: .color(M.sand), style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
+        } else {
+            let p = CGFloat(min((t - Self.squeeze - Self.rise) / Self.grow, 1))
+            M.draw(in: context, center: center, scale: Self.drawScale,
+                   outerGrown: min(max(p * 1.35, 0), 1), innerGrown: min(max(p * 1.35 - 0.35, 0), 1), check: 0)
+        }
+    }
+
+    /// Seconds along the drawing (0 to `drawn`); a failed note runs it back, faster.
+    private func drawingTime(since: Date, back: Date?, now: Date) -> Double {
+        guard let back else { return min(now.timeIntervalSince(since), Self.drawn) }
+        let e = now.timeIntervalSince(back)
+        let grown = Self.squeeze + Self.rise
+        if e < Self.ungrow { return grown + Self.grow * (1 - e / Self.ungrow) }
+        if e < Self.ungrow + Self.unrise { return Self.squeeze + Self.rise * (1 - (e - Self.ungrow) / Self.unrise) }
+        return max(Self.squeeze * (1 - (e - Self.ungrow - Self.unrise) / Self.unsqueeze), 0)
+    }
+
+    /// What the drawing needs, taken when the view updates.
+    private struct SendScene {
+        var sent: Bool
+        var drawingSince, backSince, landingSince: Date?
+        var button, sign: CGRect
+    }
+
+    private func mix(_ a: Color, _ b: Color, _ t: CGFloat, in environment: EnvironmentValues) -> Color {
+        let x = a.resolve(in: environment), y = b.resolve(in: environment)
+        let f = Float(t)
+        return Color(Color.Resolved(colorSpace: .sRGBLinear, red: x.red + (y.red - x.red) * f, green: x.green + (y.green - x.green) * f,
+                                    blue: x.blue + (y.blue - x.blue) * f, opacity: 1))
     }
 
     private var canSend: Bool { phase != .sending && feedback.canSend }
@@ -187,29 +323,65 @@ struct WaqarFeedbackCard: View {
         // Close the keyboard so the result is visible.
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         phase = .sending
-        let flight = 0.6
-        withAnimation(reduceMotion ? nil : .timingCurve(0.5, 0, 0.75, 0, duration: flight)) { noteLifted = true }
+        // D227: with Reduce Motion nothing is drawn and the thanks comes at once.
+        let animated = !reduceMotion
         let started = Date()
+        if animated {
+            backSince = nil
+            drawingSince = started
+            withAnimation(Self.inOutCurve(Self.squeeze)) { formDimmed = true }
+        }
         Task { @MainActor in
             do {
                 try await WaqarFeedbackService.send(outgoing)
                 myFeedback.record(outgoing)
-                // Let the note finish leaving before the thanks comes in.
-                let remaining = flight - Date().timeIntervalSince(started)
-                if !reduceMotion, remaining > 0 {
-                    try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+                if animated {
+                    // The logo finishes drawing and holds, then lands above the thanks.
+                    await Self.sleep(until: started.addingTimeInterval(Self.drawn))
                 }
+                // Cleared only now, so the form keeps its height under the drawing.
                 message = ""
                 kind = .suggestion
-                withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.72)) { phase = .sent }
-                noteLifted = false
-            } catch {
-                // The note comes back with its text, ready to send again.
-                withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.7)) {
-                    noteLifted = false
-                    phase = .failed
+                if animated {
+                    let landing = Date()
+                    wordsShown = false
+                    landingSince = landing
+                    drawingSince = nil
+                    phase = .sent
+                    formDimmed = false
+                    // The words come in a little after the logo leaves.
+                    withAnimation(.easeInOut(duration: 0.4).delay(0.42)) { wordsShown = true }
+                    await Self.sleep(until: landing.addingTimeInterval(Self.fly + Self.tick))
+                    if landingSince == landing { landingSince = nil }
+                } else {
+                    phase = .sent
                 }
+            } catch {
+                if animated {
+                    // As in the design: the logo finishes, then runs back into the button.
+                    await Self.sleep(until: started.addingTimeInterval(Self.drawn))
+                    let back = Date()
+                    backSince = back
+                    await Self.sleep(until: back.addingTimeInterval(Self.ungrow + Self.unrise))
+                    withAnimation(Self.inOutCurve(Self.unsqueeze)) { formDimmed = false }
+                    await Self.sleep(until: back.addingTimeInterval(Self.ungrow + Self.unrise + Self.unsqueeze))
+                    drawingSince = nil
+                    backSince = nil
+                }
+                // The text stays, ready to send again; the error line shows.
+                phase = .failed
+                if animated { shakes += 1 }
             }
         }
+    }
+
+    /// The design's cubic in-out.
+    private static func inOutCurve(_ duration: Double) -> Animation {
+        .timingCurve(0.65, 0, 0.35, 1, duration: duration)
+    }
+
+    private static func sleep(until date: Date) async {
+        let wait = date.timeIntervalSinceNow
+        if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
     }
 }

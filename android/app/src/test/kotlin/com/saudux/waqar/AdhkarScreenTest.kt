@@ -101,10 +101,10 @@ class AdhkarScreenTest : Shots() {
         router.adhkarSection = TimedAdhkar.AFTER_PRAYER
         shot("adhkar-after-prayer") { AdhkarScreen() }
         assertNull("asked for once", router.adhkarSection)
-        val automatic = Prayer.entries.first { compose.onAllNodesWithText("أذكار آخر صلاة دخل وقتها: ${it.arabicName}").fetchSemanticsNodes().size == 1 }
+        val automatic = Prayer.entries.first { compose.onAllNodesWithText("أذكار آخر صلاة دخل وقتها: ${it.title}").fetchSemanticsNodes().size == 1 }
         val other = if (automatic == Prayer.FAJR) Prayer.DHUHR else Prayer.FAJR
-        show(other.arabicName)
-        compose.onNodeWithText("اخترت أذكار ما بعد صلاة ${other.arabicName}").assertIsDisplayed()
+        show(other.title)
+        compose.onNodeWithText("اخترت أذكار ما بعد صلاة ${other.title}").assertIsDisplayed()
         // H66: the shared words follow the step on screen.
         assertEquals("أستغفر الله", router.adhkarShareItem!!.text)
         repeat(3) { counter.performClick() }
@@ -123,7 +123,7 @@ class AdhkarScreenTest : Shots() {
         shot("adhkar-no-place") { AdhkarScreen() }
         compose.onNodeWithText("بعد أي صلاة؟").assertIsDisplayed()
         assertNull(router.adhkarShareItem)
-        show(Prayer.MAGHRIB.arabicName)
+        show(Prayer.MAGHRIB.title)
         assertEquals("0 من 4", value())
     }
 

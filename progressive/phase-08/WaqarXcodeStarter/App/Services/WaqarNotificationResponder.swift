@@ -1,4 +1,5 @@
 import UserNotifications
+import WaqarWords
 
 /// Handles the buttons on WAQAR's notifications (owner, 2026-11-21, D110). Only the Friday reminder
 /// has buttons: «شارك بطاقة الجمعة» opens the share page on the Friday card, and «افتح سورة الكهف»
@@ -19,9 +20,9 @@ final class WaqarNotificationResponder: NSObject, UNUserNotificationCenterDelega
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         let share = UNNotificationAction(identifier: WaqarNotificationIDs.shareFridayCard,
-                                         title: "شارك بطاقة الجمعة", options: [.foreground])
+                                         title: tr("شارك بطاقة الجمعة"), options: [.foreground])
         let kahf = UNNotificationAction(identifier: WaqarNotificationIDs.openKahf,
-                                        title: "افتح سورة الكهف", options: [.foreground])
+                                        title: tr("افتح سورة الكهف"), options: [.foreground])
         center.setNotificationCategories([
             UNNotificationCategory(identifier: WaqarNotificationIDs.fridayCategory, actions: [share, kahf],
                                    intentIdentifiers: [], options: []),

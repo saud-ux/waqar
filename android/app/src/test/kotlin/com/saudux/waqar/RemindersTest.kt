@@ -57,6 +57,7 @@ import java.time.Instant
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
@@ -65,6 +66,9 @@ import org.robolectric.shadows.ShadowAlarmManager
 @Suppress("DEPRECATION")
 class RemindersTest : Shots() {
     private val session get() = app.session
+
+    /** The lock screen's own notice and its alarm (D235) have their tests in LockScreenTest; here they would only be counted. */
+    @Before fun withoutTheLockNotice() { app.prefs.lockNotice.value = false }
     private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val notices get() = shadowOf(app.getSystemService(NotificationManager::class.java))
     private val every = setOf(NoticeKind.BEFORE_PRAYER, NoticeKind.ADHAN, NoticeKind.IQAMA, NoticeKind.MORNING_ADHKAR, NoticeKind.EVENING_ADHKAR,

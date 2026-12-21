@@ -1,11 +1,18 @@
 import Foundation
+import WaqarWords
 
 /// Visible numbers use Western digits (0123456789) everywhere: owner decision of 2026-11-10 (D46),
 /// which replaces D6's Arabic-Indic digits. The mushaf text and its ayah marks are not touched.
 /// Use only for text shown to people, never for identifiers, storage keys or URLs.
 public enum WaqarArabic {
-    /// Locale for system-formatted dates and times: Saudi Arabic with Western digits.
-    public static let locale = Locale(identifier: "ar_SA@numbers=latn")
+    /// Locale for system-formatted dates and times: Saudi Arabic with Western digits, or the language
+    /// on screen (D215).
+    public static var locale: Locale {
+        switch WaqarWords.language {
+        case .arabic: return Locale(identifier: "ar_SA@numbers=latn")
+        case .english: return Locale(identifier: "en_US")
+        }
+    }
 
     private static let arabicIndic: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
 
@@ -50,33 +57,55 @@ public enum WaqarArabic {
     public static func progressPercent(_ fraction: Double) -> String {
         guard fraction.isFinite, fraction > 0 else { return "0%" }
         if fraction >= 1 { return "100%" }
-        if fraction < 0.01 { return "أقل من 1%" }
+        if fraction < 0.01 { return tr("أقل من 1%") }
         return digits(min(99, Int((fraction * 100).rounded(.down)))) + "%"
     }
 
     /// Counted noun following Arabic number agreement:
     /// 1 → singular + "واحدة/واحد", 2 → dual, 3–10 → plural, 11–99 → singular;
     /// above 100 the last two digits decide (e.g. 604 → plural, 611 → singular).
+    /// Another language has the number and its own singular or plural.
     public static func count(_ value: Int, singular: String, dual: String, plural: String,
                              one: String? = nil) -> String {
+        guard WaqarWords.isArabic else { return "\(digits(value)) \(unit(value, singular: singular, plural: plural))" }
         switch value {
         case 1: return one ?? "\(singular) واحدة"
         case 2: return dual
-        default:
-            let lastTwo = abs(value) % 100
-            let noun = (3...10).contains(lastTwo) ? plural : singular
-            return "\(digits(value)) \(noun)"
+        default: return "\(digits(value)) \(unit(value, singular: singular, plural: plural))"
         }
     }
+
+    /// The word beside a number that is written apart.
+    public static func unit(_ value: Int, singular: String, plural: String) -> String {
+        if WaqarWords.isArabic { return (3...10).contains(abs(value) % 100) ? plural : singular }
+        return tr(value == 1 ? singular : plural)
+    }
+
+    /// «يوم»، «يومين»، «5 أيام»، «97 يومًا»: the span after «بعد» or «قبل».
+    public static func days(_ value: Int) -> String {
+        if WaqarWords.isArabic, value > 10 { return "\(digits(value)) يومًا" }
+        return count(value, singular: "يوم", dual: "يومين", plural: "أيام", one: "يوم")
+    }
+
+    private static let hijriMonths = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
+                                      "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"]
+
+    /// The Hijri month's name in another language; nil in Arabic, which keeps the system's own.
+    public static func hijriMonth(_ month: Int) -> String? {
+        guard !WaqarWords.isArabic, hijriMonths.indices.contains(month - 1) else { return nil }
+        return tr(hijriMonths[month - 1])
+    }
+
+    /// «ص» or «م», the 24-hour `hour`'s half of the day.
+    public static func half(hour: Int) -> String { hour < 12 ? tr("ص") : tr("م") }
 
     /// How far a prayer time is from now, in whole minutes (seconds dropped, never rounded up),
     /// for the tap-to-reveal line under Home's day times. Positive = still ahead, negative = passed:
     /// 8100 → "بعد ساعتين و١٥ دقيقة", -10800 → "منذ ٣ ساعات", -30 → "منذ أقل من دقيقة".
     /// Nouns take the genitive after «بعد/منذ» (ساعتين، دقيقتين).
     public static func relativeTime(seconds: Int) -> String {
-        let prefix = seconds >= 0 ? "بعد" : "منذ"
         let totalMinutes = abs(seconds) / 60
-        guard totalMinutes > 0 else { return "\(prefix) أقل من دقيقة" }
+        guard totalMinutes > 0 else { return seconds >= 0 ? tr("بعد أقل من دقيقة") : tr("منذ أقل من دقيقة") }
         let (hours, minutes) = (totalMinutes / 60, totalMinutes % 60)
         var parts: [String] = []
         if hours > 0 {
@@ -85,7 +114,8 @@ public enum WaqarArabic {
         if minutes > 0 {
             parts.append(count(minutes, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق", one: "دقيقة"))
         }
-        return "\(prefix) " + parts.joined(separator: " و")
+        let span = parts.joined(separator: tr(" و"))
+        return seconds >= 0 ? tr("بعد {}", span) : tr("منذ {}", span)
     }
 
     /// "صفحة" with correct agreement: 1 → "صفحة واحدة", 2 → "صفحتان", 3 → "٣ صفحات", 604 → "٦٠٤ صفحات".

@@ -22,7 +22,6 @@ import com.saudux.waqar.ui.prayer.PrayerLocationScreen
 import com.saudux.waqar.ui.prayer.PrayerSoundScreen
 import com.saudux.waqar.ui.prayer.PrayerTimesScreen
 import com.saudux.waqar.ui.qibla.QiblaScreen
-import com.saudux.waqar.ui.quran.QuranIndexScreen
 import com.saudux.waqar.ui.quran.QuranScreen
 import com.saudux.waqar.ui.quran.QuranSearchScreen
 import com.saudux.waqar.ui.quran.ReaderScreen
@@ -50,7 +49,6 @@ fun ScreenContent(screen: Screen) = when (screen) {
     Screen.CityPicker -> CityPickerScreen()
     Screen.FocusGuide -> FocusGuideScreen()
     is Screen.Reader -> ReaderScreen(screen.page, screen.focus, screen.isTabHome)
-    Screen.QuranIndex -> QuranIndexScreen()
     Screen.QuranSearch -> QuranSearchScreen()
     is Screen.Recitations -> RecitationsScreen(screen.openPlayer)
     Screen.Reciters -> RecitersScreen()

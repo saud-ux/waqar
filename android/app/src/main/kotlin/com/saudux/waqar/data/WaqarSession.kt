@@ -39,8 +39,11 @@ import com.saudux.waqar.core.TimeZoneResolver
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WidgetDay
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.dayKey
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.notify.AdhanSound
+import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.notify.NoticeScheduler
 import com.saudux.waqar.widget.Widgets
 import java.time.Duration
@@ -91,7 +94,7 @@ sealed interface PlaceStatus {
     data object Resolved : PlaceStatus
     /** Restored from the last launch and not refreshed yet. */
     data object LastKnown : PlaceStatus
-    data class Unavailable(val explanation: String) : PlaceStatus
+    data class Unavailable(/** In Arabic; the screen that shows it translates it. */ val explanation: String) : PlaceStatus
 }
 
 /**
@@ -137,6 +140,8 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     /** Android may hold reminders back a little when this is off. */
     var exactAlarmsAllowed by mutableStateOf(scheduler.canBeExact); private set
     var locationAllowed by mutableStateOf(driver.isAllowed); private set
+    /** D233: «السماح طوال الوقت»; before Android 10 the location itself is enough. */
+    var backgroundLocationAllowed by mutableStateOf(driver.isAllowedInBackground); private set
     /** Moves at each prayer time and at midnight, so "today" and "next" are read again. */
     var clock by mutableStateOf(Instant.now()); private set
     var cities by mutableStateOf<CityCatalog?>(null); private set
@@ -156,8 +161,8 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
             withContext(Dispatchers.Main) {
                 store = opened.getOrNull()
                 store?.let { saved = it.state }
-                if (opened.isFailure) errorMessage = "تعذّر فتح بياناتك المحلية. لم تُحذف البيانات."
-                else if (store?.quarantinedFile != null) errorMessage = "استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة."
+                if (opened.isFailure) errorMessage = tr("تعذّر فتح بياناتك المحلية. لم تُحذف البيانات.")
+                else if (store?.quarantinedFile != null) errorMessage = tr("استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة.")
                 cities = main; hiddenCities = hidden; moroccoHeights = heights
                 restorePlace()
                 loaded = true
@@ -184,7 +189,14 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         notificationsAllowed = scheduler.isAllowed
         // D26: the first grant turns on the adhan, the reminder before it and the iqama.
         if (notificationsAllowed && savedKinds() == null) saveKinds(NoticeKind.afterFirstGrant)
+        backgroundLocationAllowed = driver.isAllowedInBackground
+        followTravel()
+        // D235: a permission given or taken back shows or removes the lock screen's notice.
+        LockNotice.refresh(context)
     }
+
+    /** D233: Android's own updates while travelling, only in automatic mode and with «السماح طوال الوقت». */
+    private fun followTravel() = driver.followInBackground(isAutomatic && locationAllowed && backgroundLocationAllowed)
 
     // Location: only after the user's own tap
 
@@ -195,6 +207,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     fun useCurrentLocation() {
         readPermissions()
         prefs.locationMode.value = AUTOMATIC
+        followTravel()
         if (place?.source == PlaceSource.MANUAL_CITY) { place = null; recalculate() }
         if (!locationAllowed) { placeStatus = if (place == null) denied else PlaceStatus.LastKnown; return }
         locate()
@@ -203,6 +216,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     /** Stays while travelling until the user goes back to automatic. */
     fun selectCity(city: City) {
         prefs.locationMode.value = city.id.toString()
+        followTravel()
         adopt(ResolvedPlace.manual(city, Instant.now()))
     }
 
@@ -221,19 +235,35 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     private fun locate() {
         lastLocationRequest = Instant.now()
         if (place == null) placeStatus = PlaceStatus.Locating
-        scope.launch {
-            val location = driver.current()
-            if (!isAutomatic) return@launch
-            val point = location?.let { GeoPoint.of(it.latitude, it.longitude) }
-            val now = Instant.now()
-            val usable = location != null && point != null && location.accuracy <= 5_000 &&
-                Duration.between(Instant.ofEpochMilli(location.time), now).abs() <= Duration.ofMinutes(15)
-            when {
-                !usable -> if (place == null) placeStatus = PlaceStatus.Unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
-                // Less than 10 km away: the same city, nothing to work out again.
-                lastFix?.let { it.distanceMeters(point) < 10_000 } == true && place != null -> placeStatus = PlaceStatus.Resolved
-                else -> { lastFix = point; resolve(location, point, now) }
-            }
+        scope.launch { consider(driver.current()) }
+    }
+
+    /**
+     * D233: a fix the phone sent while travelling with WAQAR closed. The same rules as one asked for on screen;
+     * a new city gives new times, reminders and widgets.
+     */
+    suspend fun travelFix(location: Location) = withContext(Dispatchers.Main) {
+        load()
+        readPermissions()
+        if (!isAutomatic || !locationAllowed) return@withContext
+        // After a restart the last fix is the stored place's.
+        if (lastFix == null) lastFix = place?.point
+        consider(location)
+        replanJob?.cancel()
+        replanNow()
+    }
+
+    private suspend fun consider(location: Location?) {
+        if (!isAutomatic) return
+        val point = location?.let { GeoPoint.of(it.latitude, it.longitude) }
+        val now = Instant.now()
+        val usable = location != null && point != null && location.accuracy <= 5_000 &&
+            Duration.between(Instant.ofEpochMilli(location.time), now).abs() <= Duration.ofMinutes(15)
+        when {
+            !usable -> if (place == null) placeStatus = PlaceStatus.Unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
+            // Less than 10 km away: the same city, nothing to work out again.
+            lastFix?.let { it.distanceMeters(point) < 10_000 } == true && place != null -> placeStatus = PlaceStatus.Resolved
+            else -> { lastFix = point; resolve(location, point, now) }
         }
     }
 
@@ -278,11 +308,25 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
 
     val zone: ZoneId get() = place?.zone ?: ZoneId.systemDefault()
     /** «موقعك الحالي» when the name is not certain; null without a place. */
-    val city: String? get() = place?.let { it.cityName ?: "موقعك الحالي" }
+    val city: String? get() = place?.let { it.cityName ?: tr("موقعك الحالي") }
     val today: PrayerDay? get() = PrayerTimeline.today(days, maxOf(clock, Instant.now()))
     val upcoming: PrayerMoment? get() = PrayerTimeline.next(days, maxOf(clock, Instant.now()))
     val todayKey: String get() = dayKey(Instant.now(), zone)
     private fun todayInPlace() = place?.zone?.let { dayKey(Instant.now(), it) }
+
+    /** The place's name, the waiting notices and the widgets are written again. */
+    fun languageChanged() {
+        val now = place
+        place = when {
+            now == null -> null
+            now.source == PlaceSource.MANUAL_CITY -> manualCity?.let { now.copy(cityName = it.displayName) } ?: now
+            else -> now.copy(cityName = now.point?.let { cities?.nearest(it) }?.takeIf { it.distanceKm <= TimeZoneResolver.NEAREST_CITY_NAME_MAX_KM }?.city?.displayName ?: now.cityName)
+        }
+        if (loaded) recalculate()
+        // The phone names the place itself when it is asked again.
+        lastFix = null
+        if (isAutomatic && locationAllowed && place != null) locate()
+    }
 
     /** Today and the next two local days, in the place's own zone. */
     private fun recalculate() {
@@ -348,23 +392,34 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     /** The anchor is a verse, never a pixel offset, and it never counts toward the khatma. */
     fun saveReadingPosition(key: VerseKey, page: Int) {
         readingPosition?.let { if (it.surah == key.surah && it.ayah == key.ayah && it.page == page) return }
-        change("تعذّر حفظ موضع القراءة.", widgets = true) { it.saveReadingPosition(ReadingPosition(key.surah, key.ayah, page, System.currentTimeMillis())) }
+        change(tr("تعذّر حفظ موضع القراءة."), widgets = true) { it.saveReadingPosition(ReadingPosition(key.surah, key.ayah, page, System.currentTimeMillis())) }
         replan()
     }
 
-    fun addBookmark(label: String, key: VerseKey, page: Int) = change("تعذّر حفظ العلامة المرجعية.") {
+    fun addBookmark(label: String, key: VerseKey, page: Int) = change(tr("تعذّر حفظ العلامة المرجعية.")) {
         val now = System.currentTimeMillis()
         it.addBookmark(label, ReadingPosition(key.surah, key.ayah, page, now), now)
     }
-    fun removeBookmark(id: String) = change("تعذّر حذف العلامة المرجعية.") { it.removeBookmark(id) }
+    /** Saved in Arabic, so in another language it is written again from its place. */
+    fun label(bookmark: Bookmark): String =
+        if (Words.isArabic) bookmark.label
+        else library.quran?.surah(bookmark.position.surah)?.let { tr("{} — الآية {}", it.title, bookmark.position.ayah) } ?: bookmark.label
+    fun removeBookmark(id: String) = change(tr("تعذّر حذف العلامة المرجعية.")) { it.removeBookmark(id) }
+    /** Takes back a removal: the same bookmark in its old place. */
+    fun restoreBookmark(bookmark: Bookmark, index: Int) = change(tr("تعذّر حفظ العلامة المرجعية.")) { it.restoreBookmark(bookmark, index) }
+    /** The bookmark button: adds one, or takes away the one that is there. */
+    fun toggleBookmark(label: String, key: VerseKey, page: Int) {
+        val saved = bookmarks.firstOrNull { it.position.surah == key.surah && it.position.ayah == key.ayah }
+        if (saved != null) removeBookmark(saved.id) else addBookmark(label, key, page)
+    }
     fun isBookmarked(key: VerseKey) = bookmarks.any { it.position.surah == key.surah && it.position.ayah == key.ayah }
     /** Only after the user confirms; turning pages never counts one. */
-    fun confirmKhatma(page: Int) = change("تعذّر حفظ تقدم الختمة.", widgets = true) { it.confirmKhatmaPage(page) }
-    fun undoKhatma(page: Int) = change("تعذّر حفظ تقدم الختمة.", widgets = true) { it.undoKhatmaPage(page) }
+    fun confirmKhatma(page: Int) = change(tr("تعذّر حفظ تقدم الختمة."), widgets = true) { it.confirmKhatmaPage(page) }
+    fun undoKhatma(page: Int) = change(tr("تعذّر حفظ تقدم الختمة."), widgets = true) { it.undoKhatmaPage(page) }
     fun isKhatmaConfirmed(page: Int) = page in saved.confirmedPages
     fun adhkarCount(id: String, period: AdhkarPeriod) = saved.adhkarCount(id, period, todayKey)
     /** One tap, one count, never past the approved number. */
-    fun incrementAdhkar(id: String, period: AdhkarPeriod, target: Int) = change("تعذّر حفظ عدّاد الذكر.") { it.incrementAdhkar(id, period, target, todayKey) }
+    fun incrementAdhkar(id: String, period: AdhkarPeriod, target: Int) = change(tr("تعذّر حفظ عدّاد الذكر.")) { it.incrementAdhkar(id, period, target, todayKey) }
 
     // Reminders
 
@@ -421,7 +476,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         dailyQuran = reminderOptions.dailyQuran,
         friday = reminderOptions.friday,
         iftarEligibleLocalDays = fastingDays,
-        quranResume = readingPosition?.let { p -> library.quran?.surah(p.surah)?.let { QuranResume(it.name, p.page) } },
+        quranResume = readingPosition?.let { p -> library.quran?.surah(p.surah)?.let { QuranResume(it.shownName, p.page) } },
     )
 
     /** D128: what the settings will send, soonest first, whether or not Android allows it yet. */
@@ -462,7 +517,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
             zoneId = place?.zoneId,
             days = days.map { d -> WidgetDay(d.localDay, d.times.mapValues { it.value.toEpochMilli() }, d.sunrise?.toEpochMilli()) },
             quranPage = position?.page,
-            quranSurah = position?.let { quran?.surah(it.surah)?.name },
+            quranSurah = position?.let { quran?.surah(it.surah)?.shownName },
             quranAyah = position?.ayah,
             quranAyahText = position?.let { quran?.verse(VerseKey(it.surah, it.ayah)) }?.let { QuranStore.displayText(it.uthmani) },
             khatmaPages = confirmedPages,
@@ -473,6 +528,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         val old = WidgetSnapshot.parse(prefs.widgetSnapshot.value)
         if (old?.copy(savedAt = 0) != snapshot.copy(savedAt = 0)) prefs.widgetSnapshot.value = snapshot.toJson()
         Widgets.refresh(context)
+        LockNotice.refresh(context)
     }
 
     private companion object {

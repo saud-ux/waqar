@@ -138,6 +138,14 @@ public actor WaqarLocalStateStore {
         try update { $0.bookmarks.removeAll(where: { $0.id == id }) }
     }
 
+    /// Puts back a bookmark just removed, where it was; nothing when its verse has one again.
+    public func restoreBookmark(_ bookmark: WaqarQuranBookmark, at index: Int) throws {
+        guard !state.bookmarks.contains(where: {
+            $0.id == bookmark.id || ($0.position.surahNumber == bookmark.position.surahNumber && $0.position.ayahNumber == bookmark.position.ayahNumber)
+        }) else { return }
+        try update { $0.bookmarks.insert(bookmark, at: min(max(index, 0), $0.bookmarks.count)) }
+    }
+
     /// A new local Gregorian day begins with zero progress automatically, while older days remain intact.
     /// Date keys intentionally match across timezones if the LOCAL calendar date is identical.
     public func adhkarCount(id: String, period: WaqarAdhkarPeriod, at date: Date,

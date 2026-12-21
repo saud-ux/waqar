@@ -1,0 +1,9 @@
+/* D215: words iOS shows itself (Shortcuts, Control Center). The rest are in waqar_words_en.json. */
+"تأكيد أداء الصلاة" = "Confirm a prayer";
+"تأكيد الصلاة التي دخل وقتها فقط، دون افتراض أنك صليت تلقائيًا" = "Confirms only a prayer whose time has begun. WAQAR never assumes you prayed.";
+"الصلاة" = "Prayer";
+"اليوم المحلي" = "Local day";
+"أذكار الوقت" = "Adhkar for now";
+"يفتح أذكار الصباح أو المساء أو بعد الصلاة أو النوم بحسب الوقت في وقار." = "Opens the morning, evening, after-prayer or sleep adhkar in WAQAR, by the time of day.";
+"الأذكار" = "Adhkar";
+"يتبدّل مع وقت الذكر ويفتح أذكار الوقت في وقار." = "Changes with the time and opens the adhkar for now in WAQAR.";

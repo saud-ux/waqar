@@ -48,6 +48,12 @@ public struct WaqarResolvedPlace: Codable, Equatable, Sendable {
                                   cityName: cityName, source: source, resolvedAt: resolvedAt)
     }
 
+    /// The same place called `name` (the language changed, D215).
+    public func named(_ name: String?) -> WaqarResolvedPlace {
+        WaqarResolvedPlace(latitude: latitude, longitude: longitude, timeZoneIdentifier: timeZoneIdentifier,
+                           countryCode: countryCode, cityName: name, source: source, resolvedAt: resolvedAt)
+    }
+
     public static func manual(_ city: WaqarCity, at date: Date) -> WaqarResolvedPlace {
         WaqarResolvedPlace(latitude: city.latitude, longitude: city.longitude,
                            timeZoneIdentifier: city.timeZoneIdentifier, countryCode: city.countryCode,

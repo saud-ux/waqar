@@ -83,10 +83,15 @@ final class UmrahProgressTests: XCTestCase {
 
     func testStoredTextRoundTripsAndRejectsDamage() {
         let progress = WaqarUmrahProgress(step: .sai, tawafRounds: 7, saiRounds: 3)
-        XCTAssertEqual(progress.rawValue, "3,7,3,0")
+        XCTAssertEqual(progress.rawValue, "3,7,3,0,0,0")
+        // D61's four-part form still reads (D228 added the way of counting and the walk to Safa).
+        XCTAssertEqual(WaqarUmrahProgress(rawValue: "3,7,3,0"), progress)
+        XCTAssertEqual(WaqarUmrahProgress(rawValue: "2,7,0,0,2,1")?.toSafa, true)
+        XCTAssertEqual(WaqarUmrahProgress(rawValue: "2,7,0,0,2,1")?.mode, .manual)
+        XCTAssertEqual(WaqarUmrahProgress(rawValue: "1,3,0,0,0,1")?.toSafa, false, "only on the two rak'ahs")
         XCTAssertEqual(WaqarUmrahProgress(rawValue: progress.rawValue), progress)
         XCTAssertEqual(WaqarUmrahProgress(rawValue: "4,7,7,1")?.finished, true)
-        for damaged in ["", "3,7,3", "9,0,0,0", "1,8,0,0", "1,0,-1,0", "1,0,0,2", "a,b,c,d"] {
+        for damaged in ["", "3,7,3", "9,0,0,0", "1,8,0,0", "1,0,-1,0", "1,0,0,2", "a,b,c,d", "1,0,0,0,5,0", "1,0,0,0,0", "1,0,0,0,0,2"] {
             XCTAssertNil(WaqarUmrahProgress(rawValue: damaged), damaged)
         }
         XCTAssertEqual(WaqarUmrahProgress(step: .tawaf, tawafRounds: 12).tawafRounds, 7, "clamped")

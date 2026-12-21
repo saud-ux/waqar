@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.DailyContent
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteBackgrounds
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
@@ -80,8 +81,7 @@ fun FridayHomeCard() {
     val templates = remember(RemoteBackgrounds.revision) { ShareTemplates.available(context).filter { it.group == TemplateGroup.WAQAR } }
     val day = DailyContent.dayIndex(app.session.clock, app.session.zone)
     val cards = List(4) {
-        ShareCard(templates[it % templates.size], items[(day + it).mod(items.size)], ShareKind.FRIDAY,
-            ShareFont.of(prefs.shareFont.value), prefs.shareLogo.value, prefs.shareName.value)
+        prefs.card(templates[it % templates.size], items[(day + it).mod(items.size)], ShareKind.FRIDAY)
     }
     var turn by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
@@ -102,35 +102,35 @@ fun FridayHomeCard() {
     Row(Modifier.fillMaxWidth().horizonCard(22.dp).padding(14.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
         Deck(cards, turn) { turn += it }
         Column(Modifier.weight(1f), Arrangement.spacedBy(10.dp)) {
-            Text("جمعة مباركة", style = Type.title3.bold(), color = ink)
-            Text("بطاقة الجمعة جاهزة لأهلك وأصحابك", style = Type.caption, color = muted)
+            Text(tr("جمعة مباركة"), style = Type.title3.bold(), color = ink)
+            Text(tr("بطاقة الجمعة جاهزة لأهلك وأصحابك"), style = Type.caption, color = muted)
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
                     .background(Brush.linearGradient(listOf(hex(0x3F8A63), hex(0x1F4A35)))).clickable(role = Role.Button) { send(toInstagram = false) },
                 Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.IosShare, null, Modifier.size(19.dp), tint = Color.White)
-                Text("أرسلها", style = Type.subheadline.bold(), color = Color.White)
+                Text(tr("أرسلها"), style = Type.subheadline.bold(), color = Color.White)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (remember { ShareTargets.isInstalled(context, ShareTargets.INSTAGRAM) }) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(Horizon.page).clickable(role = Role.Button) { send(toInstagram = true) }, Alignment.Center) {
-                        Icon(Icons.Outlined.PhotoCamera, "ستوري إنستقرام", Modifier.size(18.dp), tint = ink)
+                        Icon(Icons.Outlined.PhotoCamera, tr("ستوري إنستقرام"), Modifier.size(18.dp), tint = ink)
                     }
                 }
                 Row(
                     Modifier.heightIn(min = 40.dp).clip(CircleShape).background(Horizon.page)
-                        .clickable(onClickLabel = "يفتح بطاقات للمشاركة لتغيير القالب أو النص", role = Role.Button) {
+                        .clickable(onClickLabel = tr("يفتح بطاقات للمشاركة لتغيير القالب أو النص"), role = Role.Button) {
                             prefs.shareTemplate.value = card.template.id
                             router.openShare(ShareKind.FRIDAY, card.item)
                         }.padding(horizontal = 12.dp),
                     Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.Tune, null, Modifier.size(16.dp), tint = ink)
-                    Text("غيّر", style = Type.footnote.semibold(), color = ink)
+                    Text(tr("غيّر"), style = Type.footnote.semibold(), color = ink)
                 }
             }
-            Text("‹ اسحب لبطاقة ثانية ›", Modifier.fillMaxWidth().clearAndSetSemantics {}, style = Type.caption2, color = muted, textAlign = TextAlign.Center)
+            Text(tr("‹ اسحب لبطاقة ثانية ›"), Modifier.fillMaxWidth().clearAndSetSemantics {}, style = Type.caption2, color = muted, textAlign = TextAlign.Center)
         }
     }
 }
@@ -150,7 +150,7 @@ private fun Deck(cards: List<ShareCard>, turn: Int, onTurn: (Int) -> Unit) = Cro
         }
         .clearAndSetSemantics {
             contentDescription = cards[turn.mod(cards.size)].item.text
-            customActions = listOf(CustomAccessibilityAction("البطاقة التالية") { onTurn(1); true })
+            customActions = listOf(CustomAccessibilityAction(tr("البطاقة التالية")) { onTurn(1); true })
         },
     label = "friday",
 ) { top ->

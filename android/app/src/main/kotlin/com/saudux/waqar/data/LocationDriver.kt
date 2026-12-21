@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import com.saudux.waqar.core.Words
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
@@ -20,14 +21,34 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * City-level location, asked for only after the user's own tap and only while the app is open. It is
- * never written to a log. Background location is not requested.
+ * City-level location, asked for only after the user's own tap. It is never written to a log. In the
+ * background only with «السماح طوال الوقت», asked for from the travel card alone (D233).
  */
 class LocationDriver(private val context: Context) {
     private val manager = context.getSystemService(LocationManager::class.java)
 
     val isAllowed: Boolean
         get() = ContextCompat.checkSelfPermission(context, PERMISSION) == PackageManager.PERMISSION_GRANTED
+
+    /** Before Android 10 the location itself was allowed in the background. */
+    val isAllowedInBackground: Boolean
+        get() = isAllowed && (Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(context, BackgroundLocation.PERMISSION) == PackageManager.PERMISSION_GRANTED)
+
+    /**
+     * D233: Android sends a fix to [TravelFixReceiver] after the phone has moved some kilometres, at most every
+     * twenty minutes, from the network's coarse location: no GPS, and nothing while the phone stays in its city.
+     * Asking again replaces the old request; it lasts until a restart, when the app asks again.
+     */
+    @SuppressLint("MissingPermission")
+    fun followInBackground(on: Boolean) {
+        val updates = TravelFixReceiver.pending(context)
+        runCatching { manager.removeUpdates(updates) }
+        if (!on || !isAllowedInBackground) return
+        val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            .firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) } ?: return
+        runCatching { manager.requestLocationUpdates(provider, BackgroundLocation.EVERY.toMillis(), BackgroundLocation.METRES, updates) }
+    }
 
     /** One fix, or null when there is none within twenty seconds. */
     @SuppressLint("MissingPermission")
@@ -54,7 +75,7 @@ class LocationDriver(private val context: Context) {
     /** The country and city name from the phone's own geocoder; null offline. It never gives a time zone. */
     suspend fun describe(latitude: Double, longitude: Double): Place? {
         if (!Geocoder.isPresent()) return null
-        val geocoder = Geocoder(context, Locale.forLanguageTag("ar"))
+        val geocoder = Geocoder(context, Locale.forLanguageTag(Words.language.code))
         val address: Address? = withTimeoutOrNull(8_000) {
             if (Build.VERSION.SDK_INT >= 33) {
                 suspendCancellableCoroutine { continuation ->

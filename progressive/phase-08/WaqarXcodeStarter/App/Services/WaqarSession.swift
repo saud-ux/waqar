@@ -6,6 +6,7 @@ import WaqarLocalStateCore
 import WaqarPrayerCore
 import WaqarPresentationCore
 import WaqarQuranCore
+import WaqarWords
 
 /// Reminder timing the user can change in the notification settings. Daily Quran and Friday
 /// reminders have no default hour: they stay unscheduled until the user picks one.
@@ -50,6 +51,9 @@ final class WaqarSession: ObservableObject {
     @Published private(set) var placeStatus: WaqarPlaceStatus = .notSet
     @Published private(set) var locationMode: WaqarLocationMode = .automatic
     @Published private(set) var locationAuthorization: WaqarLocationAuthorization = .notDetermined
+    /// The «حدّث موقعي وأنا مسافر» choice (D222). True until the user chooses otherwise, so a phone that
+    /// already allowed «Always» keeps its updates.
+    @Published private(set) var travelUpdatesWanted = true
     @Published private(set) var calculationSettings = WaqarCalculationSettings()
     @Published private(set) var methodResolution: WaqarMethodResolution = .needsUserChoice(suggested: nil)
     @Published private(set) var highLatitudeApproximation = false
@@ -93,6 +97,7 @@ final class WaqarSession: ObservableObject {
     private enum Key {
         static let enabledKinds = "waqar.reminders.enabled"      // unchanged since Phase 04
         static let locationMode = "waqar.location.mode"
+        static let travelUpdates = "waqar.location.travelUpdates"
         static let lastPlace = "waqar.location.lastPlace"
         static let calculation = "waqar.calculation.settings"
         static let iqama = "waqar.iqama.rules"
@@ -105,7 +110,7 @@ final class WaqarSession: ObservableObject {
 
     init() {
         if defaults.bool(forKey: Key.uiTestReset) {
-            for key in [Key.enabledKinds, Key.locationMode, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting, Key.adhanSound] {
+            for key in [Key.enabledKinds, Key.locationMode, Key.travelUpdates, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting, Key.adhanSound] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -120,6 +125,8 @@ final class WaqarSession: ObservableObject {
             WaqarPrayer(rawValue: key).map { ($0, rule) }
         })
         locationAuthorization = driver.authorization
+        travelUpdatesWanted = defaults.object(forKey: Key.travelUpdates) as? Bool ?? true
+        driver.travelUpdatesWanted = travelUpdatesWanted
         driver.automaticMode = locationMode == .automatic
         driver.onAuthorization = { [weak self] status in self?.locationAuthorizationChanged(status) }
         driver.onLocation = { [weak self] location, event in self?.handleLocation(location, event: event) }
@@ -139,10 +146,10 @@ final class WaqarSession: ObservableObject {
             // The widget cannot access this private Application Support store directly.
             await reconcileWidgetPrayerConfirmations()
             if await newStore.recoveryNotice != nil {
-                errorMessage = "استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة."
+                errorMessage = tr("استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة.")
             }
         } catch {
-            errorMessage = "تعذّر فتح بياناتك المحلية. لم تُحذف البيانات."
+            errorMessage = tr("تعذّر فتح بياناتك المحلية. لم تُحذف البيانات.")
         }
         if let url = Bundle.main.url(forResource: "waqar_cities", withExtension: "json"),
            let data = try? Data(contentsOf: url) {
@@ -182,11 +189,24 @@ final class WaqarSession: ObservableObject {
 
     /// "تحديد الموقع أثناء الاستخدام" / "السماح بالتحديثات أثناء السفر".
     func chooseLocation(allowAlways: Bool) {
+        travelUpdatesWanted = allowAlways
+        defaults.set(allowAlways, forKey: Key.travelUpdates)
+        driver.travelUpdatesWanted = allowAlways
         setLocationMode(.automatic)
         if place == nil || place?.source == .manualCity { placeStatus = .locating }
         lastLocationRequest = Date()
         if allowAlways { driver.selectedAlways() } else { driver.selectedWhenInUse() }
         if locationAuthorization == .denied || locationAuthorization == .restricted { placeStatus = deniedStatus }
+    }
+
+    /// Back to the phone's own place, with the travel updates as the user last left them.
+    func useCurrentLocation() {
+        chooseLocation(allowAlways: travelUpdatesWanted && locationAuthorization == .always)
+    }
+
+    /// The city follows the phone even while the app is closed: the user's choice, and iOS's permission.
+    var travelUpdatesOn: Bool {
+        locationMode == .automatic && travelUpdatesWanted && locationAuthorization == .always
     }
 
     /// Manual city: kept while travelling until the user switches back to automatic.
@@ -218,7 +238,7 @@ final class WaqarSession: ObservableObject {
                 place = .manual(city, at: Date())
                 placeStatus = .resolved
             } else {
-                placeStatus = .unavailable("لم نعد نجد المدينة المختارة في القائمة. اختر مدينتك مجددًا.")
+                placeStatus = .unavailable(tr("لم نعد نجد المدينة المختارة في القائمة. اختر مدينتك مجددًا."))
             }
         case .automatic:
             if let stored = decode(WaqarResolvedPlace.self, Key.lastPlace), stored.source != .manualCity {
@@ -242,13 +262,13 @@ final class WaqarSession: ObservableObject {
     }
 
     private var deniedStatus: WaqarPlaceStatus {
-        .unavailable("صلاحية الموقع غير مفعّلة. فعّلها من إعدادات iOS أو اختر مدينتك يدويًا.")
+        .unavailable(tr("صلاحية الموقع غير مفعّلة. فعّلها من إعدادات iOS أو اختر مدينتك يدويًا."))
     }
 
     private func locationFailed() {
         guard locationMode == .automatic else { return }
         if place == nil {
-            placeStatus = .unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
+            placeStatus = .unavailable(tr("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا."))
         } else if placeStatus == .locating {
             placeStatus = .lastKnown   // keep the last valid place on a transient error
         }
@@ -302,7 +322,7 @@ final class WaqarSession: ObservableObject {
         } ?? []
         // Only a veto against an offline guess near a border, never used as the answer.
         let deviceZone = TimeZone.current
-        CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: "ar")) { [weak self] places, _ in
+        CLGeocoder().reverseGeocodeLocation(location, preferredLocale: Locale(identifier: WaqarWords.language.code)) { [weak self] places, _ in
             let mark = places?.first
             let zone = mark?.timeZone?.identifier
             let country = mark?.isoCountryCode
@@ -318,8 +338,8 @@ final class WaqarSession: ObservableObject {
                 case .unavailable(let reason):
                     if self.place == nil {
                         self.placeStatus = .unavailable(reason == .timeZoneAmbiguous
-                            ? "موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها دون اتصال. اختر مدينتك يدويًا أو حاول عند توفر الإنترنت."
-                            : "تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا.")
+                            ? tr("موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها دون اتصال. اختر مدينتك يدويًا أو حاول عند توفر الإنترنت.")
+                            : tr("تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا."))
                     } else {
                         self.placeStatus = .lastKnown
                     }
@@ -337,6 +357,39 @@ final class WaqarSession: ObservableObject {
             encode(newPlace.roundedForStorage(), Key.lastPlace)   // one record, ~1 km, no history
         }
         recalculate()
+    }
+
+    /// D215: names the place, the waiting notices and the widgets again in the language on screen.
+    func languageChanged() {
+        errorMessage = nil
+        // Before the saved data is read there is nothing to name, and launch plans everything itself.
+        guard store != nil else { return }
+        if let now = place {
+            if now.source == .manualCity {
+                if let city = manualCity { place = now.named(city.displayName) }
+            } else if let near = now.coordinates.flatMap({ cityCatalog?.nearest(to: $0) }),
+                      near.distanceKm <= WaqarTimeZoneResolver.nearestCityNameMaximumKm {
+                let renamed = now.named(near.city.displayName)
+                place = renamed
+                encode(renamed.roundedForStorage(), Key.lastPlace)
+            }
+        } else if case .unavailable = placeStatus {
+            if locationMode != .automatic {
+                restorePlace()
+            } else if locationAuthorization == .denied || locationAuthorization == .restricted {
+                placeStatus = deniedStatus
+            } else {
+                locationFailed()
+            }
+        }
+        recalculate()
+        WidgetCenter.shared.reloadAllTimelines()
+        // iOS names the place itself when it is asked again.
+        guard locationMode == .automatic, place != nil,
+              locationAuthorization == .whenInUse || locationAuthorization == .always else { return }
+        lastFix = nil
+        lastLocationRequest = Date()
+        driver.refreshOnAppOpen()
     }
 
     // MARK: - Prayer times
@@ -441,7 +494,7 @@ final class WaqarSession: ObservableObject {
     /// Display name of the prayer location ("موقعك الحالي" when the name is not reliable).
     var city: String? {
         guard let place else { return nil }
-        return place.cityName ?? "موقعك الحالي"
+        return place.cityName ?? tr("موقعك الحالي")
     }
 
     var currentTimeZone: TimeZone { place?.timeZone ?? .current }
@@ -494,7 +547,7 @@ final class WaqarSession: ObservableObject {
             _ = try await store.undoKhatmaPage(page)
             savedState = await store.snapshot()
             publishWidgetSnapshot()
-        } catch { errorMessage = "تعذّر حفظ تقدم الختمة." }
+        } catch { errorMessage = tr("تعذّر حفظ تقدم الختمة.") }
     }
 
     /// Saves the reading anchor as a verse (surah, ayah, page). Layout changes re-anchor at the
@@ -510,7 +563,7 @@ final class WaqarSession: ObservableObject {
             savedState = await store.snapshot()
             publishWidgetSnapshot()
             scheduleReschedule()   // the daily-Quran reminder names the resume point
-        } catch { errorMessage = "تعذّر حفظ موضع القراءة." }
+        } catch { errorMessage = tr("تعذّر حفظ موضع القراءة.") }
     }
 
     func addBookmark(label: String, surah: Int, ayah: Int, page: Int) async {
@@ -522,11 +575,20 @@ final class WaqarSession: ObservableObject {
                                                                                 pageNumber: page, scrollAnchor: 0,
                                                                                 updatedAt: .now))
             savedState = await store.snapshot()
-        } catch { errorMessage = "تعذّر حفظ العلامة المرجعية." }
+        } catch { errorMessage = tr("تعذّر حفظ العلامة المرجعية.") }
     }
 
     func isBookmarked(surah: Int, ayah: Int) -> Bool {
         savedState.bookmarks.contains { $0.position.surahNumber == surah && $0.position.ayahNumber == ayah }
+    }
+
+    /// The bookmark button: a verse without a bookmark gets one, and a bookmarked verse loses it.
+    func toggleBookmark(label: String, surah: Int, ayah: Int, page: Int) async {
+        if let saved = savedState.bookmarks.first(where: { $0.position.surahNumber == surah && $0.position.ayahNumber == ayah }) {
+            await removeBookmark(saved.id)
+        } else {
+            await addBookmark(label: label, surah: surah, ayah: ayah, page: page)
+        }
     }
 
     /// Today's count for an approved dhikr (morning/evening buckets reset at local midnight).
@@ -541,7 +603,7 @@ final class WaqarSession: ObservableObject {
             try await store.incrementAdhkar(id: id, period: period, targetRepetitions: target,
                                             at: .now, timeZone: currentTimeZone)
             savedState = await store.snapshot()
-        } catch { errorMessage = "تعذّر حفظ عدّاد الذكر." }
+        } catch { errorMessage = tr("تعذّر حفظ عدّاد الذكر.") }
     }
 
     func removeBookmark(_ id: UUID) async {
@@ -549,7 +611,16 @@ final class WaqarSession: ObservableObject {
         do {
             try await store.removeBookmark(id: id)
             savedState = await store.snapshot()
-        } catch { errorMessage = "تعذّر حذف العلامة المرجعية." }
+        } catch { errorMessage = tr("تعذّر حذف العلامة المرجعية.") }
+    }
+
+    /// Takes back a removal: the same bookmark in its old place.
+    func restoreBookmark(_ bookmark: WaqarQuranBookmark, at index: Int) async {
+        guard let store else { return }
+        do {
+            try await store.restoreBookmark(bookmark, at: index)
+            savedState = await store.snapshot()
+        } catch { errorMessage = tr("تعذّر حفظ العلامة المرجعية.") }
     }
 
     /// Performed only (أُدّيت); never for sunrise, which is not a prayer.
@@ -563,7 +634,7 @@ final class WaqarSession: ObservableObject {
                                                 from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
             }
             publishWidgetSnapshot()
-        } catch { errorMessage = "تعذّر حفظ حالة الصلاة." }
+        } catch { errorMessage = tr("تعذّر حفظ حالة الصلاة.") }
     }
 
     func confirmKhatma(page: Int) async {
@@ -572,7 +643,7 @@ final class WaqarSession: ObservableObject {
             _ = try await store.confirmKhatmaPage(page)
             savedState = await store.snapshot()
             publishWidgetSnapshot()
-        } catch { errorMessage = "تعذّر حفظ تقدم الختمة." }
+        } catch { errorMessage = tr("تعذّر حفظ تقدم الختمة.") }
     }
 
     // MARK: - Notifications
@@ -591,7 +662,7 @@ final class WaqarSession: ObservableObject {
     func requestNotificationPermission() async {
         guard notificationAuthorization == .notDetermined else { return }
         do { _ = try await notifications.requestOSPermissionFromUserAction() }
-        catch { errorMessage = "تعذّر طلب إذن الإشعارات." }
+        catch { errorMessage = tr("تعذّر طلب إذن الإشعارات.") }
         await refreshNotificationAuthorization()
     }
 
@@ -707,7 +778,7 @@ final class WaqarSession: ObservableObject {
         let prefs = reminderPreferences()
         let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true, now: Date())
         do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone, adhanSound: adhanSound) }
-        catch { errorMessage = "تعذّرت إعادة جدولة الإشعارات." }
+        catch { errorMessage = tr("تعذّرت إعادة جدولة الإشعارات.") }
     }
 
     // MARK: - Widgets and persistence helpers
@@ -733,7 +804,7 @@ final class WaqarSession: ObservableObject {
                                                    timeZone: zone)
                 committed.append(receipt)
             } catch {
-                errorMessage = "تعذّر مزامنة تأكيد الصلاة من الويدجت؛ سيُعاد المحاولة عند فتح وقار."
+                errorMessage = tr("تعذّر مزامنة تأكيد الصلاة من الويدجت؛ سيُعاد المحاولة عند فتح وقار.")
             }
         }
         guard !committed.isEmpty else { return }

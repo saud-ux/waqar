@@ -93,6 +93,7 @@ jobs:
       - name: Compile and test changed pure-Swift packages on Linux before paid macOS
         run: |
           swift test --package-path progressive/phase-04 --scratch-path "$RUNNER_TEMP/waqar-adhkar-swift"
+          swift test --package-path progressive/phase-08/WaqarWords --scratch-path "$RUNNER_TEMP/waqar-words-swift"
           swift test --package-path progressive/phase-08/WaqarPresentationCore --scratch-path "$RUNNER_TEMP/waqar-presentation-swift"
 
   ios:
@@ -124,12 +125,13 @@ jobs:
           sw_vers
           mkdir -p build/logs
 
-      - name: Swift package tests (7 packages, macOS host)
+      - name: Swift package tests (8 packages, macOS host)
         if: env.CI_SCOPE == 'full'
         run: |
           set -o pipefail
           packages=(progressive/phase-02 progressive/phase-03 progressive/phase-04 progressive/phase-05
-                    progressive/phase-06 progressive/phase-07 progressive/phase-08/WaqarPresentationCore)
+                    progressive/phase-06 progressive/phase-07 progressive/phase-08/WaqarPresentationCore
+                    progressive/phase-08/WaqarWords)
           failed=""
           total=0
           reported=0

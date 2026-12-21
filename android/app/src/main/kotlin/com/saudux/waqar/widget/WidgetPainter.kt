@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.ceil
@@ -38,7 +40,11 @@ internal fun rgb(value: Int, alpha: Float = 1f): Int = (Math.round(alpha * 255) 
 /** The same colour at [alpha]. */
 internal fun Int.faded(alpha: Float): Int = rgb(this and 0xFFFFFF, alpha)
 
-enum class Align { RIGHT, CENTER, LEFT }
+enum class Align {
+    RIGHT, CENTER, LEFT;
+
+    val mirrored get() = entries[2 - ordinal]
+}
 
 /** The app's own faces. A widget's native text can only use the phone's fonts, so these are drawn. */
 internal class WidgetFonts(context: Context) {
@@ -48,11 +54,13 @@ internal class WidgetFonts(context: Context) {
 
 /**
  * Draws in the iPhone's points: the sheet is never smaller than the iPhone's widget ([base]) and is scaled as a
- * whole to the widget's real size, so every launcher grid keeps the approved look. All text is right to left.
+ * whole to the widget's real size, so every launcher grid keeps the approved look. Places are written for Arabic,
+ * from the right; a language read from the left gets the mirror image, with its words and icons the right way round.
  */
 internal class WidgetPainter(
     private val fonts: WidgetFonts, widthDp: Float, heightDp: Float, base: Pair<Float, Float>, pixelsPerDp: Float, radiusDp: Float,
 ) {
+    private val mirrored = !Words.language.isRtl
     private val scale = minOf(widthDp / base.first, heightDp / base.second)
     val w = widthDp / scale
     val h = heightDp / scale
@@ -60,6 +68,7 @@ internal class WidgetPainter(
     val canvas = Canvas(bitmap).apply {
         clipPath(Path().apply { addRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radiusDp * pixelsPerDp, radiusDp * pixelsPerDp, Path.Direction.CW) })
         scale(pixelsPerDp * scale, pixelsPerDp * scale)
+        if (mirrored) { translate(w, 0f); scale(-1f, 1f) }
     }
     private val times = mutableListOf<LiveTime>()
     private val taps = mutableListOf<WidgetTap>()
@@ -68,9 +77,20 @@ internal class WidgetPainter(
     /** What TalkBack reads; the running digits read themselves. */
     fun say(text: String?) { if (!text.isNullOrBlank()) words += text }
     fun tap(link: DeepLink, label: String, box: RectF) { taps += WidgetTap(link, label, box.inDp()) }
-    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString("، "))
+    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")))
 
-    private fun RectF.inDp() = RectF(left * scale, top * scale, right * scale, bottom * scale)
+    private fun RectF.inDp() =
+        if (mirrored) RectF((w - right) * scale, top * scale, (w - left) * scale, bottom * scale)
+        else RectF(left * scale, top * scale, right * scale, bottom * scale)
+
+    /** Draws at [x], [y] something [width] wide that must not be mirrored. */
+    private fun upright(x: Float, y: Float, width: Float, draw: () -> Unit) {
+        canvas.save()
+        canvas.translate(x, y)
+        if (mirrored) { canvas.translate(width, 0f); canvas.scale(-1f, 1f) }
+        draw()
+        canvas.restore()
+    }
 
     // Shapes
 
@@ -100,11 +120,10 @@ internal class WidgetPainter(
     /** An SF Symbol's closest Material icon, [size] tall and centred on a point. */
     fun icon(icon: ImageVector, x: Float, y: Float, size: Float, color: Int) {
         val unit = size / icon.viewportHeight
-        canvas.save()
-        canvas.translate(x - size / 2, y - size / 2)
-        canvas.scale(unit, unit)
-        icon.root.filterIsInstance<VectorPath>().forEach { canvas.drawPath(it.pathData.toPath().asAndroidPath(), fill(color)) }
-        canvas.restore()
+        upright(x - size / 2, y - size / 2, size) {
+            canvas.scale(unit, unit)
+            icon.root.filterIsInstance<VectorPath>().forEach { canvas.drawPath(it.pathData.toPath().asAndroidPath(), fill(color)) }
+        }
     }
 
     // Text
@@ -116,7 +135,7 @@ internal class WidgetPainter(
 
     private fun layout(text: CharSequence, paint: TextPaint, width: Float, align: Align, extra: Float = 0f): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(width).toInt().coerceAtLeast(1))
-            .setTextDirection(TextDirectionHeuristics.RTL).setIncludePad(false).setLineSpacing(extra, 1f)
+            .setTextDirection(if (mirrored) TextDirectionHeuristics.FIRSTSTRONG_LTR else TextDirectionHeuristics.RTL).setIncludePad(false).setLineSpacing(extra, 1f)
             .setAlignment(when (align) {
                 Align.RIGHT -> Layout.Alignment.ALIGN_NORMAL; Align.CENTER -> Layout.Alignment.ALIGN_CENTER; Align.LEFT -> Layout.Alignment.ALIGN_OPPOSITE
             }).build()
@@ -131,7 +150,9 @@ internal class WidgetPainter(
         text: String, left: Float, right: Float, top: Float, size: Float, color: Int, bold: Boolean = false, align: Align = Align.RIGHT,
         min: Float = 0.7f, mushaf: Boolean = false, shadow: Boolean = false,
     ): RectF {
-        val paint = paint(size, color, bold, if (mushaf) fonts.mushaf else fonts.plex)
+        // The mushaf's face has Arabic letters only.
+        val sacred = mushaf && (!mirrored || text.any { it in '\u0600'..'\u06FF' })
+        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else fonts.plex)
         if (shadow) paint.setShadowLayer(2f, 0f, 1f, rgb(0, 0.35f))
         val room = (right - left).coerceAtLeast(1f)
         val natural = Layout.getDesiredWidth(text, paint)
@@ -141,10 +162,7 @@ internal class WidgetPainter(
         val built = layout(shown, paint, width + 1, Align.RIGHT)
         val x = when (align) { Align.RIGHT -> right - built.width; Align.LEFT -> left; Align.CENTER -> (left + right - built.width) / 2 }
         val height = size * 1.2f
-        canvas.save()
-        canvas.translate(x, top + size * (if (mushaf) 1f else 0.93f) - built.getLineBaseline(0))
-        built.draw(canvas)
-        canvas.restore()
+        upright(x, top + size * (if (sacred) 1f else 0.93f) - built.getLineBaseline(0), built.width.toFloat()) { built.draw(canvas) }
         return RectF(x, top, x + built.width, top + height)
     }
 
@@ -153,7 +171,7 @@ internal class WidgetPainter(
         val paint = paint(size, color, false, fonts.plex)
         val built = layout(text, paint, right - left, align, size * 1.3f - paint.fontSpacing)
         val y = bottom?.let { it - built.height } ?: top
-        canvas.save(); canvas.translate(left, y); built.draw(canvas); canvas.restore()
+        upright(left, y, built.width.toFloat()) { built.draw(canvas) }
         return if (bottom == null) y + built.height else y
     }
 
@@ -165,10 +183,7 @@ internal class WidgetPainter(
             paint = paint(paint.textSize * 0.96f, color, false, fonts.mushaf)
             built = layout(text, paint, box.width(), Align.CENTER, 4f * paint.textSize / size)
         }
-        canvas.save()
-        canvas.translate(box.left, box.centerY() - built.height / 2f)
-        built.draw(canvas)
-        canvas.restore()
+        upright(box.left, box.centerY() - built.height / 2f, built.width.toFloat()) { built.draw(canvas) }
     }
 
     /** How the saved ayah opens: at most two lines, stopping after a whole word with «…». */
@@ -179,7 +194,7 @@ internal class WidgetPainter(
             val part = words.take(n).joinToString(" ") + if (n < words.size) "…" else ""
             layout(part, paint, right - left, Align.RIGHT, extra).takeIf { it.lineCount <= 2 || n == 1 }
         }
-        canvas.save(); canvas.translate(left, top); built.draw(canvas); canvas.restore()
+        upright(left, top, built.width.toFloat()) { built.draw(canvas) }
     }
 
     /** «تابع ←» and «ابدأ ←». Returns the capsule. */
@@ -198,6 +213,6 @@ internal class WidgetPainter(
         val digits = Arabic.countdownClock(longest).replace(Regex("[0-9]"), "0")
         val wide = Paint().apply { typeface = Typeface.DEFAULT_BOLD; textSize = size }.measureText(digits) * 1.08f
         val fitted = if (wide > box.width()) size * box.width() / wide else size
-        times += LiveTime(at, countsDown, box.inDp(), fitted * scale, color, align)
+        times += LiveTime(at, countsDown, box.inDp(), fitted * scale, color, if (mirrored) align.mirrored else align)
     }
 }

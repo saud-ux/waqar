@@ -1,4 +1,5 @@
 import Foundation
+import WaqarWords
 
 /// Auditable review stage of one candidate, derived ONLY from recorded fields
 /// (`review`, `rights`, `publishApproved`). An automated check can never advance it:
@@ -34,6 +35,9 @@ public extension AdhkarItem {
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
     case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness
     public var id: String { rawValue }
+
+    /// Its name in the language on screen.
+    public var title: String { tr(titleArabic) }
 
     public var titleArabic: String {
         switch self {

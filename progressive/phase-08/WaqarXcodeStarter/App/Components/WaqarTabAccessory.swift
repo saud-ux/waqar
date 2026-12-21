@@ -1,5 +1,6 @@
 import SwiftUI
 import WaqarPresentationCore
+import WaqarWords
 
 /// The shared recitation player above the tab bar (owner, 2026-11-19, D78): on iOS 26.1 and later
 /// it is the system tab bar accessory, a glass capsule the system keeps clear of every page's
@@ -20,21 +21,23 @@ struct WaqarTabBarPlayer: ViewModifier {
     /// D112: on the adhkar tab, with nothing playing, the accessory is «مشاركة» for the dhikr on
     /// screen: beside the shrunk tab bar, or above it when the bar is full. The player wins the slot.
     private var shareItem: WaqarShareItem? {
-        router.tab == .adhkar && listening.currentTrack == nil ? router.adhkarShareItem : nil
+        router.tab == .adhkar && !router.adhkarCardsOpen && listening.currentTrack == nil ? router.adhkarShareItem : nil
     }
 
     /// D172: on the share cards page (in «المزيد»), with nothing playing, the folded «مشاركة» in the
     /// card's colour once the card has scrolled away.
     private var shareCard: WaqarShareCardAccessory? {
-        router.tab == .more && listening.currentTrack == nil ? router.shareCardAccessory : nil
+        (router.tab == .more || router.adhkarCardsOpen && router.tab == .adhkar) && listening.currentTrack == nil
+            ? router.shareCardAccessory : nil
     }
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
             content
                 .tabViewBottomAccessory(isEnabled: listening.currentTrack != nil || shareItem != nil || shareCard != nil) {
-                    if let item = shareItem {
-                        WaqarAccessoryShare { router.openShare(.dhikr, pinned: item) }
+                    if shareItem != nil {
+                        // D230: «شارك الذكر», the words first and the card a swipe away.
+                        WaqarAccessoryShare { router.dhikrShareRequest += 1 }
                     } else if let card = shareCard {
                         WaqarAccessoryShareCard(card: card) { router.shareCardPeek += 1 }
                     } else {
@@ -55,13 +58,13 @@ private struct WaqarAccessoryShare: View {
 
     var body: some View {
         Button(action: open) {
-            Label(placement == .inline ? "مشاركة" : "شارك هذا الذكر", systemImage: "square.and.arrow.up")
+            Label(placement == .inline ? tr("مشاركة") : tr("شارك هذا الذكر"), systemImage: "square.and.arrow.up")
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("يفتح بطاقات للمشاركة والذكر جاهز فيها")
+        .accessibilityHint(tr("شارك الذكر"))
         .accessibilityIdentifier("adhkar.share.accessory")
     }
 }
@@ -80,8 +83,8 @@ private struct WaqarAccessoryShareCard: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("مشاركة البطاقة")
-        .accessibilityHint("يفتح أزرار المشاركة")
+        .accessibilityLabel(tr("مشاركة البطاقة"))
+        .accessibilityHint(tr("يفتح أزرار المشاركة"))
         .accessibilityIdentifier("share.folded")
     }
 }
@@ -116,7 +119,7 @@ private struct WaqarAccessoryPlayer: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("يفتح شاشة التشغيل الكاملة")
+                .accessibilityHint(tr("يفتح شاشة التشغيل الكاملة"))
                 .accessibilityIdentifier("recitation.accessory.open")
                 Button { listening.togglePause() } label: {
                     Image(systemName: listening.isPlaying ? "pause.fill" : "play.fill")
@@ -125,7 +128,7 @@ private struct WaqarAccessoryPlayer: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(listening.isPlaying ? "إيقاف مؤقت" : "متابعة")
+                .accessibilityLabel(listening.isPlaying ? tr("إيقاف مؤقت") : tr("متابعة"))
                 if !inline {
                     Button { listening.player.stop() } label: {
                         Image(systemName: "xmark")
@@ -134,7 +137,7 @@ private struct WaqarAccessoryPlayer: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("إيقاف التلاوة")
+                    .accessibilityLabel(tr("إيقاف التلاوة"))
                 }
             }
             .padding(.horizontal, 12)
@@ -144,7 +147,6 @@ private struct WaqarAccessoryPlayer: View {
     }
 
     private func surahName(_ number: Int) -> String {
-        let name = RecitationsView.plain(library.surah(number)?.nameArabic ?? "")
-        return name.isEmpty ? "السورة " + WaqarArabic.digits(number) : "سورة " + name
+        library.surahLabel(number)
     }
 }

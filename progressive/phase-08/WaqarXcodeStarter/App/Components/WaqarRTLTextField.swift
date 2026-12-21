@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarWords
 
 /// A search field that is right-aligned and right-to-left regardless of the active keyboard.
 /// SwiftUI's TextField follows the keyboard language for alignment, so typed Arabic sat on the left
@@ -9,12 +10,14 @@ struct WaqarRTLTextField: UIViewRepresentable {
     let placeholder: String
     @Binding var text: String
     var identifier: String
+    /// Opens the keyboard when the field first appears.
+    var startsTyping = false
     var onSubmit: @MainActor () -> Void = {}
 
     /// The configuration under test (AppTests/QuranUIFixTests).
     static func configure(_ field: UITextField) {
-        field.textAlignment = .right
-        field.semanticContentAttribute = .forceRightToLeft
+        field.textAlignment = WaqarWords.isRightToLeft ? .right : .left
+        field.semanticContentAttribute = WaqarWords.isRightToLeft ? .forceRightToLeft : .forceLeftToRight
         field.clearButtonMode = .whileEditing
         field.returnKeyType = .search
         field.autocorrectionType = .no
@@ -26,8 +29,21 @@ struct WaqarRTLTextField: UIViewRepresentable {
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
+    /// Opens its keyboard once, when it reaches the screen.
+    private final class Field: UITextField {
+        var startsTyping = false
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard startsTyping, window != nil else { return }
+            startsTyping = false
+            DispatchQueue.main.async { [weak self] in self?.becomeFirstResponder() }
+        }
+    }
+
     func makeUIView(context: Context) -> UITextField {
-        let field = UITextField()
+        let field = Field()
+        field.startsTyping = startsTyping
         Self.configure(field)
         field.placeholder = placeholder
         field.accessibilityIdentifier = identifier

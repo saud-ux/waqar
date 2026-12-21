@@ -18,25 +18,27 @@ data class HijriDay(val date: LocalDate) {
     val month: Int = hijri.get(ChronoField.MONTH_OF_YEAR)
     val year: Int = hijri.get(ChronoField.YEAR)
 
-    val monthName: String get() = HijriCalendar.months[month - 1]
-    val weekday: String get() = HijriCalendar.weekdays[date.dayOfWeek.value % 7]
+    val monthName: String get() = tr(HijriCalendar.months[month - 1])
+    val weekday: String get() = tr(HijriCalendar.weekdays[date.dayOfWeek.value % 7])
+    /** «جمادى الأولى 1448 هـ» */
+    val monthYear: String get() = tr("{} {} هـ", monthName, year)
     val isWhiteDay: Boolean get() = day in 13..15
-    val occasion: String? get() = HijriCalendar.occasions[month * 100 + day]
+    val occasion: String? get() = HijriCalendar.occasions[month * 100 + day]?.let { tr(it) }
     /** «الاثنين 5 جمادى الأولى 1448 هـ» */
-    val fullText: String get() = "$weekday $day $monthName $year هـ"
-    val gregorianText: String get() = "${date.dayOfMonth} $gregorianMonthYear م"
-    val gregorianMonth: String get() = HijriCalendar.gregorianMonths[date.monthValue - 1]
+    val fullText: String get() = tr("{} {} {} {} هـ", weekday, day, monthName, year)
+    val gregorianText: String get() = tr("{} {} م", date.dayOfMonth, gregorianMonthYear)
+    val gregorianMonth: String get() = tr(HijriCalendar.gregorianMonths[date.monthValue - 1])
     val gregorianMonthYear: String get() = "$gregorianMonth ${date.year}"
 }
 
 /** [leadingBlanks] are the empty cells before the 1st in a week that starts on Sunday. */
 data class HijriMonth(val days: List<HijriDay>) {
     val leadingBlanks: Int get() = days.first().date.dayOfWeek.value % 7
-    val title: String get() = "${days.first().monthName} ${days.first().year} هـ"
+    val title: String get() = days.first().monthYear
     val gregorianTitle: String
         get() {
             val (a, b) = days.first().gregorianMonth to days.last().gregorianMonth
-            return "${if (a == b) a else "$a – $b"} ${days.last().date.year} م"
+            return tr("{} {} م", if (a == b) a else "$a – $b", days.last().date.year)
         }
 }
 
@@ -45,7 +47,8 @@ object HijriCalendar {
     internal val gregorianMonths = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
     /** Sunday first. */
     internal val weekdays = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
-    val weekdayLetters = listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+    val weekdayLetters: List<String>
+        get() = if (Words.isArabic) listOf("ح", "ن", "ث", "ر", "خ", "ج", "س") else weekdays.map { tr(it).take(1) }
 
     /** Fixed Hijri dates only (month × 100 + day). */
     internal val occasions = mapOf(
@@ -77,20 +80,21 @@ object HijriCalendar {
 
     /** «اليوم»، «غدًا»، «بعد يومين»، «بعد 5 أيام»، «بعد 97 يومًا» */
     fun distance(days: Int): String = when (days) {
-        0 -> "اليوم"
-        1 -> "غدًا"
-        2 -> "بعد يومين"
-        in 3..10 -> "بعد $days أيام"
-        else -> "بعد $days يومًا"
+        0 -> tr("اليوم")
+        1 -> tr("غدًا")
+        else -> tr("بعد {}", Arabic.days(days))
     }
 }
 
 /** Ramadan from the app's own prayer times and Hijri calendar (D30). No «إمساك» time is made up. */
 object Ramadan {
-    enum class Kind(val title: String, val countdownLabel: String) {
+    enum class Kind(private val arabic: String, private val label: String) {
         SUHOOR("وقت السحور", "يبقى على أذان الفجر (نهاية السحور)"),
         FASTING("صائم", "يبقى على الإفطار"),
-        AFTER_IFTAR("بعد الإفطار", "يبقى على أذان الفجر (نهاية السحور)"),
+        AFTER_IFTAR("بعد الإفطار", "يبقى على أذان الفجر (نهاية السحور)");
+
+        val title get() = tr(arabic)
+        val countdownLabel get() = tr(label)
     }
 
     /** [fastFraction] is how much of today's fast has passed; null outside it. */

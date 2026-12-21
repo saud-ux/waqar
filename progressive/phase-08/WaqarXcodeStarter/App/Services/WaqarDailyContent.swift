@@ -2,6 +2,7 @@ import Foundation
 import WaqarAdhkarCore
 import WaqarPresentationCore
 import WaqarQuranCore
+import WaqarWords
 
 /// «آية اليوم» (Home and widget) and «دعاء اليوم» (widget), 2026-11-03. Both rotate by the day in the
 /// prayer location's time zone. Every text is read from approved content at run time: ayat from the
@@ -53,7 +54,7 @@ enum WaqarDailyContent {
         let hisn = (adhkar?.releasedItems(in: .variousDuas, verifiedQuranCorpus: false) ?? []).compactMap { item -> Dua? in
             guard let body = item.bodyAr?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !body.isEmpty, body.count <= maxDuaLength else { return nil }
-            return Dua(text: body, reference: "حصن المسلم", isQuran: false)
+            return Dua(text: body, reference: tr("حصن المسلم"), isQuran: false)
         }
         return quran + hisn
     }

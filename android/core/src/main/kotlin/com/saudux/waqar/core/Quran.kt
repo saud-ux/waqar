@@ -11,7 +11,11 @@ data class VerseKey(val surah: Int, val ayah: Int)
 data class Verse(val key: VerseKey, val page: Int, val juz: Int, val uthmani: String, val imlaei: String)
 
 data class SurahInfo(val number: Int, val name: String, val firstPage: Int, val ayahCount: Int) {
-    val title get() = "سُورَةُ $name"
+    /** As the mushaf writes it, in every language: for the mushaf itself, copied verses and share cards. */
+    val mushafTitle get() = "سُورَةُ $name"
+    /** «الملك», or «Al-Mulk» in another language. */
+    val shownName get() = Words.surah(number) ?: name
+    val title get() = if (Words.isArabic) mushafTitle else tr("سورة {}", shownName)
 }
 
 data class JuzStart(val juz: Int, val page: Int, val key: VerseKey)

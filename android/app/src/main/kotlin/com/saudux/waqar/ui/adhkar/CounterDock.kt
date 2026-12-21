@@ -32,8 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,8 +63,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.saudux.waqar.core.AdhkarItem
 import com.saudux.waqar.core.DhikrPresentation
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.aheadChevron
+import com.saudux.waqar.ui.backChevron
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import kotlin.math.PI
@@ -106,29 +107,28 @@ internal fun CounterDock(
                 .fillMaxWidth().height(44.dp).padding(horizontal = 18.dp),
             Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
         ) {
-            // The chevrons are real directions, as on the iPhone: never mirrored.
             Row(
                 Modifier.height(44.dp).clickable(enabled = onPrevious != null, role = Role.Button) { onPrevious?.invoke() }.alpha(if (onPrevious == null) 0.35f else 1f),
                 Arrangement.spacedBy(3.dp), Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), tint = Horizon.accent)
-                Text("السابق", style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1)
+                Icon(backChevron, null, Modifier.size(18.dp), tint = Horizon.accent)
+                Text(tr("السابق"), style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1)
             }
             Text(
-                if (done) "اكتمل، اضغط للتالي" else "اضغط الدائرة للعدّ",
+                if (done) tr("اكتمل، اضغط للتالي") else tr("اضغط الدائرة للعدّ"),
                 Modifier.weight(1f).alpha((1 - small).coerceIn(0f, 1f)).clearAndSetSemantics {}, style = Type.footnote.semibold(), color = Horizon.muted,
                 textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, 13.sp, 0.5.sp),
             )
             Row(Modifier.height(44.dp).clickable(role = Role.Button, onClick = onNext), Arrangement.spacedBy(3.dp), Alignment.CenterVertically) {
-                Text("التالي", style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1)
-                Icon(Icons.Rounded.ChevronLeft, null, Modifier.size(18.dp), tint = Horizon.accent)
+                Text(tr("التالي"), style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1)
+                Icon(aheadChevron, null, Modifier.size(18.dp), tint = Horizon.accent)
             }
         }
-        val label = "عدّاد ${DhikrPresentation.title(item, state.section)}"
+        val label = tr("عدّاد {}", tr(DhikrPresentation.title(item, state.section)))
         Box(
             Modifier.align(Alignment.TopCenter).size(ring.dp).graphicsLayer { scaleX = press.value; scaleY = press.value }
-                .semantics { contentDescription = label; stateDescription = "$count من $target" }
-                .clickable(null, null, onClickLabel = if (done) "الذكر التالي" else "العدّ", role = Role.Button) {
+                .semantics { contentDescription = label; stateDescription = tr("{} من {}", count, target) }
+                .clickable(null, null, onClickLabel = if (done) tr("الذكر التالي") else tr("العدّ"), role = Role.Button) {
                     if (state.isDone(item)) { onNext(); return@clickable }
                     state.tap(item)
                     scope.launch { press.animateTo(0.9f, tween(80)); press.animateTo(1f, spring(0.7f, 400f)) }
@@ -147,7 +147,7 @@ internal fun CounterDock(
 }
 
 @Composable
-private fun CounterFace(count: Int, target: Int, scale: Float) {
+internal fun CounterFace(count: Int, target: Int, scale: Float) {
     val line = maxOf(6f, 10 * scale)
     val filled by animateFloatAsState((count.toFloat() / target.coerceAtLeast(1)).coerceAtMost(1f), tween(300, easing = EaseOut), label = "ring")
     val track = Horizon.track
@@ -176,7 +176,7 @@ private fun CounterFace(count: Int, target: Int, scale: Float) {
                     (slideInVertically { it / 2 } + fadeIn()) togetherWith (slideOutVertically { -it / 2 } + fadeOut())
                 }) { Text("$it", style = Type.time(40).copy(fontSize = number, lineHeight = number * 1.15f), color = Horizon.onHero, maxLines = 1) }
                 val small = with(LocalDensity.current) { lerp(8.1f, 12f, scale).dp.toSp() }
-                Text("من $target", style = Type.caption.semibold().copy(fontSize = small, lineHeight = small * 1.3f), color = hex(0xE3C995), maxLines = 1)
+                Text(tr("من {}", target), style = Type.caption.semibold().copy(fontSize = small, lineHeight = small * 1.3f), color = hex(0xE3C995), maxLines = 1)
             }
         }
     }
@@ -184,7 +184,7 @@ private fun CounterFace(count: Int, target: Int, scale: Float) {
 
 /** Gold and green dots that fly out when a dhikr is complete. [progress] runs once from 0 to 1. */
 @Composable
-private fun Burst(progress: Animatable<Float, *>) {
+internal fun Burst(progress: Animatable<Float, *>) {
     val colors = listOf(Horizon.accent, Horizon.gold, Horizon.gold)
     Canvas(Modifier.fillMaxSize()) {
         val t = progress.value
