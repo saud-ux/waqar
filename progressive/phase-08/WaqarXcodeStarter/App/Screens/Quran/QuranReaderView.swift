@@ -670,9 +670,9 @@ struct QuranReaderView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(GeometryReader { Color.clear.preference(key: WaqarMeaningHeight.self, value: $0.size.height) })
+                // Not a preference: `onPreferenceChange` takes a @Sendable closure, which may not set this view's state.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { meaningHeight = $0 }
             }
-            .onPreferenceChange(WaqarMeaningHeight.self) { meaningHeight = $0 }
             .frame(height: min(max(meaningHeight, 20), 180))
             if let meanings {
                 Text(verbatim: meanings.credit)
@@ -787,10 +787,4 @@ private struct WaqarListeningWave: View {
         }
         .accessibilityHidden(true)
     }
-}
-
-/// How tall the verse's meaning is in the reader (D234).
-private struct WaqarMeaningHeight: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }

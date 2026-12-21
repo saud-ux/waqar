@@ -1,5 +1,6 @@
 import SwiftUI
 import AudioToolbox
+import WaqarPresentationCore
 import WaqarWords
 
 /// D203/D204: the parts the «المسطرة» reminder sheets share: the header, the quick choices, the

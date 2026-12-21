@@ -18,9 +18,10 @@ final class WaqarUITests: XCTestCase {
     /// The simulator is in English, so the language is given too (D215); nil leaves it unchosen.
     private func launch(showLocationChoice: Bool = false, resetPrayerSettings: Bool = true, language: String? = "ar",
                         extraArguments: [String] = []) {
+        let languageArguments: [String] = language.map { ["-waqar.language", $0, "-AppleLanguages", "(\($0))"] } ?? []
         app.launchArguments = ["-waqar.didShowLocationChoice", showLocationChoice ? "NO" : "YES",
                                "-waqar.uitest.resetPrayerSettings", resetPrayerSettings ? "YES" : "NO"]
-            + (language.map { ["-waqar.language", $0, "-AppleLanguages", "(\($0))"] } ?? []) + extraArguments
+            + languageArguments + extraArguments
         app.launch()
     }
 

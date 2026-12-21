@@ -204,7 +204,7 @@ jobs:
             -only-testing:WaqarUITests/WaqarUITests/testHomeOpensFirstWithTheFiveApprovedTabs \
             -only-testing:WaqarUITests/WaqarUITests/testHomeNativeTabSwitchesToOtherTabs \
             -only-testing:WaqarTests/ContentCatalogsOnDeviceTests/testApprovedAdhkarAreReleasedAndTheirQuranPassagesResolve \
-            -only-testing:WaqarUITests/WaqarUITests/testKhatmaConfirmationPersistsAndCanBeUndone \
+            -only-testing:WaqarUITests/WaqarUITests/testKhatmaTicksPersistTurnTheLeafAndCanBeTakenBack \
             -only-testing:WaqarUITests/WaqarUITests/testLargestAccessibilityTextKeepsEssentialControlsReachable \
             -only-testing:WaqarUITests/WaqarUITests/testQuranReaderAndSearchAtLargestTextSize \
             -only-testing:WaqarUITests/WaqarUITests/testQuranReaderNavigatesAndRestoresPositionAfterRelaunch \

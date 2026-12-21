@@ -94,11 +94,11 @@ final class WaqarUmrahLive: NSObject, ObservableObject, @preconcurrency CLLocati
             lastCue = run.cueSerial
             if let cue = run.cue { feel(cue) }
             if run.cue == .seven {
-                let current = run
+                let current = ObjectIdentifier(run)
                 sevenTask?.cancel()
                 sevenTask = Task { @MainActor [weak self] in
                     try? await Task.sleep(nanoseconds: 2_800_000_000)
-                    guard let self, !Task.isCancelled, self.run === current else { return }
+                    guard let self, !Task.isCancelled, ObjectIdentifier(self.run) == current else { return }
                     self.act { $0.completeStep() }
                 }
             }
@@ -177,7 +177,8 @@ final class WaqarUmrahLive: NSObject, ObservableObject, @preconcurrency CLLocati
                 let n = (g.x * g.x + g.y * g.y + g.z * g.z).squareRoot()
                 guard n > 0.5 else { return }
                 let rate = -(w.x * g.x + w.y * g.y + w.z * g.z) / n
-                self.feed.turned(rate * self.motionManager.deviceMotionUpdateInterval)
+                // Delivered on the main queue (`to: .main`), whether or not the SDK marks the handler @Sendable.
+                MainActor.assumeIsolated { self.feed.turned(rate * self.motionManager.deviceMotionUpdateInterval) }
             }
         }
         timer?.invalidate()

@@ -153,6 +153,8 @@ targets:
     - path: App/Services/WaqarMyFeedback.swift
     # D186: the owner's share backgrounds, read from Supabase (list decoding, no SwiftUI).
     - path: App/Services/WaqarRemoteBackgrounds.swift
+    # D223: the owner's Home photos, read from Supabase (list decoding and paths).
+    - path: App/Services/WaqarRemoteHomePhotos.swift
     # D187: the Wallet cards, downloaded from the cards page (addresses and choices, no PassKit).
     - path: App/Services/WaqarWalletPasses.swift
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).

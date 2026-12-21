@@ -1,5 +1,6 @@
 import SwiftUI
 import WaqarPrayerCore
+import WaqarPresentationCore
 import WaqarWords
 
 // MARK: - الورد اليومي

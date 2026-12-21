@@ -63,13 +63,22 @@ enum WaqarRemoteHomePhotos {
 
     private static let images = NSCache<NSString, UIImage>()
 
+    /// As `WaqarShareTemplates.isAppStoreBuild`, kept here so the unit tests compile this file alone.
+    private static var isAppStoreBuild: Bool {
+        #if DEBUG
+        return false
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "receipt"
+        #endif
+    }
+
     /// The photo for this look and its sky colour, if it is on the phone. App Store builds show only photos
     /// whose rights the owner has confirmed (D96/D118).
     static func current(dark: Bool) -> (image: UIImage, sky: UInt32)? {
         guard let data = try? Data(contentsOf: listFile) else { return nil }
         let look = dark ? "dark" : "light"
         guard let photo = decode(data).first(where: {
-            $0.look == look && ($0.rightsConfirmed || !WaqarShareTemplates.isAppStoreBuild)
+            $0.look == look && ($0.rightsConfirmed || !isAppStoreBuild)
         }) else { return nil }
         let url = file(for: photo)
         let image = images.object(forKey: url.path as NSString) ?? UIImage(contentsOfFile: url.path)
