@@ -141,6 +141,11 @@
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_adhan_2.caf": "c065b72b6f6836ad83d04866d624867ebc8eb22699a2f588eb17ae224ea33a45",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_fajr_alert.caf": "dbfa2f01f19143104d8f34637c1d4059d254f2f60031fe341df2aa8313ece4ba",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_bead_tick.wav": "629c2b95f63bdff33c3a812380e4eca75fe075a6bd37fcc1c3e922882a02d331",
-    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_bead_tick_major.wav": "02efc48bf852a0884af5b1003a735d126510ad75087c93262dbb324d11d661f4"
+    "progressive/phase-08/WaqarXcodeStarter/App/Resources/Audio/waqar_bead_tick_major.wav": "02efc48bf852a0884af5b1003a735d126510ad75087c93262dbb324d11d661f4",
+    "android/app/src/main/res/raw/waqar_adhan.ogg": "e0f86a738aab9238de73fe45c1d64dc9c86244d3cfe0b785c7f044edef4a751c",
+    "android/app/src/main/res/raw/waqar_adhan_2.ogg": "5b47ad56862e1cc15ab03a7cb3048c428b7611bd2424cd1d42e339389fcdf3e1",
+    "android/app/src/main/res/raw/waqar_bead_tick.wav": "629c2b95f63bdff33c3a812380e4eca75fe075a6bd37fcc1c3e922882a02d331",
+    "android/app/src/main/res/raw/waqar_bead_tick_major.wav": "02efc48bf852a0884af5b1003a735d126510ad75087c93262dbb324d11d661f4",
+    "android/app/src/main/res/raw/waqar_fajr_alert.ogg": "105860044052a956e6e5b3371995335f623631bdb2fe477e95e5ec852bb8ebef"
   }
 }
