@@ -170,6 +170,7 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
         val height = statusBar + 44.dp
         Box(Modifier.fillMaxWidth().height(height).graphicsLayer { alpha = shown }
             .background(Brush.verticalGradient(0f to page, statusBar / height to page.copy(alpha = 0.9f), 1f to page.copy(alpha = 0f))))
+        CityToast(session, Modifier.align(Alignment.BottomCenter))
     }
 }
 

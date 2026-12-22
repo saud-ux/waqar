@@ -6,8 +6,16 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.location.LocationManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -18,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.AdhkarPeriod
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.Arabic
@@ -34,13 +43,17 @@ import com.saudux.waqar.core.ResolvedPlace
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.data.FirstLocationMoment
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.data.encode
+import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
+import com.saudux.waqar.ui.home.FirstLocationFrameView
+import com.saudux.waqar.ui.home.FirstLocationScene
 import com.saudux.waqar.ui.home.Home
 import com.saudux.waqar.ui.home.SkyPhase
 import com.saudux.waqar.ui.home.shortRelative
@@ -344,6 +357,58 @@ class HomeTest : Shots() {
         session.useCurrentLocation()
         assertEquals(PlaceStatus.Locating, session.placeStatus)
         assertEquals("جارٍ تحديد موقعك…", prayerEmptyMessage(session))
+    }
+
+    // D237: the first place, found on the map
+
+    @Test fun onlyTheFirstAutomaticSearchShowsTheMap() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
+        shadowOf(app.getSystemService(LocationManager::class.java)).setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
+        session.useCurrentLocation()
+        assertTrue(session.firstLocationMoment is FirstLocationMoment.Scanning)
+        // Choosing a city instead puts the map away.
+        session.selectCity(session.cities!!.search("جدة").first())
+        assertNull(session.firstLocationMoment)
+        // A place found by an earlier launch: never again.
+        restarted(place(21.54, 39.17, "SA", "جدة", "Asia/Riyadh"))
+        assertTrue(Prefs(app).firstPlaceFound.value)
+        val later = restarted(null)
+        later.useCurrentLocation()
+        assertEquals(PlaceStatus.Locating, later.placeStatus)
+        assertNull(later.firstLocationMoment)
+    }
+
+    @Test fun theBeamSlowsDownOntoTheCityAndTheMapFadesIntoHome() {
+        // Found after one second: the beam still turns until 2.6 s, then takes 1.7 s to stop on Riyadh.
+        val riyadh = FirstLocationMoment.Found(0, 1_000, 24.71, 46.68, "الرياض")
+        val target = FirstLocationScene.angle(FirstLocationScene.mapX(46.68), FirstLocationScene.mapY(24.71))
+        assertEquals(target, FirstLocationScene(riyadh, 4_300).beamAngle(4.3) % 360, 0.01)
+        assertEquals(0, FirstLocationScene(riyadh, 4_700).labelStep)
+        assertEquals(1, FirstLocationScene(riyadh, 4_900).labelStep)
+        assertEquals(2, FirstLocationScene(riyadh, 6_400).labelStep)
+        assertEquals(0.0, FirstLocationScene(riyadh, 7_500).edgeProgress, 0.0)
+        assertEquals(1.0, FirstLocationScene(riyadh, 8_700).edgeProgress, 0.0)
+        assertEquals(8_600L, FirstLocationScene.endMillis(riyadh))
+        assertNull(FirstLocationScene.endMillis(FirstLocationMoment.Scanning(0)))
+        // Abroad the map only fades away.
+        assertEquals(3_200L, FirstLocationScene.endMillis(FirstLocationMoment.Found(0, 1_000, 51.51, -0.13, "لندن")))
+    }
+
+    @Test fun theFirstPlaceOnTheMap() {
+        val riyadh = FirstLocationMoment.Found(0, 1_000, 24.69, 46.72, "الرياض")
+        var scene by mutableStateOf(FirstLocationScene(FirstLocationMoment.Scanning(0), 1_300))
+        shot("first-place-scanning") {
+            Box(Modifier.fillMaxSize().background(Horizon.page)) {
+                FirstLocationFrameView(scene, 24.dp + 64.dp, 240.dp, Modifier.height(348.dp + 24.dp))
+            }
+        }
+        // The beam stops on Riyadh 4.3 s after the search began.
+        scene = FirstLocationScene(riyadh, 4_300 + 800)
+        again("first-place-found")
+        scene = FirstLocationScene(riyadh, 4_300 + 2_900)
+        again("first-place-pin")
+        scene = FirstLocationScene(riyadh, 4_300 + 3_800)
+        again("first-place-fading")
     }
 
     @Test fun aCountryWithoutADefaultMethodAsksForOne() {

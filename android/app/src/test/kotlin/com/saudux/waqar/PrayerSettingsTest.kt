@@ -58,6 +58,7 @@ import com.saudux.waqar.notify.NoticeChannel
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.prayer.CityPickerScreen
+import com.saudux.waqar.ui.prayer.matchRange
 import com.saudux.waqar.ui.prayer.FocusGuideScreen
 import com.saudux.waqar.ui.prayer.PrayerAdvancedScreen
 import com.saudux.waqar.ui.prayer.PrayerLocationScreen
@@ -215,10 +216,13 @@ class PrayerSettingsTest : Shots() {
     // Cities
 
     @Test fun cityPicker() {
-        val field = "ابحث باسم المدينة بالعربية أو الإنجليزية"
+        val field = "ابحث عن مدينة"
         router.push(Screen.PrayerLocation); router.push(Screen.CityPicker)
         shot("prayer-cities") { CityPickerScreen() }
-        compose.onNodeWithText("المدينة المختارة").assertExists()
+        // D237: the chosen city is marked in the list, and «موقعي الحالي» is not.
+        compose.onNode(hasText("الرياض") and isSelectable()).assertIsSelected()
+        compose.onNode(hasText("موقعي الحالي") and isSelectable()).assertIsNotSelected()
+        compose.onNodeWithText("المدن").assertExists()
         described(field).performTextInput("zzzz")
         again("prayer-cities-none")
         compose.onNodeWithText("لا توجد مدينة بهذا الاسم", substring = true).assertExists()
@@ -228,14 +232,26 @@ class PrayerSettingsTest : Shots() {
         described("مسح البحث").performClick()
         described(field).performTextInput("jeddah")
         compose.onAllNodesWithText("جدة")[0].performClick()
+        // The check pops in first; then the sheet goes down and the times change.
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
         assertEquals("جدة", session.city)
         assertEquals(Screen.PrayerLocation, router.stack(WaqarTab.HOME).last())
+    }
+
+    /** D237: the typed letters are found in the name with the search's own folding, to be drawn in gold. */
+    @Test fun theTypedLettersAreFoundInTheName() {
+        assertEquals(0..2, matchRange("جده", "جدة"))
+        assertEquals(6..8, matchRange("ابه", "مدينة أبها"))
+        assertEquals(0..1, matchRange("ri", "Riyadh"))
+        assertNull(matchRange("jeddah", "جدة"))
+        assertNull(matchRange("  ", "جدة"))
     }
 
     @Test fun cityPickerAsksAndGoesBackToAutomatic() {
         router.push(Screen.PrayerLocation); router.push(Screen.CityPicker)
         shot("prayer-cities-charcoal", Look.CHARCOAL) { Answering(false) { CityPickerScreen() } }
-        compose.onNodeWithText("استخدام موقعي الحالي بدلًا من المدينة المختارة").performClick()
+        compose.onNode(hasText("موقعي الحالي") and isSelectable()).performClick()
         compose.waitForIdle()
         assertTrue(session.isAutomatic)
         assertEquals(Screen.PrayerLocation, router.stack(WaqarTab.HOME).last())

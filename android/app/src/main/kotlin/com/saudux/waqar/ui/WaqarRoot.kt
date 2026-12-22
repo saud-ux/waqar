@@ -4,6 +4,15 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import com.saudux.waqar.ui.prayer.CityPickerScreen
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -115,6 +124,7 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
                 }
             },
         ) { inner -> Pages(router, Modifier.padding(inner)) }
+        CitySheet(router)
         router.flight?.let { FlyingShortcut(it) { router.flight = null } }
     }
     if (!app.prefs.didShowLocationChoice.value) {
@@ -136,8 +146,9 @@ private fun Pages(router: Router, modifier: Modifier) {
     Crossfade(router.tab, modifier, tween(300, easing = LinearOutSlowInEasing), label = "tab") { tab ->
         val stack = router.stack(tab)
         val forward = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+        // D237: the city picker slides up over the page it was opened from (`CitySheet`).
         AnimatedContent(
-            stack.toList(), label = "page",
+            stack.toList().let { if (it.lastOrNull() == Screen.CityPicker) it.dropLast(1) else it }, label = "page",
             transitionSpec = {
                 val push = targetState.size > initialState.size
                 val from = if (push) forward else -forward
@@ -150,6 +161,31 @@ private fun Pages(router: Router, modifier: Modifier) {
                 Box(Modifier.fillMaxSize().background(Horizon.page)) { pages.lastOrNull()?.let { ScreenContent(it) } ?: TabContent(tab) }
             }
         }
+    }
+}
+
+/**
+ * D237: the owner's «تنزلق بنعومة» (design 93 «١»): the city picker slides up softly over a dimmed page
+ * and goes down when a city is chosen, closed, or Back is pressed. It is still `Screen.CityPicker` on top
+ * of the tab's stack.
+ */
+@Composable
+private fun CitySheet(router: Router) {
+    val open = router.stack(router.tab).lastOrNull() == Screen.CityPicker
+    val dim by animateFloatAsState(if (open) 1f else 0f, tween(450), label = "city-dim")
+    if (dim > 0f) Box(
+        Modifier.fillMaxSize().background(hex(0x181E1A).copy(alpha = 0.28f * dim))
+            .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { router.back() } } else Modifier),
+    )
+    val ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    AnimatedVisibility(
+        open, Modifier.fillMaxSize().padding(top = statusBar + 10.dp),
+        enter = slideInVertically(tween(550, easing = ease)) { it },
+        exit = slideOutVertically(tween(450, easing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f))) { it },
+    ) {
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(Horizon.page)
+            .pointerInput(Unit) { detectTapGestures { } }) { CityPickerScreen() }
     }
 }
 

@@ -3,6 +3,7 @@ package com.saudux.waqar.data
 import android.content.Context
 import android.location.Location
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.saudux.waqar.core.AdhkarPeriod
@@ -98,6 +99,16 @@ sealed interface PlaceStatus {
 }
 
 /**
+ * D237: the first automatic place ever is found on Home with the radar on the map of the Kingdom.
+ * Times are epoch milliseconds: when the search began and when the place came.
+ */
+sealed interface FirstLocationMoment {
+    val sinceMillis: Long
+    data class Scanning(override val sinceMillis: Long) : FirstLocationMoment
+    data class Found(override val sinceMillis: Long, val atMillis: Long, val latitude: Double, val longitude: Double, val name: String) : FirstLocationMoment
+}
+
+/**
  * The app's shared state: place, prayer times, reminders and the user's saved progress. Screens read
  * these properties directly and redraw when they change. Call it from the main thread only.
  */
@@ -125,6 +136,10 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     var errorMessage by mutableStateOf<String?>(null)
     var place by mutableStateOf<ResolvedPlace?>(null); private set
     var placeStatus by mutableStateOf<PlaceStatus>(PlaceStatus.NotSet); private set
+    /** D237: set only while the very first automatic place is searched for and shown on Home. */
+    var firstLocationMoment by mutableStateOf<FirstLocationMoment?>(null); private set
+    /** D237: one more each time the user picks a city, for Home's «صارت المواقيت حسب …». */
+    var cityChoiceCount by mutableIntStateOf(0); private set
     var method by mutableStateOf<MethodResolution>(MethodResolution.NeedsUserChoice(null)); private set
     var highLatitudeApproximation by mutableStateOf(false); private set
     var ramadanIshaRule by mutableStateOf(false); private set
@@ -209,7 +224,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         prefs.locationMode.value = AUTOMATIC
         followTravel()
         if (place?.source == PlaceSource.MANUAL_CITY) { place = null; recalculate() }
-        if (!locationAllowed) { placeStatus = if (place == null) denied else PlaceStatus.LastKnown; return }
+        if (!locationAllowed) { placeStatus = if (place == null) denied else PlaceStatus.LastKnown; firstLocationMoment = null; return }
         locate()
     }
 
@@ -218,6 +233,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         prefs.locationMode.value = city.id.toString()
         followTravel()
         adopt(ResolvedPlace.manual(city, Instant.now()))
+        cityChoiceCount++
     }
 
     private fun restorePlace() {
@@ -229,12 +245,18 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         }
         prefs.lastPlace.decode(ResolvedPlace.serializer())?.takeIf { it.source != PlaceSource.MANUAL_CITY }?.let {
             place = it; placeStatus = PlaceStatus.LastKnown
+            // Found before D237: the radar map is not shown again.
+            prefs.firstPlaceFound.value = true
         }
     }
 
     private fun locate() {
         lastLocationRequest = Instant.now()
-        if (place == null) placeStatus = PlaceStatus.Locating
+        if (place == null) {
+            placeStatus = PlaceStatus.Locating
+            // D237: only the first automatic search ever; travelling never shows it.
+            if (firstLocationMoment == null && isAutomatic && !prefs.firstPlaceFound.value) firstLocationMoment = FirstLocationMoment.Scanning(System.currentTimeMillis())
+        }
         scope.launch { consider(driver.current()) }
     }
 
@@ -260,7 +282,10 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         val usable = location != null && point != null && location.accuracy <= 5_000 &&
             Duration.between(Instant.ofEpochMilli(location.time), now).abs() <= Duration.ofMinutes(15)
         when {
-            !usable -> if (place == null) placeStatus = PlaceStatus.Unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
+            !usable -> if (place == null) {
+                placeStatus = PlaceStatus.Unavailable("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا.")
+                firstLocationMoment = null
+            }
             // Less than 10 km away: the same city, nothing to work out again.
             lastFix?.let { it.distanceMeters(point) < 10_000 } == true && place != null -> placeStatus = PlaceStatus.Resolved
             else -> { lastFix = point; resolve(location, point, now) }
@@ -282,10 +307,13 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
                 countryCode = described?.countryCode?.uppercase() ?: result.place.countryCode,
                 cityName = described?.name?.trim()?.ifEmpty { null } ?: result.place.cityName,
             ))
-            is PlaceResolution.Unavailable -> placeStatus = if (place != null) PlaceStatus.LastKnown else PlaceStatus.Unavailable(
-                if (result.reason == PlaceResolution.Reason.TIME_ZONE_AMBIGUOUS) "موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها الآن. اختر مدينتك يدويًا."
-                else "تعذّر التحقق من المنطقة الزمنية لموقعك. اختر مدينتك يدويًا أو حاول لاحقًا.",
-            )
+            is PlaceResolution.Unavailable -> {
+                if (place == null) firstLocationMoment = null
+                placeStatus = if (place != null) PlaceStatus.LastKnown else PlaceStatus.Unavailable(
+                    if (result.reason == PlaceResolution.Reason.TIME_ZONE_AMBIGUOUS) "موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها الآن. اختر مدينتك يدويًا."
+                    else "تعذّر التحقق من المنطقة الزمنية لموقعك. اختر مدينتك يدويًا أو حاول لاحقًا.",
+                )
+            }
         }
     }
 
@@ -294,8 +322,19 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         placeStatus = PlaceStatus.Resolved
         // One record, about 1 km precise, and no history.
         if (new.source == PlaceSource.MANUAL_CITY) prefs.lastPlace.value = "" else prefs.lastPlace.encode(ResolvedPlace.serializer(), new.roundedForStorage())
+        if (new.source == PlaceSource.MANUAL_CITY) firstLocationMoment = null
+        else {
+            prefs.firstPlaceFound.value = true
+            (firstLocationMoment as? FirstLocationMoment.Scanning)?.let {
+                firstLocationMoment = FirstLocationMoment.Found(it.sinceMillis, System.currentTimeMillis(), new.latitude, new.longitude,
+                    new.cityName ?: tr("موقعك الحالي"))
+            }
+        }
         recalculate()
     }
+
+    /** Home calls this when the map has faded into it (D237). */
+    fun finishFirstLocationMoment() { firstLocationMoment = null }
 
     /** D147: Morocco's Maghrib and sunrise depend on the ground's height. */
     private fun moroccoHeight(point: GeoPoint): Double {
