@@ -25,6 +25,8 @@ enum WaqarWidgetType: String, CaseIterable {
     case lockPrayerTimes = "waqar.widget.lockPrayerTimes"
     /// NEW kind. Never rename or replace any of the earlier 16 kinds.
     case approvedPrayer = "waqar.widget.approvedPrayer"
+    /// D238: NEW kind, «28» the day's prayers as a list. Never rename or replace any earlier kind.
+    case prayerList = "waqar.widget.prayerList"
 
     var arabicTitle: String {
         switch self {
@@ -45,6 +47,7 @@ enum WaqarWidgetType: String, CaseIterable {
         case .dailyVerse: return tr("آية اليوم")
         case .lockPrayerTimes: return tr("مواقيت الصلاة — شاشة القفل")
         case .approvedPrayer: return tr("الصلاة القادمة — التصميم المعتمد")
+        case .prayerList: return tr("مواقيت اليوم")
         }
     }
 
@@ -59,11 +62,12 @@ enum WaqarWidgetType: String, CaseIterable {
         case .dailySummary: return tr("الصلاة القادمة، ما أُدّي اليوم، والقرآن والأذكار.")
         case .dailyDua: return tr("دعاء يتجدد كل يوم، من القرآن ومن حصن المسلم بعد اعتماده.")
         case .prayerRing: return tr("اسم الصلاة القادمة والعدّ التنازلي إلى أذانها؛ شاشة القفل تعرض الوقت بوضوح بدل حلقة مبهمة.")
-        case .hijriDate: return tr("التاريخ الهجري حسب تقويم أم القرى وتصحيحك.")
-        case .khatma: return tr("نسبة الختمة وموضع القراءة.")
+        case .hijriDate: return tr("ورقة اليوم من التقويم الهجري، وأقرب مناسبة.")
+        case .khatma: return tr("السورة والجزء والصفحة، والأجزاء الثلاثون، وكم باقي.")
         case .dailyVerse: return tr("آية تتجدد كل يوم من المصحف الرسمي.")
         case .lockPrayerTimes: return tr("مواقيت الصلاة الخمس؛ اضغط لفتح صفحة مواقيت الصلاة.")
         case .approvedPrayer: return tr("ويدجت الصلاة الإضافي بتصميمه العاجي والداكن، مع تأكيد صليتها؟ مباشرة بعد الأذان.")
+        case .prayerList: return tr("مواقيت اليوم الست، والجاية أكبر مع العدّ التنازلي.")
         }
     }
 
@@ -81,6 +85,7 @@ enum WaqarWidgetType: String, CaseIterable {
         case .dailyVerse: return [.systemMedium]
         case .lockPrayerTimes: return [.accessoryRectangular]
         case .approvedPrayer: return [.systemSmall, .systemMedium]
+        case .prayerList: return [.systemLarge]
         }
     }
 
@@ -90,7 +95,7 @@ enum WaqarWidgetType: String, CaseIterable {
         case .adhkar: return .tab(.adhkar)
         case .dailyWird: return .quranResume
         case .qibla, .lockQibla: return .qibla
-        case .prayerTimes, .lockPrayerTimes, .approvedPrayer: return .prayerTimes
+        case .prayerTimes, .lockPrayerTimes, .approvedPrayer, .prayerList: return .prayerTimes
         case .nextPrayer, .dailySummary, .lockPrayer, .prayerRing,
              .dailyDua, .dailyVerse, .hijriDate: return .tab(.home)
         }
@@ -201,6 +206,7 @@ struct WaqarWidgetView: View {
         case .dailyVerse: DailyVerseView(facts: facts)
         case .lockPrayerTimes: LockPrayerTimesView(facts: facts)
         case .approvedPrayer: WaqarApprovedPrayerWidgetView(facts: facts)
+        case .prayerList: PrayerListLargeView(facts: facts)
         }
     }
 }
@@ -233,6 +239,7 @@ struct KhatmaWidget: Widget { var body: some WidgetConfiguration { waqarWidgetCo
 struct DailyVerseWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.dailyVerse) } }
 struct LockPrayerTimesWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.lockPrayerTimes) } }
 struct ApprovedPrayerWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.approvedPrayer) } }
+struct PrayerListWidget: Widget { var body: some WidgetConfiguration { waqarWidgetConfiguration(.prayerList) } }
 
 @main
 struct WaqarWidgetBundle: WidgetBundle {
@@ -260,6 +267,11 @@ struct WaqarWidgetBundle: WidgetBundle {
         // D185: two NEW Lock Screen kinds and the iOS 18 control (WaqarLockAdhkarWidgets.swift).
         LockAdhkarCircleWidget()
         LockAdhkarCardWidget()
+        // D238: three NEW kinds (WaqarD238Widgets.swift) and the Umrah Live Activity.
+        PrayerListWidget()
+        AdhkarCounterWidget()
+        ListeningWidget()
+        WaqarUmrahLiveActivity()
         if #available(iOS 18.0, *) {
             WaqarAdhkarControl()
         }
@@ -294,4 +306,5 @@ private let emptyEntry = WaqarWidgetEntry(date: .now, snapshot: nil)
 #Preview("مواقيت الصلاة — شاشة القفل", as: .accessoryRectangular) { LockPrayerTimesWidget() } timeline: { previewEntry; emptyEntry }
 #Preview("الصلاة الجديدة — فاتح", as: .systemMedium) { ApprovedPrayerWidget() } timeline: { previewEntry; emptyEntry }
 #Preview("الصلاة الجديدة — صغير", as: .systemSmall) { ApprovedPrayerWidget() } timeline: { previewEntry; emptyEntry }
+#Preview("مواقيت اليوم", as: .systemLarge) { PrayerListWidget() } timeline: { previewEntry; emptyEntry }
 #endif

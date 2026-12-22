@@ -1,0 +1,67 @@
+package com.saudux.waqar.widget
+
+import android.content.Context
+import androidx.compose.runtime.snapshots.Snapshot
+import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.waqar
+import java.time.Instant
+
+/** What a few widgets show beyond the snapshot (D238): the adhkar widget's own count and the recitation. */
+data class WidgetExtras(val adhkarCount: String = "", val listening: WidgetListening? = null) {
+    companion object {
+        /** Read in the widget's composition, so a change of these draws the widget again. */
+        fun read(context: Context, kind: WidgetKind): WidgetExtras {
+            val app = context.waqar
+            return when (kind) {
+                WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM -> WidgetExtras(adhkarCount = app.prefs.widgetAdhkarCount.value)
+                WidgetKind.LISTENING, WidgetKind.LISTENING_SMALL -> WidgetExtras(listening = WidgetListening.of(context))
+                else -> WidgetExtras()
+            }
+        }
+    }
+}
+
+/** The recitation the listening widgets show: the one loaded, else the last one, else the chosen reciter's Al-Kahf. */
+data class WidgetListening(
+    val reciter: String, val reciterName: String, val surah: Int, val surahName: String,
+    val playing: Boolean, val started: Boolean, val position: Double, val duration: Double,
+    val favorites: List<Pair<Int, String>>, val measuredAt: Long, val endsAt: Instant?,
+) {
+    val fraction: Float get() = if (duration > 0) (position / duration).toFloat().coerceIn(0f, 1f) else 0f
+    val remaining: Long get() = (duration - position).toLong().coerceAtLeast(0)
+
+    companion object {
+        /** The five of the approved design, with the short names under their photos. */
+        val RECITERS = listOf("yasser_aldossary", "maher_almuaiqly", "badr_alturki", "ali_jaber", "muhammad_alminshawi")
+        val SHORT_NAMES = mapOf(
+            "yasser_aldossary" to "ياسر", "maher_almuaiqly" to "ماهر", "badr_alturki" to "بدر", "ali_jaber" to "علي جابر", "muhammad_alminshawi" to "المنشاوي",
+        )
+        /** Al-Kahf, Ya-Sin and Al-Mulk when fewer favourites are kept. */
+        val DEFAULT_FAVORITES = listOf(18, 36, 67)
+
+        val EMPTY = WidgetListening("yasser_aldossary", "", 18, "", false, false, 0.0, 0.0, emptyList(), 0, null)
+
+        fun of(context: Context): WidgetListening {
+            val app = context.waqar
+            val listening = app.listening
+            val track = listening.currentTrack
+            val saved = listening.resume
+            val reciter = track?.reciter ?: saved?.reciterKey ?: app.prefs.reciter.value
+            val surah = track?.surah ?: saved?.surah ?: DEFAULT_FAVORITES.first()
+            val playing = listening.isPlaying
+            // The position moves twice a second: it is read, never followed.
+            val (position, duration) = Snapshot.withoutReadObservation {
+                if (track != null) listening.position to listening.duration else (saved?.position ?: 0.0) to (saved?.duration ?: 0.0)
+            }
+            val quran = app.library.quran
+            fun name(n: Int) = quran?.surah(n)?.shownName ?: "$n"
+            val now = System.currentTimeMillis()
+            val left = (duration - position).coerceAtLeast(0.0)
+            return WidgetListening(
+                reciter, Reciter.of(reciter)?.title.orEmpty(), surah, name(surah), playing, track != null || saved != null, position, duration,
+                (listening.favorites + DEFAULT_FAVORITES).distinct().take(3).map { it to name(it) }, now,
+                if (playing && duration > 0) Instant.ofEpochMilli(now + (left * 1000).toLong()) else null,
+            )
+        }
+    }
+}

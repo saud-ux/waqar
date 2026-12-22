@@ -1,0 +1,7 @@
+{
+  "images" : [
+    { "filename" : "muhammad_alminshawi.jpg", "idiom" : "universal" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "preserves-vector-representation" : false }
+}

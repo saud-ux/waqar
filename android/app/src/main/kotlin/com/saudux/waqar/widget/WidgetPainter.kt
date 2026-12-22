@@ -2,6 +2,7 @@ package com.saudux.waqar.widget
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -30,8 +31,8 @@ import kotlin.math.ceil
 /** Digits that Android keeps running over the picture, in the widget's own dp. */
 data class LiveTime(val at: Instant, val countsDown: Boolean, val box: RectF, val size: Float, val color: Int, val align: Align)
 
-/** A part of the widget that opens its own place. */
-data class WidgetTap(val link: DeepLink, val label: String, val box: RectF)
+/** A part of the widget that opens its own place, or does [action] in the app without opening it (D238). */
+data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null)
 
 class WidgetPicture(val bitmap: Bitmap, val times: List<LiveTime>, val taps: List<WidgetTap>, val description: String)
 
@@ -50,6 +51,13 @@ enum class Align {
 internal class WidgetFonts(context: Context) {
     val plex: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
+    private val assets = context.assets
+    private val photos = mutableMapOf<String, Bitmap?>()
+
+    /** The owner's photo of a reciter (D35), read once. */
+    fun photo(key: String): Bitmap? = synchronized(photos) {
+        photos.getOrPut(key) { runCatching { assets.open(com.saudux.waqar.audio.Listening.photoAsset(key)).use(BitmapFactory::decodeStream) }.getOrNull() }
+    }
 }
 
 /**
@@ -76,7 +84,8 @@ internal class WidgetPainter(
 
     /** What TalkBack reads; the running digits read themselves. */
     fun say(text: String?) { if (!text.isNullOrBlank()) words += text }
-    fun tap(link: DeepLink, label: String, box: RectF) { taps += WidgetTap(link, label, box.inDp()) }
+    fun tap(link: DeepLink, label: String, box: RectF, action: String? = null) { taps += WidgetTap(link, label, box.inDp(), action) }
+    fun photo(key: String): Bitmap? = fonts.photo(key)
     fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")))
 
     private fun RectF.inDp() =
@@ -184,6 +193,29 @@ internal class WidgetPainter(
             built = layout(text, paint, box.width(), Align.CENTER, 4f * paint.textSize / size)
         }
         upright(box.left, box.centerY() - built.height / 2f, built.width.toFloat()) { built.draw(canvas) }
+    }
+
+    /** A whole dhikr in the app's face, centred and made smaller until all of it fits. It is never cut. */
+    fun fitted(text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f) {
+        fun built(at: Float) = layout(text, paint(at, color, bold, fonts.plex), box.width(), align, at * spacing - paint(at, color, bold, fonts.plex).fontSpacing)
+        var at = size
+        var shown = built(at)
+        while (shown.height > box.height() && at > 6) { at *= 0.95f; shown = built(at) }
+        upright(box.left, box.centerY() - shown.height / 2f, shown.width.toFloat()) { shown.draw(canvas) }
+    }
+
+    /** A picture filling [box] from its middle, with round corners. Never mirrored. */
+    fun picture(bitmap: Bitmap, box: RectF, radius: Float) {
+        val side = minOf(bitmap.width / box.width(), bitmap.height / box.height())
+        val w = box.width() * side
+        val h = box.height() * side
+        val from = android.graphics.Rect(((bitmap.width - w) / 2).toInt(), ((bitmap.height - h) / 2).toInt(), ((bitmap.width + w) / 2).toInt(), ((bitmap.height + h) / 2).toInt())
+        canvas.save()
+        canvas.clipPath(Path().apply { addRoundRect(box, radius, radius, Path.Direction.CW) })
+        upright(box.left, box.top, box.width()) {
+            canvas.drawBitmap(bitmap, from, RectF(0f, 0f, box.width(), box.height()), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        }
+        canvas.restore()
     }
 
     /** How the saved ayah opens: at most two lines, stopping after a whole word with «…». */

@@ -889,6 +889,9 @@ final class WaqarSession: ObservableObject {
                                                         },
                                                         adhkarOpeners: WaqarDailyContent.adhkarOpeners(
                                                             adhkar: WaqarContentCatalogs.sharedAdhkar,
+                                                            verifiedQuranCorpus: verseText(WaqarVerseKey(surah: 1, ayah: 1)) != nil),
+                                                        widgetAdhkar: WaqarDailyContent.widgetAdhkar(
+                                                            adhkar: WaqarContentCatalogs.sharedAdhkar,
                                                             verifiedQuranCorpus: verseText(WaqarVerseKey(surah: 1, ayah: 1)) != nil))
         // D185: whenever the app republishes, the Lock Screen adhkar control asks for its symbol again.
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: "waqar.control.adhkar") }

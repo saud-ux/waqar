@@ -19,11 +19,22 @@
     <string name="widget_prayer_ring">Next prayer ring</string>
     <string name="widget_prayer_ring_about">The next prayer\'s name and a countdown to its adhan.</string>
     <string name="widget_hijri_date">Hijri calendar</string>
-    <string name="widget_hijri_date_about">The Hijri date by the Umm al-Qura calendar.</string>
+    <string name="widget_hijri_date_about">The Hijri calendar leaf by Umm al-Qura, with the nearest occasion.</string>
     <string name="widget_khatma">Khatma progress</string>
-    <string name="widget_khatma_about">How much of the khatma is done and where you stopped.</string>
+    <string name="widget_khatma_about">How much of the khatma is done, the juz and the page, and what is left.</string>
     <string name="widget_daily_verse">Verse of the day</string>
     <string name="widget_daily_verse_about">A new verse every day from the official mushaf.</string>
     <string name="widget_approved_prayer">Next prayer — classic design</string>
     <string name="widget_approved_prayer_about">Another prayer widget, in ivory and dark.</string>
+    <!-- D238 -->
+    <string name="widget_prayer_list">Prayer list</string>
+    <string name="widget_prayer_list_about">The six times in order, the coming one larger with its countdown.</string>
+    <string name="widget_adhkar_count">Adhkar counter</string>
+    <string name="widget_adhkar_count_about">Five morning or evening adhkar you count from the Home Screen, one by one.</string>
+    <string name="widget_adhkar_count_medium">Adhkar counter — medium</string>
+    <string name="widget_adhkar_count_medium_about">The same adhkar counter in half the space.</string>
+    <string name="widget_listening">Listening</string>
+    <string name="widget_listening_about">What is playing now; change the reciter or pick a favourite surah.</string>
+    <string name="widget_listening_small">Listening — small</string>
+    <string name="widget_listening_small_about">The reciter, the surah\'s progress and the play button.</string>
 </resources>

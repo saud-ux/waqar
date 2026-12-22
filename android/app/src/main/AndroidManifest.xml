@@ -79,6 +79,8 @@
             android:name=".ui.umrah.UmrahService"
             android:exported="false"
             android:foregroundServiceType="location" />
+        <!-- D238: «خلّصت شوط» on the lock screen in «أعدّ بنفسي». -->
+        <receiver android:name=".ui.umrah.UmrahManualReceiver" android:exported="false" />
         <receiver android:name=".notify.NoticeReceiver" android:exported="false" />
         <receiver android:name=".notify.ReplanReceiver" android:exported="false">
             <intent-filter>
@@ -163,6 +165,26 @@
         <receiver android:name=".widget.ApprovedPrayerWidget" android:exported="false" android:label="@string/widget_approved_prayer">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_approved_prayer" />
+        </receiver>
+        <receiver android:name=".widget.PrayerListWidget" android:exported="false" android:label="@string/widget_prayer_list">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_list" />
+        </receiver>
+        <receiver android:name=".widget.AdhkarCountWidget" android:exported="false" android:label="@string/widget_adhkar_count">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_count" />
+        </receiver>
+        <receiver android:name=".widget.AdhkarCountMediumWidget" android:exported="false" android:label="@string/widget_adhkar_count_medium">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_count_medium" />
+        </receiver>
+        <receiver android:name=".widget.ListeningWidget" android:exported="false" android:label="@string/widget_listening">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_listening" />
+        </receiver>
+        <receiver android:name=".widget.ListeningSmallWidget" android:exported="false" android:label="@string/widget_listening_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_listening_small" />
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"

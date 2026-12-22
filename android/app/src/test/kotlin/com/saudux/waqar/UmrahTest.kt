@@ -24,6 +24,8 @@ import com.saudux.waqar.core.UmrahReading
 import com.saudux.waqar.core.UmrahRun
 import com.saudux.waqar.core.UmrahStep
 import com.saudux.waqar.ui.umrah.UmrahLive
+import com.saudux.waqar.ui.umrah.UmrahManualNotice
+import com.saudux.waqar.ui.umrah.UmrahManualReceiver
 import com.saudux.waqar.ui.umrah.UmrahScreen
 import com.saudux.waqar.ui.umrah.UmrahService
 import java.io.File
@@ -206,11 +208,36 @@ class UmrahTest : Shots() {
         again("umrah-start-large-text")
     }
 
+    /** D238 «الزر الكبير»: in «أعدّ بنفسي» the lock screen counts with «خلّصت شوط», and says what is next after the seventh. */
+    @Test fun countingByHandFromTheLockScreen() {
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        app.prefs.umrah.value = UmrahProgress(mode = CountMode.MANUAL).stored()
+        shot("umrah-manual-start") { UmrahScreen() }
+        compose.runOnIdle { UmrahLive.act(app) { start(CountMode.MANUAL); repeat(3) { plus() } } }
+        val notices = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        val notice = notices.getNotification(UmrahManualNotice.NOTIFICATION_ID)!!
+        assertEquals(listOf("خلّصت شوط"), notice.actions.map { it.title.toString() })
+        assertEquals("3 من 7", notice.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString())
+        assertEquals("باقي 4 أشواط", UmrahManualNotice.left(4)); assertEquals("باقي شوطين", UmrahManualNotice.left(2)); assertEquals("باقي شوط واحد", UmrahManualNotice.left(1))
+        lockCard("umrah-lock-manual") { UmrahManualNotice.card(it, run) }
+        compose.runOnIdle { UmrahManualReceiver().onReceive(app, android.content.Intent("com.saudux.waqar.umrah.MANUAL_PLUS")) }
+        assertEquals(4, run.counter!!.count)
+        compose.runOnIdle { UmrahLive.act(app) { repeat(3) { plus() } } }
+        assertEquals("اكتمل الطواف", notices.getNotification(UmrahManualNotice.NOTIFICATION_ID)!!.extras.getCharSequence(android.app.Notification.EXTRA_TITLE).toString())
+        lockCard("umrah-lock-manual-done") { UmrahManualNotice.card(it, run) }
+        // Back to the phone's counting: the notice goes, the service's card takes over.
+        compose.runOnIdle { UmrahLive.act(app) { choose(CountMode.AUTO) } }
+        compose.runOnIdle { app.prefs.umrah.value = UmrahProgress(UmrahStep.SAI, 7, 2, mode = CountMode.AUTO).stored() }
+        compose.runOnIdle { UmrahLive.act(app) { } }
+        assertEquals(null, notices.getNotification(UmrahManualNotice.NOTIFICATION_ID))
+        lockCard("umrah-lock-sai")
+    }
+
     /** The lock-screen card as Android draws it, on the notification's own dark colour. */
-    private fun lockCard(name: String) {
+    private fun lockCard(name: String, card: (android.content.Context) -> android.widget.RemoteViews = { UmrahService.card(it, run, UmrahLive.signal) }) {
         val context = compose.activity
         val frame = FrameLayout(context).apply { setBackgroundColor(0xFF14201A.toInt()); setPadding(48, 32, 48, 32) }
-        frame.addView(UmrahService.card(context, run, UmrahLive.signal).apply(context, frame))
+        frame.addView(card(context).apply(context, frame))
         val width = (360 * context.resources.displayMetrics.density).toInt()
         frame.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         frame.layout(0, 0, frame.measuredWidth, frame.measuredHeight)

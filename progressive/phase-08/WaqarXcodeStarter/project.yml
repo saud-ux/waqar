@@ -96,6 +96,8 @@ targets:
     - path: App/Shared/WaqarConfirmPrayerIntent.swift
     # D185: the Lock Screen adhkar control's intent, also compiled in both.
     - path: App/Shared/WaqarOpenAdhkarIntent.swift
+    # D238: the new widgets' buttons and the Umrah Live Activity's attributes, also compiled in both.
+    - path: App/Shared/WaqarWidgetIntents.swift
     # D198: «دعاء اليوم» on the Lock Screen shrinks a long dua with the adhkar fitting steps (D182).
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the user's Lock Screen widget text size, saved by the app and read by the widgets.

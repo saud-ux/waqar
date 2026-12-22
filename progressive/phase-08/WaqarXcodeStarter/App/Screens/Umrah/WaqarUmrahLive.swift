@@ -17,8 +17,7 @@ import WaqarWords
 /// «Always» permission is asked. With the app in the background a question, a late start and each round
 /// are shown as one local notification that replaces itself, with a vibration.
 ///
-/// Not built here: a Live Activity on the Lock Screen and Dynamic Island (the project has no ActivityKit
-/// yet; see the D228 report for the plan).
+/// D238: the Live Activity on the Lock Screen and in the Dynamic Island is `WaqarUmrahActivity`.
 @MainActor
 final class WaqarUmrahLive: NSObject, ObservableObject, @preconcurrency CLLocationManagerDelegate {
     static let shared = WaqarUmrahLive()
@@ -107,7 +106,21 @@ final class WaqarUmrahLive: NSObject, ObservableObject, @preconcurrency CLLocati
         changed()
     }
 
-    private func changed() { version &+= 1 }
+    private func changed() {
+        version &+= 1
+        // D238: the Lock Screen and the Dynamic Island follow every change («المسار» and «الزر الكبير»).
+        WaqarUmrahActivity.shared.follow(run)
+    }
+
+    /// D238: «إي، خلصته», «لا» and «خلّصت شوط» from the Live Activity (`WaqarUmrahAnswerIntent`).
+    func answer(_ answer: String) {
+        switch answer {
+        case "yes": act { $0.yes() }
+        case "no": act { $0.no() }
+        case "plus": act { $0.plus() }
+        default: return
+        }
+    }
 
     // MARK: - Starting
 

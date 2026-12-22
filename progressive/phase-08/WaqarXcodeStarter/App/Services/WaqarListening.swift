@@ -4,7 +4,9 @@ import MediaPlayer
 import UIKit
 import WaqarAudioCatalogCore
 import WaqarAudioPlaybackCore
+import WaqarPresentationCore
 import WaqarWords
+import WidgetKit
 
 /// Storage shared by every recitation screen. The offline library is an actor that reads its saved
 /// index once, so the app must keep exactly one.
@@ -38,6 +40,10 @@ enum WaqarAudioStorage {
 /// this device only.
 @MainActor
 final class WaqarListening: ObservableObject {
+    /// The one player of the app. D238: the listening widgets' buttons reach it here, also when the system
+    /// starts the app in the background for them.
+    static let shared = WaqarListening()
+
     /// The last recitation listened to and where it stopped.
     struct Resume: Codable, Equatable {
         let trackID: String
@@ -66,6 +72,8 @@ final class WaqarListening: ObservableObject {
     /// Seconds to seek to once the resumed track reports its duration.
     private var pendingSeek: Double?
     private var lastSaved = Date.distantPast
+    /// D238: what the listening widgets were last given (see `publishWidget`).
+    fileprivate var widgetKey = ""
 
     init() {
         // A saved place whose track is no longer granted (هزاع البلوشي, replaced in D207) is dropped.
@@ -95,7 +103,10 @@ final class WaqarListening: ObservableObject {
         // (the system advances the elapsed time itself from the rate).
         player.objectWillChange
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.updateNowPlaying() }
+            .sink { [weak self] _ in
+                self?.updateNowPlaying()
+                self?.publishWidget()
+            }
             .store(in: &subscriptions)
         setUpRemoteCommands()
     }
@@ -255,6 +266,7 @@ final class WaqarListening: ObservableObject {
             favorites.append(surah)
         }
         defaults.set(favorites, forKey: Key.favorites)
+        publishWidget(force: true)
     }
 
     // MARK: - Last surah per reciter
@@ -320,6 +332,84 @@ final class WaqarListening: ObservableObject {
         if let resume, let data = try? JSONEncoder().encode(resume) {
             defaults.set(data, forKey: Key.resume)
         }
+    }
+}
+
+// MARK: - D238: the listening widgets
+
+extension WaqarListening {
+    /// The reciter and surah the widgets show: what is loaded, else the last one, else Yasser al-Dossary's Al-Kahf.
+    private var widgetChoice: (reciter: String, surah: Int) {
+        if let track = currentTrack { return (track.reciterKey, track.surahNumber) }
+        if let saved = resume { return (saved.reciterKey, saved.surah) }
+        return (WaqarWidgetListening.reciters[0], WaqarWidgetListening.defaultFavorites[0])
+    }
+
+    /// Writes what the widgets show to the App Group and reloads them when the recitation starts, pauses,
+    /// changes or its length becomes known. The position is read, not followed: the widgets move it on
+    /// themselves while it plays.
+    func publishWidget(force: Bool = false) {
+        let choice = widgetChoice
+        let key = "\(choice.reciter)|\(choice.surah)|\(isPlaying)|\(player.duration > 0)|\(resume != nil)"
+        guard force || key != widgetKey else { return }
+        widgetKey = key
+        let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
+        let before = WaqarWidgetListening.load(from: group)
+        // Started in the background by a widget, the app may not have its Quran index yet: the names
+        // written before are kept.
+        func name(_ number: Int) -> String {
+            if let known = surahName(number) { return known }
+            if let known = WaqarWords.surah(number) { return known }
+            if let saved = before?.favorites.first(where: { $0.number == number }) { return saved.name }
+            if let before, before.surah == number { return before.surahName }
+            return ""
+        }
+        let loaded = currentTrack != nil
+        let position = loaded ? player.position : (resume?.position ?? 0)
+        let duration = loaded ? player.duration : (resume?.duration ?? 0)
+        var shown: [Int] = []
+        for number in favorites + WaqarWidgetListening.defaultFavorites where !shown.contains(number) && shown.count < 3 {
+            shown.append(number)
+        }
+        var names: [String: String] = [:]
+        for reciter in WaqarWidgetListening.reciters { names[reciter] = WaqarAudioStorage.reciterName(reciter) }
+        let state = WaqarWidgetListening(reciterKey: choice.reciter, reciterName: WaqarAudioStorage.reciterName(choice.reciter),
+                                         surah: choice.surah, surahName: name(choice.surah), playing: isPlaying,
+                                         started: loaded || resume != nil, position: position, duration: duration,
+                                         measuredAt: Date(), favorites: shown.map { WaqarWidgetListening.Surah(number: $0, name: name($0)) },
+                                         reciterNames: names)
+        WaqarWidgetListening.save(state, to: group)
+        WidgetCenter.shared.reloadTimelines(ofKind: "waqar.widget.listening")
+    }
+
+    /// A widget button (`WaqarListeningIntent`): «toggle», «reciter:<key>» or «surah:<number>».
+    func widgetCommand(_ command: String) async {
+        let parts = command.split(separator: ":").map(String.init)
+        let choice = widgetChoice
+        switch parts.first ?? "" {
+        case "toggle":
+            if currentTrack != nil {
+                togglePause()
+            } else if resume != nil {
+                await resumeLast()
+            } else {
+                await play(reciterKey: choice.reciter, surah: choice.surah)
+            }
+        case "reciter":
+            guard parts.count == 2, let reciter = WaqarAudioStorage.reciters.first(where: { $0.ownerKey == parts[1] }) else { return }
+            if reciter.ownerKey == currentReciterKey { return }
+            let surah = WaqarAudioGrantRegistry.track(reciterKey: reciter.ownerKey, surah: choice.surah) != nil
+                ? choice.surah : (lastSurah(for: reciter) ?? firstSurah(for: reciter))
+            await play(reciterKey: reciter.ownerKey, surah: surah)
+        case "surah":
+            guard parts.count == 2, let surah = Int(parts[1]) else { return }
+            let keys = [choice.reciter] + WaqarWidgetListening.reciters
+            guard let key = keys.first(where: { WaqarAudioGrantRegistry.track(reciterKey: $0, surah: surah) != nil }) else { return }
+            await play(reciterKey: key, surah: surah)
+        default:
+            return
+        }
+        publishWidget(force: true)
     }
 }
 
