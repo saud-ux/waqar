@@ -698,14 +698,25 @@ final class WaqarUITests: XCTestCase {
     /// page and goes again by itself. Shows it when it has gone, and gives the button asked for.
     private func readerControl(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let control = app.buttons[identifier]
-        if !(control.waitForExistence(timeout: 2) && control.isHittable) {
+        func ready(within seconds: TimeInterval) -> Bool {
+            let deadline = Date().addingTimeInterval(seconds)
+            repeat {
+                if control.exists && control.isHittable { return true }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            } while Date() < deadline
+            return false
+        }
+        if ready(within: 2) { return control }
+        // The bar may be fading out by itself right then, so a tap can land while it goes: try a few times.
+        for _ in 0..<3 {
             let head = app.staticTexts["reader.pageLabel"]
             if head.waitForExistence(timeout: 10) {
                 // The middle of the line: a tap at its sides turns the page.
                 app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: head.frame.midY)).tap()
             }
+            if ready(within: 2) { return control }
         }
-        XCTAssertTrue(control.waitForExistence(timeout: 5), "reader control \(identifier)", file: file, line: line)
+        XCTAssertTrue(control.waitForExistence(timeout: 1), "reader control \(identifier)", file: file, line: line)
         return control
     }
 
