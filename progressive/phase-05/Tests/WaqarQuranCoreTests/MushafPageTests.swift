@@ -41,4 +41,19 @@ final class MushafPageTests: XCTestCase {
         let lines = Set(screen.pieces.filter { $0.key == key }.map(\.middle))
         XCTAssertEqual(screen.boxes(for: key, height: 20).count, lines.count)
     }
+
+    func testAVerseOpensOnTheScreenItIsOnAndAFingerFindsIt() throws {
+        let sheet = WaqarMushaf.sheet(page, font: font, hasBasmala: { _ in true }, width: 286, height: 300, scale: 1.3)
+        XCTAssertGreaterThan(sheet.screens.count, 1, "a large text takes more than one screen")
+        let key = WaqarMushaf.Key(surah: 10, ayah: 2)
+        let start = WaqarMushaf.start(of: key, in: page)
+        XCTAssertEqual(start, page.prefix { $0.ayah != 2 || $0.surah != 10 }.reduce(0) { $0 + WaqarMushaf.parts(of: $1.uthmaniText).count - 1 })
+        let screen = sheet.screens[sheet.screen(at: start)]
+        XCTAssertTrue(screen.keys.contains(key))
+        XCTAssertEqual(sheet.screen(at: 0), 0)
+        let word = try XCTUnwrap(screen.pieces.first { $0.key == key && !$0.isMark })
+        XCTAssertEqual(screen.verse(atX: (word.left + word.right) / 2, y: word.middle, reach: 10), key)
+        XCTAssertNil(screen.verse(atX: word.left, y: word.middle + screen.pitch * 40, reach: 10), "nothing far below the words")
+        XCTAssertEqual(sheet.screens.first?.firstVerse, WaqarMushaf.Key(surah: 8, ayah: 90))
+    }
 }

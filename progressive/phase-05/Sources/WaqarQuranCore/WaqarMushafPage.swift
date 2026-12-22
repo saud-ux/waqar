@@ -273,3 +273,43 @@ public enum WaqarMushaf {
         }
     }
 }
+
+extension WaqarMushaf {
+    /// The number the first word of `key` has on its page: a verse opened from a list starts the screen it is on.
+    public static func start(of key: Key, in page: [WaqarVerse]) -> Int {
+        var count = 0
+        for verse in page {
+            if verse.surah == key.surah && verse.ayah == key.ayah { break }
+            count += max(0, parts(of: verse.uthmaniText).count - 1)
+        }
+        return count
+    }
+}
+
+extension WaqarMushaf.Sheet {
+    /// The screen that has the word at `index`.
+    public func screen(at index: Int) -> Int {
+        screens.lastIndex { $0.start <= index } ?? 0
+    }
+}
+
+extension WaqarMushaf.Screen {
+    /// The verses on the screen, in order.
+    public var keys: [WaqarMushaf.Key] {
+        var seen = Set<WaqarMushaf.Key>()
+        return pieces.compactMap { seen.insert($0.key).inserted ? $0.key : nil }
+    }
+
+    /// The first verse that begins here, or the one that fills the whole screen.
+    public var firstVerse: WaqarMushaf.Key? {
+        pieces.first { $0.isVerseStart }?.key ?? pieces.first?.key
+    }
+
+    /// The verse under a finger, or nil when it is further than `reach` from any word.
+    public func verse(atX x: Double, y: Double, reach: Double) -> WaqarMushaf.Key? {
+        func away(_ piece: WaqarMushaf.Piece) -> Double { max(0, max(piece.left - x, x - piece.right)) }
+        let line = pieces.filter { abs($0.middle - y) <= pitch / 2 }
+        guard let nearest = line.min(by: { away($0) < away($1) }), away(nearest) <= reach else { return nil }
+        return nearest.key
+    }
+}
