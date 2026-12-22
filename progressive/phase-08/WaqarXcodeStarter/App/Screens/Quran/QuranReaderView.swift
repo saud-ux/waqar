@@ -15,11 +15,12 @@ enum QuranRoute: Hashable {
     case recitations
 }
 
-/// Mushaf-page reader over the official KFGQPC Hafs text. Look «4» with tools «5» (owner-approved
-/// 2026-11-10, D53): a green and gold illuminated frame, an ornamental surah plaque, a verse action
-/// bar, a page scrubber and a reading toolbar. Tap a page's edge, pull it sideways or use the page slider (tap the title) to turn pages.
-/// Line breaks follow the screen, so it is NOT a facsimile of the printed Madinah page layout
-/// (fifteen fixed lines need the KFGQPC word-layout data); this is stated on screen and in the docs.
+/// The mushaf, page by page, from the official KFGQPC Hafs text (D53, D123). Look «أ — الصفحة كاملة» (owner,
+/// 2026-12-19, D212): the whole page is on the screen without scrolling, the surah and the juz above it, and the
+/// controls come with a tap and go again. Tap a page's edge or pull it a fifth of the screen: the next page comes from
+/// the left (D211). The page's number sits between two gold arrows under it and changes with a gold wipe (D213), and a
+/// verse's tools come out around the finger (D214). Lines follow the screen, so it is NOT a facsimile of the printed
+/// Madinah page's fifteen lines; this is stated in the docs. Android's `ReaderScreen` is the same.
 struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
@@ -29,30 +30,42 @@ struct QuranReaderView: View {
     @Environment(\.dismiss) private var dismiss
     /// The appearance around the reader; the mushaf page itself always reads as paper (D31).
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     /// Opened by the Quran tab itself (D21): the back button becomes «قائمة المصحف».
     private let isTabHome: Bool
-    @State private var page: Int
+    /// The screenful on view: a page, or a part of it when the text is large.
+    @State private var leaf: WaqarLeaf
     @State private var focus: WaqarVerseKey?
+    @State private var hasOpened = false
     @State private var confirming = false
     @State private var undoing = false
-    /// The verse whose action bar is showing.
+    /// The verse whose tools are out, where the finger touched it, and the tool just used with how many were, so that
+    /// each one is seen for its own moment.
     @State private var actionVerse: WaqarVerse?
+    @State private var finger: CGPoint = .zero
+    @State private var done: WaqarVerseTool?
+    @State private var uses = 0
+    /// The bar above and the capsule below. Seen as the mushaf opens, then the page is alone.
+    @State private var showsControls = true
+    /// A control was used before they went by themselves: they stay until the page is tapped.
+    @State private var touchedControls = false
+    @State private var opensRecitations = false
     /// D234: the Quran's meanings in the app's language; nil in Arabic and until they are read.
     @State private var meanings: WaqarQuranMeanings?
-    /// The height the shown meaning needs; a long one scrolls in at most 180 points between its title and credit.
+    /// The height the shown meaning needs; a long one scrolls between its title and credit.
     @State private var meaningHeight: CGFloat = 0
     @State private var scrub: Double
-    @State private var copied = false
     /// The page slider above the capsule, opened by tapping the page number.
     @State private var showScrubber = false
-    /// One swipe turns one page, though both the text and the page around it hear it.
-    @State private var turnGate = WaqarPageTurnGate()
     @GestureState private var isDragging = false
     /// The page that is turning, and how far it has come.
     @State private var turn: WaqarPageTurn?
     @State private var pull = WaqarPagePull()
-    @Environment(\.layoutDirection) private var layoutDirection
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var number = WaqarPageNumber()
+    /// The number going back to its place after a turn.
+    @State private var numberTask: Task<Void, Never>?
     @AppStorage("waqar.reader.fontScale") private var fontScale = 1.0
 
     private static let paper = Color(hex: 0xFBF6E9)
@@ -66,8 +79,6 @@ struct QuranReaderView: View {
     private static let track = Color(hex: 0xEFE6D3)
     private static let deep = Color(hex: 0x1F4A35)
     private static let cream = Color(hex: 0xFFF8EA)
-    private static let cover = LinearGradient(colors: [Color(hex: 0x2B5A3C), Color(hex: 0x143524)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing)
     private static var sizes: [(title: String, scale: Double)] {
         [(tr("صغير"), 0.88), (tr("متوسط"), 1.0), (tr("كبير"), 1.15), (tr("أكبر"), 1.3)]
     }
@@ -75,35 +86,24 @@ struct QuranReaderView: View {
     init(page: Int, focus: WaqarVerseKey?, isTabHome: Bool = false) {
         self.isTabHome = isTabHome
         let clamped = min(max(page, 1), 604)
-        _page = State(initialValue: clamped)
+        _leaf = State(initialValue: WaqarLeaf(page: clamped))
         _scrub = State(initialValue: Double(clamped))
         _focus = State(initialValue: focus)
     }
 
-    /// A page is headings and paragraphs: a new surah closes the running paragraph.
-    private enum Block: Identifiable {
-        case heading(surah: Int)
-        case paragraph([WaqarVerse])
-        var id: String {
-            switch self {
-            case .heading(let surah): return "heading-\(surah)"
-            case .paragraph(let verses): return verses.first?.key.anchorID ?? "empty"
-            }
-        }
-    }
+    /// A screen reader cannot look for hidden buttons.
+    private var areControlsShown: Bool { showsControls || isVoiceOverOn || UIAccessibility.isSwitchControlRunning }
 
-    private func blocks(_ verses: [WaqarVerse]) -> [Block] {
-        var result: [Block] = []
-        var run: [WaqarVerse] = []
-        for verse in verses {
-            if verse.ayah == 1 {
-                if !run.isEmpty { result.append(.paragraph(run)); run = [] }
-                result.append(.heading(surah: verse.surah))
-            }
-            run.append(verse)
+    /// The page fits the screen, so the system's text size only counts when it is set for weak sight.
+    private static func systemScale(_ size: DynamicTypeSize) -> Double {
+        switch size {
+        case .accessibility1: return 1.5
+        case .accessibility2: return 1.65
+        case .accessibility3: return 1.8
+        case .accessibility4: return 1.9
+        case .accessibility5: return 2
+        default: return 1
         }
-        if !run.isEmpty { result.append(.paragraph(run)) }
-        return result
     }
 
     /// D31: the mushaf stays cream paper in dark mode, slightly dimmed so it does not glare at night.
@@ -120,291 +120,209 @@ struct QuranReaderView: View {
     }
 
     @ViewBuilder private var reader: some View {
-        let verses = library.page(page)
-        ScrollViewReader { proxy in
-            GeometryReader { space in
-                ZStack {
-                    // Known by its number, the page that comes in stays as it is once it has arrived.
-                    ForEach(turn?.pages ?? [page], id: \.self) { number in
-                        leaf(number, height: space.size.height, proxy: proxy)
-                            .environment(\.layoutDirection, layoutDirection)
-                            .modifier(WaqarTurningPage(pull: pull, turn: turn, page: number, width: space.size.width))
-                            .accessibilityHidden(number != page)
-                    }
-                    WaqarEdgeMarks(pull: pull, turn: turn, page: page)
-                }
-                // A tap or a pull at the edge turns the page (vertical scrolling is untouched).
-                .simultaneousGesture(pagePull(width: space.size.width))
-            }
-            // Screen directions: the next page is always the one on the left.
-            .environment(\.layoutDirection, .leftToRight)
-            .background(Self.paper.ignoresSafeArea())
-            // The controls float over the paper; as an inset the last lines still scroll clear of them.
-            .safeAreaInset(edge: .bottom, spacing: 0) { floatingControls }
-            .onChange(of: isDragging) { _, isDragging in
-                // The system took the touch away without a last word: the page goes back.
-                if !isDragging { release(turns: false) }
-            }
-            .onChange(of: page) { _, newPage in
-                focus = nil
-                actionVerse = nil
-                showScrubber = false
-                scrub = Double(newPage)
-                saveFirstVerse()
-            }
+        GeometryReader { space in
+            mushaf(size: space.size)
         }
-        .navigationTitle(tr("الصفحة {}", WaqarArabic.digits(page)))
+        // Screen directions: the next page is always the one on the left.
+        .environment(\.layoutDirection, .leftToRight)
+        .background(Self.paper.ignoresSafeArea())
+        .navigationTitle(tr("الصفحة {}", WaqarArabic.digits(leaf.page)))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Self.paper, for: .navigationBar)
-        // D123 (2026-11-26): the native tab bar shows in the mushaf like on every other tab, and
-        // on iOS 26.1+ its accessory carries the recitation player (D78).
-        .navigationBarBackButtonHidden(isTabHome)
-        .toolbar {
-            if isTabHome {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "list.bullet")
-                    }
-                    .tint(Self.forest)
-                    .accessibilityLabel(tr("قائمة المصحف"))
-                    .accessibilityHint(tr("الفهرس والبحث والعلامات والختمة"))
-                    .accessibilityIdentifier("reader.hub")
-                }
-            }
-            ToolbarItem(placement: .principal) { titleView(verses) }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    if let first = verses.first { toggleBookmark(first) }
-                } label: {
-                    Image(systemName: isPageBookmarked(verses) ? "bookmark.fill" : "bookmark")
-                }
-                .tint(Self.forest)
-                .accessibilityLabel(isPageBookmarked(verses) ? tr("إزالة العلامة المرجعية من هذه الصفحة") : tr("إضافة علامة مرجعية لهذه الصفحة"))
-                .accessibilityIdentifier("reader.bookmarkPage")
-            }
+        // The reader's own bar comes and goes over the page, so the page never moves for it (D212).
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $opensRecitations) { RecitationsView() }
+        .onChange(of: isDragging) { _, isDragging in
+            // The system took the touch away without a last word: the page goes back.
+            if !isDragging { release(turns: false) }
         }
-        .confirmationDialog(tr("هل أتممت قراءة الصفحة {} بالفعل؟", WaqarArabic.digits(page)),
+        .onAppear { opened() }
+        .task {
+            // Seen once when the mushaf opens, then the page is alone.
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled, !touchedControls, !showScrubber, !confirming, !undoing else { return }
+            hideControls()
+        }
+        // The circles of a used tool stay a moment, to say what happened.
+        .task(id: doneID) {
+            guard done != nil, actionVerse != nil else { return }
+            try? await Task.sleep(for: .seconds(1.1))
+            guard !Task.isCancelled else { return }
+            putAway()
+        }
+        .confirmationDialog(tr("هل أتممت قراءة الصفحة {} بالفعل؟", WaqarArabic.digits(leaf.page)),
                             isPresented: $confirming, titleVisibility: .visible) {
-            Button(tr("نعم، أتممت قراءتها")) { Task { await session.confirmKhatma(page: page) } }
+            Button(tr("نعم، أتممت قراءتها")) { Task { await session.confirmKhatma(page: leaf.page) } }
             Button(tr("إلغاء"), role: .cancel) { }
         }
-        .confirmationDialog(tr("التراجع عن تأكيد الصفحة {}؟", WaqarArabic.digits(page)),
+        .confirmationDialog(tr("التراجع عن تأكيد الصفحة {}؟", WaqarArabic.digits(leaf.page)),
                             isPresented: $undoing, titleVisibility: .visible) {
-            Button(tr("نعم، تراجع عن التأكيد"), role: .destructive) { Task { await session.undoKhatma(page: page) } }
+            Button(tr("نعم، تراجع عن التأكيد"), role: .destructive) { Task { await session.undoKhatma(page: leaf.page) } }
             Button(tr("إلغاء"), role: .cancel) { }
         }
     }
 
-    /// One page with its own scroll place, and a tap area at each edge that leads somewhere.
-    private func leaf(_ number: Int, height: CGFloat, proxy: ScrollViewProxy) -> some View {
-        ScrollView {
-            sheet(number)
-                .padding(.horizontal, 10)
-                .padding(.top, 6)
-                .padding(.bottom, 16)
-                .frame(minHeight: height, alignment: .top)
-                .overlay {
-                    HStack(spacing: 0) {
-                        if number < 604 { edge(forward: true) }
-                        Spacer(minLength: 0)
-                        if number > 1 { edge(forward: false) }
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
+    private var doneID: String { "\(actionVerse?.key.anchorID ?? "-")-\(done?.rawValue ?? "-")-\(uses)" }
+
+    // MARK: - The page
+
+    /// The pages, the edges that turn them, the number under them, and what floats over them.
+    private func mushaf(size: CGSize) -> some View {
+        let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
+                                        scale: fontScale * Self.systemScale(typeSize))
+        let next = pages.beside(leaf, forward: true)
+        let previous = pages.beside(leaf, forward: false)
+        return ZStack {
+            ZStack {
+                // Known by its place, the page that comes in stays as it is once it has arrived.
+                ForEach(turn?.leaves ?? [leaf], id: \.self) { shown in
+                    leafView(shown, pages: pages)
+                        .modifier(WaqarTurningPage(pull: pull, turn: turn, leaf: shown, width: size.width))
+                        .accessibilityHidden(shown != leaf)
                 }
-        }
-        .scrollDisabled(turn != nil)
-        .onAppear {
-            if let turn {
-                if turn.isTap, turn.to == number { settle(turn, turns: true) }
-            } else {
-                reveal(library.page(number), proxy: proxy)
+                // A tap at the edge turns the page; the edges show nothing (D213).
+                HStack(spacing: 0) {
+                    if next != nil { edge(forward: true, pages: pages) }
+                    Spacer(minLength: 0)
+                    if previous != nil { edge(forward: false, pages: pages) }
+                }
+                WaqarPageFoot(label: pages.label(leaf), number: number, hasNext: next != nil, hasPrevious: previous != nil) { forward in
+                    flip(forward: forward, pages: pages)
+                }
+                .frame(maxHeight: .infinity, alignment: .bottom)
             }
+            .clipped()
+            // A pull at the edge turns the page too.
+            .simultaneousGesture(pagePull(width: size.width, pages: pages))
+            controls
+            verseTools(size: size)
+        }
+        .frame(width: size.width, height: size.height)
+        .onChange(of: leaf) { _, shown in
+            scrub = Double(shown.page)
+            savePlace(of: shown, pages: pages)
         }
     }
 
-    private func edge(forward: Bool) -> some View {
-        Button { flip(forward: forward) } label: { Color.clear.contentShape(Rectangle()) }
-            .buttonStyle(WaqarEdgeButtonStyle(pull: pull, forward: forward))
-            .frame(width: WaqarEdgePull.edgeWidth)
-            .accessibilityLabel(forward ? tr("الصفحة التالية") : tr("الصفحة السابقة"))
-            .accessibilityIdentifier(forward ? "reader.edge.next" : "reader.edge.previous")
+    /// One screenful with the line above it, which moves with it.
+    private func leafView(_ shown: WaqarLeaf, pages: WaqarMushafPages) -> some View {
+        let isCurrent = shown == leaf
+        return ZStack(alignment: .top) {
+            WaqarMushafPageView(pages: pages, leaf: shown, focus: isCurrent ? focus : nil,
+                                onTap: { key, point in tapped(key, at: point) },
+                                onLongPress: { key, point in select(key, at: point) })
+            pageHead(shown.page)
+        }
+        .frame(width: pages.width, height: pages.height)
+        .onAppear {
+            // A tapped page starts to move once it is there.
+            if let turn = turn, turn.isTap, turn.to == shown { settle(turn, turns: true) }
+        }
     }
 
     private func surahNames(_ verses: [WaqarVerse]) -> [String] {
         Array(Set(verses.map(\.surah))).sorted().map { library.surahTitle($0) }
     }
 
-    /// D123: the title carries the page number; tapping it opens the page slider.
-    private func titleView(_ verses: [WaqarVerse]) -> some View {
-        Button { withAnimation(.easeInOut(duration: 0.2)) { showScrubber.toggle() } } label: {
-            VStack(spacing: 0) {
-                Text(surahNames(verses).joined(separator: " · ") + " · " + WaqarArabic.digits(page))
-                    .font(.headline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(tr("الجزء {}", WaqarArabic.digits(library.juz(forPage: page))))
-                    .font(.caption)
-                    .foregroundStyle(Self.muted)
-            }
-            .foregroundStyle(Self.ink)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(tr("الصفحة {}، {}", WaqarArabic.digits(page), surahNames(verses).joined(separator: tr(" و"))))
-        .accessibilityHint(tr("يفتح شريط الانتقال إلى صفحة"))
-        .accessibilityIdentifier("reader.pageJump")
-    }
-
-    // MARK: - The illuminated page
-
-    /// Green cover frame with a gold-ruled paper page inside; the bands carry surah, juz and page number.
-    private func sheet(_ number: Int) -> some View {
-        let verses = library.page(number)
-        return VStack(spacing: 0) {
-            topBand(verses, page: number)
-            VStack(spacing: 10) {
-                ForEach(blocks(verses)) { block in
-                    switch block {
-                    case .heading(let surah):
-                        surahHeading(surah)
-                    case .paragraph(let run):
-                        paragraph(run).id(block.id)
-                    }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(Self.paper, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Self.paperEdge, lineWidth: 1).padding(4))
-            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Color(hex: 0xD6A954), lineWidth: 1.5))
-            bottomBand(page: number)
-        }
-        .padding(6)
-        .background(Self.cover, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .shadow(color: Color(hex: 0x1F4A35).opacity(0.22), radius: 10, y: 6)
-    }
-
-    private var diamond: some View {
-        Rectangle().fill(Self.goldLight).frame(width: 7, height: 7).rotationEffect(.degrees(45))
-            .accessibilityHidden(true)
-    }
-
-    private func topBand(_ verses: [WaqarVerse], page: Int) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            Text(surahNames(verses).joined(separator: " · "))
+    /// The line above the page: the surah and the juz, as in a printed mushaf. A tap on it shows the controls.
+    private func pageHead(_ page: Int) -> some View {
+        let names = surahNames(library.page(page))
+        let juz = WaqarArabic.digits(library.juz(forPage: page))
+        return HStack(spacing: 12) {
+            Text(names.joined(separator: " · "))
+                .font(WaqarWords.isArabic ? Font.custom(WaqarQuranLibrary.fontName, size: 15, relativeTo: .subheadline)
+                                          : Font.subheadline.weight(.semibold))
+                .foregroundStyle(Self.forest)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Spacer(minLength: 4)
-            diamond
-            Spacer(minLength: 4)
-            Text(tr("الصفحة {} · الجزء {}", WaqarArabic.digits(page), WaqarArabic.digits(library.juz(forPage: page))))
+                .minimumScaleFactor(0.4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
+            Text(tr("الجزء {}", juz))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Self.muted)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel(tr("الصفحة {} · الجزء {}", WaqarArabic.digits(page), juz) + tr("، ") + names.joined(separator: tr(" و")))
                 .accessibilityIdentifier("reader.pageLabel")
         }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Self.goldLight)
-        .padding(.horizontal, 8)
-        .padding(.top, 3)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 20)
+        .frame(height: WaqarMushafPages.band)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { tapped(nil, at: .zero) }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .environment(\.layoutDirection, layoutDirection)
     }
 
-    private func bottomBand(page: Int) -> some View {
-        HStack(spacing: 12) {
-            diamond
-            Text(verbatim: WaqarArabic.digits(page))
-                .font(WaqarBrandFont.time(size: 15, relativeTo: .subheadline, weight: .medium, fallback: .subheadline))
-                .foregroundStyle(Self.goldLight)
-            diamond
+    private func edge(forward: Bool, pages: WaqarMushafPages) -> some View {
+        Button { flip(forward: forward, pages: pages) } label: {
+            Color.clear.contentShape(Rectangle())
         }
-        .padding(.top, 8)
-        .padding(.bottom, 3)
-        .accessibilityHidden(true)
+        .buttonStyle(.plain)
+        .frame(width: WaqarEdgePull.edgeWidth)
+        .frame(maxHeight: .infinity)
+        .accessibilityLabel(forward ? tr("الصفحة التالية") : tr("الصفحة السابقة"))
+        .accessibilityIdentifier(forward ? "reader.edge.next" : "reader.edge.previous")
     }
 
-    private func surahHeading(_ surah: Int) -> some View {
-        VStack(spacing: 8) {
-            Text(library.mushafTitle(surah))
-                .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title2))
-                .foregroundStyle(Self.forest)
-                .padding(.vertical, 9)
-                .padding(.horizontal, 34)
-                .frame(maxWidth: .infinity)
-                .background {
-                    WaqarSurahPlaque().fill(Color(hex: 0xF3EAD0))
-                    WaqarSurahPlaque().stroke(Self.gold, lineWidth: 1.5)
-                    WaqarSurahPlaque().stroke(Self.forest.opacity(0.8), lineWidth: 0.8).padding(4)
-                }
-                .overlay {
-                    HStack {
-                        Circle().fill(Color(hex: 0xD6A954)).frame(width: 7, height: 7)
-                        Spacer()
-                        Circle().fill(Color(hex: 0xD6A954)).frame(width: 7, height: 7)
+    // MARK: - Turning (D211, D213)
+
+    /// Like turning a mushaf's leaf: pull to the right for the next page, to the left for the previous.
+    /// The page resists, and the new number fills in under it; let go before it is full and the page returns.
+    private func pagePull(width: CGFloat, pages: WaqarMushafPages) -> some Gesture {
+        DragGesture(minimumDistance: WaqarEdgePull.slop)
+            .updating($isDragging) { _, dragging, _ in dragging = true }
+            .onChanged { value in
+                guard pull.ignoredTouch != value.startLocation else { return }
+                if !pull.isHeld {
+                    guard turn == nil, WaqarEdgePull.isSideways(value.translation),
+                          beginTurn(forward: value.translation.width > 0, isTap: false, pages: pages) != nil else {
+                        pull.ignoredTouch = value.startLocation
+                        return
                     }
-                    .padding(.horizontal, 15)
-                    .accessibilityHidden(true)
+                    pull.isHeld = true
                 }
-                .accessibilityAddTraits(.isHeader)
-            if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
-                Text(basmala)
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 24, relativeTo: .title2))
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("بسم الله الرحمن الرحيم")
+                guard let turn = turn else { return }
+                pull.filled = WaqarEdgePull.filled(by: value.translation.width, forward: turn.forward, width: width)
+                if turn.to != nil { number.follow(pull.filled) }
+                guard !reduceMotion else { return }
+                pull.shift = turn.to == nil ? WaqarEdgePull.give(filled: pull.filled, width: width)
+                                            : WaqarEdgePull.shift(filled: pull.filled)
             }
-        }
-        .foregroundStyle(Self.ink)
-        .padding(.top, 2)
-    }
-
-    /// Official Uthmani text exactly as published (end-of-ayah mark and number included), plus the
-    /// display-only word joiner that keeps the mark on the line of the verse's last word.
-    private func paragraph(_ run: [WaqarVerse]) -> some View {
-        let first = run.first, last = run.last
-        let detail = first.map { tr("{}، الآيات {} إلى {}", library.surahTitle($0.surah), WaqarArabic.digits($0.ayah), WaqarArabic.digits(last?.ayah ?? $0.ayah)) } ?? ""
-        return WaqarMushafParagraph(
-            runs: run.map { WaqarMushafParagraph.Run(key: $0.key, text: WaqarQuranLibrary.displayText($0.uthmaniText)) },
-            focus: focus,
-            typeSize: typeSize,
-            fontScale: fontScale,
-            accessibilityText: run.map(\.imlaeiText).joined(separator: "، "),
-            accessibilityDetail: detail,
-            onTap: { key in select(run.first { $0.key == key }, toggle: true) },
-            onLongPress: { key in select(run.first { $0.key == key }, toggle: false) },
-            onSwipe: { forward in
-                if turnGate.textSwiped(whileDragging: isDragging) { flip(forward: forward) }
-            })
-    }
-
-    /// Tapping a verse highlights it and shows its actions; tapping it again clears both.
-    private func select(_ verse: WaqarVerse?, toggle: Bool) {
-        copied = false
-        withAnimation(.easeInOut(duration: 0.18)) {
-            if toggle, let verse, actionVerse?.key == verse.key {
-                actionVerse = nil
-                focus = nil
-            } else {
-                actionVerse = verse
-                focus = verse?.key
+            .onEnded { _ in
+                pull.ignoredTouch = nil
+                release(turns: pull.filled >= 1)
             }
-        }
     }
 
-    /// Turns one page by itself: a tap on its edge. The new page's arrival starts the movement.
-    private func flip(forward: Bool) {
-        guard turn == nil else { return }
-        let next = WaqarPageTurn(from: page, forward: forward, isTap: true)
-        guard let target = next.to else { return }
-        if reduceMotion { page = target } else { turn = next }
+    /// A turn begins, unless one is under way. The number under the page gets ready to change.
+    private func beginTurn(forward: Bool, isTap: Bool, pages: WaqarMushafPages) -> WaqarPageTurn? {
+        guard turn == nil else { return nil }
+        let next = WaqarPageTurn(from: leaf, to: pages.beside(leaf, forward: forward), forward: forward, isTap: isTap)
+        numberTask?.cancel()
+        if let target = next.to { number.begin(from: pages.label(leaf), to: pages.label(target), forward: forward) }
+        turn = next
+        return next
+    }
+
+    /// Turns one page by itself: a tap on its edge or an arrow. The new page's arrival starts the movement.
+    private func flip(forward: Bool, pages: WaqarMushafPages) {
+        guard let next = beginTurn(forward: forward, isTap: true, pages: pages) else { return }
+        guard next.to != nil else { return endTurn() }
+        if reduceMotion { settle(next, turns: true) }
     }
 
     /// The page moves the rest of the way, or goes back to its place.
     private func settle(_ settling: WaqarPageTurn, turns: Bool) {
         pull.isHeld = false
-        if turns, let target = settling.to { page = target }
+        let turning = turns && settling.to != nil
+        if turning, let target = settling.to {
+            go(target)
+            hideControls()
+        }
+        if settling.to != nil { finishNumber(turns: turning) }
         guard !reduceMotion else { return endTurn() }
         withAnimation(.easeOut(duration: WaqarEdgePull.settling)) {
-            pull.shift = turns ? 1 : 0
+            pull.shift = turning ? 1 : 0
         } completion: {
             if turn == settling { endTurn() }
         }
@@ -417,40 +335,263 @@ struct QuranReaderView: View {
     }
 
     private func release(turns: Bool) {
-        guard let turn, pull.isHeld else { return }
-        settle(turn, turns: turns && turn.to != nil)
+        guard let turn = turn, pull.isHeld else { return }
+        settle(turn, turns: turns)
     }
 
-    // MARK: - Tools (owner, 2026-11-26, D123, option «د» without the arrows): a small capsule at the
-    // side above the native tab bar; the page number sits in the title; the page's edges turn it.
-
-    private var floatingControls: some View {
-        VStack(spacing: 10) {
-            if let verse = actionVerse {
-                if let meaning = meanings?.meaning(surah: verse.surah, ayah: verse.ayah) { verseMeaning(verse, meaning) }
-                verseActions(verse)
+    /// After the finger lifts or an edge is tapped (D213): the new number fills and grows, stays large a moment, and
+    /// goes back to its place. A page that goes back takes its number back too. A new turn stops it at any point.
+    private func finishNumber(turns: Bool) {
+        numberTask?.cancel()
+        let figure = number
+        guard let mine = figure.change else { return }
+        let animated = !reduceMotion
+        func move(_ seconds: Double, shown: CGFloat, grown: CGFloat) {
+            let curve: Animation? = animated ? Animation.timingCurve(0, 0, 0.2, 1, duration: seconds) : nil
+            withAnimation(curve) {
+                figure.shown = shown
+                figure.grown = grown
             }
-            if showScrubber { scrubber }
-            // On iOS 26.1+ the player is the tab bar's accessory (D78); earlier systems keep the pill.
-            if listening.currentTrack != nil && !WaqarTabAccessory.isAvailable { listeningPill }
-            capsule
-                .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
+        numberTask = Task { @MainActor in
+            if turns {
+                move(0.24, shown: 1, grown: 1)
+                try? await Task.sleep(for: .seconds(0.24 + WaqarPageNumber.stays))
+                guard !Task.isCancelled else { return }
+                move(0.26, shown: 1, grown: 0)
+                try? await Task.sleep(for: .seconds(0.26))
+            } else {
+                move(0.22, shown: 0, grown: 0)
+                try? await Task.sleep(for: .seconds(0.22))
+            }
+            guard !Task.isCancelled, figure.change == mine else { return }
+            figure.change = nil
+        }
+    }
+
+    /// Opening a screenful says where the reader is; it never counts for the khatma.
+    private func go(_ target: WaqarLeaf) {
+        guard target != leaf else { return }
+        leaf = target
+        focus = nil
+        actionVerse = nil
+    }
+
+    private func opened() {
+        guard !hasOpened else { return }
+        hasOpened = true
+        let verses = library.page(leaf.page)
+        if let focus = focus, let verse = verses.first(where: { $0.key == focus }) {
+            leaf = WaqarLeaf(page: leaf.page, start: WaqarMushaf.start(of: WaqarMushaf.Key(surah: focus.surah, ayah: focus.ayah), in: verses))
+            Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
+        } else {
+            focus = nil
+            if let first = verses.first {
+                Task { await session.saveReadingPosition(surah: first.surah, ayah: first.ayah, page: first.page) }
+            }
+        }
+    }
+
+    /// The verse opened from a list while it is marked, or else the first verse that begins on the screenful.
+    private func savePlace(of shown: WaqarLeaf, pages: WaqarMushafPages) {
+        let marked = focus.flatMap { focus in library.page(shown.page).first { $0.key == focus } }
+        guard let verse = marked ?? pages.firstVerse(shown).flatMap({ library.verse($0) }) else { return }
+        Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
+    }
+
+    // MARK: - Taps and the verse's tools (D214)
+
+    private func hideControls() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            showsControls = false
+            showScrubber = false
+        }
+    }
+
+    /// A verse opens its tools; the same verse again, or beside the text, puts everything away, and with nothing
+    /// open a tap shows or hides the controls.
+    private func tapped(_ key: WaqarVerseKey?, at point: CGPoint) {
+        if let key = key, key != actionVerse?.key { return select(key, at: point) }
+        if actionVerse != nil {
+            putAway()
+        } else if showsControls {
+            hideControls()
+        } else {
+            withAnimation(.easeInOut(duration: 0.22)) { showsControls = true }
+        }
+    }
+
+    private func select(_ key: WaqarVerseKey, at point: CGPoint) {
+        guard let verse = library.page(leaf.page).first(where: { $0.key == key }) else { return }
+        done = nil
+        finger = point
+        actionVerse = verse
+        focus = key
+        // The circles need the room, and the page stays in view around them.
+        hideControls()
+    }
+
+    private func putAway() {
+        withAnimation(.easeOut(duration: 0.14)) { actionVerse = nil }
+        focus = nil
+    }
+
+    private func use(_ tool: WaqarVerseTool, on verse: WaqarVerse) {
+        // The circles of a verse that was left are still fading away.
+        guard verse == actionVerse else { return }
+        switch tool {
+        case .save:
+            Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
+        case .bookmark:
+            toggleBookmark(verse)
+        case .listen:
+            putAway()
+            opensRecitations = true
+            return
+        case .copy:
+            UIPasteboard.general.string =
+                "\(verse.uthmaniText) [\(library.mushafTitle(verse.surah)): \(WaqarArabic.digits(verse.ayah))]"
+        }
+        done = tool
+        uses += 1
+    }
+
+    /// The verse's meaning on the half of the page away from the finger, and its four circles around the finger.
+    @ViewBuilder private func verseTools(size: CGSize) -> some View {
+        if let verse = actionVerse {
+            ZStack {
+                if let meaning = meanings?.meaning(surah: verse.surah, ayah: verse.ayah) {
+                    let atTop = finger.y > size.height / 2
+                    verseMeaning(verse, meaning, room: size.height * 0.36)
+                        .padding(.horizontal, 12)
+                        .padding(.top, 10)
+                        // Below, it stays clear of the page number.
+                        .padding(.bottom, atTop ? 10 : WaqarMushafPages.band + 4)
+                        .frame(maxHeight: .infinity, alignment: atTop ? .top : .bottom)
+                }
+                WaqarVerseRing(finger: finger, width: size.width, height: size.height,
+                               isBookmarked: session.isBookmarked(surah: verse.surah, ayah: verse.ayah),
+                               done: done) { tool in use(tool, on: verse) }
+            }
+            .frame(width: size.width, height: size.height)
+            .id("\(verse.key.anchorID)-\(Int(finger.x))-\(Int(finger.y))")
+            .transition(.asymmetric(insertion: .identity, removal: .opacity))
+        }
+    }
+
+    // MARK: - The controls (D123, D212): the bar above and the capsule below come and go together.
+
+    private var controls: some View {
+        let verses = library.page(leaf.page)
+        let shown = areControlsShown
+        return ZStack {
+            VStack(spacing: 0) {
+                if shown {
+                    bar(verses)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+                Spacer(minLength: 0)
+            }
+            VStack(alignment: .trailing, spacing: 10) {
+                Spacer(minLength: 0)
+                if showScrubber { scrubber }
+                if shown {
+                    // On iOS 26.1+ the player is the tab bar's accessory (D78); earlier systems keep the pill.
+                    if listening.currentTrack != nil && !WaqarTabAccessory.isAvailable { listeningPill }
+                    capsule
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, 12)
+            .padding(.top, 8)
+            .padding(.bottom, WaqarMushafPages.band + 4)
+        }
+        .environment(\.layoutDirection, layoutDirection)
+        .animation(.easeInOut(duration: 0.22), value: shown)
         .animation(.easeInOut(duration: 0.2), value: showScrubber)
         .animation(.easeInOut(duration: 0.25), value: listening.currentTrack?.id)
     }
 
-    /// Listen, «أتممت», and «⋯» for search and the text size (pages turn at their edges).
+    /// Back (or the Quran menu), the title with the page number that opens the page slider, and the page's bookmark.
+    private func bar(_ verses: [WaqarVerse]) -> some View {
+        let isMarked = isPageBookmarked(verses)
+        return HStack(spacing: 0) {
+            Button {
+                touchedControls = true
+                dismiss()
+            } label: {
+                barIcon(isTabHome ? "list.bullet" : "chevron.backward")
+            }
+            .accessibilityLabel(isTabHome ? tr("قائمة المصحف") : tr("رجوع"))
+            .accessibilityHint(isTabHome ? tr("الفهرس والبحث والعلامات والختمة") : "")
+            .accessibilityIdentifier(isTabHome ? "reader.hub" : "reader.back")
+            titleView(verses)
+                .frame(maxWidth: .infinity)
+            Button {
+                touchedControls = true
+                if let first = verses.first { toggleBookmark(first) }
+            } label: {
+                barIcon(isMarked ? "bookmark.fill" : "bookmark")
+            }
+            .accessibilityLabel(isMarked ? tr("إزالة العلامة المرجعية من هذه الصفحة") : tr("إضافة علامة مرجعية لهذه الصفحة"))
+            .accessibilityIdentifier("reader.bookmarkPage")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Self.forest)
+        .padding(.horizontal, 4)
+        .frame(minHeight: 52)
+        .padding(.bottom, 20)
+        // The page fades out under the bar.
+        .background(LinearGradient(stops: [.init(color: Self.paper, location: 0.72), .init(color: Self.paper.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom))
+    }
+
+    private func barIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
+    /// D123: the title carries the page number; tapping it opens the page slider.
+    private func titleView(_ verses: [WaqarVerse]) -> some View {
+        Button {
+            touchedControls = true
+            withAnimation(.easeInOut(duration: 0.2)) { showScrubber.toggle() }
+        } label: {
+            VStack(spacing: 0) {
+                Text(surahNames(verses).joined(separator: " · ") + " · " + WaqarArabic.digits(leaf.page))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                Text(tr("الجزء {}", WaqarArabic.digits(library.juz(forPage: leaf.page))))
+                    .font(.caption)
+                    .foregroundStyle(Self.muted)
+            }
+            .foregroundStyle(Self.ink)
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(tr("الصفحة {}، {}", WaqarArabic.digits(leaf.page), surahNames(verses).joined(separator: tr(" و"))))
+        .accessibilityHint(tr("يفتح شريط الانتقال إلى صفحة"))
+        .accessibilityIdentifier("reader.pageJump")
+    }
+
+    /// Listen, «أتممت», and «⋯» for search and the text size (D123); pages turn at their edges.
     private var capsule: some View {
-        let confirmed = session.isKhatmaConfirmed(page: page)
+        let confirmed = session.isKhatmaConfirmed(page: leaf.page)
         return HStack(spacing: 2) {
-            Button(action: listen) { capsuleIcon("headphones") }
+            Button {
+                touchedControls = true
+                listen()
+            } label: { capsuleIcon("headphones") }
                 .accessibilityLabel(tr("استماع لسورة هذه الصفحة"))
                 .accessibilityIdentifier("reader.tool.listen")
             Button {
+                touchedControls = true
                 if confirmed { undoing = true } else { confirming = true }
             } label: {
                 Image(systemName: "checkmark")
@@ -501,35 +642,6 @@ struct QuranReaderView: View {
         .background(Self.card.opacity(0.82), in: Capsule())
         .overlay(Capsule().stroke(Self.paperEdge, lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
-    }
-
-    /// Like turning a mushaf's leaf: pull to the right for the next page, to the left for the previous.
-    /// The page resists until the ring is full; let go earlier and it returns.
-    private func pagePull(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: WaqarEdgePull.slop)
-            .updating($isDragging) { _, dragging, _ in dragging = true }
-            .onChanged { value in
-                turnGate.dragMoved(from: value.startLocation)
-                guard pull.ignoredTouch != value.startLocation else { return }
-                if !pull.isHeld {
-                    guard turn == nil, WaqarEdgePull.isSideways(value.translation) else {
-                        pull.ignoredTouch = value.startLocation
-                        return
-                    }
-                    pull.isHeld = true
-                    turn = WaqarPageTurn(from: page, forward: value.translation.width > 0, isTap: false)
-                }
-                guard let turn else { return }
-                pull.filled = WaqarEdgePull.filled(by: value.translation.width, forward: turn.forward, width: width)
-                guard !reduceMotion else { return }
-                pull.shift = turn.to == nil ? WaqarEdgePull.give(filled: pull.filled, width: width)
-                                            : WaqarEdgePull.shift(filled: pull.filled)
-            }
-            .onEnded { value in
-                pull.ignoredTouch = nil
-                let mayTurn = turnGate.dragEnded(from: value.startLocation)
-                release(turns: mayTurn && pull.filled >= 1)
-            }
     }
 
     private func capsuleIcon(_ symbol: String) -> some View {
@@ -594,7 +706,7 @@ struct QuranReaderView: View {
     /// «استماع» plays this page's surah right here, with the reciter playing now or listened to last.
     /// With no reciter chosen yet (or none licensed for this surah) it opens the recitations to pick one.
     private func listen() {
-        guard let surah = library.page(page).first?.surah else { return }
+        guard let surah = library.page(leaf.page).first?.surah else { return }
         if let track = listening.currentTrack, track.surahNumber == surah {
             if !listening.isPlaying { listening.togglePause() }
             return
@@ -607,50 +719,10 @@ struct QuranReaderView: View {
         }
     }
 
-    private func verseActions(_ verse: WaqarVerse) -> some View {
-        let marked = session.isBookmarked(surah: verse.surah, ayah: verse.ayah)
-        return VStack(spacing: 4) {
-            Text(tr("{} — الآية {}", library.surahTitle(verse.surah), WaqarArabic.digits(verse.ayah)))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Self.goldLight)
-            HStack(spacing: 0) {
-                actionButton(tr("حفظ الموضع"), symbol: "mappin.and.ellipse") {
-                    Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
-                    actionVerse = nil
-                }
-                .accessibilityIdentifier("reader.verse.save")
-                actionButton(marked ? tr("إزالة العلامة") : tr("علامة"), symbol: marked ? "bookmark.fill" : "bookmark") {
-                    toggleBookmark(verse)
-                    actionVerse = nil
-                }
-                .accessibilityIdentifier("reader.verse.bookmark")
-                NavigationLink(value: QuranRoute.recitations) {
-                    actionLabel(tr("استماع"), symbol: "headphones")
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("reader.verse.listen")
-                actionButton(copied ? tr("نُسخت") : tr("نسخ"), symbol: copied ? "checkmark" : "doc.on.doc") {
-                    UIPasteboard.general.string =
-                        "\(verse.uthmaniText) [\(library.mushafTitle(verse.surah)): \(WaqarArabic.digits(verse.ayah))]"
-                    copied = true
-                }
-                .accessibilityIdentifier("reader.verse.copy")
-            }
-        }
-        .foregroundStyle(Color(hex: 0xFFF8EA))
-        .padding(.vertical, 8)
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity)
-        .background(Color(hex: 0x1F4A35), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: Color(hex: 0x1F4A35).opacity(0.3), radius: 10, y: 5)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("reader.verseActions")
-    }
-
-    /// D234: above the verse's tools, its meaning in the app's language, word for word as QuranEnc publishes it,
-    /// with its footnotes and who translated it. Never in Arabic. It reads from the left whichever way the app does.
-    private func verseMeaning(_ verse: WaqarVerse, _ meaning: WaqarQuranMeanings.Meaning) -> some View {
+    /// D234: with a verse's tools, its meaning in the app's language, word for word as QuranEnc publishes it, with its
+    /// footnotes and who translated it, at most `room` high. Never in Arabic. It reads from the left whichever way the
+    /// app does.
+    private func verseMeaning(_ verse: WaqarVerse, _ meaning: WaqarQuranMeanings.Meaning, room: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("المعنى · {} {}", library.surahShortName(verse.surah), WaqarArabic.digits(verse.ayah)))
                 .font(.footnote.weight(.semibold))
@@ -673,7 +745,7 @@ struct QuranReaderView: View {
                 // Not a preference: `onPreferenceChange` takes a @Sendable closure, which may not set this view's state.
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { meaningHeight = $0 }
             }
-            .frame(height: min(max(meaningHeight, 20), 180))
+            .frame(height: min(max(meaningHeight, 20), max(room - 72, 48)))
             if let meanings {
                 Text(verbatim: meanings.credit)
                     .font(.caption2)
@@ -688,23 +760,11 @@ struct QuranReaderView: View {
         .background(Self.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        // A tap on the meaning stays on it rather than choosing the verse under it.
+        .contentShape(Rectangle())
+        .onTapGesture { }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("reader.verseMeaning")
-    }
-
-    private func actionLabel(_ title: String, symbol: String) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol).font(.body).accessibilityHidden(true)
-            Text(title).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
-    }
-
-    private func actionButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { actionLabel(title, symbol: symbol) }
-            .buttonStyle(.plain)
     }
 
     /// A slider across the 604 pages; the page changes when the finger lifts.
@@ -713,7 +773,7 @@ struct QuranReaderView: View {
             Slider(value: $scrub, in: 1...604, step: 1, onEditingChanged: { editing in
                 if !editing {
                     endTurn()
-                    page = Int(scrub)
+                    go(WaqarLeaf(page: Int(scrub)))
                 }
             })
             .tint(Self.gold)
@@ -733,26 +793,6 @@ struct QuranReaderView: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)
         .transition(.move(edge: .bottom).combined(with: .opacity))
-    }
-
-    private func reveal(_ verses: [WaqarVerse], proxy: ScrollViewProxy) {
-        if let focus, verses.contains(where: { $0.key == focus }) {
-            // Paragraphs are the scroll targets; the focused verse is highlighted inside its paragraph.
-            if let block = blocks(verses).first(where: {
-                if case .paragraph(let run) = $0 { return run.contains { $0.key == focus } } else { return false }
-            }) {
-                proxy.scrollTo(block.id, anchor: .top)
-            }
-            Task { await session.saveReadingPosition(surah: focus.surah, ayah: focus.ayah, page: page) }
-        } else {
-            saveFirstVerse()
-        }
-    }
-
-    /// Opening a page records where the reader is; it never confirms khatma progress.
-    private func saveFirstVerse() {
-        guard let first = library.page(page).first else { return }
-        Task { await session.saveReadingPosition(surah: first.surah, ayah: first.ayah, page: first.page) }
     }
 
     private func toggleBookmark(_ verse: WaqarVerse) {

@@ -76,8 +76,10 @@ final class WaqarUITests: XCTestCase {
             }
         }
         if title == "القرآن", quranHub {
-            let menu = app.buttons["reader.hub"]
-            if menu.waitForExistence(timeout: 5) { menu.tap() }
+            // The tab opens on the mushaf, whose bar may already have gone by itself (D212).
+            if app.buttons["reader.hub"].waitForExistence(timeout: 5) || app.staticTexts["reader.pageLabel"].exists {
+                readerControl("reader.hub").tap()
+            }
         }
     }
 
@@ -121,8 +123,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "native Quran tab on Home")
         quranButton.tap()
         // The Quran tab opens on the mushaf (D21), which now keeps the native tab bar (D123).
-        let hub = app.buttons["reader.hub"]
-        XCTAssertTrue(hub.waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
+        XCTAssertTrue(readerControl("reader.hub").exists, "the Quran tab opens on the mushaf")
         let adhkarTab = app.tabBars.buttons["الأذكار"]
         XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10) && adhkarTab.isHittable,
                       "the mushaf shows the native tab bar (D123)")
@@ -693,11 +694,24 @@ final class WaqarUITests: XCTestCase {
 
     // MARK: - Phase 05: official Quran reader, reciters, safe area
 
+    /// D212: the mushaf has its own bar in place of the navigation bar; it comes with a tap on the line above the
+    /// page and goes again by itself. Shows it when it has gone, and gives the button asked for.
+    private func readerControl(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let control = app.buttons[identifier]
+        if !(control.waitForExistence(timeout: 2) && control.isHittable) {
+            let head = app.staticTexts["reader.pageLabel"]
+            if head.waitForExistence(timeout: 10) {
+                // The middle of the line: a tap at its sides turns the page.
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: head.frame.midY)).tap()
+            }
+        }
+        XCTAssertTrue(control.waitForExistence(timeout: 5), "reader control \(identifier)", file: file, line: line)
+        return control
+    }
+
+    /// Leaves the mushaf by its own back button.
     private func back() {
-        // The system back button: any navigation-bar button that is not the reader's own toolbar item.
-        let button = app.navigationBars.buttons.matching(NSPredicate(format: "identifier != %@", "reader.bookmarkPage")).firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 5))
-        button.tap()
+        readerControl("reader.back").tap()
     }
 
     /// The adhkar sections live in one menu (D54): open it, pick the section, and wait for it to apply.
@@ -779,8 +793,7 @@ final class WaqarUITests: XCTestCase {
         app.buttons["quran.index"].tap()
         XCTAssertTrue(app.buttons["surah.1"].waitForExistence(timeout: 10))
         app.buttons["surah.1"].tap()
-        let add = app.buttons["reader.bookmarkPage"]
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        let add = readerControl("reader.bookmarkPage")
         add.tap()
         // The same button takes the bookmark away again (owner, 2026-12-19), then adds it back.
         let removing = NSPredicate(format: "label BEGINSWITH %@", "إزالة"), adding = NSPredicate(format: "label BEGINSWITH %@", "إضافة")
@@ -846,12 +859,11 @@ final class WaqarUITests: XCTestCase {
 
         openTab("الرئيسية")
         openTab("القرآن", quranHub: false)
-        XCTAssertTrue(app.buttons["reader.hub"].waitForExistence(timeout: 10), "the tab opens on the mushaf")
-        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "the tab opens on the mushaf")
         XCTAssertEqual(pageLabel(), opened, "at the last reading position")
         snapshot("25-quran-tab-mushaf")
 
-        app.buttons["reader.hub"].tap()
+        readerControl("reader.hub").tap()
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
@@ -1178,9 +1190,12 @@ final class WaqarUITests: XCTestCase {
         snapshot("21-quran-search-xxxl")
         app.buttons["search.result"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10))
+        let opened = pageLabel()
         app.swipeUp()
         app.swipeUp()
-        XCTAssertTrue(app.navigationBars.firstMatch.exists, "reader keeps its navigation bar while scrolling")
+        // D212: the whole page is on the screen, so it does not scroll, and an upward swipe does not turn it.
+        XCTAssertEqual(pageLabel(), opened, "the page stays")
+        XCTAssertTrue(readerControl("reader.back").exists, "the reader's bar comes back with a tap")
         snapshot("22-reader-scrolled-xxxl")
     }
 

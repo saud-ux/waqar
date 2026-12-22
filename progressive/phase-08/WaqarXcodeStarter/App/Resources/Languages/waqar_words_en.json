@@ -1227,5 +1227,12 @@
  "أعدّ بنفسي": "I count myself",
  "وإذا شك يسألك": "And asks you when unsure",
  "ينبهك وأنت تأكد، وهذا الأضمن": "Alerts you and you confirm; the surest",
- "مثل الحين، بدون موقع": "As before, without location"
+ "مثل الحين، بدون موقع": "As before, without location",
+ "{} العلامة": "Bookmark {}",
+ "أُزيلت": "Removed",
+ "إزالة": "Remove",
+ "الموضع": "Place",
+ "حُفظ": "Saved",
+ "حُفظ الموضع": "Place saved",
+ "حُفظت": "Added"
 }

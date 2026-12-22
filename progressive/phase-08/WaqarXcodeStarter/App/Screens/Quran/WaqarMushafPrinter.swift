@@ -68,13 +68,19 @@ enum WaqarMushafPrinter {
 
         let laidOut = sheet(page: page, library: library)
         guard let screen = laidOut.screens.first else { return }
-        let text = CGFloat(laidOut.size)
-        let inside = size.width - 2 * margin
         context.translateBy(x: margin, y: band)
+        draw(screen, size: laidOut.size, focus: focus, width: size.width - 2 * margin, library: library, in: context)
+    }
+
+    /// One screenful of a page, `width` wide without its margins, from the context's origin: the same marks in the
+    /// reader, on the shelf and in the khatma. Needs a UIKit context, as in an image renderer.
+    @MainActor static func draw(_ screen: WaqarMushaf.Screen, size: Double, focus: WaqarVerseKey?, width inside: CGFloat,
+                                library: WaqarQuranLibrary, in context: CGContext) {
+        let text = CGFloat(size)
         if let focus {
             highlight.setFill()
             let key = WaqarMushaf.Key(surah: focus.surah, ayah: focus.ayah)
-            let pad = laidOut.size * 0.13
+            let pad = size * 0.13
             marked(screen.boxes(for: key, height: screen.pitch).map {
                 CGRect(x: $0.left - pad, y: $0.top, width: $0.right - $0.left + 2 * pad, height: $0.bottom - $0.top)
             }, radius: text * 0.35).fill()
