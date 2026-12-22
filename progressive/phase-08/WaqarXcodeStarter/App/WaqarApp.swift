@@ -132,9 +132,13 @@ struct WaqarRootView: View {
         }) {
             locationChoice
         }
+        // D237: the same «تنزلق بنعومة» sheet as Home's city button.
         .sheet(isPresented: $showCityPicker) {
-            NavigationStack { CityPickerView() }
+            CityPickerView(asSheet: true)
                 .environment(\.layoutDirection, .waqar)
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(24)
+                .presentationBackground(WaqarHorizonPalette.page)
         }
         .sheet(item: $router.dailyDuaSelection) { selection in
             WaqarDailyDuaDetailView(localDay: selection.day)
