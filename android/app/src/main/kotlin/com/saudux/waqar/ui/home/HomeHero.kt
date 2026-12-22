@@ -1,6 +1,16 @@
 package com.saudux.waqar.ui.home
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +82,8 @@ import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.PrayerTimeline
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.FirstLocationMoment
+import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Horizon
@@ -96,12 +110,21 @@ private val ENTERED_FOR = Duration.ofMinutes(30)
 internal fun Hero(session: WaqarSession, days: List<PrayerDay>, now: () -> Instant, at: Instant, statusBar: Dp) =
     Box(Modifier.fillMaxWidth().height(HERO_HEIGHT + statusBar)) {
         HeroScene(SkyPhase.of(PrayerTimeline.next(days, at), at), statusBar)
+        // D237: the first place ever is found on the map of the Kingdom, over the photo. With the
+        // animations off, Home itself at once: no radar and no fade.
+        val reduced = rememberReducedMotion()
+        val moment = session.firstLocationMoment
+        LaunchedEffect(reduced, moment) { if (reduced && moment is FirstLocationMoment.Found) session.finishFirstLocationMoment() }
+        val showsMap = moment != null && !reduced
+        if (moment != null && !reduced) FirstLocationMap(moment, statusBar + 64.dp, HERO_HEIGHT - 38.dp - 64.dp - 6.dp, session::finishFirstLocationMoment)
+        val hidden by animateFloatAsState(if (showsMap) 0f else 1f, tween(600), label = "next-prayer")
         // The hero has a fixed height, so its text stops growing.
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
             Column(Modifier.padding(top = statusBar + 14.dp), Arrangement.spacedBy(8.dp)) {
                 HeroHeader(session, at)
-                NextPrayer(session, days, now)
+                // The map takes the photo's place while it searches.
+                Box(Modifier.graphicsLayer { alpha = hidden }) { NextPrayer(session, days, now) }
             }
         }
     }
@@ -186,7 +209,16 @@ private fun HeroHeader(session: WaqarSession, at: Instant) {
                 Arrangement.spacedBy(2.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.NearMe, null, Modifier.size(13.dp), tint = ink)
+                    // D237: a small radar while the place is being found; the usual arrow after, half a second
+                    // after the map has gone.
+                    val radar = session.firstLocationMoment != null || (session.placeStatus == PlaceStatus.Locating && session.place == null)
+                    AnimatedContent(radar, label = "city-icon", transitionSpec = {
+                        if (targetState) (scaleIn(tween(300), 0.5f) + fadeIn(tween(300))) togetherWith fadeOut(tween(200))
+                        else (scaleIn(spring(0.55f, Spring.StiffnessLow), 0.4f) + fadeIn(tween(300, 500))) togetherWith
+                            (scaleOut(tween(300), 0.5f) + fadeOut(tween(300)))
+                    }) { searching ->
+                        if (searching) RadarGlyph(Modifier.size(14.dp)) else Icon(Icons.Rounded.NearMe, null, Modifier.size(13.dp), tint = ink)
+                    }
                     // Nothing is said about the city until the saved one was read.
                     Text(session.city ?: if (session.cities == null) "" else tr("حدّد مدينتك"), Modifier.weight(1f, fill = false),
                         style = text(14.0, FontWeight.Bold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,

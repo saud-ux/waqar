@@ -1,6 +1,7 @@
 import Foundation
 import CoreLocation
 import Combine
+import UIKit
 import WidgetKit
 import WaqarLocalStateCore
 import WaqarPrayerCore
@@ -40,6 +41,13 @@ enum WaqarPlaceStatus: Equatable {
     case unavailable(String)    // Arabic explanation
 }
 
+/// D237: the first automatic place ever is found on Home with the radar on the map of the Kingdom.
+/// `since` is when the search began; `found` is when the place came, at its coordinates and name.
+enum WaqarFirstLocationMoment: Equatable {
+    case scanning(since: Date)
+    case found(since: Date, at: Date, latitude: Double, longitude: Double, name: String)
+}
+
 @MainActor
 final class WaqarSession: ObservableObject {
     @Published private(set) var savedState = WaqarLocalState()
@@ -70,6 +78,10 @@ final class WaqarSession: ObservableObject {
     @Published private(set) var scheduledNoticeCount = 0
     /// Bumped at each prayer time and local midnight so views re-read "today" and "next".
     @Published private(set) var clock = Date()
+    /// D237: set only while the very first automatic place is searched for and shown on Home.
+    @Published private(set) var firstLocationMoment: WaqarFirstLocationMoment?
+    /// D237: bumped each time the user picks a city, for Home's «صارت المواقيت حسب …».
+    @Published private(set) var cityChoiceCount = 0
 
     private(set) var cityCatalog: WaqarCityCatalog?
     /// D147: places used ONLY to find the time zone offline from the device's own location (Morocco).
@@ -104,13 +116,16 @@ final class WaqarSession: ObservableObject {
         static let options = "waqar.reminders.options"
         static let fasting = "waqar.fasting.days"
         static let adhanSound = "waqar.adhan.sound"
+        /// D237: true once an automatic place was ever found, so the radar map shows only the first time.
+        static let firstPlaceFound = "waqar.location.firstPlaceFound"
         /// UI tests pass `-waqar.uitest.resetPrayerSettings YES` to start from a clean state.
         static let uiTestReset = "waqar.uitest.resetPrayerSettings"
     }
 
     init() {
         if defaults.bool(forKey: Key.uiTestReset) {
-            for key in [Key.enabledKinds, Key.locationMode, Key.travelUpdates, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting, Key.adhanSound] {
+            for key in [Key.enabledKinds, Key.locationMode, Key.travelUpdates, Key.lastPlace, Key.calculation, Key.iqama, Key.options, Key.fasting, Key.adhanSound,
+                        Key.firstPlaceFound] {
                 defaults.removeObject(forKey: key)
             }
         }
@@ -179,7 +194,10 @@ final class WaqarSession: ObservableObject {
         if locationMode == .automatic, locationAuthorization == .whenInUse || locationAuthorization == .always,
            lastLocationRequest.map({ Date().timeIntervalSince($0) > 300 }) ?? true {
             lastLocationRequest = Date()
-            if place == nil { placeStatus = .locating }
+            if place == nil {
+                placeStatus = .locating
+                beginFirstLocationMoment()
+            }
             driver.refreshOnAppOpen()
         }
         Task { await refreshNotificationAuthorization() }
@@ -196,7 +214,12 @@ final class WaqarSession: ObservableObject {
         if place == nil || place?.source == .manualCity { placeStatus = .locating }
         lastLocationRequest = Date()
         if allowAlways { driver.selectedAlways() } else { driver.selectedWhenInUse() }
-        if locationAuthorization == .denied || locationAuthorization == .restricted { placeStatus = deniedStatus }
+        if locationAuthorization == .denied || locationAuthorization == .restricted {
+            placeStatus = deniedStatus
+            firstLocationMoment = nil
+        } else if placeStatus == .locating {
+            beginFirstLocationMoment()
+        }
     }
 
     /// Back to the phone's own place, with the travel updates as the user last left them.
@@ -213,6 +236,7 @@ final class WaqarSession: ObservableObject {
     func selectCity(_ city: WaqarCity) {
         setLocationMode(.manualCity(id: city.id))
         setPlace(.manual(city, at: Date()), status: .resolved)
+        cityChoiceCount += 1
     }
 
     var manualCity: WaqarCity? {
@@ -223,6 +247,7 @@ final class WaqarSession: ObservableObject {
     private func setLocationMode(_ mode: WaqarLocationMode) {
         locationMode = mode
         encode(mode, Key.locationMode)
+        if mode != .automatic { firstLocationMoment = nil }
         driver.automaticMode = mode == .automatic
         if mode == .automatic, place?.source == .manualCity {
             place = nil
@@ -244,6 +269,8 @@ final class WaqarSession: ObservableObject {
             if let stored = decode(WaqarResolvedPlace.self, Key.lastPlace), stored.source != .manualCity {
                 place = stored
                 placeStatus = .lastKnown
+                // Found before D237: the radar map is not shown again.
+                defaults.set(true, forKey: Key.firstPlaceFound)
             }
         }
     }
@@ -254,8 +281,12 @@ final class WaqarSession: ObservableObject {
         switch status {
         case .denied, .restricted:
             placeStatus = place == nil ? deniedStatus : .lastKnown
+            firstLocationMoment = nil
         case .whenInUse, .always:
-            if place == nil { placeStatus = .locating }
+            if place == nil {
+                placeStatus = .locating
+                beginFirstLocationMoment()
+            }
         case .notDetermined:
             break
         }
@@ -269,6 +300,7 @@ final class WaqarSession: ObservableObject {
         guard locationMode == .automatic else { return }
         if place == nil {
             placeStatus = .unavailable(tr("تعذّر تحديد موقعك الآن. حاول لاحقًا أو اختر مدينتك يدويًا."))
+            firstLocationMoment = nil
         } else if placeStatus == .locating {
             placeStatus = .lastKnown   // keep the last valid place on a transient error
         }
@@ -290,6 +322,7 @@ final class WaqarSession: ObservableObject {
             if placeStatus == .lastKnown || placeStatus == .locating, place != nil { placeStatus = .resolved }
         default:
             if placeStatus == .locating { placeStatus = place == nil ? .notSet : .lastKnown }
+            if place == nil { firstLocationMoment = nil }
         }
     }
 
@@ -337,6 +370,7 @@ final class WaqarSession: ObservableObject {
                     self.setPlace(resolved, status: .resolved)
                 case .unavailable(let reason):
                     if self.place == nil {
+                        self.firstLocationMoment = nil
                         self.placeStatus = .unavailable(reason == .timeZoneAmbiguous
                             ? tr("موقعك قريب من حدود منطقة زمنية أخرى، ولا يمكن التحقق منها دون اتصال. اختر مدينتك يدويًا أو حاول عند توفر الإنترنت.")
                             : tr("تعذّر التحقق من المنطقة الزمنية لموقعك دون اتصال. اختر مدينتك يدويًا أو حاول لاحقًا."))
@@ -353,10 +387,33 @@ final class WaqarSession: ObservableObject {
         placeStatus = status
         if newPlace.source == .manualCity {
             defaults.removeObject(forKey: Key.lastPlace)
+            firstLocationMoment = nil
         } else {
             encode(newPlace.roundedForStorage(), Key.lastPlace)   // one record, ~1 km, no history
+            defaults.set(true, forKey: Key.firstPlaceFound)
+            if case .scanning(let since)? = firstLocationMoment {
+                // With Reduce Motion, Home shows the end state at once: no radar, no fade.
+                firstLocationMoment = UIAccessibility.isReduceMotionEnabled ? nil
+                    : .found(since: since, at: Date(), latitude: newPlace.latitude, longitude: newPlace.longitude,
+                             name: newPlace.cityName ?? tr("موقعك الحالي"))
+            }
         }
         recalculate()
+    }
+
+    // MARK: - D237: the first place, found on the map
+
+    /// Only the first automatic search ever, once the phone allows the location; travelling never shows it.
+    private func beginFirstLocationMoment() {
+        guard firstLocationMoment == nil, place == nil, locationMode == .automatic,
+              locationAuthorization == .whenInUse || locationAuthorization == .always,
+              !defaults.bool(forKey: Key.firstPlaceFound) else { return }
+        firstLocationMoment = .scanning(since: Date())
+    }
+
+    /// Home calls this when the map has faded into it.
+    func finishFirstLocationMoment() {
+        firstLocationMoment = nil
     }
 
     /// D215: names the place, the waiting notices and the widgets again in the language on screen.

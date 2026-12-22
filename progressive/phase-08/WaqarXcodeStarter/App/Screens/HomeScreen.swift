@@ -18,6 +18,7 @@ struct HomeScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var tab: WaqarTab
 
     @State private var showCityPicker = false
@@ -34,6 +35,8 @@ struct HomeScreen: View {
     @State private var ownersPhotoRevision = 0
     /// D240: the control panel's order, hidden cards, switches and announcement; its defaults are Home as it was.
     @ObservedObject private var panel = WaqarPanel.shared
+    /// D237: «صارت المواقيت حسب …» for a moment after a city is chosen.
+    @State private var cityToast: String?
 
     private typealias C = WaqarApprovedHomeColors
 
@@ -95,6 +98,13 @@ struct HomeScreen: View {
             }
             .coordinateSpace(.named(Self.scrollSpace))
             .background(C.page.ignoresSafeArea())
+            .overlay(alignment: .bottom) {
+                if let cityToast {
+                    cityToastView(cityToast)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .onChange(of: session.cityChoiceCount) { showCityToast() }
             // Behind the status bar once the hero scrolls under it: the page colour fading into the
             // photo instead of a hard band across it (owner, 2026-11-26). D190: at rest in dark mode
             // the hero's own evening sky is dark enough for the bar's white text, so no band.
@@ -118,9 +128,13 @@ struct HomeScreen: View {
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
+            // D237: the owner's «تنزلق بنعومة» sheet (design 93 «١»).
             .sheet(isPresented: $showCityPicker) {
-                NavigationStack { CityPickerView() }
+                CityPickerView(asSheet: true)
                     .environment(\.layoutDirection, .waqar)
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(24)
+                    .presentationBackground(WaqarHorizonPalette.page)
             }
             .sheet(isPresented: $showNotifications) {
                 NavigationStack { NotificationSettingsView() }
@@ -167,11 +181,24 @@ struct HomeScreen: View {
                     .frame(height: 400)
                     .offset(y: -(400 + Self.heroBleed))
                 }
+                // D237: the first place ever is found on the map of the Kingdom, over the photo.
+                .overlay(alignment: .bottom) {
+                    if showsFirstLocationMap, let moment = session.firstLocationMoment {
+                        WaqarFirstLocationMap(moment: moment, mapTop: Self.heroBleed + 64,
+                                              mapHeight: Self.heroHeight - 38 - 64 - 6) {
+                            session.finishFirstLocationMoment()
+                        }
+                        .frame(height: Self.heroHeight + Self.heroBleed)
+                    }
+                }
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 heroHeader
                 nextPrayer
+                    // The map takes the photo's place while it searches (D237).
+                    .opacity(showsFirstLocationMap ? 0 : 1)
+                    .animation(.easeInOut(duration: 0.6), value: showsFirstLocationMap)
                 Spacer(minLength: 0)
             }
             .padding(.top, 14)
@@ -188,6 +215,46 @@ struct HomeScreen: View {
     }
 
     private var heroArt: WaqarHomeHeroArt { WaqarHomeHeroArt.current(dark: colorScheme == .dark) }
+
+    /// D237: Reduce Motion shows the end state, Home itself, with no radar and no fade.
+    private var showsFirstLocationMap: Bool { session.firstLocationMoment != nil && !reduceMotion }
+
+    /// The small radar beside the city while the place is being found; the usual arrow after.
+    private var showsRadarIcon: Bool {
+        session.firstLocationMoment != nil || (session.placeStatus == .locating && session.place == nil)
+    }
+
+    private func showCityToast() {
+        guard let name = session.manualCity?.displayName else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(500))
+            withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.75)) { cityToast = name }
+            try? await Task.sleep(for: .milliseconds(2100))
+            guard cityToast == name else { return }
+            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.35)) { cityToast = nil }
+        }
+    }
+
+    private func cityToastView(_ name: String) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 12, weight: .bold))
+                .accessibilityHidden(true)
+            Text(tr("صارت المواقيت حسب {}", name))
+                .font(.system(size: 12.5, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
+        .background(WaqarPalette.forest, in: Capsule())
+        .shadow(color: C.forestDeep.opacity(0.35), radius: 12, y: 10)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.cityToast")
+    }
 
     /// D223: the owner's photo for the current look, placed on the feedback page; nil keeps the app's own.
     private var ownersPhoto: (image: UIImage, sky: UInt32)? {
@@ -275,8 +342,20 @@ struct HomeScreen: View {
                 Button { showCityPicker = true } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
-                            Image(systemName: "location.fill")
-                                .font(.system(size: 10, weight: .semibold))
+                            ZStack {
+                                if showsRadarIcon {
+                                    WaqarRadarGlyph()
+                                        .frame(width: 14, height: 14)
+                                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                                } else {
+                                    Image(systemName: "location.fill")
+                                        .font(.system(size: 10, weight: .semibold))
+                                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                                }
+                            }
+                            // Back to the arrow half a second after the map has gone (design 89).
+                            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(showsRadarIcon ? 0 : 0.5),
+                                       value: showsRadarIcon)
                             Text(session.city ?? tr("حدّد مدينتك"))
                                 .font(.system(size: 14, weight: .bold))
                                 .lineLimit(1)
