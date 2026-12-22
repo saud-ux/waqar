@@ -25,7 +25,8 @@ widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 # 2026-11-06: keep the original 16 kinds and register a SEPARATE 17th prayer widget.
 # D185 (2026-12-04): two NEW Lock Screen adhkar kinds (circle, card) and an iOS 18 control, kept
 # in their own file; the seventeen earlier kinds are untouched.
-check(widgets.count('{ waqarWidgetConfiguration(.')==17 and widgets.count('Widget()\n')==19,'expected 17 widget configs plus the two Lock Screen adhkar widgets')
+# D238 (2026-12-22): three NEW kinds (prayer list, adhkar counter, listening); one more shared configuration.
+check(widgets.count('{ waqarWidgetConfiguration(.')==18 and widgets.count('Widget()\n')==22,'expected 18 widget configs plus the two Lock Screen adhkar widgets and the three D238 kinds')
 lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
 check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
 check('if #available(iOS 18.0, *) {\n            WaqarAdhkarControl()' in widgets,'the adhkar control must stay behind iOS 18 availability')
