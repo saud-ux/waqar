@@ -888,8 +888,12 @@ struct HomeScreen: View {
     }
 
     private func verseCardPill(_ title: String, symbol: String) -> some View {
+        // One line at its full width, so the icon and the words stay level and centred: a long surah
+        // name beside it wraps instead (as on Android).
         Label(title, systemImage: symbol)
             .font(.system(size: 11, weight: .semibold))
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 12)
             .frame(minHeight: 34)
             .background(.white.opacity(0.13), in: Capsule())

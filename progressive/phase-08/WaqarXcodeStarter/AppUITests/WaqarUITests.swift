@@ -876,6 +876,23 @@ final class WaqarUITests: XCTestCase {
         snapshot("14-reciters")
     }
 
+    /// D236: each recorded surah has a ♡ that adds it to «المفضلة», and a second tap takes it out again.
+    func testSurahHeartAddsAndRemovesFavourite() {
+        launch(extraArguments: ["-waqar.quran.mode", "listening"])
+        openTab("القرآن")
+        let index = app.buttons["listen.index"]
+        XCTAssertTrue(index.waitForExistence(timeout: 10))
+        index.tap()
+        let heart = app.buttons["recitations.favorite.1"]
+        XCTAssertTrue(heart.waitForExistence(timeout: 10), "الفاتحة has a heart")
+        reveal(heart)
+        let before = heart.label
+        heart.tap()
+        XCTAssertNotEqual(heart.label, before, "the heart changes after a tap")
+        heart.tap()
+        XCTAssertEqual(heart.label, before, "a second tap puts it back")
+    }
+
     /// D41: the Quran tab's listening side shows «متابعة الاستماع» and the four tiles; «قائمة القراء»
     /// lists the five reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
     /// The mode comes from a launch argument, so the saved choice is never changed by this test.

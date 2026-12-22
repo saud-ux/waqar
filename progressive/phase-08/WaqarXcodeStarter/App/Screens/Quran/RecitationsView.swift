@@ -555,6 +555,7 @@ struct RecitationsView: View {
                 Text(title)
                     .font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Text(ayahs(surah.ayahCount)
                      + tr(" · ص {}", WaqarArabic.digits(surah.firstPage))
                      + (track == nil ? tr(" · غير مسجّلة لهذا القارئ") : ""))
@@ -563,8 +564,12 @@ struct RecitationsView: View {
             }
             Spacer(minLength: 4)
             if let track {
-                downloadButton(track, title: title)
-                playButton(track, title: title)
+                // No gaps between the three, so the surah name keeps its room on narrow phones.
+                HStack(spacing: 0) {
+                    favoriteButton(surah.number, title: title)
+                    downloadButton(track, title: title)
+                    playButton(track, title: title)
+                }
             }
         }
         .foregroundStyle(P.ink)
@@ -610,6 +615,21 @@ struct RecitationsView: View {
         .disabled(track == nil)
         .accessibilityLabel(playing ? tr("إيقاف مؤقت {}", title) : tr("تشغيل {}", title))
         .accessibilityValue(track == nil ? tr("غير متاح: بانتظار إذن البث المكتوب من المصدر") : "")
+    }
+
+    /// D236: marks the surah for «المفضلة» (`RecitationFavoritesView`), as on Android.
+    private func favoriteButton(_ surah: Int, title: String) -> some View {
+        let marked = listening.isFavorite(surah)
+        return Button { listening.toggleFavorite(surah) } label: {
+            Image(systemName: marked ? "heart.fill" : "heart")
+                .font(.title3)
+                .foregroundStyle(marked ? P.gold : P.muted)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(marked ? tr("إزالة {} من المفضلة", title) : tr("إضافة {} إلى المفضلة", title))
+        .accessibilityIdentifier("recitations.favorite.\(surah)")
     }
 
     @ViewBuilder private func downloadButton(_ track: WaqarAudioTrack, title: String) -> some View {
