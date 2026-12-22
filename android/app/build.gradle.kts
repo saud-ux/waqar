@@ -1,4 +1,5 @@
 import java.time.Duration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +9,14 @@ plugins {
 
 // Quran text, cities, adhkar, fonts and pictures are read from the iPhone folders: one source, no copies.
 val ios = rootProject.projectDir.parentFile.resolve("progressive")
+
+// Google Play upload key: android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword),
+// made and kept by the owner on their own computer. It is never committed (.gitignore); without it the
+// release build is simply unsigned.
+val uploadKey = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
 
 android {
     namespace = "com.saudux.waqar"
@@ -25,6 +34,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    if (!uploadKey.isEmpty) {
+        signingConfigs.create("upload") {
+            storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+            storePassword = uploadKey.getProperty("storePassword")
+            keyAlias = uploadKey.getProperty("keyAlias")
+            keyPassword = uploadKey.getProperty("keyPassword")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
+    }
     sourceSets["main"].assets.directories += listOf(
         ios.resolve("phase-08/WaqarXcodeStarter/App/Resources").path,
         ios.resolve("phase-08/WaqarXcodeStarter/App/Assets.xcassets").path,
