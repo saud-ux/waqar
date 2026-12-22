@@ -51,6 +51,8 @@
 	<string>يستخدم وقار موقعك لتحديث مواقيت الصلاة عند فتح التطبيق وأثناء الاستخدام، ولعدّ أشواط الطواف والسعي في «عمرتي».</string>
 	<key>NSMotionUsageDescription</key>
 	<string>يستخدم وقار خطواتك في «عمرتي» ليتأكد من أشواط الطواف والسعي.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>يحفظ وقار بطاقة المشاركة في الصور عند الضغط على «حفظ الصورة».</string>
 	<key>UIAppFonts</key>

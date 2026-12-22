@@ -83,6 +83,41 @@ enum WaqarDailyContent {
         return openers
     }
 
+    /// D238: the five adhkar the counting widget («ذكر ذكر») counts, in the approved design's order. Only the
+    /// released ones are sent, each with the whole of its words as the adhkar page shows them (never cut); one
+    /// that holds a Quran passage is left to the app.
+    static let widgetAdhkarIDs: [(WaqarWidgetAdhkarSection, WaqarAdhkarSection, [String])] = [
+        (.morning, .morning, ["MORNING_H83", "MORNING_H86", "MORNING_H87", "MORNING_H98", "MORNING_H91"]),
+        (.evening, .evening, ["EVENING_H83", "EVENING_H86", "EVENING_H97", "EVENING_H98", "EVENING_H91"]),
+    ]
+
+    static func widgetAdhkar(adhkar: AdhkarCatalog?, verifiedQuranCorpus: Bool) -> [String: WaqarWidgetAdhkarList] {
+        guard let adhkar else { return [:] }
+        var lists: [String: WaqarWidgetAdhkarList] = [:]
+        for (widget, section, ids) in widgetAdhkarIDs {
+            let released = adhkar.releasedItems(in: section, verifiedQuranCorpus: verifiedQuranCorpus)
+            let items = ids.compactMap { id -> WaqarWidgetDhikr? in
+                guard let item = released.first(where: { $0.id == id }), item.quranRef == nil else { return nil }
+                let raw: [String]
+                if let segments = item.segments {
+                    guard segments.allSatisfy({ $0.text != nil && $0.quran == nil }) else { return nil }
+                    raw = segments.compactMap(\.text)
+                } else if let body = item.bodyAr {
+                    raw = [body]
+                } else {
+                    return nil
+                }
+                let text = raw.map { WaqarDhikrPresentation.recitation(from: $0, itemID: item.id, section: section) }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " ")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                return text.isEmpty ? nil : WaqarWidgetDhikr(id: item.id, text: text, count: item.repeatCount)
+            }
+            if !items.isEmpty { lists[widget.rawValue] = WaqarWidgetAdhkarList(items: items, total: released.count) }
+        }
+        return lists
+    }
+
     /// One entry per day from `now` for `days` days, written into the widget snapshot.
     static func widgetTexts(now: Date, days: Int = 7, timeZone: TimeZone,
                             verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,

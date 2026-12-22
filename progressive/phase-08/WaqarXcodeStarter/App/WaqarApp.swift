@@ -12,7 +12,7 @@ struct WaqarApp: App {
     /// Tab selection and widget deep links (Phase 07).
     @StateObject private var router = WaqarRouter()
     /// One recitation player for the whole app, so listening continues between screens (owner, 2026-11-04).
-    @StateObject private var listening = WaqarListening()
+    @StateObject private var listening = WaqarListening.shared
     /// D215: the language on screen.
     @StateObject private var languages = WaqarLanguages.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -60,6 +60,14 @@ struct WaqarApp: App {
 /// D184: Apple hands the app its notification address here once registration succeeds.
 @MainActor
 final class WaqarAppDelegate: NSObject, UIApplicationDelegate {
+    /// D238: the widget and Live Activity buttons that run in the app find the player and the Umrah here,
+    /// also when the system starts the app in the background for them.
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        WaqarWidgetBridge.install()
+        return true
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         WaqarMyFeedback.shared.registerPush(deviceToken)
     }

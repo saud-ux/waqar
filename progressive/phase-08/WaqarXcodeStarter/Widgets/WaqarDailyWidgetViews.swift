@@ -201,10 +201,9 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
             SkylineShape().fill(sky.city).frame(height: 44)
         }
     case (.hijriDate, _):
-        VStack(spacing: 0) {
-            WidgetHero.gradient.frame(height: 40)
-            WidgetHero.paper
-        }
+        HijriLeafBackground()
+    case (.khatma, _), (.prayerList, _):
+        D238PaperBackground()
     case (.qibla, _):
         QiblaMihrabBackground()
     case (.dailyVerse, _):
@@ -636,6 +635,97 @@ struct WidgetHijriDate {
         plain.dateFormat = "d MMMM y"
         gregorian = plain.string(from: date)
     }
+
+    /// Fixed Hijri dates only (month × 100 + day), as the app's calendar (`WaqarHijriCalendar.occasions`).
+    static let occasions: [Int: String] = [
+        101: "رأس السنة الهجرية",
+        110: "يوم عاشوراء",
+        901: "بداية شهر رمضان",
+        1001: "عيد الفطر",
+        1209: "يوم عرفة",
+        1210: "عيد الأضحى",
+    ]
+
+    /// D238: the occasion nearest to `date` (today included), or the white days when they come first:
+    /// «اليوم من الأيام البيض», «اليوم يوم عرفة», «بكرة عيد الأضحى», «يوم عاشوراء بعد 5 أيام». Empty if none.
+    static func nearestOccasion(date: Date, zone: TimeZone, offset: Int) -> String {
+        var gregorianCalendar = Calendar(identifier: .gregorian)
+        gregorianCalendar.timeZone = zone
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = zone
+        func hijriDay(_ shift: Int) -> (day: Int, key: Int) {
+            let shifted = gregorianCalendar.date(byAdding: .day, value: offset + shift, to: date) ?? date
+            let parts = hijri.dateComponents([.day, .month], from: shifted)
+            let day = parts.day ?? 1
+            return (day, (parts.month ?? 1) * 100 + day)
+        }
+        let today = hijriDay(0)
+        if (13...15).contains(today.day), occasions[today.key] == nil { return tr("اليوم من الأيام البيض") }
+        var occasion: (name: String, days: Int)?
+        for shift in 0..<400 {
+            if let found = occasions[hijriDay(shift).key] {
+                occasion = (tr(found), shift)
+                break
+            }
+        }
+        let white = (0..<40).first { hijriDay($0).day == 13 }
+        let name: String
+        let days: Int
+        if let occasion, occasion.days <= (white ?? Int.max) {
+            name = occasion.name
+            days = occasion.days
+        } else if let white {
+            name = tr("الأيام البيض")
+            days = white
+        } else {
+            return ""
+        }
+        switch days {
+        case 0: return tr("اليوم {}", name)
+        case 1: return tr("بكرة {}", name)
+        default: return name + " " + tr("بعد {}", WaqarArabic.days(days))
+        }
+    }
+}
+
+/// D238 «د»: the leaf on its wall, with the sheets of the days to come under it and two rings at the top.
+struct HijriLeafBackground: View {
+    static let band = D238Palette.hex(0x254D32)
+    static let cream = D238Palette.hex(0xFFF9EE)
+    @Environment(\.colorScheme) private var scheme
+
+    private var leafShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: 5, bottomLeadingRadius: 14, bottomTrailingRadius: 14,
+                               topTrailingRadius: 5, style: .continuous)
+    }
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack(alignment: .top) {
+            D238Palette.hex(dark ? 0x24211D : 0xE9DDC6)
+            leafShape.fill(D238Palette.hex(dark ? 0xA79F8E : 0xE4D8C0))
+                .padding(.horizontal, 12).padding(.top, 21).padding(.bottom, 5)
+            leafShape.fill(D238Palette.hex(dark ? 0xC9C1B0 : 0xF3EBDA))
+                .padding(.horizontal, 11).padding(.top, 18).padding(.bottom, 8)
+            leafShape.fill(D238Palette.hex(dark ? 0xEAE4D7 : 0xFFFDF6))
+                .overlay(alignment: .top) { Self.band.frame(height: 28) }
+                .clipShape(leafShape)
+                .padding(.horizontal, 10).padding(.top, 14).padding(.bottom, 12)
+            HStack(spacing: 52) {
+                ring
+                ring
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private var ring: some View {
+        RoundedRectangle(cornerRadius: 4)
+            .fill(LinearGradient(colors: [D238Palette.hex(0x8E8A80), D238Palette.hex(0xD9D5CC), D238Palette.hex(0x8E8A80)],
+                                 startPoint: .leading, endPoint: .trailing))
+            .frame(width: 8, height: 16)
+            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: 1)
+    }
 }
 
 struct HijriDateView: View {
@@ -651,41 +741,59 @@ struct HijriDateView: View {
         if family == .accessoryCircular { lock } else { small }
     }
 
+    /// D238 «د»: the leaf of the app's own Hijri calendar, with the nearest occasion at its foot. The
+    /// leaf (`HijriLeafBackground`) stays paper in the dark too, so its words keep their colours.
     private var small: some View {
         let h = hijri
+        let coming = WidgetHijriDate.nearestOccasion(date: facts.entry.date, zone: facts.zone ?? .current,
+                                                     offset: facts.snapshot?.hijriDayOffset ?? 0)
         return VStack(spacing: 0) {
-            // Sits on the green band drawn by the background (40 pt).
+            // Sits on the green band of the leaf (14…42 pt from the top of the widget).
             HStack {
-                Text(h.month).font(.system(size: 13, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(h.month).font(.system(size: 12.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
-                MoonGlyph(hijriDay: h.dayNumber).frame(width: 20, height: 20)
+                Text(h.year).font(.system(size: 10.5)).opacity(0.85)
             }
-            .foregroundStyle(WidgetHero.cream)
+            .foregroundStyle(HijriLeafBackground.cream)
+            .padding(.horizontal, 4)
             .frame(height: 22)
             Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                Text(h.day).font(.system(size: 40, weight: .bold)).foregroundStyle(WidgetColors.forest)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(h.weekday).font(.system(size: 12, weight: .bold)).foregroundStyle(WidgetColors.ink)
-                    Text(tr("{} هـ", h.year)).font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
-                }
-            }
-            HStack(spacing: 0) {
-                ForEach(Array(h.week.enumerated()), id: \.offset) { index, number in
-                    Text(WaqarArabic.digits(number))
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(index == 3 ? WidgetHero.cream : WidgetColors.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 1)
-                        .background { if index == 3 { RoundedRectangle(cornerRadius: 5).fill(WidgetColors.forest) } }
-                }
-            }
-            .padding(.top, 4)
-            Text(h.gregorian).font(.system(size: 10)).foregroundStyle(WidgetColors.muted).lineLimit(1).padding(.top, 3)
+            Text(h.day)
+                .font(.system(size: 46, weight: .bold))
+                .foregroundStyle(HijriLeafBackground.band)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(h.weekday)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(D238Palette.hex(0x25372B))
+                .lineLimit(1)
+            Text(h.gregorian)
+                .font(.system(size: 10.5))
+                .foregroundStyle(D238Palette.hex(0x6B6459))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
+            if !coming.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "moon.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(WidgetHero.gold)
+                        .accessibilityHidden(true)
+                    Text(coming)
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(D238Palette.hex(0x8A6224))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .padding(.bottom, 2)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if facts.entry.isSample { SampleBadge().scaleEffect(0.75).offset(y: 26) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("{} {} {} {} هـ", h.weekday, h.day, h.month, h.year) + tr("، ") + h.gregorian)
+        .accessibilityLabel(tr("{} {} {} {} هـ", h.weekday, h.day, h.month, h.year) + tr("، ") + h.gregorian
+                            + (coming.isEmpty ? "" : tr("، ") + coming))
     }
 
     /// Lock Screen: owner's approved 2026-11-06 borderless Hijri date.
@@ -719,6 +827,7 @@ struct HijriDateView: View {
 struct KhatmaView: View {
     let facts: WaqarWidgetFacts
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.waqarLockTextScale) private var k
     private var pages: Int { facts.snapshot?.khatmaPagesConfirmed ?? 0 }
     private var percent: String { WaqarArabic.progressPercent(Double(pages) / 604) }
@@ -728,26 +837,75 @@ struct KhatmaView: View {
         if family == .accessoryRectangular { lock } else { small }
     }
 
+    /// The first page of each juz (Madinah mushaf, as the app's index).
+    static let juzStarts = [1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 202, 222, 242, 262, 282,
+                            302, 322, 342, 362, 382, 401, 422, 441, 462, 482, 502, 522, 542, 562, 582]
+
+    static func juz(of page: Int) -> Int { (juzStarts.lastIndex { $0 <= page } ?? 0) + 1 }
+
+    /// D238 «هـ»: the surah, the juz and the page, the thirty juz in two rows, and what is left.
     private var small: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 5) {
-                Rectangle().fill(WidgetHero.gold).frame(width: 5, height: 5).rotationEffect(.degrees(45))
-                Text(tr("الختمة")).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WidgetColors.muted)
-                Spacer(minLength: 0)
+        let p = D238Palette(scheme)
+        let page = facts.snapshot?.quranPage
+        let left = 604 - min(604, max(0, pages))
+        let footer = left == 0 ? tr("اكتملت الختمة") : tr("باقي {}", WaqarArabic.pages(left))
+        let done = D238Palette.hex(p.dark ? 0x9FC2A3 : 0x254D32)
+        let gold = D238Palette.hex(p.dark ? 0xD9B56E : 0xCEAA62)
+        let place = page.map { tr("الجزء {} · صفحة {}", WaqarArabic.digits(Self.juz(of: $0)), WaqarArabic.digits($0)) }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(tr("الختمة")).font(.system(size: 11.5, weight: .bold)).foregroundStyle(p.muted)
                 if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
+                Spacer(minLength: 4)
+                Text(percent).font(.system(size: 15, weight: .bold)).foregroundStyle(done)
             }
-            ZStack {
-                SegmentedRing(fraction: Double(pages) / 604)
-                Text(percent).font(.system(size: 19, weight: .bold)).foregroundStyle(WidgetColors.forest)
-            }
-            .frame(width: 84, height: 84)
-            Spacer(minLength: 0)
             Text(surah ?? tr("لم تبدأ القراءة بعد"))
-                .font(.system(size: 12, weight: .bold)).foregroundStyle(WidgetColors.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(tr("{} من 604 صفحة", WaqarArabic.digits(pages))).font(.system(size: 10.5)).foregroundStyle(WidgetColors.muted)
+                .font(.system(size: page == nil ? 15 : 19, weight: .bold))
+                .foregroundStyle(p.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.top, 4)
+            if let place {
+                Text(place).font(.system(size: 11.5)).foregroundStyle(p.muted).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 4)
+            VStack(spacing: 2.5) {
+                ForEach(0..<2, id: \.self) { row in
+                    HStack(spacing: 2.5) {
+                        ForEach(0..<15, id: \.self) { column in
+                            juzCell(row * 15 + column, done: done, gold: gold, track: p.track)
+                        }
+                    }
+                }
+            }
+            .frame(height: 26.5)
+            .accessibilityHidden(true)
+            Text(footer).font(.system(size: 11)).foregroundStyle(p.muted).padding(.top, 5)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("الختمة {}", percent) + tr("، ") + tr("{} من 604 صفحة", WaqarArabic.digits(pages)))
+        .accessibilityLabel([tr("الختمة {}", percent), surah ?? tr("لم تبدأ القراءة بعد"), place ?? "", footer]
+            .filter { !$0.isEmpty }.joined(separator: tr("، ")))
+    }
+
+    /// One juz: read through, being read (gold up to the page), or still ahead.
+    private func juzCell(_ index: Int, done: Color, gold: Color, track: Color) -> some View {
+        let read = min(604, max(0, pages))
+        let start = Self.juzStarts[index]
+        let end = (index + 1 < Self.juzStarts.count ? Self.juzStarts[index + 1] : 605) - 1
+        let part = read >= end ? 1 : (read >= start ? Double(read - start + 1) / Double(end - start + 1) : 0)
+        return RoundedRectangle(cornerRadius: 2)
+            .fill(read >= end ? done : track)
+            .overlay {
+                if read >= start && read < end {
+                    GeometryReader { g in
+                        Rectangle().fill(gold)
+                            .frame(width: g.size.width * part)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 2))
+                }
+            }
+            .frame(height: 12)
     }
 
     private var lock: some View {

@@ -116,6 +116,9 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
     /// `WaqarLockAdhkarSection.rawValue`, for the «بطاقة أول ذكر» card. Copied from approved adhkar
     /// only; a section with nothing released is simply missing.
     public var adhkarOpeners: [String: String]?
+    /// D238: the five adhkar of the morning and of the evening that the counting widget counts, keyed by
+    /// `WaqarWidgetAdhkarSection.rawValue`. Copied from released adhkar only; a section with none is missing.
+    public var widgetAdhkar: [String: WaqarWidgetAdhkarList]?
 
     public init(savedAt: Date, city: String? = nil, nextPrayerArabicName: String? = nil,
                 nextPrayerDate: Date? = nil, prayerTimes: [WaqarPrayerWidgetTime] = [], quranPage: Int? = nil,
@@ -125,7 +128,7 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
                 performedPrayerNames: [String]? = nil, quranSurahName: String? = nil, quranAyah: Int? = nil,
                 adhkarReleased: Bool? = nil, dailyTexts: [WaqarWidgetDailyText]? = nil,
                 hijriDayOffset: Int? = nil, quranAyahText: String? = nil,
-                adhkarOpeners: [String: String]? = nil) {
+                adhkarOpeners: [String: String]? = nil, widgetAdhkar: [String: WaqarWidgetAdhkarList]? = nil) {
         self.savedAt = savedAt
         self.city = city?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? city : nil
         self.nextPrayerArabicName = nextPrayerArabicName
@@ -150,7 +153,12 @@ public struct WaqarWidgetSnapshot: Codable, Equatable, Sendable {
             WaqarLockAdhkarSection(rawValue: $0.key) != nil && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
         self.adhkarOpeners = openers.isEmpty ? nil : openers
+        let counted = (widgetAdhkar ?? [:]).filter { WaqarWidgetAdhkarSection(rawValue: $0.key) != nil && !$0.value.items.isEmpty }
+        self.widgetAdhkar = counted.isEmpty ? nil : counted
     }
+
+    /// D238: the counting widget's adhkar of `section`, if any were released.
+    public func countedAdhkar(_ section: WaqarWidgetAdhkarSection) -> WaqarWidgetAdhkarList? { widgetAdhkar?[section.rawValue] }
 
     /// D185: the stored opening for `section`, if one was released.
     public func adhkarOpener(_ section: WaqarLockAdhkarSection) -> String? { adhkarOpeners?[section.rawValue] }
