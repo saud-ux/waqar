@@ -746,7 +746,10 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
         app.buttons["reader.edge.previous"].tap()
         XCTAssertTrue(waitForPage("2"), "previous page shown: \(pageLabel())")
-        app.staticTexts["reader.pageLabel"].swipeRight()
+        // D211: a pull turns the page only past a fifth of the screen width, so pull across the page
+        // itself (a swipe over the small page label is too short to fill the ring).
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
         XCTAssertTrue(waitForPage("3"), "one page for one pull: \(pageLabel())")
         back()
         let resume = app.staticTexts["quran.resumeLine"]
