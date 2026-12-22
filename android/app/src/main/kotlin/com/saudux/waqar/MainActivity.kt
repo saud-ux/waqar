@@ -15,6 +15,7 @@ import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Appearance
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.WaqarRoot
@@ -33,6 +34,8 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
+            // D240: the control panel's settings, asked for in the background when the app opens.
+            LaunchedEffect(Unit) { RemoteConfig.refresh(app) }
             val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
             LaunchedEffect(look) {
                 val clear = android.graphics.Color.TRANSPARENT

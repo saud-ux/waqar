@@ -34,11 +34,22 @@ object Words {
 
     fun use(language: Language, table: Map<String, String> = emptyMap()) { chosen = Chosen(language, table) }
 
+    /** The owner's words from the control panel (D240), by language code; they come before the file's. */
+    @Volatile private var overrides: Map<String, Map<String, String>> = emptyMap()
+
+    /** Only words that [AppConfig.acceptsWord] lets through; anything else is dropped here too. */
+    fun usePanelWords(words: Map<String, Map<String, String>>) {
+        overrides = words.mapValues { (_, table) -> table.filter { (key, word) -> AppConfig.acceptsWord(key, word) } }
+    }
+
     fun parse(json: String): Map<String, String> =
         Json.parseToJsonElement(json).jsonObject.mapValues { it.value.jsonPrimitive.content }
 
     /** A word that means two things says which after a bar: «ساعة|عدّاد» is an hour on the countdown. */
-    internal fun of(arabic: String): String = chosen.table[arabic] ?: arabic.substringBefore('|')
+    internal fun of(arabic: String): String {
+        val now = chosen
+        return overrides[now.language.code]?.get(arabic) ?: now.table[arabic] ?: arabic.substringBefore('|')
+    }
 
     /** The surah's name in the language on screen; null in Arabic, which has the mushaf's own. */
     internal fun surah(number: Int): String? = chosen.table["surah.$number"]
@@ -52,6 +63,9 @@ object Words {
             args.getOrNull(place).toString()
         }
     }
+
+    /** How many `{}` places a word has. */
+    internal fun slotCount(pattern: String): Int = slot.findAll(pattern).count()
 
     private val slot = Regex("""\{(\d*)\}""")
 }

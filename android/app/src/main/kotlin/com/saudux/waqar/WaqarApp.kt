@@ -7,6 +7,7 @@ import com.saudux.waqar.core.Language
 import com.saudux.waqar.data.Languages
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.notify.NoticeChannel
 import com.saudux.waqar.ui.Router
@@ -28,6 +29,8 @@ class WaqarApp : Application() {
         WaqarFonts.install(assets)
         // Before anything is written: alarms and widgets wake the app without a screen.
         languages.follow()
+        // D240: the control panel's last settings kept on the phone, or the app's own.
+        RemoteConfig.load(this)
         NoticeChannel.createAll(this)
     }
 
