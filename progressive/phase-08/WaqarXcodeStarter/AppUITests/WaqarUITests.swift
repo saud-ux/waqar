@@ -193,10 +193,10 @@ final class WaqarUITests: XCTestCase {
         launch()
         openTab("القرآن")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
-        // D27 hub: the riwaya pill in the header. Source and rights lines live only in
+        // D217 shelf: the header has only the title and the reading/listening switch (the riwaya
+        // pill went with the owner's new design); source and rights lines live only in
         // «الحقوق والتراخيص» (D37), so none is shown here.
-        XCTAssertTrue(text("رواية حفص عن عاصم").exists, "riwaya is shown")
-        XCTAssertTrue(text("الختمة").exists, "khatma card")
+        XCTAssertTrue(app.buttons["quran.khatmaAction"].waitForExistence(timeout: 10), "khatma on the shelf")
         snapshot("02-quran")
 
         openTab("الأذكار")
