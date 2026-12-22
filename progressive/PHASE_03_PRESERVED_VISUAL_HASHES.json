@@ -83,15 +83,15 @@
     },
     {
       "file": "branding/Waqar_C_Light_APPROVED.svg",
-      "sha256": "91bed11bfd500394ec995fab37d7a3cbca21a0c1ea86a6e59611713bee4c4b42"
+      "sha256": "add454938cc52b2b2e67cf53a36c8d94388190f38bb3e8bd95fbbf207a713106"
     },
     {
       "file": "branding/Waqar_C_Light_APPROVED_1024.png",
-      "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83"
+      "sha256": "ee19675f0c08600f5c117c5209d1180cfdb75312ee73399de82977bf84e2a4be"
     },
     {
       "file": "ready-for-xcode/Assets.xcassets/AppIcon.appiconset/Waqar-AppIcon-1024.png",
-      "sha256": "46bd28d81143de897c3c462e06ad54488a042aaed093f1c3a324767e3ed88e83"
+      "sha256": "ee19675f0c08600f5c117c5209d1180cfdb75312ee73399de82977bf84e2a4be"
     }
   ]
 }
