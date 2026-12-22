@@ -54,11 +54,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.UmrahProgress
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.data.appVersion
 import com.saudux.waqar.ui.Appearance
@@ -162,11 +164,16 @@ private fun SeasonsGroup() {
 }
 
 @Composable
-private fun ShareCardsGroup() = Group {
-    Destination(tr("بطاقات للمشاركة"), tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
-    if (SHOWS_WALLET_CARDS) {
-        GroupDivider()
-        Destination(tr("بطاقات المحفظة"), tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+private fun ShareCardsGroup() {
+    // D240: the control panel can hide the share cards row; the share page still opens from Home and the reminder.
+    val sharing = RemoteConfig.config.isOn(AppConfig.MORE_SHARE_CARDS)
+    if (!sharing && !SHOWS_WALLET_CARDS) return
+    Group {
+        if (sharing) Destination(tr("بطاقات للمشاركة"), tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
+        if (SHOWS_WALLET_CARDS) {
+            if (sharing) GroupDivider()
+            Destination(tr("بطاقات المحفظة"), tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+        }
     }
 }
 

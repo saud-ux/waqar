@@ -75,6 +75,8 @@ class Prefs(context: Context) {
     /** What goes in a shared dhikr's message (D230), as JSON: see `MessageChoices`. */
     val dhikrMessage = string("waqar.dhikr.message.v1", "")
     val feedbackNotes = string("waqar.feedback.sent.v1", "")
+    /** The control panel's announcements closed on this phone (D240): their ids, newest last, comma between. */
+    val dismissedAnnouncements = string("waqar.panel.dismissedAnnouncements", "")
 
     private fun string(key: String, default: String) = Stored(store.getString(key, default) ?: default) { v -> store.edit { putString(key, v) } }
     private fun flag(key: String, default: Boolean) = Stored(store.getBoolean(key, default)) { v -> store.edit { putBoolean(key, v) } }

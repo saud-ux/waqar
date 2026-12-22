@@ -1,0 +1,88 @@
+package com.saudux.waqar.data
+
+import android.content.Context
+import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.saudux.waqar.core.AppConfig
+import com.saudux.waqar.core.Words
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * D240: the control panel's settings (the Supabase table `app_config`, docs/backend/app-config/app_config.sql).
+ * At start the app reads the last good answer kept on the phone; Home asks for a new one in the background.
+ * With nothing kept, no network, or an answer that is not the rows, the app is exactly as without the panel.
+ * Nothing about the user is sent.
+ */
+object RemoteConfig {
+    private const val BASE = "https://oirphxkoynjmqwaloexa.supabase.co"
+    internal const val URL = "$BASE/rest/v1/app_config?select=key,value"
+    /** A mistake on the panel cannot fill the phone. */
+    private const val MAX_BYTES = 256 * 1024
+    /** Home opens often; the settings are asked for at most this often. */
+    private const val PAUSE_MS = 10 * 60 * 1000L
+
+    /** What the screens show now. Compose state, so Home redraws when a new answer comes. */
+    var config by mutableStateOf(AppConfig.DEFAULT); private set
+
+    /** Tests put a fake here, so they never use the network. */
+    internal var fetch: (url: String, key: String?) -> ByteArray? = RemoteBackgrounds.fetch
+
+    private val refreshing = Mutex()
+    private var lastAsked: Long? = null
+
+    /** Not the cache folder: the owner's choices must not vanish when the phone frees space. */
+    private fun file(context: Context) = File(File(context.filesDir, "AppConfig"), "config.json")
+
+    /** At start, before the first screen: the last good answer on the phone, or the app's own defaults. */
+    fun load(context: Context) {
+        val kept = runCatching { file(context).takeIf { it.exists() }?.readText()?.let(AppConfig::parse) }.getOrNull()
+        use(kept ?: AppConfig.DEFAULT)
+    }
+
+    /** True when what the app shows has changed. Any failure keeps what it had. */
+    suspend fun refresh(context: Context, key: String = PUBLISHABLE_KEY, force: Boolean = false): Boolean = refreshing.withLock {
+        val now = SystemClock.elapsedRealtime()
+        if (!force && lastAsked?.let { now - it < PAUSE_MS } == true) return@withLock false
+        lastAsked = now
+        val fresh = withContext(Dispatchers.IO) {
+            val data = fetch(URL, key)?.takeIf { it.size <= MAX_BYTES } ?: return@withContext null
+            val parsed = AppConfig.parse(data.decodeToString()) ?: return@withContext null
+            try {
+                write(file(context), data)
+            } catch (_: IOException) {
+                // A full phone: this answer still shows until the app closes.
+            }
+            parsed
+        } ?: return@withLock false
+        val changed = fresh != config
+        use(fresh)
+        changed
+    }
+
+    /** Tests start from the app's own defaults. */
+    internal fun reset() {
+        lastAsked = null
+        use(AppConfig.DEFAULT)
+    }
+
+    private fun use(new: AppConfig) {
+        config = new
+        Words.usePanelWords(new.strings)
+    }
+
+    private fun write(file: File, data: ByteArray) {
+        file.parentFile?.mkdirs()
+        val part = File(file.path + ".part")
+        part.writeBytes(data)
+        Files.move(part.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+}
