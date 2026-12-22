@@ -28,6 +28,7 @@ import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.decode
 import com.saudux.waqar.data.encode
+import com.saudux.waqar.widget.Widgets
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,6 +116,7 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
         session = null; player = null
         currentTrack = null; state = PlayState.IDLE; position = 0.0; duration = 0.0
         context.stopService(Intent(context, PlaybackService::class.java))
+        tellWidgets()
     }
 
     fun seek(seconds: Double) {
@@ -156,6 +158,17 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
         player.setMediaItem(describe(track), (from * 1000).toLong())
         player.prepare()
         goOn()
+        tellWidgets()
+    }
+
+    private var told: Pair<String?, Boolean>? = null
+
+    /** The listening widgets show the surah and its play button (D238). */
+    private fun tellWidgets() {
+        val now = currentTrack?.id to isPlaying
+        if (now == told) return
+        told = now
+        Widgets.listeningChanged(context)
     }
 
     private fun goOn() {
@@ -224,6 +237,7 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
         }
         if (player.duration > 0) duration = player.duration / 1000.0
         position = if (state == PlayState.FINISHED) duration else player.currentPosition / 1000.0
+        tellWidgets()
         if (state != PlayState.PLAYING) { ticking?.cancel(); save() }
         else if (ticking?.isActive != true) ticking = scope.launch {
             while (true) {

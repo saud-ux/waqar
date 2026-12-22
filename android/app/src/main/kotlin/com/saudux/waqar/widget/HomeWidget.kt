@@ -20,11 +20,15 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.LocalAppWidgetOptions
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
@@ -60,7 +64,8 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
     val sizes = if (Build.VERSION.SDK_INT < 31) null
         else LocalAppWidgetOptions.current.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)?.size
     val snapshot = remember(stored) { WidgetSnapshot.parse(stored) }
-    val looks = remember(snapshot, now, size) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2) }
+    val extras = WidgetExtras.read(context, kind)
+    val looks = remember(snapshot, now, size, extras) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2, extras) }
     val picture = looks.first()
     Box(GlanceModifier.fillMaxSize().appWidgetBackground().clickable(open(context, kind.link(snapshot, now)))) {
         AndroidRemoteViews(pictureViews(context, looks), GlanceModifier.fillMaxSize())
@@ -71,7 +76,8 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
         }
         picture.taps.forEach { tap ->
             Box(GlanceModifier.fillMaxSize().within(tap.box, size)) {
-                Box(GlanceModifier.fillMaxSize().clickable(open(context, tap.link)).semantics { contentDescription = tap.label }) {}
+                val action = tap.action?.let { actionRunCallback<WidgetAction>(actionParametersOf(WidgetAction.COMMAND to it)) } ?: open(context, tap.link)
+                Box(GlanceModifier.fillMaxSize().clickable(action).semantics { contentDescription = tap.label }) {}
             }
         }
     }
@@ -88,19 +94,20 @@ private fun open(context: Context, link: DeepLink) =
  * The light and the dark picture: from Android 12 the launcher itself swaps them, before that only the current one is
  * drawn. A widget may hold pictures of one and a half screens in all, so they share that between the [sizes] Android keeps.
  */
-private fun drawLooks(context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int): List<WidgetPicture> {
+private fun drawLooks(context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int, extras: WidgetExtras): List<WidgetPicture> {
     val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val looks = if (Build.VERSION.SDK_INT >= 31) listOf(false, true) else listOf(night)
     val screen = context.resources.displayMetrics
     val room = 1.5f * screen.widthPixels * screen.heightPixels / (looks.size * sizes.coerceAtLeast(1))
     val sharpness = minOf(screen.density, sqrt(room / (size.width.value * size.height.value)))
-    return looks.map { drawWidget(context, kind, snapshot, now, size, it, sharpness) }
+    return looks.map { drawWidget(context, kind, snapshot, now, size, it, sharpness, extras = extras) }
 }
 
 private var fonts: WidgetFonts? = null
 
 internal fun drawWidget(
     context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, dark: Boolean, pixelsPerDp: Float, sample: Boolean = false,
+    extras: WidgetExtras = WidgetExtras.read(context, kind),
 ): WidgetPicture {
     val w = size.width.value.coerceAtLeast(40f)
     val h = size.height.value.coerceAtLeast(40f)
@@ -109,7 +116,7 @@ internal fun drawWidget(
         else context.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
     val painter = WidgetPainter(faces, w, h, kind.wide?.takeIf { wide } ?: kind.base, pixelsPerDp, radius)
-    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample).draw()
+    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras).draw()
 }
 
 private fun pictureViews(context: Context, looks: List<WidgetPicture>) = RemoteViews(context.packageName, R.layout.widget_picture).apply {
@@ -129,3 +136,15 @@ private fun timeViews(context: Context, time: LiveTime, nightColor: Int) =
         setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_DIP, time.size)
         if (Build.VERSION.SDK_INT >= 31) setColorInt(R.id.widget_time, "setTextColor", time.color, nightColor) else setTextColor(R.id.widget_time, time.color)
     }
+
+/** A tap that acts in the app and leaves the widget on the Home Screen (D238): counting a dhikr, or the recitation. */
+class WidgetAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val command = parameters[COMMAND] ?: return
+        Widgets.act(context.applicationContext, command)
+    }
+
+    companion object {
+        val COMMAND = ActionParameters.Key<String>("waqar.widget.command")
+    }
+}

@@ -45,6 +45,8 @@ data class WidgetSnapshot(
     val dailyTexts: List<WidgetDailyText> = emptyList(),
     /** Opening words of the first released dhikr in each timed section. */
     val adhkarOpeners: Map<TimedAdhkar, String> = emptyMap(),
+    /** The five adhkar the counting widget shows, morning and evening (D238). */
+    val widgetAdhkar: Map<TimedAdhkar, WidgetAdhkarList> = emptyMap(),
 ) {
     val zone: ZoneId? get() = zoneId?.let(::zoneOrNull)
     private val moments: List<PrayerMoment> get() = days.flatMap { it.moments }
@@ -76,6 +78,74 @@ data class WidgetSnapshot(
         private val clockChanges = listOf(0, 4, 12, 15, 23).map { LocalTime.of(it, 0) }
         private val json = Json { ignoreUnknownKeys = true }
         fun parse(text: String): WidgetSnapshot? = runCatching { json.decodeFromString<WidgetSnapshot>(text) }.getOrNull()
+    }
+}
+
+/** A dhikr the counting widget shows: the words to recite and how many times (D238). */
+@Serializable
+data class WidgetDhikr(val id: String, val text: String, val count: Int)
+
+/** The widget's adhkar of a section, and how many the section has in all, for «وباقي N في التطبيق». */
+@Serializable
+data class WidgetAdhkarList(val items: List<WidgetDhikr>, val total: Int) {
+    val rest: Int get() = (total - items.size).coerceAtLeast(0)
+}
+
+/**
+ * The counting widget's own count (D238), kept on the phone apart from the app's adhkar pages. [period] names the
+ * morning or the evening it belongs to; a new period starts again from the first dhikr.
+ */
+@Serializable
+data class WidgetAdhkarCount(val period: String = "", val left: List<Int> = emptyList(), val at: Int = 0) {
+    val done: Boolean get() = left.isNotEmpty() && left.all { it <= 0 }
+
+    /** One tap on the big button. At zero it moves on to the next one not finished, after it in order. */
+    fun counted(): WidgetAdhkarCount {
+        if (left.isEmpty() || done) return this
+        val now = left.toMutableList()
+        val i = at.coerceIn(0, now.lastIndex)
+        if (now[i] > 0) now[i]--
+        if (now[i] > 0) return copy(left = now, at = i)
+        val next = (1..now.size).map { (i + it) % now.size }.firstOrNull { now[it] > 0 } ?: i
+        return copy(left = now, at = next)
+    }
+
+    /** The arrows. A finished dhikr that is reached this way starts again. */
+    fun moved(step: Int, counts: List<Int>): WidgetAdhkarCount {
+        if (left.isEmpty()) return this
+        val i = (at + step).mod(left.size)
+        val now = left.toMutableList()
+        if (now[i] <= 0) now[i] = counts.getOrElse(i) { 1 }
+        return copy(left = now, at = i)
+    }
+
+    companion object {
+        private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        fun parse(text: String): WidgetAdhkarCount? = runCatching { json.decodeFromString<WidgetAdhkarCount>(text) }.getOrNull()
+
+        /**
+         * Morning from Fajr until Asr, evening from Asr until the next Fajr, in the prayer location's zone. Without the
+         * day's times the clock decides: morning from 4 am to 3 pm.
+         */
+        fun section(now: Instant, snapshot: WidgetSnapshot?): Pair<TimedAdhkar, String> {
+            val zone = snapshot?.zone ?: ZoneId.systemDefault()
+            val local = now.atZone(zone)
+            val day = snapshot?.today(now)
+            val fajr = day?.time(Prayer.FAJR)
+            val asr = day?.time(Prayer.ASR)
+            val (morning, beforeDawn) = if (fajr != null && asr != null) (now >= fajr && now < asr) to (now < fajr)
+                else (local.hour in 4..14) to (local.hour < 4)
+            val date = if (beforeDawn) local.toLocalDate().minusDays(1) else local.toLocalDate()
+            val timed = if (morning) TimedAdhkar.MORNING else TimedAdhkar.EVENING
+            return timed to "${timed.id}/$date"
+        }
+
+        /** The count for [period]: the saved one, or a new one from the first dhikr. */
+        fun current(stored: String, period: String, list: WidgetAdhkarList): WidgetAdhkarCount {
+            val saved = parse(stored)
+            val counts = list.items.map { it.count }
+            return saved?.takeIf { it.period == period && it.left.size == counts.size } ?: WidgetAdhkarCount(period, counts, 0)
+        }
     }
 }
 

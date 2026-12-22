@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.core.WidgetAdhkarCount
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.dayKey
 import com.saudux.waqar.notify.runInBackground
@@ -23,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Keeps the placed widgets right. They read `prefs.widgetSnapshot` only, never the Quran database or the location. */
 object Widgets {
@@ -38,6 +41,9 @@ object Widgets {
         WidgetKind.DAILY_DUA to DailyDuaWidget::class, WidgetKind.PRAYER_RING to PrayerRingWidget::class,
         WidgetKind.HIJRI_DATE to HijriDateWidget::class, WidgetKind.KHATMA to KhatmaWidget::class,
         WidgetKind.DAILY_VERSE to DailyVerseWidget::class, WidgetKind.APPROVED_PRAYER to ApprovedPrayerWidget::class,
+        WidgetKind.PRAYER_LIST to PrayerListWidget::class, WidgetKind.ADHKAR_COUNT to AdhkarCountWidget::class,
+        WidgetKind.ADHKAR_COUNT_MEDIUM to AdhkarCountMediumWidget::class, WidgetKind.LISTENING to ListeningWidget::class,
+        WidgetKind.LISTENING_SMALL to ListeningSmallWidget::class,
     )
 
     /** A widget that is being removed still has its id for a moment, but nothing else. */
@@ -59,6 +65,78 @@ object Widgets {
         schedule(context)
         val manager = GlanceAppWidgetManager(context)
         for ((kind, id) in placed(context)) HomeWidget(kind).update(context, manager.getGlanceIdBy(id))
+    }
+
+    /** Draws only [kinds] again, after a tap on one of them or a change of the recitation. */
+    private suspend fun refreshKinds(context: Context, kinds: Set<WidgetKind>) {
+        now = Instant.now()
+        val manager = GlanceAppWidgetManager(context)
+        for ((kind, id) in placed(context)) if (kind in kinds) HomeWidget(kind).update(context, manager.getGlanceIdBy(id))
+    }
+
+    private val adhkarKinds = setOf(WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM)
+    private val listeningKinds = setOf(WidgetKind.LISTENING, WidgetKind.LISTENING_SMALL)
+
+    /** The recitation started, paused, stopped or changed. */
+    fun listeningChanged(context: Context) {
+        val app = context.applicationContext
+        scope.launch { refreshKinds(app, listeningKinds) }
+    }
+
+    /**
+     * What a widget's own button does (D238), in the app and without opening it: «adhkar:count», «adhkar:move:±1»,
+     * «listen:toggle», «listen:reciter:<key>» and «listen:surah:<n>».
+     */
+    internal suspend fun act(context: Context, command: String) {
+        val parts = command.split(':')
+        when (parts.first()) {
+            "adhkar" -> {
+                val app = context.waqar
+                val snapshot = snapshot(context)
+                val (timed, period) = WidgetAdhkarCount.section(Instant.now(), snapshot)
+                val list = snapshot?.widgetAdhkar?.get(timed) ?: return
+                val count = WidgetAdhkarCount.current(app.prefs.widgetAdhkarCount.value, period, list)
+                val next = when (parts.getOrNull(1)) {
+                    "count" -> count.counted()
+                    "move" -> count.moved(parts.getOrNull(2)?.toIntOrNull() ?: return, list.items.map { it.count })
+                    else -> return
+                }
+                withContext(Dispatchers.Main) { app.prefs.widgetAdhkarCount.value = adhkarJson.encodeToString(WidgetAdhkarCount.serializer(), next) }
+                refreshKinds(context, adhkarKinds)
+            }
+            "listen" -> {
+                withContext(Dispatchers.Main) { listen(context, parts.drop(1)) }
+                refreshKinds(context, listeningKinds)
+            }
+        }
+    }
+
+    private val adhkarJson = kotlinx.serialization.json.Json { encodeDefaults = true }
+
+    private fun listen(context: Context, parts: List<String>) {
+        val app = context.waqar
+        val listening = app.listening
+        val audio = app.library.audio
+        val shown = WidgetListening.of(context)
+        val reciter = Reciter.of(shown.reciter) ?: Reciter.YASSER
+        when (parts.firstOrNull()) {
+            "toggle" -> when {
+                listening.currentTrack != null -> listening.togglePause()
+                listening.resume != null -> listening.resumeLast()
+                else -> audio.track(reciter, shown.surah)?.let { listening.play(it) }
+            }
+            "reciter" -> {
+                val chosen = Reciter.of(parts.getOrNull(1).orEmpty()) ?: return
+                if (chosen == reciter && listening.currentTrack != null) return
+                val surah = shown.surah.takeIf { audio.track(chosen, it) != null } ?: listening.lastSurah(chosen) ?: audio.surahs(chosen).firstOrNull() ?: return
+                audio.track(chosen, surah)?.let { listening.play(it) }
+            }
+            "surah" -> {
+                val surah = parts.getOrNull(1)?.toIntOrNull() ?: return
+                val track = audio.track(reciter, surah) ?: Reciter.entries.firstNotNullOfOrNull { audio.track(it, surah) } ?: return
+                listening.play(track)
+            }
+        }
     }
 
     /** The alarm fired. On the last stored day the app works out the next ones, so the widgets go on without being opened. */
@@ -124,3 +202,8 @@ class HijriDateWidget : WaqarWidget(WidgetKind.HIJRI_DATE)
 class KhatmaWidget : WaqarWidget(WidgetKind.KHATMA)
 class DailyVerseWidget : WaqarWidget(WidgetKind.DAILY_VERSE)
 class ApprovedPrayerWidget : WaqarWidget(WidgetKind.APPROVED_PRAYER)
+class PrayerListWidget : WaqarWidget(WidgetKind.PRAYER_LIST)
+class AdhkarCountWidget : WaqarWidget(WidgetKind.ADHKAR_COUNT)
+class AdhkarCountMediumWidget : WaqarWidget(WidgetKind.ADHKAR_COUNT_MEDIUM)
+class ListeningWidget : WaqarWidget(WidgetKind.LISTENING)
+class ListeningSmallWidget : WaqarWidget(WidgetKind.LISTENING_SMALL)

@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.TimedAdhkar
+import com.saudux.waqar.core.WidgetAdhkarCount
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WidgetDay
 import com.saudux.waqar.core.WidgetSnapshot
@@ -28,6 +30,8 @@ import com.saudux.waqar.widget.ApprovedPrayerWidget
 import com.saudux.waqar.widget.NextPrayerWidget
 import com.saudux.waqar.widget.WidgetClock
 import com.saudux.waqar.widget.WidgetContent
+import com.saudux.waqar.widget.WidgetExtras
+import com.saudux.waqar.widget.WidgetListening
 import com.saudux.waqar.widget.WidgetKind
 import com.saudux.waqar.widget.WidgetPicture
 import com.saudux.waqar.widget.Widgets
@@ -134,12 +138,86 @@ class WidgetsTest : Shots() {
 
     @Test fun eachKindOpensTheIPhonesLink() {
         val expected = mapOf("home" to "NEXT_PRAYER DAILY_SUMMARY PRAYER_RING DAILY_VERSE HIJRI_DATE", "quran/resume" to "RESUME_QURAN KHATMA DAILY_WIRD",
-            "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER", "dua/2026-10-23" to "DAILY_DUA")
+            "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER PRAYER_LIST", "dua/2026-10-23" to "DAILY_DUA",
+            "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL")
         assertEquals(expected.mapValues { it.value.split(' ').toSet() },
             WidgetKind.entries.groupBy({ it.link(snapshot, at(9)).url.removePrefix("waqar://") }, { it.name }).mapValues { it.value.toSet() })
         for (kind in listOf(WidgetKind.DAILY_WIRD, WidgetKind.DAILY_SUMMARY)) {
             assertEquals(listOf("waqar://quran/resume", "waqar://adhkar"), picture(kind, at(9)).taps.map { it.link.url })
         }
+    }
+
+    // D238
+
+    @Test fun theHijriLeafNamesTheNearestOccasion() {
+        // 12 Jumada al-Ula: the white days start tomorrow.
+        assertTrue(words(WidgetKind.HIJRI_DATE, at(13)), words(WidgetKind.HIJRI_DATE, at(13)).endsWith("بكرة الأيام البيض"))
+        assertTrue(words(WidgetKind.HIJRI_DATE, at(13, day = 24)).endsWith("اليوم من الأيام البيض"))
+        assertTrue(words(WidgetKind.HIJRI_DATE, at(13, day = 27)).endsWith("الأيام البيض بعد 27 يومًا"))
+    }
+
+    @Test fun theKhatmaShowsTheJuzAndWhatIsLeft() {
+        val text = words(WidgetKind.KHATMA, at(13), snapshot.copy(quranPage = 238, quranSurah = "يوسف", khatmaPages = 237))
+        assertEquals("الختمة 39%، سورة يوسف، الجزء 12 · صفحة 238، باقي 367 صفحة", text)
+    }
+
+    @Test fun thePrayerListHasTheSixTimes() {
+        val text = words(WidgetKind.PRAYER_LIST, at(13, 10))
+        assertTrue(text, text.startsWith("الجمعة 12 جمادى الأولى، الصلاة القادمة: العصر، 2:56 م، الرياض، الفجر 4:43 ص، الشروق 6:00 ص"))
+        assertEquals(at(14, 56), picture(WidgetKind.PRAYER_LIST, at(13, 10), size = large).times.single().at)
+    }
+
+    @Test fun theAdhkarWidgetCountsByItself() {
+        val evening = snapshot.widgetAdhkar.getValue(TimedAdhkar.EVENING)
+        assertEquals(listOf("EVENING_H83", "EVENING_H86", "EVENING_H97", "EVENING_H98", "EVENING_H91"), evening.items.map { it.id })
+        assertEquals(listOf(7, 3, 3, 10, 100), evening.items.map { it.count })
+        assertTrue(evening.items.last().text.startsWith("سُبْحَانَ"))
+        assertFalse("only the words to recite", evening.items.any { "((" in it.text || "مرّات" in it.text || "مرَّاتٍ" in it.text })
+        assertTrue(evening.rest > 0)
+        assertEquals(listOf(7, 3, 3, 10, 100), snapshot.widgetAdhkar.getValue(TimedAdhkar.MORNING).items.map { it.count })
+        // The evening runs to the next Fajr; the morning from Fajr to Asr.
+        assertEquals(TimedAdhkar.EVENING to "evening/2026-10-23", WidgetAdhkarCount.section(at(21), snapshot))
+        assertEquals(TimedAdhkar.EVENING to "evening/2026-10-23", WidgetAdhkarCount.section(at(3, day = 24), snapshot))
+        assertEquals(TimedAdhkar.MORNING to "morning/2026-10-24", WidgetAdhkarCount.section(at(14, day = 24), snapshot))
+        val counts = evening.items.map { it.count }
+        var count = WidgetAdhkarCount.current("", "evening/2026-10-23", evening)
+        repeat(7) { count = count.counted() }
+        assertEquals(1, count.at); assertEquals(0, count.left[0])
+        count = count.moved(-1, counts)
+        assertEquals("a finished one starts again", 0 to 7, count.at to count.left[0])
+        count = WidgetAdhkarCount("p", listOf(0, 0, 0, 0, 1), 4).counted()
+        assertTrue(count.done)
+        assertEquals("another period starts again", counts, WidgetAdhkarCount.current(count.let { kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), it) }, "q", evening).left)
+        val done = drawWidget(app, WidgetKind.ADHKAR_COUNT, snapshot, at(21), large, false, 1f, extras = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("evening/2026-10-23", listOf(0, 0, 0, 0, 0), 0))))
+        assertTrue(done.description, done.description.contains("خلّصت اللي هنا، وباقي ${evening.rest} في التطبيق"))
+        save(done.bitmap, "build/shots/widgets/d238-adhkar-done.png")
+        val middle = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("evening/2026-10-23", listOf(0, 0, 2, 10, 100), 2)))
+        for ((size, name) in listOf(large to "large", medium to "medium")) for (dark in listOf(false, true)) {
+            val kind = if (size == large) WidgetKind.ADHKAR_COUNT else WidgetKind.ADHKAR_COUNT_MEDIUM
+            val drawn = drawWidget(app, kind, snapshot, at(21), size, dark, 2f, extras = middle)
+            assertEquals(listOf("adhkar:count", "adhkar:move:-1", "adhkar:move:1").take(if (size == large) 3 else 1), drawn.taps.map { it.action })
+            save(drawn.bitmap, "build/shots/widgets/d238-adhkar-$name-${if (dark) "dark" else "light"}.png")
+        }
+        // A tap in the app's process.
+        app.prefs.widgetSnapshot.value = snapshot.toJson()
+        await { Widgets.act(app, "adhkar:count") }
+        val (timed, period) = WidgetAdhkarCount.section(Instant.now(), snapshot)
+        val saved = WidgetAdhkarCount.parse(app.prefs.widgetAdhkarCount.value)!!
+        assertEquals(period, saved.period); assertEquals(snapshot.widgetAdhkar.getValue(timed).items[0].count - 1, saved.left[0])
+    }
+
+    @Test fun theListeningWidgets() {
+        val playing = WidgetListening("maher_almuaiqly", "ماهر المعيقلي", 12, "يوسف", true, true, 500.0, 1600.0,
+            listOf(18 to "الكهف", 36 to "يس", 67 to "الملك"), Instant.now().toEpochMilli(), Instant.now().plusSeconds(1100))
+        for (dark in listOf(false, true)) {
+            val big = drawWidget(app, WidgetKind.LISTENING, snapshot, at(13), large, dark, 2f, extras = WidgetExtras(listening = playing))
+            assertEquals(listOf("listen:toggle") + WidgetListening.RECITERS.map { "listen:reciter:$it" } + listOf(18, 36, 67).map { "listen:surah:$it" }, big.taps.map { it.action })
+            save(big.bitmap, "build/shots/widgets/d238-listening-large-${if (dark) "dark" else "light"}.png")
+            val small = drawWidget(app, WidgetKind.LISTENING_SMALL, snapshot, at(13), this.small, dark, 2f, extras = WidgetExtras(listening = playing.copy(playing = dark)))
+            save(small.bitmap, "build/shots/widgets/d238-listening-small-${if (dark) "playing" else "paused"}.png")
+            assertEquals(if (dark) 1 else 0, small.times.size)
+        }
+        assertTrue(words(WidgetKind.LISTENING, at(13)).startsWith("ابدأ الاستماع"))
     }
 
     // Alarms and Android's side
@@ -223,7 +301,8 @@ class WidgetsTest : Shots() {
 
     private fun sizes(kind: WidgetKind) = when (kind) {
         WidgetKind.PRAYER_TIMES, WidgetKind.DAILY_WIRD, WidgetKind.DAILY_VERSE -> listOf(medium)
-        WidgetKind.DAILY_SUMMARY -> listOf(large)
+        WidgetKind.DAILY_SUMMARY, WidgetKind.PRAYER_LIST, WidgetKind.ADHKAR_COUNT, WidgetKind.LISTENING -> listOf(large)
+        WidgetKind.ADHKAR_COUNT_MEDIUM -> listOf(medium)
         WidgetKind.DAILY_DUA, WidgetKind.APPROVED_PRAYER -> listOf(small, medium)
         else -> listOf(small)
     }

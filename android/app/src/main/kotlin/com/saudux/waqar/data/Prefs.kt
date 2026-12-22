@@ -35,6 +35,8 @@ class Prefs(context: Context) {
     val scheduledIds = string("waqar.notices.scheduled", "")
     val askedForNotifications = flag("waqar.notifications.asked", false)
     val widgetSnapshot = string("waqar.widget.snapshot", "")
+    /** The counting adhkar widget's own count (D238): `WidgetAdhkarCount` as JSON. */
+    val widgetAdhkarCount = string("waqar.widget.adhkarCount.v1", "")
     /** The next prayer on the lock screen (D235); on until the user turns it off. */
     val lockNotice = flag("waqar.lockNotice.enabled", true)
     /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */

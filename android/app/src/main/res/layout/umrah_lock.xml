@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- D228, option «أ»: the Umrah on the lock screen. The texts and the seven boxes are filled by UmrahService.card. -->
+<!-- D228, D238 «المسار»: the Umrah on the lock screen. The texts, the map of the tawaf and the track of the sa'i are filled by UmrahService.card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -28,6 +28,23 @@
             android:textSize="14sp" />
     </LinearLayout>
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+    <ImageView
+        android:id="@+id/umrah_map"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
     <LinearLayout
         android:id="@+id/umrah_round"
         android:layout_width="match_parent"
@@ -92,11 +109,14 @@
             android:textSize="14sp" />
     </LinearLayout>
 
+    </LinearLayout>
+    </LinearLayout>
+
     <ImageView
         android:id="@+id/umrah_boxes"
         android:layout_width="match_parent"
-        android:layout_height="9dp"
+        android:layout_height="34dp"
         android:layout_marginTop="6dp"
         android:importantForAccessibility="no"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
 </LinearLayout>

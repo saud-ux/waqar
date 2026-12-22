@@ -67,6 +67,7 @@ object UmrahLive {
         }
         changed()
         UmrahService.follow(context, run)
+        UmrahManualNotice.follow(context, run)
     }
 
     private fun changed() { version.intValue++ }
@@ -87,7 +88,7 @@ object UmrahLive {
     const val SEVEN_PAUSE_MS = 2_800L
 
     /** For tests: forget the run, so the next read starts from the saved value. */
-    internal fun forget() { current = null; lastSaved = null; main.removeCallbacksAndMessages(null) }
+    internal fun forget() { current = null; lastSaved = null; main.removeCallbacksAndMessages(null); UmrahManualNotice.forget() }
 
     val CountMode.title get() = when (this) {
         CountMode.AUTO -> tr("يعدّ لحاله")

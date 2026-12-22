@@ -64,6 +64,24 @@ object DailyContent {
         }
     }
 
+    /** The counting widget's five of each (D238), in the approved design's order; only released ones. */
+    internal val widgetAdhkarIds = mapOf(
+        TimedAdhkar.MORNING to listOf("MORNING_H83", "MORNING_H86", "MORNING_H87", "MORNING_H98", "MORNING_H91"),
+        TimedAdhkar.EVENING to listOf("EVENING_H83", "EVENING_H86", "EVENING_H97", "EVENING_H98", "EVENING_H91"),
+    )
+
+    fun widgetAdhkar(adhkar: AdhkarCatalog?, verifiedQuran: Boolean): Map<TimedAdhkar, WidgetAdhkarList> = buildMap {
+        for ((timed, ids) in widgetAdhkarIds) {
+            val released = adhkar?.released(timed.section, verifiedQuran).orEmpty()
+            val items = ids.mapNotNull { id -> released.firstOrNull { it.id == id } }.mapNotNull { item ->
+                val words = item.segments.orEmpty().map { it.text ?: return@mapNotNull null }
+                val text = words.joinToString(" ") { DhikrPresentation.recitation(it, item.id, timed.section) }.trim()
+                if (text.isEmpty()) null else WidgetDhikr(item.id, text, item.repeatCount)
+            }
+            if (items.isNotEmpty()) put(timed, WidgetAdhkarList(items, released.size))
+        }
+    }
+
     private fun reference(verse: Verse, quran: QuranStore) = "${quran.surah(verse.key.surah)?.shownName.orEmpty()} ${verse.key.ayah}"
 
     /** Letters as a reader counts them: marks sit on their letter, and the ayah mark holds its number. */

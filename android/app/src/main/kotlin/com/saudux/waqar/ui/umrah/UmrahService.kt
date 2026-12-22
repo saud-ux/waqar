@@ -28,6 +28,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -44,6 +45,7 @@ import com.saudux.waqar.core.UmrahFix
 import com.saudux.waqar.core.UmrahProgress
 import com.saudux.waqar.core.UmrahReading
 import com.saudux.waqar.core.UmrahRun
+import com.saudux.waqar.core.UmrahStep
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import kotlin.math.sqrt
@@ -232,7 +234,7 @@ class UmrahService : Service(), SensorEventListener {
 
         @Volatile private var running = false
 
-        private fun createChannel(context: Context) {
+        internal fun createChannel(context: Context) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, tr("عدّ العمرة"), NotificationManager.IMPORTANCE_LOW).apply {
                     setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC; enableVibration(false)
@@ -274,21 +276,107 @@ class UmrahService : Service(), SensorEventListener {
             return builder.build()
         }
 
-        /** The card's own view, also drawn by the screenshot tests. */
+        /**
+         * The card's own view, also drawn by the screenshot tests. D238 «المسار»: the tawaf beside its round map, the
+         * sa'i over its track from Safa to Marwa; other steps keep the seven boxes.
+         */
         fun card(context: Context, run: UmrahRun, signal: Int): RemoteViews = RemoteViews(context.packageName, R.layout.umrah_lock).apply {
             val c = run.counter
             val asking = run.asking
+            val done = c?.done == true || run.progress.roundsComplete
+            val step = run.progress.step
+            val walked = if (done) 1.0 else c?.progress ?: 0.0
+            val mode = with(UmrahLive) { run.progress.mode.title }
             setViewVisibility(R.id.umrah_round, if (asking || run.lateStart) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.umrah_message, if (asking || run.lateStart) View.VISIBLE else View.GONE)
-            setTextViewText(R.id.umrah_step, run.progress.step.shortName)
+            setTextViewText(R.id.umrah_step, step.shortName)
             setTextViewText(R.id.umrah_signal, run.signalLine(signal))
-            setTextViewText(R.id.umrah_number, if (c?.done == true || run.progress.roundsComplete) "✓" else "${run.round}")
             setTextViewText(R.id.umrah_headline, run.headline())
-            setTextViewText(R.id.umrah_line, run.roundLine())
             setTextViewText(R.id.umrah_question, if (asking) run.question() else lateTitle())
             setTextViewText(R.id.umrah_detail, if (asking) run.questionDetail() else lateDetail())
-            setImageViewBitmap(R.id.umrah_boxes, boxes(context, c?.count ?: (run.progress.completedRounds ?: 0), c?.pending ?: 0,
-                if (c?.done == true) 0.0 else c?.progress ?: 0.0))
+            when (step) {
+                UmrahStep.TAWAF -> {
+                    setViewVisibility(R.id.umrah_map, View.VISIBLE)
+                    setImageViewBitmap(R.id.umrah_map, tawafMap(context, walked))
+                    setViewVisibility(R.id.umrah_boxes, View.GONE)
+                    setTextViewText(R.id.umrah_number, if (done) "✓" else tr("{} من 7", run.round))
+                    setTextViewTextSize(R.id.umrah_number, TypedValue.COMPLEX_UNIT_SP, if (done) 44f else 36f)
+                    setTextViewText(R.id.umrah_line, if (done) tr("بعدها ركعتان خلف المقام") else mode)
+                }
+                UmrahStep.SAI -> {
+                    setViewVisibility(R.id.umrah_map, View.GONE)
+                    setViewVisibility(R.id.umrah_boxes, View.VISIBLE)
+                    val counted = c?.count ?: run.progress.saiRounds
+                    setImageViewBitmap(R.id.umrah_boxes, saiTrack(context, counted % 2 == 0, if (done) 1.0 else walked, done))
+                    setTextViewText(R.id.umrah_number, if (done) "✓" else "${run.round}")
+                    setTextViewText(R.id.umrah_line, if (done) tr("باقي الحلق أو التقصير") else tr("{} · {}", run.roundLine(), mode))
+                }
+                else -> {
+                    setViewVisibility(R.id.umrah_map, View.GONE)
+                    setViewVisibility(R.id.umrah_boxes, View.VISIBLE)
+                    setTextViewText(R.id.umrah_number, if (done) "✓" else "${run.round}")
+                    setTextViewText(R.id.umrah_line, run.roundLine())
+                    setImageViewBitmap(R.id.umrah_boxes, boxes(context, c?.count ?: (run.progress.completedRounds ?: 0), c?.pending ?: 0,
+                        if (c?.done == true) 0.0 else c?.progress ?: 0.0))
+                }
+            }
+        }
+
+        /** The tawaf as seen from above: the round walked in gold from the Black Stone's line, the Kaaba in the middle. */
+        fun tawafMap(context: Context, walked: Double): Bitmap {
+            val density = context.resources.displayMetrics.density
+            val size = (72 * density).toInt()
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val c = size / 2f
+            val stroke = 7 * density
+            val r = c - stroke / 2 - density
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = stroke; paint.color = NIGHT_LINE
+            canvas.drawCircle(c, c, r, paint)
+            // Anticlockwise from the bottom, as the pilgrims walk.
+            val sweep = (360 * walked.coerceIn(0.0, 1.0)).toFloat()
+            paint.color = NIGHT_GOLD; paint.strokeCap = Paint.Cap.ROUND
+            if (sweep > 0) canvas.drawArc(RectF(c - r, c - r, c + r, c + r), 90f, -sweep, false, paint)
+            val angle = Math.toRadians(90.0 - sweep)
+            paint.style = Paint.Style.FILL; paint.color = NIGHT_TEXT
+            canvas.drawCircle(c + (r * kotlin.math.cos(angle)).toFloat(), c + (r * kotlin.math.sin(angle)).toFloat(), 4.5f * density, paint)
+            val k = 9 * density
+            canvas.save(); canvas.rotate(45f, c, c)
+            paint.color = 0xFF0B0F0C.toInt(); canvas.drawRect(c - k / 2, c - k / 2, c + k / 2, c + k / 2, paint)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 1.5f * density; paint.color = NIGHT_GOLD
+            canvas.drawRect(c - k / 2, c - k / 2, c + k / 2, c + k / 2, paint)
+            canvas.restore()
+            return bitmap
+        }
+
+        /** The sa'i's track: Safa at the start (the right in Arabic), Marwa at the end, and how far this round has come. */
+        fun saiTrack(context: Context, toMarwa: Boolean, walked: Double, done: Boolean): Bitmap {
+            val density = context.resources.displayMetrics.density
+            val w = (300 * density).toInt(); val h = (34 * density).toInt()
+            val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val rtl = Words.language.isRtl
+            val safa = if (rtl) w - 22 * density else 22 * density
+            val marwa = if (rtl) 22 * density else w - 22 * density
+            val y = 11 * density
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 4 * density; paint.strokeCap = Paint.Cap.ROUND; paint.color = NIGHT_LINE
+            canvas.drawLine(safa, y, marwa, y, paint)
+            val (from, to) = if (toMarwa) safa to marwa else marwa to safa
+            val at = from + (to - from) * walked.coerceIn(0.0, 1.0).toFloat()
+            paint.color = NIGHT_GOLD
+            if (at != from) canvas.drawLine(from, y, at, y, paint)
+            paint.style = Paint.Style.FILL
+            for (x in listOf(safa, marwa)) {
+                paint.color = 0xFF5C6B60.toInt()
+                canvas.drawArc(RectF(x - 12 * density, y - 9 * density, x + 12 * density, y + 9 * density), 180f, 180f, true, paint)
+            }
+            if (!done) { paint.color = NIGHT_TEXT; canvas.drawCircle(at, y, 5 * density, paint); paint.color = NIGHT_GOLD; canvas.drawCircle(at, y, 3 * density, paint) }
+            paint.color = 0xFFC9CDBE.toInt(); paint.textSize = 11 * density; paint.textAlign = Paint.Align.CENTER
+            canvas.drawText(tr("الصفا"), safa, h - 3 * density, paint)
+            canvas.drawText(tr("المروة"), marwa, h - 3 * density, paint)
+            return bitmap
         }
 
         /** The seven boxes as a picture: gold for counted, a gold ring for asked, and the round being walked filling up. */

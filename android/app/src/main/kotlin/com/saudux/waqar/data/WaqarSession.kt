@@ -524,6 +524,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
             adhkarReleased = library.adhkar.entries.any { it.mayPublish(verifiedQuran = false) },
             dailyTexts = quran?.let { DailyContent.widgetTexts(now, zone, it) }.orEmpty(),
             adhkarOpeners = DailyContent.adhkarOpeners(library.adhkar, verifiedQuran = quran != null),
+            widgetAdhkar = DailyContent.widgetAdhkar(library.adhkar, verifiedQuran = quran != null),
         )
         val old = WidgetSnapshot.parse(prefs.widgetSnapshot.value)
         if (old?.copy(savedAt = 0) != snapshot.copy(savedAt = 0)) prefs.widgetSnapshot.value = snapshot.toJson()
