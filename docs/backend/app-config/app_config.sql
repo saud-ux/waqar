@@ -1,7 +1,7 @@
 -- D240 (2026-12-22): the control panel, phase 1. A few settings the owner changes from the panel reach both
 -- apps (iPhone and Android) without an update or a TestFlight build.
 --
--- NOT APPLIED YET. Run once in the Supabase project «waqar» (oirphxkoynjmqwaloexa): SQL Editor → New query →
+-- APPLIED 2026-12-22 (migration d240_app_config) in the Supabase project «waqar» (oirphxkoynjmqwaloexa): SQL Editor → New query →
 -- paste → Run. It changes nothing that exists: it adds one table. It needs D186 run before it, for the function
 -- public.is_waqar_owner().
 --
