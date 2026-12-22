@@ -32,6 +32,8 @@ struct HomeScreen: View {
     @State private var revealFrames = WaqarFrameBox()
     /// D223: bumped when the owner's Home photos change, so the hero reads them again.
     @State private var ownersPhotoRevision = 0
+    /// D240: the control panel's order, hidden cards, switches and announcement; its defaults are Home as it was.
+    @ObservedObject private var panel = WaqarPanel.shared
 
     private typealias C = WaqarApprovedHomeColors
 
@@ -65,24 +67,27 @@ struct HomeScreen: View {
                     VStack(spacing: 12) {
                         prayerTimesStrip
                             .padding(.top, -38)
-                        if let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
+                        if panel.config.isOn(WaqarAppConfig.ramadanHomeCard),
+                           let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
                             RamadanHomeCard(day: ramadan.day)
                         }
                         quickActions
-                        Text(tr("يومك"))
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(C.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 6)
-                            .padding(.top, 4)
-                            .accessibilityAddTraits(.isHeader)
-                        // D113: on Fridays, a ready Friday card to send («ب٢»).
-                        if isFriday {
-                            WaqarFridayHomeCard(dayIndex: WaqarDailyContent.dayIndex(session.clock, timeZone: timeZone))
+                        if !panel.config.homeSections.isEmpty || panel.announcement != nil {
+                            Text(tr("يومك"))
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(C.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 6)
+                                .padding(.top, 4)
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        readingCard
-                        dailyProgress
-                        dailyVerseCard
+                        if let notice = panel.announcement {
+                            announcementCard(notice)
+                        }
+                        // D240: the cards in the control panel's order, without the hidden ones.
+                        ForEach(panel.config.homeSections, id: \.self) { section in
+                            yourDaySection(section)
+                        }
                     }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 18)
@@ -125,6 +130,8 @@ struct HomeScreen: View {
         .accessibilityIdentifier("home.approvedDesign")
         // D223: the owner's Home photo for each look, from the feedback page.
         .task { if await WaqarRemoteHomePhotos.refresh() { ownersPhotoRevision += 1 } }
+        // D240: the control panel's settings (at most once every ten minutes).
+        .task { await panel.refresh() }
     }
 
     // MARK: - Hero: city and date in the corner, the next prayer and its countdown on the sky
@@ -651,6 +658,89 @@ struct HomeScreen: View {
 
     // MARK: - «يومك»: continue reading, then daily adhkar and the khatma
 
+    /// One «يومك» card by its control panel id (D240); in the app's own order these are the cards Home always had.
+    @ViewBuilder private func yourDaySection(_ section: String) -> some View {
+        switch section {
+        case "friday":
+            // D113: on Fridays, a ready Friday card to send («ب٢»).
+            if isFriday {
+                WaqarFridayHomeCard(dayIndex: WaqarDailyContent.dayIndex(session.clock, timeZone: timeZone))
+            }
+        case "reading":
+            readingCard
+        case "progress":
+            dailyProgress
+        case "verse":
+            dailyVerseCard
+        default:
+            EmptyView()
+        }
+    }
+
+    /// D240: the owner's announcement from the control panel, at the top of «يومك», in the card style of Home. Its
+    /// words show as the owner wrote them; × closes it on this phone for good, and a new id shows again.
+    private func announcementCard(_ notice: WaqarAnnouncement) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "megaphone.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(Color.white)
+                .frame(width: 40, height: 40)
+                .background(LinearGradient(colors: [Color(hex: 0xD6A954), Color(hex: 0xA5742C)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing),
+                            in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                if !notice.title.isEmpty {
+                    Text(verbatim: notice.title)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(C.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !notice.body.isEmpty {
+                    Text(verbatim: notice.body)
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(C.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let link = notice.link {
+                    Link(destination: link) {
+                        Label(tr("افتح الرابط"), systemImage: "arrow.up.forward")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(C.forest)
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(C.forest.opacity(0.1), in: Capsule())
+                    }
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("home.announcement.link")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 1)
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { panel.dismiss(notice) }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(C.muted)
+                    .frame(width: 40, height: 40)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("إغلاق"))
+            .accessibilityIdentifier("home.announcement.close")
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.announcement")
+    }
+
     private var readingCard: some View {
         // D220: the page reading stopped at, drawn small as in the mushaf, the surah, and the play
         // button opposite it.
@@ -862,11 +952,14 @@ struct HomeScreen: View {
                     Text(verbatim: tr("{} • الآية {}", library.surahTitle(verse.surah), verse.ayah))
                         .font(.system(size: 11))
                     Spacer(minLength: 4)
-                    Button { router.openShare(.ayah) } label: {
-                        verseCardPill(tr("مشاركة"), symbol: "square.and.arrow.up")
+                    // D240: the control panel can hide «مشاركة»; «اقرأ في المصحف» stays.
+                    if panel.config.isOn(WaqarAppConfig.verseShare) {
+                        Button { router.openShare(.ayah) } label: {
+                            verseCardPill(tr("مشاركة"), symbol: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.dailyVerse.share")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("home.dailyVerse.share")
                     Button(action: openDailyVerse) {
                         verseCardPill(tr("اقرأ في المصحف"), symbol: "book")
                     }

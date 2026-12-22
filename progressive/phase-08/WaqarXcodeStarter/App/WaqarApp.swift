@@ -15,6 +15,9 @@ struct WaqarApp: App {
     @StateObject private var listening = WaqarListening()
     /// D215: the language on screen.
     @StateObject private var languages = WaqarLanguages.shared
+    /// D240: the control panel's settings: the last good answer kept on the phone (the owner's words included) or
+    /// the app's own, asked for again in the background when the app opens.
+    @StateObject private var panel = WaqarPanel.shared
     @Environment(\.scenePhase) private var scenePhase
     /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
@@ -49,10 +52,15 @@ struct WaqarApp: App {
                     // D184: a phone that has sent notes keeps its reply notification address current.
                     WaqarMyFeedback.shared.registerPushAtLaunch()
                 }
+                .task { await panel.refresh() }
         }
         .onChange(of: languages.current) { _, _ in session.languageChanged() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { session.refreshWhenOpened() }
+            if phase == .active {
+                session.refreshWhenOpened()
+                // D240: at most once every ten minutes.
+                Task { await panel.refresh() }
+            }
         }
     }
 }

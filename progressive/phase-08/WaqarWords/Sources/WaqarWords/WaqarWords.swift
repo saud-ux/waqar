@@ -40,6 +40,8 @@ public enum WaqarWords {
         let lock = NSLock()
         var language = WaqarLanguage.arabic
         var table: [String: String] = [:]
+        /// D240: the owner's words from the control panel, by language code.
+        var panelWords: [String: [String: String]] = [:]
     }
     private static let chosen = Chosen()
 
@@ -57,6 +59,36 @@ public enum WaqarWords {
         read { $0.language = language; $0.table = table }
     }
 
+    /// D240: the owner's words from the control panel, by language code («ar», «en»), each by its Arabic key.
+    /// They come before the language's own file. Only words that `accepts` lets through are kept.
+    public static func usePanelWords(_ words: [String: [String: String]]) {
+        var kept: [String: [String: String]] = [:]
+        for (code, table) in words {
+            let accepted = table.filter { accepts(key: $0.key, word: $0.value) }
+            if !accepted.isEmpty { kept[code] = accepted }
+        }
+        read { $0.panelWords = kept }
+    }
+
+    /// Never a surah name, never empty or long, and the same number of `{}` places as the app's own word.
+    public static func accepts(key: String, word: String) -> Bool {
+        !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !key.hasPrefix("surah.")
+            && !word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && word.count <= 300
+            && slotCount(key) == slotCount(word)
+    }
+
+    /// How many places a word has, `{}` or `{2}`, read as `fill` reads them.
+    static func slotCount(_ pattern: String) -> Int {
+        var count = 0
+        var rest = Substring(pattern)
+        while let open = rest.firstIndex(of: "{"), let close = rest[open...].firstIndex(of: "}") {
+            let inside = rest[rest.index(after: open)..<close]
+            if inside.isEmpty || Int(inside) != nil { count += 1 }
+            rest = rest[rest.index(after: close)...]
+        }
+        return count
+    }
+
     /// The language with its words from `bundle`. A missing or broken file keeps Arabic.
     @discardableResult
     public static func use(_ language: WaqarLanguage, from bundle: Bundle) -> Bool {
@@ -70,7 +102,7 @@ public enum WaqarWords {
 
     /// A word that means two things says which after a bar: «ساعة|عدّاد» is an hour on the countdown.
     static func of(_ arabic: String) -> String {
-        if let found = read({ $0.table[arabic] }) { return found }
+        if let found = read({ $0.panelWords[$0.language.code]?[arabic] ?? $0.table[arabic] }) { return found }
         guard let bar = arabic.firstIndex(of: "|") else { return arabic }
         return String(arabic[..<bar])
     }

@@ -20,6 +20,8 @@ struct MoreScreen: View {
     /// D206: saved in the App Group, where the widget extension reads it.
     @AppStorage(WaqarLockWidgetTextSize.storageKey, store: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
     private var lockWidgetTextSize = WaqarLockWidgetTextSize.standard.rawValue
+    /// D240: the control panel can hide the «بطاقات للمشاركة» row.
+    @ObservedObject private var panel = WaqarPanel.shared
     private typealias P = WaqarHorizonPalette
 
     var body: some View {
@@ -216,26 +218,33 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
-    /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates.
-    private var shareCardsCard: some View {
-        VStack(spacing: 0) {
-            NavigationLink { WaqarShareScreen() } label: {
-                row(tr("بطاقات للمشاركة"), detail: tr("آية أو دعاء أو ذكر بصورة للستوري"), symbol: "square.and.arrow.up.fill",
-                    top: 0xE0858A, bottom: 0xB04E63)
-            }
-            .accessibilityIdentifier("more.shareCards")
-            // D187: the seven adhkar cards for Apple Wallet, where this phone can add passes.
-            if PKAddPassesViewController.canAddPasses() {
-                divider
-                NavigationLink { WaqarWalletCardsScreen() } label: {
-                    row(tr("بطاقات المحفظة"), detail: tr("أذكار على بطاقات في Apple Wallet"), symbol: "wallet.pass.fill",
-                        top: 0x2F7A66, bottom: 0x0A5D4D)
+    /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates. D240: the control panel can
+    /// hide that row (the share page still opens from Home and the Friday reminder); with nothing left, no card.
+    @ViewBuilder private var shareCardsCard: some View {
+        let sharing = panel.config.isOn(WaqarAppConfig.moreShareCards)
+        let wallet = PKAddPassesViewController.canAddPasses()
+        if sharing || wallet {
+            VStack(spacing: 0) {
+                if sharing {
+                    NavigationLink { WaqarShareScreen() } label: {
+                        row(tr("بطاقات للمشاركة"), detail: tr("آية أو دعاء أو ذكر بصورة للستوري"), symbol: "square.and.arrow.up.fill",
+                            top: 0xE0858A, bottom: 0xB04E63)
+                    }
+                    .accessibilityIdentifier("more.shareCards")
                 }
-                .accessibilityIdentifier("more.walletCards")
+                // D187: the seven adhkar cards for Apple Wallet, where this phone can add passes.
+                if wallet {
+                    if sharing { divider }
+                    NavigationLink { WaqarWalletCardsScreen() } label: {
+                        row(tr("بطاقات المحفظة"), detail: tr("أذكار على بطاقات في Apple Wallet"), symbol: "wallet.pass.fill",
+                            top: 0x2F7A66, bottom: 0x0A5D4D)
+                    }
+                    .accessibilityIdentifier("more.walletCards")
+                }
             }
+            .buttonStyle(.plain)
+            .waqarHorizonCard(radius: 22)
         }
-        .buttonStyle(.plain)
-        .waqarHorizonCard(radius: 22)
     }
 
     private var appGroup: some View {
