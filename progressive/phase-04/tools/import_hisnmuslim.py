@@ -196,6 +196,11 @@ SPLIT_PHRASES = {
     ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
 }
 
+# D232: diacritic errors in the snapshot's own text, corrected on import (the raw checksummed
+# snapshot stays as downloaded). «نَبَيِّنَا» in the salawat of the morning and evening adhkar
+# (Hisn 98) must be «نَبِيِّنَا»; the hisnmuslim.com text itself has the error.
+TEXT_FIXES = {"\u0646\u064e\u0628\u064e\u064a\u0651\u0650\u0646\u064e\u0627": "\u0646\u064e\u0628\u0650\u064a\u0651\u0650\u0646\u064e\u0627"}  # نَبَيِّنَا → نَبِيِّنَا, letters as the snapshot orders them
+
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
 QURAN_KEPT_AS_TEXT = {
     (110, "الم"): "surah name reference («يقرأ الم تنزيل السجدة»), not a recited passage",
@@ -282,8 +287,11 @@ def segments_for(item, surahs, problems):
     segments = []
     for index, part in enumerate(parts):
         if index % 2 == 0:
-            if clean(part):
-                segments.append({"text": clean(part)})
+            text = clean(part)
+            for wrong, right in TEXT_FIXES.items():
+                text = text.replace(wrong, right)
+            if text:
+                segments.append({"text": text})
             continue
         key = (item["ID"], clean(part))
         if key in QURAN_KEPT_AS_TEXT:
