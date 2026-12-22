@@ -210,7 +210,7 @@ struct QuranReaderView: View {
             WaqarMushafPageView(pages: pages, leaf: shown, focus: isCurrent ? focus : nil,
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
-            pageHead(shown.page)
+            pageHead(shown.page, current: isCurrent)
         }
         .frame(width: pages.width, height: pages.height)
         .onAppear {
@@ -224,7 +224,7 @@ struct QuranReaderView: View {
     }
 
     /// The line above the page: the surah and the juz, as in a printed mushaf. A tap on it shows the controls.
-    private func pageHead(_ page: Int) -> some View {
+    private func pageHead(_ page: Int, current: Bool) -> some View {
         let names = surahNames(library.page(page))
         let juz = WaqarArabic.digits(library.juz(forPage: page))
         return HStack(spacing: 12) {
@@ -242,7 +242,9 @@ struct QuranReaderView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityLabel(tr("الصفحة {} · الجزء {}", WaqarArabic.digits(page), juz) + tr("، ") + names.joined(separator: tr(" و")))
-                .accessibilityIdentifier("reader.pageLabel")
+                // Only the page being read carries the name: while a page turns, both lines are on screen.
+                .accessibilityIdentifier(current ? "reader.pageLabel" : "reader.pageLabel.leaving")
+                .accessibilityHidden(!current)
         }
         .padding(.horizontal, 20)
         .frame(height: WaqarMushafPages.band)
