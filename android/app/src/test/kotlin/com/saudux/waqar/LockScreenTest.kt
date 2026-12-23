@@ -11,6 +11,7 @@ import android.location.LocationManager
 import android.os.Looper
 import android.service.quicksettings.TileService
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -253,7 +254,8 @@ class LockScreenTest : Shots() {
 
     @Test @Config(qualifiers = TALL) fun withoutThePermissionTheSwitchSaysSo() {
         shot("lock-switch-needs-permission") { NotificationSettingsScreen() }
-        compose.onNodeWithText("يحتاج إذن الإشعارات").assertExists()
+        // D245: the Ramadan countdown row under it says the same, so look in the lock notice's own row.
+        compose.onNodeWithTag("notifications.lockNotice").assert(hasText("يحتاج إذن الإشعارات", substring = true))
         again("lock-switch-needs-permission")
     }
 

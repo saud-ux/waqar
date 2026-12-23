@@ -562,11 +562,14 @@ private val crescentGlow = PathParser().parsePathString("M-34 -132A137 137 0 1 1
  * in every language.
  */
 private fun DrawScope.horizon() {
-    crescent(Offset(78.dp.toPx(), 70.dp.toPx()), 0.27f * density)
-    withTransform({ scale(size.width / 390, density, Offset.Zero) }) { drawPath(farDunes, hex(0x15204A)) }
+    // Read here, not inside withTransform, whose block has its own receiver.
+    val d = density
+    val shift = size.width - 390.dp.toPx()
+    crescent(Offset(78.dp.toPx(), 70.dp.toPx()), 0.27f * d)
+    withTransform({ scale(size.width / 390, d, Offset.Zero) }) { drawPath(farDunes, hex(0x15204A)) }
     withTransform({
-        translate(left = size.width - 390.dp.toPx())
-        scale(density, density, Offset.Zero)
+        translate(left = shift)
+        scale(d, d, Offset.Zero)
     }) {
         val ink = hex(0x0E1636)
         // The mosque: its hall, dome and crescent finial.
@@ -583,7 +586,7 @@ private fun DrawScope.horizon() {
         drawRect(ink, Offset(200f, 280f), Size(30f, 22f))
         drawPath(houseDome, ink)
     }
-    withTransform({ scale(size.width / 390, density, Offset.Zero) }) { drawPath(nearDunes, Night.navy) }
+    withTransform({ scale(size.width / 390, d, Offset.Zero) }) { drawPath(nearDunes, Night.navy) }
 }
 
 private val farDunes = PathParser().parsePathString("M0 262Q70 236 150 254T300 246T390 252V330H0z").toPath()
