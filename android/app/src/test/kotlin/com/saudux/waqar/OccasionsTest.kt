@@ -225,7 +225,7 @@ class OccasionsTest : Shots() {
         val year = today.year
         app.prefs.ramadanLog.value = (1..10).fold(RamadanLog()) { log, day -> log.toggleWird(year, day) }.toJson()
         shot("ramadan-fasting") { RamadanScreen(previewDay = 12) }
-        compose.onNodeWithText("يبقى على الإفطار").assertIsDisplayed()
+        compose.onNodeWithText("تبقى على الإفطار").assertIsDisplayed()
         compose.onNodeWithText("متأخر 40 صفحة عن الخطة").assertIsDisplayed()
 
         val key = app.session.todayKey
@@ -265,7 +265,7 @@ class OccasionsTest : Shots() {
     @Test fun ramadanAtNight() {
         goWhereItIs(21)
         shot("ramadan-night") { RamadanScreen(previewDay = 1) }
-        compose.onNodeWithText("يبقى على أذان الفجر (نهاية السحور)").assertIsDisplayed()
+        compose.onNodeWithText("تبقى على أذان الفجر").assertIsDisplayed()
         compose.onNodeWithText("دعاء الإفطار", useUnmergedTree = true).performScrollTo()
         again("ramadan-night-scrolled")
     }

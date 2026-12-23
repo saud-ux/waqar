@@ -29,8 +29,8 @@ enum WaqarRamadan {
         }
         var countdownLabel: String {
             switch kind {
-            case .fasting: return tr("يبقى على الإفطار")
-            case .suhoor, .afterIftar: return tr("يبقى على أذان الفجر (نهاية السحور)")
+            case .fasting: return tr("تبقى على الإفطار")
+            case .suhoor, .afterIftar: return tr("تبقى على أذان الفجر")
             }
         }
     }

@@ -2,12 +2,16 @@ package com.saudux.waqar.ui.ramadan
 
 import android.graphics.BlurMaskFilter
 import android.graphics.Paint
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,16 +22,18 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -40,19 +46,27 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -60,7 +74,9 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,6 +85,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -77,9 +94,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.HapticFeedbackConstantsCompat
@@ -101,6 +122,7 @@ import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.calendar.brandNumbers
 import com.saudux.waqar.ui.fromReadingSide
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.home.rememberReducedMotion
 import com.saudux.waqar.ui.prayer.prayerEmptyMessage
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -141,10 +163,12 @@ internal fun rememberNow(): State<Instant> = produceState(Instant.now()) {
 }
 
 /**
- * «رمضان» (D30, D89, D226): before the month a large waxing crescent holds the days left; during it
- * the crescent becomes a ring round the fast's countdown that fills from Fajr to Maghrib, over the five
- * prayers and the day's three tiles; then the khatma plan and the iftar dua. [previewDay] shows a
- * chosen Ramadan day, for tests and pictures only.
+ * «رمضان» (D30, D89, D226): before the month «الأفق» (app-designs/98, option ج): a small crescent over
+ * a mosque and dunes holds the days left, with the hours, minutes and seconds rolling in three tiles;
+ * the sky and its stars stay still behind a clear title bar, and the page fades out under the title.
+ * During the month the crescent becomes a ring round the fast's countdown that fills from Fajr to
+ * Maghrib, over the five prayers and the day's three tiles; then the khatma plan and the iftar dua.
+ * [previewDay] shows a chosen Ramadan day, for tests and pictures only.
  */
 @Composable
 fun RamadanScreen(previewDay: Int? = null) {
@@ -152,18 +176,23 @@ fun RamadanScreen(previewDay: Int? = null) {
     val session = app.session
     val today = HijriCalendar.today(maxOf(session.clock, Instant.now()), session.zone)
     val day = previewDay ?: today.day.takeIf { today.month == 9 }
+    val before = day == null
     val scroll = rememberScrollState()
-    val barShade by animateFloatAsState(if (scroll.value > 0) 0.96f else 0f, label = "bar")
+    val barShade by animateFloatAsState(if (!before && scroll.value > 0) 0.96f else 0f, label = "bar")
     val twinkle by rememberInfiniteTransition(label = "stars").animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing)), label = "twinkle")
     LightStatusBar()
-    Box(Modifier.fillMaxSize().drawBehind { nightSky() }) {
+    // Before the month the stars stay still from the top of the screen; during it they scroll with the page.
+    Box(Modifier.fillMaxSize().drawBehind { nightSky(); if (before) stars(twinkle) }) {
         Scaffold(
             containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0),
             topBar = { WaqarTopBar(tr("رمضان"), Modifier.drawBehind { drawRect(Night.sky, alpha = barShade) }, tint = Night.cream) },
         ) { inner ->
+            val top = inner.calculateTopPadding()
             Column(
-                Modifier.fillMaxSize().verticalScroll(scroll).drawBehind { stars(twinkle) }
-                    .padding(top = inner.calculateTopPadding() + 4.dp, start = 16.dp, end = 16.dp, bottom = 40.dp),
+                if (before) Modifier.fillMaxSize().padding(top = top).fadeUnderTitle(scroll).verticalScroll(scroll)
+                    .padding(top = 4.dp, start = 16.dp, end = 16.dp, bottom = 40.dp)
+                else Modifier.fillMaxSize().verticalScroll(scroll).drawBehind { stars(twinkle) }
+                    .padding(top = top + 4.dp, start = 16.dp, end = 16.dp, bottom = 40.dp),
                 Arrangement.spacedBy(14.dp),
             ) {
                 if (day != null) {
@@ -178,7 +207,7 @@ fun RamadanScreen(previewDay: Int? = null) {
     }
 }
 
-// Before Ramadan: the crescent holds the count
+// Before Ramadan: «الأفق», the count over the horizon
 
 @Composable
 private fun BeforeHero(zone: ZoneId) {
@@ -187,31 +216,140 @@ private fun BeforeHero(zone: ZoneId) {
     val (start, days) = remember(date, zone) { Ramadan.untilRamadan(now, zone) }
     val left = (start.date.atStartOfDay(zone).toEpochSecond() - now.epochSecond).coerceAtLeast(0)
     val wholeDays = (left / 86_400).toInt()
-    // The count sits in the crescent's hollow, so it does not grow with the phone's text size.
-    val fixed = with(LocalDensity.current) { 1.dp.toSp().value }
-    Box(
-        Modifier.fillMaxWidth().height(302.dp).clearAndSetSemantics { contentDescription = tr("رمضان {}", HijriCalendar.distance(days)) },
-        Alignment.Center,
+    val still = rememberReducedMotion()
+    // The count and its tiles sit on a drawn scene, so they do not grow with the phone's text size.
+    val density = LocalDensity.current
+    val fixed = with(density) { 1.dp.toSp().value }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // From one edge of the phone to the other, under the count.
+        Box(
+            Modifier.bleed(16.dp).height(330.dp).clipToBounds().clearAndSetSemantics { contentDescription = tr("رمضان {}", HijriCalendar.distance(days)) },
+            Alignment.TopCenter,
+        ) {
+            Spacer(Modifier.matchParentSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawBehind {
+                horizon()
+                // The scene fades into the sky at its foot.
+                drawRect(Brush.verticalGradient(0.82f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            })
+            if (!still) ShootingStar(Modifier.matchParentSize())
+            Column(Modifier.padding(top = 58.dp).widthIn(max = 260.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
+                Text(tr("باقي على رمضان"), style = Type.subheadline.copy(fontSize = (15 * fixed).sp, fontWeight = FontWeight.Medium), color = Night.soft,
+                    textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, (15 * fixed).sp, 0.5.sp))
+                // The face's tall line box would push the words apart: the digits keep a 108 dp slot.
+                Text("$wholeDays", Modifier.layout { measurable, constraints ->
+                    val number = measurable.measure(constraints)
+                    val slot = 108.dp.roundToPx()
+                    layout(number.width, slot) { number.place(0, (slot - number.height) / 2) }
+                }, style = brandNumbers(104, FontWeight.Bold).copy(fontSize = (104 * fixed).sp, lineHeight = (104 * fixed).sp,
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                    shadow = Shadow(Night.gold.copy(alpha = 0.35f), Offset.Zero, with(density) { 17.dp.toPx() })), color = Night.gold, maxLines = 1)
+                Text(countWord(wholeDays, "يوم", "يومان", "أيام", "يومًا"), style = Type.title2.bold().copy(fontSize = (22 * fixed).sp), color = Night.cream, maxLines = 1)
+            }
+        }
+        // The hours, minutes and seconds as a clock reads them, from the left. They change every
+        // second, so a screen reader gets the days above instead.
+        val (h, m, s) = Triple((left / 3_600 % 24).toInt(), (left / 60 % 60).toInt(), (left % 60).toInt())
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(Modifier.fillMaxWidth().offset(y = (-4).dp).clearAndSetSemantics {}, Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                ClockTile(h, countWord(h, "ساعة", "ساعتان", "ساعات", "ساعة"), fixed, still)
+                ClockTile(m, countWord(m, "دقيقة", "دقيقتان", "دقائق", "دقيقة"), fixed, still)
+                ClockTile(s, countWord(s, "ثانية", "ثانيتان", "ثوانٍ", "ثانية"), fixed, still)
+            }
+        }
+        Text(tr("رمضان {} هـ · يبدأ {}", start.year, start.gregorianText), Modifier.padding(top = 8.dp),
+            style = Type.subheadline.copy(fontSize = 14.sp), color = Night.soft, textAlign = TextAlign.Center)
+    }
+}
+
+/** A tile of the count: two rolling digits over the word for them. */
+@Composable
+private fun ClockTile(value: Int, word: String, fixed: Float, still: Boolean) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.width(96.dp).background(Color.White.copy(alpha = 0.07f), shape).border(1.dp, Night.gold.copy(alpha = 0.22f), shape)
+            .padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 8.dp),
+        Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.size(302.dp).drawBehind { crescent() })
-        Column(Modifier.absoluteOffset(x = (-13).dp).widthIn(max = 170.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(tr("باقي على رمضان"), style = Type.subheadline.copy(fontSize = (15 * fixed).sp), color = Night.soft, textAlign = TextAlign.Center, maxLines = 1,
-                autoSize = TextAutoSize.StepBased(9.sp, (15 * fixed).sp, 0.5.sp))
-            // The face's tall line box would push the words onto the horns: the digits keep a 96 dp slot.
-            Text("$wholeDays", Modifier.layout { measurable, constraints ->
-                val number = measurable.measure(constraints)
-                val slot = 96.dp.roundToPx()
-                layout(number.width, slot) { number.place(0, (slot - number.height) / 2) }
-            }, style = brandNumbers(92, FontWeight.Bold).copy(fontSize = (92 * fixed).sp, lineHeight = (92 * fixed).sp,
-                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)), color = Night.gold, maxLines = 1)
-            Text(countWord(wholeDays, "يوم", "يومان", "أيام", "يومًا"), style = Type.title2.bold().copy(fontSize = (22 * fixed).sp), color = Night.cream, maxLines = 1)
+        RollingDigits(value, places = 2, size = 34, fixed = fixed, still = still)
+        Text(word, style = Type.footnote.copy(fontSize = (13 * fixed).sp), color = Night.soft, maxLines = 1,
+            autoSize = TextAutoSize.StepBased(7.sp, (13 * fixed).sp, 0.5.sp))
+    }
+}
+
+/**
+ * Digits that roll to their new value like the wheels of a counter (app-designs/98 «الأفق»), padded with
+ * zeros to [places]; with the phone's animations off ([still]) they simply change.
+ */
+@Composable
+private fun RollingDigits(value: Int, places: Int, size: Int, fixed: Float, still: Boolean) {
+    val style = brandNumbers(size, FontWeight.Bold).copy(fontSize = (size * fixed).sp, lineHeight = (size * fixed).sp,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both))
+    val cell = (size * 1.2f).roundToInt().dp
+    Row {
+        value.coerceAtLeast(0).toString().padStart(places, '0').forEachIndexed { index, digit ->
+            key(index) { Wheel(digit.digitToInt(), cell, style, still) }
         }
     }
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
-        // It changes every second; a screen reader gets the days above instead.
-        Text(clockLine(left), Modifier.clearAndSetSemantics {}, style = Type.subheadline.copy(fontFeatureSettings = "tnum"), color = Night.soft, textAlign = TextAlign.Center)
-        Text(tr("رمضان {} هـ · يبدأ {}", start.year, start.gregorianText), style = Type.subheadline.copy(fontSize = 14.sp), color = Night.soft, textAlign = TextAlign.Center)
+}
+
+/** One wheel: 0 to 9 in a column, showing [digit] through a window one [cell] high. */
+@Composable
+private fun Wheel(digit: Int, cell: Dp, style: TextStyle, still: Boolean) {
+    val turn by animateFloatAsState(digit.toFloat(), if (still) snap<Float>() else tween<Float>(550, easing = CubicBezierEasing(0.3f, 0.8f, 0.25f, 1f)), label = "wheel")
+    Box(Modifier.height(cell).clipToBounds()) {
+        Column(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset { IntOffset(0, -(turn * cell.toPx()).roundToInt()) }) {
+            for (face in 0..9) Box(Modifier.height(cell), Alignment.Center) { Text("$face", style = style, color = Night.cream, maxLines = 1) }
+        }
     }
+}
+
+/**
+ * The design's shooting star: a 90 dp streak turned 18° up towards the right, which crosses 160 dp to the
+ * left and 52 dp down in 1.1 seconds, half a second after the page opens and then every seven seconds.
+ */
+@Composable
+private fun ShootingStar(modifier: Modifier) {
+    val flight = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(500)
+        while (true) {
+            flight.snapTo(0f)
+            flight.animateTo(1f, tween(1_100, easing = LinearEasing))
+            delay(7_000 - 1_100)
+        }
+    }
+    Spacer(modifier.drawBehind {
+        val t = flight.value
+        if (t <= 0f || t >= 1f) return@drawBehind
+        val travel = cssEaseOut.transform(t)
+        val opacity = if (t < 0.15f) cssEaseOut.transform(t / 0.15f) else 1f - cssEaseOut.transform((t - 0.15f) / 0.85f)
+        val centre = Offset(size.width - 85.dp.toPx() - 160.dp.toPx() * travel, 41.dp.toPx() + 52.dp.toPx() * travel)
+        val half = 45.dp.toPx()
+        rotate(-18f, centre) {
+            drawRoundRect(Brush.horizontalGradient(listOf(Night.cream.copy(alpha = 0f), Night.cream), centre.x - half, centre.x + half),
+                Offset(centre.x - half, centre.y - 1.dp.toPx()), Size(half * 2, 2.dp.toPx()), CornerRadius(1.dp.toPx()), alpha = opacity)
+        }
+    })
+}
+
+/** CSS «ease-out», as in the design. */
+private val cssEaseOut = CubicBezierEasing(0f, 0f, 0.58f, 1f)
+
+/** Wider than the page's margins by [margin] on each side: from one edge of the phone to the other. */
+private fun Modifier.bleed(margin: Dp) = layout { measurable, constraints ->
+    val extra = (margin * 2).roundToPx()
+    val wide = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+}
+
+/**
+ * Before the month the page stops where the title bar ends, and once it has moved up its top fades out
+ * over 22 dp instead of going under the title (app-designs/98).
+ */
+private fun Modifier.fadeUnderTitle(scroll: ScrollState) = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+    drawContent()
+    if (scroll.value > 2.dp.toPx()) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = 22.dp.toPx()), blendMode = BlendMode.DstIn)
 }
 
 /** «4 ساعات · 58 دقيقة · 17 ثانية». */
@@ -417,11 +555,51 @@ private fun Modifier.nightCard(): Modifier {
 private val crescentShape = PathParser().parsePathString("M-34 -132A136 136 0 1 1 -34 132A143 143 0 0 0 -34 -132z").toPath()
 private val crescentGlow = PathParser().parsePathString("M-34 -132A137 137 0 1 1 -34 132A146 146 0 0 0 -34 -132z").toPath()
 
-/** A large waxing crescent turned 30°, with a soft glow (no glow before Android 9, which cannot blur a path). */
-private fun DrawScope.crescent() {
-    val unit = size.width / 300
+/**
+ * «الأفق» (app-designs/98, option ج) on the design's 390 × 330 dp scene: the crescent small at the top
+ * left, the far dunes, a mosque with its minaret on the right, kept at its distance from the right edge
+ * on any phone, then the near dunes over their foot. The dunes stretch with the phone. Drawn the same
+ * in every language.
+ */
+private fun DrawScope.horizon() {
+    crescent(Offset(78.dp.toPx(), 70.dp.toPx()), 0.27f * density)
+    withTransform({ scale(size.width / 390, density, Offset.Zero) }) { drawPath(farDunes, hex(0x15204A)) }
     withTransform({
-        translate(center.x, center.y)
+        translate(left = size.width - 390.dp.toPx())
+        scale(density, density, Offset.Zero)
+    }) {
+        val ink = hex(0x0E1636)
+        // The mosque: its hall, dome and crescent finial.
+        drawRect(ink, Offset(226f, 262f), Size(96f, 40f))
+        drawPath(mosqueDome, ink)
+        drawRoundRect(ink, Offset(271f, 214f), Size(6f, 12f), CornerRadius(3f))
+        drawPath(finial, ink)
+        // The minaret: its shaft, balcony, spire and the light on top.
+        drawRect(ink, Offset(334f, 180f), Size(14f, 122f))
+        drawRoundRect(ink, Offset(330f, 214f), Size(22f, 5f), CornerRadius(2f))
+        drawPath(spire, ink)
+        drawCircle(ink, 2.5f, Offset(341f, 154f))
+        // A small domed house beside it.
+        drawRect(ink, Offset(200f, 280f), Size(30f, 22f))
+        drawPath(houseDome, ink)
+    }
+    withTransform({ scale(size.width / 390, density, Offset.Zero) }) { drawPath(nearDunes, Night.navy) }
+}
+
+private val farDunes = PathParser().parsePathString("M0 262Q70 236 150 254T300 246T390 252V330H0z").toPath()
+private val nearDunes = PathParser().parsePathString("M0 290Q90 266 190 286T390 280V330H0z").toPath()
+private val mosqueDome = PathParser().parsePathString("M236 262a38 38 0 0 1 76 0z").toPath()
+private val finial = PathParser().parsePathString("M274 208l3 6h-6z").toPath()
+private val spire = PathParser().parsePathString("M334 180l7-22 7 22z").toPath()
+private val houseDome = PathParser().parsePathString("M200 280a15 15 0 0 1 30 0z").toPath()
+
+/**
+ * The waxing crescent turned 30° round [centre], [unit] pixels to a unit of its 300 grid, with a soft glow
+ * (no glow before Android 9, which cannot blur a path).
+ */
+private fun DrawScope.crescent(centre: Offset, unit: Float) {
+    withTransform({
+        translate(centre.x, centre.y)
         scale(unit, unit, Offset.Zero)
         rotate(30f, Offset.Zero)
     }) {

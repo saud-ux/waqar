@@ -4,21 +4,27 @@ import WaqarPresentationCore
 import WaqarWords
 
 /// «رمضان» from «المزيد» (D30), in the night look of D89 and the design the owner approved for D226,
-/// «الهلال يحضن العدّاد» (app-designs/43-ramadan.html, design 1). Before the month a large waxing
-/// crescent holds the days left; during it the crescent becomes a ring round the fast's countdown
-/// that fills from Fajr to Maghrib, over the five prayers (suhoor and iftar marked) and the day's three
-/// tiles. Then the khatma plan with today's wird, and the iftar supplication.
+/// «الهلال يحضن العدّاد» (app-designs/43-ramadan.html, design 1). Before the month, «الأفق»
+/// (app-designs/98, option ج): a small crescent over a mosque and dunes holds the days left, with the
+/// hours, minutes and seconds rolling in three tiles; the sky and its stars stay still behind a clear
+/// title bar, and the page fades out under the title. During the month the crescent becomes a ring
+/// round the fast's countdown that fills from Fajr to Maghrib, over the five prayers (suhoor and iftar
+/// marked) and the day's three tiles. Then the khatma plan with today's wird, and the iftar supplication.
 struct RamadanScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @ObservedObject private var store = WaqarRamadanStore.shared
+    /// The page has moved up, so its top fades out under the title (before the month).
+    @State private var scrolled = false
     private typealias N = WaqarRamadanNightTheme
+    private static let scrollSpace = "ramadan.scroll"
 
     private var timeZone: TimeZone { session.currentTimeZone }
 
     var body: some View {
+        let ramadan = WaqarRamadan.day(now: .now, timeZone: timeZone)
+        let before = ramadan == nil
         ScrollView {
             VStack(spacing: 14) {
-                let ramadan = WaqarRamadan.day(now: .now, timeZone: timeZone)
                 if let ramadan {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         VStack(spacing: 14) {
@@ -39,24 +45,41 @@ struct RamadanScreen: View {
             .padding(.bottom, 40)
             .frame(maxWidth: .infinity)
             .background(alignment: .top) {
-                // The design's stars start at the top of the phone, about 106 points above the page.
-                WaqarStarField()
-                    .frame(height: 480)
-                    .offset(y: -106)
+                // During the month the stars scroll with the page, from the top of the phone, about
+                // 106 points above the page.
+                if !before {
+                    WaqarStarField()
+                        .frame(height: 480)
+                        .offset(y: -106)
+                }
             }
             .foregroundStyle(N.cream)
-        }
-        .background {
-            // The sky starts under the title bar, which has the sky's top colour, so the two meet.
-            GeometryReader { proxy in
-                LinearGradient(stops: [.init(color: N.sky, location: 0), .init(color: N.navy2, location: 0.38),
-                                       .init(color: N.navy, location: 0.62), .init(color: N.navy, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: max(proxy.size.height, 740))
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .background(N.navy)
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.frame(in: .named(Self.scrollSpace)).minY < -2
+            } action: { moved in
+                scrolled = moved
             }
-            .ignoresSafeArea(edges: .bottom)
+        }
+        .coordinateSpace(.named(Self.scrollSpace))
+        .modifier(WaqarFadeUnderTitle(isOn: before, scrolled: scrolled))
+        .background {
+            // Before the month the sky and its stars reach the top of the phone behind a clear title
+            // bar and stay still; during it the sky starts under the bar, which has the sky's top colour.
+            GeometryReader { proxy in
+                ZStack(alignment: .top) {
+                    LinearGradient(stops: [.init(color: N.sky, location: 0), .init(color: N.navy2, location: 0.38),
+                                           .init(color: N.navy, location: 0.62), .init(color: N.navy, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: max(proxy.size.height, before ? 900 : 740))
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .background(N.navy)
+                    if before {
+                        WaqarStarField()
+                            .frame(height: 480)
+                    }
+                }
+            }
+            .ignoresSafeArea(edges: before ? .all : .bottom)
         }
         .environment(\.colorScheme, .dark)
         .navigationTitle(tr("رمضان"))
@@ -65,7 +88,7 @@ struct RamadanScreen: View {
         // in both appearances (owner's iPhone showed them black on the navy sky).
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(N.sky, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(before ? .hidden : .visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -78,64 +101,91 @@ struct RamadanScreen: View {
         .tint(N.cream)
     }
 
-    // MARK: - Before Ramadan: the crescent holds the count
+    // MARK: - Before Ramadan: «الأفق», the count over the horizon
 
     @ViewBuilder private var beforeHero: some View {
         if let until = WaqarRamadan.untilRamadan(now: .now, timeZone: timeZone) {
             let model = WaqarHijriCalendar(timeZone: timeZone)
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let left = max(0, Int(model.calendar.startOfDay(for: until.start.date).timeIntervalSince(context.date)))
-                let days = left / 86_400, hours = left / 3_600 % 24, minutes = left / 60 % 60, seconds = left % 60
-                VStack(spacing: 14) {
-                    ZStack {
-                        WaqarRamadanCrescent(side: 302)
-                        VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                ZStack(alignment: .top) {
+                    // From one edge of the phone to the other, under the count.
+                    WaqarRamadanHorizon()
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let days = Self.secondsLeft(until: until.start.date, model: model, now: context.date) / 86_400
+                        VStack(spacing: 2) {
                             Text(tr("باقي على رمضان"))
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(N.soft)
+                            // The face's tall line box is centred on the digits; the slot keeps the words close.
                             Text(WaqarArabic.digits(days))
-                                .font(WaqarBrandFont.numbers(size: 92, relativeTo: .largeTitle, weight: .bold,
-                                                             fallback: .system(size: 92, weight: .bold)))
+                                .font(WaqarBrandFont.numbers(size: 104, relativeTo: .largeTitle, weight: .bold,
+                                                             fallback: .system(size: 104, weight: .bold)))
                                 .foregroundStyle(N.gold)
+                                .shadow(color: N.gold.opacity(0.35), radius: 17)
+                                .fixedSize()
+                                .frame(height: 108)
                             Text(Self.count(days, one: "يوم", two: "يومان", few: "أيام", many: "يومًا", other: "يوم"))
                                 .font(.system(size: 22, weight: .bold))
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .multilineTextAlignment(.center)
-                        .frame(maxWidth: 170)
-                        // In the crescent's hollow, which is on its left whatever the language.
-                        .offset(x: -13)
-                        .dynamicTypeSize(...DynamicTypeSize.large)
+                        .frame(maxWidth: 260)
+                        .padding(.top, 58)
+                    }
+                }
+                .frame(height: 330)
+                .padding(.horizontal, -16)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(tr("رمضان {}", WaqarHijriCalendar.distance(until.days)))
+                .accessibilityIdentifier("ramadan.until")
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let left = Self.secondsLeft(until: until.start.date, model: model, now: context.date)
+                    let hours = left / 3_600 % 24, minutes = left / 60 % 60, seconds = left % 60
+                    // The hours, minutes and seconds as a clock reads them, from the left; they change
+                    // every second, so VoiceOver gets the days above instead.
+                    HStack(spacing: 10) {
+                        clockTile(hours, word: Self.count(hours, one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة", other: "ساعة"))
+                        clockTile(minutes, word: Self.count(minutes, one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة", other: "دقيقة"))
+                        clockTile(seconds, word: Self.count(seconds, one: "ثانية", two: "ثانيتان", few: "ثوانٍ", many: "ثانية", other: "ثانية"))
                     }
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 302)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(tr("رمضان {}", WaqarHijriCalendar.distance(until.days)))
-                    .accessibilityIdentifier("ramadan.until")
-                    VStack(spacing: 2) {
-                        // It changes every second; VoiceOver gets the days above instead.
-                        Text(Self.clockLine(hours: hours, minutes: minutes, seconds: seconds))
-                            .font(.system(size: 15, weight: .medium))
-                            .monospacedDigit()
-                            .accessibilityHidden(true)
-                        Text(tr("رمضان {} هـ · يبدأ {}", WaqarArabic.digits(until.start.year), model.gregorianText(until.start.date)))
-                            .font(.system(size: 14))
-                    }
+                    .accessibilityHidden(true)
+                }
+                .padding(.top, -4)
+                Text(tr("رمضان {} هـ · يبدأ {}", WaqarArabic.digits(until.start.year), model.gregorianText(until.start.date)))
+                    .font(.system(size: 14))
                     .foregroundStyle(N.soft)
                     .multilineTextAlignment(.center)
-                }
+                    .padding(.top, 12)
             }
+            // The hero has a fixed height, so its text stops growing at a large size.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
     }
 
-    /// «٤ ساعات · ٥٨ دقيقة · ١٧ ثانية».
-    private static func clockLine(hours: Int, minutes: Int, seconds: Int) -> String {
-        let h = WaqarArabic.digits(hours) + " " + count(hours, one: "ساعة", two: "ساعتان", few: "ساعات", many: "ساعة", other: "ساعة")
-        let m = WaqarArabic.digits(minutes) + " " + count(minutes, one: "دقيقة", two: "دقيقتان", few: "دقائق", many: "دقيقة", other: "دقيقة")
-        let s = WaqarArabic.digits(seconds) + " " + count(seconds, one: "ثانية", two: "ثانيتان", few: "ثوانٍ", many: "ثانية", other: "ثانية")
-        return h + " · " + m + " · " + s
+    /// The whole seconds from now to the night Ramadan begins.
+    private static func secondsLeft(until start: Date, model: WaqarHijriCalendar, now: Date) -> Int {
+        max(0, Int(model.calendar.startOfDay(for: start).timeIntervalSince(now)))
+    }
+
+    /// A tile of the count: two rolling digits over the word for them.
+    private func clockTile(_ value: Int, word: String) -> some View {
+        VStack(spacing: 4) {
+            WaqarRollingDigits(value: value, places: 2, size: 34)
+            Text(word)
+                .font(.system(size: 13))
+                .foregroundStyle(N.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .padding(.horizontal, 4)
+        .frame(width: 96)
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(N.gold.opacity(0.22), lineWidth: 1))
     }
 
     /// The word after an Arabic count: 1 «يوم», 2 «يومان», 3–10 «أيام», 11–99 «يومًا», else «يوم».
@@ -599,6 +649,210 @@ struct WaqarStarField: View {
         .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Before the month the page goes under a clear title bar: it is cut where the bar ends, and once it
+/// has moved up its top fades out over 22 points instead of showing behind the title (app-designs/98).
+private struct WaqarFadeUnderTitle: ViewModifier {
+    let isOn: Bool
+    let scrolled: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if isOn {
+            content.mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [scrolled ? Color.clear : Color.black, Color.black],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 22)
+                    Color.black
+                }
+                .ignoresSafeArea(edges: .bottom)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// «الأفق» (app-designs/98, option ج) on the design's 390 × 330 point scene: a small crescent at the
+/// top left, dunes from edge to edge, and a mosque with its minaret on the right, kept at its distance
+/// from the right edge on any phone. The scene fades into the sky at its foot, and a star shoots across
+/// it every seven seconds unless Reduce Motion is on. Drawn the same in every language.
+struct WaqarRamadanHorizon: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            ZStack(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    // The large crescent at 0.27 of its size, so it keeps the same glow.
+                    WaqarRamadanCrescent(side: 81)
+                        .position(x: 78, y: 70)
+                    Canvas { context, size in
+                        Self.drawLand(in: &context, size: size)
+                    }
+                }
+                .mask {
+                    LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                if !reduceMotion {
+                    WaqarShootingStar()
+                        .position(x: width - 85, y: 41)
+                }
+            }
+        }
+        .frame(height: 330)
+        .clipped()
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The far dunes, the mosque and minaret, then the near dunes over their foot.
+    private static func drawLand(in context: inout GraphicsContext, size: CGSize) {
+        // The dunes stretch with the phone; the buildings keep their size.
+        let sx = size.width / 390
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * sx, y: y) }
+
+        var far = Path()
+        far.move(to: pt(0, 262))
+        far.addQuadCurve(to: pt(150, 254), control: pt(70, 236))
+        far.addQuadCurve(to: pt(300, 246), control: pt(230, 272))
+        far.addQuadCurve(to: pt(390, 252), control: pt(370, 220))
+        far.addLine(to: pt(390, 330))
+        far.addLine(to: pt(0, 330))
+        far.closeSubpath()
+        context.fill(far, with: .color(Color(hex: 0x15204A)))
+
+        let right = CGAffineTransform(translationX: size.width - 390, y: 0)
+        func dome(from x: CGFloat, y: CGFloat, radius: CGFloat) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: y))
+            path.addSVGArc(to: CGPoint(x: x + radius * 2, y: y), radius: radius, large: false, sweep: true)
+            path.closeSubpath()
+            return path
+        }
+        var finial = Path()
+        finial.move(to: CGPoint(x: 274, y: 208))
+        finial.addLine(to: CGPoint(x: 277, y: 214))
+        finial.addLine(to: CGPoint(x: 271, y: 214))
+        finial.closeSubpath()
+        var spire = Path()
+        spire.move(to: CGPoint(x: 334, y: 180))
+        spire.addLine(to: CGPoint(x: 341, y: 158))
+        spire.addLine(to: CGPoint(x: 348, y: 180))
+        spire.closeSubpath()
+        let buildings: [Path] = [
+            // The mosque: its hall, dome and crescent finial.
+            Path(CGRect(x: 226, y: 262, width: 96, height: 40)),
+            dome(from: 236, y: 262, radius: 38),
+            Path(roundedRect: CGRect(x: 271, y: 214, width: 6, height: 12), cornerRadius: 3),
+            finial,
+            // The minaret: its shaft, balcony, spire and the light on top.
+            Path(CGRect(x: 334, y: 180, width: 14, height: 122)),
+            Path(roundedRect: CGRect(x: 330, y: 214, width: 22, height: 5), cornerRadius: 2),
+            spire,
+            Path(ellipseIn: CGRect(x: 338.5, y: 151.5, width: 5, height: 5)),
+            // A small domed house beside it.
+            Path(CGRect(x: 200, y: 280, width: 30, height: 22)),
+            dome(from: 200, y: 280, radius: 15),
+        ]
+        // One at a time, so where two pieces touch the shape stays whole.
+        for piece in buildings {
+            context.fill(piece.applying(right), with: .color(Color(hex: 0x0E1636)))
+        }
+
+        var near = Path()
+        near.move(to: pt(0, 290))
+        near.addQuadCurve(to: pt(190, 286), control: pt(90, 266))
+        near.addQuadCurve(to: pt(390, 280), control: pt(290, 306))
+        near.addLine(to: pt(390, 330))
+        near.addLine(to: pt(0, 330))
+        near.closeSubpath()
+        context.fill(near, with: .color(WaqarRamadanNightTheme.navy))
+    }
+}
+
+/// The design's shooting star: a 90-point streak turned 18° up towards the right, which crosses 160
+/// points to the left and 52 down in 1.1 seconds, half a second after the page opens and then every
+/// seven seconds. Shown only without Reduce Motion.
+struct WaqarShootingStar: View {
+    @State private var shots = 0
+    private struct Flight {
+        var travel: CGFloat = 0
+        var opacity: Double = 0
+    }
+
+    var body: some View {
+        Capsule()
+            .fill(LinearGradient(colors: [WaqarRamadanNightTheme.cream.opacity(0), WaqarRamadanNightTheme.cream],
+                                 startPoint: .leading, endPoint: .trailing))
+            .frame(width: 90, height: 2)
+            .rotationEffect(.degrees(-18))
+            .keyframeAnimator(initialValue: Flight(), trigger: shots) { view, flight in
+                view
+                    .offset(x: -160 * flight.travel, y: 52 * flight.travel)
+                    .opacity(flight.opacity)
+            } keyframes: { _ in
+                KeyframeTrack(\.travel) {
+                    MoveKeyframe(0)
+                    LinearKeyframe(1, duration: 1.1, timingCurve: .easeOut)
+                }
+                KeyframeTrack(\.opacity) {
+                    MoveKeyframe(0)
+                    LinearKeyframe(1, duration: 0.165, timingCurve: .easeOut)
+                    LinearKeyframe(0, duration: 0.935, timingCurve: .easeOut)
+                }
+            }
+            .task {
+                try? await Task.sleep(for: .milliseconds(500))
+                while !Task.isCancelled {
+                    shots += 1
+                    try? await Task.sleep(for: .seconds(7))
+                }
+            }
+    }
+}
+
+/// Digits that roll to their new value like the wheels of a counter (app-designs/98 «الأفق»), padded
+/// with zeros to `places`; with Reduce Motion on they simply change.
+struct WaqarRollingDigits: View {
+    let value: Int
+    let places: Int
+    var size: CGFloat = 34
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let text = String(max(0, value))
+        let padded = String(repeating: "0", count: max(0, places - text.count)) + text
+        HStack(spacing: 0) {
+            ForEach(Array(padded.enumerated()), id: \.offset) { item in
+                wheel(Int(String(item.element)) ?? 0)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// One wheel: 0 to 9 in a column, showing `digit` through a window one cell high.
+    private func wheel(_ digit: Int) -> some View {
+        let cell = (size * 1.2).rounded()
+        return VStack(spacing: 0) {
+            ForEach(0..<10, id: \.self) { face in
+                // The face's tall line box overflows the cell; the window shows the digit's middle.
+                Text(String(face))
+                    .font(WaqarBrandFont.numbers(size: size, relativeTo: .title, weight: .bold,
+                                                 fallback: .system(size: size, weight: .bold)))
+                    .fixedSize()
+                    .frame(height: cell)
+            }
+        }
+        .offset(y: -CGFloat(digit) * cell)
+        .frame(height: cell, alignment: .top)
+        .clipped()
+        .animation(reduceMotion ? nil : .timingCurve(0.3, 0.8, 0.25, 1, duration: 0.55), value: digit)
     }
 }
 
