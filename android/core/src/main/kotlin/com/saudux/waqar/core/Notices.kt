@@ -61,6 +61,8 @@ data class ReminderPreferences(
     val iftarEligibleLocalDays: Set<String> = emptySet(),
     val quranResume: QuranResume? = null,
     val includeCityName: Boolean = true,
+    /** D243: the panel's words for each kind; a kind missing here keeps the app's own. */
+    val panel: Map<NoticeKind, PanelReminder> = emptyMap(),
 ) {
     fun minutesBefore(prayer: Prayer?): Int = prayer?.let { preAdhanMinutesByPrayer[it] } ?: preAdhanMinutes
 }
@@ -119,23 +121,29 @@ object NoticePlanner {
     private fun render(kind: NoticeKind, day: PrayerDay, prayer: Prayer?, prefs: ReminderPreferences): Pair<String, String> {
         val p = if (prayer == Prayer.DHUHR && day.isFriday) tr("الجمعة") else prayer?.title.orEmpty()
         val city = day.cityName.takeIf { prefs.includeCityName }
+        // D243: the panel's words come first when they have as many {} as the app's own.
+        val o = prefs.panel[kind] ?: PanelReminder()
         return when (kind) {
-            NoticeKind.ADHAN -> tr("حان وقت صلاة {}", p) to
-                (city?.let { tr("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", it) } ?: tr("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
-            NoticeKind.BEFORE_PRAYER -> tr("اقترب وقت صلاة {}", p) to tr("تبقّى {} على الأذان.", duration(prefs.minutesBefore(prayer)))
-            NoticeKind.IQAMA -> tr("إقامة صلاة {}", p) to tr("حان موعد إقامة الصلاة")
-            NoticeKind.AFTER_PRAYER -> tr("أذكار بعد الصلاة") to tr("تذكير بأذكار ما بعد صلاة {}.", p)
-            NoticeKind.MORNING_ADHKAR -> tr("أذكار الصباح") to tr("ابدأ يومك بذكر الله وقراءة أذكار الصباح.")
-            NoticeKind.EVENING_ADHKAR -> tr("أذكار المساء") to tr("خصّص وقتًا لذكر الله هذا المساء.")
-            NoticeKind.DAILY_QURAN -> tr("وردك اليومي من القرآن") to
+            NoticeKind.ADHAN -> (o.title(p) ?: tr("حان وقت صلاة {}", p)) to
+                (city?.let { o.body(it) ?: tr("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", it) } ?: o.body(p) ?: tr("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
+            NoticeKind.BEFORE_PRAYER -> (o.title(p) ?: tr("اقترب وقت صلاة {}", p)) to minutesLeft(prefs.minutesBefore(prayer), o)
+            NoticeKind.IQAMA -> (o.title(p) ?: tr("إقامة صلاة {}", p)) to (o.body() ?: tr("حان موعد إقامة الصلاة"))
+            NoticeKind.AFTER_PRAYER -> (o.title() ?: tr("أذكار بعد الصلاة")) to (o.body(p) ?: tr("تذكير بأذكار ما بعد صلاة {}.", p))
+            NoticeKind.MORNING_ADHKAR -> (o.title() ?: tr("أذكار الصباح")) to (o.body() ?: tr("ابدأ يومك بذكر الله وقراءة أذكار الصباح."))
+            NoticeKind.EVENING_ADHKAR -> (o.title() ?: tr("أذكار المساء")) to (o.body() ?: tr("خصّص وقتًا لذكر الله هذا المساء."))
+            NoticeKind.DAILY_QURAN -> (o.title() ?: tr("وردك اليومي من القرآن")) to
                 (prefs.quranResume?.takeIf { it.page in 1..604 && it.surah.isNotEmpty() }
-                    ?.let { tr("تابع القراءة من سورة {}، صفحة {}.", it.surah, it.page) } ?: tr("حان وقت وردك اليومي من القرآن."))
-            NoticeKind.LAST_THIRD -> tr("الثلث الأخير من الليل") to tr("وقت للدعاء والاستغفار.")
-            NoticeKind.FRIDAY -> tr("يوم الجمعة") to tr("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.")
-            NoticeKind.IFTAR -> tr("حان وقت الإفطار") to
-                (city?.let { tr("دخل وقت المغرب في {}. تقبّل الله صيامك.", it) } ?: tr("دخل وقت المغرب. تقبّل الله صيامك."))
+                    ?.let { o.body(it.surah, it.page) ?: tr("تابع القراءة من سورة {}، صفحة {}.", it.surah, it.page) } ?: o.body() ?: tr("حان وقت وردك اليومي من القرآن."))
+            NoticeKind.LAST_THIRD -> (o.title() ?: tr("الثلث الأخير من الليل")) to (o.body() ?: tr("وقت للدعاء والاستغفار."))
+            NoticeKind.FRIDAY -> (o.title() ?: tr("يوم الجمعة")) to (o.body() ?: tr("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."))
+            NoticeKind.IFTAR -> (o.title() ?: tr("حان وقت الإفطار")) to
+                (city?.let { o.body(it) ?: tr("دخل وقت المغرب في {}. تقبّل الله صيامك.", it) } ?: o.body() ?: tr("دخل وقت المغرب. تقبّل الله صيامك."))
         }
     }
+
+    /** «تبقّى … على الأذان.», or the panel's words (D243); the notice says it again when it comes late. */
+    fun minutesLeft(minutes: Int, panel: PanelReminder? = null): String =
+        duration(minutes).let { panel?.body(it) ?: tr("تبقّى {} على الأذان.", it) }
 
     private fun duration(m: Int): String = Arabic.count(m, "دقيقة", "دقيقتان", "دقائق")
 }

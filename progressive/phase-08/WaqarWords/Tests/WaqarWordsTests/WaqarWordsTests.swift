@@ -60,6 +60,22 @@ final class WaqarWordsTests: XCTestCase {
         XCTAssertNil(WaqarLanguage.of(nil))
     }
 
+    /// D243: the panel's languages become choices once registered; Arabic and English stay built in.
+    func testDownloadedLanguagesAreChoicesOnceRegistered() {
+        defer { WaqarWords.register([]) }
+        let french = WaqarLanguage(code: "fr", ownName: "Français", isRightToLeft: false)
+        WaqarWords.register([french, WaqarLanguage(code: "en", ownName: "Other", isRightToLeft: true), french])
+        XCTAssertEqual(WaqarLanguage.allCases.map(\.code), ["ar", "en", "fr"])
+        XCTAssertEqual(WaqarLanguage.of("fr-FR"), french)
+        XCTAssertEqual(WaqarLanguage.of("fr")?.title, "Français")
+        WaqarWords.use(french, table: ["الرئيسية": "Accueil"])
+        XCTAssertEqual(tr("الرئيسية"), "Accueil")
+        XCTAssertEqual(tr("كلمة بلا ترجمة"), "كلمة بلا ترجمة")
+        XCTAssertFalse(WaqarWords.isRightToLeft)
+        WaqarWords.register([])
+        XCTAssertNil(WaqarLanguage.of("fr"))
+    }
+
     func testAMissingFileKeepsArabic() {
         XCTAssertFalse(WaqarWords.use(.english, from: Bundle(for: Self.self)))
         XCTAssertTrue(WaqarWords.isArabic)

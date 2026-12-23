@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,6 +68,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -82,12 +86,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.R
+import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.AdhkarPeriod
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.Announcement
 import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DailyContent
+import com.saudux.waqar.core.DailyPanel
+import com.saudux.waqar.core.HomeOwnerCard
+import com.saudux.waqar.core.HomePart
+import com.saudux.waqar.core.PanelAnnouncement
+import com.saudux.waqar.core.PanelHome
+import com.saudux.waqar.core.PanelOpens
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerTimeline
@@ -96,9 +107,12 @@ import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.allows
+import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
+import com.saudux.waqar.data.rememberPanelImage
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.FlyingIcon
 import com.saudux.waqar.ui.Horizon
@@ -106,8 +120,10 @@ import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.ProgressRing
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
+import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
+import com.saudux.waqar.ui.rememberPanelOpener
 import com.saudux.waqar.ui.quran.MushafInk
 import com.saudux.waqar.ui.quran.MushafLeaf
 import com.saudux.waqar.ui.quran.smallPages
@@ -153,35 +169,31 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
                 val prefs = LocalContext.current.waqar.prefs
                 val closed = prefs.dismissedAnnouncements.value.split(',')
                 val notice = panel.announcement?.takeIf { it.id !in closed }
-                TimesStrip(dayTimes(PrayerTimeline.today(days, at), next?.prayer), session.zone, at)
-                if (panel.isOn(AppConfig.RAMADAN_HOME_CARD) && Ramadan.day(at, session.zone) != null) RamadanHomeCard()
-                Shortcuts()
-                if (panel.homeSections.isNotEmpty() || notice != null) {
-                    Text(tr("يومك"), Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() },
-                        style = text(17.0, FontWeight.Bold), color = HomeColors.ink)
+                val closeNotice = { shown: Announcement ->
+                    prefs.dismissedAnnouncements.value = (closed.filter { it.isNotEmpty() && it != shown.id } + shown.id).takeLast(20).joinToString(",")
                 }
-                notice?.let { shown ->
-                    AnnouncementCard(shown) { prefs.dismissedAnnouncements.value = (closed.filter { it.isNotEmpty() && it != shown.id } + shown.id).takeLast(20).joinToString(",") }
-                }
-                for (section in panel.homeSections) when (section) {
-                    "friday" -> if (local.dayOfWeek == DayOfWeek.FRIDAY) FridayHomeCard()
-                    // The saved progress and the mushaf are read once when the app starts.
-                    "reading" -> if (session.cities != null) ReadingCard(session)
-                    "progress" -> if (session.cities != null) {
-                        val evening = when (next?.prayer) {
-                            Prayer.MAGHRIB, Prayer.ISHA -> true
-                            Prayer.FAJR -> local.hour >= 12
-                            else -> false
-                        }
-                        if (hasLargeText) {
-                            AdhkarCard(session, evening, Modifier.fillMaxWidth())
-                            KhatmaCard(session, Modifier.fillMaxWidth())
-                        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            AdhkarCard(session, evening, Modifier.weight(1f))
-                            KhatmaCard(session, Modifier.weight(1f))
+                val ramadanCard = panel.allows(AppConfig.RAMADAN_HOME_CARD) && Ramadan.day(at, session.zone) != null
+                // D243: with the panel's whole-Home list, Home follows it; without one, Home is as D240 had it.
+                val layout = PanelHome.of(panel.raw)
+                if (layout == null) {
+                    TimesStrip(dayTimes(PrayerTimeline.today(days, at), next?.prayer), session.zone, at)
+                    if (ramadanCard) RamadanHomeCard()
+                    Shortcuts()
+                    if (panel.homeSections.isNotEmpty() || notice != null) DayTitle()
+                    notice?.let { shown -> AnnouncementCard(shown) { closeNotice(shown) } }
+                    for (section in panel.homeSections) DaySection(section, session, local.hour, local.dayOfWeek, next?.prayer, at)
+                } else for (part in layout.parts) when (part) {
+                    is HomePart.Own -> key(part.id) {
+                        when (part.id) {
+                            "prayer_times" -> TimesStrip(dayTimes(PrayerTimeline.today(days, at), next?.prayer), session.zone, at)
+                            "ramadan" -> if (ramadanCard) RamadanHomeCard()
+                            "shortcuts" -> Shortcuts(layout.shortcuts)
+                            "title" -> DayTitle()
+                            else -> DaySection(part.id, session, local.hour, local.dayOfWeek, next?.prayer, at)
                         }
                     }
-                    "verse" -> if (session.cities != null) VerseCard(session, at, sharing = panel.isOn(AppConfig.VERSE_SHARE))
+                    HomePart.Announcement -> notice?.let { shown -> key("announcement") { AnnouncementCard(shown) { closeNotice(shown) } } }
+                    is HomePart.Card -> key(part.card.id) { OwnerCard(part.card) }
                 }
             }
         }
@@ -198,6 +210,38 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
 }
 
 private val card = RoundedCornerShape(22.dp)
+
+/** «يومك». */
+@Composable
+private fun DayTitle() = Text(tr("يومك"), Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() },
+    style = text(17.0, FontWeight.Bold), color = HomeColors.ink)
+
+/** One «يومك» card by its D240 id. */
+@Composable
+private fun DaySection(id: String, session: WaqarSession, hour: Int, day: DayOfWeek, next: Prayer?, at: Instant) {
+    val panel = RemoteConfig.config
+    when (id) {
+        "friday" -> if (day == DayOfWeek.FRIDAY) FridayHomeCard()
+        // The saved progress and the mushaf are read once when the app starts.
+        "reading" -> if (session.cities != null) ReadingCard(session)
+        "progress" -> if (session.cities != null) {
+            val evening = when (next) {
+                Prayer.MAGHRIB, Prayer.ISHA -> true
+                Prayer.FAJR -> hour >= 12
+                else -> false
+            }
+            if (hasLargeText) {
+                AdhkarCard(session, evening, Modifier.fillMaxWidth())
+                KhatmaCard(session, Modifier.fillMaxWidth())
+            } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AdhkarCard(session, evening, Modifier.weight(1f))
+                KhatmaCard(session, Modifier.weight(1f))
+            }
+        }
+        // D243: "share_cards" off also takes the verse's «مشاركة» away.
+        "verse" -> if (session.cities != null) VerseCard(session, at, sharing = panel.allows(AppConfig.VERSE_SHARE))
+    }
+}
 
 @Composable
 private fun Modifier.homeCard() = softShadow(card, Horizon.shadow.copy(alpha = 0.10f), 10.dp, 4.dp).clip(card).background(Horizon.card)
@@ -285,15 +329,18 @@ private fun TimeBubble(name: String, time: Instant, at: Instant) {
 
 // Shortcuts
 
+/** D243: [items] are the panel's tiles in its order; the app's own three by default. */
 @Composable
-private fun Shortcuts() {
+private fun Shortcuts(items: List<String> = PanelHome.SHORTCUTS) {
     val glyph = Modifier.size(38.dp)
     @Composable fun tiles(tile: Modifier) {
-        Shortcut(WaqarTab.QURAN, tr("القرآن"), 0x3F8A63, 0x1F4A35, tile) {
-            Icon(ImageVector.vectorResource(R.drawable.ic_mushaf), null, glyph, tint = Color.White)
+        for (item in items) when (item) {
+            "quran" -> Shortcut(WaqarTab.QURAN, tr("القرآن"), 0x3F8A63, 0x1F4A35, tile) {
+                Icon(ImageVector.vectorResource(R.drawable.ic_mushaf), null, glyph, tint = Color.White)
+            }
+            "adhkar" -> Shortcut(WaqarTab.ADHKAR, tr("الأذكار"), 0xD6A954, 0xA5742C, tile) { BeadsGlyph(glyph) }
+            "qibla" -> Shortcut(WaqarTab.QIBLA, tr("القبلة"), 0x8EA372, 0x587446, tile) { KaabaGlyph(glyph) }
         }
-        Shortcut(WaqarTab.ADHKAR, tr("الأذكار"), 0xD6A954, 0xA5742C, tile) { BeadsGlyph(glyph) }
-        Shortcut(WaqarTab.QIBLA, tr("القبلة"), 0x8EA372, 0x587446, tile) { KaabaGlyph(glyph) }
     }
     if (hasLargeText) Column(Modifier.padding(top = 1.dp), Arrangement.spacedBy(9.dp)) { tiles(Modifier.fillMaxWidth()) }
     else Row(Modifier.padding(top = 1.dp), Arrangement.spacedBy(9.dp)) { tiles(Modifier.weight(1f)) }
@@ -364,7 +411,7 @@ private fun AdhkarCard(session: WaqarSession, evening: Boolean, modifier: Modifi
     val router = LocalRouter.current
     val section = if (evening) AdhkarSection.EVENING else AdhkarSection.MORNING
     val period = if (evening) AdhkarPeriod.EVENING else AdhkarPeriod.MORNING
-    val items = remember(section) { library.adhkar.released(section, verifiedQuran = library.quran != null) }
+    val items = remember(section, AdhkarPanel.now()) { library.adhkar.released(section, verifiedQuran = library.quran != null) }
     val done = items.count { session.adhkarCount(it.id, period) >= it.repeatCount }
     ProgressCard(section.title, if (items.isEmpty()) tr("بانتظار اعتماد الأذكار") else tr("{} من {}", done, items.size), modifier, { router.select(WaqarTab.ADHKAR) }) {
         Box(Modifier.size(44.dp).background(HomeColors.amber, RoundedCornerShape(14.dp)), Alignment.Center) {
@@ -405,7 +452,7 @@ private fun VerseCard(session: WaqarSession, at: Instant, sharing: Boolean = tru
     val quran = LocalContext.current.waqar.library.quran
     val router = LocalRouter.current
     val day = DailyContent.dayIndex(at, session.zone)
-    val verse = remember(day) { quran?.let { DailyContent.verseOfDay(at, session.zone, it) } }
+    val verse = remember(day, DailyPanel.now()) { quran?.let { DailyContent.verseOfDay(at, session.zone, it) } }
     val ivory = HomeColors.verseIvory
     fun open() { verse?.let { router.openQuran(it.page, it.key) } }
     Box(Modifier.fillMaxWidth().softShadow(card, Horizon.shadow.copy(alpha = 0.12f), 9.dp, 5.dp).clip(card)
@@ -456,6 +503,9 @@ private fun VersePill(title: String, icon: ImageVector, onTap: () -> Unit) = Row
 @Composable
 private fun AnnouncementCard(notice: Announcement, onClose: () -> Unit) {
     val browser = LocalUriHandler.current
+    // D243: `opens` wins over `link` when both are there; one that opens nothing now shows no button.
+    val opens = PanelAnnouncement.opens(RemoteConfig.config.raw)
+    val open = rememberPanelOpener()
     Row(
         Modifier.fillMaxWidth().homeCard().padding(start = 14.dp, top = 14.dp, end = 4.dp, bottom = 14.dp),
         Arrangement.spacedBy(12.dp), Alignment.Top,
@@ -466,7 +516,9 @@ private fun AnnouncementCard(notice: Announcement, onClose: () -> Unit) {
         Column(Modifier.weight(1f).padding(top = 1.dp), Arrangement.spacedBy(4.dp)) {
             if (notice.title.isNotEmpty()) Text(notice.title, style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
             if (notice.body.isNotEmpty()) Text(notice.body, style = text(12.5), color = HomeColors.muted)
-            notice.link?.let { link ->
+            if (opens != null) {
+                if (RemoteConfig.config.canOpen(opens)) OpenPill(opens is PanelOpens.Link) { open(opens) }
+            } else notice.link?.let { link ->
                 Row(
                     Modifier.padding(top = 4.dp).clip(CircleShape).background(HomeColors.forest.copy(alpha = 0.1f))
                         // A phone without a browser must not crash here.
@@ -485,6 +537,46 @@ private fun AnnouncementCard(notice: Announcement, onClose: () -> Unit) {
             Alignment.Center,
         ) {
             Icon(Icons.Rounded.Close, null, Modifier.size(18.dp), tint = HomeColors.muted)
+        }
+    }
+}
+
+/** D243: the announcement's button for its `opens`: «افتح الرابط» for an address, «افتح» for a place in the app. */
+@Composable
+private fun OpenPill(isLink: Boolean, onTap: () -> Unit) = Row(
+    Modifier.padding(top = 4.dp).clip(CircleShape).background(HomeColors.forest.copy(alpha = 0.1f))
+        .clickable(role = Role.Button, onClick = onTap).heightIn(min = 32.dp).padding(horizontal = 12.dp),
+    Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
+) {
+    val icon = when {
+        !isLink -> aheadChevron
+        Words.language.isRtl -> Icons.Rounded.NorthWest
+        else -> Icons.Rounded.NorthEast
+    }
+    Icon(icon, null, Modifier.size(14.dp), tint = HomeColors.forest)
+    Text(if (isLink) tr("افتح الرابط") else tr("افتح"), style = text(12.0, FontWeight.SemiBold), color = HomeColors.forest, maxLines = 1)
+}
+
+/** D243: an owner card from the panel, in the «يومك» card style: its picture once it is on the phone, its words as written. */
+@Composable
+private fun OwnerCard(owner: HomeOwnerCard) {
+    val open = rememberPanelOpener()
+    val opens = RemoteConfig.config.canOpen(owner.opens)
+    val picture = rememberPanelImage(owner.image)
+    Column(
+        Modifier.fillMaxWidth().homeCard()
+            .then(if (opens) Modifier.clickable(role = Role.Button) { open(owner.opens) } else Modifier),
+    ) {
+        picture?.let {
+            Image(it, null, Modifier.fillMaxWidth().aspectRatio((it.width.toFloat() / it.height.coerceAtLeast(1)).coerceAtLeast(1.6f)),
+                contentScale = ContentScale.Crop)
+        }
+        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+                if (owner.title.isNotEmpty()) Text(owner.title, style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
+                if (owner.body.isNotEmpty()) Text(owner.body, style = text(12.5), color = HomeColors.muted)
+            }
+            if (opens) Icon(aheadChevron, null, Modifier.size(20.dp), tint = HomeColors.muted)
         }
     }
 }

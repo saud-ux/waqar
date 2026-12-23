@@ -18,6 +18,24 @@ public struct WaqarCity: Identifiable, Hashable, Sendable {
     public let timeZoneIdentifier: String
     public let population: Int
 
+    /// D243: also for the control panel's extra places.
+    public init(id: Int, nameArabic: String, nameEnglish: String, countryCode: String, countryArabic: String,
+                countryEnglish: String, regionArabic: String, regionEnglish: String, latitude: Double, longitude: Double,
+                timeZoneIdentifier: String, population: Int) {
+        self.id = id
+        self.nameArabic = nameArabic
+        self.nameEnglish = nameEnglish
+        self.countryCode = countryCode
+        self.countryArabic = countryArabic
+        self.countryEnglish = countryEnglish
+        self.regionArabic = regionArabic
+        self.regionEnglish = regionEnglish
+        self.latitude = latitude
+        self.longitude = longitude
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.population = population
+    }
+
     public var displayName: String { Self.shown(nameArabic, nameEnglish) }
     public var countryDisplayName: String { Self.shown(countryArabic, countryEnglish) }
     public var regionDisplayName: String { Self.shown(regionArabic, regionEnglish) }
@@ -149,6 +167,13 @@ public struct WaqarCityCatalog: Sendable {
     }
 
     public func city(id: Int) -> WaqarCity? { indexByID[id].map { cities[$0] } }
+
+    /// D243: this list with the control panel's extra places after it (an id already listed is skipped).
+    public func adding(_ extra: [WaqarCity]) -> WaqarCityCatalog {
+        let new = extra.filter { indexByID[$0.id] == nil }
+        guard !new.isEmpty else { return self }
+        return WaqarCityCatalog(cities: cities + new, attribution: attribution, rejectedCount: rejectedCount, reviewed: reviewed)
+    }
 
     /// Nearest listed place (great-circle distance), used for the offline time-zone fallback.
     public func nearest(to point: WaqarCoordinates) -> (city: WaqarCity, distanceKm: Double)? {

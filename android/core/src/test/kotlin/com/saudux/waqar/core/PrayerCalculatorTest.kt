@@ -81,7 +81,7 @@ class PrayerCalculatorTest {
 
     /** D147: the Ministry of Habous's own table for Rabat, 1 Nov 2026. No prayer may be early, nor sunrise late. */
     @Test fun rabatIsNeverEarlierThanTheMinistryTable() {
-        val day = PrayerCalculator { 46.0 }.calculate(GeoPoint(34.0132, -6.8326), LocalDate.parse("2026-11-01"),
+        val day = PrayerCalculator(moroccoElevation = { 46.0 }).calculate(GeoPoint(34.0132, -6.8326), LocalDate.parse("2026-11-01"),
             ZoneId.of("Africa/Casablanca"), null, CalcMethod.MOROCCO)!!.day
         val late = mapOf("fajr" to ("05:17" to 0..1), "sunrise" to ("06:44" to -3..0), "dhuhr" to ("12:16" to 0..1),
             "asr" to ("15:12" to 0..1), "maghrib" to ("17:39" to 0..3), "isha" to ("18:54" to 0..1))

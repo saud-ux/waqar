@@ -3,6 +3,7 @@ package com.saudux.waqar.core
 import java.net.URI
 import java.time.Instant
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
 
 /** A Quran passage by reference only; its words always come from the official mushaf text. */
@@ -56,6 +57,8 @@ data class AdhkarItem(
     val rights: ContentRights,
     val notes: String,
     val publishApproved: Boolean,
+    /** D243: the source line the owner typed on the panel; never in the file. */
+    @Transient val panelSource: String? = null,
 ) {
     /** The release gate: no unreviewed text, no uncleared rights, no Quran without the verified mushaf. */
     fun mayPublish(verifiedQuran: Boolean): Boolean {
@@ -103,10 +106,14 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
         "sick_trust", "sick_hawqala", "calamity",
     ));
 
-    val title get() = tr(arabic)
+    /** D243: the panel's name for it, as written, or the app's own. */
+    val title get() = AdhkarPanel.now().titles[this] ?: tr(arabic)
 
     companion object {
         fun ofCategory(id: String): AdhkarSection? = entries.firstOrNull { id in it.categories }
+
+        /** D243: the sections offered, in the panel's order and without the hidden; all eight without the panel. */
+        val shown: List<AdhkarSection> get() = AdhkarPanel.now().sections
     }
 }
 
@@ -117,8 +124,12 @@ data class AdhkarCatalog(
     val categories: List<AdhkarCategory>,
     val entries: List<AdhkarItem>,
 ) {
-    /** The only entries the app may show in [section], in source order. */
-    fun released(section: AdhkarSection, verifiedQuran: Boolean): List<AdhkarItem> = entries.filter {
+    /** The only entries the app may show in [section]: in source order, then with the panel's changes (D243). */
+    fun released(section: AdhkarSection, verifiedQuran: Boolean): List<AdhkarItem> =
+        AdhkarPanel.now().apply(section, approved(section, verifiedQuran))
+
+    /** The file's own released entries of [section], in source order, without the panel. */
+    fun approved(section: AdhkarSection, verifiedQuran: Boolean): List<AdhkarItem> = entries.filter {
         it.categoryId in section.categories && it.mayPublish(verifiedQuran) && DhikrPresentation.isSuitable(it, section)
     }
 

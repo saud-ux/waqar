@@ -34,7 +34,8 @@ class AppConfigTest {
                {"key":"announcement","value":[1]}, {"key":"features","value":false}, {"key":"strings","value":null},
                {"key":"something_new","value":{"a":1}}]""",
         )
-        assertEquals(AppConfig.DEFAULT, config)
+        // D243: the rows stay in `raw` for the panel's own keys; the D240 fields keep their defaults.
+        assertEquals(AppConfig.DEFAULT, config?.copy(raw = emptyMap()))
     }
 
     @Test fun sectionsFollowTheListAndTheRestKeepTheirOrder() {
@@ -108,5 +109,71 @@ class AppConfigTest {
     @Test fun atMostFiveHundredWordsALanguage() {
         val many = (1..600).joinToString(",", "{", "}") { "\"كلمة $it\":\"word $it\"" }
         assertEquals(AppConfig.WORDS_PER_LANGUAGE, AppConfig.parse(rows("strings" to """{"en":$many}"""))!!.strings["en"]!!.size)
+    }
+
+    // D242: the adhan sounds
+
+    private fun sounds(value: String) = AppConfig.parse(rows("adhan_sounds" to value))!!.adhanSounds
+
+    @Test fun withoutTheKeyTheAppsOwnThreeSounds() {
+        assertEquals(listOf("first", "second", "system"), AppConfig.DEFAULT.adhanSounds.map { it.id })
+        assertTrue(AppConfig.DEFAULT.adhanSounds.all { it.isOwn && it.name == null })
+        for (bad in listOf("null", "7", "\"first\"", "{\"id\":\"first\"}")) assertEquals(AppConfig.ADHAN_SOUNDS, sounds(bad), bad)
+    }
+
+    @Test fun theListedSoundsComeFirstThenTheAppsOwnMinusTheHidden() {
+        val list = sounds(
+            """[{"id":"m-k3x9","name":" أذان الحرم ","seconds":27.4,"file":"m-k3x9-5f2c1a.wav"},
+               {"id":"first"},{"id":"second","hidden":true}]""",
+        )
+        assertEquals(listOf("m-k3x9", "first", "system"), list.map { it.id })
+        assertEquals(PanelAdhanSound("m-k3x9", "أذان الحرم", "m-k3x9-5f2c1a.wav", 27.4), list.first())
+        assertFalse(list.first().isOwn)
+        assertEquals(PanelAdhanSound("first", null), list[1])
+        assertEquals("أذاني", sounds("""[{"id":"system","name":"أذاني"}]""").first { it.id == "system" }.name, "the app's own sound may be renamed")
+        assertEquals(listOf("second", "first", "system"), sounds("""[{"id":"second"},{"id":"second","hidden":true},{"id":"first","hidden":"yes"}]""").map { it.id },
+            "the first entry of an id wins; hidden must be true itself")
+    }
+
+    @Test fun aNewSoundNeedsAGoodIdNameFileAndLength() {
+        fun one(fields: String) = sounds("[{$fields}]").map { it.id }.filter { it !in AppConfig.OWN_ADHAN_SOUNDS }
+        val good = """"id":"m-1","name":"المؤذن","seconds":20,"file":"m-1.wav""""
+        assertEquals(listOf("m-1"), one(good))
+        for (bad in listOf(
+            good.replace("\"m-1\",\"name\"", "\"M 1\",\"name\""),
+            good.replace("\"id\":\"m-1\"", "\"id\":\"${"a".repeat(41)}\""),
+            good.replace("\"name\":\"المؤذن\"", "\"name\":\"  \""),
+            good.replace("\"name\":\"المؤذن\"", "\"name\":\"${"ا".repeat(41)}\""),
+            good.replace(",\"name\":\"المؤذن\"", ""),
+            good.replace("20", "0"), good.replace("20", "30.5"), good.replace("20", "\"20\""), good.replace(",\"seconds\":20", ""),
+            good.replace("m-1.wav", "../m-1.wav"), good.replace("m-1.wav", "m-1.mp3"), good.replace("m-1.wav", "a/b.wav"), good.replace(",\"file\":\"m-1.wav\"", ""),
+            good.replace("m-1.wav", "${"a".repeat(81)}.wav"),
+        )) assertEquals(emptyList(), one(bad), bad)
+        assertEquals(listOf("m-1"), sounds("""[{$good},{"id":"m-2","name":"ب","seconds":5,"file":"m-1.wav"}]""").map { it.id }.filter { it.startsWith("m-") },
+            "two sounds never share a file")
+    }
+
+    @Test fun atMostTwelveSoundsAndNeverNone() {
+        val many = (1..15).joinToString(",", "[", "]") { """{"id":"m-$it","name":"م $it","seconds":10,"file":"m-$it.wav"}""" }
+        assertEquals((1..12).map { "m-$it" }, sounds(many).map { it.id })
+        val allHidden = AppConfig.OWN_ADHAN_SOUNDS.joinToString(",", "[", "]") { """{"id":"$it","hidden":true}""" }
+        assertEquals(AppConfig.ADHAN_SOUNDS, sounds(allHidden))
+    }
+
+    @Test fun aBadSoundsKeyLeavesTheOtherKeys() {
+        val config = AppConfig.parse(rows("adhan_sounds" to "false", "home_sections" to """[{"id":"verse"}]"""))!!
+        assertEquals(AppConfig.ADHAN_SOUNDS, config.adhanSounds)
+        assertEquals("verse", config.homeSections.first())
+    }
+
+    @Test fun aScreenIsToldOfEveryWordItShows() {
+        var reads = 0
+        Words.watch = { reads++ }
+        try {
+            tr("يومك"); tr("{} من {}", 1, 2)
+            assertEquals(2, reads)
+        } finally {
+            Words.watch = {}
+        }
     }
 }

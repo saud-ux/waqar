@@ -109,9 +109,17 @@ enum WaqarMushafPrinter {
     }
 
     /// `middle` is the middle of the line; the script rises more above its baseline than it falls below it.
+    /// The drawing space is turned upright around the word's baseline and the text matrix is left as it is, as when
+    /// UIKit draws text (owner, 2026-12-23, page 282: words at different heights). With a flipped text matrix the
+    /// font's joined letters, which climb from the last one, were placed off their line; the older reader, a text
+    /// view, never flipped it and was right.
     private static func put(_ text: String, left: CGFloat, middle: CGFloat, size: CGFloat, color: UIColor, in context: CGContext) {
-        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-        context.textPosition = CGPoint(x: left, y: middle + 0.267 * size)
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: left, y: middle + 0.267 * size)
+        context.scaleBy(x: 1, y: -1)
+        context.textMatrix = .identity
+        context.textPosition = .zero
         CTLineDraw(line(text, size: size, color: color), context)
     }
 

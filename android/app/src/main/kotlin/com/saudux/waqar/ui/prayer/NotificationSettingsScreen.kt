@@ -80,6 +80,7 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.PlannedNotice
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
@@ -122,7 +123,7 @@ fun NotificationSettingsScreen() {
     var editing by remember { mutableStateOf<NoticeKind?>(null) }
     // Moves when the notice on screen has come, so the one after it takes its place.
     var arrived by remember { mutableIntStateOf(0) }
-    val next = remember(arrived, session.days, session.enabledKinds, session.reminderOptions, session.iqamaRules, session.fastingDays) {
+    val next = remember(arrived, session.days, session.enabledKinds, session.reminderOptions, session.iqamaRules, session.fastingDays, PanelSettings.reminders) {
         session.plannedNotices().firstOrNull()
     }
     LaunchedEffect(next) {
@@ -164,6 +165,7 @@ fun NotificationSettingsScreen() {
                 }
             }
         }
+        CustomReminderRows(night)
         LockNoticeRow(night)
     })
     editing?.let { kind -> KindSheet(kind) { editing = null } }
@@ -274,6 +276,36 @@ private fun Tile(kind: NoticeKind, on: Boolean, night: Boolean, modifier: Modifi
         // Short enough for a third of the screen.
         Text(if (kind == NoticeKind.LAST_THIRD) tr("الثلث الأخير") else kind.reminderLabel, Modifier.clearAndSetSemantics {}, maxLines = 1, softWrap = false,
             style = text, color = SettingsSky.ink(night).copy(alpha = if (on) 1f else 0.6f), autoSize = TextAutoSize.StepBased(8.sp, text.fontSize, 0.5.sp))
+    }
+}
+
+/** D243: the panel's own reminders, each with a switch; on until the person turns it off here. */
+@Composable
+private fun CustomReminderRows(night: Boolean) {
+    val session = LocalContext.current.waqar.session
+    val shape = RoundedCornerShape(20.dp)
+    val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
+    for (reminder in PanelSettings.customReminders.filter { it.active }) {
+        val on = reminder.id !in session.customRemindersOff
+        val minutes = reminder.time.hour * 60 + reminder.time.minute
+        Row(
+            Modifier.padding(top = 12.dp).fillMaxWidth().then(if (night) Modifier else Modifier.shadow(3.dp, shape)).clip(shape).background(fill)
+                .toggleable(on, role = Role.Switch) { session.toggleCustomReminder(reminder.id) }
+                .testTag("notifications.custom.${reminder.id}").heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.NotificationsNone, null, Modifier.size(22.dp), tint = SettingsSky.gold(night))
+            Column(Modifier.weight(1f)) {
+                Text(reminder.title, style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+                Text("${ReminderDayMarks.clock(minutes)} ${ReminderDayMarks.half(minutes)} · ${reminder.daysText}",
+                    style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
+            }
+            Switch(on, null, colors = SwitchDefaults.colors(
+                checkedThumbColor = Color.White, checkedTrackColor = SettingsSky.gold(night), checkedBorderColor = Color.Transparent,
+                uncheckedThumbColor = SettingsSky.ink(night).copy(alpha = 0.55f), uncheckedTrackColor = Color.Transparent,
+                uncheckedBorderColor = SettingsSky.ink(night).copy(alpha = 0.35f),
+            ))
+        }
     }
 }
 

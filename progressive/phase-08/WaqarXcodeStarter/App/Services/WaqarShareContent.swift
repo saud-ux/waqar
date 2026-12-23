@@ -77,6 +77,20 @@ enum WaqarShareContent {
                                       isQuran: true)
             }
         }
+        // D243: the panel's list for this kind (`share_texts`), in its order: verses from the mushaf, adhkar by id.
+        if kind != .ayah, let panel = WaqarPanelShareTexts.list(kind.rawValue) {
+            let shown = panel.compactMap { text -> WaqarShareItem? in
+                switch text {
+                case .verse(let key): return quran([key]).first
+                case .dhikr(let id):
+                    guard let entry = byID[id] else { return nil }
+                    if let plain = hisn([id]).first { return plain }
+                    return WaqarAdhkarSection.section(forSourceCategory: entry.categoryId)
+                        .flatMap { WaqarShareContent.item(for: entry, section: $0, library: library) }
+                }
+            }
+            if !shown.isEmpty { return shown }
+        }
         switch kind {
         case .ayah: return quran(WaqarDailyContent.verses)
         case .dua: return quran(WaqarDailyContent.quranDuas) + hisn(duaIDs)

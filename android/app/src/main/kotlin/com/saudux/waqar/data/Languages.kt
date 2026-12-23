@@ -13,6 +13,11 @@ import com.saudux.waqar.core.Words
  * any choice the phone's language on a new install. Who used the app before it had languages stays in Arabic.
  */
 class Languages(private val context: Context, private val prefs: Prefs) {
+    init {
+        // D243: the panel's languages already on the phone, before the chosen one is looked up.
+        PanelLanguageFiles.load(context)
+    }
+
     /** Empty until the user chooses, so the first launch asks. */
     val isChosen: Boolean get() = prefs.language.value.isNotEmpty()
 
@@ -24,7 +29,8 @@ class Languages(private val context: Context, private val prefs: Prefs) {
         get() {
             val other = Language.of(prefs.otherLanguage.value).takeIf { it != current }
                 ?: if (current == Language.ARABIC) Language.ENGLISH else Language.ARABIC
-            return listOf(current, other).sortedBy { it.ordinal }
+            val order = Language.entries
+            return listOf(current, other).sortedBy { order.indexOf(it) }
         }
 
     /** The phone's first language that the app has; null when it has none of them. */
@@ -58,6 +64,11 @@ class Languages(private val context: Context, private val prefs: Prefs) {
         prefs.language.value = language.code
     }
 
+    /** D243: the words of the language on screen again, after the panel sent a new file of them. */
+    fun reload() {
+        Words.use(Words.language, table(Words.language))
+    }
+
     private fun use(language: Language): Boolean {
         if (Words.language == language) return false
         Words.use(language, table(language))
@@ -65,9 +76,12 @@ class Languages(private val context: Context, private val prefs: Prefs) {
     }
 
     /** Arabic is written in the app itself. */
-    private fun table(language: Language): Map<String, String> =
-        if (language == Language.ARABIC) emptyMap()
-        else context.assets.open("lang/${language.code}.json").bufferedReader().use { Words.parse(it.readText()) }
+    private fun table(language: Language): Map<String, String> = when {
+        language == Language.ARABIC -> emptyMap()
+        // D243: a language the panel added, from its downloaded file.
+        language.file != null -> PanelLanguageFiles.words(context, language)
+        else -> context.assets.open("lang/${language.code}.json").bufferedReader().use { Words.parse(it.readText()) }
+    }
 
     private fun LocaleList.languages(): List<String> = (0 until size()).map { get(it).language }
 }

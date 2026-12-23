@@ -69,8 +69,9 @@ final class WaqarSession: ObservableObject {
     /// The sun does not rise or set at this place today: no times can be computed.
     @Published private(set) var calculationUnavailable = false
     @Published private(set) var enabledNoticeKinds: Set<WaqarNoticeKind> = []
-    /// The sound of the adhan notice, chosen in «صوت الأذان» (D60).
-    @Published private(set) var adhanSound: WaqarAdhanSound = .fallback
+    /// The sound of the adhan notice, chosen in «صوت الأذان» (D60), kept by its id (D242: "first", "second",
+    /// "system" or a recording from the control panel).
+    @Published private(set) var adhanSoundID = WaqarAdhanChoice.fallback.id
     @Published private(set) var notificationAuthorization: WaqarNotificationAuthorization = .notDetermined
     @Published private(set) var iqamaRules: [WaqarPrayer: WaqarIqamaRule] = [:]
     @Published private(set) var reminderOptions = WaqarReminderOptions()
@@ -82,8 +83,16 @@ final class WaqarSession: ObservableObject {
     @Published private(set) var firstLocationMoment: WaqarFirstLocationMoment?
     /// D237: bumped each time the user picks a city, for Home's «صارت المواقيت حسب …».
     @Published private(set) var cityChoiceCount = 0
+    /// D243: bumped when the control panel's colours change, so the open pages draw them (WaqarPanelLookTrait).
+    @Published private(set) var panelLook = 0
 
     private(set) var cityCatalog: WaqarCityCatalog?
+    /// D243: the bundled list alone; `cityCatalog` is it with the control panel's extra places.
+    private var bundledCityCatalog: WaqarCityCatalog?
+    /// D243: the panel's values last applied, by key, to know which changed.
+    private var appliedPanel: [String: Data?] = [:]
+    /// D243: false until launch has read the bundled cities (a change heard before waits for it).
+    private var panelReady = false
     /// D147: places used ONLY to find the time zone offline from the device's own location (Morocco).
     /// Never searched or listed in the city picker.
     private var locationOnlyCatalog: WaqarCityCatalog?
@@ -105,6 +114,8 @@ final class WaqarSession: ObservableObject {
     private var computedDayKey: String?
     private var boundaryTask: Task<Void, Never>?
     private var rescheduleTask: Task<Void, Never>?
+    /// D242: the sound the waiting adhan notices carry, to know when a new sound list changes it.
+    private var scheduledAdhanSound: WaqarAdhanChoice?
 
     private enum Key {
         static let enabledKinds = "waqar.reminders.enabled"      // unchanged since Phase 04
@@ -130,7 +141,7 @@ final class WaqarSession: ObservableObject {
             }
         }
         enabledNoticeKinds = Set((savedKinds() ?? []))
-        adhanSound = defaults.string(forKey: Key.adhanSound).flatMap(WaqarAdhanSound.init(rawValue:)) ?? .fallback
+        adhanSoundID = defaults.string(forKey: Key.adhanSound) ?? WaqarAdhanChoice.fallback.id
         locationMode = decode(WaqarLocationMode.self, Key.locationMode) ?? .automatic
         calculationSettings = decode(WaqarCalculationSettings.self, Key.calculation) ?? WaqarCalculationSettings()
         reminderOptions = decode(WaqarReminderOptions.self, Key.options) ?? WaqarReminderOptions()
@@ -168,8 +179,12 @@ final class WaqarSession: ObservableObject {
         }
         if let url = Bundle.main.url(forResource: "waqar_cities", withExtension: "json"),
            let data = try? Data(contentsOf: url) {
-            cityCatalog = try? WaqarCityCatalog(data: data)
+            bundledCityCatalog = try? WaqarCityCatalog(data: data)
+            cityCatalog = bundledCityCatalog
         }
+        // D243: the panel's extra places before the chosen city is looked up, and its other settings.
+        panelReady = true
+        applyPanel()
         if let url = Bundle.main.url(forResource: "waqar_location_only_cities", withExtension: "json"),
            let data = try? Data(contentsOf: url) {
             locationOnlyCatalog = try? WaqarCityCatalog(data: data)
@@ -479,7 +494,9 @@ final class WaqarSession: ObservableObject {
         calculationUnavailable = results.count < dates.count
         highLatitudeApproximation = results.contains { $0.highLatitudeApproximation }
         ramadanIshaRule = results.first?.ramadanIshaRule ?? false
-        applyDays(results.map(\.day), now: now)
+        // D243: the control panel's minutes on top of the calculation, for the screens, notices and widgets.
+        let offsets = WaqarPrayerOffsets.current
+        applyDays(results.map { offsets.apply($0.day) }, now: now)
     }
 
     /// Prayer times of any local day, for the calendar leaf on «المزيد» (D25): the computed days when
@@ -491,7 +508,8 @@ final class WaqarSession: ObservableObject {
         if let known = days.first(where: { $0.localDay == key }) { return known }
         guard let noon = WaqarPrayerTimeline.localDays(from: date, count: 1, timeZone: zone).first else { return nil }
         return calculator.calculate(coordinates: coordinates, date: noon, destinationTimeZone: zone,
-                                    cityName: place.cityName, method: method, settings: calculationSettings)?.day
+                                    cityName: place.cityName, method: method, settings: calculationSettings)
+            .map { WaqarPrayerOffsets.current.apply($0.day) }
     }
 
     private func applyDays(_ newDays: [WaqarPrayerDay], now: Date) {
@@ -777,18 +795,102 @@ final class WaqarSession: ObservableObject {
         }
     }
 
+    /// D242: the sound the adhan notices play now: the chosen one when it is offered, otherwise «الأذان الأول»
+    /// until it is ready again (hidden, removed or still downloading); the choice itself is kept.
+    var adhanSound: WaqarAdhanChoice { WaqarAdhanSounds.shared.resolve(adhanSoundID) }
+
     /// Saves the adhan sound and reschedules, so pending adhan notices carry the new sound.
-    func setAdhanSound(_ sound: WaqarAdhanSound) {
-        guard sound != adhanSound else { return }
-        adhanSound = sound
-        defaults.set(sound.rawValue, forKey: Key.adhanSound)
+    func setAdhanSound(_ sound: WaqarAdhanChoice) {
+        guard sound.id != adhanSoundID else { return }
+        adhanSoundID = sound.id
+        defaults.set(sound.id, forKey: Key.adhanSound)
         Task { await rescheduleNotifications() }
+    }
+
+    /// D242: the panel's sound list changed (or a recording finished downloading): the pages name the sound again,
+    /// and the waiting adhan notices are planned again when the sound they should play is not the one they carry.
+    func adhanSoundsChanged() {
+        objectWillChange.send()
+        // Before the saved data is read there is nothing planned, and launch plans everything itself.
+        guard store != nil, adhanSound != scheduledAdhanSound else { return }
+        scheduleReschedule()
+    }
+
+    /// D242: the owner's words changed while the app is open. The pages that watch the session draw them again,
+    /// and the waiting notices and the widgets take them, as after a new language but without asking iOS for the
+    /// place again.
+    func wordsChanged() {
+        objectWillChange.send()
+        guard store != nil else { return }
+        recalculate()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// D243 (C): the control panel's reminders, prayer offsets, Umrah points, cities, colours and widget, at launch
+    /// and each time the panel changes while the app is open. Only the keys that changed do anything; the open
+    /// pages stay where they are.
+    func applyPanel() {
+        guard panelReady else { return }
+        let config = WaqarPanel.shared.config
+        func changed(_ key: String) -> Bool {
+            let now = config.raw[key]
+            if let before = appliedPanel[key], before == now { return false }
+            appliedPanel.updateValue(now, forKey: key)
+            return true
+        }
+        var redraw = false
+        if changed(WaqarPanelCities.extraKey) {
+            var countries: [String: (arabic: String, english: String)] = [:]
+            for city in bundledCityCatalog?.cities ?? [] where countries[city.countryCode] == nil {
+                countries[city.countryCode] = (city.countryArabic, city.countryEnglish)
+            }
+            let extra = WaqarPanelCities.extra(config.value(WaqarPanelCities.extraKey)) { countries[$0] }
+            cityCatalog = bundledCityCatalog?.adding(extra)
+            redraw = true
+            // A chosen extra place that was missing is back.
+            if store != nil, manualCity != nil, place == nil, case .unavailable = placeStatus {
+                restorePlace()
+                recalculate()
+            }
+        }
+        if changed(WaqarPanelCities.quickKey) { redraw = true }
+        if changed(WaqarUmrahPoints.key) {
+            WaqarHaram.points = WaqarUmrahPoints.decode(config.value(WaqarUmrahPoints.key), own: WaqarHaram.ownPoints)
+        }
+        if changed(WaqarPanelColors.key) {
+            let colors = WaqarPanelColors.decode(config.value(WaqarPanelColors.key))
+            if colors != WaqarPanelColors.shown { panelLook += 1 }
+            WaqarPanelColors.show(colors)
+            // The widgets follow on their next refresh.
+            if WaqarPanelColors.save(colors, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        }
+        if changed(WaqarPanelWidgetContent.key) {
+            let content = WaqarPanelWidgetContent.decode(config.value(WaqarPanelWidgetContent.key))
+            Task { await WaqarPanelWidgetPublisher.publish(content) }
+        }
+        let offsets = changed(WaqarPrayerOffsets.key)
+        let reminders = changed(WaqarPanelReminders.key)
+        let custom = changed(WaqarCustomReminders.key)
+        if offsets || reminders || custom { redraw = true }
+        if redraw { objectWillChange.send() }
+        // Before the saved data is read nothing is planned or shown, and launch does both itself.
+        guard store != nil else { return }
+        if offsets, place != nil {
+            recalculate()   // the times, the notices and the widgets
+        } else if reminders || custom {
+            scheduleReschedule()
+        }
     }
 
     /// The preferences every plan is built from: the scheduled one and the one the notifications
     /// screen shows, so both always agree.
     private func reminderPreferences() -> WaqarReminderPreferences {
+        // D243: the control panel's defaults where the person never chose, and its texts.
+        let reminderOptions = self.reminderOptions.shown
         var prefs = WaqarReminderPreferences()
+        prefs.panelTexts = WaqarPanelReminders.current.texts
         // D32: «أذكار بعد الصلاة» is no longer offered or sent, even if it was turned on before,
         // and the adhan and iftar texts leave the city out.
         prefs.enabledKinds = enabledNoticeKinds.subtracting([.afterPrayer])
@@ -827,15 +929,21 @@ final class WaqarSession: ObservableObject {
     /// Replaces WAQAR's pending notifications with a plan built from verified, current days only.
     /// Without permission or without a verified schedule, every pending WAQAR reminder is removed.
     func rescheduleNotifications() async {
+        // D243: the panel's own reminders wait on their own, without a place.
+        await WaqarCustomReminderNotices.shared.replace(allowed: notificationAuthorization.allowsScheduling)
         guard notificationAuthorization.allowsScheduling, let zone = place?.timeZone, !days.isEmpty else {
             await notifications.removeWaqarPending()
             scheduledNoticeCount = 0
+            scheduledAdhanSound = nil
             return
         }
         let prefs = reminderPreferences()
         let plan = WaqarNoticePlanner().plan(days: days, preferences: prefs, notificationsAuthorized: true, now: Date())
-        do { scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone, adhanSound: adhanSound) }
-        catch { errorMessage = tr("تعذّرت إعادة جدولة الإشعارات.") }
+        let sound = adhanSound
+        do {
+            scheduledNoticeCount = try await notifications.replacePlan(plan, zone: zone, adhanSound: sound)
+            scheduledAdhanSound = sound
+        } catch { errorMessage = tr("تعذّرت إعادة جدولة الإشعارات.") }
     }
 
     // MARK: - Widgets and persistence helpers

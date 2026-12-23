@@ -108,11 +108,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.DailyContent
+import com.saudux.waqar.core.DailyPanel
 import com.saudux.waqar.core.RecentShares
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareItem
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.ShareTextsPanel
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Prefs
@@ -193,7 +196,8 @@ fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
     LaunchedEffect(Unit) { RemoteBackgrounds.refresh(context) }
     val template = templates.firstOrNull { it.id == prefs.shareTemplate.value } ?: templates.first()
 
-    val texts = remember {
+    // D243: the panel's lists (share texts, adhkar, daily verses) show at once.
+    val texts = remember(ShareTextsPanel.now(), AdhkarPanel.now(), DailyPanel.now()) {
         val quran = app.library.quran
         ShareKind.entries.associateWith { if (quran == null) emptyList() else ShareContent.items(it, quran, app.library.adhkar) }
     }

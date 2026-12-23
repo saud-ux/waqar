@@ -47,6 +47,8 @@ data class WidgetSnapshot(
     val adhkarOpeners: Map<TimedAdhkar, String> = emptyMap(),
     /** The five adhkar the counting widget shows, morning and evening (D238). */
     val widgetAdhkar: Map<TimedAdhkar, WidgetAdhkarList> = emptyMap(),
+    /** D243: what «من وقار» draws; null shows the daily verse. */
+    val panelWidget: PanelWidget? = null,
 ) {
     val zone: ZoneId? get() = zoneId?.let(::zoneOrNull)
     private val moments: List<PrayerMoment> get() = days.flatMap { it.moments }

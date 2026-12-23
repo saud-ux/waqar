@@ -105,9 +105,12 @@ import com.saudux.waqar.core.DhikrMessage
 import com.saudux.waqar.core.DhikrMessageText
 import com.saudux.waqar.core.MessageChoices
 import com.saudux.waqar.core.MessageWords
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.ShareItem
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
@@ -222,7 +225,8 @@ internal fun DhikrShareContent(
             }
             Column(Modifier.padding(horizontal = 18.dp)) {
                 Spacer(Modifier.height(12.dp))
-                if (onCard) CustomiseRow(Icons.Rounded.Brush, tr("خصّص البطاقة")) { share.card?.let(onCustomiseCard) }
+                // D243: "share_cards" off takes «خصّص البطاقة» away; the card itself can still be sent.
+                if (onCard) { if (RemoteConfig.config.allows(PanelFeatures.SHARE_CARDS)) CustomiseRow(Icons.Rounded.Brush, tr("خصّص البطاقة")) { share.card?.let(onCustomiseCard) } }
                 else CustomiseRow(Icons.Rounded.ChatBubbleOutline, tr("خصّص الكلام"), onCustomiseText)
                 Spacer(Modifier.height(16.dp))
                 ShareBar(share, message, card.takeIf { onCard }) { notice = it }

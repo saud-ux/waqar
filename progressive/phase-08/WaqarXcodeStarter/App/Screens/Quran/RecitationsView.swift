@@ -37,7 +37,8 @@ struct RecitationsView: View {
     @State private var repeatOne = false
     @State private var sleep: SleepOption = .off
     @State private var sleepTask: Task<Void, Never>?
-    private let snapshot = WaqarContentCatalogs.reciters()
+    /// D243: a panel photo that arrives is drawn at once.
+    @ObservedObject private var pictures = WaqarPanelImages.shared
     /// The app-wide offline index is shared with WaqarListening as well.
     private var offline: WaqarOfflineAudioLibrary? { WaqarAudioStorage.offline }
     private typealias P = WaqarHorizonPalette
@@ -65,7 +66,8 @@ struct RecitationsView: View {
         }
     }
 
-    private var reciters: [ResolvedReciter] { snapshot?.reciters ?? [] }
+    /// D243: in the panel's order, as on every listening page.
+    private var reciters: [ResolvedReciter] { WaqarAudioStorage.reciters }
     private var selected: ResolvedReciter? {
         reciters.first { $0.ownerKey == selectedKey && $0.status == .listed } ?? reciters.first { $0.status == .listed }
     }
@@ -138,7 +140,7 @@ struct RecitationsView: View {
     private static let newKeys: Set<String> = ["ali_jaber", "badr_alturki"]
 
     private func photo(_ key: String) -> Image? {
-        UIImage(named: "Reciter-" + key).map { Image(uiImage: $0) }
+        WaqarPanelReciters.photo(key).map { Image(uiImage: $0) }
     }
 
     private func reciterArch(_ reciter: ResolvedReciter) -> some View {
@@ -1036,7 +1038,7 @@ struct RecitationsView: View {
     }
 
     private func statusLine(_ track: WaqarAudioTrack) -> String {
-        let name = snapshot?.reciters.first { $0.ownerKey == track.reciterKey }?.title ?? ""
+        let name = WaqarAudioStorage.reciterName(track.reciterKey)
         switch player.state {
         case .loading, .buffering: return tr("{} · جارٍ التحميل…", name)
         case .paused: return tr("{} · متوقفة مؤقتًا", name)

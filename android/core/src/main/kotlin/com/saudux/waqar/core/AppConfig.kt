@@ -6,9 +6,18 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
 
 /** A small card the owner puts at the top of «يومك» (D240). The person closes it once per [id]. */
 data class Announcement(val id: String, val title: String, val body: String, val link: String?)
+
+/**
+ * One adhan sound in the person's list (D242): one of the app's own when [file] is null, or a muezzin the
+ * owner added on the panel, kept in the bucket «adhan-sounds» as [file]. A null [name] keeps the app's own.
+ */
+data class PanelAdhanSound(val id: String, val name: String? = null, val file: String? = null, val seconds: Double = 0.0) {
+    val isOwn: Boolean get() = file == null
+}
 
 /**
  * The settings the control panel changes without an update (D240, docs/backend/app-config/app_config.sql).
@@ -23,6 +32,10 @@ data class AppConfig(
     val features: Map<String, Boolean> = emptyMap(),
     /** Language code → Arabic key → the owner's word. */
     val strings: Map<String, Map<String, String>> = emptyMap(),
+    /** D242: the adhan sounds to offer, in order; the app's own three when the key is missing or bad. */
+    val adhanSounds: List<PanelAdhanSound> = ADHAN_SOUNDS,
+    /** D243: every key as the server sent it, so each area of the panel reads its own key in its own file. */
+    val raw: Map<String, JsonElement> = emptyMap(),
 ) {
     fun isOn(feature: String): Boolean = features[feature] != false
 
@@ -34,10 +47,17 @@ data class AppConfig(
         const val MORE_SHARE_CARDS = "more_share_cards"
         val FEATURES = setOf(RAMADAN_HOME_CARD, VERSE_SHARE, MORE_SHARE_CARDS)
         const val WORDS_PER_LANGUAGE = 500
+        /** D242: the app's own adhan sounds in its own order: the two clips and the system sound. */
+        val OWN_ADHAN_SOUNDS = listOf("first", "second", "system")
+        val ADHAN_SOUNDS = OWN_ADHAN_SOUNDS.map { PanelAdhanSound(it) }
+        const val MAX_ADHAN_SOUNDS = 12
         val DEFAULT = AppConfig()
 
         private val announcementId = Regex("[A-Za-z0-9._-]{1,64}")
         private val safeLink = Regex("https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][^\\s]*)?")
+        private val adhanId = Regex("[a-z0-9-]{1,40}")
+        /** No slashes: the file name is also the name on the phone. */
+        private val adhanFile = Regex("[A-Za-z0-9._-]{1,80}\\.wav")
 
         /** The rows `[{"key": …, "value": …}]` as the server sends them; null when the answer is not that list. */
         fun parse(data: String): AppConfig? {
@@ -52,6 +72,8 @@ data class AppConfig(
                 announcement = values["announcement"]?.let { runCatching { announcement(it) }.getOrNull() },
                 features = values["features"]?.let { runCatching { features(it) }.getOrNull() }.orEmpty(),
                 strings = values["strings"]?.let { runCatching { strings(it) }.getOrNull() }.orEmpty(),
+                adhanSounds = values["adhan_sounds"]?.let { runCatching { adhanSounds(it) }.getOrNull() } ?: ADHAN_SOUNDS,
+                raw = values,
             )
         }
 
@@ -97,12 +119,44 @@ data class AppConfig(
             }.toMap()
         }
 
+        /**
+         * D242: the listed sounds first, in the listed order, then the app's own not listed, in its order; minus
+         * the hidden; at most 12. A new sound needs a name, its own file and 0 < seconds <= 30, or it is left out.
+         * Nothing left at all is a mistake on the panel: the app's own list.
+         */
+        internal fun adhanSounds(value: JsonElement): List<PanelAdhanSound> {
+            val list = value as? JsonArray ?: return ADHAN_SOUNDS
+            // A null value is a hidden sound: it is not shown, and the app's own is not added after.
+            val listed = LinkedHashMap<String, PanelAdhanSound?>()
+            val files = HashSet<String>()
+            for (item in list) {
+                val fields = item as? JsonObject ?: continue
+                val id = fields.text("id") ?: continue
+                if (id in listed) continue
+                val hidden = fields.flag("hidden") == true
+                val name = fields.text("name")?.trim()?.takeIf { it.isNotEmpty() && it.length <= 40 }
+                if (id in OWN_ADHAN_SOUNDS) {
+                    listed[id] = if (hidden) null else PanelAdhanSound(id, name)
+                    continue
+                }
+                if (!adhanId.matches(id)) continue
+                if (hidden) { listed[id] = null; continue }
+                val file = fields.text("file")?.takeIf { adhanFile.matches(it) } ?: continue
+                val seconds = fields.number("seconds")?.takeIf { it > 0 && it <= 30 } ?: continue
+                if (name == null || !files.add(file)) continue
+                listed[id] = PanelAdhanSound(id, name, file, seconds)
+            }
+            val sounds = listed.values.filterNotNull() + ADHAN_SOUNDS.filter { it.id !in listed }
+            return sounds.take(MAX_ADHAN_SOUNDS).ifEmpty { ADHAN_SOUNDS }
+        }
+
         /** Never a surah name, never empty or long, and the same number of `{}` as the app's own word. */
         fun acceptsWord(key: String, word: String): Boolean =
             key.isNotBlank() && !key.startsWith("surah.") && word.isNotBlank() && word.length <= 300 &&
                 Words.slotCount(key) == Words.slotCount(word)
 
         private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        private fun JsonObject.number(name: String): Double? = (this[name] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
         private fun JsonObject.flag(name: String): Boolean? = (this[name] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
     }
 }

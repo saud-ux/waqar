@@ -137,8 +137,8 @@ class WidgetsTest : Shots() {
     }
 
     @Test fun eachKindOpensTheIPhonesLink() {
-        val expected = mapOf("home" to "NEXT_PRAYER DAILY_SUMMARY PRAYER_RING DAILY_VERSE HIJRI_DATE", "quran/resume" to "RESUME_QURAN KHATMA DAILY_WIRD",
-            "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER PRAYER_LIST", "dua/2026-10-23" to "DAILY_DUA",
+        val expected = mapOf("home" to "NEXT_PRAYER DAILY_SUMMARY PRAYER_RING DAILY_VERSE HIJRI_DATE PANEL", "quran/resume" to "RESUME_QURAN KHATMA DAILY_WIRD",
+            "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER PRAYER_LIST PRAYER_TIDY PRAYER_COUNT", "dua/2026-10-23" to "DAILY_DUA",
             "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL")
         assertEquals(expected.mapValues { it.value.split(' ').toSet() },
             WidgetKind.entries.groupBy({ it.link(snapshot, at(9)).url.removePrefix("waqar://") }, { it.name }).mapValues { it.value.toSet() })
@@ -165,6 +165,29 @@ class WidgetsTest : Shots() {
         val text = words(WidgetKind.PRAYER_LIST, at(13, 10))
         assertTrue(text, text.startsWith("الجمعة 12 جمادى الأولى، الصلاة القادمة: العصر، 2:56 م، الرياض، الفجر 4:43 ص، الشروق 6:00 ص"))
         assertEquals(at(14, 56), picture(WidgetKind.PRAYER_LIST, at(13, 10), size = large).times.single().at)
+    }
+
+    // Design 96
+
+    @Test fun theTwoNewPrayerWidgetsShowEveryTime() {
+        val tidy = words(WidgetKind.PRAYER_TIDY, at(13, 10))
+        assertTrue(tidy, tidy.startsWith("الجمعة 12 جمادى الأولى، الصلاة القادمة: العصر، 2:56 م، الرياض، الفجر 4:43 ص، الشروق 6:00 ص، الظهر 11:38 ص، المغرب"))
+        assertFalse("the coming one is in the band only", "العصر 2:56" in tidy)
+        val count = words(WidgetKind.PRAYER_COUNT, at(13, 10))
+        assertTrue(count, count.endsWith("الفجر 4:43 ص، الشروق 6:00 ص، الظهر 11:38 ص، العصر 2:56 م، المغرب 5:21 م، العشاء 6:51 م"))
+        for (kind in listOf(WidgetKind.PRAYER_TIDY, WidgetKind.PRAYER_COUNT)) {
+            assertEquals(at(14, 56), picture(kind, at(13, 10), size = large).times.single().at)
+            // After Isha the band counts to tomorrow's Fajr.
+            assertEquals(at(4, 43, day = 24), picture(kind, at(21), size = large).times.single().at)
+        }
+    }
+
+    /** «فاتح», «داكن» and «زيتوني» in the app, whatever the phone is in. */
+    @Test fun theNewPrayerWidgetsInTheAppsThreeLooks() {
+        for (kind in listOf(WidgetKind.PRAYER_TIDY, WidgetKind.PRAYER_COUNT)) for ((look, now) in listOf("light" to at(13, 10), "dark" to at(3, 40), "olive" to at(21))) {
+            val picture = drawWidget(app, kind, snapshot, now, large, dark = look != "light", pixelsPerDp = 3f, olive = look == "olive")
+            save(picture.bitmap, "build/shots/widgets/look-${kind.name.lowercase()}-$look.png")
+        }
     }
 
     @Test fun theAdhkarWidgetCountsByItself() {
@@ -301,9 +324,9 @@ class WidgetsTest : Shots() {
 
     private fun sizes(kind: WidgetKind) = when (kind) {
         WidgetKind.PRAYER_TIMES, WidgetKind.DAILY_WIRD, WidgetKind.DAILY_VERSE -> listOf(medium)
-        WidgetKind.DAILY_SUMMARY, WidgetKind.PRAYER_LIST, WidgetKind.ADHKAR_COUNT, WidgetKind.LISTENING -> listOf(large)
+        WidgetKind.DAILY_SUMMARY, WidgetKind.PRAYER_LIST, WidgetKind.ADHKAR_COUNT, WidgetKind.LISTENING, WidgetKind.PRAYER_TIDY, WidgetKind.PRAYER_COUNT -> listOf(large)
         WidgetKind.ADHKAR_COUNT_MEDIUM -> listOf(medium)
-        WidgetKind.DAILY_DUA, WidgetKind.APPROVED_PRAYER -> listOf(small, medium)
+        WidgetKind.DAILY_DUA, WidgetKind.APPROVED_PRAYER, WidgetKind.PANEL -> listOf(small, medium)
         else -> listOf(small)
     }
 

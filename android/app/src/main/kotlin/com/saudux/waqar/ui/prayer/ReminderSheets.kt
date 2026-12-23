@@ -67,9 +67,10 @@ internal fun AdhkarReminderSheet(morning: Boolean, close: () -> Unit) {
     val kind = if (morning) NoticeKind.MORNING_ADHKAR else NoticeKind.EVENING_ADHKAR
     val adhan = if (morning) Prayer.FAJR else Prayer.ASR
     val options = session.reminderOptions
-    val saved = if (morning) options.morningAdhkarMinutesAfterFajr else options.eveningAdhkarMinutesAfterAsr
     val scope = rememberCoroutineScope()
-    val beads = remember { BeadState(saved ?: 15, 1, maxOf(60, ((saved ?: 0) + 4) / 5 * 5)) }
+    // D243: never set by the person: the panel's minutes, then the app's 15.
+    val first = if (morning) options.morningMinutes else options.eveningMinutes
+    val beads = remember { BeadState(first, 1, maxOf(60, (first + 4) / 5 * 5)) }
     val minutes = beads.value
     val isOn = kind in session.enabledKinds
     // The next day whose reminder is still ahead.
@@ -346,7 +347,7 @@ internal fun WaqarSession.nightAhead(minutes: Int): ReminderNightSpan? = days.zi
 internal fun LastThirdReminderSheet(close: () -> Unit) {
     val session = LocalContext.current.waqar.session
     val scope = rememberCoroutineScope()
-    val beads = remember { BeadState((session.reminderOptions.lastThirdMinutesAfterStart ?: 0).coerceIn(0, 120), 1, 120) }
+    val beads = remember { BeadState(session.reminderOptions.lastThirdMinutes.coerceIn(0, 120), 1, 120) }
     val minutes = beads.value
     val isOn = NoticeKind.LAST_THIRD in session.enabledKinds
     val night = session.nightAhead(minutes)

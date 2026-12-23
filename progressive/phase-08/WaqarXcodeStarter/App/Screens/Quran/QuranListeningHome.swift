@@ -423,10 +423,12 @@ struct WaqarReciterPhoto: View {
     let key: String
     var size: CGFloat = 46
     var isRound = false
+    /// D243: the panel's photo, drawn once it is on the phone.
+    @ObservedObject private var pictures = WaqarPanelImages.shared
 
     var body: some View {
         Group {
-            if let image = UIImage(named: "Reciter-" + key) {
+            if let image = WaqarPanelReciters.photo(key) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)

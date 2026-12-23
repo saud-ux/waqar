@@ -20,7 +20,7 @@ struct MoreScreen: View {
     /// D206: saved in the App Group, where the widget extension reads it.
     @AppStorage(WaqarLockWidgetTextSize.storageKey, store: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
     private var lockWidgetTextSize = WaqarLockWidgetTextSize.standard.rawValue
-    /// D240: the control panel can hide the «بطاقات للمشاركة» row.
+    /// D240: the control panel can hide the «بطاقات للمشاركة» row. D243: it orders, renames and hides the rows too.
     @ObservedObject private var panel = WaqarPanel.shared
     private typealias P = WaqarHorizonPalette
 
@@ -32,24 +32,11 @@ struct MoreScreen: View {
                         .font(.largeTitle.weight(.bold))
                         .padding(.horizontal, 4)
                         .accessibilityAddTraits(.isHeader)
-                    WaqarCalendarLeaf()
-                        .zIndex(1)
-                    sectionTitle(tr("الصلاة"))
-                    prayerGroup
-                    sectionTitle(tr("المواسم والأماكن"))
-                    seasonsGroup
-                    sectionTitle(tr("التطبيق"))
-                    // Owner, 2026-11-26 (D145): «بطاقات للمشاركة» comes first, above «المظهر».
-                    shareCardsCard
-                    // D215: the app's language, right before «المظهر».
-                    WaqarLanguageCard { icon("globe", top: 0x7C8FB5, bottom: 0x4A5C86) }
-                    appearanceCard
-                    // D206 (owner, 2026-12-08): the Lock Screen widgets' text size, right under «المظهر».
-                    lockWidgetTextCard
-                    // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
-                    // between «المظهر» and «الحقوق والتراخيص».
-                    WaqarFeedbackCard()
-                    appGroup
+                    // D243: the rows in the panel's order (`more_rows`); without it the app's own order below,
+                    // grouped under «الصلاة», «المواسم والأماكن» and «التطبيق» as before.
+                    ForEach(WaqarPanelMore.blocks(panel.config.moreRows.filter(isShown))) { block in
+                        moreBlock(block)
+                    }
                     if let message = session.errorMessage {
                         Label(message, systemImage: "exclamationmark.triangle")
                             .font(.subheadline)
@@ -84,6 +71,8 @@ struct MoreScreen: View {
             .navigationDestination(isPresented: $router.showMyFeedback) {
                 WaqarMyFeedbackView()
             }
+            // D243: where the owner's link rows lead.
+            .waqarPanelDestinations()
         }
     }
 
@@ -99,59 +88,134 @@ struct MoreScreen: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The prayer settings list, shown here directly (owner, 2026-11-19, D68) instead of behind a
-    /// «الصلاة والموقع» page; one row per destination. «وضع التركيز» and «إعدادات متقدمة» were then
-    /// removed (owner, 2026-11-19, D69): iqama is set from «التنبيهات», and the calculation method
-    /// from the prayer screen's «اختر طريقة الحساب» card when one must be chosen.
-    private var prayerGroup: some View {
-        VStack(spacing: 0) {
+    /// D243: what the panel's switches leave in More (D240's «بطاقات للمشاركة» switch too), and Wallet only where this
+    /// phone can add passes. The owner's rows show while they lead somewhere.
+    private func isShown(_ row: WaqarMoreRow) -> Bool {
+        let config = panel.config
+        if let opens = row.opens { return opens.isOpen(in: config) }
+        switch row.id {
+        case "ramadan": return config.allows(WaqarPanelSwitches.ramadan)
+        case "umrah": return config.allows(WaqarPanelSwitches.umrah)
+        case "share_cards": return config.isOn(WaqarAppConfig.moreShareCards) && config.allows(WaqarPanelSwitches.shareCards)
+        // D187: the seven adhkar cards for Apple Wallet, where this phone can add passes.
+        case "wallet_cards": return config.allows(WaqarPanelSwitches.walletCards) && PKAddPassesViewController.canAddPasses()
+        case "feedback": return config.allows(WaqarPanelSwitches.feedback)
+        default: return true
+        }
+    }
+
+    @ViewBuilder private func moreBlock(_ block: WaqarMoreBlock) -> some View {
+        switch block {
+        case .heading(let group):
+            sectionTitle(tr(group))
+        case .card(let id):
+            moreCard(id)
+        case .rows(let rows):
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                    if index > 0 { divider }
+                    moreRow(row)
+                }
+            }
+            .buttonStyle(.plain)
+            .waqarHorizonCard(radius: 22)
+        }
+    }
+
+    @ViewBuilder private func moreCard(_ id: String) -> some View {
+        switch id {
+        case "calendar":
+            WaqarCalendarLeaf()
+                .zIndex(1)
+        case "language":
+            // D215: the app's language, right before «المظهر».
+            WaqarLanguageCard { icon("globe", top: 0x7C8FB5, bottom: 0x4A5C86) }
+        case "appearance":
+            appearanceCard
+        case "lock_widget_text":
+            // D206 (owner, 2026-12-08): the Lock Screen widgets' text size, right under «المظهر».
+            lockWidgetTextCard
+        case "feedback":
+            // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
+            // between «المظهر» and «الحقوق والتراخيص».
+            WaqarFeedbackCard()
+        default:
+            EmptyView()
+        }
+    }
+
+    /// One row by its id, with the owner's words when the panel gives them. The prayer settings are shown here directly
+    /// (owner, 2026-11-19, D68, D69); D30: Ramadan all year; D61: the Umrah steps and counter; D101: story cards of an
+    /// ayah, dua or dhikr (D145: above «المظهر»).
+    @ViewBuilder private func moreRow(_ item: WaqarMoreRow) -> some View {
+        let title = item.title
+        let detail = item.subtitle
+        switch item.id {
+        case "prayer_times":
             // Today's times with the sunnah rawatib (owner, 2026-11-19, D71; replaces the «أُدّيت» screen).
             NavigationLink { PrayerTimesSettingsView() } label: {
-                row(tr("مواقيت الصلاة"), detail: tr("أوقات اليوم والسنن الرواتب"), symbol: "clock.fill",
+                row(title ?? tr("مواقيت الصلاة"), detail: detail ?? tr("أوقات اليوم والسنن الرواتب"), symbol: "clock.fill",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.prayerTimes")
-            divider
+        case "location":
             NavigationLink { PrayerLocationSettingsView() } label: {
-                row(tr("الموقع"), detail: locationDetail, symbol: "mappin.and.ellipse",
+                row(title ?? tr("الموقع"), detail: detail ?? locationDetail, symbol: "mappin.and.ellipse",
                     top: 0x3F8A63, bottom: 0x1F4A35)
             }
             .accessibilityIdentifier("settings.location")
-            divider
+        case "notifications":
             NavigationLink { NotificationSettingsView() } label: {
-                row(tr("التنبيهات"), detail: notificationStatus, symbol: "bell.fill",
+                row(title ?? tr("التنبيهات"), detail: detail ?? notificationStatus, symbol: "bell.fill",
                     top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.notifications")
-            divider
+        case "adhan_sound":
             NavigationLink { PrayerSoundInfoView() } label: {
-                row(tr("صوت الأذان"), detail: session.adhanSound.title, symbol: "speaker.wave.2",
+                row(title ?? tr("صوت الأذان"), detail: detail ?? session.adhanSound.title, symbol: "speaker.wave.2",
                     top: 0x58B0AC, bottom: 0x27727A)
             }
             .accessibilityIdentifier("settings.sound")
-        }
-        .buttonStyle(.plain)
-        .waqarHorizonCard(radius: 22)
-    }
-
-    private var seasonsGroup: some View {
-        VStack(spacing: 0) {
-            // D30: Ramadan is available all year (a countdown before the month, the board during it).
+        case "ramadan":
             NavigationLink { RamadanScreen() } label: {
-                row(tr("رمضان"), detail: ramadanDetail, symbol: "moon.stars.fill",
+                row(title ?? tr("رمضان"), detail: detail ?? ramadanDetail, symbol: "moon.stars.fill",
                     top: 0x5B5FA3, bottom: 0x2D2F66)
             }
             .accessibilityIdentifier("more.ramadan")
-            divider
-            // D61: the Umrah steps with the tawaf and sa'i round counter.
+        case "umrah":
             NavigationLink { UmrahScreen() } label: {
-                row(tr("العمرة"), detail: umrahDetail, symbol: "figure.walk",
+                row(title ?? tr("العمرة"), detail: detail ?? umrahDetail, symbol: "figure.walk",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.umrah")
+        case "share_cards":
+            NavigationLink { WaqarShareScreen() } label: {
+                row(title ?? tr("بطاقات للمشاركة"), detail: detail ?? tr("آية أو دعاء أو ذكر بصورة للستوري"),
+                    symbol: "square.and.arrow.up.fill", top: 0xE0858A, bottom: 0xB04E63)
+            }
+            .accessibilityIdentifier("more.shareCards")
+        case "wallet_cards":
+            NavigationLink { WaqarWalletCardsScreen() } label: {
+                row(title ?? tr("بطاقات المحفظة"), detail: detail ?? tr("أذكار على بطاقات في Apple Wallet"),
+                    symbol: "wallet.pass.fill", top: 0x2F7A66, bottom: 0x0A5D4D)
+            }
+            .accessibilityIdentifier("more.walletCards")
+        case "licenses":
+            NavigationLink { SourcesView() } label: {
+                row(title ?? tr("الحقوق والتراخيص"), detail: detail ?? tr("القرآن، التلاوات، الأذكار، المدن والخطوط"),
+                    symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
+            }
+            .accessibilityIdentifier("more.sources")
+        default:
+            // D243: the owner's row, in the words written on the panel.
+            if let opens = item.opens {
+                WaqarOpensButton(opens) { _ in
+                    row(title ?? "", detail: detail ?? "", symbol: opens.isLink ? "link" : "sparkles",
+                        top: 0x7C8FB5, bottom: 0x4A5C86)
+                }
+                .accessibilityIdentifier("more.\(item.id)")
+            }
         }
-        .buttonStyle(.plain)
-        .waqarHorizonCard(radius: 22)
     }
 
     /// D31, D129: «تلقائي · فاتح · داكن · زيتوني», chosen on the page; «داكن» is «فحمي دافئ», «زيتوني» the olive night.
@@ -218,47 +282,6 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
-    /// D101: story cards of an ayah, dua or dhikr on the owner's photo templates. D240: the control panel can
-    /// hide that row (the share page still opens from Home and the Friday reminder); with nothing left, no card.
-    @ViewBuilder private var shareCardsCard: some View {
-        let sharing = panel.config.isOn(WaqarAppConfig.moreShareCards)
-        let wallet = PKAddPassesViewController.canAddPasses()
-        if sharing || wallet {
-            VStack(spacing: 0) {
-                if sharing {
-                    NavigationLink { WaqarShareScreen() } label: {
-                        row(tr("بطاقات للمشاركة"), detail: tr("آية أو دعاء أو ذكر بصورة للستوري"), symbol: "square.and.arrow.up.fill",
-                            top: 0xE0858A, bottom: 0xB04E63)
-                    }
-                    .accessibilityIdentifier("more.shareCards")
-                }
-                // D187: the seven adhkar cards for Apple Wallet, where this phone can add passes.
-                if wallet {
-                    if sharing { divider }
-                    NavigationLink { WaqarWalletCardsScreen() } label: {
-                        row(tr("بطاقات المحفظة"), detail: tr("أذكار على بطاقات في Apple Wallet"), symbol: "wallet.pass.fill",
-                            top: 0x2F7A66, bottom: 0x0A5D4D)
-                    }
-                    .accessibilityIdentifier("more.walletCards")
-                }
-            }
-            .buttonStyle(.plain)
-            .waqarHorizonCard(radius: 22)
-        }
-    }
-
-    private var appGroup: some View {
-        VStack(spacing: 0) {
-            NavigationLink { SourcesView() } label: {
-                row(tr("الحقوق والتراخيص"), detail: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"),
-                    symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
-            }
-            .accessibilityIdentifier("more.sources")
-        }
-        .buttonStyle(.plain)
-        .waqarHorizonCard(radius: 22)
-    }
-
     private var divider: some View { Divider().padding(.leading, 64) }
 
     private func icon(_ symbol: String, top: UInt32, bottom: UInt32) -> some View {
@@ -277,10 +300,12 @@ struct MoreScreen: View {
             icon(symbol, top: top, bottom: bottom)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold))
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(P.muted)
-                    .lineLimit(2)
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(P.muted)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.forward")

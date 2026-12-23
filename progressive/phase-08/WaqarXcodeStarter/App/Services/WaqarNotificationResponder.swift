@@ -59,7 +59,8 @@ final class WaqarNotificationResponder: NSObject, UNUserNotificationCenterDelega
         }
         switch action {
         case WaqarNotificationIDs.shareFridayCard:
-            router.openShare(.friday)
+            // D243: with the share cards page turned off on the panel, the app just opens.
+            if WaqarPanel.shared.config.allows(WaqarPanelSwitches.shareCards) { router.openShare(.friday) }
         case WaqarNotificationIDs.openKahf:
             if let route = kahfRoute?() { router.openQuran(route) }
         default:

@@ -17,11 +17,14 @@ struct WaqarTabBarPlayer: ViewModifier {
     @EnvironmentObject private var listening: WaqarListening
     @EnvironmentObject private var router: WaqarRouter
     let open: () -> Void
+    /// D243: the panel can turn the adhkar page's «مشاركة» off.
+    @ObservedObject private var panel = WaqarPanel.shared
 
     /// D112: on the adhkar tab, with nothing playing, the accessory is «مشاركة» for the dhikr on
     /// screen: beside the shrunk tab bar, or above it when the bar is full. The player wins the slot.
     private var shareItem: WaqarShareItem? {
-        router.tab == .adhkar && !router.adhkarCardsOpen && listening.currentTrack == nil ? router.adhkarShareItem : nil
+        router.tab == .adhkar && !router.adhkarCardsOpen && listening.currentTrack == nil && panel.config.showsDhikrShare
+            ? router.adhkarShareItem : nil
     }
 
     /// D172: on the share cards page (in «المزيد»), with nothing playing, the folded «مشاركة» in the

@@ -102,7 +102,8 @@ struct QuranFinder: View {
             Image(systemName: "magnifyingglass").foregroundStyle(P.muted).accessibilityHidden(true)
             // Right-aligned and RTL whatever the keyboard language (Phase 05 screenshot 13).
             WaqarRTLTextField(placeholder: tr("سورة أو صفحة أو كلمة من آية"), text: $query, identifier: "search.field", startsTyping: startsTyping)
-                .frame(minHeight: 52)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 48)
         }
         .padding(.horizontal, 14)
         .background(P.card, in: RoundedRectangle(cornerRadius: 17, style: .continuous))

@@ -1,5 +1,5 @@
 // iOS UserNotifications adapter. Local notifications only, no push server.
-// The adhan notice plays the clip the user chose (D59, D60); the reminder before Fajr plays the
+// The adhan notice plays the clip the user chose (D59, D60, or a recording from the panel, D242); the reminder before Fajr plays the
 // imam's recording (D170); every other notice uses the system sound. iOS plays at most 30 seconds
 // of a custom notification sound.
 import Foundation
@@ -69,17 +69,26 @@ enum WaqarFajrAlertSound {
 
     static var bundledURL: URL? { Bundle.main.url(forResource: resourceName, withExtension: "caf") }
 
-    /// The bundled clip a notice plays, without its extension; nil means the system sound.
-    static func clipName(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanSound) -> String? {
+    /// The bundled clip a notice plays, without its extension; nil means the system sound (or, for the adhan,
+    /// a recording from the panel, D242, which `sound` finds in Library/Sounds).
+    static func clipName(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanChoice) -> String? {
         switch kind {
-        case .adhan: return adhanSound.resourceName
+        case .adhan: return adhanSound.builtIn?.resourceName
         case .beforePrayer where prayer == .fajr: return resourceName
         default: return nil
         }
     }
 
     /// The notice's sound; the system sound when the build does not ship the clip.
-    static func sound(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanSound) -> UNNotificationSound {
+    static func sound(kind: WaqarNoticeKind, prayer: WaqarPrayer?, adhanSound: WaqarAdhanChoice) -> UNNotificationSound {
+        // D242: a muezzin's recording from the panel, saved in Library/Sounds where iOS finds it by its name;
+        // «الأذان الأول» while it is not on the phone.
+        if kind == .adhan, let file = adhanSound.file {
+            guard FileManager.default.fileExists(atPath: WaqarRemoteAdhanSounds.url(for: file).path) else {
+                return sound(kind: kind, prayer: prayer, adhanSound: .first)
+            }
+            return UNNotificationSound(named: UNNotificationSoundName(file))
+        }
         guard let name = clipName(kind: kind, prayer: prayer, adhanSound: adhanSound),
               Bundle.main.url(forResource: name, withExtension: "caf") != nil else { return .default }
         return UNNotificationSound(named: UNNotificationSoundName(name + ".caf"))
@@ -117,9 +126,10 @@ public final class WaqarLocalNotificationAdapter {
     /// Replaces only WAQAR-owned pending requests (other apps' and other features' are untouched).
     /// Identifiers are deterministic (day, kind, prayer), so a replan never duplicates a reminder.
     /// Returns the number scheduled; 0 when permission is missing (then nothing of ours stays pending).
+    /// D242: `adhanSound` is the sound the adhan notices play now (the app's own or a recording on the phone).
     @discardableResult
-    public func replacePlan(_ plan: [WaqarPlannedNotice], zone: TimeZone,
-                            adhanSound: WaqarAdhanSound = .fallback) async throws -> Int {
+    func replacePlan(_ plan: [WaqarPlannedNotice], zone: TimeZone,
+                     adhanSound: WaqarAdhanChoice = .fallback) async throws -> Int {
         let pending = await center.pendingNotificationRequests()
         let ours = pending.filter { $0.identifier.hasPrefix(WaqarNoticePlanner.ownedPrefix) }.map(\.identifier)
         center.removePendingNotificationRequests(withIdentifiers: ours)

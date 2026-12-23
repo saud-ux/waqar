@@ -43,7 +43,8 @@ object Widgets {
         WidgetKind.DAILY_VERSE to DailyVerseWidget::class, WidgetKind.APPROVED_PRAYER to ApprovedPrayerWidget::class,
         WidgetKind.PRAYER_LIST to PrayerListWidget::class, WidgetKind.ADHKAR_COUNT to AdhkarCountWidget::class,
         WidgetKind.ADHKAR_COUNT_MEDIUM to AdhkarCountMediumWidget::class, WidgetKind.LISTENING to ListeningWidget::class,
-        WidgetKind.LISTENING_SMALL to ListeningSmallWidget::class,
+        WidgetKind.LISTENING_SMALL to ListeningSmallWidget::class, WidgetKind.PANEL to FromWaqarWidget::class,
+        WidgetKind.PRAYER_TIDY to PrayerTidyWidget::class, WidgetKind.PRAYER_COUNT to PrayerCountWidget::class,
     )
 
     /** A widget that is being removed still has its id for a moment, but nothing else. */
@@ -207,3 +208,7 @@ class AdhkarCountWidget : WaqarWidget(WidgetKind.ADHKAR_COUNT)
 class AdhkarCountMediumWidget : WaqarWidget(WidgetKind.ADHKAR_COUNT_MEDIUM)
 class ListeningWidget : WaqarWidget(WidgetKind.LISTENING)
 class ListeningSmallWidget : WaqarWidget(WidgetKind.LISTENING_SMALL)
+/** D243: «من وقار». */
+class FromWaqarWidget : WaqarWidget(WidgetKind.PANEL)
+class PrayerTidyWidget : WaqarWidget(WidgetKind.PRAYER_TIDY)
+class PrayerCountWidget : WaqarWidget(WidgetKind.PRAYER_COUNT)

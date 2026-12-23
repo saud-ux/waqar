@@ -46,11 +46,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.DailyContent
+import com.saudux.waqar.core.PanelColors
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareKind
+import com.saudux.waqar.core.ShareTextsPanel
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteBackgrounds
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Type
@@ -58,6 +64,7 @@ import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.horizonCard
+import com.saudux.waqar.ui.panelToken
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.launch
@@ -73,10 +80,10 @@ fun FridayHomeCard() {
     val prefs = app.prefs
     val router = LocalRouter.current
     val scope = rememberCoroutineScope()
-    val ink = adaptive(0x25372B, 0xF2EBDF)
+    val ink = panelToken(PanelColors.INK, 0x25372B, 0xF2EBDF, lightOnly = true)
     val muted = adaptive(0x766E63, 0xC2B8A8)
 
-    val items = remember { app.library.quran?.let { ShareContent.items(ShareKind.FRIDAY, it, app.library.adhkar) }.orEmpty() }
+    val items = remember(ShareTextsPanel.now(), AdhkarPanel.now()) { app.library.quran?.let { ShareContent.items(ShareKind.FRIDAY, it, app.library.adhkar) }.orEmpty() }
     if (items.isEmpty()) return
     val templates = remember(RemoteBackgrounds.revision) { ShareTemplates.available(context).filter { it.group == TemplateGroup.WAQAR } }
     val day = DailyContent.dayIndex(app.session.clock, app.session.zone)
@@ -118,7 +125,8 @@ fun FridayHomeCard() {
                         Icon(Icons.Outlined.PhotoCamera, tr("ستوري إنستقرام"), Modifier.size(18.dp), tint = ink)
                     }
                 }
-                Row(
+                // D243: "share_cards" off takes every way into the share page away.
+                if (RemoteConfig.config.allows(PanelFeatures.SHARE_CARDS)) Row(
                     Modifier.heightIn(min = 40.dp).clip(CircleShape).background(Horizon.page)
                         .clickable(onClickLabel = tr("يفتح بطاقات للمشاركة لتغيير القالب أو النص"), role = Role.Button) {
                             prefs.shareTemplate.value = card.template.id

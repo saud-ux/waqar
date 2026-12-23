@@ -48,12 +48,13 @@ fun ListeningHome() = Column {
     val scope = rememberCoroutineScope()
     val listening = app.listening
     val library = app.library
-    val reciters = remember { Reciter.entries.filter { library.audio.surahs(it).isNotEmpty() } }
+    // D243: not remembered, so the panel's order and names show at once.
+    val reciters = Reciter.entries.filter { library.audio.surahs(it).isNotEmpty() }
     if (reciters.isEmpty()) return@Column
     val saved = listening.resume
     val start = remember { reciters.indexOfFirst { it.key == (listening.currentTrack?.reciter ?: saved?.reciterKey ?: app.prefs.reciter.value) }.coerceAtLeast(0) }
     val state = rememberPagerState(start) { reciters.size }
-    val reciter = reciters[state.currentPage]
+    val reciter = reciters[state.currentPage.coerceAtMost(reciters.lastIndex)]
     val current = listening.currentTrack?.takeIf { it.reciter == reciter.key }
     val stopped = saved?.takeIf { current == null && it.reciterKey == reciter.key }
     val surah = current?.surah ?: stopped?.surah ?: listening.lastSurah(reciter) ?: library.firstSurah(reciter)

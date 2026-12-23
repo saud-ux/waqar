@@ -351,18 +351,18 @@ class PrayerSettingsTest : Shots() {
 
         described("حان وقت صلاة الفجر، الأذان الأول").performTouchInput { swipeRight() }
         later()
-        assertEquals(AdhanSound.SECOND, session.adhanSound)
+        assertEquals(AdhanSound.SECOND, session.adhanSound.builtIn)
         described("حان وقت صلاة الفجر، الأذان الثاني").performTouchInput { swipeRight() }
         later()
-        assertEquals(AdhanSound.SYSTEM, session.adhanSound)
+        assertEquals(AdhanSound.SYSTEM, session.adhanSound.builtIn)
         assertEquals("system", app.prefs.adhanSound.value)
         again("prayer-sound-system")
         described("حان وقت صلاة الفجر، صوت تنبيه النظام").performTouchInput { swipeLeft() }
         later()
-        assertEquals(AdhanSound.SECOND, session.adhanSound)
+        assertEquals(AdhanSound.SECOND, session.adhanSound.builtIn)
         described("الأذان الأول").performClick()
         later()
-        assertEquals(AdhanSound.FIRST, session.adhanSound)
+        assertEquals(AdhanSound.FIRST, session.adhanSound.builtIn)
     }
 
     private fun described(text: String, part: Boolean) = compose.onNodeWithContentDescription(text, substring = part)

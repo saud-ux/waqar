@@ -47,6 +47,10 @@ struct WaqarShareScreen: View {
     @State private var notice: String?
     /// D186: bumped when the owner's backgrounds change, so the carousel redraws with them.
     @State private var remoteRevision = 0
+    /// D242: backgrounds the owner publishes while this page is open show at once.
+    @ObservedObject private var live = WaqarLive.shared
+    /// Each kind's texts, read once for this visit (owner, 2026-12-23: «فيه ثقل يوم اتحرك بين القوائم»).
+    @State private var lists = WaqarShareLists()
 
     private typealias P = WaqarHorizonPalette
 
@@ -66,8 +70,11 @@ struct WaqarShareScreen: View {
     private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
     private var isDark: Bool { colorScheme == .dark }
 
+    /// The verses come from the mushaf's database: read once per kind, not on every redraw of the page.
     private func own(_ kind: WaqarShareKind) -> [WaqarShareItem] {
-        WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
+        let make = { WaqarShareContent.items(for: kind, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar) }
+        // Until the mushaf is open, nothing is kept, so its verses appear as soon as it is.
+        return library.isAvailable ? lists.items(kind, make: make) : make()
     }
 
     /// The texts of `kind`, with the handed-in one first.
@@ -144,6 +151,14 @@ struct WaqarShareScreen: View {
             textShift = 0
         }
         .onChange(of: brand) { _, new in textShift = WaqarShareCard.clampedShift(textShift, brand: new) }
+        .onChange(of: live.shareBackgrounds) { _, _ in remoteRevision += 1 }
+        // The other kinds are ready before their button is pressed.
+        .task {
+            for option in Self.kindOrder {
+                await Task.yield()
+                _ = own(option)
+            }
+        }
         .task {
             if await WaqarRemoteBackgrounds.refresh() {
                 WaqarShareTemplates.reloadRemote()
@@ -218,17 +233,16 @@ struct WaqarShareScreen: View {
             }
         }
         .padding(.horizontal, 16)
+        .animation(.easeInOut(duration: 0.2), value: kind)
     }
 
+    /// Only the buttons move (`kinds`); the texts and the cards change at once, without fading the photos.
     private func choose(_ new: WaqarShareKind) {
-        withAnimation(.easeInOut(duration: 0.2)) {
-            showsRecent = false
-            if new != kind {
-                kind = new
-                index = nil
-                textShift = 0
-            }
-        }
+        if showsRecent { withAnimation(.easeInOut(duration: 0.2)) { showsRecent = false } }
+        guard new != kind else { return }
+        kind = new
+        index = nil
+        textShift = 0
     }
 
     private func pick(_ offset: Int) {
@@ -837,4 +851,18 @@ enum WaqarShareTileWidth {
 struct WaqarSheetImage: Identifiable {
     let id = UUID()
     let image: UIImage
+}
+
+/// The texts of each kind for one visit of the page. A class, so filling it while the page is drawn changes
+/// nothing the page watches.
+@MainActor
+final class WaqarShareLists {
+    private var byKind: [WaqarShareKind: [WaqarShareItem]] = [:]
+
+    func items(_ kind: WaqarShareKind, make: () -> [WaqarShareItem]) -> [WaqarShareItem] {
+        if let known = byKind[kind] { return known }
+        let made = make()
+        if !made.isEmpty { byKind[kind] = made }
+        return made
+    }
 }

@@ -107,8 +107,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.Wav
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.AdhanSounds
 import com.saudux.waqar.data.WaqarSession
+import com.saudux.waqar.notify.AdhanOption
 import com.saudux.waqar.notify.AdhanSound
 import com.saudux.waqar.notify.NoticeChannel
 import com.saudux.waqar.ui.LocalRouter
@@ -125,8 +128,10 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Loudness of each clip in 32 steps, measured from the recordings, so each waveform has its own clip's shape. */
 private val clipBars = mapOf(
@@ -145,6 +150,8 @@ fun PrayerSoundScreen() {
     var night by context.waqar.prefs.settingsNight
     val preview = remember { AdhanPreview(context.applicationContext) }
     val sound = session.adhanSound
+    // D242: the app's own sounds and the panel's muezzins, as the panel orders them; it changes while the page is open.
+    val sounds = AdhanSounds.list
     var prayer by rememberSaveable { mutableStateOf(nextPrayer(session)) }
     // The last change moved on (Fajr to Isha): which way the digits roll and the name slides.
     var forward by remember { mutableStateOf(true) }
@@ -158,12 +165,15 @@ fun PrayerSoundScreen() {
     LaunchedEffect(tries) { if (tries > 0) { delay(3_500); banner = false } }
 
     // These read the session, not `sound`: Compose takes `::stepSound` for unchanged and would keep an old `sound`.
-    fun choose(item: AdhanSound) {
-        if (item == session.adhanSound) return
+    fun choose(item: AdhanOption) {
+        if (item.id == session.adhanSoundId) return
         preview.stop()
         session.chooseAdhanSound(item)
     }
-    fun stepSound(step: Int) { AdhanSound.entries.getOrNull(session.adhanSound.ordinal + step)?.let(::choose) }
+    fun stepSound(step: Int) {
+        val list = AdhanSounds.list
+        list.getOrNull(list.indexOfFirst { it.id == session.adhanSound.id } + step)?.let(::choose)
+    }
     fun goTo(target: Prayer) {
         if (target == prayer) return
         preview.stop()
@@ -190,8 +200,8 @@ fun PrayerSoundScreen() {
                     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
                         Text(today(session), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = ink.copy(alpha = 0.75f))
                         LockClock(prayer, session.today?.let { Arabic.clock(it.time(prayer), session.zone) } ?: "—:—", forward)
-                        NoticeCard(prayer, sound, preview, night, Modifier.padding(top = 14.dp), ::stepSound, ::tryNow)
-                        Dots(AdhanSound.entries, sound, { it.title }, SettingsSky.gold(night), ink, 26.dp, 18.dp, 7.dp, Modifier.padding(top = 8.dp), ::choose)
+                        NoticeCard(prayer, sound, sounds, preview, night, Modifier.padding(top = 14.dp), ::stepSound, ::tryNow)
+                        Dots(sounds, sound, { it.title }, SettingsSky.gold(night), ink, 26.dp, 18.dp, 7.dp, Modifier.padding(top = 8.dp), ::choose)
                         Text(sound.title, style = Type.caption.semibold(), color = ink.copy(alpha = 0.7f))
                         Text(tr("اسحب الإشعار لتغيير الصوت · اضغطه لتجربته بالصوت"), Modifier.clearAndSetSemantics {}, style = Type.caption,
                             color = ink.copy(alpha = 0.55f), textAlign = TextAlign.Center)
@@ -258,7 +268,10 @@ private fun LockClock(prayer: Prayer, time: String, forward: Boolean) = BoxWithC
 
 /** The adhan notice as it will arrive: WAQAR's icon, the title and the clip's waveform. */
 @Composable
-private fun NoticeCard(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview, night: Boolean, modifier: Modifier, onStep: (Int) -> Unit, onTry: () -> Unit) {
+private fun NoticeCard(
+    prayer: Prayer, sound: AdhanOption, sounds: List<AdhanOption>, preview: AdhanPreview, night: Boolean, modifier: Modifier,
+    onStep: (Int) -> Unit, onTry: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     val shape = RoundedCornerShape(22.dp)
@@ -266,7 +279,7 @@ private fun NoticeCard(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview,
         modifier.fillMaxWidth().graphicsLayer { translationX = offset.value }
             .sideSwipe(
                 onMove = { x ->
-                    val atEdge = sound == if (x > 0) AdhanSound.entries.last() else AdhanSound.entries.first()
+                    val atEdge = sound.id == (if (x > 0) sounds.last() else sounds.first()).id
                     scope.launch { offset.snapTo(x * if (atEdge) 0.25f else 0.9f) }
                 },
                 onRelease = { scope.launch { offset.animateTo(0f, spring(0.85f, 273f)) } },
@@ -288,7 +301,7 @@ private fun NoticeCard(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview,
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 NoticeHeader(Type.caption)
                 Crossfade(prayer, label = "title") { Text(title(it), style = Type.subheadline.bold(), color = noticeInk) }
-                clipBars[sound]?.let { Waveform(it, sound, preview, Modifier.padding(top = 6.dp)) }
+                barsOf(sound)?.let { Waveform(it, sound, preview, Modifier.padding(top = 6.dp)) }
             }
         }
     }
@@ -309,10 +322,22 @@ internal fun AppIcon(size: Dp = 38.dp) {
         Modifier.size(size).clip(shape).border(0.5.dp, Color.Black.copy(alpha = 0.08f), shape))
 }
 
+/** The app's own clips have measured bars; D242: a muezzin from the panel has them read from its file, once. */
+@Composable
+private fun barsOf(sound: AdhanOption): List<Int>? {
+    val measured = sound.builtIn?.let { clipBars[it] }
+    val file = sound.file
+    var read by remember(file) { mutableStateOf<List<Int>?>(null) }
+    LaunchedEffect(file) {
+        if (file != null) read = withContext(Dispatchers.IO) { runCatching { Wav.bars(file.readBytes()) }.getOrNull() }
+    }
+    return measured ?: read
+}
+
 /** The part already heard turns gold, with «0:06 / 0:20». */
 @Composable
-private fun Waveform(bars: List<Int>, sound: AdhanSound, preview: AdhanPreview, modifier: Modifier) = LeftToRight {
-    val playing = preview.playing == sound
+private fun Waveform(bars: List<Int>, sound: AdhanOption, preview: AdhanPreview, modifier: Modifier) = LeftToRight {
+    val playing = preview.isPlaying(sound)
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Canvas(Modifier.weight(1f).height(36.dp)) {
             val heard = if (playing) preview.fraction else 0.0
@@ -366,13 +391,13 @@ private fun Pager(prayer: Prayer, forward: Boolean, ink: Color, onChoose: (Praye
 // Play, what Android decides, and try
 
 @Composable
-private fun Controls(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview, night: Boolean, ink: Color, onTry: () -> Unit) =
+private fun Controls(prayer: Prayer, sound: AdhanOption, preview: AdhanPreview, night: Boolean, ink: Color, onTry: () -> Unit) =
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         val context = LocalContext.current
-        val playing = preview.playing == sound
+        val playing = preview.isPlaying(sound)
         ProgressRing(if (playing) preview.fraction else 0.0, Modifier.size(68.dp), 3.dp, SettingsSky.gold(night), Color.Transparent) {
             RoundButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) tr("إيقاف") else tr("استماع إلى {}", sound.title), night, ink) {
-                if (sound.clip != null) preview.toggle(sound) else onTry()
+                if (sound.hasClip) preview.toggle(sound) else onTry()
             }
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -386,9 +411,9 @@ private fun Controls(prayer: Prayer, sound: AdhanSound, preview: AdhanPreview, n
     }
 
 /** There the user can change or silence each kind of notice, over what WAQAR chose. */
-private fun openChannel(context: Context, prayer: Prayer, sound: AdhanSound) = context.startActivity(
+private fun openChannel(context: Context, prayer: Prayer, sound: AdhanOption) = context.startActivity(
     Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        .putExtra(Settings.EXTRA_CHANNEL_ID, NoticeChannel.of(NoticeKind.ADHAN, prayer, sound).id),
+        .putExtra(Settings.EXTRA_CHANNEL_ID, NoticeChannel.idOf(NoticeKind.ADHAN, prayer, sound)),
 )
 
 @Composable

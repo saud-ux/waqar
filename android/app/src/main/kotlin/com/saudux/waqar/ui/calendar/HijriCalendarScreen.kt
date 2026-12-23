@@ -79,6 +79,7 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.HijriMonth
+import com.saudux.waqar.core.OccasionsPanel
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
@@ -303,7 +304,7 @@ private fun DayInfo(day: HijriDay, today: HijriDay) = Row(
 @Composable
 private fun Upcoming(today: HijriDay, onOpen: (HijriDay) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Text(tr("المناسبات القادمة"), Modifier.padding(horizontal = 18.dp).semantics { heading() }, style = Type.headline, color = Horizon.ink)
-    val items = remember(today) { HijriCalendar.upcoming(today.date) }
+    val items = remember(today, OccasionsPanel.now()) { HijriCalendar.upcoming(today.date) }
     val width = (112 * LocalDensity.current.fontScale.coerceIn(1f, 1.7f)).dp
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 12.dp).height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
         for ((day, away) in items) {

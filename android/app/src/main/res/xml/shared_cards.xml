@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder another app can be given a picture from. -->
+<!-- The only folders another app can be given a file from: a share picture, and (D242) the panel's adhan
+     recordings, which Android's own process plays as the notice sound. -->
 <paths>
     <cache-path name="cards" path="shared_cards/" />
+    <files-path name="adhan" path="AdhanSounds/" />
 </paths>

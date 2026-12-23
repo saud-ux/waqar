@@ -82,7 +82,8 @@ struct AdhkarReminderSheet: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            minutes = session.reminderOptions[keyPath: moment.key] ?? Self.fallback
+            // D243: the control panel's default where the person never chose.
+            minutes = session.reminderOptions.shown[keyPath: moment.key] ?? Self.fallback
             centered = minutes
         }
         .accessibilityIdentifier("notice.adhkarSheet." + moment.id)

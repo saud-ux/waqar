@@ -25,6 +25,8 @@ import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.NoticePlanner
 import com.saudux.waqar.core.PlaceResolution
 import com.saudux.waqar.core.PlaceSource
+import com.saudux.waqar.core.PanelCustomReminders
+import com.saudux.waqar.core.PlannedCustomNotice
 import com.saudux.waqar.core.PlannedNotice
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerCalculator
@@ -43,6 +45,7 @@ import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.dayKey
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.notify.AdhanOption
 import com.saudux.waqar.notify.AdhanSound
 import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.notify.NoticeScheduler
@@ -82,10 +85,15 @@ data class ReminderOptions(
     val eveningAdhkarMinutesAfterAsr: Int? = null,
     val lastThirdMinutesAfterStart: Int? = null,
 ) {
-    fun minutesBefore(prayer: Prayer): Int = minutesBeforeByPrayer[prayer] ?: minutesBeforeAdhan
-    /** D191: 8:00 and 11:00 until the user changes them. */
-    val dailyQuran: LocalTime get() = LocalTime.of(dailyQuranHour ?: 8, dailyQuranMinute ?: 0)
-    val friday: LocalTime get() = LocalTime.of(fridayHour ?: 11, fridayMinute ?: 0)
+    /** D243: a prayer never set follows the panel's minutes, then [minutesBeforeAdhan] (never changed on screen). */
+    fun minutesBefore(prayer: Prayer): Int = minutesBeforeByPrayer[prayer] ?: PanelSettings.minutes(NoticeKind.BEFORE_PRAYER) ?: minutesBeforeAdhan
+    /** D191: 8:00 and 11:00 until the user changes them; D243: the panel's time before that. */
+    val dailyQuran: LocalTime get() = PanelSettings.time(NoticeKind.DAILY_QURAN)?.takeIf { dailyQuranHour == null } ?: LocalTime.of(dailyQuranHour ?: 8, dailyQuranMinute ?: 0)
+    val friday: LocalTime get() = PanelSettings.time(NoticeKind.FRIDAY)?.takeIf { fridayHour == null } ?: LocalTime.of(fridayHour ?: 11, fridayMinute ?: 0)
+    /** D243: the person's own minutes, else the panel's, else the app's. */
+    val morningMinutes: Int get() = morningAdhkarMinutesAfterFajr ?: PanelSettings.minutes(NoticeKind.MORNING_ADHKAR) ?: 15
+    val eveningMinutes: Int get() = eveningAdhkarMinutesAfterAsr ?: PanelSettings.minutes(NoticeKind.EVENING_ADHKAR) ?: 15
+    val lastThirdMinutes: Int get() = lastThirdMinutesAfterStart ?: PanelSettings.minutes(NoticeKind.LAST_THIRD) ?: 0
 }
 
 /** Where the prayer location stands, for honest screens. */
@@ -123,7 +131,8 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     private var hiddenCities: List<CityCatalog> = emptyList()
     private var moroccoHeights: Map<String, Double> = emptyMap()
     private var moroccoGps: Pair<GeoPoint, Double>? = null
-    private val calculator = PrayerCalculator(::moroccoHeight)
+    /** D243: the panel's minutes are added to every time. */
+    private val calculator = PrayerCalculator(::moroccoHeight) { PanelSettings.prayerOffsets }
     private var lastFix: GeoPoint? = null
     private var lastLocationRequest: Instant? = null
     private var computedDay: String? = null
@@ -147,7 +156,10 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     var calculationUnavailable by mutableStateOf(false); private set
     var calculation by mutableStateOf(prefs.calculation.decode(CalcSettings.serializer()) ?: CalcSettings()); private set
     var enabledKinds by mutableStateOf(savedKinds().orEmpty()); private set
-    var adhanSound by mutableStateOf(AdhanSound.of(prefs.adhanSound.value)); private set
+    /** D242: the person's choice by id ("first", "second", "system" or a sound from the panel), kept as chosen. */
+    var adhanSoundId by mutableStateOf(prefs.adhanSound.value); private set
+    /** What the adhan plays now: the choice, or the first adhan while the choice is hidden or not on the phone. */
+    val adhanSound: AdhanOption get() = AdhanSounds.resolve(adhanSoundId)
     var iqamaRules by mutableStateOf(prefs.iqama.decode(iqamaSerializer).orEmpty()); private set
     var reminderOptions by mutableStateOf(prefs.reminderOptions.decode(ReminderOptions.serializer()) ?: ReminderOptions()); private set
     var fastingDays by mutableStateOf(prefs.fastingDays.value.split(',').filter { it.isNotEmpty() }.toSet()); private set
@@ -160,6 +172,10 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     /** Moves at each prayer time and at midnight, so "today" and "next" are read again. */
     var clock by mutableStateOf(Instant.now()); private set
     var cities by mutableStateOf<CityCatalog?>(null); private set
+    /** D243: the bundled list alone; [cities] also has the panel's added cities. */
+    private var bundledCities: CityCatalog? = null
+    /** D243: the panel's reminders this person switched off, by id. */
+    var customRemindersOff by mutableStateOf(prefs.customRemindersOff.value.split(',').filter { it.isNotEmpty() }.toSet()); private set
 
     // Launch and foreground
 
@@ -178,7 +194,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
                 store?.let { saved = it.state }
                 if (opened.isFailure) errorMessage = tr("تعذّر فتح بياناتك المحلية. لم تُحذف البيانات.")
                 else if (store?.quarantinedFile != null) errorMessage = tr("استُعيدت بيانات الحفظ الافتراضية، واحتُفظ بنسخة من الملف التالف للمراجعة.")
-                cities = main; hiddenCities = hidden; moroccoHeights = heights
+                bundledCities = main; cities = main?.let { it.withExtra(PanelSettings.extraCities(it)) }; hiddenCities = hidden; moroccoHeights = heights
                 restorePlace()
                 loaded = true
                 recalculate()
@@ -476,10 +492,36 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         replan()
     }
 
-    fun chooseAdhanSound(sound: AdhanSound) {
-        adhanSound = sound
-        prefs.adhanSound.value = sound.id
+    fun chooseAdhanSound(id: String) {
+        adhanSoundId = id
+        prefs.adhanSound.value = id
         replan()
+    }
+    fun chooseAdhanSound(sound: AdhanSound) { chooseAdhanSound(sound.id) }
+    fun chooseAdhanSound(sound: AdhanOption) { chooseAdhanSound(sound.id) }
+
+    /** D243: the panel changed its reminders, words, colours or widget ([times]: its prayer offsets). */
+    fun panelChanged(times: Boolean) {
+        if (!loaded) return
+        if (times) recalculate() else { publishWidgets(); replan() }
+    }
+
+    /** D243: the panel added or removed cities; a chosen one that is gone stays until another is chosen. */
+    fun panelCitiesChanged() {
+        cities = bundledCities?.let { it.withExtra(PanelSettings.extraCities(it)) } ?: return
+    }
+
+    /** D243: one of the panel's reminders on this phone. */
+    fun toggleCustomReminder(id: String) {
+        customRemindersOff = if (id in customRemindersOff) customRemindersOff - id else customRemindersOff + id
+        prefs.customRemindersOff.value = customRemindersOff.sorted().joinToString(",")
+        replan()
+    }
+
+    /** D242: the panel changed the sounds: the waiting adhan notices take the right sound and channel. */
+    fun adhanSoundsChanged() {
+        // Before the first load the days are not known yet; opening the app or the next alarm plans with the new list.
+        if (loaded) replan()
     }
 
     /** Iftar reminders come only on days the user marks; past days are dropped. */
@@ -505,18 +547,23 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         // D32: the after-prayer notice is no longer offered or sent, and no text names the city.
         enabledKinds = enabledKinds - NoticeKind.AFTER_PRAYER,
         includeCityName = false,
-        preAdhanMinutes = reminderOptions.minutesBeforeAdhan,
+        preAdhanMinutes = PanelSettings.minutes(NoticeKind.BEFORE_PRAYER) ?: reminderOptions.minutesBeforeAdhan,
         preAdhanMinutesByPrayer = reminderOptions.minutesBeforeByPrayer,
-        afterAdhanMinutes = reminderOptions.minutesAfterAdhan,
+        afterAdhanMinutes = PanelSettings.minutes(NoticeKind.AFTER_PRAYER) ?: reminderOptions.minutesAfterAdhan,
         iqamaRules = iqamaRules,
-        morningAdhkarMinutesAfterFajr = reminderOptions.morningAdhkarMinutesAfterFajr ?: 15,
-        eveningAdhkarMinutesAfterAsr = reminderOptions.eveningAdhkarMinutesAfterAsr ?: 15,
-        lastThirdMinutesAfterStart = reminderOptions.lastThirdMinutesAfterStart ?: 0,
+        morningAdhkarMinutesAfterFajr = reminderOptions.morningMinutes,
+        eveningAdhkarMinutesAfterAsr = reminderOptions.eveningMinutes,
+        lastThirdMinutesAfterStart = reminderOptions.lastThirdMinutes,
         dailyQuran = reminderOptions.dailyQuran,
         friday = reminderOptions.friday,
         iftarEligibleLocalDays = fastingDays,
         quranResume = readingPosition?.let { p -> library.quran?.surah(p.surah)?.let { QuranResume(it.shownName, p.page) } },
+        panel = PanelSettings.reminders,
     )
+
+    /** D243: the panel's own reminders that are on, in the place's zone. */
+    fun plannedCustomNotices(): List<PlannedCustomNotice> =
+        if (place?.zone == null) emptyList() else PanelCustomReminders.plan(PanelSettings.customReminders, customRemindersOff, zone, Instant.now())
 
     /** D128: what the settings will send, soonest first, whether or not Android allows it yet. */
     fun plannedNotices(): List<PlannedNotice> = NoticePlanner.plan(days, reminderPreferences(), notificationsAuthorized = true, now = Instant.now())
@@ -529,7 +576,9 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     /** Used directly by alarms and after a restart, when there is no screen. */
     suspend fun replanNow() = replanning.withLock {
         val plan = if (notificationsAllowed) plannedNotices() else emptyList()
-        withContext(Dispatchers.Default) { scheduler.replace(plan, adhanSound) }
+        val sound = adhanSound
+        val custom = if (notificationsAllowed) plannedCustomNotices() else emptyList()
+        withContext(Dispatchers.Default) { scheduler.replace(plan, sound, custom) }
     }
 
     /** An alarm, a restart or a clock change woke the app: times, reminders and widgets are worked out again. */
@@ -564,6 +613,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
             dailyTexts = quran?.let { DailyContent.widgetTexts(now, zone, it) }.orEmpty(),
             adhkarOpeners = DailyContent.adhkarOpeners(library.adhkar, verifiedQuran = quran != null),
             widgetAdhkar = DailyContent.widgetAdhkar(library.adhkar, verifiedQuran = quran != null),
+            panelWidget = PanelSettings.widget,
         )
         val old = WidgetSnapshot.parse(prefs.widgetSnapshot.value)
         if (old?.copy(savedAt = 0) != snapshot.copy(savedAt = 0)) prefs.widgetSnapshot.value = snapshot.toJson()

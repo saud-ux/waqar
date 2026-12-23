@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.more
 
+import com.saudux.waqar.core.PanelWallet
 import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.tr
 import java.io.File
@@ -7,6 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonElement
 
 /** [whenSaid] is under the name on the card's square. */
 data class WalletCard(val id: String, val name: String, val whenSaid: String, val color: Long)
@@ -29,12 +31,29 @@ object WalletPasses {
         WalletCard("qadr", tr("دعاء ليلة القدر"), tr("في العشر الأواخر من رمضان"), 0xAF8A15),
     )
 
-    /** The card for this moment, by the same windows as the adhkar page (D185). */
-    fun suggestion(section: TimedAdhkar?): WalletCard = when (section) {
-        TimedAdhkar.MORNING -> cards[1]
-        TimedAdhkar.EVENING -> cards[2]
-        TimedAdhkar.SLEEP -> cards[4]
-        TimedAdhkar.AFTER_PRAYER, null -> cards[0]
+    /**
+     * D243: the cards as the panel (`wallet_cards`) lists them now: its order, names, «متى» and colours, minus the
+     * hidden; the app's own seven without the key.
+     */
+    fun shown(raw: Map<String, JsonElement>): List<WalletCard> {
+        val own = cards
+        val changes = PanelWallet.of(raw) ?: return own
+        return changes.mapNotNull { change ->
+            own.firstOrNull { it.id == change.id }?.let { card ->
+                card.copy(name = change.name ?: card.name, whenSaid = change.whenSaid ?: card.whenSaid, color = change.color ?: card.color)
+            }
+        }.ifEmpty { own }
+    }
+
+    /** The card for this moment, by the same windows as the adhkar page (D185); D243: the first of [from] when that one is hidden. */
+    fun suggestion(section: TimedAdhkar?, from: List<WalletCard> = cards): WalletCard {
+        val id = when (section) {
+            TimedAdhkar.MORNING -> "morning"
+            TimedAdhkar.EVENING -> "evening"
+            TimedAdhkar.SLEEP -> "sleep"
+            TimedAdhkar.AFTER_PRAYER, null -> "kursi"
+        }
+        return from.firstOrNull { it.id == id } ?: from.first()
     }
 
     class Picture(val bytes: ByteArray, val etag: String?)

@@ -16,6 +16,8 @@ struct NotificationSettingsView: View {
     @State private var editing: EditedKind?
     @State private var openIqama = false
     @State private var openSound = false
+    /// D243: the control panel's own reminders, each with its switch.
+    @ObservedObject private var custom = WaqarCustomReminderNotices.shared
 
     /// The nine kinds, three rows: the prayer, adhkar and Quran, the night and the days.
     private let kinds: [WaqarNoticeKind] = [.beforePrayer, .adhan, .iqama,
@@ -63,6 +65,7 @@ struct NotificationSettingsView: View {
                 Text(tr("ما فيه تنبيهات قادمة")).font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
+            customRows
             // D200 (owner, 2026-12-08): the hint sits above the tiles, not below them.
             Text(tr("اضغط مطوّلاً للإعداد"))
                 .font(.caption2)
@@ -125,6 +128,60 @@ struct NotificationSettingsView: View {
         .accessibilityIdentifier("notifications.nextNotice")
     }
 
+    /// D243: the control panel's own reminders, one row each with its switch, shown once notifications are
+    /// allowed (they wait with the system sound). Scrolls when there are many, so the tiles keep their place.
+    @ViewBuilder private var customRows: some View {
+        let reminders = custom.reminders
+        if notificationsAllowed, !reminders.isEmpty {
+            ScrollView {
+                VStack(spacing: 6) {
+                    ForEach(reminders) { customRow($0) }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: reminders.count > 2 ? 172 : CGFloat(reminders.count) * 58)
+            .padding(.bottom, 10)
+        }
+    }
+
+    private func customRow(_ reminder: WaqarCustomReminder) -> some View {
+        let on = custom.isOn(reminder)
+        return HStack(spacing: 10) {
+            Image(systemName: "bell.badge")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(on ? gold : ink.opacity(0.5))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(reminder.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(Self.when(reminder)).font(.caption).opacity(0.65).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("", isOn: Binding(get: { custom.isOn(reminder) },
+                                     set: { custom.set($0, for: reminder, allowed: notificationsAllowed) }))
+                .labelsHidden()
+                .tint(gold)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 52)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(on ? (night ? Color(hex: 0xF1EBDD).opacity(0.14) : Color(hex: 0xFFFDF8)) : Color.clear)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(on ? Color.clear : ink.opacity(0.22), lineWidth: 1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("notice.custom." + reminder.id)
+    }
+
+    /// «07:30 · كل يوم» or «07:30 · الأحد، الخميس», on the phone's own clock.
+    static func when(_ reminder: WaqarCustomReminder) -> String {
+        let clock = String(format: "%02d:%02d", reminder.time.hour, reminder.time.minute)
+        let names = [tr("الأحد"), tr("الاثنين"), tr("الثلاثاء"), tr("الأربعاء"), tr("الخميس"), tr("الجمعة"), tr("السبت")]
+        let days = reminder.days.isEmpty ? tr("كل يوم") : reminder.days.map { names[$0] }.joined(separator: WaqarWords.isArabic ? "، " : ", ")
+        return clock + " · " + days
+    }
+
     private func tile(_ kind: WaqarNoticeKind) -> some View {
         let on = session.enabledNoticeKinds.contains(kind)
         return VStack(spacing: 6) {
@@ -180,8 +237,16 @@ struct NotificationSettingsView: View {
         let turningOn = !session.enabledNoticeKinds.contains(kind)
         if turningOn {
             var options = session.reminderOptions
-            if kind == .dailyQuran, options.dailyQuranHour == nil { options.dailyQuranHour = 8; options.dailyQuranMinute = 0 }
-            if kind == .friday, options.fridayHour == nil { options.fridayHour = 11; options.fridayMinute = 0 }
+            // D243: the control panel's time when it gives one.
+            let panel = WaqarPanelReminders.current
+            if kind == .dailyQuran, options.dailyQuranHour == nil {
+                let time = panel.defaultTime(.dailyQuran, else: 8, 0)
+                options.dailyQuranHour = time.hour; options.dailyQuranMinute = time.minute
+            }
+            if kind == .friday, options.fridayHour == nil {
+                let time = panel.defaultTime(.friday, else: 11, 0)
+                options.fridayHour = time.hour; options.fridayMinute = time.minute
+            }
             if options != session.reminderOptions { session.setReminderOptions(options) }
         }
         session.toggleNotice(kind)
@@ -258,7 +323,7 @@ private struct NoticeKindSettings: View {
                     Section {
                         let upcoming = nextBeforePrayer()
                         ForEach(WaqarPrayer.allCases, id: \.self) { prayer in
-                            let value = session.reminderOptions.minutesBefore(prayer)
+                            let value = session.reminderOptions.shown.minutesBefore(prayer)
                             BeforePrayerCard(
                                 prayer: prayer,
                                 minutes: minutesBinding(prayer),
@@ -321,7 +386,7 @@ private struct NoticeKindSettings: View {
             get: {
                 var calendar = Calendar(identifier: .gregorian)
                 calendar.timeZone = zone
-                let options = session.reminderOptions
+                let options = session.reminderOptions.shown
                 return calendar.date(bySettingHour: options[keyPath: hour] ?? fallback,
                                      minute: options[keyPath: minute] ?? 0, second: 0, of: Date()) ?? Date()
             },
@@ -357,14 +422,14 @@ private struct NoticeKindSettings: View {
     }
 
     private func subtitle(_ prayer: WaqarPrayer, next: Date?) -> String {
-        let before = tr("قبل الأذان بـ {}", minutes(session.reminderOptions.minutesBefore(prayer)))
+        let before = tr("قبل الأذان بـ {}", minutes(session.reminderOptions.shown.minutesBefore(prayer)))
         guard let next else { return before }
         return before + " · " + WaqarDates.time(next, timeZone: zone)
     }
 
     private func minutesBinding(_ prayer: WaqarPrayer) -> Binding<Int> {
         Binding(
-            get: { session.reminderOptions.minutesBefore(prayer) },
+            get: { session.reminderOptions.shown.minutesBefore(prayer) },
             set: { value in
                 var options = session.reminderOptions
                 var byPrayer = options.minutesBeforeByPrayer ?? [:]

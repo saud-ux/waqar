@@ -17,10 +17,14 @@ enum WaqarAudioStorage {
     }()
 
     /// The approved reciters from the bundled snapshot, decoded once.
-    static let reciters: [ResolvedReciter] = WaqarContentCatalogs.reciters()?.reciters ?? []
+    static let bundledReciters: [ResolvedReciter] = WaqarContentCatalogs.reciters()?.reciters ?? []
+
+    /// D243: in the panel's order (`reciters`), without the hidden ones, with the ones it adds.
+    static var reciters: [ResolvedReciter] { WaqarPanelReciters.current.apply(to: bundledReciters) }
 
     static func reciterName(_ key: String) -> String {
-        reciters.first { $0.ownerKey == key }?.title ?? ""
+        // A hidden reciter still playing keeps its name.
+        (reciters.first { $0.ownerKey == key } ?? bundledReciters.first { $0.ownerKey == key })?.title ?? ""
     }
 
     /// "yasser_aldossary__102__67" → the verified track, or nil when no grant covers it.
@@ -138,7 +142,7 @@ final class WaqarListening: ObservableObject {
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
         ]
         if player.duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = player.duration }
-        if let image = UIImage(named: "Reciter-" + track.reciterKey) {
+        if let image = WaqarPanelReciters.photo(track.reciterKey) {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         }
         center.nowPlayingInfo = info
@@ -373,12 +377,17 @@ extension WaqarListening {
         }
         var names: [String: String] = [:]
         for reciter in WaqarWidgetListening.reciters { names[reciter] = WaqarAudioStorage.reciterName(reciter) }
+        // D243: the widget's five in the panel's order, without the hidden ones (the widget has their photos).
+        let shownKeys = WaqarAudioStorage.reciters.map(\.ownerKey)
+        let widgetOrder = shownKeys.filter { WaqarWidgetListening.reciters.contains($0) }
         let state = WaqarWidgetListening(reciterKey: choice.reciter, reciterName: WaqarAudioStorage.reciterName(choice.reciter),
                                          surah: choice.surah, surahName: name(choice.surah), playing: isPlaying,
                                          started: loaded || resume != nil, position: position, duration: duration,
                                          measuredAt: Date(), favorites: shown.map { WaqarWidgetListening.Surah(number: $0, name: name($0)) },
                                          reciterNames: names)
-        WaqarWidgetListening.save(state, to: group)
+        var withOrder = state
+        withOrder.order = widgetOrder.isEmpty || widgetOrder == WaqarWidgetListening.reciters ? nil : widgetOrder
+        WaqarWidgetListening.save(withOrder, to: group)
         WidgetCenter.shared.reloadTimelines(ofKind: "waqar.widget.listening")
     }
 
@@ -415,5 +424,6 @@ extension WaqarListening {
 
 extension ResolvedReciter {
     /// The reciter's name in the language on screen. `nameArabic` is the one stored and searched.
-    var title: String { tr(nameArabic) }
+    /// D243: the panel's name, as written, when it gives one.
+    var title: String { WaqarPanelReciters.name(ownerKey) ?? tr(nameArabic) }
 }

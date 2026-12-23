@@ -107,6 +107,8 @@ enum WaqarDhikrMessage {
 
     /// «من حصن المسلم» and the other approved books; nil for a source with no short name.
     static func sourceLine(_ entry: AdhkarItem) -> String? {
+        // D243: the panel's source line, as written.
+        if let panel = WaqarPanelAdhkar.current.sourceLine(entry.id) { return panel }
         let work = entry.source.work
         if work.hasPrefix("حصن المسلم") { return tr("من حصن المسلم") }
         if work.hasPrefix("القرآن الكريم") { return tr("من القرآن الكريم") }

@@ -777,6 +777,7 @@
 "بدون أذان": "Without the adhan",
 "الأذان (الأذان الأول)": "Adhan (first adhan)",
 "الأذان (الأذان الثاني)": "Adhan (second adhan)",
+"الأذان ({})": "Adhan ({})",
 "قبل أذان الفجر": "Before the Fajr adhan",
 "التذكيرات": "Reminders",
 "فاتح": "Light",
@@ -903,6 +904,7 @@
 "الأربعاء": "Wednesday",
 "الخميس": "Thursday",
 "السبت": "Saturday",
+"كل يوم": "Every day",
 "رأس السنة": "New Year",
 "رأس السنة الهجرية": "Islamic New Year",
 "يوم عاشوراء": "Day of Ashura",
@@ -1255,5 +1257,10 @@
 "ياسر": "Yasser",
 "ماهر": "Maher",
 "بدر": "Badr",
-"المنشاوي": "Al-Minshawi"
+"المنشاوي": "Al-Minshawi",
+"افتح": "Open",
+"هذه الصفحة غير متاحة الآن": "This page is not available now",
+"ارجع إلى الصفحة السابقة.": "Go back to the previous page.",
+"بطاقات من أذكار اليوم والليلة": "Cards of daily adhkar",
+"القادمة": "Next"
 }

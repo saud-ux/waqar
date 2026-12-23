@@ -9,7 +9,10 @@ enum WaqarContentCatalogs {
     static func adhkar() -> AdhkarCatalog? { try? AdhkarCatalog.loadEditorialBundle() }
 
     /// Decoded once for the screens that read it on every render (Adhkar, Home, widget snapshot).
-    static let sharedAdhkar: AdhkarCatalog? = adhkar()
+    static let bundledAdhkar: AdhkarCatalog? = adhkar()
+
+    /// D243: the bundled adhkar with the control panel's changes now (key `adhkar`); the gate still applies.
+    static var sharedAdhkar: AdhkarCatalog? { WaqarPanelAdhkar.catalog(from: bundledAdhkar) }
 
     /// True when at least one dhikr passes the gate (text-only entries need no Quran corpus).
     static var hasReleasedAdhkar: Bool {

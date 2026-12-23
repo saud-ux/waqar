@@ -74,6 +74,16 @@ final class WaqarAudioPlaybackCoreTests: XCTestCase {
         let t=WaqarAudioTrack(reciterKey:"fake_reciter",mushafID:231,surahNumber:18,exactURL:track().exactURL)
         assertAudioError(.unsupportedTrack) {try WaqarAudioAuthorization.validate(t,grant:grant(t),scope:.streaming,now:fixed)}
     }
+    /// D243: a reciter added from the control panel ("r-…") plays from an mp3quran address like the others.
+    func testPanelReciterKeyPassesOnlyWithASafeAddress() throws {
+        XCTAssertTrue(WaqarAudioAuthorization.isPanelReciterKey("r-new-reciter"))
+        XCTAssertFalse(WaqarAudioAuthorization.isPanelReciterKey("r-"))
+        XCTAssertFalse(WaqarAudioAuthorization.isPanelReciterKey("fake_reciter"))
+        let t=WaqarAudioTrack(reciterKey:"r-new-reciter",mushafID:1,surahNumber:18,exactURL:track().exactURL)
+        XCTAssertNoThrow(try WaqarAudioAuthorization.validate(t,grant:grant(t),scope:.streaming,now:fixed))
+        let bad=WaqarAudioTrack(reciterKey:"r-new-reciter",mushafID:1,surahNumber:18,exactURL:URL(string:"https://example.com/018.mp3")!)
+        assertAudioError(.insecureURL) {try WaqarAudioAuthorization.validate(bad,grant:grant(bad),scope:.streaming,now:fixed)}
+    }
     func testRejectsBadEvidenceURL() {
         let t=track();assertAudioError(.unreviewedRights) {try WaqarAudioAuthorization.validate(t,grant:grant(t,evidence:"http://foo.org"),scope:.streaming,now:fixed)}
     }

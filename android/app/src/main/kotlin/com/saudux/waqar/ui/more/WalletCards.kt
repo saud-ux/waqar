@@ -39,6 +39,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +75,7 @@ import androidx.compose.ui.zIndex
 import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
@@ -92,10 +94,18 @@ import java.time.Instant
 @Composable
 fun WalletCardsScreen() {
     val context = LocalContext.current
-    var big by remember {
-        mutableStateOf(WalletPasses.suggestion(TimedAdhkar.at(Instant.now(), WidgetSnapshot.parse(context.waqar.prefs.widgetSnapshot.value))))
-    }
-    var squares by remember { mutableStateOf(WalletPasses.cards - big) }
+    // D243: the panel's list (`wallet_cards`), followed while the page is open; a new order starts the squares again.
+    val shown = WalletPasses.shown(RemoteConfig.config.raw)
+    val order = shown.map { it.id }
+    val moment = remember { TimedAdhkar.at(Instant.now(), WidgetSnapshot.parse(context.waqar.prefs.widgetSnapshot.value)) }
+    var bigId by remember { mutableStateOf(WalletPasses.suggestion(moment, shown).id) }
+    // The panel's order it was made from, and the squares after the person's taps.
+    var arranged by remember { mutableStateOf(order to order) }
+    val squareIds = if (arranged.first == order) arranged.second else order
+    val big = shown.firstOrNull { it.id == bigId } ?: WalletPasses.suggestion(moment, shown)
+    val squares = squareIds.filter { it != big.id }.mapNotNull { id -> shown.firstOrNull { it.id == id } }
+    // A card's tap handler lives as long as the card: it reads the page as it is now.
+    val now by rememberUpdatedState(Triple(order, big, squares))
     // The large card that has just stepped down: it passes over the other squares on its way.
     var leaving by remember { mutableStateOf<WalletCard?>(null) }
     val pictures = remember { mutableStateMapOf<String, ImageBitmap>() }
@@ -106,15 +116,16 @@ fun WalletCardsScreen() {
         WaqarTopBar(tr("بطاقات المحفظة"))
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 14.dp)) {
             Cards(big, squares, leaving, pictures) { tapped ->
-                val slot = squares.indexOf(tapped)
+                val (seen, large, small) = now
+                val slot = small.indexOfFirst { it.id == tapped.id }
                 if (slot >= 0) {
-                    leaving = big
-                    squares = squares.toMutableList().also { it[slot] = big }
-                    big = tapped
+                    leaving = large
+                    arranged = seen to small.map { it.id }.toMutableList().also { it[slot] = large.id }
+                    bigId = tapped.id
                 }
             }
         }
-        Foot()
+        Foot(shown.size)
     }
 }
 
@@ -129,7 +140,9 @@ private fun Cards(big: WalletCard, squares: List<WalletCard>, leaving: WalletCar
         val bigHeight = width * (452f / 720f)
         val squareWidth = (width - GAP.dp) / 2
         val top = bigHeight + 32.dp
-        Box(Modifier.fillMaxWidth().height(top + (ROW * 2 + SQUARE).dp)) {
+        // D243: the panel may show fewer than six squares.
+        val rows = (squares.size + 1) / 2
+        Box(Modifier.fillMaxWidth().height(if (rows == 0) bigHeight else top + (ROW * (rows - 1) + SQUARE).dp)) {
             for (card in listOf(big) + squares) {
                 key(card.id) {
                     val slot = squares.indexOf(card)
@@ -142,7 +155,7 @@ private fun Cards(big: WalletCard, squares: List<WalletCard>, leaving: WalletCar
                         w = if (isBig) width else squareWidth,
                         h = if (isBig) bigHeight else SQUARE.dp,
                         corner = if (isBig) width * 0.07f else 18.dp,
-                        modifier = Modifier.zIndex(if (isBig) 5f else if (card == leaving) 4f else 1f)
+                        modifier = Modifier.zIndex(if (isBig) 5f else if (card.id == leaving?.id) 4f else 1f)
                             .pointerInput(card) { detectTapGestures { onTap(card) } }
                             .clearAndSetSemantics {
                                 contentDescription = card.name
@@ -210,11 +223,12 @@ private fun Square(card: WalletCard, modifier: Modifier) =
     }
 
 @Composable
-private fun Foot() = Column(
+private fun Foot(count: Int) = Column(
     Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     Text(
-        tr("7 بطاقات من أذكار اليوم والليلة"), Modifier.heightIn(min = 30.dp).wrapContentHeight(Alignment.CenterVertically),
+        // D243: the panel may hide some.
+        if (count == 7) tr("7 بطاقات من أذكار اليوم والليلة") else tr("بطاقات من أذكار اليوم والليلة"), Modifier.heightIn(min = 30.dp).wrapContentHeight(Alignment.CenterVertically),
         style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center,
     )
     ComingSoon()

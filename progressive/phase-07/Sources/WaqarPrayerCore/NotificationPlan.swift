@@ -44,6 +44,8 @@ public struct WaqarReminderPreferences: Sendable {
     /// When false, the adhan and iftar bodies use the approved no-city wording (D5) even if the city
     /// is known. The app turns it off (owner decision D32).
     public var includeCityName: Bool = true
+    /// D243: the control panel's texts by kind; a kind not in it keeps the app's own.
+    public var panelTexts: [WaqarNoticeKind: WaqarReminderText] = [:]
     public init() {}
 }
 
@@ -136,30 +138,34 @@ public struct WaqarNoticePlanner: Sendable {
         // Dhuhr on Friday is the Jumu'ah prayer (owner, 2026-11-21, D110).
         let p = prayer == .dhuhr && day.isFriday ? tr("الجمعة") : (prayer?.title ?? "")
         let city = preferences.includeCityName ? day.cityName : nil
+        // D243: the panel's text where it has the same places as the app's own; otherwise the app's own.
+        let panel = preferences.panelTexts[kind]
+        func head(_ key: String, _ arguments: String...) -> String { WaqarReminderText.say(panel?.title, key, arguments) }
+        func text(_ key: String, _ arguments: String...) -> String { WaqarReminderText.say(panel?.body, key, arguments) }
         switch kind {
         case .adhan:
-            return (tr("حان وقت صلاة {}", p), city.map { tr("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", $0) } ?? tr("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
+            return (head("حان وقت صلاة {}", p), city.map { text("دخل وقت الصلاة في {}. تقبّل الله طاعتك.", $0) } ?? text("دخل وقت صلاة {}. تقبّل الله طاعتك.", p))
         case .beforePrayer:
-            return (tr("اقترب وقت صلاة {}", p), tr("تبقّى {} على الأذان.", duration(preferences.minutesBefore(prayer))))
+            return (head("اقترب وقت صلاة {}", p), text("تبقّى {} على الأذان.", duration(preferences.minutesBefore(prayer))))
         case .iqama:
-            return (tr("إقامة صلاة {}", p), tr("حان موعد إقامة الصلاة"))
+            return (head("إقامة صلاة {}", p), text("حان موعد إقامة الصلاة"))
         case .afterPrayer:
-            return (tr("أذكار بعد الصلاة"), tr("تذكير بأذكار ما بعد صلاة {}.", p))
+            return (head("أذكار بعد الصلاة"), text("تذكير بأذكار ما بعد صلاة {}.", p))
         case .morningAdhkar:
-            return (tr("أذكار الصباح"), tr("ابدأ يومك بذكر الله وقراءة أذكار الصباح."))
+            return (head("أذكار الصباح"), text("ابدأ يومك بذكر الله وقراءة أذكار الصباح."))
         case .eveningAdhkar:
-            return (tr("أذكار المساء"), tr("خصّص وقتًا لذكر الله هذا المساء."))
+            return (head("أذكار المساء"), text("خصّص وقتًا لذكر الله هذا المساء."))
         case .dailyQuran:
             if let r = preferences.quranResume, (1...604).contains(r.page), !r.surah.isEmpty {
-                return (tr("وردك اليومي من القرآن"), tr("تابع القراءة من سورة {}، صفحة {}.", r.surah, arabicDigits(r.page)))
+                return (head("وردك اليومي من القرآن"), text("تابع القراءة من سورة {}، صفحة {}.", r.surah, arabicDigits(r.page)))
             }
-            return (tr("وردك اليومي من القرآن"), tr("حان وقت وردك اليومي من القرآن."))
+            return (head("وردك اليومي من القرآن"), text("حان وقت وردك اليومي من القرآن."))
         case .lastThird:
-            return (tr("الثلث الأخير من الليل"), tr("وقت للدعاء والاستغفار."))
+            return (head("الثلث الأخير من الليل"), text("وقت للدعاء والاستغفار."))
         case .friday:
-            return (tr("يوم الجمعة"), tr("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."))
+            return (head("يوم الجمعة"), text("اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ."))
         case .iftar:
-            return (tr("حان وقت الإفطار"), city.map { tr("دخل وقت المغرب في {}. تقبّل الله صيامك.", $0) } ?? tr("دخل وقت المغرب. تقبّل الله صيامك."))
+            return (head("حان وقت الإفطار"), city.map { text("دخل وقت المغرب في {}. تقبّل الله صيامك.", $0) } ?? text("دخل وقت المغرب. تقبّل الله صيامك."))
         }
     }
 

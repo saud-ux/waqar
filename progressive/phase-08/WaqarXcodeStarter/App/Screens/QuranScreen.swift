@@ -13,6 +13,11 @@ struct QuranScreen: View {
     @EnvironmentObject private var router: WaqarRouter
     /// «التلاوات · القراءة» (owner, 2026-11-04); reading stays the default.
     @AppStorage(QuranMode.storageKey) private var mode = QuranMode.reading.rawValue
+    /// D243: the panel can turn the listening side off; the saved choice is kept for when it is back.
+    @ObservedObject private var panel = WaqarPanel.shared
+    private var listeningShown: Bool {
+        mode == QuranMode.listening.rawValue && panel.config.allows(WaqarPanelSwitches.recitations)
+    }
     @State private var openPlayer = false
     @State private var sheet: QuranSheet?
     /// Where a sheet leads once it has gone.
@@ -37,7 +42,7 @@ struct QuranScreen: View {
                 // One container INSIDE the NavigationStack so destinations and dialogs register once.
                 VStack(spacing: 0) {
                     header.padding(.bottom, 20)
-                    if mode == QuranMode.listening.rawValue {
+                    if listeningShown {
                         QuranListeningHome()
                     } else if library.isAvailable {
                         QuranReadingShelf(onIndex: { sheet = .index }, onMarks: { sheet = .marks }, onKhatma: { sheet = .khatma }, onRemove: remove)
@@ -58,7 +63,7 @@ struct QuranScreen: View {
                 VStack(spacing: 0) {
                     if sheet == nil { undoNote }
                     // While reading, a recitation that is playing stays one tap away.
-                    if mode == QuranMode.reading.rawValue { WaqarListeningBar { openPlayer = true } }
+                    if !listeningShown { WaqarListeningBar { openPlayer = true } }
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -81,13 +86,15 @@ struct QuranScreen: View {
                 .foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 0) {
-                modeButton(.listening, title: tr("التلاوات"), symbol: "headphones")
-                modeButton(.reading, title: tr("القراءة"), symbol: "book")
+            if panel.config.allows(WaqarPanelSwitches.recitations) {
+                HStack(spacing: 0) {
+                    modeButton(.listening, title: tr("التلاوات"), symbol: "headphones")
+                    modeButton(.reading, title: tr("القراءة"), symbol: "book")
+                }
+                .padding(3)
+                .background(P.card, in: Capsule())
+                .shadow(color: P.shadow.opacity(0.12), radius: 6, y: 3)
             }
-            .padding(3)
-            .background(P.card, in: Capsule())
-            .shadow(color: P.shadow.opacity(0.12), radius: 6, y: 3)
         }
         .padding(.horizontal, 20)
     }

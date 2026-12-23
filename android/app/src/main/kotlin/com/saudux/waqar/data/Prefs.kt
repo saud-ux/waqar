@@ -31,6 +31,8 @@ class Prefs(context: Context) {
     val reminderOptions = string("waqar.reminders.options", "")
     val fastingDays = string("waqar.fasting.days", "")
     val adhanSound = string("waqar.adhan.sound", "first")
+    /** D243: the panel's reminders switched off on this phone, their ids with a comma between. */
+    val customRemindersOff = string("waqar.reminders.customOff", "")
     /** The alarms set now, so they can all be cancelled. */
     val scheduledIds = string("waqar.notices.scheduled", "")
     val askedForNotifications = flag("waqar.notifications.asked", false)

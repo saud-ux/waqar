@@ -55,6 +55,10 @@ public enum WaqarAudioAuthorization {
         // D175: علي جابر.
         "ali_jaber"
     ]
+    /// D243: a reciter the owner adds from the control panel ("r-…"); its address still passes `validURL`.
+    public static func isPanelReciterKey(_ key: String) -> Bool {
+        key.range(of: "^r-[a-z0-9-]{1,40}$", options: .regularExpression) != nil
+    }
     public static func validURL(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,
               url.query == nil, url.fragment == nil,
@@ -64,7 +68,7 @@ public enum WaqarAudioAuthorization {
     }
     public static func validate(_ track: WaqarAudioTrack, grant: VerifiedAudioGrant?,
                                 scope: AudioRightsScope, now: Date = Date()) throws {
-        guard approvedReciterKeys.contains(track.reciterKey),track.mushafID > 0,
+        guard approvedReciterKeys.contains(track.reciterKey) || isPanelReciterKey(track.reciterKey), track.mushafID > 0,
               (1...114).contains(track.surahNumber) else {throw WaqarAudioError.unsupportedTrack}
         guard validURL(track.exactURL) else {throw WaqarAudioError.insecureURL}
         guard let grant, grant.approvedForRelease, !grant.reviewedBy.trimmingCharacters(in:.whitespaces).isEmpty,

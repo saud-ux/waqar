@@ -289,13 +289,17 @@ struct PrayerLocationSettingsView: View {
 
     // MARK: - A fixed city
 
-    /// Riyadh, Makkah, Madinah, Jeddah, Dammam, Abha, Tabuk and Hail, by their numbers in the city list.
-    private static let quickCities = [108410, 104515, 109223, 105343, 110336, 110690, 101628, 106281]
+    /// D243: the control panel's `quick_cities` (extra places included), else Riyadh, Makkah, Madinah, Jeddah,
+    /// Dammam, Abha, Tabuk and Hail, by their numbers in the city list (WaqarPanelCities.ownQuick).
+    private var quickCities: [Int] {
+        WaqarPanelCities.quick(WaqarPanel.shared.config.value(WaqarPanelCities.quickKey)) { session.cityCatalog?.city(id: $0) != nil }
+    }
 
     /// A city that is not one of the quick ones comes first while it is the chosen one.
     private var cities: [WaqarCity] {
-        let quick = Self.quickCities.compactMap { session.cityCatalog?.city(id: $0) }
-        guard let chosen = session.manualCity, !Self.quickCities.contains(chosen.id) else { return quick }
+        let ids = quickCities
+        let quick = ids.compactMap { session.cityCatalog?.city(id: $0) }
+        guard let chosen = session.manualCity, !ids.contains(chosen.id) else { return quick }
         return [chosen] + quick
     }
 
@@ -835,6 +839,8 @@ struct PrayerFocusGuideView: View {
 struct PrayerSoundInfoView: View {
     @EnvironmentObject private var session: WaqarSession
     @StateObject private var preview = WaqarAdhanPreview()
+    /// D242: the app's own sounds and the panel's recordings on the phone; the list changes while the page is open.
+    @ObservedObject private var soundList = WaqarAdhanSounds.shared
     @AppStorage(WaqarSettingsSky.nightKey) private var night = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var prayer: WaqarPrayer = .dhuhr
@@ -859,9 +865,16 @@ struct PrayerSoundInfoView: View {
     private var ink: Color { WaqarSettingsSky.ink(night: night) }
     private var gold: Color { WaqarSettingsSky.gold(night: night) }
     private var soft: Color { WaqarSettingsSky.soft(night: night) }
-    private var sounds: [WaqarAdhanSound] { WaqarAdhanSound.allCases }
+    private var sounds: [WaqarAdhanChoice] { soundList.list }
     private var prayers: [WaqarPrayer] { WaqarPrayer.allCases }
-    private var sound: WaqarAdhanSound { session.adhanSound }
+    private var sound: WaqarAdhanChoice { session.adhanSound }
+
+    /// The waveform's bars: measured for the app's own clips, read from the file for a recording (D242); nil for
+    /// the system sound.
+    private func levels(_ item: WaqarAdhanChoice) -> [CGFloat]? {
+        if let own = item.builtIn { return Self.bars[own] }
+        return soundList.levels(for: item)?.map { CGFloat($0) }
+    }
     private var title: String { tr("حان وقت صلاة {}", prayer.title) }
 
     var body: some View {
@@ -947,7 +960,7 @@ struct PrayerSoundInfoView: View {
                     Text(title)
                         .font(.subheadline.weight(.bold))
                         .contentTransition(.opacity)
-                    if Self.bars[sound] != nil { waveform(playing: playing).padding(.top, 6) }
+                    if levels(sound) != nil { waveform(playing: playing).padding(.top, 6) }
                 }
             }
             .foregroundStyle(Color(hex: 0x111111))
@@ -972,7 +985,7 @@ struct PrayerSoundInfoView: View {
     /// Bars of the clip's own shape; the part already heard turns gold, with «0:06 / 0:21».
     private func waveform(playing: Bool) -> some View {
         TimelineView(.animation(minimumInterval: 0.1, paused: !playing)) { _ in
-            let bars = Self.bars[sound] ?? []
+            let bars = levels(sound) ?? []
             let fraction = playing ? preview.fraction : 0
             HStack(spacing: 10) {
                 HStack(alignment: .center, spacing: 3) {
@@ -996,8 +1009,8 @@ struct PrayerSoundInfoView: View {
 
     private var soundDots: some View {
         HStack(spacing: 2) {
-            ForEach(sounds, id: \.self) { item in
-                let on = item == sound
+            ForEach(sounds, id: \.id) { item in
+                let on = item.id == sound.id
                 Button { choose(item) } label: {
                     Capsule()
                         .fill(on ? gold : ink.opacity(0.25))
@@ -1008,7 +1021,7 @@ struct PrayerSoundInfoView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(item.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("settings.adhanSound.\(item.rawValue)")
+                .accessibilityIdentifier("settings.adhanSound.\(item.id)")
             }
         }
         .animation(.easeInOut(duration: 0.2), value: sound)
@@ -1054,7 +1067,7 @@ struct PrayerSoundInfoView: View {
     private var controls: some View {
         HStack {
             Button {
-                if sound.resourceName != nil { preview.toggle(sound) } else { tryNow() }
+                if sound.hasClip { preview.toggle(sound) } else { tryNow() }
             } label: {
                 TimelineView(.animation(minimumInterval: 0.1, paused: preview.playing == nil)) { _ in
                     Image(systemName: preview.playing == sound ? "pause.fill" : "play.fill")
@@ -1134,7 +1147,7 @@ struct PrayerSoundInfoView: View {
         bannerTask?.cancel()
         preview.stop()
         showBanner = true
-        if sound.resourceName != nil { preview.toggle(sound) }
+        if sound.hasClip { preview.toggle(sound) }
         bannerTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 3_500_000_000)
             guard !Task.isCancelled else { return }
@@ -1204,12 +1217,17 @@ struct PrayerSoundInfoView: View {
     }
 
     private func stepSound(_ delta: Int) {
-        guard let i = sounds.firstIndex(of: sound), sounds.indices.contains(i + delta) else { return }
+        // D242: a sound the panel took away is no longer in the list; a swipe then starts from the first.
+        guard let i = sounds.firstIndex(where: { $0.id == sound.id }) else {
+            if let first = sounds.first { choose(first) }
+            return
+        }
+        guard sounds.indices.contains(i + delta) else { return }
         choose(sounds[i + delta])
     }
 
-    private func choose(_ item: WaqarAdhanSound) {
-        guard item != sound else { return }
+    private func choose(_ item: WaqarAdhanChoice) {
+        guard item.id != session.adhanSoundID else { return }
         preview.stop()
         session.setAdhanSound(item)
     }
@@ -1233,19 +1251,19 @@ struct PrayerSoundInfoView: View {
     }
 }
 
-/// Plays a bundled adhan clip once inside the app, so the user hears a choice before the next
-/// prayer. It never changes what a notification plays.
+/// Plays an adhan clip once inside the app (a bundled one, or a recording from the panel on the phone, D242),
+/// so the user hears a choice before the next prayer. It never changes what a notification plays.
 @MainActor
 final class WaqarAdhanPreview: ObservableObject {
-    @Published private(set) var playing: WaqarAdhanSound?
+    @Published private(set) var playing: WaqarAdhanChoice?
     private var player: AVAudioPlayer?
     private var finish: Task<Void, Never>?
 
     /// Starts `sound`, or stops it when it is the one playing. The system sound has no clip.
-    func toggle(_ sound: WaqarAdhanSound) {
+    func toggle(_ sound: WaqarAdhanChoice) {
         let wasPlaying = playing == sound
         stop()
-        guard !wasPlaying, let url = sound.bundledURL, let next = try? AVAudioPlayer(contentsOf: url) else { return }
+        guard !wasPlaying, let url = sound.playableURL, let next = try? AVAudioPlayer(contentsOf: url) else { return }
         player = next
         guard next.play() else { player = nil; return }
         playing = sound

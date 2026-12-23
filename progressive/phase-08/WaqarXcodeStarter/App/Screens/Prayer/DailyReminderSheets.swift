@@ -67,7 +67,7 @@ struct WirdReminderSheet: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            let options = session.reminderOptions
+            let options = session.reminderOptions.shown   // D243: the panel's time until the person picks one
             let saved = (options.dailyQuranHour ?? 8) * 60 + (options.dailyQuranMinute ?? 0)
             // An older time picked to the minute moves to the nearest bead.
             clock = min(1435, Int((Double(saved) / 5).rounded()) * 5)
@@ -357,7 +357,7 @@ struct LastThirdReminderSheet: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            minutes = min(120, max(0, session.reminderOptions.lastThirdMinutesAfterStart ?? 0))
+            minutes = min(120, max(0, session.reminderOptions.shown.lastThirdMinutesAfterStart ?? 0))   // D243
             centered = minutes
         }
         .accessibilityIdentifier("notice.lastThirdSheet")

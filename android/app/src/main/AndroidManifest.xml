@@ -170,6 +170,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_list" />
         </receiver>
+        <receiver android:name=".widget.PrayerTidyWidget" android:exported="false" android:label="@string/widget_prayer_tidy">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_tidy" />
+        </receiver>
+        <receiver android:name=".widget.PrayerCountWidget" android:exported="false" android:label="@string/widget_prayer_count">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_count" />
+        </receiver>
         <receiver android:name=".widget.AdhkarCountWidget" android:exported="false" android:label="@string/widget_adhkar_count">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_count" />
@@ -185,6 +193,11 @@
         <receiver android:name=".widget.ListeningSmallWidget" android:exported="false" android:label="@string/widget_listening_small">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_listening_small" />
+        </receiver>
+        <!-- D243: «من وقار», what the owner writes on the panel. -->
+        <receiver android:name=".widget.FromWaqarWidget" android:exported="false" android:label="@string/widget_panel">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_panel" />
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"

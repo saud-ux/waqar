@@ -96,6 +96,8 @@ object DhikrMessage {
     /** «من حصن المسلم» and the other approved books; null for a source with no short name. */
     fun sourceLine(entry: AdhkarItem): String? = entry.source.work.let { work ->
         when {
+            // D243: the owner's line, as written.
+            entry.panelSource != null -> entry.panelSource
             work.startsWith("حصن المسلم") -> tr("من حصن المسلم")
             work.startsWith("القرآن الكريم") -> tr("من القرآن الكريم")
             work.startsWith("رياض الصالحين") -> tr("من رياض الصالحين")

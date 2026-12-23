@@ -16,7 +16,9 @@ struct D238Palette {
     init(_ scheme: ColorScheme) { dark = scheme == .dark }
 
     static func hex(_ value: UInt32, _ alpha: Double = 1) -> Color {
-        Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
+        // D243: a token's own value draws the control panel's colour (on the widget's next refresh).
+        let value = WaqarPanelColors.widget(value)
+        return Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
               blue: Double(value & 0xFF) / 255, opacity: alpha)
     }
 
@@ -405,7 +407,7 @@ struct AdhkarCounterView: View {
 struct AdhkarCounterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WaqarD238Kind.adhkarCounter, provider: WaqarAdhkarCounterProvider()) { entry in
-            AdhkarCounterView(entry: entry)
+            AdhkarCounterView(entry: entry).waqarWidgetLook()
         }
         .configurationDisplayName(tr("ذكر ذكر"))
         .description(tr("أذكار الصباح أو المساء بحسب الوقت، تعدّها من الويدجت نفسه."))
@@ -584,7 +586,7 @@ struct ListeningWidgetView: View {
             Spacer(minLength: 6)
             Text(tr("غيّر القارئ")).font(.system(size: 12.5)).foregroundStyle(p.muted)
             HStack(spacing: 0) {
-                ForEach(WaqarWidgetListening.reciters, id: \.self) { key in
+                ForEach(s.order ?? WaqarWidgetListening.reciters, id: \.self) { key in
                     Button(intent: WaqarListeningIntent(command: "reciter:" + key)) {
                         VStack(spacing: 4) {
                             ReciterPhoto(key: key, size: 50, radius: 25)
@@ -681,7 +683,7 @@ struct ListeningWidgetView: View {
 struct ListeningWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WaqarD238Kind.listening, provider: WaqarListeningProvider()) { entry in
-            ListeningWidgetView(entry: entry)
+            ListeningWidgetView(entry: entry).waqarWidgetLook()
         }
         .configurationDisplayName(tr("قرّاؤك"))
         .description(tr("التلاوة اللي تسمعها، تشغّلها وتوقفها وتغيّر القارئ أو السورة من الويدجت."))

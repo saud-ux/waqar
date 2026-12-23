@@ -22,7 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.Words
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.core.tr
 import kotlin.math.roundToInt
 
@@ -60,6 +62,18 @@ fun adaptive(light: Long, dark: Long): Color = hex(
     },
 )
 
+/**
+ * D243: a central token, the panel's colour in the light or charcoal look when it has one; the olive look is
+ * never changed. [lightOnly] is for a screen's own copy that matches the token by day only.
+ */
+@Composable
+@ReadOnlyComposable
+fun panelToken(token: String, light: Long, dark: Long, lightOnly: Boolean = false): Color {
+    val look = LocalLook.current
+    if (look != Look.OLIVE && !(lightOnly && look.isDark)) PanelSettings.colors.of(look.isDark)[token]?.let { return hex(it) }
+    return adaptive(light, dark)
+}
+
 /** Called for every colour drawn, so it looks nothing up and makes nothing. */
 private fun oliveNight(dark: Long): Long = when (dark) {
     0x121110L -> 0x1C2620L
@@ -84,27 +98,28 @@ private fun oliveNight(dark: Long): Long = when (dark) {
 
 /** `WaqarPalette`: settings-style screens. */
 object WaqarPalette {
-    val forest @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0x3F7D64)
+    val forest @Composable @ReadOnlyComposable get() = panelToken(PanelColors.ACCENT, 0x254D32, 0x3F7D64, lightOnly = true)
     val forestDeep @Composable @ReadOnlyComposable get() = adaptive(0x183F29, 0x2F5E4D)
     val sage @Composable @ReadOnlyComposable get() = adaptive(0x7B8C76, 0x8C8476)
     val sageSoft @Composable @ReadOnlyComposable get() = adaptive(0xE1E5D5, 0x2A2620)
-    val ivory @Composable @ReadOnlyComposable get() = adaptive(0xF5F0E8, 0x121110)
+    val ivory @Composable @ReadOnlyComposable get() = panelToken(PanelColors.PAGE, 0xF5F0E8, 0x121110)
     val cream @Composable @ReadOnlyComposable get() = adaptive(0xFFFAF3, 0x1C1A17)
     val sand @Composable @ReadOnlyComposable get() = adaptive(0xD9C9AA, 0x8A7A5E)
-    val ink @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xEEE8DF)
+    val ink @Composable @ReadOnlyComposable get() = panelToken(PanelColors.INK, 0x25372B, 0xEEE8DF)
     val muted @Composable @ReadOnlyComposable get() = adaptive(0x6B6459, 0xABA294)
 }
 
 /** `WaqarHorizonPalette`: the tokens of Home and the tabs (D48). */
 object Horizon {
-    val page @Composable @ReadOnlyComposable get() = adaptive(0xF5F0E8, 0x121110)
+    // D243: page, ink, accent and gold can come from the panel.
+    val page @Composable @ReadOnlyComposable get() = panelToken(PanelColors.PAGE, 0xF5F0E8, 0x121110)
     val card @Composable @ReadOnlyComposable get() = adaptive(0xFFFAF3, 0x1C1A17)
-    val ink @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xEEE8DF)
+    val ink @Composable @ReadOnlyComposable get() = panelToken(PanelColors.INK, 0x25372B, 0xEEE8DF)
     val muted @Composable @ReadOnlyComposable get() = adaptive(0x6B6459, 0xABA294)
-    val accent @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0xD9B56E)
+    val accent @Composable @ReadOnlyComposable get() = panelToken(PanelColors.ACCENT, 0x254D32, 0xD9B56E)
     val onAccent @Composable @ReadOnlyComposable get() = adaptive(0xFFF9EE, 0x1A1407)
     /** Decorative only; never carries text. */
-    val gold @Composable @ReadOnlyComposable get() = adaptive(0xB5873F, 0xD9B56E)
+    val gold @Composable @ReadOnlyComposable get() = panelToken(PanelColors.GOLD, 0xB5873F, 0xD9B56E)
     val soft @Composable @ReadOnlyComposable get() = adaptive(0xE1E5D5, 0x2A2620)
     val track @Composable @ReadOnlyComposable get() = adaptive(0xE7DFD1, 0x2B2722)
     val heroTop @Composable @ReadOnlyComposable get() = adaptive(0x2B5A3C, 0x3A3226)

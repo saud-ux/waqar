@@ -10,6 +10,7 @@ import com.saudux.waqar.ui.listening.RecitationsScreen
 import com.saudux.waqar.ui.listening.RecitersScreen
 import com.saudux.waqar.ui.more.MoreScreen
 import com.saudux.waqar.ui.more.MyFeedbackScreen
+import com.saudux.waqar.ui.more.PanelPageScreen
 import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
 import com.saudux.waqar.ui.more.WalletCardsScreen
@@ -61,4 +62,5 @@ fun ScreenContent(screen: Screen) = when (screen) {
     Screen.WalletCards -> WalletCardsScreen()
     Screen.Sources -> SourcesScreen()
     is Screen.SourceDetail -> SourceDetailScreen(screen.id)
+    is Screen.PanelPage -> PanelPageScreen(screen.id)
 }

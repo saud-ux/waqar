@@ -75,6 +75,14 @@ class CityCatalog(
 
     fun city(id: Int): City? = byId[id]
 
+    /** D243: this list with the panel's added cities after it; the same attribution and review marks. */
+    fun withExtra(extra: List<City>): CityCatalog =
+        if (extra.isEmpty()) this else CityCatalog(cities + extra.filter { byId[it.id] == null }, attribution, rejectedCount, reviewed)
+
+    /** D243: a country's Arabic and English names, as the bundled list has them. */
+    fun countryNames(code: String): Pair<String, String>? =
+        cities.firstOrNull { it.countryCode == code && it.countryEnglish.isNotEmpty() }?.let { it.countryArabic to it.countryEnglish }
+
     fun nearest(to: GeoPoint): NearbyCity? =
         cities.map { NearbyCity(it, to.distanceMeters(it.point) / 1000) }.minByOrNull { it.distanceKm }
 

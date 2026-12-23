@@ -102,10 +102,15 @@ targets:
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the user's Lock Screen widget text size, saved by the app and read by the widgets.
     - path: App/Shared/WaqarLockWidgetTextSize.swift
+    # Design 96: the app's appearance, saved by the app and read by the widgets.
+    - path: App/Shared/WaqarWidgetLook.swift
     # D215: the language chosen in the app, and the words of each language but Arabic.
     - path: App/Shared/WaqarLanguageStore.swift
     - path: App/Resources/Languages/waqar_words_en.json
       buildPhase: resources
+    # D243: the control panel's colours and the «من وقار» widget's content, written by the app, read by the widgets.
+    - path: App/Shared/WaqarPanelColors.swift
+    - path: App/Shared/WaqarPanelWidgetContent.swift
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
     # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.
@@ -159,8 +164,37 @@ targets:
     - path: App/Services/WaqarRemoteHomePhotos.swift
     # D240: the control panel's settings, read from Supabase (rows, defaults and fallbacks, no SwiftUI).
     - path: App/Services/WaqarRemoteConfig.swift
+    # D242: the panel's adhan sounds (the list, the files' checks and the choice, no SwiftUI).
+    - path: App/Services/WaqarAdhanSounds.swift
+    # D242: the live listener's frames (what a Realtime frame says, no socket opened).
+    - path: App/Services/WaqarLiveFrames.swift
     # D187: the Wallet cards, downloaded from the cards page (addresses and choices, no PassKit).
     - path: App/Services/WaqarWalletPasses.swift
+    # D243: Home, More, pages, switches, the Wallet list, `opens` and panel-files paths, as the app reads them (no SwiftUI).
+    - path: App/Services/WaqarPanelOpens.swift
+    - path: App/Services/WaqarPanelSwitches.swift
+    - path: App/Services/WaqarPanelFiles.swift
+    - path: App/Services/WaqarPanelHome.swift
+    - path: App/Services/WaqarPanelMore.swift
+    - path: App/Services/WaqarPanelPages.swift
+    - path: App/Services/WaqarPanelWallet.swift
+    # D243: the adhkar, share texts, daily lists, occasions, reciters and language list, as the app reads them.
+    - path: App/Services/WaqarPanelContent.swift
+    - path: App/Services/WaqarPanelAdhkar.swift
+    - path: App/Services/WaqarPanelShareTexts.swift
+    - path: App/Services/WaqarPanelDaily.swift
+    - path: App/Services/WaqarPanelOccasions.swift
+    - path: App/Services/WaqarPanelReciters.swift
+    - path: App/Services/WaqarPanelLanguageList.swift
+    # D243: reminders, the panel's own reminders, prayer offsets, Umrah points, cities, colours and the «من وقار»
+    # widget, as the app reads them (no SwiftUI). The Umrah counter and the colours above need the two last.
+    - path: App/Services/WaqarPanelReminders.swift
+    - path: App/Services/WaqarCustomReminders.swift
+    - path: App/Services/WaqarPrayerOffsets.swift
+    - path: App/Services/WaqarPanelCities.swift
+    - path: App/Screens/Umrah/WaqarUmrahPoints.swift
+    - path: App/Shared/WaqarPanelColors.swift
+    - path: App/Shared/WaqarPanelWidgetContent.swift
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift

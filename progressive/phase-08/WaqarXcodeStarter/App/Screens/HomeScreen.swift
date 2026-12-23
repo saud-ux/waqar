@@ -35,6 +35,8 @@ struct HomeScreen: View {
     @State private var ownersPhotoRevision = 0
     /// D240: the control panel's order, hidden cards, switches and announcement; its defaults are Home as it was.
     @ObservedObject private var panel = WaqarPanel.shared
+    /// D242: a new Home photo published while the app is open shows at once.
+    @ObservedObject private var live = WaqarLive.shared
     /// D237: «صارت المواقيت حسب …» for a moment after a city is chosen.
     @State private var cityToast: String?
 
@@ -68,28 +70,28 @@ struct HomeScreen: View {
                 VStack(spacing: 0) {
                     hero
                     VStack(spacing: 12) {
-                        prayerTimesStrip
-                            .padding(.top, -38)
-                        if panel.config.isOn(WaqarAppConfig.ramadanHomeCard),
-                           let ramadan = WaqarRamadan.day(now: session.clock, timeZone: timeZone) {
-                            RamadanHomeCard(day: ramadan.day)
-                        }
-                        quickActions
-                        if !panel.config.homeSections.isEmpty || panel.announcement != nil {
-                            Text(tr("يومك"))
-                                .font(.system(size: 17, weight: .bold))
-                                .foregroundStyle(C.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 6)
-                                .padding(.top, 4)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        if let notice = panel.announcement {
-                            announcementCard(notice)
-                        }
-                        // D240: the cards in the control panel's order, without the hidden ones.
-                        ForEach(panel.config.homeSections, id: \.self) { section in
-                            yourDaySection(section)
+                        let layout = panel.config.homeLayout
+                        if let layout, layout.followsList {
+                            // D243: the panel lists the top of Home too, so everything below the photo follows it.
+                            ForEach(layout.items) { item in
+                                homeItem(item, layout: layout)
+                            }
+                        } else {
+                            prayerTimesStrip
+                                .padding(.top, -38)
+                            ramadanCard
+                            quickActions
+                            // D240: the cards in the control panel's order, without the hidden ones (D243: and the owner's cards).
+                            let dayItems = layout?.items ?? panel.config.homeSections.map(WaqarHomeItem.section)
+                            if !dayItems.isEmpty || panel.announcement != nil {
+                                yourDayTitle
+                            }
+                            if let notice = panel.announcement {
+                                announcementCard(notice)
+                            }
+                            ForEach(dayItems) { item in
+                                homeItem(item, layout: nil)
+                            }
                         }
                     }
                     .padding(.horizontal, 12)
@@ -128,6 +130,8 @@ struct HomeScreen: View {
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
+            // D243: the screens and pages the owner's cards and announcement open.
+            .waqarPanelDestinations()
             // D237: the owner's «تنزلق بنعومة» sheet (design 93 «١»).
             .sheet(isPresented: $showCityPicker) {
                 CityPickerView(asSheet: true)
@@ -144,7 +148,7 @@ struct HomeScreen: View {
         .accessibilityIdentifier("home.approvedDesign")
         // D223: the owner's Home photo for each look, from the feedback page.
         .task { if await WaqarRemoteHomePhotos.refresh() { ownersPhotoRevision += 1 } }
-        // D240: the control panel's settings (at most once every ten minutes).
+        // D240: the control panel's settings (D242: at most every 15 seconds; live changes come at once).
         .task { await panel.refresh() }
     }
 
@@ -259,6 +263,7 @@ struct HomeScreen: View {
     /// D223: the owner's photo for the current look, placed on the feedback page; nil keeps the app's own.
     private var ownersPhoto: (image: UIImage, sky: UInt32)? {
         _ = ownersPhotoRevision
+        _ = live.homePhotos
         return WaqarRemoteHomePhotos.current(dark: colorScheme == .dark)
     }
 
@@ -643,22 +648,28 @@ struct HomeScreen: View {
     /// Normal text sizes: equal tiles in one row. Accessibility: stacked.
     /// «المساجد» was removed with the nearby-mosques feature (owner, 2026-11-26, D144).
     private var quickActions: some View {
-        Group {
+        // D243: the panel may change their order or leave some out.
+        let shortcuts = panel.config.homeLayout?.shortcuts ?? WaqarPanelHome.shortcutIDs
+        return Group {
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 9) {
-                    quranQuickTile
-                    adhkarQuickTile
-                    qiblaQuickTile
+                    ForEach(shortcuts, id: \.self) { shortcutTile($0) }
                 }
             } else {
                 HStack(spacing: 9) {
-                    quranQuickTile
-                    adhkarQuickTile
-                    qiblaQuickTile
+                    ForEach(shortcuts, id: \.self) { shortcutTile($0) }
                 }
             }
         }
         .padding(.top, 1)
+    }
+
+    @ViewBuilder private func shortcutTile(_ id: String) -> some View {
+        switch id {
+        case "quran": quranQuickTile
+        case "adhkar": adhkarQuickTile
+        default: qiblaQuickTile
+        }
     }
 
     private var quranQuickTile: some View {
@@ -756,6 +767,95 @@ struct HomeScreen: View {
         }
     }
 
+    /// D243: one part of Home below the photo by its panel id, or an owner's card. `layout` is nil while only the
+    /// «يومك» cards follow the panel.
+    @ViewBuilder private func homeItem(_ item: WaqarHomeItem, layout: WaqarHomeLayout?) -> some View {
+        switch item {
+        case .card(let card):
+            ownerCard(card)
+        case .section("prayer_times"):
+            // The strip overlaps the photo only when it comes first, as it always did.
+            prayerTimesStrip
+                .padding(.top, layout?.items.first(where: { $0.id != "ramadan" || ramadanDay != nil })?.id == "prayer_times" ? -38 : 0)
+        case .section("ramadan"):
+            ramadanCard
+        case .section("shortcuts"):
+            quickActions
+        case .section("title"):
+            if layout?.titleHidden != true, layout?.hasDayItems == true || panel.announcement != nil {
+                yourDayTitle
+            }
+            // The announcement stays right under «يومك».
+            if let notice = panel.announcement {
+                announcementCard(notice)
+            }
+        case .section(let id):
+            yourDaySection(id)
+        }
+    }
+
+    private var ramadanDay: Int? { WaqarRamadan.day(now: session.clock, timeZone: timeZone)?.day }
+
+    /// During Ramadan only; D240 and D243 can each turn it off.
+    @ViewBuilder private var ramadanCard: some View {
+        if panel.config.isOn(WaqarAppConfig.ramadanHomeCard), panel.config.allows(WaqarPanelSwitches.ramadan),
+           let day = ramadanDay {
+            RamadanHomeCard(day: day)
+        }
+    }
+
+    private var yourDayTitle: some View {
+        Text(tr("يومك"))
+            .font(.system(size: 17, weight: .bold))
+            .foregroundStyle(C.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 6)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// D243: an owner's card, drawn like the «يومك» cards: its picture once it is on the phone, the words as written,
+    /// and an arrow when a tap opens something.
+    private func ownerCard(_ card: WaqarOwnerCard) -> some View {
+        WaqarOpensButton(card.opens) { open in
+            VStack(alignment: .leading, spacing: 12) {
+                if let image = card.image {
+                    WaqarPanelPicture(path: image, radius: 16)
+                }
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !card.title.isEmpty {
+                            Text(verbatim: card.title)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(C.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !card.body.isEmpty {
+                            Text(verbatim: card.body)
+                                .font(.system(size: 12.5))
+                                .foregroundStyle(C.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if open {
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(C.muted)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.card.\(card.id)")
+    }
+
     /// D240: the owner's announcement from the control panel, at the top of «يومك», in the card style of Home. Its
     /// words show as the owner wrote them; × closes it on this phone for good, and a new id shows again.
     private func announcementCard(_ notice: WaqarAnnouncement) -> some View {
@@ -781,7 +881,23 @@ struct HomeScreen: View {
                         .foregroundStyle(C.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let link = notice.link {
+                if let opens = panel.config.announcementOpens {
+                    // D243: `opens` wins over `link`.
+                    WaqarOpensButton(opens) { open in
+                        if open {
+                            Label(opens.isLink ? tr("افتح الرابط") : tr("افتح"),
+                                  systemImage: opens.isLink ? "arrow.up.forward" : "chevron.forward")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(C.forest)
+                                .lineLimit(1)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 32)
+                                .background(C.forest.opacity(0.1), in: Capsule())
+                                .padding(.top, 4)
+                        }
+                    }
+                    .accessibilityIdentifier("home.announcement.link")
+                } else if let link = notice.link {
                     Link(destination: link) {
                         Label(tr("افتح الرابط"), systemImage: "arrow.up.forward")
                             .font(.system(size: 12, weight: .semibold))
@@ -1032,7 +1148,7 @@ struct HomeScreen: View {
                         .font(.system(size: 11))
                     Spacer(minLength: 4)
                     // D240: the control panel can hide «مشاركة»; «اقرأ في المصحف» stays.
-                    if panel.config.isOn(WaqarAppConfig.verseShare) {
+                    if panel.config.isOn(WaqarAppConfig.verseShare), panel.config.allows(WaqarPanelSwitches.shareCards) {
                         Button { router.openShare(.ayah) } label: {
                             verseCardPill(tr("مشاركة"), symbol: "square.and.arrow.up")
                         }

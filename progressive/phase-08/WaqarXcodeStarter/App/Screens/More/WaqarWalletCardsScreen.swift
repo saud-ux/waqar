@@ -23,13 +23,20 @@ struct WaqarWalletCardsScreen: View {
     @State private var inWallet: Set<String> = []
     @State private var loading: String?
     @State private var failed = false
+    /// D243: the panel's list (names, «متى», colours, order, hiding), followed while the page is open.
+    @ObservedObject private var panel = WaqarPanel.shared
 
     init() {
         let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
         let suggestion = WaqarWalletPasses.suggestion(for: WaqarLockAdhkar.section(snapshot: snapshot, at: Date()))
-        _big = State(initialValue: suggestion.card.id)
-        _squares = State(initialValue: WaqarWalletPasses.cards.map(\.id).filter { $0 != suggestion.card.id })
+        let ids = WaqarPanel.shared.config.walletCards.map(\.id)
+        let first = ids.contains(suggestion.card.id) ? suggestion.card.id : ids.first ?? suggestion.card.id
+        _big = State(initialValue: first)
+        _squares = State(initialValue: ids.filter { $0 != first })
     }
+
+    private var list: [WaqarWalletCard] { panel.config.walletCards }
+    private func listed(_ id: String) -> WaqarWalletCard? { list.first { $0.id == id } }
 
     var body: some View {
         ScrollView {
@@ -48,6 +55,7 @@ struct WaqarWalletCardsScreen: View {
                 if let image = UIImage(data: data) { pictures[id] = image }
             }
         }
+        .onChange(of: list.map(\.id)) { _, ids in arrange(ids) }
         .alert(tr("ما قدرنا نجيب البطاقة"), isPresented: $failed) {
             Button(tr("حسنًا"), role: .cancel) {}
         } message: {
@@ -62,15 +70,16 @@ struct WaqarWalletCardsScreen: View {
     private var cards: some View {
         let w = max(width, 1), bigHeight = w * 452 / 720, squareWidth = (w - 10) / 2, top = bigHeight + 32
         let rightToLeft = LayoutDirection.waqar == .rightToLeft
+        let rows = (squares.count + 1) / 2
         return ZStack(alignment: .topLeading) {
-            ForEach(WaqarWalletPasses.cards) { card in
+            ForEach(list) { card in
                 let slot = squares.firstIndex(of: card.id)
-                let isBig = slot == nil
+                let isBig = card.id == big
                 let firstColumn = (slot ?? 0) % 2 == 0
                 let x: CGFloat = isBig || firstColumn != rightToLeft ? 0 : squareWidth + 10
                 let y: CGFloat = isBig ? 0 : top + CGFloat((slot ?? 0) / 2) * 98
                 let size: CGSize = isBig ? CGSize(width: w, height: bigHeight) : CGSize(width: squareWidth, height: 88)
-                let label: String = tr(card.name) + (inWallet.contains(card.id) ? tr("، في محفظتك") : "")
+                let label: String = card.shownName + (inWallet.contains(card.id) ? tr("، في محفظتك") : "")
                 face(card, isBig: isBig, size: size)
                     .environment(\.layoutDirection, .waqar)
                     .offset(x: x, y: y)
@@ -82,12 +91,12 @@ struct WaqarWalletCardsScreen: View {
                     .accessibilityHint(isBig ? "" : tr("تكبر البطاقة"))
                     .accessibilityActions {
                         if !isBig && !inWallet.contains(card.id) {
-                            Button(tr("أضف {} إلى Apple Wallet", tr(card.name))) { add(id: card.id, cards: [card]) }
+                            Button(tr("أضف {} إلى Apple Wallet", card.shownName)) { add(id: card.id, cards: [card]) }
                         }
                     }
                     .accessibilityIdentifier("wallet.card.\(card.id)")
             }
-            if let card = WaqarWalletPasses.card(big) {
+            if let card = listed(big) {
                 pill(card)
                     .environment(\.layoutDirection, .waqar)
                     .frame(width: w)
@@ -96,7 +105,7 @@ struct WaqarWalletCardsScreen: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .frame(maxWidth: .infinity, minHeight: top + 2 * 98 + 88, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: top + CGFloat(max(rows - 1, 0)) * 98 + (rows > 0 ? 88 : 0), alignment: .top)
         .background(GeometryReader { geometry in
             Color.clear
                 .onAppear { width = geometry.size.width }
@@ -119,7 +128,7 @@ struct WaqarWalletCardsScreen: View {
                     .scaleEffect(1.02, anchor: .top)
                     .opacity(isBig ? 1 : 0)
             } else {
-                Text(tr(card.name))
+                Text(card.shownName)
                     .font(.headline)
                     .foregroundStyle(Color.white.opacity(0.85))
                     .padding(18)
@@ -145,11 +154,11 @@ struct WaqarWalletCardsScreen: View {
                 mark(card)
             }
             Spacer(minLength: 0)
-            Text(tr(card.name))
+            Text(card.shownName)
                 .font(.callout.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(tr(card.when))
+            Text(card.shownWhen)
                 .font(.footnote)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -219,21 +228,21 @@ struct WaqarWalletCardsScreen: View {
         }
         .buttonStyle(.plain)
         .disabled(loading != nil)
-        .accessibilityLabel(has ? tr(card.name) + tr("، في محفظتك") : tr("أضف {} إلى Apple Wallet", tr(card.name)))
+        .accessibilityLabel(has ? card.shownName + tr("، في محفظتك") : tr("أضف {} إلى Apple Wallet", card.shownName))
         .accessibilityHint(has ? tr("تفتح البطاقة في المحفظة") : "")
         .accessibilityIdentifier("wallet.pill")
     }
 
     private var foot: some View {
-        let missing = WaqarWalletPasses.cards.filter { !inWallet.contains($0.id) }
+        let missing = list.filter { !inWallet.contains($0.id) }
         return VStack(spacing: 0) {
             if missing.isEmpty {
-                Label(tr("البطاقات السبع في محفظتك"), systemImage: "checkmark")
+                Label(list.count == 7 ? tr("البطاقات السبع في محفظتك") : tr("البطاقات كلها في محفظتك"), systemImage: "checkmark")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Self.ok)
                     .frame(maxWidth: .infinity, minHeight: 30)
                 Button {
-                    if let card = WaqarWalletPasses.card(big) { openInWallet(card) }
+                    if let card = listed(big) { openInWallet(card) }
                 } label: {
                     Text(tr("افتح المحفظة"))
                         .font(.callout.weight(.bold))
@@ -280,6 +289,12 @@ struct WaqarWalletCardsScreen: View {
     }
 
     // MARK: - Actions
+
+    /// D243: the panel's list changed while the page is open: the large card stays if it is still listed.
+    private func arrange(_ ids: [String]) {
+        if !ids.contains(big), let first = ids.first { big = first }
+        squares = ids.filter { $0 != big }
+    }
 
     /// A square changes places with the large card; the large card itself does nothing.
     private func swap(_ id: String) {

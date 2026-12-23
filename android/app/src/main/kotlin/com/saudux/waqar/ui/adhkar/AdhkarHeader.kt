@@ -116,7 +116,8 @@ internal fun SectionPicker(section: AdhkarSection, onSelect: (AdhkarSection) -> 
         Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(16.dp), tint = Horizon.muted)
     }
     DropdownMenu(open, { open = false }, containerColor = Horizon.card, shape = RoundedCornerShape(20.dp)) {
-        AdhkarSection.entries.forEach { entry ->
+        // D243: in the panel's order, without the sections it hides.
+        AdhkarSection.shown.forEach { entry ->
             DropdownMenuItem(
                 text = { Text(entry.title, style = Type.body, color = Horizon.ink) },
                 onClick = { open = false; onSelect(entry) },

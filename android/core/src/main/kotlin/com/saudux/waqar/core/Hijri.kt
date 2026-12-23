@@ -23,7 +23,8 @@ data class HijriDay(val date: LocalDate) {
     /** «جمادى الأولى 1448 هـ» */
     val monthYear: String get() = tr("{} {} هـ", monthName, year)
     val isWhiteDay: Boolean get() = day in 13..15
-    val occasion: String? get() = HijriCalendar.occasions[month * 100 + day]?.let { tr(it) }
+    /** D243: the panel's occasions (key `occasions`), or the app's own six. */
+    val occasion: String? get() = OccasionsPanel.now().name(month, day)
     /** «الاثنين 5 جمادى الأولى 1448 هـ» */
     val fullText: String get() = tr("{} {} {} {} هـ", weekday, day, monthName, year)
     val gregorianText: String get() = tr("{} {} م", date.dayOfMonth, gregorianMonthYear)

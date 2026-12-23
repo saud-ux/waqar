@@ -278,7 +278,7 @@ class LanguageTest : Shots() {
             val drawn = drawWidget(app, kind, snapshot, java.time.Instant.now(), size, false, 2f)
             File("build/shots").mkdirs()
             File("build/shots/en-widget-${kind.name.lowercase()}-$name.png").outputStream().use { drawn.bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-            if (arabic in drawn.description && kind !in setOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM)) left += "$kind: ${drawn.description}"
+            if (arabic in drawn.description && kind !in setOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM, WidgetKind.PANEL)) left += "$kind: ${drawn.description}"
         }
         assertEquals(emptyList<String>(), left)
     }

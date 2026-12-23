@@ -29,7 +29,11 @@ data class DayCalculation(
  * Port of WaqarAdhanSwiftAdapter.swift on the Kotlin edition of the same library.
  * [moroccoElevation] gives the ground height in metres for a place in Morocco, 0 when unknown.
  */
-class PrayerCalculator(private val moroccoElevation: (GeoPoint) -> Double = { 0.0 }) {
+class PrayerCalculator(
+    private val moroccoElevation: (GeoPoint) -> Double = { 0.0 },
+    /** D243: the panel's minutes on top of every method's own times. */
+    private val offsets: () -> PanelPrayerOffsets = { PanelPrayerOffsets.NONE },
+) {
 
     private data class Times(
         val fajr: Instant, val sunrise: Instant, val dhuhr: Instant, val asr: Instant, val maghrib: Instant, val isha: Instant,
@@ -45,6 +49,11 @@ class PrayerCalculator(private val moroccoElevation: (GeoPoint) -> Double = { 0.
             // The official KACST tables round prayer entries UP and sunrise DOWN.
             CalcMethod.UMM_AL_QURA -> Times(up(raw.fajr), down(raw.sunrise), up(raw.dhuhr), up(raw.asr), up(raw.maghrib), up(raw.isha))
             else -> raw
+        }.let { own ->
+            // D243: whole minutes after each authority's rounding, so the times stay whole minutes.
+            val o = offsets()
+            if (o.isEmpty) own else Times(o.prayer(Prayer.FAJR, own.fajr), o.sunrise(own.sunrise), o.prayer(Prayer.DHUHR, own.dhuhr),
+                o.prayer(Prayer.ASR, own.asr), o.prayer(Prayer.MAGHRIB, own.maghrib), o.prayer(Prayer.ISHA, own.isha))
         }
         val day = PrayerDay.of(
             date.toString(), zone.id, cityName,

@@ -78,8 +78,10 @@ import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.IqamaRule
+import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -178,7 +180,8 @@ fun IqamaSettingsScreen() {
                     RoundButton(Icons.Rounded.Remove, if (isFixed) tr("أبكر بدقيقة") else tr("أقل بدقيقة"), rule != null, night) { bump(-1) }
                     Row(
                         Modifier.clip(CircleShape).background(SettingsSky.soft(night)).toggleable(rule != null, role = Role.Switch) { on ->
-                            session.setIqamaRule(prayer, if (on) IqamaRule.MinutesAfterAdhan(10) else null)
+                            // D243: the panel's minutes for a first iqama reminder, else ten.
+                            session.setIqamaRule(prayer, if (on) IqamaRule.MinutesAfterAdhan(PanelSettings.minutes(NoticeKind.IQAMA) ?: 10) else null)
                         }.semantics { contentDescription = tr("تذكير إقامة {}", prayer.title) }.testTag("iqama.toggle").padding(horizontal = 14.dp, vertical = 8.dp),
                         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
                     ) {

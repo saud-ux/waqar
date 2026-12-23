@@ -1,5 +1,6 @@
 import Foundation
 import WaqarPresentationCore
+import WaqarWords
 
 /// D187 (owner, 2026-12-06: «كلهم رابط وبالتطبيق»): the seven adhkar cards for Apple Wallet.
 ///
@@ -16,6 +17,12 @@ struct WaqarWalletCard: Identifiable, Equatable {
     /// When the dhikr is said, under the name of an opened card.
     let when: String
     let color: UInt32
+    /// D243: the name or «متى» came from the control panel, so it shows as written (not through tr()).
+    var ownersName = false
+    var ownersWhen = false
+
+    var shownName: String { ownersName ? name : tr(name) }
+    var shownWhen: String { ownersWhen ? when : tr(when) }
 }
 
 enum WaqarWalletPasses {

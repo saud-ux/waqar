@@ -52,13 +52,35 @@ object Haram {
     /** Metres east and north of the Kaaba's middle. */
     fun tawafPoint(lat: Double, lon: Double): Pair<Double, Double> = east(lon, KAABA) to north(lat, KAABA)
 
-    private val stone = tawafPoint(BLACK_STONE.first, BLACK_STONE.second)
-    private val light = tawafPoint(GREEN_LIGHT.first, GREEN_LIGHT.second)
-    private val lineDirection = (light.first - stone.first to light.second - stone.second).let { (x, y) -> hypot(x, y).let { n -> x / n to y / n } }
+    /** D243: the app's own four points, by the panel's names; the panel may move each by 5 m at most. */
+    val OWN_POINTS: Map<String, Pair<Double, Double>> = mapOf("black_stone" to BLACK_STONE, "green_light" to GREEN_LIGHT, "safa" to SAFA, "marwa" to MARWA)
+
+    /** Everything worked out from the four points; made again only when the panel moves one. */
+    private class Frame(points: Map<String, Pair<Double, Double>>) {
+        val stone = points.getValue("black_stone").let { Haram.tawafPoint(it.first, it.second) }
+        val light = points.getValue("green_light").let { Haram.tawafPoint(it.first, it.second) }
+        val lineDirection = (light.first - stone.first to light.second - stone.second).let { (x, y) -> hypot(x, y).let { n -> x / n to y / n } }
+        val stoneAngle = atan2(stone.second, stone.first)
+        val stoneRadius = hypot(stone.first, stone.second)
+        val safa = points.getValue("safa").let { Haram.tawafPoint(it.first, it.second) }
+        val marwa = points.getValue("marwa").let { Haram.tawafPoint(it.first, it.second) }
+        val saiAxis = (marwa.first - safa.first to marwa.second - safa.second)
+        val saiLength = hypot(saiAxis.first, saiAxis.second)
+    }
+
+    @Volatile private var frame = Frame(OWN_POINTS)
+    private var used: Map<String, Pair<Double, Double>> = OWN_POINTS
+
+    /** D243: the points from [UmrahPoints.parse]; a run already counting keeps its own sa'i length. */
+    @Synchronized fun use(points: Map<String, Pair<Double, Double>>) {
+        val all = OWN_POINTS + points.filterKeys { it in OWN_POINTS }
+        if (all == used) return
+        used = all
+        frame = Frame(all)
+    }
 
     /** The Black Stone corner seen from the Kaaba's middle (about −15°, east-south-east). */
-    val STONE_ANGLE = atan2(stone.second, stone.first)
-    private val stoneRadius = hypot(stone.first, stone.second)
+    val STONE_ANGLE: Double get() = frame.stoneAngle
 
     /**
      * The angle, seen from the Kaaba's middle, at which the Black Stone line crosses the circle of radius
@@ -66,25 +88,23 @@ object Haram {
      * radius; a pilgrim far out crosses it a few degrees later than one at the wall.
      */
     fun lineAngle(r: Double): Double {
-        if (r <= stoneRadius) return STONE_ANGLE
+        val f = frame
+        if (r <= f.stoneRadius) return f.stoneAngle
         // |stone + t·u| = r, t ≥ 0
-        val b = stone.first * lineDirection.first + stone.second * lineDirection.second
-        val t = -b + sqrt(b * b - (stoneRadius * stoneRadius - r * r))
-        return atan2(stone.second + t * lineDirection.second, stone.first + t * lineDirection.first)
+        val b = f.stone.first * f.lineDirection.first + f.stone.second * f.lineDirection.second
+        val t = -b + sqrt(b * b - (f.stoneRadius * f.stoneRadius - r * r))
+        return atan2(f.stone.second + t * f.lineDirection.second, f.stone.first + t * f.lineDirection.first)
     }
 
-    private val safa = tawafPoint(SAFA.first, SAFA.second)
-    private val marwa = tawafPoint(MARWA.first, MARWA.second)
-    private val saiAxis = (marwa.first - safa.first to marwa.second - safa.second)
-
     /** Safa to Marwa in a straight line, about 375 m. */
-    val SAI_LENGTH = hypot(saiAxis.first, saiAxis.second)
+    val SAI_LENGTH: Double get() = frame.saiLength
 
     /** Metres from Safa towards Marwa along the Mas'a, and metres to the side of its line. */
     fun saiPoint(lat: Double, lon: Double): Pair<Double, Double> {
-        val (x, y) = tawafPoint(lat, lon).let { it.first - safa.first to it.second - safa.second }
-        val ux = saiAxis.first / SAI_LENGTH
-        val uy = saiAxis.second / SAI_LENGTH
+        val f = frame
+        val (x, y) = tawafPoint(lat, lon).let { it.first - f.safa.first to it.second - f.safa.second }
+        val ux = f.saiAxis.first / f.saiLength
+        val uy = f.saiAxis.second / f.saiLength
         return x * ux + y * uy to -x * uy + y * ux
     }
 

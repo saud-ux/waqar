@@ -62,9 +62,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Bookmark
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.EmptyState
 import com.saudux.waqar.ui.Horizon
@@ -110,17 +113,19 @@ fun QuranScreen() {
     }
     fun undo() { removed?.let { session.restoreBookmark(it.bookmark, it.index) }; removed = null }
 
+    // D243: the panel's "recitations" switch takes the listening side away; the saved choice stays for when it is back.
+    val withListening = RemoteConfig.config.allows(PanelFeatures.RECITATIONS)
     Box(Modifier.fillMaxSize().background(Horizon.page)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 24.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Text(tr("القرآن الكريم"), Modifier.weight(1f).semantics { heading() }, style = Type.title.bold(), color = Horizon.ink)
-                ModeSwitch(listOf(tr("التلاوات") to Icons.Rounded.Headphones, tr("القراءة") to Icons.AutoMirrored.Rounded.MenuBook), if (mode == LISTENING) 0 else 1) {
+                if (withListening) ModeSwitch(listOf(tr("التلاوات") to Icons.Rounded.Headphones, tr("القراءة") to Icons.AutoMirrored.Rounded.MenuBook), if (mode == LISTENING) 0 else 1) {
                     mode = if (it == 0) LISTENING else "reading"
                 }
             }
             Spacer(Modifier.height(20.dp))
             when {
-                mode == LISTENING -> ListeningHome()
+                mode == LISTENING && withListening -> ListeningHome()
                 quran == null -> Box(Modifier.padding(horizontal = 16.dp)) { MissingMushaf() }
                 else -> ReadingShelf(quran, session, { sheet = it }, ::remove)
             }

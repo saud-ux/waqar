@@ -200,7 +200,8 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
         val details = MediaMetadata.Builder()
             .setTitle(library.quran?.surah(track.surah)?.let { tr("سورة {}", it.shownName) }.orEmpty())
             .setArtist(Reciter.of(track.reciter)?.title).setAlbumTitle(tr("وقار"))
-            .setArtworkData(context.assets.open(photoAsset(track.reciter)).use { it.readBytes() }, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+        // D243: the panel's photo, or the app's; a reciter the panel added may have none yet.
+        com.saudux.waqar.data.ReciterPhotos.artwork(context, track.reciter)?.let { details.setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
         return MediaItem.Builder().setMediaId(track.id).setMediaMetadata(details.build())
             .setUri(downloads.file(track)?.toUri() ?: track.url.toUri()).build()
     }

@@ -1,34 +1,55 @@
 import Foundation
 
 /// A language of the app's own words (D215). Quran text and adhkar are Arabic in every language.
-/// To add one: add it here, its file `waqar_words_<code>.json`, and its `<code>.lproj`.
-public enum WaqarLanguage: String, CaseIterable, Identifiable, Sendable {
-    case arabic = "ar"
-    case english = "en"
-
-    public var id: String { rawValue }
-    public var code: String { rawValue }
-    public var isRightToLeft: Bool { self == .arabic }
-
+/// To add one to the app: add it to `builtIn`, its file `waqar_words_<code>.json`, and its `<code>.lproj`.
+/// D243: the control panel adds more (`languages`): their files are downloaded, then they are `register`ed.
+public struct WaqarLanguage: Hashable, Identifiable, Sendable {
+    public let code: String
     /// Its name in itself, so whoever speaks it finds it.
-    public var ownName: String {
-        switch self {
-        case .arabic: return "العربية"
-        case .english: return "English"
-        }
+    public let ownName: String
+    public let isRightToLeft: Bool
+
+    public init(code: String, ownName: String, isRightToLeft: Bool) {
+        self.code = code
+        self.ownName = ownName
+        self.isRightToLeft = isRightToLeft
     }
 
-    /// Its name in the language on screen now.
+    public static let arabic = WaqarLanguage(code: "ar", ownName: "العربية", isRightToLeft: true)
+    public static let english = WaqarLanguage(code: "en", ownName: "English", isRightToLeft: false)
+    /// The languages inside the app.
+    public static let builtIn = [arabic, english]
+
+    /// The built-in languages, then the panel's that are on the phone.
+    public static var allCases: [WaqarLanguage] { builtIn + WaqarWords.downloadedLanguages }
+
+    public var id: String { code }
+    public var rawValue: String { code }
+    public var isBuiltIn: Bool { Self.builtIn.contains(self) }
+
+    public init?(rawValue: String) {
+        guard let found = Self.allCases.first(where: { $0.code == rawValue }) else { return nil }
+        self = found
+    }
+
+    /// One language is one code, whatever the panel says about its name.
+    public static func == (lhs: WaqarLanguage, rhs: WaqarLanguage) -> Bool { lhs.code == rhs.code }
+    public func hash(into hasher: inout Hasher) { hasher.combine(code) }
+
+    /// Its name in the language on screen now (a downloaded one by its own name).
     public var title: String {
-        switch self {
-        case .arabic: return tr("العربية")
-        case .english: return tr("الإنجليزية")
+        switch code {
+        case "ar": return tr("العربية")
+        case "en": return tr("الإنجليزية")
+        default: return ownName
         }
     }
 
     /// "en-GB" → English; nil for a language the app does not have.
     public static func of(_ identifier: String?) -> WaqarLanguage? {
-        guard let first = identifier?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first else { return nil }
+        guard let identifier else { return nil }
+        if let exact = allCases.first(where: { $0.code.lowercased() == identifier.lowercased() }) { return exact }
+        guard let first = identifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).first else { return nil }
         return WaqarLanguage(rawValue: first.lowercased())
     }
 }
@@ -42,6 +63,8 @@ public enum WaqarWords {
         var table: [String: String] = [:]
         /// D240: the owner's words from the control panel, by language code.
         var panelWords: [String: [String: String]] = [:]
+        /// D243: the panel's languages whose files are on the phone.
+        var downloaded: [WaqarLanguage] = []
     }
     private static let chosen = Chosen()
 
@@ -57,6 +80,25 @@ public enum WaqarWords {
 
     public static func use(_ language: WaqarLanguage, table: [String: String] = [:]) {
         read { $0.language = language; $0.table = table }
+    }
+
+    /// D243: the panel's languages whose files are on the phone, in its order (never Arabic or English).
+    public static var downloadedLanguages: [WaqarLanguage] { read { $0.downloaded } }
+
+    public static func register(_ languages: [WaqarLanguage]) {
+        var kept: [WaqarLanguage] = []
+        for language in languages where !language.isBuiltIn && !kept.contains(language) { kept.append(language) }
+        read { $0.downloaded = kept }
+    }
+
+    /// D243: the words of a downloaded language, `{"Arabic key": "word"}`, minus those that lose or add a `{}`
+    /// (the D240 rule). Nil when the file is not that.
+    public static func table(fromFile data: Data) -> [String: String]? {
+        guard let table = try? JSONDecoder().decode([String: String].self, from: data) else { return nil }
+        return table.filter {
+            !$0.key.isEmpty && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && slotCount($0.key) == slotCount($0.value)
+        }
     }
 
     /// D240: the owner's words from the control panel, by language code («ar», «en»), each by its Arabic key.

@@ -341,8 +341,8 @@ struct QuranReaderView: View {
         settle(turn, turns: turns)
     }
 
-    /// After the finger lifts or an edge is tapped (D213): the new number fills and grows, stays large a moment, and
-    /// goes back to its place. A page that goes back takes its number back too. A new turn stops it at any point.
+    /// After the finger lifts or an edge is tapped (D213): the new number fills and grows while the page settles, then
+    /// goes straight back to its place. A page that goes back takes its number back too. A new turn stops it at any point.
     private func finishNumber(turns: Bool) {
         numberTask?.cancel()
         let figure = number
@@ -357,8 +357,9 @@ struct QuranReaderView: View {
         }
         numberTask = Task { @MainActor in
             if turns {
-                move(0.24, shown: 1, grown: 1)
-                try? await Task.sleep(for: .seconds(0.24 + WaqarPageNumber.stays))
+                // It grows while the page settles and goes back as soon as the page is still (owner, 2026-12-23).
+                move(WaqarEdgePull.settling, shown: 1, grown: 1)
+                try? await Task.sleep(for: .seconds(WaqarEdgePull.settling))
                 guard !Task.isCancelled else { return }
                 move(0.26, shown: 1, grown: 0)
                 try? await Task.sleep(for: .seconds(0.26))

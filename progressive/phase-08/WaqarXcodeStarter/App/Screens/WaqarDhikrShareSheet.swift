@@ -50,6 +50,8 @@ struct WaqarDhikrShareSheet: View {
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
     @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
     @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
+    /// D243: «خصّص البطاقة» opens the share cards page, which the panel can turn off.
+    @ObservedObject private var panel = WaqarPanel.shared
 
     private enum Slide: Int, Hashable { case text, card }
     @State private var slide: Slide? = .text
@@ -110,10 +112,12 @@ struct WaqarDhikrShareSheet: View {
 
             Group {
                 if shown == .card, let item = subject.card {
-                    WaqarDhikrShareRow(title: tr("خصّص البطاقة"), symbol: "paintbrush.pointed") {
-                        customizeCard(item)
+                    if panel.config.allows(WaqarPanelSwitches.shareCards) {
+                        WaqarDhikrShareRow(title: tr("خصّص البطاقة"), symbol: "paintbrush.pointed") {
+                            customizeCard(item)
+                        }
+                        .accessibilityIdentifier("dhikrShare.customizeCard")
                     }
-                    .accessibilityIdentifier("dhikrShare.customizeCard")
                 } else {
                     WaqarDhikrShareRow(title: tr("خصّص الكلام"), symbol: "text.bubble") { showsTextPage = true }
                         .accessibilityIdentifier("dhikrShare.customizeText")

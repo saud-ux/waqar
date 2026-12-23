@@ -40,6 +40,10 @@ enum WaqarAudioGrantRegistry {
 
     /// The exact verified track for a reciter and surah, or nil when it was not verified.
     static func track(reciterKey: String, surah: Int) -> WaqarAudioTrack? {
+        // D243: a reciter added on the control panel plays `<base><nnn>.mp3` from its mp3quran address.
+        if WaqarAudioAuthorization.isPanelReciterKey(reciterKey) {
+            return WaqarPanelReciters.current.track(reciterKey: reciterKey, surah: surah)
+        }
         guard let item = verified?.tracks.first(where: { $0.reciter == reciterKey && $0.surah == surah }),
               let url = URL(string: item.url) else { return nil }
         return WaqarAudioTrack(reciterKey: item.reciter, mushafID: item.moshaf, surahNumber: item.surah, exactURL: url)
@@ -62,7 +66,14 @@ enum WaqarAudioGrantRegistry {
     private static let byTrackID: [String: VerifiedAudioGrant] =
         Dictionary(grants.map { ($0.trackID, $0) }, uniquingKeysWith: { first, _ in first })
 
-    static func grant(for track: WaqarAudioTrack) -> VerifiedAudioGrant? { byTrackID[track.id] }
+    static func grant(for track: WaqarAudioTrack) -> VerifiedAudioGrant? {
+        // D243: the panel's reciter, only for the address its base gives.
+        if WaqarAudioAuthorization.isPanelReciterKey(track.reciterKey) {
+            guard WaqarPanelReciters.current.track(reciterKey: track.reciterKey, surah: track.surahNumber) == track else { return nil }
+            return WaqarPanelReciters.grant(for: track)
+        }
+        return byTrackID[track.id]
+    }
 
     private final class BundleToken {}
 }

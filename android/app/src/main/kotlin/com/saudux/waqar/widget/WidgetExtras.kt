@@ -3,6 +3,8 @@ package com.saudux.waqar.widget
 import android.content.Context
 import androidx.compose.runtime.snapshots.Snapshot
 import com.saudux.waqar.core.Reciter
+import com.saudux.waqar.core.RecitersPanel
+import com.saudux.waqar.core.tr
 import com.saudux.waqar.waqar
 import java.time.Instant
 
@@ -36,6 +38,14 @@ data class WidgetListening(
         val SHORT_NAMES = mapOf(
             "yasser_aldossary" to "ياسر", "maher_almuaiqly" to "ماهر", "badr_alturki" to "بدر", "ali_jaber" to "علي جابر", "muhammad_alminshawi" to "المنشاوي",
         )
+        /** D243: the five of the design, or the first five in the panel's order when the panel changed the list. */
+        val shownReciters: List<String>
+            get() = if (RecitersPanel.now().isOwn) RECITERS else Reciter.entries.map { it.key }.take(RECITERS.size)
+
+        /** The panel's name as written, else the design's short name, else the full name. */
+        fun shortName(key: String): String =
+            Reciter.of(key)?.panelName ?: SHORT_NAMES[key]?.let { tr(it) } ?: Reciter.of(key)?.title.orEmpty()
+
         /** Al-Kahf, Ya-Sin and Al-Mulk when fewer favourites are kept. */
         val DEFAULT_FAVORITES = listOf(18, 36, 67)
 

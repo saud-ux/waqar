@@ -23,7 +23,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import com.saudux.waqar.data.AdhanSounds
 import com.saudux.waqar.data.FeedbackServer
+import com.saudux.waqar.data.LiveUpdates
 import com.saudux.waqar.data.RemoteBackgrounds
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
@@ -57,6 +59,9 @@ abstract class Shots {
         RemoteHomePhotos.fetch = { _, _ -> null }
         RemoteConfig.fetch = { _, _ -> null }
         RemoteConfig.reset()
+        AdhanSounds.fetch = { _, _ -> null }
+        AdhanSounds.reset()
+        LiveUpdates.connects = false
         FeedbackServer.transport = { throw IOException("no network in tests") }
         WalletPasses.fetch = { _, _ -> throw IOException("no network in tests") }
     }

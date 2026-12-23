@@ -30,6 +30,15 @@ struct WaqarAppConfig: Equatable {
     var features: [String: Bool] = [:]
     /// Language code → Arabic key → the owner's word.
     var strings: [String: [String: String]] = [:]
+    /// D242: the adhan sounds to offer, in order, the recordings not downloaded yet included.
+    var adhanSounds: [WaqarAdhanChoice] = WaqarAdhanChoice.builtIns
+    /// D243: every key as the server sent it (JSON), so each area of the panel reads its own key in its own file.
+    var raw: [String: Data] = [:]
+
+    /// D243: one key's value as JSON objects (arrays, dictionaries, strings, numbers, Bools), or nil.
+    func value(_ key: String) -> Any? {
+        raw[key].flatMap { try? JSONSerialization.jsonObject(with: $0, options: [.fragmentsAllowed]) }
+    }
 
     func isOn(_ feature: String) -> Bool { features[feature] != false }
 }
@@ -55,10 +64,14 @@ enum WaqarRemoteConfig {
             values[key] = value
         }
         var config = WaqarAppConfig()
+        for (key, value) in values {
+            if let json = try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]) { config.raw[key] = json }
+        }
         if let value = values["home_sections"] { config.homeSections = sections(value) }
         if let value = values["announcement"] { config.announcement = announcement(value) }
         if let value = values["features"] { config.features = features(value) }
         if let value = values["strings"] { config.strings = strings(value) }
+        if let value = values["adhan_sounds"], let sounds = WaqarRemoteAdhanSounds.decode(value) { config.adhanSounds = sounds }
         return config
     }
 
@@ -155,8 +168,9 @@ enum WaqarRemoteConfig {
 final class WaqarPanel: ObservableObject {
     static let shared = WaqarPanel()
     static let dismissedKey = "waqar.panel.dismissedAnnouncements"
-    /// The settings are asked for at most this often (seconds).
-    static let pause: TimeInterval = 600
+    /// The settings are asked for at most this often (seconds). D242: 15 s instead of ten minutes, so every
+    /// return to the app reads them again; while it is open the live listener (WaqarLive) asks at once.
+    static let pause: TimeInterval = 15
 
     @Published private(set) var config: WaqarAppConfig
     /// The announcements closed on this phone, newest last.
@@ -164,6 +178,8 @@ final class WaqarPanel: ObservableObject {
     private let defaults: UserDefaults
     private var lastAsked: Date?
     private var isRefreshing = false
+    /// D242: a change heard while a read was on its way; that read may have left before it.
+    private var askAgain = false
 
     /// UI tests run with `-waqar.uitest.*` launch arguments; they never reach the network.
     private var isUITest: Bool {
@@ -189,18 +205,29 @@ final class WaqarPanel: ObservableObject {
         defaults.set(dismissed, forKey: Self.dismissedKey)
     }
 
-    /// True when what the app shows has changed. `force` skips the ten-minute pause.
+    /// True when what the app shows has changed. `force` skips the pause (D242: a change heard live).
     @discardableResult
     func refresh(force: Bool = false, session: URLSession = .shared) async -> Bool {
-        guard !isUITest, !isRefreshing else { return false }
+        guard !isUITest else { return false }
+        guard !isRefreshing else {
+            // D242: read again as soon as this read is back.
+            if force { askAgain = true }
+            return false
+        }
         if !force, let lastAsked, Date().timeIntervalSince(lastAsked) < Self.pause { return false }
-        lastAsked = Date()
         isRefreshing = true
         defer { isRefreshing = false }
-        guard let data = await WaqarRemoteConfig.fetch(session: session),
-              let fresh = WaqarRemoteConfig.decode(data) else { return false }
-        WaqarRemoteConfig.keep(data)
-        return use(fresh)
+        var changed = false
+        repeat {
+            askAgain = false
+            lastAsked = Date()
+            if let data = await WaqarRemoteConfig.fetch(session: session),
+               let fresh = WaqarRemoteConfig.decode(data) {
+                WaqarRemoteConfig.keep(data)
+                if use(fresh) { changed = true }
+            }
+        } while askAgain
+        return changed
     }
 
     /// Shows `new`; true when it differs from what was shown.

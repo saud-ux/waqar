@@ -18,19 +18,45 @@ data class AudioTrack(val reciter: String, val moshaf: Int, val surah: Int, val 
     val id get() = "${reciter}__${moshaf}__$surah"
 }
 
-/** The owner's reciters, in the owner's order (D28, D132, D175, D207). */
-enum class Reciter(val key: String, private val arabic: String) {
-    YASSER("yasser_aldossary", "ياسر الدوسري"),
-    MINSHAWI("muhammad_alminshawi", "محمد صديق المنشاوي"),
-    BADR("badr_alturki", "بدر التركي"),
-    MAHER("maher_almuaiqly", "ماهر المعيقلي"),
-    BUAYJAN("abdullah_albuayjan", "عبدالله البعيجان"),
-    ALI_JABER("ali_jaber", "علي جابر");
+/**
+ * The owner's reciters, in the owner's order (D28, D132, D175, D207). D243: a class, not an enum, so the panel
+ * can rename one ([panelName], shown as written), give it a photo ([image] in `panel-files`), or add one by its
+ * mp3quran folder ([base]). Two are the same reciter when their keys are.
+ */
+class Reciter(
+    val key: String,
+    private val arabic: String?,
+    val panelName: String? = null,
+    val base: String? = null,
+    val image: String? = null,
+) {
+    /** As the panel names it now, even on a copy kept from before the change. */
+    val title: String
+        get() = (RecitersPanel.now().all.firstOrNull { it.key == key } ?: this).let { it.panelName ?: it.arabic?.let { arabic -> tr(arabic) } ?: key }
 
-    val title get() = tr(arabic)
+    /** D243: the panel's changes on one of the app's own. */
+    internal fun panelCopy(name: String?, image: String?) = Reciter(key, arabic, name, base, image)
+
+    override fun equals(other: Any?): Boolean = other is Reciter && other.key == key
+    override fun hashCode(): Int = key.hashCode()
+    override fun toString(): String = key
 
     companion object {
-        fun of(key: String): Reciter? = entries.firstOrNull { it.key == key }
+        val YASSER = Reciter("yasser_aldossary", "ياسر الدوسري")
+        val MINSHAWI = Reciter("muhammad_alminshawi", "محمد صديق المنشاوي")
+        val BADR = Reciter("badr_alturki", "بدر التركي")
+        val MAHER = Reciter("maher_almuaiqly", "ماهر المعيقلي")
+        val BUAYJAN = Reciter("abdullah_albuayjan", "عبدالله البعيجان")
+        val ALI_JABER = Reciter("ali_jaber", "علي جابر")
+
+        /** The app's own, in the owner's order. */
+        val OWN = listOf(YASSER, MINSHAWI, BADR, MAHER, BUAYJAN, ALI_JABER)
+
+        /** D243: the reciters shown, in the panel's order and without the hidden; the app's own without the panel. */
+        val entries: List<Reciter> get() = RecitersPanel.now().shown
+
+        /** Hidden ones too, so a recitation already on the phone keeps its name. */
+        fun of(key: String): Reciter? = RecitersPanel.now().all.firstOrNull { it.key == key }
     }
 }
 
@@ -39,17 +65,37 @@ class AudioCatalog private constructor(tracks: List<AudioTrack>) {
     private val byId = tracks.associateBy { it.id }
     private val bySurah = tracks.groupBy { it.reciter }.mapValues { (_, list) -> list.sortedBy { it.surah }.associateBy { it.surah } }
 
-    fun track(id: String): AudioTrack? = byId[id]
-    fun track(reciter: Reciter, surah: Int): AudioTrack? = bySurah[reciter.key]?.get(surah)
-    fun surahs(reciter: Reciter): List<Int> = bySurah[reciter.key]?.keys.orEmpty().toList()
+    fun track(id: String): AudioTrack? = byId[id] ?: panelTrack(id)
+    fun track(reciter: Reciter, surah: Int): AudioTrack? = bySurah[reciter.key]?.get(surah) ?: panelTrack(reciter.key, surah)
+    fun surahs(reciter: Reciter): List<Int> =
+        bySurah[reciter.key]?.keys?.toList() ?: if (panelBase(reciter.key) != null) (1..114).toList() else emptyList()
 
     /** The reciter's surah [step] places after [track], skipping any that was not verified. */
     fun neighbour(track: AudioTrack, step: Int): AudioTrack? {
-        val list = bySurah[track.reciter]?.values?.toList() ?: return null
+        val list = bySurah[track.reciter]?.values?.toList() ?: return panelTrack(track.reciter, track.surah + step)
         return list.getOrNull(list.indexOf(track) + step)
     }
 
+    /** D243: a reciter the panel added, by its folder as the panel says now; null for the app's own. */
+    private fun panelBase(key: String): String? = if (key in bySurah) null else Reciter.of(key)?.base
+
+    /** D243: `<base><nnn>.mp3`, under the same address rule as the verified tracks. */
+    private fun panelTrack(key: String, surah: Int): AudioTrack? {
+        val base = panelBase(key) ?: return null
+        if (surah !in 1..114) return null
+        return AudioTrack(key, PANEL_MOSHAF, surah, base + surah.toString().padStart(3, '0') + ".mp3").takeIf { isPlayable(it) }
+    }
+
+    private fun panelTrack(id: String): AudioTrack? {
+        val parts = id.split("__")
+        if (parts.size != 3 || parts[1] != PANEL_MOSHAF.toString()) return null
+        return panelTrack(parts[0], parts[2].toIntOrNull() ?: return null)
+    }
+
     companion object {
+        /** D243: the recording number of a reciter the panel added. */
+        const val PANEL_MOSHAF = 1
+
         @Serializable
         private data class Verified(
             @SerialName("grant_evidence_url") val evidence: String,
@@ -69,7 +115,7 @@ class AudioCatalog private constructor(tracks: List<AudioTrack>) {
 
         private fun isHttps(url: String) = runCatching { URI(url) }.getOrNull()?.let { it.scheme == "https" && it.host != null } ?: false
 
-        private fun isProviderAddress(url: String): Boolean {
+        internal fun isProviderAddress(url: String): Boolean {
             val uri = runCatching { URI(url) }.getOrNull() ?: return false
             val host = uri.host?.lowercase() ?: return false
             return uri.scheme == "https" && uri.rawUserInfo == null && uri.port == -1 && uri.rawQuery == null && uri.rawFragment == null &&

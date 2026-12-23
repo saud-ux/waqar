@@ -27,6 +27,9 @@ struct WaqarRTLTextField: UIViewRepresentable {
         field.font = UIFont.preferredFont(forTextStyle: .body)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        // One line high: without this SwiftUI stretches the field into any free height
+        // (the index sheet's search box filled half the screen on build 48.1).
+        field.setContentHuggingPriority(.required, for: .vertical)
     }
 
     /// Opens its keyboard once, when it reaches the screen.

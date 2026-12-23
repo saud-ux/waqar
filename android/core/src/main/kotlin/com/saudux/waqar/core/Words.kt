@@ -6,16 +6,35 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A language of the app's own words (D215). Quran text and adhkar are Arabic in every language.
- * To add one: add it here and add its file, `lang/<code>.json`.
+ * To add one: add it to [OWN] and add its file, `lang/<code>.json`. D243: or on the panel (key `languages`),
+ * whose file the app downloads ([file] is its path in `panel-files`). Two are the same language when their codes are.
  */
-enum class Language(val code: String, val ownName: String, private val arabicName: String, val isRtl: Boolean = false) {
-    ARABIC("ar", "العربية", "العربية", isRtl = true),
-    ENGLISH("en", "English", "الإنجليزية");
+class Language(val code: String, val ownName: String, private val arabicName: String?, val isRtl: Boolean = false, val file: String? = null) {
+    /** Its name in the language on screen now; a panel language has only its own name. */
+    val title: String get() = arabicName?.let { tr(it) } ?: ownName
 
-    /** Its name in the language on screen now. */
-    val title get() = tr(arabicName)
+    override fun equals(other: Any?): Boolean = other is Language && other.code == code
+    override fun hashCode(): Int = code.hashCode()
+    override fun toString(): String = code
 
     companion object {
+        val ARABIC = Language("ar", "العربية", "العربية", isRtl = true)
+        val ENGLISH = Language("en", "English", "الإنجليزية")
+
+        /** Built into the app. */
+        val OWN = listOf(ARABIC, ENGLISH)
+
+        /** D243: the panel's languages whose file is on the phone, in the panel's order; the app sets it. */
+        @Volatile var downloaded: List<Language> = emptyList()
+
+        /** D243: called on every list and every word, so a screen draws again when a language file arrives or goes. */
+        @Volatile var watch: () -> Unit = {}
+
+        val entries: List<Language> get() {
+            watch()
+            return OWN + downloaded.filter { it !in OWN }
+        }
+
         fun of(code: String?): Language? = entries.firstOrNull { it.code == code }
     }
 }
@@ -42,11 +61,19 @@ object Words {
         overrides = words.mapValues { (_, table) -> table.filter { (key, word) -> AppConfig.acceptsWord(key, word) } }
     }
 
+    /**
+     * D242: called on every word. The app hands in a read of its own screen state here, so a screen showing a
+     * word draws it again when the panel changes it while the app is open, without closing any page.
+     */
+    @Volatile var watch: () -> Unit = {}
+
     fun parse(json: String): Map<String, String> =
         Json.parseToJsonElement(json).jsonObject.mapValues { it.value.jsonPrimitive.content }
 
     /** A word that means two things says which after a bar: «ساعة|عدّاد» is an hour on the countdown. */
     internal fun of(arabic: String): String {
+        watch()
+        Language.watch()
         val now = chosen
         return overrides[now.language.code]?.get(arabic) ?: now.table[arabic] ?: arabic.substringBefore('|')
     }

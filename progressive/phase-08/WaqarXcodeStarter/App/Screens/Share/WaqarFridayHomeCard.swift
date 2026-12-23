@@ -16,6 +16,8 @@ struct WaqarFridayHomeCard: View {
     /// The size and the Friday line chosen on the share page (D224).
     @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
     @AppStorage(WaqarShareLook.fridayNoteKey) private var fridayNote = true
+    /// D243: «غيّر» opens the share cards page, which the panel can turn off.
+    @ObservedObject private var panel = WaqarPanel.shared
     let dayIndex: Int
     @State private var shift = 0
     @State private var sheetImage: WaqarSheetImage?
@@ -77,19 +79,21 @@ struct WaqarFridayHomeCard: View {
                                 }
                             }
                         }
-                        Button {
-                            shareTemplateID = current.template.id
-                            router.openShare(.friday, pinned: current.item)
-                        } label: {
-                            Label(tr("غيّر"), systemImage: "slider.horizontal.3")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(C.ink)
-                                .padding(.horizontal, 12)
-                                .frame(minHeight: 36)
-                                .background(C.page, in: Capsule())
+                        if panel.config.allows(WaqarPanelSwitches.shareCards) {
+                            Button {
+                                shareTemplateID = current.template.id
+                                router.openShare(.friday, pinned: current.item)
+                            } label: {
+                                Label(tr("غيّر"), systemImage: "slider.horizontal.3")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(C.ink)
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: 36)
+                                    .background(C.page, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(tr("يفتح بطاقات للمشاركة لتغيير القالب أو النص"))
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(tr("يفتح بطاقات للمشاركة لتغيير القالب أو النص"))
                         Spacer(minLength: 0)
                     }
                     Text(tr("‹ اسحب لبطاقة ثانية ›"))

@@ -110,7 +110,7 @@ class PanelTest : Shots() {
         assertEquals("يومك", tr("يومك"))
     }
 
-    @Test fun homeAsksAtMostOnceEveryTenMinutes() {
+    @Test fun homeAsksAtMostOnceEveryFifteenSeconds() {
         serve(panel)
         assertTrue(refresh(force = false))
         assertFalse(refresh(force = false))

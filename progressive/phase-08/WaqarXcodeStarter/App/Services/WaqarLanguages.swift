@@ -26,6 +26,8 @@ final class WaqarLanguages: ObservableObject {
 
     private init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        // D243: the panel's languages already on the phone, so a saved choice of one of them is found.
+        WaqarLanguageStore.registerDownloaded()
         if defaults.bool(forKey: Key.uiTestReset) {
             for key in [Key.language, Key.other, Key.system] { defaults.removeObject(forKey: key) }
         }
@@ -84,8 +86,19 @@ final class WaqarLanguages: ObservableObject {
         if language != current { current = language }
     }
 
+    /// D243: the panel's languages changed or a file arrived. A language that is gone gives way to Arabic; the
+    /// one on screen takes its new words; the language card lists the new ones.
+    func downloadedChanged(reloadCurrent: Bool) {
+        if !WaqarLanguage.allCases.contains(current) {
+            choose(.arabic)
+        } else if reloadCurrent, !current.isBuiltIn {
+            use(WaqarLanguage(rawValue: current.code) ?? current)
+        }
+        objectWillChange.send()
+    }
+
     private func use(_ language: WaqarLanguage) {
-        WaqarWords.use(language, from: .main)
+        WaqarLanguageStore.use(language)
         WaqarLanguageStore.group?.set(language.code, forKey: WaqarLanguageStore.key)
     }
 }

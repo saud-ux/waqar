@@ -92,16 +92,26 @@ extension Color {
     init(light: UInt32, dark: UInt32) {
         // Only the two numbers are captured, so the provider closure stays Sendable-clean.
         self.init(uiColor: UIColor { traits in
-            let hex = traits.userInterfaceStyle == .dark
-                ? (WaqarAppearance.oliveIsChosen ? WaqarOlive.night(for: dark) : dark)
-                : light
+            let isDark = traits.userInterfaceStyle == .dark
+            let olive = isDark && WaqarAppearance.oliveIsChosen
+            // D243: a token's own value draws the control panel's colour (never in «زيتوني»).
+            let hex = olive ? WaqarOlive.night(for: dark)
+                : isDark ? WaqarPanelColors.shown.darkValue(dark, light: light) : WaqarPanelColors.shown.lightValue(light)
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         })
     }
 
-    /// 0xRRGGBB in sRGB.
+    /// 0xRRGGBB in sRGB. D243: a token's own value follows the control panel's colour (never in «زيتوني»).
     init(hex: UInt32) {
+        if WaqarPanelColors.isToken(hex) {
+            self.init(uiColor: UIColor { _ in
+                let shown = WaqarAppearance.oliveIsChosen ? hex : WaqarPanelColors.shown.fixedValue(hex)
+                return UIColor(red: CGFloat((shown >> 16) & 0xFF) / 255, green: CGFloat((shown >> 8) & 0xFF) / 255,
+                               blue: CGFloat(shown & 0xFF) / 255, alpha: 1)
+            })
+            return
+        }
         self.init(.sRGB,
                   red: Double((hex >> 16) & 0xFF) / 255,
                   green: Double((hex >> 8) & 0xFF) / 255,

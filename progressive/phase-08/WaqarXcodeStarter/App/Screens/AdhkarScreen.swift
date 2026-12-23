@@ -16,6 +16,8 @@ struct AdhkarScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
+    /// D243: the panel's changes to the sections and entries show at once, where the person is.
+    @ObservedObject private var panel = WaqarPanel.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: WaqarAdhkarSection = .morning
     /// Time-based suggestion from verified prayer schedule. This NEVER marks a prayer performed.
@@ -54,6 +56,8 @@ struct AdhkarScreen: View {
     /// The dhikr that came in a link: «وصلك هذا الذكر» stays on its page until the user moves on.
     @State private var received: String?
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
+    /// D243: the sections in the panel's order, without the hidden ones.
+    private var shownSections: [WaqarAdhkarSection] { WaqarPanelAdhkar.current.sections }
 
     private typealias P = WaqarHorizonPalette
     private static let endID = "adhkar.end"
@@ -85,7 +89,7 @@ struct AdhkarScreen: View {
                 sharing = nil
             }
         }
-        .onChange(of: router.dhikrShareRequest) { _, _ in sharing = shareSubject() }
+        .onChange(of: router.dhikrShareRequest) { _, _ in openShare() }
         .onChange(of: cardRequest == nil) { _, closed in router.adhkarCardsOpen = !closed }
     }
 
@@ -106,6 +110,7 @@ struct AdhkarScreen: View {
         .background(P.page.ignoresSafeArea())
         .onAppear {
             resetIfNewDay()
+            keepShownSection()
             applySectionRequest()
             // Back from the cards page, the page is as the user left it.
             if selected == .afterPrayer && !backFromCards { refreshAfterPrayerSuggestion(force: true) }
@@ -114,6 +119,17 @@ struct AdhkarScreen: View {
             publishShareItem()
         }
         .onChange(of: router.adhkarSectionRequest) { _, _ in applySectionRequest() }
+        // D243: a section the panel hides gives way to the first one shown.
+        .onChange(of: shownSections) { _, _ in keepShownSection() }
+        // D243: the dhikr on screen was hidden by the panel: the page goes on to the one after it. The list
+        // and prayer lead, so a change of list is left to the handlers above.
+        .onChange(of: [selected.rawValue, selectedPrayerContext?.rawValue ?? ""] + items.map(\.id)) { old, new in
+            guard old.prefix(2) == new.prefix(2), let id = currentID, id != Self.endID else { return }
+            let before = old.dropFirst(2), now = new.dropFirst(2)
+            guard !now.contains(id) else { return }
+            let after = before.drop { $0 != id }.dropFirst()
+            currentID = after.first { now.contains($0) } ?? (now.isEmpty ? nil : Self.endID)
+        }
         .onChange(of: router.dhikrRequest) { _, _ in applyDhikrRequest() }
         // Switching lists resumes the last dhikr reached in the new list, or its first one if the
         // user has not started it yet.
@@ -161,6 +177,10 @@ struct AdhkarScreen: View {
         }
     }
 
+    private func keepShownSection() {
+        if !shownSections.contains(selected), let first = shownSections.first { selected = first }
+    }
+
     /// D185: the Lock Screen circle, card or control opened a section. It is selected once; the
     /// after-prayer list then picks the prayer that just entered, as when the user opens it.
     private func applySectionRequest() {
@@ -173,6 +193,7 @@ struct AdhkarScreen: View {
         case .evening: section = .evening
         case .sleep: section = .sleepAndWaking
         }
+        guard shownSections.contains(section) else { return }   // D243: hidden by the panel
         if section == selected, section == .afterPrayer {
             prayerSelectionIsManual = false
             refreshAfterPrayerSuggestion(force: true)
@@ -188,6 +209,7 @@ struct AdhkarScreen: View {
         router.dhikrRequest = nil
         guard let entry = catalog?.entries.first(where: { $0.id == id }),
               let section = WaqarAdhkarSection.section(forSourceCategory: entry.categoryId),
+              shownSections.contains(section),
               catalog?.releasedItems(in: section, verifiedQuranCorpus: library.isAvailable).contains(where: { $0.id == id }) == true
         else { return }
         // The link's dhikr comes first: the share sheet or the cards page give way to it.
@@ -221,6 +243,16 @@ struct AdhkarScreen: View {
     }
 
     /// D230: what «شارك الذكر» shares: the dhikr on screen, in the words its page shows, with its count.
+    /// D243: «شارك الذكر», unless the panel turned it off; then straight to the cards page, if that is on.
+    private func openShare() {
+        if panel.config.allows(WaqarPanelSwitches.dhikrShare) {
+            sharing = shareSubject()
+        } else if panel.config.allows(WaqarPanelSwitches.shareCards), let card = router.adhkarShareItem {
+            backFromCards = true
+            cardRequest = WaqarShareRequest(kind: .dhikr, pinned: card)
+        }
+    }
+
     private func shareSubject() -> WaqarDhikrShareSubject? {
         let items = visibleItems(in: selected)
         guard selected != .afterPrayer || selectedPrayerContext != nil, currentID != Self.endID,
@@ -233,7 +265,7 @@ struct AdhkarScreen: View {
             times = shown.target
         }
         guard let words = WaqarDhikrMessage.words(for: item, section: selected, library: library, step: step) else { return nil }
-        return WaqarDhikrShareSubject(id: item.id, words: words, count: times, sectionTitle: selected.title,
+        return WaqarDhikrShareSubject(id: item.id, words: words, count: times, sectionTitle: selected.shownTitle,
                                       source: WaqarDhikrMessage.sourceLine(item), card: router.adhkarShareItem)
     }
 
@@ -319,7 +351,7 @@ struct AdhkarScreen: View {
                     .accessibilityIdentifier("adhkar.title")
                 Spacer(minLength: 8)
                 // D112: before iOS 26.1 there is no tab bar slot for «مشاركة», so it sits here.
-                if !WaqarTabAccessory.isAvailable, router.adhkarShareItem != nil {
+                if !WaqarTabAccessory.isAvailable, router.adhkarShareItem != nil, panel.config.showsDhikrShare {
                     // D230: «شارك الذكر», the words first and the card a swipe away.
                     Button { router.dhikrShareRequest += 1 } label: {
                         Image(systemName: "square.and.arrow.up")
@@ -435,8 +467,8 @@ struct AdhkarScreen: View {
     private var sectionPicker: some View {
         Menu {
             Picker(tr("القسم"), selection: $selected) {
-                ForEach(WaqarAdhkarSection.allCases) { section in
-                    Label(section.title, systemImage: symbol(section)).tag(section)
+                ForEach(shownSections) { section in
+                    Label(section.shownTitle, systemImage: symbol(section)).tag(section)
                 }
             }
         } label: {
@@ -448,7 +480,7 @@ struct AdhkarScreen: View {
                     .background(LinearGradient(colors: sectionColors(selected),
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
                                 in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                Text(selected.title)
+                Text(selected.shownTitle)
                     .font(.subheadline.weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -463,7 +495,7 @@ struct AdhkarScreen: View {
             .background(P.card, in: Capsule())
             .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
         }
-        .accessibilityLabel(tr("القسم: {}", selected.title))
+        .accessibilityLabel(tr("القسم: {}", selected.shownTitle))
         .accessibilityHint(tr("اختر قسمًا آخر من الأذكار"))
         .accessibilityIdentifier("adhkar.sectionPicker")
     }
@@ -751,7 +783,7 @@ struct AdhkarScreen: View {
                     .font(.system(size: 38))
                     .foregroundStyle(P.accent)
                     .accessibilityHidden(true)
-                Text(allDone ? tr("أتممت {}، تقبّل الله منك.", selected.title) : tr("وصلت إلى آخر {}.", selected.title))
+                Text(allDone ? tr("أتممت {}، تقبّل الله منك.", selected.shownTitle) : tr("وصلت إلى آخر {}.", selected.shownTitle))
                     .font(.title3.weight(.bold))
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("adhkar.endNote")
@@ -768,7 +800,7 @@ struct AdhkarScreen: View {
                             withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85)) { selected = next }
                         } label: {
                             HStack(spacing: 6) {
-                                Text(tr("تابع: {}", next.title))
+                                Text(tr("تابع: {}", next.shownTitle))
                                 Image(systemName: "arrow.forward")
                             }
                             .font(.subheadline.weight(.bold))
@@ -804,7 +836,7 @@ struct AdhkarScreen: View {
                 let progress = sectionProgress(section)
                 HStack(spacing: 10) {
                     Circle().fill(statusColor(progress)).frame(width: 8, height: 8)
-                    Text(section.title)
+                    Text(section.shownTitle)
                         .font(.subheadline)
                         .foregroundStyle(progress.done == 0 ? P.muted : P.ink)
                     Spacer(minLength: 8)
@@ -824,7 +856,7 @@ struct AdhkarScreen: View {
     // MARK: - Daily board helpers
 
     private var dailySections: [WaqarAdhkarSection] {
-        WaqarAdhkarSection.allCases.filter { sectionProgress($0).total > 0 }
+        shownSections.filter { sectionProgress($0).total > 0 }
     }
 
     private func periodFor(_ section: WaqarAdhkarSection) -> WaqarAdhkarPeriod? {
@@ -1080,7 +1112,7 @@ struct AdhkarScreen: View {
     private var gateCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Label(selected.title, systemImage: symbol(selected))
+                Label(selected.shownTitle, systemImage: symbol(selected))
                     .font(.title3.weight(.bold))
                 Spacer(minLength: 8)
                 WaqarStatusBadge(text: tr("غير متاحة"))

@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.listening
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,13 +12,16 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -29,6 +33,7 @@ import com.saudux.waqar.core.SurahInfo
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Library
+import com.saudux.waqar.data.ReciterPhotos
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
@@ -77,8 +82,17 @@ internal fun Library.firstSurah(reciter: Reciter): Int = audio.surahs(reciter).f
 /** 305.7 seconds → "5:05". */
 internal fun clock(seconds: Double): String = seconds.toInt().let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" }
 
+/** D243: the panel's photo once it is on the phone, else the owner's in the app, else a plain square. */
 @Composable
-internal fun reciterImage(key: String): ImageBitmap = rememberAssetImage(Listening.photoAsset(key))
+internal fun reciterImage(key: String): ImageBitmap {
+    val context = LocalContext.current
+    val file = ReciterPhotos.panelFile(context, key)
+    if (file == null && Reciter.OWN.any { it.key == key }) return rememberAssetImage(Listening.photoAsset(key))
+    return remember(key, file?.path) {
+        ReciterPhotos.bitmap(context, key)?.asImageBitmap()
+            ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFD9D2C3.toInt()) }.asImageBitmap()
+    }
+}
 
 /** The owner's photo of a reciter in a rounded square (D35). */
 @Composable

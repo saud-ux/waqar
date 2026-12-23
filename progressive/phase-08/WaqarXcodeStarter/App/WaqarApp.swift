@@ -18,6 +18,11 @@ struct WaqarApp: App {
     /// D240: the control panel's settings: the last good answer kept on the phone (the owner's words included) or
     /// the app's own, asked for again in the background when the app opens.
     @StateObject private var panel = WaqarPanel.shared
+    /// D242: the panel's changes heard while the app is open, and the adhan sounds it lists.
+    @StateObject private var live = WaqarLive.shared
+    @StateObject private var adhanSounds = WaqarAdhanSounds.shared
+    /// D243: the panel's language files, kept on the phone.
+    @StateObject private var panelLanguages = WaqarPanelLanguages.shared
     @Environment(\.scenePhase) private var scenePhase
     /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
@@ -27,6 +32,8 @@ struct WaqarApp: App {
             WaqarRootView()
                 // «داكن» and «زيتوني» are both the dark appearance; this is what tells them apart.
                 .environment(\.waqarOlive, WaqarAppearance(rawValue: appearance)?.isOlive == true)
+                // D243: the control panel's colours, drawn again on the open pages when they change.
+                .environment(\.waqarPanelLook, session.panelLook)
                 .environmentObject(session)
                 .environmentObject(quran)
                 .environmentObject(router)
@@ -40,6 +47,8 @@ struct WaqarApp: App {
                 .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
                 .preferredColorScheme(WaqarAppearance(rawValue: appearance)?.scheme)
+                // Design 96: the widgets follow the appearance too.
+                .onChange(of: appearance, initial: true) { _, new in WaqarWidgetLook.save(new) }
                 .task {
                     // The daily-Quran reminder names the resume point with the official surah name.
                     let library = quran
@@ -53,15 +62,51 @@ struct WaqarApp: App {
                     WaqarMyFeedback.shared.registerPushAtLaunch()
                 }
                 .task { await panel.refresh() }
+                .task { panelLanguages.sync() }
+                .task {
+                    // D242: the recordings the panel lists are downloaded in the background; then listen.
+                    adhanSounds.use(panel.config.adhanSounds)
+                    live.start()
+                }
         }
         .onChange(of: languages.current) { _, _ in session.languageChanged() }
+        // D242: the owner's words, published while the app is open, show on the open pages.
+        .onChange(of: panel.config.strings) { _, _ in wordsChanged() }
+        .onChange(of: panel.config.adhanSounds) { _, new in adhanSounds.use(new) }
+        .onChange(of: adhanSounds.list) { _, _ in session.adhanSoundsChanged() }
+        // D243: the adhkar, share texts, daily lists, occasions, reciters or languages changed on the panel.
+        .onChange(of: panel.config.raw.filter { WaqarPanelContent.keys.contains($0.key) }) { _, _ in panelContentChanged() }
+        .onChange(of: panelLanguages.version) { _, _ in wordsChanged() }
+        // D243: reminders, prayer offsets, Umrah points, cities, colours and the «من وقار» widget, live.
+        .onChange(of: panel.config.raw) { _, _ in session.applyPanel() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 session.refreshWhenOpened()
-                // D240: at most once every ten minutes.
+                // D240: at most every 15 seconds (D242).
                 Task { await panel.refresh() }
+                live.start()
+            } else if phase == .background {
+                live.stop()
             }
         }
+    }
+
+    /// D242: tr() reads the owner's words already (WaqarPanel hands them over); the pages only need to draw
+    /// again. Rebuilding the root, as for a new language, would send everyone back to the first page, so instead
+    /// every object the pages watch tells them to redraw where they are.
+    private func wordsChanged() {
+        session.wordsChanged()
+        router.objectWillChange.send()
+        quran.objectWillChange.send()
+        listening.objectWillChange.send()
+        languages.objectWillChange.send()
+    }
+
+    /// D243: the open pages draw the change where they are, the widgets take it, and the language files follow.
+    private func panelContentChanged() {
+        wordsChanged()
+        listening.publishWidget(force: true)
+        panelLanguages.sync()
     }
 }
 

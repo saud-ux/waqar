@@ -72,6 +72,7 @@ import com.saudux.waqar.core.ResolvedPlace
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.BackgroundLocation
 import com.saudux.waqar.data.LocationDriver
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -217,8 +218,10 @@ private fun CityChoice(night: Boolean, onAll: () -> Unit) {
     val session = LocalContext.current.waqar.session
     val chosen = session.manualCity
     // A city that is not one of the quick ones comes first while it is the chosen one.
-    val cities = remember(session.cities, chosen) {
-        val quick = quickCities.mapNotNull { session.cities?.city(it) }
+    // D243: the panel's quick cities when it has a good list; read here, so a change shows at once.
+    val panel = PanelSettings.quickCities(session.cities)
+    val cities = remember(session.cities, chosen, panel) {
+        val quick = (panel ?: quickCities).mapNotNull { session.cities?.city(it) }
         listOfNotNull(chosen?.takeIf { it !in quick }) + quick
     }
     Row(

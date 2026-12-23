@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Arabic
+import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerMoment
@@ -43,6 +44,7 @@ import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.panelToken
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.PI
@@ -56,9 +58,10 @@ import kotlinx.coroutines.delay
 /** `WaqarApprovedHomeColors`: tones used on Home only. */
 internal object HomeColors {
     val ivory = hex(0xFFF9EE)
-    val ink @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xF2EBDF)
+    // D243: by day these are the central ink and accent, so the panel's colours reach them.
+    val ink @Composable @ReadOnlyComposable get() = panelToken(PanelColors.INK, 0x25372B, 0xF2EBDF, lightOnly = true)
     val muted @Composable @ReadOnlyComposable get() = adaptive(0x766E63, 0xC2B8A8)
-    val forest @Composable @ReadOnlyComposable get() = adaptive(0x254D32, 0x9FC2A3)
+    val forest @Composable @ReadOnlyComposable get() = panelToken(PanelColors.ACCENT, 0x254D32, 0x9FC2A3, lightOnly = true)
     val forestDeep = hex(0x183F29)
     val gold = hex(0xCEAA62)
     val verseIvory = hex(0xF8F0DF)

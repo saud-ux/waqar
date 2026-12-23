@@ -18,14 +18,25 @@ enum WaqarHaram {
     // The two hills are 375 m apart in a straight line; the Mas'a floor is often quoted as about 395 m.
     private static let shami = (21.4225371, 39.8261095)
     private static let iraqi = (21.4225861, 39.8261922)
-    private static let blackStone = (21.4224985, 39.8262546)
+    private static let ownBlackStone = (21.4224985, 39.8262546)
     private static let yemeni = (21.4224468, 39.8261735)
-    private static let greenLight = (21.4222904, 39.8268401)
-    static let safa = (21.4217996, 39.8274307)
-    static let marwa = (21.4251754, 39.8271276)
+    private static let ownGreenLight = (21.4222904, 39.8268401)
+    private static let ownSafa = (21.4217996, 39.8274307)
+    private static let ownMarwa = (21.4251754, 39.8271276)
 
-    /// The middle of the Kaaba: the mean of its four corners.
-    static let kaaba = ((shami.0 + iraqi.0 + blackStone.0 + yemeni.0) / 4, (shami.1 + iraqi.1 + blackStone.1 + yemeni.1) / 4)
+    /// D243: the app's own four points; `points` is what the counters use (the control panel's, within 5 m).
+    static let ownPoints = WaqarUmrahPoints(blackStone: .init(lat: ownBlackStone.0, lon: ownBlackStone.1),
+                                            greenLight: .init(lat: ownGreenLight.0, lon: ownGreenLight.1),
+                                            safa: .init(lat: ownSafa.0, lon: ownSafa.1),
+                                            marwa: .init(lat: ownMarwa.0, lon: ownMarwa.1))
+    static var points = ownPoints
+    private static var blackStone: (Double, Double) { (points.blackStone.lat, points.blackStone.lon) }
+    private static var greenLight: (Double, Double) { (points.greenLight.lat, points.greenLight.lon) }
+    static var safa: (Double, Double) { (points.safa.lat, points.safa.lon) }
+    static var marwa: (Double, Double) { (points.marwa.lat, points.marwa.lon) }
+
+    /// The middle of the Kaaba: the mean of its four corners (the app's own, D243).
+    static let kaaba = ((shami.0 + iraqi.0 + ownBlackStone.0 + yemeni.0) / 4, (shami.1 + iraqi.1 + ownBlackStone.1 + yemeni.1) / 4)
 
     private static let metresPerDegreeLat = 110_748.0
     private static let metresPerDegreeLon = 111_320.0 * cos(kaaba.0 * .pi / 180)
@@ -35,36 +46,43 @@ enum WaqarHaram {
         ((lon - kaaba.1) * metresPerDegreeLon, (lat - kaaba.0) * metresPerDegreeLat)
     }
 
-    private static let stone = tawafPoint(lat: blackStone.0, lon: blackStone.1)
-    private static let light = tawafPoint(lat: greenLight.0, lon: greenLight.1)
-    private static let lineDirection: (x: Double, y: Double) = {
+    // D243: worked out from `points` each time, so a change from the panel is used at once.
+    private static var stone: (x: Double, y: Double) { tawafPoint(lat: blackStone.0, lon: blackStone.1) }
+    private static var light: (x: Double, y: Double) { tawafPoint(lat: greenLight.0, lon: greenLight.1) }
+    private static var lineDirection: (x: Double, y: Double) {
+        let stone = Self.stone, light = Self.light
         let x = light.x - stone.x, y = light.y - stone.y, n = hypot(x, y)
         return (x / n, y / n)
-    }()
+    }
 
     /// The Black Stone corner seen from the Kaaba's middle (about −15°, east-south-east).
-    static let stoneAngle = atan2(stone.y, stone.x)
-    private static let stoneRadius = hypot(stone.x, stone.y)
+    static var stoneAngle: Double { atan2(stone.y, stone.x) }
+    private static var stoneRadius: Double { hypot(stone.x, stone.y) }
 
     /// The angle at which the Black Stone line (from the corner out to the green light) crosses the
     /// circle of radius `r` around the middle; a little off a radius, so far out it is a few degrees later.
     static func lineAngle(_ r: Double) -> Double {
-        if r <= stoneRadius { return stoneAngle }
+        let stone = Self.stone, lineDirection = Self.lineDirection, stoneRadius = Self.stoneRadius
+        if r <= stoneRadius { return atan2(stone.y, stone.x) }
         let b = stone.x * lineDirection.x + stone.y * lineDirection.y
         let t = -b + (b * b - (stoneRadius * stoneRadius - r * r)).squareRoot()
         return atan2(stone.y + t * lineDirection.y, stone.x + t * lineDirection.x)
     }
 
-    private static let safaPoint = tawafPoint(lat: safa.0, lon: safa.1)
-    private static let marwaPoint = tawafPoint(lat: marwa.0, lon: marwa.1)
-    private static let saiAxis = (x: marwaPoint.x - safaPoint.x, y: marwaPoint.y - safaPoint.y)
+    private static var safaPoint: (x: Double, y: Double) { tawafPoint(lat: safa.0, lon: safa.1) }
+    private static var marwaPoint: (x: Double, y: Double) { tawafPoint(lat: marwa.0, lon: marwa.1) }
+    private static var saiAxis: (x: Double, y: Double) {
+        let safaPoint = Self.safaPoint, marwaPoint = Self.marwaPoint
+        return (x: marwaPoint.x - safaPoint.x, y: marwaPoint.y - safaPoint.y)
+    }
 
     /// Safa to Marwa in a straight line, about 375 m.
-    static let saiLength = hypot(saiAxis.x, saiAxis.y)
+    static var saiLength: Double { let axis = Self.saiAxis; return hypot(axis.x, axis.y) }
 
     /// Metres from Safa towards Marwa along the Mas'a, and metres to the side of its line.
     static func saiPoint(lat: Double, lon: Double) -> (x: Double, y: Double) {
         let p = tawafPoint(lat: lat, lon: lon)
+        let safaPoint = Self.safaPoint, saiAxis = Self.saiAxis, saiLength = hypot(saiAxis.x, saiAxis.y)
         let x = p.x - safaPoint.x, y = p.y - safaPoint.y
         let ux = saiAxis.x / saiLength, uy = saiAxis.y / saiLength
         return (x * ux + y * uy, -x * uy + y * ux)

@@ -10,7 +10,10 @@ import WaqarWords
 /// Nothing is typed here except the ayah numbers, and the lists need the owner's review.
 @MainActor
 enum WaqarDailyContent {
-    static let verses: [WaqarVerseKey] = [
+    /// D243: the panel's list (`daily.verses`) when it has one, else the app's own.
+    static var verses: [WaqarVerseKey] { WaqarPanelDaily.current.verses ?? builtInVerses }
+
+    static let builtInVerses: [WaqarVerseKey] = [
         WaqarVerseKey(surah: 13, ayah: 28), WaqarVerseKey(surah: 2, ayah: 152), WaqarVerseKey(surah: 94, ayah: 5),
         WaqarVerseKey(surah: 3, ayah: 139), WaqarVerseKey(surah: 51, ayah: 56), WaqarVerseKey(surah: 29, ayah: 69),
         WaqarVerseKey(surah: 16, ayah: 128),
@@ -44,6 +47,17 @@ enum WaqarDailyContent {
     /// The rotation: Quran duas, then released Hisn al-Muslim duas (none until the gate opens).
     static func duas(verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,
                      adhkar: AdhkarCatalog?) -> [Dua] {
+        // D243: the panel's list (`daily.duas`, ayat only) takes the place of the whole rotation; the length
+        // rule stays, and a list with nothing short enough keeps the app's own.
+        if let panel = WaqarPanelDaily.current.duas {
+            let shown = panel.compactMap { key -> Dua? in
+                guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
+                let fullText = WaqarQuranLibrary.displayText(ayah.uthmaniText)
+                guard fullText.count <= maxDuaLength else { return nil }
+                return Dua(text: fullText, reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true)
+            }
+            if !shown.isEmpty { return shown }
+        }
         let quran = quranDuas.compactMap { key -> Dua? in
             guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
             let fullText = WaqarQuranLibrary.displayText(ayah.uthmaniText)

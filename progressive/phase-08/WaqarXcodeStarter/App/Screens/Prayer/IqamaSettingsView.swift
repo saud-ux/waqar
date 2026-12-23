@@ -240,7 +240,9 @@ struct IqamaSettingsView: View {
             Spacer()
             Toggle(isOn: Binding(
                 get: { rule != nil },
-                set: { on in session.setIqamaRule(on ? .minutesAfterAdhan(10) : nil, for: prayer) })) {
+                // D243: the control panel's minutes when turned on, else ten.
+                set: { on in session.setIqamaRule(on ? .minutesAfterAdhan(WaqarPanelReminders.current.defaultMinutes(.iqama, in: WaqarIqamaRule.offsetRange, else: 10)) : nil,
+                                                  for: prayer) })) {
                 Text(tr("التذكير")).font(.subheadline.weight(.semibold))
             }
             .fixedSize()

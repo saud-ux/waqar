@@ -37,4 +37,12 @@
     <string name="widget_listening_about">What is playing now; change the reciter or pick a favourite surah.</string>
     <string name="widget_listening_small">Listening — small</string>
     <string name="widget_listening_small_about">The reciter, the surah\'s progress and the play button.</string>
+    <!-- D243 -->
+    <string name="widget_panel">From WAQAR</string>
+    <string name="widget_panel_about">A word from the WAQAR team, or the verse of the day.</string>
+    <!-- Design 96 -->
+    <string name="widget_prayer_tidy">Today\'s times — tidy</string>
+    <string name="widget_prayer_tidy_about">The next prayer and how long is left, then the other times in a tidy list, in Waqar\'s look.</string>
+    <string name="widget_prayer_count">Countdown to the next prayer</string>
+    <string name="widget_prayer_count_about">How long until the next prayer in large digits, and the six times in two columns, in Waqar\'s look.</string>
 </resources>

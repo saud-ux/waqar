@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.AdhkarItem
+import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrPresentation
 import com.saudux.waqar.core.DhikrMessage
@@ -73,7 +74,8 @@ fun AdhkarScreen() {
     val section = state.section
     val afterPrayer = section == AdhkarSection.AFTER_PRAYER
     val prayer = state.prayer.takeIf { afterPrayer }
-    key(section, prayer, state.day) {
+    // D243: a change of the panel's adhkar builds the list again, at the same dhikr (its place is kept by id).
+    key(section, prayer, state.day, AdhkarPanel.now()) {
         val items = remember { state.items() }
         // One page for each dhikr, then the closing page. The target page is the one the user is going to.
         val pager = remember { PagerState(state.startPage(items)) { items.size + 1 } }

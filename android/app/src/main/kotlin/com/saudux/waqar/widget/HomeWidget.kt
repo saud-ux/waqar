@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.RectF
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -41,6 +43,9 @@ import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.data.PanelSettings
+import com.saudux.waqar.ui.Appearance
+import com.saudux.waqar.ui.Look
 import com.saudux.waqar.waqar
 import java.time.Instant
 import kotlin.math.sqrt
@@ -65,9 +70,13 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
         else LocalAppWidgetOptions.current.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)?.size
     val snapshot = remember(stored) { WidgetSnapshot.parse(stored) }
     val extras = WidgetExtras.read(context, kind)
-    val looks = remember(snapshot, now, size, extras) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2, extras) }
+    val appearance = Appearance.of(context.waqar.prefs.appearance.value)
+    val looks = remember(snapshot, now, size, extras, appearance) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2, extras, appearance) }
     val picture = looks.first()
-    Box(GlanceModifier.fillMaxSize().appWidgetBackground().clickable(open(context, kind.link(snapshot, now)))) {
+    // D243: the panel widget may open a web page.
+    val web = snapshot?.panelWidget?.link?.takeIf { kind == WidgetKind.PANEL && it.startsWith("https://") && DeepLink.parse(it) == null }
+    val tap = web?.let { actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: open(context, kind.link(snapshot, now))
+    Box(GlanceModifier.fillMaxSize().appWidgetBackground().clickable(tap)) {
         AndroidRemoteViews(pictureViews(context, looks), GlanceModifier.fillMaxSize())
         picture.times.forEachIndexed { i, time ->
             Box(GlanceModifier.fillMaxSize().within(time.box, size)) {
@@ -93,21 +102,27 @@ private fun open(context: Context, link: DeepLink) =
 /**
  * The light and the dark picture: from Android 12 the launcher itself swaps them, before that only the current one is
  * drawn. A widget may hold pictures of one and a half screens in all, so they share that between the [sizes] Android keeps.
+ * Design 96 (owner, 2026-12-23): the widgets follow «المظهر» in the app; «فاتح», «داكن» and «زيتوني» draw the one look
+ * whatever the phone is in, and «تلقائي» follows the phone as before.
  */
-private fun drawLooks(context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int, extras: WidgetExtras): List<WidgetPicture> {
+private fun drawLooks(
+    context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int, extras: WidgetExtras, appearance: Appearance,
+): List<WidgetPicture> {
     val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    val looks = if (Build.VERSION.SDK_INT >= 31) listOf(false, true) else listOf(night)
+    val looks = (if (Build.VERSION.SDK_INT >= 31) listOf(false, true) else listOf(night)).map { appearance.look(it) }
+    val drawn = looks.distinct()
     val screen = context.resources.displayMetrics
-    val room = 1.5f * screen.widthPixels * screen.heightPixels / (looks.size * sizes.coerceAtLeast(1))
+    val room = 1.5f * screen.widthPixels * screen.heightPixels / (drawn.size * sizes.coerceAtLeast(1))
     val sharpness = minOf(screen.density, sqrt(room / (size.width.value * size.height.value)))
-    return looks.map { drawWidget(context, kind, snapshot, now, size, it, sharpness, extras = extras) }
+    val pictures = drawn.associateWith { drawWidget(context, kind, snapshot, now, size, it.isDark, sharpness, extras = extras, olive = it == Look.OLIVE) }
+    return looks.map { pictures.getValue(it) }
 }
 
 private var fonts: WidgetFonts? = null
 
 internal fun drawWidget(
     context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, dark: Boolean, pixelsPerDp: Float, sample: Boolean = false,
-    extras: WidgetExtras = WidgetExtras.read(context, kind),
+    extras: WidgetExtras = WidgetExtras.read(context, kind), olive: Boolean = false,
 ): WidgetPicture {
     val w = size.width.value.coerceAtLeast(40f)
     val h = size.height.value.coerceAtLeast(40f)
@@ -116,7 +131,25 @@ internal fun drawWidget(
         else context.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
     val painter = WidgetPainter(faces, w, h, kind.wide?.takeIf { wide } ?: kind.base, pixelsPerDp, radius)
-    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras).draw()
+    val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
+    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive).draw()
+}
+
+/** D243: the panel widget's picture, read once per file and kept small. */
+private var panelPhoto: Pair<String, Bitmap>? = null
+
+private fun panelPicture(context: Context, path: String?): Bitmap? {
+    val file = PanelSettings.widgetImage(context, path) ?: return null
+    val key = "${file.path}@${file.lastModified()}"
+    panelPhoto?.let { (at, bitmap) -> if (at == key) return bitmap }
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(file.path, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 900) sample *= 2
+    val bitmap = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+    panelPhoto = key to bitmap
+    return bitmap
 }
 
 private fun pictureViews(context: Context, looks: List<WidgetPicture>) = RemoteViews(context.packageName, R.layout.widget_picture).apply {

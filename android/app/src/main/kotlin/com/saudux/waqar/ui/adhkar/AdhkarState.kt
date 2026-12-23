@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.saudux.waqar.WaqarApp
 import com.saudux.waqar.core.AdhkarItem
+import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.AdhkarPeriod
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrPresentation
@@ -22,9 +23,19 @@ import java.time.Instant
 class AdhkarState(app: WaqarApp) {
     private val session = app.session
     private val prefs = app.prefs
-    private val released = AdhkarSection.entries.associateWith { app.library.adhkar.released(it, app.library.quran != null) }
+    private val library = app.library
 
-    var section by mutableStateOf(AdhkarSection.MORNING); private set
+    /** D243: worked out again only when the panel's `adhkar` changes; reading it here makes the page follow it. */
+    private var releasedFor: Pair<AdhkarPanel, Map<AdhkarSection, List<AdhkarItem>>>? = null
+    private val released: Map<AdhkarSection, List<AdhkarItem>>
+        get() {
+            val panel = AdhkarPanel.now()
+            releasedFor?.takeIf { it.first === panel }?.let { return it.second }
+            return AdhkarSection.entries.associateWith { library.adhkar.released(it, library.quran != null) }.also { releasedFor = panel to it }
+        }
+
+    /** D243: the panel's first section, the morning without the panel. */
+    var section by mutableStateOf(AdhkarSection.shown.first()); private set
     /** The prayer the after-prayer list is for; null while the times are unknown and none was chosen. */
     var prayer by mutableStateOf<Prayer?>(null); private set
     /** The last prayer whose time came in. It never says the user prayed it. */
@@ -172,13 +183,17 @@ class AdhkarState(app: WaqarApp) {
 
     fun progress(of: AdhkarSection): Pair<Int, Int> = items(of).let { items -> items.count { isDone(it, of) } to items.size }
 
-    val board: List<AdhkarSection> get() = AdhkarSection.entries.filter { items(it).isNotEmpty() }
+    /** D243: in the panel's order, without the sections it hides. */
+    val board: List<AdhkarSection> get() = AdhkarSection.shown.filter { items(it).isNotEmpty() }
 
     /** The next list that is not complete: after this one, then from the start. */
     val nextIncomplete: AdhkarSection?
         get() = board.let { all ->
             fun open(s: AdhkarSection) = progress(s).let { (done, total) -> done < total }
-            all.filter { it > section }.firstOrNull(::open) ?: all.firstOrNull { it != section && open(it) }
+            // D243: «after» in the panel's order.
+            val order = AdhkarSection.shown
+            val at = order.indexOf(section)
+            all.filter { order.indexOf(it) > at }.firstOrNull(::open) ?: all.firstOrNull { it != section && open(it) }
         }
 
     companion object {

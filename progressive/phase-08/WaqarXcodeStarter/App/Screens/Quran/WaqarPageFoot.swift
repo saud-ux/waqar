@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 
 /// The number under the page while it changes (owner, 2026-12-19, choice «ج», D213): it grows, and gold wipes the old
-/// number away from the side the new page comes from. It stays large for a moment, then goes back to its place.
+/// number away from the side the new page comes from. Once the new page is still, it goes back to its place (2026-12-23).
 /// The reader moves it after a turn; a finger that pulls the page leads it.
 @Observable
 final class WaqarPageNumber {
@@ -19,9 +19,6 @@ final class WaqarPageNumber {
     var shown: CGFloat = 0
     var grown: CGFloat = 0
     @ObservationIgnored private var count = 0
-
-    /// How long the new number stays large.
-    static let stays: TimeInterval = 0.7
 
     func begin(from: String, to: String, forward: Bool) {
         count += 1

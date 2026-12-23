@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.saudux.waqar.audio.Listening
 import com.saudux.waqar.core.Language
+import com.saudux.waqar.data.AdhanSounds
 import com.saudux.waqar.data.Languages
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.Prefs
@@ -31,6 +32,8 @@ class WaqarApp : Application() {
         languages.follow()
         // D240: the control panel's last settings kept on the phone, or the app's own.
         RemoteConfig.load(this)
+        // D242: the panel's adhan sounds already on the phone, before their channels are made.
+        AdhanSounds.load(this)
         NoticeChannel.createAll(this)
     }
 

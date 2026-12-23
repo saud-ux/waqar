@@ -80,10 +80,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.R
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.LocationDriver
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.listening.ListeningBar
 import com.saudux.waqar.waqar
 import kotlin.math.roundToInt
@@ -196,7 +199,8 @@ private fun BottomBar(router: Router) {
     Column(Modifier.background(Horizon.card)) {
         // The player wins the place of «شارك هذا الذكر» (D78, D112). It opens «شارك الذكر» (D230).
         if (playing) ListeningBar { router.openPlayer() }
-        else if (router.tab == WaqarTab.ADHKAR && shared != null) TextButton({ router.showsDhikrShare = true }, Modifier.fillMaxWidth()) {
+        // D243: the panel's "dhikr_share" switch takes «شارك هذا الذكر» away.
+        else if (router.tab == WaqarTab.ADHKAR && shared != null && RemoteConfig.config.allows(PanelFeatures.DHIKR_SHARE)) TextButton({ router.showsDhikrShare = true }, Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp), tint = Horizon.accent)
             Text(tr("شارك هذا الذكر"), Modifier.padding(start = 8.dp), style = Type.subheadline.semibold(), color = Horizon.accent)
         }

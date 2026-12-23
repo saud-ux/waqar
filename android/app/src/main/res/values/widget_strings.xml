@@ -37,4 +37,12 @@
     <string name="widget_listening_about">ما يُتلى الحين، وغيّر القارئ أو اختر من سورك المفضلة.</string>
     <string name="widget_listening_small">الاستماع — صغير</string>
     <string name="widget_listening_small_about">القارئ وتقدّم السورة وزر التشغيل.</string>
+    <!-- D243 -->
+    <string name="widget_panel">من وقار</string>
+    <string name="widget_panel_about">ما يكتبه فريق وقار، وآية اليوم حين لا يوجد شيء.</string>
+    <!-- Design 96 -->
+    <string name="widget_prayer_tidy">مواقيت اليوم — مرتّبة</string>
+    <string name="widget_prayer_tidy_about">الصلاة القادمة وكم باقي عليها، وتحتها باقي المواقيت مرتّبة، بألوان مظهر وقار.</string>
+    <string name="widget_prayer_count">العدّ للصلاة القادمة</string>
+    <string name="widget_prayer_count_about">كم باقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.</string>
 </resources>

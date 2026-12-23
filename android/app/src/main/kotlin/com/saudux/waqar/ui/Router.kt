@@ -50,6 +50,8 @@ sealed interface Screen {
     data object WalletCards : Screen
     data object Sources : Screen
     data class SourceDetail(val id: String) : Screen
+    /** D243: one of the owner's pages from the panel, by its id. */
+    data class PanelPage(val id: String) : Screen
 }
 
 /** A Home shortcut's icon, which flies to the title corner of the page it opens (D20). */

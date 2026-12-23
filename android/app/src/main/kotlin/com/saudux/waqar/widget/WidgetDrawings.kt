@@ -1,5 +1,6 @@
 package com.saudux.waqar.widget
 
+import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.RectF
 import androidx.compose.material.icons.Icons
@@ -14,6 +15,8 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.HijriDay
+import com.saudux.waqar.core.PanelColors
+import com.saudux.waqar.core.PanelWidget
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.SkyClock
@@ -24,6 +27,7 @@ import com.saudux.waqar.core.WidgetDay
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import java.time.Instant
 import java.time.ZoneId
 
@@ -40,7 +44,11 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
     NEXT_PRAYER(SMALL), RESUME_QURAN(SMALL), ADHKAR(SMALL), QIBLA(SMALL), PRAYER_TIMES(MEDIUM), DAILY_WIRD(MEDIUM), DAILY_SUMMARY(LARGE),
     DAILY_DUA(SMALL, MEDIUM), PRAYER_RING(SMALL), HIJRI_DATE(SMALL), KHATMA(SMALL), DAILY_VERSE(MEDIUM), APPROVED_PRAYER(SMALL, MEDIUM),
     // D238
-    PRAYER_LIST(LARGE), ADHKAR_COUNT(LARGE), ADHKAR_COUNT_MEDIUM(MEDIUM), LISTENING(LARGE), LISTENING_SMALL(SMALL);
+    PRAYER_LIST(LARGE), ADHKAR_COUNT(LARGE), ADHKAR_COUNT_MEDIUM(MEDIUM), LISTENING(LARGE), LISTENING_SMALL(SMALL),
+    // D243: «من وقار», what the owner writes on the panel
+    PANEL(SMALL, MEDIUM),
+    // Design 96 «١» and «٤» (owner, 2026-12-23), in the app's own look
+    PRAYER_TIDY(LARGE), PRAYER_COUNT(LARGE);
 
     internal fun isWide(width: Float, height: Float) = wide != null && width >= height * 1.5f
 
@@ -49,11 +57,13 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
         RESUME_QURAN, KHATMA, DAILY_WIRD -> DeepLink.QuranResume
         ADHKAR -> DeepLink.Tab(WaqarTab.ADHKAR)
         QIBLA -> DeepLink.Tab(WaqarTab.QIBLA)
-        PRAYER_TIMES, APPROVED_PRAYER, PRAYER_LIST -> DeepLink.PrayerTimes
+        PRAYER_TIMES, APPROVED_PRAYER, PRAYER_LIST, PRAYER_TIDY, PRAYER_COUNT -> DeepLink.PrayerTimes
         ADHKAR_COUNT, ADHKAR_COUNT_MEDIUM -> DeepLink.Adhkar(WidgetAdhkarCount.section(now, snapshot).first)
         LISTENING, LISTENING_SMALL -> DeepLink.Tab(WaqarTab.QURAN)
         DAILY_DUA -> snapshot?.dailyText(now)?.let { DeepLink.DailyDua(it.localDay) } ?: DeepLink.Tab(WaqarTab.HOME)
         NEXT_PRAYER, DAILY_SUMMARY, PRAYER_RING, DAILY_VERSE, HIJRI_DATE -> DeepLink.Tab(WaqarTab.HOME)
+        // An https page is opened by the widget itself (HomeWidget); here it is Home.
+        PANEL -> snapshot?.panelWidget?.let { DeepLink.parse(it.link) } ?: DeepLink.Tab(WaqarTab.HOME)
     }
 }
 
@@ -62,6 +72,10 @@ internal class WidgetDrawing(
     private val kind: WidgetKind, private val snapshot: WidgetSnapshot?, private val now: Instant,
     private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter, private val sample: Boolean = false,
     private val extras: WidgetExtras = WidgetExtras(),
+    /** D243: the panel widget's picture, once it is on the phone. */
+    private val panelImage: Bitmap? = null,
+    /** «زيتوني» in the app: the olive night instead of warm charcoal, where a widget has it. */
+    private val olive: Boolean = false,
 ) {
     private val next = snapshot?.next(now)
     private val previous = snapshot?.previous(now)
@@ -103,11 +117,18 @@ internal class WidgetDrawing(
             WidgetKind.ADHKAR_COUNT_MEDIUM -> adhkarCount(large = false)
             WidgetKind.LISTENING -> listening()
             WidgetKind.LISTENING_SMALL -> listeningSmall()
+            WidgetKind.PANEL -> panel()
+            WidgetKind.PRAYER_TIDY -> prayerTidy()
+            WidgetKind.PRAYER_COUNT -> prayerCount()
         }
         return p.finish()
     }
 
     // Shared pieces
+
+    /** D243: a widget's own copy of a central colour follows the panel's (light or dark set) on the next refresh. */
+    private fun token(name: String, own: Int, dark: Boolean): Int =
+        PanelSettings.colors.of(dark)[name]?.let { rgb(it.toInt()) } ?: rgb(own)
 
     private fun badge(left: Float, top: Float) {
         if (!sample) return
@@ -309,7 +330,7 @@ internal class WidgetDrawing(
         sheet(leaf, rgb(if (dark) 0xEAE4D7 else 0xFFFDF6))
         p.canvas.save()
         p.canvas.clipPath(Path().apply { addRoundRect(leaf, floatArrayOf(5f, 5f, 5f, 5f, 14f, 14f, 14f, 14f), Path.Direction.CW) })
-        p.canvas.drawRect(leaf.left, leaf.top, leaf.right, leaf.top + 28, p.fill(rgb(0x254D32)))
+        p.canvas.drawRect(leaf.left, leaf.top, leaf.right, leaf.top + 28, p.fill(token(PanelColors.ACCENT, 0x254D32, false)))
         p.canvas.restore()
         val cream = rgb(0xFFF9EE)
         p.line(day.monthName, leaf.left + 10, leaf.right - 10, leaf.top + 6, 12.5f, cream, bold = true)
@@ -322,7 +343,7 @@ internal class WidgetDrawing(
             })
         }
         badge(leaf.left + 6, leaf.top + 32)
-        val forest = rgb(0x254D32)
+        val forest = token(PanelColors.ACCENT, 0x254D32, false)
         val room = leaf.bottom - leaf.top - 28
         val top = leaf.top + 28 + (room - 100) * 0.25f
         p.line("${day.day}", leaf.left, leaf.right, top, 46f, forest, bold = true, align = Align.CENTER)
@@ -366,9 +387,9 @@ internal class WidgetDrawing(
     /** D238 «هـ»: the surah, the juz and the page, the thirty juz in two rows, and what is left. */
     private fun khatma() {
         val paper = rgb(if (dark) 0x1C1A17 else 0xFFF9EE)
-        val ink = rgb(if (dark) 0xEEE8DF else 0x25372B)
+        val ink = token(PanelColors.INK, if (dark) 0xEEE8DF else 0x25372B, dark)
         val muted = rgb(if (dark) 0xABA294 else 0x766E63)
-        val done = rgb(if (dark) 0x9FC2A3 else 0x254D32)
+        val done = if (dark) rgb(0x9FC2A3) else token(PanelColors.ACCENT, 0x254D32, false)
         val track = rgb(if (dark) 0x35302A else 0xE8DEC9)
         val gold = rgb(if (dark) 0xD9B56E else 0xCEAA62)
         p.canvas.drawRect(p.all, p.fill(paper))
@@ -614,6 +635,49 @@ internal class WidgetDrawing(
         p.say(text.verse); p.say(source)
     }
 
+    /** D243 «من وقار»: the owner's words in one of three styles; without them, the verse of the day. */
+    private fun panel() {
+        val shown = snapshot?.panelWidget ?: return dailyVerse()
+        val page = token(PanelColors.PAGE, if (dark) 0x121110 else 0xF5F0E8, dark)
+        val ink = token(PanelColors.INK, if (dark) 0xEEE8DF else 0x25372B, dark)
+        val accent = token(PanelColors.ACCENT, if (dark) 0xD9B56E else 0x254D32, dark)
+        val gold = token(PanelColors.GOLD, if (dark) 0xD9B56E else 0xB5873F, dark)
+        val title = shown.title
+        val body = shown.body
+        when (shown.style) {
+            PanelWidget.PHOTO_TEXT -> {
+                val photo = panelImage
+                if (photo != null) p.picture(photo, p.all, 0f) else p.canvas.drawRect(p.all, p.diagonal(p.all, Ink.heroTop, Ink.heroBottom))
+                p.canvas.drawRect(p.all, p.vertical(p.all, intArrayOf(rgb(0, 0f), rgb(0, 0.12f), rgb(0, 0.62f)), floatArrayOf(0f, 0.35f, 1f)))
+                badge(left, EDGE)
+                val size = if (wide) 17f else 15f
+                val top = if (body.isEmpty()) bottom - size * 1.2f else p.h * 0.45f
+                if (title.isNotEmpty()) p.line(title, left, right, top, size, Ink.cream, bold = true, shadow = true)
+                val below = if (title.isEmpty()) top else top + size * 1.2f + 3
+                if (body.isNotEmpty()) p.fitted(body, RectF(left, below, right, bottom), if (wide) 12f else 11f, Ink.cream.faded(0.92f), bold = false, align = Align.RIGHT, spacing = 1.35f)
+            }
+            PanelWidget.NUMBER_TITLE -> {
+                p.canvas.drawRect(p.all, p.fill(page))
+                p.canvas.drawRoundRect(7f, 7f, p.w - 7, p.h - 7, 21f, 21f, p.line(gold.faded(0.45f), 1.2f))
+                badge(left, EDGE)
+                val number = shown.number.orEmpty()
+                p.say(number)
+                val box = p.line(number, left, right, EDGE + 2, if (wide) 50f else 44f, accent, bold = true, align = Align.CENTER, min = 0.4f)
+                var y = box.bottom + 2
+                if (title.isNotEmpty()) { p.line(title, left, right, y, 14f, ink, bold = true, align = Align.CENTER); y += 14f * 1.2f + 4 }
+                if (body.isNotEmpty() && y < bottom - 12) p.fitted(body, RectF(left, y, right, bottom), 11f, ink.faded(0.75f), bold = false, spacing = 1.35f)
+            }
+            else -> {
+                p.canvas.drawRect(p.all, p.fill(page))
+                p.canvas.drawRoundRect(7f, 7f, p.w - 7, p.h - 7, 21f, 21f, p.line(gold.faded(0.45f), 1.2f))
+                badge(left, EDGE)
+                val head = if (title.isNotEmpty() && body.isNotEmpty()) p.line(title, left, right, EDGE, 11f, gold, bold = true, align = Align.CENTER) else null
+                p.fitted(body.ifEmpty { title }, RectF(left + 4, (head?.bottom ?: EDGE) + 4, right - 4, bottom), if (wide) 22f else 18f, ink)
+            }
+        }
+        p.say(title); p.say(body)
+    }
+
     // Large
 
     /** D163: the whole day on the coming prayer's sky. */
@@ -703,6 +767,103 @@ internal class WidgetDrawing(
         }
     }
 
+    // Design 96 (owner, 2026-12-23): «١» and «٤», each its own widget, in the colours of the app's look.
+
+    /** The app's three looks: ivory by day, warm charcoal, and the olive night. */
+    private class LookColors(
+        val card: Int, val ink: Int, val muted: Int, val soft: Int, val rule: Int, val gold: Int, val heroTop: Int, val heroBottom: Int, val heroGold: Int,
+    )
+
+    private val look = when {
+        olive -> LookColors(rgb(0x252F28), rgb(0xF1EBDD), rgb(0xB3AE9C), rgb(0x2F3A31), rgb(0xF1EBDD, 0.09f), rgb(0xD9B56E), rgb(0x33402F), rgb(0x18221C), rgb(0xD9B56E))
+        dark -> LookColors(rgb(0x1C1A17), rgb(0xEEE8DF), rgb(0xABA294), rgb(0x2A2620), rgb(0xEEE8DF, 0.09f), rgb(0xD9B56E), rgb(0x3A3226), rgb(0x1E1B17), rgb(0xD9B56E))
+        else -> LookColors(rgb(0xFFFAF3), rgb(0x25372B), rgb(0x6B6459), rgb(0xE1E5D5), rgb(0x25372B, 0.1f), rgb(0xB5873F), rgb(0x2B5A3C), rgb(0x183F29), rgb(0xE3C995))
+    }
+    private val onHero = rgb(0xFFF9EC)
+
+    /** The Hijri day and the city on the card, then the coming prayer; null with «المواقيت غير محدّثة» when there is none. */
+    private fun lookHead(): PrayerMoment? {
+        val c = look
+        p.canvas.drawRect(p.all, p.fill(c.card))
+        val date = now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate()
+        val hijri = HijriDay(date)
+        val title = tr("{} {} {}", hijri.weekday, hijri.day, hijri.monthName)
+        val head = p.line(title, left + 90, right, 14f, 16f, c.ink, bold = true)
+        city?.let { p.line(it, left, head.left - 8, 16f, 12.5f, c.muted, align = Align.LEFT, min = 0.8f) }
+        badge(left, 31f)
+        p.say(title)
+        if (today == null || next == null) { stale(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."), c.ink, c.muted, top = 60f); return null }
+        sayNext()
+        return next
+    }
+
+    private fun hero(box: RectF) = p.canvas.drawRoundRect(box, 20f, 20f, p.vertical(box, intArrayOf(look.heroTop, look.heroBottom)))
+
+    /** «١»: the coming prayer in a short band with how long is left and a bar that fills; the other five below, the times in one column. */
+    private fun prayerTidy() {
+        val coming = lookHead() ?: return
+        val c = look
+        val band = RectF(left, 44f, right, 140f)
+        hero(band)
+        val icon = 20f
+        p.icon(skyOf(coming.prayer).icon, band.right - 14 - icon / 2, band.top + 27, icon, c.heroGold)
+        p.line(coming.prayer.title, band.left + 130, band.right - 14 - icon - 8, band.top + 13, 22f, onHero, bold = true)
+        p.line(clock(coming.time) ?: "—", band.left + 14, band.left + 130, band.top + 13, 22f, onHero, bold = true, align = Align.LEFT)
+        val bar = RectF(band.left + 14, band.top + 52, band.right - 14, band.top + 57)
+        p.capsule(bar, p.fill(rgb(0xFFFFFF, 0.18f)))
+        waited?.let { p.capsule(RectF(bar.right - maxOf(5f, bar.width() * it), bar.top, bar.right, bar.bottom), p.fill(c.heroGold)) }
+        p.line(tr("باقي"), band.left + 130, band.right - 14, band.top + 66, 12.5f, onHero.faded(0.85f))
+        p.live(coming.time, now, RectF(band.left + 14, band.top + 63, band.left + 130, band.top + 85), 15f, onHero, Align.LEFT)
+        val rows = times(today!!).filter { it.first == null || it.first != coming.prayer }
+        val top = band.bottom + 6
+        val unit = (p.h - 10 - top) / rows.size
+        rows.forEachIndexed { i, (prayer, at) ->
+            val box = RectF(left, top + i * unit, right, top + (i + 1) * unit)
+            val name = prayer?.title ?: tr("الشروق")
+            p.say("$name ${clock(at).orEmpty()}")
+            if (i < rows.size - 1) p.canvas.drawLine(box.left, box.bottom, box.right, box.bottom, p.line(c.rule, 1f))
+            val layer = if (at < now) p.canvas.saveLayerAlpha(box, 115) else p.canvas.save()
+            p.icon(skyOf(prayer ?: Prayer.MAGHRIB).icon, box.right - 4 - 9, box.centerY(), 18f, c.gold)
+            p.line(name, box.left + 110, box.right - 4 - 18 - 9, box.centerY() - 15 * 0.62f, 15f, c.ink)
+            p.line(clock(at) ?: "—", box.left + 4, box.left + 110, box.centerY() - 15 * 0.62f, 15f, c.ink, bold = true, align = Align.LEFT)
+            p.canvas.restoreToCount(layer)
+        }
+    }
+
+    /** «٤»: how long is left in large digits beside the coming prayer's name; the six below in two columns, the coming one ringed in gold. */
+    private fun prayerCount() {
+        val coming = lookHead() ?: return
+        val c = look
+        val band = RectF(left, 44f, right, 128f)
+        hero(band)
+        p.line(tr("القادمة"), band.left + 160, band.right - 16, band.top + 14, 12f, onHero.faded(0.8f))
+        p.line(coming.prayer.title, band.left + 160, band.right - 16, band.top + 33, 24f, onHero, bold = true)
+        p.line(tr("باقي"), band.left + 16, band.left + 160, band.top + 14, 12f, onHero.faded(0.8f), align = Align.LEFT)
+        p.live(coming.time, now, RectF(band.left + 16, band.top + 30, band.left + 168, band.top + 72), 30f, onHero, Align.LEFT)
+        val times = times(today!!)
+        val gap = 7f
+        val top = band.bottom + 10
+        val width = (right - left - gap) / 2
+        val rows = (times.size + 1) / 2
+        val height = (p.h - 12 - top - gap * (rows - 1)) / rows
+        times.forEachIndexed { i, (prayer, at) ->
+            // The first of each pair on the right, where Arabic starts.
+            val end = right - (i % 2) * (width + gap)
+            val y = top + (i / 2) * (height + gap)
+            val box = RectF(end - width, y, end, y + height)
+            val name = prayer?.title ?: tr("الشروق")
+            p.say("$name ${clock(at).orEmpty()}")
+            val isNext = at == coming.time
+            val layer = if (!isNext && at < now) p.canvas.saveLayerAlpha(box, 128) else p.canvas.save()
+            p.canvas.drawRoundRect(box, 14f, 14f, p.fill(c.soft))
+            if (isNext) p.canvas.drawRoundRect(RectF(box.left + 1, box.top + 1, box.right - 1, box.bottom - 1), 13f, 13f, p.line(c.gold, 2f))
+            p.icon(skyOf(prayer ?: Prayer.MAGHRIB).icon, box.right - 10 - 8, box.centerY(), 16f, c.gold)
+            p.line(name, box.left + 70, box.right - 10 - 16 - 6, box.centerY() - 14 * 0.62f, 14f, c.ink)
+            p.line(clock(at) ?: "—", box.left + 10, box.left + 72, box.centerY() - 14 * 0.62f, 14f, c.ink, bold = true, align = Align.LEFT)
+            p.canvas.restoreToCount(layer)
+        }
+    }
+
     /** «29» and «32» (D238): five adhkar of the morning or the evening, counted on the widget itself. */
     private fun adhkarCount(large: Boolean) {
         p.canvas.drawRect(p.all, p.fill(paper))
@@ -721,7 +882,7 @@ internal class WidgetDrawing(
         val n = list.items.size
         val shownAt = if (count.done) n else count.at + 1
         val of = tr("{} من {}", shownAt, n)
-        val forest = rgb(if (dark) 0x2F6244 else 0x254D32)
+        val forest = if (dark) rgb(0x2F6244) else token(PanelColors.ACCENT, 0x254D32, false)
         val button = 98f
         if (large) {
             val head = p.line(timed.title, l, r, 15f, 17f, paperInk, bold = true)
@@ -813,7 +974,7 @@ internal class WidgetDrawing(
         val l = 14f
         val r = p.w - 14
         val rec = extras.listening ?: WidgetListening.EMPTY
-        val forest = rgb(if (dark) 0x9FC2A3 else 0x254D32)
+        val forest = if (dark) rgb(0x9FC2A3) else token(PanelColors.ACCENT, 0x254D32, false)
         val onForest = rgb(if (dark) 0x14251B else 0xFFF9EE)
         val photo = RectF(r - 86, 14f, r, 100f)
         p.photo(rec.reciter)?.let { p.picture(it, photo, 18f) } ?: p.canvas.drawRoundRect(photo, 18f, 18f, p.fill(paperKey))
@@ -835,13 +996,13 @@ internal class WidgetDrawing(
         val circles = first + 23 + 5
         val gap = (r - l - 58 * 5) / 4
         val gold = rgb(if (dark) 0xE3C27E else 0xB5873F)
-        for ((i, key) in WidgetListening.RECITERS.withIndex()) {
+        for ((i, key) in WidgetListening.shownReciters.withIndex()) {
             val x = r - 29 - i * (58 + gap)
             val y = circles + 25
             if (key == rec.reciter) p.canvas.drawCircle(x, y, 28.75f, p.line(gold, 2.5f))
             val box = RectF(x - 25, y - 25, x + 25, y + 25)
             p.photo(key)?.let { p.picture(it, box, 25f) } ?: p.disc(x, y, 25f, paperKey)
-            val short = tr(WidgetListening.SHORT_NAMES.getValue(key))
+            val short = WidgetListening.shortName(key)
             p.line(short, x - 31, x + 31, y + 32, 11.5f, paperInk, bold = true, align = Align.CENTER, min = 0.7f)
             p.tap(DeepLink.Tab(WaqarTab.QURAN), com.saudux.waqar.core.Reciter.of(key)?.title ?: short, RectF(x - 29, y - 30, x + 29, y + 48), "listen:reciter:$key")
         }
@@ -870,7 +1031,7 @@ internal class WidgetDrawing(
         val photo = RectF(x - 39, y - 39, x + 39, y + 39)
         p.photo(rec.reciter)?.let { p.picture(it, photo, 39f) } ?: p.disc(x, y, 39f, paperKey)
         badge(8f, 8f)
-        val forest = rgb(if (dark) 0x9FC2A3 else 0x254D32)
+        val forest = if (dark) rgb(0x9FC2A3) else token(PanelColors.ACCENT, 0x254D32, false)
         playButton(x - 48 + 16, y + 48 - 16, 19f, rec.playing, forest, rgb(if (dark) 0x14251B else 0xFFF9EE), ring = paper)
         val surah = tr("سورة {}", rec.surahName)
         p.line(surah, 8f, p.w - 8, p.h - 9 - 15.5f - 21f, 16f, paperInk, bold = true, align = Align.CENTER, min = 0.6f)

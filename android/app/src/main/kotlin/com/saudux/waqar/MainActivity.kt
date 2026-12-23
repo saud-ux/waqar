@@ -12,9 +12,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.core.app.NotificationManagerCompat
 import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.allows
+import com.saudux.waqar.data.LiveUpdates
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Appearance
 import com.saudux.waqar.ui.Screen
@@ -34,8 +37,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            // D240: the control panel's settings, asked for in the background when the app opens.
-            LaunchedEffect(Unit) { RemoteConfig.refresh(app) }
             val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
             LaunchedEffect(look) {
                 val clear = android.graphics.Color.TRANSPARENT
@@ -60,6 +61,17 @@ class MainActivity : ComponentActivity() {
         if (waqar.languages.follow()) waqar.languageChanged()
     }
 
+    /** D240, D242: the panel's settings are read again each time the app comes to the front, and heard live while it stays there. */
+    override fun onStart() {
+        super.onStart()
+        LiveUpdates.foreground(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        LiveUpdates.background()
+    }
+
     override fun onResume() {
         super.onResume()
         waqar.session.refreshWhenOpened()
@@ -68,7 +80,8 @@ class MainActivity : ComponentActivity() {
     private fun follow(intent: Intent) {
         intent.getStringExtra(NOTICE)?.let { NotificationManagerCompat.from(this).cancel(it, 1) }
         when (intent.action) {
-            ACTION_SHARE_FRIDAY -> router.openShare(ShareKind.FRIDAY)
+            // D243: with "share_cards" off, the Friday notice opens Home, where the Friday card is.
+            ACTION_SHARE_FRIDAY -> if (RemoteConfig.config.allows(PanelFeatures.SHARE_CARDS)) router.openShare(ShareKind.FRIDAY) else router.open(WaqarTab.HOME)
             ACTION_OPEN_KAHF -> waqar.library.quran?.surah(18)?.let { router.openQuran(it.firstPage, VerseKey(18, 1)) }
             ACTION_MY_FEEDBACK -> router.open(WaqarTab.MORE, Screen.MyFeedback)
             // The next prayer on the lock screen (D235).

@@ -204,6 +204,8 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
         HijriLeafBackground()
     case (.khatma, _), (.prayerList, _):
         D238PaperBackground()
+    case (.prayerTidy, _), (.prayerCount, _):
+        WaqarLookBackground()
     case (.qibla, _):
         QiblaMihrabBackground()
     case (.dailyVerse, _):

@@ -23,10 +23,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Notifications
@@ -37,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,8 +60,15 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
+import com.saudux.waqar.core.MoreBlock
+import com.saudux.waqar.core.MoreRow
+import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelMore
+import com.saudux.waqar.core.PanelOpens
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.UmrahProgress
+import com.saudux.waqar.core.allows
+import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
@@ -71,6 +81,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.calendar.CalendarLeaf
 import com.saudux.waqar.ui.horizonCard
+import com.saudux.waqar.ui.rememberPanelOpener
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import com.saudux.waqar.widget.Widgets
@@ -100,19 +111,16 @@ fun MoreScreen() {
         Arrangement.spacedBy(14.dp),
     ) {
         Text(tr("المزيد"), Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
-        CalendarLeaf()
-        GroupTitle(tr("الصلاة"))
-        PrayerGroup()
-        GroupTitle(tr("المواسم والأماكن"))
-        SeasonsGroup()
-        GroupTitle(tr("التطبيق"))
-        ShareCardsGroup()
-        LanguageCard()
-        AppearanceCard()
-        if (SHOWS_LOCK_WIDGET_TEXT) LockWidgetTextCard()
-        FeedbackCard()
-        Group {
-            Destination(tr("الحقوق والتراخيص"), tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
+        // D243: the panel's rows (`more_rows`) in its order and words; without the key, the app's own page as it was.
+        for (block in PanelMore.blocks(shownRows(RemoteConfig.config))) when (block) {
+            is MoreBlock.Title -> GroupTitle(tr(block.arabic))
+            is MoreBlock.Rows -> Group {
+                block.rows.forEachIndexed { index, row ->
+                    if (index > 0) GroupDivider()
+                    key(row.id) { MoreRowView(row) }
+                }
+            }
+            is MoreBlock.Card -> key(block.row.id) { MoreCard(block.row) }
         }
         val context = LocalContext.current
         val version = remember { Arabic.westernDigits(appVersion(context)) }
@@ -131,62 +139,94 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) =
 @Composable
 private fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 64.dp), color = Horizon.track)
 
+/**
+ * D243: the rows the page shows now: a switch that is off hides its row (D240's "more_share_cards" still does),
+ * and so do the app's own conditions.
+ */
+private fun shownRows(config: AppConfig): List<MoreRow> = PanelMore.of(config.raw).filter { row ->
+    when (row.id) {
+        "ramadan" -> config.allows(PanelFeatures.RAMADAN)
+        "umrah" -> config.allows(PanelFeatures.UMRAH)
+        // D240: the control panel can hide the share cards row; the share page still opens from Home and the reminder.
+        "share_cards" -> config.allows(AppConfig.MORE_SHARE_CARDS)
+        "wallet_cards" -> SHOWS_WALLET_CARDS && config.allows(PanelFeatures.WALLET_CARDS)
+        "lock_widget_text" -> SHOWS_LOCK_WIDGET_TEXT
+        "feedback" -> config.allows(PanelFeatures.FEEDBACK)
+        else -> true
+    }
+}
+
+/** One row in a group. A null title or subtitle from the panel keeps the app's own words. */
 @Composable
-private fun PrayerGroup() {
+private fun MoreRowView(row: MoreRow) {
     val app = LocalContext.current.waqar
     val session = app.session
-    Group {
-        Destination(tr("مواقيت الصلاة"), tr("أوقات اليوم والسنن الرواتب"), Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
-        GroupDivider()
-        Destination(tr("الموقع"), locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
-        GroupDivider()
-        val scheduled = app.prefs.scheduledIds.value.split(',').count { it.isNotEmpty() }
-        val status = when {
-            session.notificationsAllowed -> tr("مسموح · المجدول الآن: {}", scheduled)
-            app.prefs.askedForNotifications.value -> tr("متوقفة من إعدادات أندرويد")
-            else -> tr("لم يُطلب الإذن بعد")
+    when (row.id) {
+        "prayer_times" -> Destination(row.title ?: tr("مواقيت الصلاة"), row.subtitle ?: tr("أوقات اليوم والسنن الرواتب"), Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
+        "location" -> Destination(row.title ?: tr("الموقع"), row.subtitle ?: locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
+        "notifications" -> {
+            val scheduled = app.prefs.scheduledIds.value.split(',').count { it.isNotEmpty() }
+            val status = when {
+                session.notificationsAllowed -> tr("مسموح · المجدول الآن: {}", scheduled)
+                app.prefs.askedForNotifications.value -> tr("متوقفة من إعدادات أندرويد")
+                else -> tr("لم يُطلب الإذن بعد")
+            }
+            Destination(row.title ?: tr("التنبيهات"), row.subtitle ?: status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
         }
-        Destination(tr("التنبيهات"), status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
-        GroupDivider()
-        Destination(tr("صوت الأذان"), session.adhanSound.title, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
-    }
-}
-
-@Composable
-private fun SeasonsGroup() {
-    val app = LocalContext.current.waqar
-    Group {
+        "adhan_sound" -> Destination(row.title ?: tr("صوت الأذان"), row.subtitle ?: session.adhanSound.title, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
         // D30: all year, a countdown before the month and the board during it.
-        Destination(tr("رمضان"), ramadanDetail(app.session.clock, app.session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
-        GroupDivider()
-        Destination(tr("العمرة"), umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
+        "ramadan" -> Destination(row.title ?: tr("رمضان"), row.subtitle ?: ramadanDetail(session.clock, session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
+        "umrah" -> Destination(row.title ?: tr("العمرة"), row.subtitle ?: umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
+        "share_cards" -> Destination(row.title ?: tr("بطاقات للمشاركة"), row.subtitle ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
+        "wallet_cards" -> Destination(row.title ?: tr("بطاقات المحفظة"), row.subtitle ?: tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+        "licenses" -> Destination(row.title ?: tr("الحقوق والتراخيص"), row.subtitle ?: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
+        else -> if (row.isLink) LinkRow(row)
     }
 }
 
+/** A card of its own on the page. */
 @Composable
-private fun ShareCardsGroup() {
-    // D240: the control panel can hide the share cards row; the share page still opens from Home and the reminder.
-    val sharing = RemoteConfig.config.isOn(AppConfig.MORE_SHARE_CARDS)
-    if (!sharing && !SHOWS_WALLET_CARDS) return
-    Group {
-        if (sharing) Destination(tr("بطاقات للمشاركة"), tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
-        if (SHOWS_WALLET_CARDS) {
-            if (sharing) GroupDivider()
-            Destination(tr("بطاقات المحفظة"), tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+private fun MoreCard(row: MoreRow) {
+    when (row.id) {
+        "calendar" -> CalendarLeaf()
+        "language" -> LanguageCard()
+        "appearance" -> AppearanceCard(row.title, row.subtitle)
+        "lock_widget_text" -> LockWidgetTextCard(row.title, row.subtitle)
+        "feedback" -> FeedbackCard()
+    }
+}
+
+/** D243: a row the owner added (`link-…`): its words as written, and where it opens through the panel's `opens`. */
+@Composable
+private fun LinkRow(row: MoreRow) {
+    val open = rememberPanelOpener()
+    val opens = row.opens ?: PanelOpens.None
+    val canOpen = RemoteConfig.config.canOpen(opens)
+    Row(
+        Modifier.fillMaxWidth().then(if (canOpen) Modifier.clickable { open(opens) } else Modifier).padding(horizontal = 14.dp, vertical = 12.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        RowIcon(if (opens is PanelOpens.Link) Icons.Rounded.Language else Icons.Rounded.AutoAwesome, 0x7C8FB5, 0x4A5C86)
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(row.title.orEmpty(), style = Type.body.semibold(), color = Horizon.ink)
+            row.subtitle?.let { Text(it, style = Type.caption, color = Horizon.muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
+        if (canOpen) Chevron()
     }
 }
 
 /** D31, D129: chosen on the page; the change fades softly, «تلاشي هادئ» (D231). */
 @Composable
-private fun AppearanceCard() {
-    val prefs = LocalContext.current.waqar.prefs
+private fun AppearanceCard(title: String? = null, subtitle: String? = null) {
+    val context = LocalContext.current
+    val prefs = context.waqar.prefs
     val activity = LocalActivity.current
     val deviceIsDark = isSystemInDarkTheme()
     val chosen = Appearance.of(prefs.appearance.value)
-    ChoiceCard(tr("المظهر"), null, Icons.Rounded.Contrast, 0xC39A72, 0x87592F) {
+    ChoiceCard(title ?: tr("المظهر"), subtitle, Icons.Rounded.Contrast, 0xC39A72, 0x87592F) {
         SegmentedChoice(tr("المظهر"), Appearance.entries.map { it to it.title }, chosen) { new ->
-            val apply = { prefs.appearance.value = new.id }
+            // The widgets follow the look too (design 96).
+            val apply = { prefs.appearance.value = new.id; Widgets.refresh(context) }
             if (new.look(deviceIsDark) == chosen.look(deviceIsDark)) apply() else changeLook(activity, apply)
         }
     }
@@ -194,12 +234,12 @@ private fun AppearanceCard() {
 
 /** D206: one text size for every lock screen widget. «كبير» is the standard. */
 @Composable
-private fun LockWidgetTextCard() {
+private fun LockWidgetTextCard(title: String? = null, subtitle: String? = null) {
     val context = LocalContext.current
     val saved = context.waqar.prefs.lockWidgetTextSize
     val sizes = listOf("small" to tr("صغير"), "medium" to tr("متوسط"), "large" to tr("كبير"))
     val chosen = sizes.firstOrNull { it.first == saved.value }?.first ?: "large"
-    ChoiceCard(tr("خط ويدجت شاشة القفل"), tr("لكل ويدجتات وقار على شاشة القفل"), Icons.Rounded.FormatSize, 0x7C8FB5, 0x4A5C86) {
+    ChoiceCard(title ?: tr("خط ويدجت شاشة القفل"), subtitle ?: tr("لكل ويدجتات وقار على شاشة القفل"), Icons.Rounded.FormatSize, 0x7C8FB5, 0x4A5C86) {
         SegmentedChoice(tr("خط ويدجت شاشة القفل"), sizes, chosen) { saved.value = it; Widgets.refresh(context) }
     }
 }

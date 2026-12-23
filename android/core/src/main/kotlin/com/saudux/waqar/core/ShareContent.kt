@@ -40,15 +40,24 @@ object ShareContent {
     )
 
     fun items(kind: ShareKind, quran: QuranStore, adhkar: AdhkarCatalog): List<ShareItem> {
+        // D243: a dhikr as the panel shows it (its words, or hidden), and the owner's own adhkar too.
+        val panel = AdhkarPanel.now()
         val byId = adhkar.entries.associateBy { it.id }
-        fun hisn(ids: List<String>) = ids.mapNotNull { id -> byId[id]?.let(::spoken)?.let { ShareItem(id, it) } }
+        fun hisn(ids: List<String>) = ids.mapNotNull { id ->
+            (if (panel == AdhkarPanel.NONE) byId[id] else panel.entry(adhkar, id, verifiedQuran = false))?.let(::spoken)?.let { ShareItem(id, it) }
+        }
         fun ayat(keys: List<VerseKey>) = keys.mapNotNull { key ->
             val surah = quran.surah(key.surah) ?: return@mapNotNull null
             quran.verse(key)?.let { ShareItem("${key.surah}:${key.ayah}", QuranStore.displayText(it.uthmani), "${surah.mushafTitle} · ${key.ayah}", true) }
         }
+        // D243: the panel's list for this kind, in its order: a verse from the mushaf, or a dhikr.
+        // Nothing in it that this phone can show keeps the app's own list.
+        ShareTextsPanel.now().of(kind)?.let { list ->
+            list.flatMap { item -> PanelReader.verseKey(item)?.let { ayat(listOf(it)) } ?: hisn(listOf(item)) }.ifEmpty { null }?.let { return it }
+        }
         return when (kind) {
             ShareKind.AYAH -> ayat(DailyContent.verses)
-            ShareKind.DUA -> ayat(DailyContent.quranDuas) + hisn(duaIds)
+            ShareKind.DUA -> ayat(DailyContent.ownQuranDuas) + hisn(duaIds)
             ShareKind.FRIDAY -> ayat(fridayVerses)
             ShareKind.DHIKR -> hisn(dhikrIds)
         }

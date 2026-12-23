@@ -150,6 +150,8 @@ public struct WaqarWidgetListening: Codable, Equatable, Sendable {
     public var favorites: [Surah]
     /// The full names of the five reciters, by key, for VoiceOver.
     public var reciterNames: [String: String]
+    /// D243: the five in the control panel's order, without the ones it hides; nil is the design's order.
+    public var order: [String]? = nil
 
     public init(reciterKey: String, reciterName: String, surah: Int, surahName: String, playing: Bool, started: Bool,
                 position: Double, duration: Double, measuredAt: Date, favorites: [Surah], reciterNames: [String: String]) {

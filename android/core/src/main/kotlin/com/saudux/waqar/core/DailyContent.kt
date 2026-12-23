@@ -9,12 +9,18 @@ import java.time.ZoneId
  * are written here; every text comes from the official mushaf.
  */
 object DailyContent {
-    val verses = listOf(
+    /** D243: the panel's list (key `daily`) when it has one, else the app's own. */
+    val verses: List<VerseKey> get() = DailyPanel.now().verses ?: ownVerses
+
+    internal val ownVerses = listOf(
         VerseKey(13, 28), VerseKey(2, 152), VerseKey(94, 5), VerseKey(3, 139), VerseKey(51, 56), VerseKey(29, 69), VerseKey(16, 128),
     )
 
+    /** D243: the panel's list when it has one, else the app's own. */
+    internal val quranDuas: List<VerseKey> get() = DailyPanel.now().duas ?: ownQuranDuas
+
     /** Verses that are a dua from start to end. */
-    internal val quranDuas = listOf(
+    internal val ownQuranDuas = listOf(
         VerseKey(37, 100), VerseKey(14, 41), VerseKey(3, 8), VerseKey(26, 83),
         VerseKey(14, 40), VerseKey(3, 53), VerseKey(60, 5), VerseKey(3, 194),
     )
@@ -30,16 +36,25 @@ object DailyContent {
     /** Day 1 is 1 January of year 1, as iOS counts, so both phones show the same verse on a day. */
     private fun dayIndex(date: LocalDate): Int = (date.toEpochDay() - LocalDate.of(1, 1, 1).toEpochDay()).toInt() + 1
 
-    fun verseOfDay(at: Instant, zone: ZoneId, quran: QuranStore): Verse? = quran.verse(verses[dayIndex(at, zone).mod(verses.size)])
+    fun verseOfDay(at: Instant, zone: ZoneId, quran: QuranStore): Verse? = dailyAyat(quran).ifEmpty { null }?.let { it[dayIndex(at, zone).mod(it.size)] }
 
-    fun duas(quran: QuranStore): List<Dua> =
-        quranDuas.mapNotNull { key -> quran.verse(key)?.let { Dua(QuranStore.displayText(it.uthmani), reference(it, quran)) } }
+    /** The verses that exist in the mushaf; the app's own when none of the panel's does. */
+    private fun dailyAyat(quran: QuranStore): List<Verse> {
+        if (DailyPanel.now().verses == null) return ownVerses.mapNotNull { quran.verse(it) }
+        return verses.mapNotNull { quran.verse(it) }.ifEmpty { ownVerses.mapNotNull { quran.verse(it) } }
+    }
+
+    fun duas(quran: QuranStore): List<Dua> {
+        fun of(keys: List<VerseKey>) = keys.mapNotNull { key -> quran.verse(key)?.let { Dua(QuranStore.displayText(it.uthmani), reference(it, quran)) } }
             .filter { visibleLength(it.text) <= MAX_DUA_LENGTH }
+        // D243: a panel list with nothing that fits keeps the app's own.
+        return of(quranDuas).ifEmpty { of(ownQuranDuas) }
+    }
 
     /** One entry a day for the widgets, so they change at midnight without the app running. */
     fun widgetTexts(now: Instant, zone: ZoneId, quran: QuranStore, days: Int = 7): List<WidgetDailyText> {
         val duas = duas(quran)
-        val ayat = verses.mapNotNull { quran.verse(it) }
+        val ayat = dailyAyat(quran)
         return PrayerTimeline.localDays(now, days, zone).map { date ->
             val index = dayIndex(date)
             val dua = duas[index.mod(duas.size)]

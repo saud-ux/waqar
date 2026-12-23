@@ -14,7 +14,8 @@ struct WaqarHijriCalendar {
         let gregorianDay: Int
         var id: Date { date }
         var isWhiteDay: Bool { (13...15).contains(day) }
-        var occasion: String? { WaqarHijriCalendar.occasions[month * 100 + day].map { tr($0) } }
+        /// D243: the panel's occasions (`occasions`) when it has them, else the app's own.
+        var occasion: String? { WaqarPanelOccasions.current.title(month * 100 + day) }
     }
 
     struct Month: Equatable {
@@ -26,6 +27,7 @@ struct WaqarHijriCalendar {
     }
 
     /// Fixed Hijri dates only (month × 100 + day); nothing that depends on a sighting is invented.
+    /// D243: the app's own; the calendar reads `WaqarPanelOccasions`, which starts from these.
     static let occasions: [Int: String] = [
         101: "رأس السنة الهجرية",
         110: "يوم عاشوراء",
@@ -152,6 +154,8 @@ struct WaqarHijriCalendar {
 /// Another month turns the sheet over the wire, by the arrows, a drag or the folded corner.
 struct WaqarHijriCalendarView: View {
     @EnvironmentObject private var session: WaqarSession
+    /// D243: the panel's occasions show at once.
+    @ObservedObject private var panel = WaqarPanel.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var offset = 0
@@ -502,9 +506,12 @@ struct WaqarHijriCalendarView: View {
 
     /// The month stands above it, so «بداية شهر رمضان» is only «رمضان».
     private func shortOccasion(_ model: WaqarHijriCalendar, _ day: WaqarHijriCalendar.Day) -> String {
-        switch day.month * 100 + day.day {
-        case 901: return model.monthName(day)
-        case 101: return tr("رأس السنة")
+        // D243: only the app's own name, alone on its day, is shortened; the panel's is shown as written.
+        let shown = WaqarPanelOccasions.current.on(day.month * 100 + day.day)
+        guard shown.count == 1, shown[0].title == nil, shown[0].ownName != nil else { return day.occasion ?? "" }
+        switch shown[0].id {
+        case "ramadan_start": return model.monthName(day)
+        case "hijri_new_year": return tr("رأس السنة")
         default: return day.occasion ?? ""
         }
     }

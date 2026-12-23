@@ -2,7 +2,6 @@ package com.saudux.waqar.widget
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -51,12 +50,12 @@ enum class Align {
 internal class WidgetFonts(context: Context) {
     val plex: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
-    private val assets = context.assets
+    private val app = context.applicationContext
     private val photos = mutableMapOf<String, Bitmap?>()
 
-    /** The owner's photo of a reciter (D35), read once. */
+    /** The owner's photo of a reciter (D35), or the panel's (D243), read once. */
     fun photo(key: String): Bitmap? = synchronized(photos) {
-        photos.getOrPut(key) { runCatching { assets.open(com.saudux.waqar.audio.Listening.photoAsset(key)).use(BitmapFactory::decodeStream) }.getOrNull() }
+        photos.getOrPut(key) { runCatching { com.saudux.waqar.data.ReciterPhotos.bitmap(app, key) }.getOrNull() }
     }
 }
 

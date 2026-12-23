@@ -11,6 +11,7 @@ public enum WaqarArabic {
         switch WaqarWords.language {
         case .arabic: return Locale(identifier: "ar_SA@numbers=latn")
         case .english: return Locale(identifier: "en_US")
+        default: return Locale(identifier: "\(WaqarWords.language.code)@numbers=latn")
         }
     }
 
