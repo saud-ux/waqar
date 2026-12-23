@@ -34,7 +34,10 @@ final class RemoteConfigTests: XCTestCase {
          {"key":"announcement","value":[1]}, {"key":"features","value":false}, {"key":"strings","value":null},
          {"key":"something_new","value":{"a":1}}]
         """)
-        XCTAssertEqual(config, WaqarAppConfig())
+        // D243: the rows stay in `raw` for the panel's own keys; the D240 fields keep their defaults.
+        var fields = config
+        fields?.raw = [:]
+        XCTAssertEqual(fields, WaqarAppConfig())
     }
 
     func testSectionsFollowTheListAndTheRestKeepTheirOrder() {
