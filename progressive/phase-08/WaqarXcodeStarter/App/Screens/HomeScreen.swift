@@ -278,9 +278,16 @@ struct HomeScreen: View {
                 // D223: the owner's photo already carries its own sky above it; only its colour fills
                 // whatever is left at the very top.
                 Color(hex: owners.sky)
-                Image(uiImage: owners.image)
-                    .resizable()
-                    .scaledToFit()
+                // Owner, 2026-12-23: fitted, a photo taller than the box left a strip of flat sky on
+                // each side. It now fills the width (the height too, if it is wider), sits on the
+                // bottom and loses a little sky at the top, never stretched: as Android's FillWidth.
+                Color.clear
+                    .overlay(alignment: .bottom) {
+                        Image(uiImage: owners.image)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
                     .padding(.bottom, Self.heroPhotoLift)
             } else {
                 art.sky
