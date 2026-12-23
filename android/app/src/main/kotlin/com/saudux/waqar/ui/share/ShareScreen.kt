@@ -5,7 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -76,7 +76,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -85,6 +84,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -148,8 +148,6 @@ internal class SharePage(val startKind: ShareKind, val startPinned: ShareItem?) 
     private var extraKind by mutableStateOf(startKind)
     /** The text's place on the card (D143). */
     var shift by mutableFloatStateOf(0f)
-    /** The text was dragged once, so the words that explain it are not needed any more. */
-    var dragged by mutableStateOf(false)
     /** «الخط والشعار» is open in place of the lists and the share buttons. */
     var tools by mutableStateOf(false)
     /** The strip shows the last shared cards instead of the texts (D109). */
@@ -182,8 +180,10 @@ private var openPage: SharePage? = null
 private fun <T> glide(): FiniteAnimationSpec<T> = tween(280, easing = CubicBezierEasing(0.2f, 0.8f, 0.3f, 1f))
 
 /**
- * «بطاقات للمشاركة» (D101, D224): the kinds, every text of the kind in full, the card on its backgrounds, and the
- * share buttons, always in reach. «الخط والشعار» takes the place of the lists and the buttons, so nothing covers the card.
+ * «بطاقات للمشاركة» (D101, D224; owner, 2026-12-23: design 100 «١ مرتّبة»), top to bottom: the kinds, the card on its
+ * backgrounds as large as its room, the dots, every text of the kind in full, the two groups with «الخط والشعار», and the
+ * share buttons, always in reach. «الخط والشعار» takes the place of the strip, the switch and the buttons, so the card only
+ * grows smaller and nothing covers it.
  */
 @Composable
 fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
@@ -235,19 +235,17 @@ fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
                 val scrolls = !page.tools && full < 530.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
                 val scroll = rememberScrollState()
                 Column(if (scrolls) Modifier.verticalScroll(scroll) else Modifier.fillMaxSize()) {
-                    Part(!page.tools) {
-                        Kinds(page, hasRecent = recent.isNotEmpty())
-                        if (page.recent && recent.isNotEmpty()) RecentStrip(recent) { old ->
-                            prefs.shareTemplate.value = old.template.id
-                            prefs.shareFont.value = old.font.id
-                            page.show(old.kind, old.item, texts.getValue(old.kind))
-                        } else TextStrip(page.kind, strip, at, page::pick)
-                    }
+                    Kinds(page, hasRecent = recent.isNotEmpty())
                     Cards(
                         page, templates.filter { it.group == template.group }, card, ::use, { page.pick((at + it).mod(strip.size)) },
                         if (scrolls) Modifier.height(330.dp) else Modifier.weight(1f),
                     )
                     Part(!page.tools) {
+                        if (page.recent && recent.isNotEmpty()) RecentStrip(recent) { old ->
+                            prefs.shareTemplate.value = old.template.id
+                            prefs.shareFont.value = old.font.id
+                            page.show(old.kind, old.item, texts.getValue(old.kind))
+                        } else TextStrip(page.kind, strip, at, page::pick)
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                             GroupSwitch(template.group, Modifier.weight(1f)) { group ->
                                 if (group != template.group) templates.firstOrNull { it.group == group }?.let(::use)
@@ -256,7 +254,8 @@ fun ShareScreen(kind: ShareKind, pinned: ShareItem?) {
                         }
                         ShareDock(card, page, Modifier.navigationBarsPadding()) { notice = it }
                     }
-                    Part(page.tools) { Tools(prefs, card, Modifier.heightIn(max = full - 200.dp)) { page.tools = false } }
+                    // The kinds stay above the card, so the panel scrolls before the card grows too small to read.
+                    Part(page.tools) { Tools(prefs, card, Modifier.heightIn(max = full - 250.dp)) { page.tools = false } }
                 }
             }
             Notice(notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) { notice = null }
@@ -354,7 +353,8 @@ private fun TextStrip(kind: ShareKind, texts: List<ShareItem>, at: Int, onPick: 
         val room = with(list.layoutInfo) { viewportSize.width - beforeContentPadding - afterContentPadding }
         list.animateScrollToItem(at, -((room - chosen.size) / 2).coerceAtLeast(0))
     }
-    LazyRow(Modifier.fillMaxWidth().selectableGroup(), list, stripEdges, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    // Under the card now, so the tests find it by its name rather than as the first list on the page (as «share.texts» on iPhone).
+    LazyRow(Modifier.fillMaxWidth().selectableGroup().testTag("share.texts"), list, stripEdges, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         itemsIndexed(texts) { index, item ->
             val on = index == at
             Box(
@@ -394,15 +394,16 @@ private fun RecentStrip(cards: List<ShareCard>, onRestore: (ShareCard) -> Unit) 
 
 /**
  * Swipe the card sideways for the next background of its group; drag it up or down to move the text itself. The
- * shared picture uses the same place. The card is as large as its room, up to the design's size.
+ * shared picture uses the same place. The card takes all the height of its room, no wider than 72% of the page
+ * (design 100 «١»), with the dots of the group under it.
  */
 @Composable
 private fun Cards(
     page: SharePage, templates: List<ShareTemplate>, card: ShareCard, onUse: (ShareTemplate) -> Unit, onStep: (Int) -> Unit, modifier: Modifier,
 ) = BoxWithConstraints(modifier.fillMaxWidth(), Alignment.Center) {
-    val hint = if (page.tools) 0.dp else 22.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val dots = 24.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
     val (above, below) = 8.dp to 14.dp
-    val width = (min(if (page.tools) 394.7.dp else 412.5.dp, maxHeight - hint - above - below) * 9 / 16).coerceAtLeast(40.dp)
+    val width = (min(maxWidth * 0.72f * 16 / 9, maxHeight - dots - above - below) * 9 / 16).coerceAtLeast(40.dp)
     val edge = ((maxWidth - width) / 2).coerceAtLeast(0.dp)
     val scope = rememberCoroutineScope()
     val chosen = templates.indexOfFirst { it.id == card.template.id }.coerceAtLeast(0)
@@ -433,8 +434,8 @@ private fun Cards(
                         .semantics { contentDescription = template.name },
                 )
             }
+            Dots(page, current.size, pager.currentPage, Modifier.height(dots))
         }
-        if (!page.tools) Hint(page, Modifier.height(hint))
     }
 }
 
@@ -472,7 +473,7 @@ private fun ChosenCard(page: SharePage, card: ShareCard, width: Dp, far: Modifie
                         }
                         if (mine) { live = moved.y / size.height; change.consume() }
                     } while (change.pressed)
-                    if (mine) { page.shift = shown(); page.dragged = true }
+                    if (mine) page.shift = shown()
                     live = 0f
                 }
             }
@@ -490,15 +491,26 @@ private fun ChosenCard(page: SharePage, card: ShareCard, width: Dp, far: Modifie
 
 private suspend fun SharePage.slide(to: Float) = animate(shift, to, animationSpec = tween(200)) { value, _ -> shift = value }
 
-/** The words go once the text has been dragged; the way back to the middle is there while it is out of it. */
+/**
+ * One dot for each background of the group, the long one for the card in the middle (design 100 «١»). No line of words
+ * under the card any more: while the text is out of the middle, the way back to it stands in the dots' place, and a swipe
+ * to another background brings the dots back.
+ */
 @Composable
-private fun Hint(page: SharePage, modifier: Modifier) = Box(modifier, Alignment.Center) {
+private fun Dots(page: SharePage, count: Int, at: Int, modifier: Modifier) = Box(modifier.fillMaxWidth(), Alignment.Center) {
     val scope = rememberCoroutineScope()
-    val words by animateFloatAsState(if (page.dragged) 0f else 1f, tween(400), label = "hint")
+    val many = count > 24
+    val dot = if (many) 4.dp else 6.dp
     if (abs(page.shift) > 0.005f) Text(
         tr("إرجاعه للوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
         style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1,
-    ) else if (words > 0f) Text(tr("اسحب النص لفوق أو لتحت"), Modifier.alpha(words), style = Type.footnote, color = Horizon.muted, maxLines = 1)
+    ) else if (count > 1) Row(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(if (many) 3.dp else 5.dp), Alignment.CenterVertically) {
+        repeat(count) { index ->
+            val on = index == at
+            val long by animateDpAsState(if (on) dot * 8 / 3 else dot, tween(200), label = "dot")
+            Box(Modifier.size(long, dot).background(if (on) Horizon.accent else Horizon.muted.copy(alpha = 0.35f), CircleShape))
+        }
+    }
 }
 
 /** «ثيمات وقار» (the owner's designs) or «ثيمات عامة» (photos), never mixed (D103, D224). */

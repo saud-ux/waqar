@@ -21,10 +21,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -243,7 +242,7 @@ class ShareTest : Shots() {
             tap(chip)
             val texts = (if (kind == ShareKind.DHIKR) listOf(long) else emptyList()) + items(kind)
             texts.forEachIndexed { i, item ->
-                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(i)
+                compose.onNodeWithTag("share.texts").performScrollToIndex(i)
                 val shown = item.text.replace('\n', ' ')
                 val results = mutableListOf<TextLayoutResult>()
                 compose.onNodeWithText(shown).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
@@ -321,11 +320,11 @@ class ShareTest : Shots() {
 
         // Another text from the strip; the handed over one is still there.
         val second = items(ShareKind.DHIKR)[0]
-        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(1)
+        compose.onNodeWithTag("share.texts").performScrollToIndex(1)
         compose.onNodeWithText(second.text).performClick(); compose.waitForIdle()
         compose.onNodeWithContentDescription(second.text).assertExists()
         compose.onNodeWithContentDescription(mine.text).assertDoesNotExist()
-        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(0)
+        compose.onNodeWithTag("share.texts").performScrollToIndex(0)
         compose.onNodeWithText(mine.text).assertExists()
     }
 
@@ -441,7 +440,7 @@ class ShareTest : Shots() {
         shot("share-root-dhikr", Look.CHARCOAL) { WaqarRoot(router) }
         assertEquals(0, bar())
         val text = items(ShareKind.DHIKR)[1].text
-        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(1)
+        compose.onNodeWithTag("share.texts").performScrollToIndex(1)
         tap(text)
 
         // Another tab and back: the same visit, with the chosen text.

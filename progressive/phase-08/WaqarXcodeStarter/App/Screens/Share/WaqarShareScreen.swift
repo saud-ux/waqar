@@ -3,12 +3,13 @@ import UIKit
 import WaqarPresentationCore
 import WaqarWords
 
-/// «بطاقات للمشاركة» (owner, 2026-12-20/21, D224: design 45 «ب» without the tab bar, as on Android): the kinds,
-/// a strip with every text of the kind in full, the card swiped sideways over the backgrounds of one group,
-/// «ثيمات وقار» / «ثيمات عامة» kept apart with «الخط والشعار» beside them, and the share buttons fixed at the
-/// bottom. «الخط والشعار» takes the place of the lists and the buttons, so the card moves up and stays whole;
-/// «تم» brings them back. The tab bar is hidden here, as on the Umrah page. The last background, font, size and
-/// additions are remembered. A text handed in (any dhikr from the adhkar page) comes first in its strip.
+/// «بطاقات للمشاركة» (owner, 2026-12-23: design 100 «١ مرتّبة», after D224's design 45 «ب»), top to bottom: the
+/// kinds, the card swiped sideways over the backgrounds of one group as large as its room allows, the dots under
+/// it, the strip with every text of the kind in full, «ثيمات وقار» / «ثيمات عامة» kept apart with «الخط والشعار»
+/// beside them, and the share buttons fixed at the bottom. «الخط والشعار» takes the place of the strip, the
+/// switch and the buttons, so the card only grows smaller and stays whole; «تم» brings them back. The tab bar is
+/// hidden here, as on the Umrah page. The last background, font, size and additions are remembered. A text
+/// handed in (any dhikr from the adhkar page) comes first in its strip.
 struct WaqarShareScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
@@ -39,8 +40,6 @@ struct WaqarShareScreen: View {
     /// The direction a drag on the card took in its first 10 points (D171), kept for the whole drag.
     @State private var dragAxis: Axis?
     @State private var dragStart: CGPoint?
-    /// The text was dragged once, so the words that explain it are not needed any more.
-    @State private var dragged = false
     /// The background in the middle of the carousel.
     @State private var centered: String?
     @State private var sheetImage: WaqarSheetImage?
@@ -99,20 +98,15 @@ struct WaqarShareScreen: View {
         VStack(spacing: 0) {
             if let template, let at {
                 let item = list[at]
-                if !tools {
-                    VStack(spacing: 8) {
-                        kinds
-                        if showsRecent && !recentCards.isEmpty { recentStrip } else { textStrip(list, at: at) }
-                    }
+                kinds
                     .padding(.top, 4)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
                 carousel(item: item, chosen: template)
                 if tools {
                     toolsPanel(item: item)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
                     VStack(spacing: 0) {
+                        if showsRecent && !recentCards.isEmpty { recentStrip } else { textStrip(list, at: at) }
                         HStack(spacing: 8) {
                             groupSwitch(template.group)
                             toolsButton
@@ -373,19 +367,21 @@ struct WaqarShareScreen: View {
     // MARK: - The card
 
     /// The backgrounds of the chosen group, swiped sideways; the one in the middle is the chosen one, and its
-    /// text is dragged up or down (D143). The card is as large as its room allows, up to the design's size.
+    /// text is dragged up or down (D143). The card takes all the height of its room, no wider than 72% of the
+    /// page (design 100 «١»); the dots under it say which background of the group it is.
     private func carousel(item: WaqarShareItem, chosen: WaqarShareTemplate) -> some View {
-        GeometryReader { proxy in
-            let hint: CGFloat = tools ? 0 : 24
+        let group = templates.filter { $0.group == chosen.group }
+        return GeometryReader { proxy in
+            let dots: CGFloat = 24
             let above: CGFloat = 8
             let below: CGFloat = 14
-            let cardHeight = max(min(tools ? 394.7 : 412.5, proxy.size.height - hint - above - below), 72)
+            let cardHeight = max(min(proxy.size.height - dots - above - below, proxy.size.width * 0.72 * 16 / 9), 72)
             let cardWidth = cardHeight * 9 / 16
             let edge = max((proxy.size.width - cardWidth) / 2, 0)
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 14) {
-                        ForEach(templates.filter { $0.group == chosen.group }) { option in
+                        ForEach(group) { option in
                             card(option, item: item, width: cardWidth, isChosen: option.id == chosen.id)
                                 .id(option.id)
                                 .scrollTransition(.interactive, axis: .horizontal) { content, phase in
@@ -401,9 +397,8 @@ struct WaqarShareScreen: View {
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: $centered, anchor: .center)
                 .frame(height: cardHeight + above + below)
-                if !tools {
-                    hintRow.frame(height: hint)
-                }
+                dotsRow(group, chosen: chosen)
+                    .frame(height: dots)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -454,7 +449,6 @@ struct WaqarShareScreen: View {
             .onEnded { drag in
                 if dragAxis == .vertical {
                     textShift = WaqarShareCard.clampedShift(textShift + drag.translation.height / height, brand: brand)
-                    dragged = true
                 }
                 liveShift = 0
                 dragAxis = nil
@@ -473,26 +467,38 @@ struct WaqarShareScreen: View {
         }
     }
 
-    /// The words go once the text has been dragged; the way back to the middle is there while it is out of it.
-    private var hintRow: some View {
-        Group {
+    /// One dot for each background of the group, the long one for the card in the middle (design 100 «١»). No
+    /// line of words under the card any more: while the text is out of the middle, the way back to it stands in
+    /// the dots' place, and a swipe to another background brings the dots back.
+    private func dotsRow(_ group: [WaqarShareTemplate], chosen: WaqarShareTemplate) -> some View {
+        let on = group.firstIndex { $0.id == (centered ?? chosen.id) } ?? 0
+        let many = group.count > 24
+        let dot: CGFloat = many ? 4 : 6
+        return ZStack {
             if abs(textShift) > 0.005 {
                 Button(tr("إرجاعه للوسط")) {
                     withAnimation(.easeInOut(duration: 0.2)) { textShift = 0 }
                 }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(P.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 12)
                 .accessibilityIdentifier("share.textCenter")
-            } else {
-                Text(tr("اسحب النص لفوق أو لتحت"))
-                    .font(.footnote)
-                    .foregroundStyle(P.muted)
-                    .opacity(dragged ? 0 : 1)
-                    .animation(.easeOut(duration: 0.4), value: dragged)
+                .transition(.opacity)
+            } else if group.count > 1 {
+                HStack(spacing: many ? 3 : 5) {
+                    ForEach(group.indices, id: \.self) { index in
+                        Capsule()
+                            .fill(index == on ? P.accent : P.muted.opacity(0.35))
+                            .frame(width: index == on ? dot * 8 / 3 : dot, height: dot)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.2), value: on)
+                .accessibilityHidden(true)
+                .transition(.opacity)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
     }
 
