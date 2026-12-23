@@ -51,6 +51,10 @@ class Prefs(context: Context) {
     // Quran and recitations
     val quranMode = string("waqar.quran.mode", "reading")
     val readerFontScale = string("waqar.reader.fontScale", "1.0")
+    /** File 104 ٣: the tajweed colours, on or off (shown only while the panel's `tajweed_button` is true). */
+    val readerTajweed = flag("waqar.reader.tajweed", false)
+    /** Only for the stand-in colours of [com.saudux.waqar.ui.quran.Tajweed]: the pretend download was seen. */
+    val tajweedPlaceholderReady = flag("waqar.reader.tajweed.placeholderReady", false)
     val reciter = string("waqar.recitations.reciter", "yasser_aldossary")
     val lastPlayed = string("waqar.recitations.last", "")
     val favoriteRecitations = string("waqar.recitations.favorites", "")
