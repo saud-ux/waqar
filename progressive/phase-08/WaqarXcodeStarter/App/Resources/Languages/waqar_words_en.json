@@ -1008,8 +1008,8 @@
  "ويدجت الصلاة الإضافي بتصميمه العاجي والداكن، مع تأكيد صليتها؟ مباشرة بعد الأذان.": "The next prayer, with a button to confirm you prayed after the adhan.",
  "ياسر الدوسري": "Yasser Al-Dosari",
  "يبدأ من {} الآية {} · الصفحة {}": "Starts at {} verse {} · Page {}",
- "يبقى على أذان الفجر (نهاية السحور)": "Until the Fajr adhan (end of suhoor)",
- "يبقى على الإفطار": "Until iftar",
+ "تبقى على أذان الفجر": "Until the Fajr adhan",
+ "تبقى على الإفطار": "Until iftar",
  "يتابع القرآن من آخر موضع قراءة محفوظ": "Continues the Quran from your last saved place",
  "يتحدّث موقعك لما تفتح وقار": "Your location updates when you open WAQAR",
  "يتوقف بعد {}": "Stops: {}",
@@ -1319,5 +1319,15 @@
  "العدّ للصلاة القادمة": "Countdown to the next prayer",
  "الصلاة القادمة وكم باقي عليها، وتحتها باقي المواقيت مرتّبة، بألوان مظهر وقار.": "The next prayer and how long is left, then the other times in a tidy list, in Waqar's look.",
  "كم باقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.": "How long until the next prayer in large digits, and the six times in two columns, in Waqar's look.",
- "القادمة": "Next"
+ "القادمة": "Next",
+ "عدّاد الإفطار على شاشة القفل": "Iftar countdown on the Lock Screen",
+ "يطلع في رمضان ويعدّ للإفطار وبعده للفجر.": "Shows in Ramadan, counting down to iftar, then to Fajr.",
+ "ألوان التجويد": "Tajweed colours",
+ "ألوان التجويد شغّالة": "Tajweed colours on",
+ "رجع المصحف العادي": "Back to the plain mushaf",
+ "جارٍ التحميل…": "Downloading…",
+ "اعرضها كلها": "Show them all",
+ "رصّها": "Stack them",
+ "حان الإفطار": "Iftar time",
+ "{} من {} في محفظتك": "{} of {} in your wallet"
 }

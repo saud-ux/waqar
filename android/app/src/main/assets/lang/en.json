@@ -913,9 +913,9 @@
 "يوم عرفة": "Day of Arafah",
 "عيد الأضحى": "Eid al-Adha",
 "وقت السحور": "Suhoor time",
-"يبقى على أذان الفجر (نهاية السحور)": "Until the Fajr adhan (end of suhoor)",
+"تبقى على أذان الفجر": "Until the Fajr adhan",
 "صائم": "Fasting",
-"يبقى على الإفطار": "Until iftar",
+"تبقى على الإفطار": "Until iftar",
 "بعد الإفطار": "After iftar",
 "أم القرى (مكة المكرمة)": "Umm al-Qura (Makkah)",
 "رابطة العالم الإسلامي": "Muslim World League",
@@ -1262,5 +1262,13 @@
 "هذه الصفحة غير متاحة الآن": "This page is not available now",
 "ارجع إلى الصفحة السابقة.": "Go back to the previous page.",
 "بطاقات من أذكار اليوم والليلة": "Cards of daily adhkar",
-"القادمة": "Next"
+"القادمة": "Next",
+"عدّاد الإفطار على شاشة القفل": "Iftar countdown on the Lock Screen",
+"يطلع في رمضان ويعدّ للإفطار وبعده للفجر.": "Shows in Ramadan, counting down to iftar, then to Fajr.",
+"ألوان التجويد": "Tajweed colours",
+"ألوان التجويد شغّالة": "Tajweed colours on",
+"رجع المصحف العادي": "Back to the plain mushaf",
+"جارٍ التحميل…": "Downloading…",
+"اعرضها كلها": "Show them all",
+"رصّها": "Stack them"
 }
