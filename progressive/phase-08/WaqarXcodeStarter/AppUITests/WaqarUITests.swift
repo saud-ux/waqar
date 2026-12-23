@@ -122,8 +122,9 @@ final class WaqarUITests: XCTestCase {
         let quranButton = app.tabBars.buttons["القرآن"]
         XCTAssertTrue(quranButton.waitForExistence(timeout: 10), "native Quran tab on Home")
         quranButton.tap()
-        // The Quran tab opens on the mushaf (D21), which now keeps the native tab bar (D123).
-        XCTAssertTrue(readerControl("reader.hub").exists, "the Quran tab opens on the mushaf")
+        // The Quran tab opens on the mushaf (D21), which now keeps the native tab bar (D123). Its top bar can fade by
+        // itself between two looks, so the mushaf is known by its page line, which stays.
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
         let adhkarTab = app.tabBars.buttons["الأذكار"]
         XCTAssertTrue(adhkarTab.waitForExistence(timeout: 10) && adhkarTab.isHittable,
                       "the mushaf shows the native tab bar (D123)")
