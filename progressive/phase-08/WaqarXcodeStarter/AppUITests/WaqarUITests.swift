@@ -59,6 +59,11 @@ final class WaqarUITests: XCTestCase {
             }
             XCTAssertTrue(button.waitForExistence(timeout: 10), "tab \(title)")
             button.tap()
+            // Right after launch the first tap can land while the app is still settling: tap again until chosen.
+            for _ in 0..<3 where button.exists && !button.isSelected {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+                if !button.isSelected { button.tap() }
+            }
         }
         // Back to Home's first screen if the prayer screen was left open there.
         if title == "الرئيسية", !app.descendants(matching: .any)["home.city"].waitForExistence(timeout: 2) {
@@ -708,8 +713,8 @@ final class WaqarUITests: XCTestCase {
             return false
         }
         if ready(within: 2) { return control }
-        // The bar may be fading out by itself right then, so a tap can land while it goes: try a few times.
-        for _ in 0..<3 {
+        // The bar may be fading out by itself right then, so a tap can land while it goes (and hide it): try a few times.
+        for _ in 0..<6 {
             let head = app.staticTexts["reader.pageLabel"]
             if head.waitForExistence(timeout: 10) {
                 // The middle of the line: a tap at its sides turns the page.
