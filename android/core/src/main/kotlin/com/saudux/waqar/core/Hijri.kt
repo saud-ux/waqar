@@ -90,9 +90,9 @@ object HijriCalendar {
 /** Ramadan from the app's own prayer times and Hijri calendar (D30). No «إمساك» time is made up. */
 object Ramadan {
     enum class Kind(private val arabic: String, private val label: String) {
-        SUHOOR("وقت السحور", "يبقى على أذان الفجر (نهاية السحور)"),
-        FASTING("صائم", "يبقى على الإفطار"),
-        AFTER_IFTAR("بعد الإفطار", "يبقى على أذان الفجر (نهاية السحور)");
+        SUHOOR("وقت السحور", "تبقى على أذان الفجر"),
+        FASTING("صائم", "تبقى على الإفطار"),
+        AFTER_IFTAR("بعد الإفطار", "تبقى على أذان الفجر");
 
         val title get() = tr(arabic)
         val countdownLabel get() = tr(label)
