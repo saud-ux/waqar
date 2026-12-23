@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design 107: the crescent of «حان وقت الإفطار». -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp"
+    android:viewportWidth="22" android:viewportHeight="22">
+    <group android:translateX="11" android:translateY="11" android:rotation="-25">
+        <path android:fillColor="#FFF0C6" android:pathData="M2.6,-10 A10,10 0 1,0 2.6,10 A8,8 0 1,1 2.6,-10Z" />
+    </group>
+</vector>

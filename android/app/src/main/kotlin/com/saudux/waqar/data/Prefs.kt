@@ -43,6 +43,10 @@ class Prefs(context: Context) {
     val lockNotice = flag("waqar.lockNotice.enabled", true)
     /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */
     val lockNoticeHiddenUntil = string("waqar.lockNotice.hiddenUntil", "")
+    /** Design 107: «عدّاد الإفطار على شاشة القفل» in Ramadan; on until the user turns it off. */
+    val ramadanNotice = flag("waqar.ramadanNotice.enabled", true)
+    /** Swiped away: it comes back at this moment, the end of the stretch it was counting (epoch milliseconds, or empty). */
+    val ramadanNoticeHiddenUntil = string("waqar.ramadanNotice.hiddenUntil", "")
     /** «ليس الآن» under the travel card (D233); a tap on the card asks again. */
     val backgroundLocationDeclined = flag("waqar.location.background.declined", false)
     /** D237: an automatic place was found once, so the radar map is not shown again. */

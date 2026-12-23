@@ -46,6 +46,7 @@ class AdhanSoundsTest : Shots() {
 
     @Before fun serve() {
         app.prefs.lockNotice.value = false
+        app.prefs.ramadanNotice.value = false
         RemoteConfig.fetch = { _, _ -> rows?.encodeToByteArray() }
         AdhanSounds.fetch = { url, key ->
             assertNull("a public file: no key", key)

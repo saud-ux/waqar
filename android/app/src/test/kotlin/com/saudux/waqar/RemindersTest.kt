@@ -68,7 +68,11 @@ class RemindersTest : Shots() {
     private val session get() = app.session
 
     /** The lock screen's own notice and its alarm (D235) have their tests in LockScreenTest; here they would only be counted. */
-    @Before fun withoutTheLockNotice() { app.prefs.lockNotice.value = false }
+    @Before fun withoutTheLockNotice() {
+        app.prefs.lockNotice.value = false
+        // Design 107: nor the Ramadan countdown, when the tests run in Ramadan.
+        app.prefs.ramadanNotice.value = false
+    }
     private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val notices get() = shadowOf(app.getSystemService(NotificationManager::class.java))
     private val every = setOf(NoticeKind.BEFORE_PRAYER, NoticeKind.ADHAN, NoticeKind.IQAMA, NoticeKind.MORNING_ADHKAR, NoticeKind.EVENING_ADHKAR,
