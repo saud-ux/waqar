@@ -94,6 +94,8 @@
         <receiver android:name=".widget.WidgetClock" android:exported="false" />
         <!-- D235: the next prayer on the lock screen, and the «أذكار وقار» tile with its tasbih. -->
         <receiver android:name=".notify.LockNoticeClock" android:exported="false" />
+        <!-- Design 107: the Ramadan countdown on the lock screen. -->
+        <receiver android:name=".notify.RamadanNoticeClock" android:exported="false" />
         <service
             android:name=".quick.AdhkarTile"
             android:exported="true"

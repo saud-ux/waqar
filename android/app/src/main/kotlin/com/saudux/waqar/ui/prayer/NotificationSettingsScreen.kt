@@ -82,6 +82,7 @@ import com.saudux.waqar.core.PlannedNotice
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.notify.LockNotice
+import com.saudux.waqar.notify.RamadanNotice
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.LocalRouter
@@ -167,6 +168,7 @@ fun NotificationSettingsScreen() {
         }
         CustomReminderRows(night)
         LockNoticeRow(night)
+        RamadanNoticeRow(night)
     })
     editing?.let { kind -> KindSheet(kind) { editing = null } }
 }
@@ -350,6 +352,57 @@ private fun LockNoticeRow(night: Boolean) {
         Column(Modifier.weight(1f)) {
             Text(tr("الصلاة الجاية على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
             Text(if (allowed) tr("إشعار ثابت بدون صوت، فيه الوقت الباقي") else tr("يحتاج إذن الإشعارات"),
+                style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
+        }
+        Switch(on, null, colors = SwitchDefaults.colors(
+            checkedThumbColor = Color.White, checkedTrackColor = SettingsSky.gold(night), checkedBorderColor = Color.Transparent,
+            uncheckedThumbColor = SettingsSky.ink(night).copy(alpha = 0.55f), uncheckedTrackColor = Color.Transparent,
+            uncheckedBorderColor = SettingsSky.ink(night).copy(alpha = 0.35f),
+        ))
+    }
+}
+
+/**
+ * Design 107: «عدّاد الإفطار على شاشة القفل», the Ramadan countdown on the lock screen, on until it is turned off here.
+ * Like the next prayer's row, without Android's permission the switch stays off and asks for it, or opens the phone's page.
+ */
+@Composable
+private fun RamadanNoticeRow(night: Boolean) {
+    val context = LocalContext.current
+    val app = context.waqar
+    // Read so the row redraws when the app comes back from the phone's settings.
+    app.session.notificationsAllowed
+    val allowed = LockNotice.isAllowed(context)
+    val on = app.prefs.ramadanNotice.value && allowed
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.prefs.askedForNotifications.value = true
+        app.session.refreshWhenOpened()
+    }
+    val shape = RoundedCornerShape(20.dp)
+    val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
+    Row(
+        Modifier.padding(top = 8.dp).fillMaxWidth().then(if (night) Modifier else Modifier.shadow(3.dp, shape)).clip(shape).background(fill)
+            .toggleable(on, role = Role.Switch) { want ->
+                when {
+                    !want -> RamadanNotice.turnOff(context)
+                    allowed -> RamadanNotice.turnOn(context)
+                    Build.VERSION.SDK_INT >= 33 && !app.prefs.askedForNotifications.value -> {
+                        app.prefs.ramadanNotice.value = true
+                        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    else -> {
+                        app.prefs.ramadanNotice.value = true
+                        context.openSettings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                    }
+                }
+            }
+            .testTag("notifications.ramadanNotice").heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.DarkMode, null, Modifier.size(22.dp), tint = SettingsSky.gold(night))
+        Column(Modifier.weight(1f)) {
+            Text(tr("عدّاد الإفطار على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+            Text(if (allowed) tr("يطلع في رمضان ويعدّ للإفطار وبعده للفجر.") else tr("يحتاج إذن الإشعارات"),
                 style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
         }
         Switch(on, null, colors = SwitchDefaults.colors(

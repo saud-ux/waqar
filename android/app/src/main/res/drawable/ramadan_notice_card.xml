@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design 107: the dark navy card of the Ramadan countdown, so its gold and cream read in either look of the phone. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0B1129" />
+    <corners android:radius="18dp" />
+</shape>

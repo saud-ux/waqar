@@ -49,6 +49,7 @@ import com.saudux.waqar.notify.AdhanOption
 import com.saudux.waqar.notify.AdhanSound
 import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.notify.NoticeScheduler
+import com.saudux.waqar.notify.RamadanNotice
 import com.saudux.waqar.widget.Widgets
 import java.time.Duration
 import java.time.Instant
@@ -224,6 +225,8 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         followTravel()
         // D235: a permission given or taken back shows or removes the lock screen's notice.
         LockNotice.refresh(context)
+        // Design 107: and the Ramadan countdown.
+        RamadanNotice.refresh(context)
     }
 
     /** D233: Android's own updates while travelling, only in automatic mode and with «السماح طوال الوقت». */
@@ -619,6 +622,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         if (old?.copy(savedAt = 0) != snapshot.copy(savedAt = 0)) prefs.widgetSnapshot.value = snapshot.toJson()
         Widgets.refresh(context)
         LockNotice.refresh(context)
+        RamadanNotice.refresh(context)
     }
 
     private companion object {
