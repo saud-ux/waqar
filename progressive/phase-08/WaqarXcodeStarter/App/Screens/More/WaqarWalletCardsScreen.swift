@@ -3,21 +3,40 @@ import SwiftUI
 import WaqarPresentationCore
 import WaqarWords
 
-/// D225, design «و · بطاقة كبيرة والباقي تحتها» (owner, 2026-12-21); D187 otherwise unchanged. The
-/// card for this moment is large at the top (the same windows as D185), with «أضف هذي» under it, or
-/// «في محفظتك» once Wallet holds it. The six others are coloured squares two by two under it, each
-/// with its symbol, a «+» (a tick once it is in Wallet), its name and when it is said. A tap on a
-/// square makes it the large card, and the large one takes the square's place. At the foot, how many
-/// are left and Apple's «Add to Apple Wallet» button for them, or «افتح المحفظة» once all seven are in.
+/// Design ب٢ «الرزمة المحسّنة» (file 100, owner, 2026-12-23), in the place of D225 «و»; D187 otherwise
+/// unchanged. At the top, a chip with how many cards Wallet holds. The other cards are a tight pile of
+/// strips, each with its symbol, its name, when it is said, and a tick once Wallet holds it or a «+» that
+/// adds it at once. Under the pile, in the same stack, the open card is whole: its picture, when it is said,
+/// and Apple's «Add to Apple Wallet» button, or «في محفظتك» once Wallet holds it. The first open card is the
+/// one for this moment (the same windows as D185). A tap on a strip lifts it a little, moves it down and
+/// opens it, while the open card joins the pile; the page scrolls to it, and its picture shows once it has
+/// landed. Under the stack, «اعرضها كلها» lays them all out whole and «رصّها» stacks them again; then the
+/// ones Wallet does not hold yet, added at once.
 struct WaqarWalletCardsScreen: View {
     private typealias P = WaqarHorizonPalette
     private static let ok = Color(light: 0x0A5D4D, dark: 0x8FD0AE)
+    private static let chipFill = Color(light: 0xE6EFE8, dark: 0x1D2C25)
+    /// A strip's height in the pile, and how far each one sits under the one before it.
+    private static let peek: CGFloat = 66
+    private static let step: CGFloat = 54
+    /// Under the open card's picture: when it is said, and its button.
+    private static let footHeight: CGFloat = 100
+    /// Between the cards when they are all laid out.
+    private static let gap: CGFloat = 14
+    private static let topID = "wallet.top"
+    private static let openID = "wallet.openMark"
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var big: String
-    @State private var squares: [String]
-    /// The large card that has just stepped down: it passes over the other squares on its way.
-    @State private var leaving: String?
+    @State private var open: String
+    /// «اعرضها كلها»: every card whole, one under the other.
+    @State private var spread = false
+    /// The strip just tapped: a little larger for a moment before it moves.
+    @State private var lifting: String?
+    /// The card on its way down: its picture shows once it has landed.
+    @State private var arriving: String?
+    /// Counts the taps, so a late step of an earlier tap does nothing.
+    @State private var taps = 0
+    @State private var scrollRequest = 0
     @State private var width: CGFloat = 0
     @State private var pictures: [String: UIImage] = [:]
     @State private var inWallet: Set<String> = []
@@ -30,22 +49,34 @@ struct WaqarWalletCardsScreen: View {
         let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
         let suggestion = WaqarWalletPasses.suggestion(for: WaqarLockAdhkar.section(snapshot: snapshot, at: Date()))
         let ids = WaqarPanel.shared.config.walletCards.map(\.id)
-        let first = ids.contains(suggestion.card.id) ? suggestion.card.id : ids.first ?? suggestion.card.id
-        _big = State(initialValue: first)
-        _squares = State(initialValue: ids.filter { $0 != first })
+        _open = State(initialValue: ids.contains(suggestion.card.id) ? suggestion.card.id : ids.first ?? suggestion.card.id)
     }
 
     private var list: [WaqarWalletCard] { panel.config.walletCards }
-    private func listed(_ id: String) -> WaqarWalletCard? { list.first { $0.id == id } }
 
     var body: some View {
-        ScrollView {
-            cards
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    chip
+                        .id(Self.topID)
+                        .padding(.bottom, 12)
+                    stack
+                    spreadButton
+                        .padding(.top, 16)
+                    rest
+                        .padding(.top, 8)
+                }
                 .padding(.horizontal, 16)
                 .padding(.top, 6)
-                .padding(.bottom, 14)
+                .padding(.bottom, 24)
+            }
+            .onChange(of: scrollRequest) { _, _ in
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.5)) {
+                    proxy.scrollTo(openMark > 0 ? Self.openID : Self.topID, anchor: .top)
+                }
+            }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { foot }
         .background(P.page.ignoresSafeArea())
         .navigationTitle(tr("بطاقات المحفظة"))
         .navigationBarTitleDisplayMode(.inline)
@@ -65,47 +96,66 @@ struct WaqarWalletCardsScreen: View {
 
     // MARK: - Parts
 
-    /// Laid out left to right, as in the design, so the offsets mean the same in every language; the
-    /// first square is on the reading side, and every card's own content follows the app's direction.
-    private var cards: some View {
-        let w = max(width, 1), bigHeight = w * 452 / 720, squareWidth = (w - 10) / 2, top = bigHeight + 32
-        let rightToLeft = LayoutDirection.waqar == .rightToLeft
-        let rows = (squares.count + 1) / 2
-        return ZStack(alignment: .topLeading) {
-            ForEach(list) { card in
-                let slot = squares.firstIndex(of: card.id)
-                let isBig = card.id == big
-                let firstColumn = (slot ?? 0) % 2 == 0
-                let x: CGFloat = isBig || firstColumn != rightToLeft ? 0 : squareWidth + 10
-                let y: CGFloat = isBig ? 0 : top + CGFloat((slot ?? 0) / 2) * 98
-                let size: CGSize = isBig ? CGSize(width: w, height: bigHeight) : CGSize(width: squareWidth, height: 88)
-                let label: String = card.shownName + (inWallet.contains(card.id) ? tr("، في محفظتك") : "")
-                face(card, isBig: isBig, size: size)
-                    .environment(\.layoutDirection, .waqar)
-                    .offset(x: x, y: y)
-                    .zIndex(isBig ? 5 : card.id == leaving ? 4 : 1)
-                    .onTapGesture { swap(card.id) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(label)
-                    .accessibilityAddTraits(isBig ? [] : .isButton)
-                    .accessibilityHint(isBig ? "" : tr("تكبر البطاقة"))
-                    .accessibilityActions {
-                        if !isBig && !inWallet.contains(card.id) {
-                            Button(tr("أضف {} إلى Apple Wallet", card.shownName)) { add(id: card.id, cards: [card]) }
-                        }
-                    }
-                    .accessibilityIdentifier("wallet.card.\(card.id)")
+    /// «N من 7 في محفظتك».
+    private var chip: some View {
+        let held = list.filter { inWallet.contains($0.id) }.count
+        return HStack(spacing: 6) {
+            Circle().fill(Self.ok).frame(width: 7, height: 7)
+            Text(list.count == 7 ? tr("{} من 7 في محفظتك", held) : tr("{} من {} في محفظتك", held, list.count))
+        }
+        .font(.footnote.weight(.bold))
+        .foregroundStyle(Self.ok)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 30)
+        .background(Capsule().fill(Self.chipFill))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("wallet.count")
+    }
+
+    private struct Place {
+        let y: CGFloat
+        let height: CGFloat
+        let whole: Bool
+        let z: Double
+    }
+
+    /// The pile in the panel's order, then the open card under it; or all of them whole when spread.
+    private func places(full: CGFloat) -> [String: Place] {
+        let order = list.filter { $0.id != open } + list.filter { $0.id == open }
+        var out: [String: Place] = [:]
+        var y: CGFloat = 0
+        for (index, card) in order.enumerated() {
+            let isOpen = card.id == open
+            let whole = spread || isOpen
+            out[card.id] = Place(y: y, height: whole ? full : Self.peek, whole: whole, z: isOpen ? 20 : Double(index))
+            y += spread ? full + Self.gap : isOpen ? full : Self.step
+        }
+        return out
+    }
+
+    /// Where the page scrolls to after a tap: a little of the pile above the open card.
+    private var openMark: CGFloat { CGFloat(max(list.count - 1, 0)) * Self.step - 150 }
+
+    private var stack: some View {
+        let w = max(width, 1), pictureHeight = w * 452 / 720
+        let placed = places(full: pictureHeight + Self.footHeight)
+        let total = placed.values.map { $0.y + $0.height }.max() ?? 0
+        return ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: max(openMark, 0))
+                Color.clear.frame(height: 1).id(Self.openID)
             }
-            if let card = listed(big) {
-                pill(card)
-                    .environment(\.layoutDirection, .waqar)
-                    .frame(width: w)
-                    .offset(y: bigHeight - 11)
-                    .zIndex(6)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            ForEach(list) { card in
+                if let place = placed[card.id] {
+                    stackCard(card, place: place, width: w, pictureHeight: pictureHeight)
+                        .offset(y: place.y)
+                        .zIndex(place.z)
+                }
             }
         }
-        .environment(\.layoutDirection, .leftToRight)
-        .frame(maxWidth: .infinity, minHeight: top + CGFloat(max(rows - 1, 0)) * 98 + (rows > 0 ? 88 : 0), alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: total, maxHeight: total, alignment: .top)
         .background(GeometryReader { geometry in
             Color.clear
                 .onAppear { width = geometry.size.width }
@@ -113,74 +163,109 @@ struct WaqarWalletCardsScreen: View {
         })
     }
 
-    /// The large card shows its picture; a square shows its own small face over it, and the two
-    /// cross-fade while the card grows or shrinks.
-    private func face(_ card: WaqarWalletCard, isBig: Bool, size: CGSize) -> some View {
-        let shape = RoundedRectangle(cornerRadius: isBig ? size.width * 0.07 : 18, style: .continuous)
-        return ZStack(alignment: .topLeading) {
-            Color(hex: card.color)
-            if let picture = pictures[card.id] {
+    /// One card: its strip or picture on top, and under it when it is said and its button, which show only
+    /// when the card is whole. A soft shine on it, and a shadow over the strip above it.
+    private func stackCard(_ card: WaqarWalletCard, place: Place, width: CGFloat, pictureHeight: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: width * 0.07, style: .continuous)
+        let isFront = card.id == open && !spread
+        let showBody = place.whole && arriving != card.id
+        let has = inWallet.contains(card.id)
+        return VStack(spacing: 0) {
+            face(card, whole: place.whole, showBody: showBody, width: width, height: pictureHeight)
+                // In the pile only the strip's own room answers a tap and VoiceOver.
+                .frame(width: width, height: place.whole ? pictureHeight : Self.peek, alignment: .top)
+                .clipped()
+                .contentShape(Rectangle())
+                .onTapGesture { pick(card.id) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(card.shownName + (has ? tr("، في محفظتك") : ""))
+                .accessibilityAddTraits(isFront ? [] : .isButton)
+                .accessibilityHint(isFront ? "" : tr("تفتح البطاقة"))
+                .accessibilityActions {
+                    if !place.whole && !has {
+                        Button(tr("أضف {} إلى Apple Wallet", card.shownName)) { add(id: card.id, cards: [card]) }
+                    }
+                }
+                .accessibilityIdentifier("wallet.card.\(card.id)")
+            foot(card)
+                .frame(width: width, height: Self.footHeight, alignment: .top)
+                .opacity(showBody ? 1 : 0)
+                .allowsHitTesting(place.whole)
+                .accessibilityHidden(!place.whole)
+        }
+        .frame(width: width, height: place.height, alignment: .top)
+        .background(LinearGradient(
+            stops: [.init(color: Color.white.opacity(0.17), location: 0), .init(color: Color.white.opacity(0), location: 0.38)],
+            startPoint: .top, endPoint: .bottom))
+        .background(Color(hex: card.color))
+        .clipShape(shape)
+        .background {
+            ZStack {
+                // Over the strip above it, so the pile reads as stacked.
+                shape.fill(Color(hex: card.color))
+                    .shadow(color: Color.black.opacity(place.whole && !isFront ? 0 : 0.3), radius: 8, y: -4)
+                shape.fill(Color(hex: card.color))
+                    .shadow(color: Color(hex: 0x32230F).opacity(isFront ? 0.32 : place.whole ? 0.26 : 0.22),
+                            radius: isFront ? 18 : place.whole ? 15 : 9, y: isFront ? 14 : place.whole ? 12 : 6)
+            }
+        }
+        .scaleEffect(lifting == card.id ? 1.025 : 1)
+    }
+
+    /// The strip; once the card is whole, its picture over it (the strip stays when there is no picture).
+    private func face(_ card: WaqarWalletCard, whole: Bool, showBody: Bool, width: CGFloat, height: CGFloat) -> some View {
+        let picture = pictures[card.id]
+        return ZStack(alignment: .top) {
+            strip(card, mark: !whole)
+                .opacity(picture != nil && showBody ? 0 : 1)
+            if let picture {
                 Image(uiImage: picture)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: size.width, height: size.height, alignment: .top)
+                    .frame(width: width, height: height, alignment: .top)
                     // Some pictures have a few pixels left ivory at an edge; a small zoom hides them.
                     .scaleEffect(1.02, anchor: .top)
-                    .opacity(isBig ? 1 : 0)
-            } else {
-                Text(card.shownName)
-                    .font(.headline)
-                    .foregroundStyle(Color.white.opacity(0.85))
-                    .padding(18)
-                    .opacity(isBig ? 1 : 0)
+                    .opacity(showBody ? 1 : 0)
             }
-            square(card)
-                .opacity(isBig ? 0 : 1)
-                .allowsHitTesting(!isBig)
         }
-        .frame(width: size.width, height: size.height)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(Color.white.opacity(isBig ? 0 : 0.1), lineWidth: 1))
-        .shadow(color: Color(hex: 0x32230F).opacity(isBig ? 0.26 : 0.2), radius: isBig ? 15 : 8, y: isBig ? 14 : 5)
-        .contentShape(shape)
     }
 
-    private func square(_ card: WaqarWalletCard) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 0) {
-                WaqarWalletSymbol(id: card.id)
-                    .frame(width: 23, height: 23)
-                Spacer(minLength: 0)
-                mark(card)
+    private func strip(_ card: WaqarWalletCard, mark showMark: Bool) -> some View {
+        HStack(spacing: 9) {
+            WaqarWalletSymbol(id: card.id)
+                .frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(card.shownName)
+                    .font(.callout.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(card.shownWhen)
+                    .font(.caption)
+                    .opacity(0.78)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            Spacer(minLength: 0)
-            Text(card.shownName)
-                .font(.callout.weight(.bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(card.shownWhen)
-                .font(.footnote)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            mark(card)
+                .opacity(showMark ? 1 : 0)
+                .allowsHitTesting(showMark)
         }
         .foregroundStyle(.white)
-        .padding(.leading, 13)
-        .padding(.trailing, 11)
-        .padding(.top, 11)
-        .padding(.bottom, 9)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color(hex: card.color))
+        .padding(.leading, 18)
+        .padding(.trailing, 14)
+        .padding(.top, 10)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    /// «+» adds the card to Wallet; once it is there, a white tick, and a tap on it makes the card
-    /// large like a tap anywhere else on the square.
+    /// «+» adds the card to Wallet at once; once it is there, a white tick, and a tap on it opens the card
+    /// like a tap anywhere else on the strip.
     @ViewBuilder
     private func mark(_ card: WaqarWalletCard) -> some View {
         if inWallet.contains(card.id) {
             Image(systemName: "checkmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Color(hex: card.color))
-                .frame(width: 27, height: 27)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color(hex: 0x0A5D4D))
+                .frame(width: 32, height: 32)
                 .background(Circle().fill(Color.white))
         } else {
             Button { add(id: card.id, cards: [card]) } label: {
@@ -188,72 +273,93 @@ struct WaqarWalletCardsScreen: View {
                     if loading == card.id {
                         ProgressView().tint(.white).controlSize(.small)
                     } else {
-                        Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 1.8)
-                        Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+                        Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1.6)
+                        Image(systemName: "plus").font(.system(size: 14, weight: .bold))
                     }
                 }
-                .frame(width: 27, height: 27)
-                // A 43-point target that takes only the circle's room.
-                .padding(8)
+                .frame(width: 32, height: 32)
+                // A 46-point target that takes only the circle's room.
+                .padding(7)
                 .contentShape(Rectangle())
-                .padding(-8)
+                .padding(-7)
             }
             .buttonStyle(.plain)
             .disabled(loading != nil)
         }
     }
 
-    /// Under the large card: «أضف هذي», or «في محفظتك», which opens the card in Wallet.
-    private func pill(_ card: WaqarWalletCard) -> some View {
-        let has = inWallet.contains(card.id)
-        return Button {
-            if has { openInWallet(card) } else { add(id: card.id, cards: [card]) }
-        } label: {
-            HStack(spacing: 6) {
-                if loading == card.id {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Image(systemName: has ? "checkmark" : "plus").font(.system(size: 13, weight: .bold))
+    /// Under the open card's picture: when it is said, and Apple's button, or «في محفظتك», which opens the
+    /// card in Wallet.
+    private func foot(_ card: WaqarWalletCard) -> some View {
+        VStack(spacing: 12) {
+            Text(card.shownWhen)
+                .font(.footnote)
+                .foregroundStyle(Color.white.opacity(0.78))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 18)
+            action(card)
+        }
+        .padding(.top, 4)
+    }
+
+    @ViewBuilder
+    private func action(_ card: WaqarWalletCard) -> some View {
+        if inWallet.contains(card.id) {
+            Button { openInWallet(card) } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold))
+                    Text(tr("في محفظتك"))
                 }
-                Text(has ? tr("في محفظتك") : tr("أضف هذي"))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Self.ok)
+                .padding(.horizontal, 20)
+                .frame(height: 46)
+                .background(Capsule().fill(P.card))
+                .shadow(color: Color(hex: 0x281E0A).opacity(0.2), radius: 6, y: 3)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(card.shownName + tr("، في محفظتك"))
+            .accessibilityHint(tr("تفتح البطاقة في المحفظة"))
+            .accessibilityIdentifier("wallet.pill")
+        } else {
+            addButton(id: card.id, cards: [card])
+                .frame(maxWidth: 280)
+                .frame(height: 48)
+                .padding(.horizontal, 18)
+                .accessibilityLabel(tr("أضف {} إلى Apple Wallet", card.shownName))
+                .accessibilityIdentifier("wallet.add")
+        }
+    }
+
+    /// «اعرضها كلها» / «رصّها».
+    private var spreadButton: some View {
+        Button { toggleSpread() } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .bold))
+                    .rotationEffect(.degrees(spread ? 180 : 0))
+                Text(spread ? tr("رصّها") : tr("اعرضها كلها"))
             }
             .font(.subheadline.weight(.bold))
-            .foregroundStyle(has ? Self.ok : P.ink)
-            .padding(.horizontal, 14)
-            .frame(height: 32)
-            .background(Capsule().fill(P.card))
-            .shadow(color: Color(hex: 0x281E0A).opacity(0.25), radius: 6, y: 3)
-            .frame(height: 44)
+            .foregroundStyle(P.accent)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(loading != nil)
-        .accessibilityLabel(has ? card.shownName + tr("، في محفظتك") : tr("أضف {} إلى Apple Wallet", card.shownName))
-        .accessibilityHint(has ? tr("تفتح البطاقة في المحفظة") : "")
-        .accessibilityIdentifier("wallet.pill")
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("wallet.spread")
     }
 
-    private var foot: some View {
+    /// The cards Wallet does not hold yet, added at once with Apple's button.
+    @ViewBuilder
+    private var rest: some View {
         let missing = list.filter { !inWallet.contains($0.id) }
-        return VStack(spacing: 0) {
-            if missing.isEmpty {
-                Label(list.count == 7 ? tr("البطاقات السبع في محفظتك") : tr("البطاقات كلها في محفظتك"), systemImage: "checkmark")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Self.ok)
-                    .frame(maxWidth: .infinity, minHeight: 30)
-                Button {
-                    if let card = listed(big) { openInWallet(card) }
-                } label: {
-                    Text(tr("افتح المحفظة"))
-                        .font(.callout.weight(.bold))
-                        .foregroundStyle(P.ink)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(P.card))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(P.ink.opacity(0.12), lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("wallet.openWallet")
-            } else {
+        if !missing.isEmpty {
+            VStack(spacing: 6) {
                 Text(Self.missingLine(missing.count))
                     .font(.subheadline)
                     .foregroundStyle(P.muted)
@@ -265,10 +371,6 @@ struct WaqarWalletCardsScreen: View {
                     .accessibilityIdentifier("wallet.addAll")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
-        .background(P.page)
     }
 
     /// The line above the button: how many cards are not in Wallet yet.
@@ -290,20 +392,53 @@ struct WaqarWalletCardsScreen: View {
 
     // MARK: - Actions
 
-    /// D243: the panel's list changed while the page is open: the large card stays if it is still listed.
+    /// D243: the panel's list changed while the page is open: the open card stays if it is still listed.
     private func arrange(_ ids: [String]) {
-        if !ids.contains(big), let first = ids.first { big = first }
-        squares = ids.filter { $0 != big }
+        if !ids.contains(open), let first = ids.first { open = first }
     }
 
-    /// A square changes places with the large card; the large card itself does nothing.
-    private func swap(_ id: String) {
-        guard let slot = squares.firstIndex(of: id) else { return }
-        withAnimation(reduceMotion ? nil : .timingCurve(0.2, 0.8, 0.2, 1, duration: 0.45)) {
-            leaving = big
-            squares[slot] = big
-            big = id
+    private static let glide = Animation.timingCurve(0.32, 0.9, 0.3, 1, duration: 0.62)
+
+    /// A strip lifts a little, moves down under the pile and opens; the open card joins the pile. When all
+    /// are spread, a tap on any card stacks them again with that one open. The open card itself does nothing.
+    private func pick(_ id: String) {
+        guard spread || id != open else { return }
+        taps += 1
+        let tap = taps, fromPile = !spread
+        guard !reduceMotion else {
+            open = id
+            spread = false
+            scrollRequest += 1
+            return
         }
+        Task { @MainActor in
+            if fromPile {
+                withAnimation(.easeOut(duration: 0.14)) { lifting = id }
+                try? await Task.sleep(for: .milliseconds(140))
+                guard tap == taps else { return }
+                arriving = id
+            }
+            withAnimation(Self.glide) {
+                lifting = nil
+                open = id
+                spread = false
+            }
+            try? await Task.sleep(for: .milliseconds(80))
+            guard tap == taps else { return }
+            scrollRequest += 1
+            try? await Task.sleep(for: .milliseconds(480))
+            guard tap == taps else { return }
+            withAnimation(.easeOut(duration: 0.35)) { arriving = nil }
+        }
+    }
+
+    private func toggleSpread() {
+        taps += 1
+        lifting = nil
+        arriving = nil
+        let stacking = spread
+        withAnimation(reduceMotion ? nil : Self.glide) { spread.toggle() }
+        if stacking { scrollRequest += 1 }
     }
 
     private func add(id: String, cards: [WaqarWalletCard]) {
