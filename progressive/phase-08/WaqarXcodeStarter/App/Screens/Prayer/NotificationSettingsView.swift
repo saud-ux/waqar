@@ -283,6 +283,8 @@ private struct NoticeKindSettings: View {
     let kind: WaqarNoticeKind
     let openIqama: () -> Void
     let openSound: () -> Void
+    /// Design 107: «عدّاد الإفطار على شاشة القفل», on until turned off (`WaqarRamadanActivity`).
+    @AppStorage(WaqarRamadanLockCountdown.key) private var ramadanCountdown = true
 
     private var zone: TimeZone { session.currentTimeZone }
 
@@ -368,6 +370,14 @@ private struct NoticeKindSettings: View {
                         }
                     } footer: {
                         Text(tr("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه."))
+                    }
+                    // Design 107: the Ramadan countdown on the Lock Screen and in the Dynamic Island.
+                    Section {
+                        Toggle(tr("عدّاد الإفطار على شاشة القفل"), isOn: $ramadanCountdown)
+                            .accessibilityIdentifier("ramadan.lockCountdown")
+                            .onChange(of: ramadanCountdown) { _, _ in WaqarRamadanActivity.shared.follow(session, opened: true) }
+                    } footer: {
+                        Text(tr("يطلع في رمضان ويعدّ للإفطار وبعده للفجر."))
                     }
                 default:
                     EmptyView()

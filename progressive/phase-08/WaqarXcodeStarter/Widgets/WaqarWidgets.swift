@@ -286,6 +286,8 @@ struct WaqarWidgetBundle: WidgetBundle {
         AdhkarCounterWidget()
         ListeningWidget()
         WaqarUmrahLiveActivity()
+        // Design 107 ٣ «الرقم الكبير»: the Ramadan countdown on the Lock Screen and in the Dynamic Island.
+        WaqarRamadanLiveActivity()
         // D243: one NEW kind, «من وقار» (WaqarPanelWidget.swift), drawn from the control panel.
         PanelWidget()
         if #available(iOS 18.0, *) {

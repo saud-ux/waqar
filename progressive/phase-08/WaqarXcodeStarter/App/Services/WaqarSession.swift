@@ -216,6 +216,8 @@ final class WaqarSession: ObservableObject {
             driver.refreshOnAppOpen()
         }
         Task { await refreshNotificationAuthorization() }
+        // Design 107: the Ramadan countdown on the Lock Screen, started again for a fresh eight hours.
+        WaqarRamadanActivity.shared.follow(self, opened: true)
     }
 
     // MARK: - Location choices (only after the user's tap)
@@ -1003,6 +1005,8 @@ final class WaqarSession: ObservableObject {
                                                             verifiedQuranCorpus: verseText(WaqarVerseKey(surah: 1, ayah: 1)) != nil))
         // D185: whenever the app republishes, the Lock Screen adhkar control asks for its symbol again.
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: "waqar.control.adhkar") }
+        // Design 107: the Ramadan countdown follows each prayer time while the app runs.
+        WaqarRamadanActivity.shared.follow(self)
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot
