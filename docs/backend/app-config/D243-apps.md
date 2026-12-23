@@ -34,6 +34,12 @@ New switches, missing = on, only false turns off: "umrah" (More row), "ramadan" 
 "wallet_cards" (More row), "dhikr_share" (the share-a-dhikr-by-message button), "feedback" (the feedback card in
 More), "recitations" (the listening side of the Quran tab; the mushaf stays). The three D240 names keep working.
 
+### tajweed_button (file 104 ٣)
+A row of its own, `true` or `false`; unlike `features`, missing (or anything but a JSON `true`) = hidden. `true`
+shows the small coloured-dots button beside the bookmark in the mushaf's top bar. The tajweed colours are not in the
+app yet (source not chosen), so for now the button only turns its own state on and off with its toasts; the page is
+unchanged. iPhone `WaqarTajweed.isOffered`, Android `Tajweed.isOffered`.
+
 ### more_rows
 `[{"id","title"?,"subtitle"?,"hidden"?}]` in order. Ids: "prayer_times", "location", "notifications",
 "adhan_sound", "ramadan", "umrah", "share_cards", "wallet_cards", "language", "appearance",

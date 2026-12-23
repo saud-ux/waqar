@@ -67,6 +67,15 @@ struct QuranReaderView: View {
     /// The number going back to its place after a turn.
     @State private var numberTask: Task<Void, Never>?
     @AppStorage("waqar.reader.fontScale") private var fontScale = 1.0
+    /// File 104 ٣: the tajweed button shows only when the panel's `tajweed_button` is true; the person's choice
+    /// is kept, and the colours draw only while the button shows.
+    @ObservedObject private var panel = WaqarPanel.shared
+    @AppStorage(WaqarTajweed.storageKey) private var tajweedChosen = false
+    /// The ring round the button the first time, 0 to 1.
+    @State private var tajweedProgress: Double?
+    @State private var tajweedToast: String?
+    /// Each toast hides only itself: a quick second tap keeps the new one up for its own moment.
+    @State private var tajweedToasts = 0
 
     private static let paper = Color(hex: 0xFBF6E9)
     private static let paperEdge = Color(hex: 0xE3D2A6)
@@ -90,6 +99,9 @@ struct QuranReaderView: View {
         _scrub = State(initialValue: Double(clamped))
         _focus = State(initialValue: focus)
     }
+
+    private var tajweedOffered: Bool { WaqarTajweed.isOffered(panel.config) }
+    private var tajweedShows: Bool { tajweedOffered && tajweedChosen }
 
     /// A screen reader cannot look for hidden buttons.
     private var areControlsShown: Bool { showsControls || isVoiceOverOn || UIAccessibility.isSwitchControlRunning }
@@ -194,6 +206,7 @@ struct QuranReaderView: View {
             // A pull at the edge turns the page too.
             .simultaneousGesture(pagePull(width: size.width, pages: pages))
             controls
+            tajweedMessage
             verseTools(size: size)
         }
         .frame(width: size.width, height: size.height)
@@ -211,6 +224,14 @@ struct QuranReaderView: View {
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
+        }
+        // HOOK: the tajweed colours go over the page here; nothing is drawn yet.
+        .overlay {
+            if tajweedShows {
+                WaqarTajweedLayer(leaf: shown)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(width: pages.width, height: pages.height)
         .onAppear {
@@ -539,6 +560,10 @@ struct QuranReaderView: View {
             }
             .accessibilityLabel(isMarked ? tr("إزالة العلامة المرجعية من هذه الصفحة") : tr("إضافة علامة مرجعية لهذه الصفحة"))
             .accessibilityIdentifier("reader.bookmarkPage")
+            if tajweedOffered {
+                WaqarTajweedButton(isOn: tajweedShows, progress: tajweedProgress) { toggleTajweed() }
+                    .accessibilityIdentifier("reader.tajweed")
+            }
         }
         .buttonStyle(.plain)
         .foregroundStyle(Self.forest)
@@ -548,6 +573,59 @@ struct QuranReaderView: View {
         // The page fades out under the bar.
         .background(LinearGradient(stops: [.init(color: Self.paper, location: 0.72), .init(color: Self.paper.opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom))
+    }
+
+    /// One tap on, one tap off; the first time on, the ring fills while the colours are made ready.
+    private func toggleTajweed() {
+        touchedControls = true
+        guard tajweedProgress == nil else { return }
+        if tajweedChosen {
+            tajweedChosen = false
+            showTajweedToast(tr("رجع المصحف العادي"))
+            return
+        }
+        let colours = WaqarTajweed.colours
+        guard !colours.isReady else {
+            tajweedChosen = true
+            showTajweedToast(tr("ألوان التجويد شغّالة"))
+            return
+        }
+        tajweedProgress = 0
+        Task { @MainActor in
+            let ready = await colours.prepare { part in
+                withAnimation(reduceMotion ? nil : .linear(duration: 0.11)) { tajweedProgress = part }
+            }
+            tajweedProgress = nil
+            guard ready else { return }
+            tajweedChosen = true
+            showTajweedToast(tr("ألوان التجويد شغّالة"))
+        }
+    }
+
+    private func showTajweedToast(_ text: String) {
+        UIAccessibility.post(notification: .announcement, argument: text)
+        tajweedToasts += 1
+        let shown = tajweedToasts
+        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.8)) { tajweedToast = text }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(1600))
+            guard tajweedToasts == shown else { return }
+            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.3)) { tajweedToast = nil }
+        }
+    }
+
+    /// The tajweed toast, above the capsule.
+    @ViewBuilder private var tajweedMessage: some View {
+        if let tajweedToast {
+            WaqarTajweedToast(text: tajweedToast)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .padding(.horizontal, 20)
+                .padding(.bottom, WaqarMushafPages.band + 72)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .allowsHitTesting(false)
+                // VoiceOver hears it as an announcement instead.
+                .accessibilityHidden(true)
+        }
     }
 
     private func barIcon(_ symbol: String) -> some View {
