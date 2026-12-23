@@ -318,13 +318,13 @@ class MoreTest : Shots() {
 
     // The wallet
 
-    /** D225: the large card is the only one that does not answer a tap. */
+    /** ب٢: the open card under the pile is the only one that does not answer a tap. */
     private fun largeWalletCard() =
         WalletPasses.cards.single { SemanticsActions.OnClick !in compose.onNodeWithContentDescription(it.name).fetchSemanticsNode().config }
 
     private fun walletPictures() = File(app.cacheDir, "WalletPasses").let { folder -> until { WalletPasses.cards.all { File(folder, "${it.id}.etag").exists() } } }
 
-    @Test fun walletSquareSwapsWithTheLargeCard() {
+    @Test fun walletStripOpensUnderThePile() {
         assertEquals("morning", WalletPasses.suggestion(TimedAdhkar.MORNING).id); assertEquals("evening", WalletPasses.suggestion(TimedAdhkar.EVENING).id)
         assertEquals("sleep", WalletPasses.suggestion(TimedAdhkar.SLEEP).id); assertEquals("kursi", WalletPasses.suggestion(null).id)
         shot("more-wallet") { WalletCardsScreen() }
@@ -332,13 +332,30 @@ class MoreTest : Shots() {
         again("more-wallet")
         val first = largeWalletCard()
         assertTrue(first.id in setOf("kursi", "morning", "evening", "sleep"))
+        compose.onNodeWithText("7 بطاقات من أذكار اليوم والليلة").assertExists()
         compose.onNodeWithText("الإضافة إلى محفظة Google قريبًا").assertExists()
         compose.onNodeWithContentDescription("دعاء السفر").performClick()
-        again("more-wallet-swapped")
+        again("more-wallet-opened")
         assertEquals("travel", largeWalletCard().id)
         compose.onNodeWithContentDescription(first.name).assertHasClickAction()
         compose.onNodeWithContentDescription("دعاء السفر").performClick()
-        assertEquals("tapping the large card changes nothing", "travel", largeWalletCard().id)
+        assertEquals("tapping the open card changes nothing", "travel", largeWalletCard().id)
+    }
+
+    @Test fun walletSpreadsAndStacksAgain() {
+        shot("more-wallet-stacked") { WalletCardsScreen() }
+        walletPictures()
+        val first = largeWalletCard()
+        compose.onNodeWithText("اعرضها كلها").performClick()
+        again("more-wallet-spread")
+        for (card in WalletPasses.cards) compose.onNodeWithContentDescription(card.name).assertHasClickAction()
+        compose.onNodeWithText("رصّها").performScrollTo().performClick()
+        assertEquals("stacked again with the same card open", first.id, largeWalletCard().id)
+        compose.onNodeWithText("اعرضها كلها").performClick()
+        compose.onNodeWithContentDescription("دعاء ليلة القدر").performScrollTo().performClick()
+        assertEquals("a card tapped while spread opens under the pile", "qadr", largeWalletCard().id)
+        compose.onNodeWithText("اعرضها كلها").assertExists()
+        again("more-wallet-spread-picked")
     }
 
     @Test fun walletInTheDark() {
@@ -347,7 +364,7 @@ class MoreTest : Shots() {
         again("more-wallet-dark")
         compose.onNodeWithContentDescription("دعاء الخروج").performClick()
         assertEquals("home", largeWalletCard().id)
-        again("more-wallet-dark-swapped")
+        again("more-wallet-dark-opened")
     }
 
     @Test fun walletPicturesAreKeptAndAskedForOnce() {

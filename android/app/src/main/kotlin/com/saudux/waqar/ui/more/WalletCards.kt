@@ -1,6 +1,7 @@
 package com.saudux.waqar.ui.more
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateDpAsState
@@ -9,7 +10,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,11 +25,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Wallet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -36,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
@@ -58,13 +63,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -79,157 +86,219 @@ import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
+import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import java.time.Instant
+import kotlin.math.roundToInt
 
 /**
- * D225, design «و · بطاقة كبيرة والباقي تحتها» (D187 otherwise unchanged): the card for this moment large
- * at the top, the six others as coloured squares two by two under it. A tap on a square makes it the large
- * card, and the large one takes the square's place. Google Wallet passes are not there yet, so the squares
- * carry no «+» and the foot says «قريبًا» where the iPhone has Apple's button.
+ * Design ب٢ «الرزمة المحسّنة» (file 100, owner, 2026-12-23), in the place of D225 «و»; D187 otherwise unchanged,
+ * and laid out as on the iPhone. At the top, a chip. The other cards are a tight pile of strips (symbol, name, when it
+ * is said), and under the pile, in the same stack, the open card is whole: its picture, when it is said, and «قريبًا»
+ * where the iPhone has Apple's button. Google Wallet passes are not there yet, so the strips carry no «+» or tick, and
+ * the chip says how many cards there are where the iPhone says how many Wallet holds. The first open card is the one
+ * for this moment. A tap on a strip lifts it a little, moves it down and opens it, while the open card joins the pile;
+ * the page scrolls to it, and its picture shows once it has landed. Under the stack, «اعرضها كلها» lays them all out
+ * whole and «رصّها» stacks them again.
  */
 @Composable
 fun WalletCardsScreen() {
     val context = LocalContext.current
-    // D243: the panel's list (`wallet_cards`), followed while the page is open; a new order starts the squares again.
+    // D243: the panel's list (`wallet_cards`), followed while the page is open.
     val shown = WalletPasses.shown(RemoteConfig.config.raw)
-    val order = shown.map { it.id }
     val moment = remember { TimedAdhkar.at(Instant.now(), WidgetSnapshot.parse(context.waqar.prefs.widgetSnapshot.value)) }
-    var bigId by remember { mutableStateOf(WalletPasses.suggestion(moment, shown).id) }
-    // The panel's order it was made from, and the squares after the person's taps.
-    var arranged by remember { mutableStateOf(order to order) }
-    val squareIds = if (arranged.first == order) arranged.second else order
-    val big = shown.firstOrNull { it.id == bigId } ?: WalletPasses.suggestion(moment, shown)
-    val squares = squareIds.filter { it != big.id }.mapNotNull { id -> shown.firstOrNull { it.id == id } }
-    // A card's tap handler lives as long as the card: it reads the page as it is now.
-    val now by rememberUpdatedState(Triple(order, big, squares))
-    // The large card that has just stepped down: it passes over the other squares on its way.
-    var leaving by remember { mutableStateOf<WalletCard?>(null) }
+    var openId by remember { mutableStateOf(WalletPasses.suggestion(moment, shown).id) }
+    // When the panel hides the open card, the one for this moment (or the first) is open instead.
+    val open = shown.firstOrNull { it.id == openId } ?: WalletPasses.suggestion(moment, shown)
+    // «اعرضها كلها»: every card whole, one under the other.
+    var spread by remember { mutableStateOf(false) }
+    // The strip the last tap opened from the pile: it lifts first, and its picture shows once it has landed.
+    var picked by remember { mutableStateOf<String?>(null) }
+    // Each tap that stacks the cards scrolls the page to the open one.
+    var taps by remember { mutableIntStateOf(0) }
+    var stackTop by remember { mutableIntStateOf(0) }
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
     val pictures = remember { mutableStateMapOf<String, ImageBitmap>() }
     LaunchedEffect(Unit) {
         WalletPasses.pictures(context.cacheDir) { id, bytes -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.let { pictures[id] = it.asImageBitmap() } }
     }
+    LaunchedEffect(taps) {
+        if (taps > 0) {
+            // A little of the pile stays above the open card.
+            val target = stackTop + with(density) { (STEP * (shown.size - 1) - 150).dp.roundToPx() }
+            scroll.animateScrollTo(target.coerceAtLeast(0), if (motionAllowed) tween<Float>(500) else snap<Float>())
+        }
+    }
     Column(Modifier.fillMaxSize().background(Horizon.page)) {
         WaqarTopBar(tr("بطاقات المحفظة"))
-        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 14.dp)) {
-            Cards(big, squares, leaving, pictures) { tapped ->
-                val (seen, large, small) = now
-                val slot = small.indexOfFirst { it.id == tapped.id }
-                if (slot >= 0) {
-                    leaving = large
-                    arranged = seen to small.map { it.id }.toMutableList().also { it[slot] = large.id }
-                    bigId = tapped.id
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp)) {
+            // D243: the panel may hide some.
+            Chip(if (shown.size == 7) tr("7 بطاقات من أذكار اليوم والليلة") else tr("بطاقات من أذكار اليوم والليلة"))
+            Spacer(Modifier.height(12.dp))
+            Stack(shown, open, spread, picked, taps, pictures, Modifier.onGloballyPositioned { stackTop = it.positionInParent().y.roundToInt() }) { card ->
+                // The open card itself does nothing; when they are spread, any card stacks them with that one open.
+                if (spread || card.id != open.id) {
+                    picked = if (spread) null else card.id
+                    openId = card.id
+                    spread = false
+                    taps++
                 }
             }
+            SpreadButton(spread) {
+                picked = null
+                spread = !spread
+                if (!spread) taps++
+            }
         }
-        Foot(shown.size)
     }
 }
 
-private const val SQUARE = 88
-private const val ROW = 98
-private const val GAP = 10
+/** A strip's height in the pile, and how far each one sits under the one before it. */
+private const val PEEK = 66
+private const val STEP = 54
+/** Under the open card's picture: when it is said, and its button. */
+private const val FOOT = 100
+/** Between the cards when they are all laid out. */
+private const val GAP = 14
+/** How long a tapped strip lifts before it moves. */
+private const val LIFT = 140
+
+private class Place(val card: WalletCard, val y: Dp, val height: Dp, val whole: Boolean, val z: Float)
 
 @Composable
-private fun Cards(big: WalletCard, squares: List<WalletCard>, leaving: WalletCard?, pictures: Map<String, ImageBitmap>, onTap: (WalletCard) -> Unit) =
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val width = maxWidth
-        val bigHeight = width * (452f / 720f)
-        val squareWidth = (width - GAP.dp) / 2
-        val top = bigHeight + 32.dp
-        // D243: the panel may show fewer than six squares.
-        val rows = (squares.size + 1) / 2
-        Box(Modifier.fillMaxWidth().height(if (rows == 0) bigHeight else top + (ROW * (rows - 1) + SQUARE).dp)) {
-            for (card in listOf(big) + squares) {
-                key(card.id) {
-                    val slot = squares.indexOf(card)
-                    val isBig = slot < 0
-                    // Offsets are from the start: in Arabic the first square is on the right.
-                    Face(
-                        card, pictures[card.id], isBig,
-                        x = if (isBig || slot % 2 == 0) 0.dp else squareWidth + GAP.dp,
-                        y = if (isBig) 0.dp else top + (ROW * (slot / 2)).dp,
-                        w = if (isBig) width else squareWidth,
-                        h = if (isBig) bigHeight else SQUARE.dp,
-                        corner = if (isBig) width * 0.07f else 18.dp,
-                        modifier = Modifier.zIndex(if (isBig) 5f else if (card.id == leaving?.id) 4f else 1f)
-                            .pointerInput(card) { detectTapGestures { onTap(card) } }
-                            .clearAndSetSemantics {
-                                contentDescription = card.name
-                                if (!isBig) {
-                                    role = Role.Button
-                                    onClick(tr("تكبر البطاقة")) { onTap(card); true }
-                                }
-                            },
+private fun Stack(
+    cards: List<WalletCard>, open: WalletCard, spread: Boolean, picked: String?, taps: Int, pictures: Map<String, ImageBitmap>, modifier: Modifier,
+    onTap: (WalletCard) -> Unit,
+) = BoxWithConstraints(modifier.fillMaxWidth()) {
+    val width = maxWidth
+    val pictureHeight = width * (452f / 720f)
+    val full = pictureHeight + FOOT.dp
+    // The pile in the panel's order, then the open card under it; or all of them whole when spread.
+    var y = 0.dp
+    val places = (cards.filter { it.id != open.id } + open).mapIndexed { index, card ->
+        val isOpen = card.id == open.id
+        val whole = spread || isOpen
+        Place(card, y, if (whole) full else PEEK.dp, whole, if (isOpen) 20f else index.toFloat()).also {
+            y += if (spread) full + GAP.dp else if (isOpen) full else STEP.dp
+        }
+    }
+    val wait = if (picked != null) LIFT else 0
+    val total by animateDpAsState(places.maxOfOrNull { it.y + it.height } ?: 0.dp, glide(wait), label = "stack")
+    Box(Modifier.fillMaxWidth().height(total)) {
+        for (place in places) {
+            key(place.card.id) {
+                StackCard(
+                    place, pictures[place.card.id], front = place.card.id == open.id && !spread, width, pictureHeight, wait,
+                    lift = if (place.card.id == picked) taps else 0, arriving = place.card.id == picked, onTap,
+                )
+            }
+        }
+    }
+}
+
+/** CSS's cubic-bezier(.32,.9,.3,1) over 0.62 s, as in the design. Nothing moves when animations are off. */
+private fun glide(wait: Int): FiniteAnimationSpec<Dp> =
+    if (motionAllowed) tween(620, delayMillis = wait, easing = CubicBezierEasing(0.32f, 0.9f, 0.3f, 1f)) else snap()
+private fun fade(millis: Int, wait: Int = 0): FiniteAnimationSpec<Float> = if (motionAllowed) tween(millis, delayMillis = wait) else snap()
+
+/**
+ * One card: its strip or picture on top, and under it when it is said and «قريبًا», which show only when the card is
+ * whole. A soft shine on it, and a shadow over the strip above it so the pile reads as stacked.
+ */
+@Composable
+private fun StackCard(
+    place: Place, picture: ImageBitmap?, front: Boolean, width: Dp, pictureHeight: Dp, wait: Int, lift: Int, arriving: Boolean,
+    onTap: (WalletCard) -> Unit,
+) {
+    val card = place.card
+    val tap by rememberUpdatedState(onTap)
+    val top by animateDpAsState(place.y, glide(wait), label = "y")
+    val height by animateDpAsState(place.height, glide(wait), label = "height")
+    // A card that has just come down from the pile shows its picture once it has landed.
+    val body by animateFloatAsState(
+        if (place.whole) 1f else 0f, if (!place.whole) fade(200) else fade(350, if (arriving) LIFT + 520 else 120), label = "body",
+    )
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(lift) {
+        if (lift > 0 && motionAllowed) {
+            scale.animateTo(1.025f, tween(LIFT))
+            scale.animateTo(1f, tween(260))
+        } else {
+            scale.snapTo(1f)
+        }
+    }
+    val shape = RoundedCornerShape(width * 0.07f)
+    val brown = hex(0x32230F)
+    val up = Shadow(8.dp, Color.Black, offset = DpOffset(0.dp, (-4).dp), alpha = if (place.whole && !front) 0f else 0.3f)
+    val down = when {
+        front -> Shadow(18.dp, brown, offset = DpOffset(0.dp, 14.dp), alpha = 0.32f)
+        place.whole -> Shadow(15.dp, brown, offset = DpOffset(0.dp, 12.dp), alpha = 0.26f)
+        else -> Shadow(9.dp, brown, offset = DpOffset(0.dp, 6.dp), alpha = 0.22f)
+    }
+    Box(
+        // The offset comes first, so taps and the card's place for TalkBack move with it.
+        Modifier.offset { IntOffset(0, top.roundToPx()) }.zIndex(place.z).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+            .size(width, height).dropShadow(shape, up).dropShadow(shape, down).clip(shape).background(hex(card.color))
+            .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.17f), 0.38f to Color.Transparent)),
+    ) {
+        Column {
+            Box(
+                Modifier.fillMaxWidth().height(pictureHeight)
+                    .pointerInput(card.id) { detectTapGestures { tap(card) } }
+                    .clearAndSetSemantics {
+                        contentDescription = card.name
+                        if (!front) {
+                            role = Role.Button
+                            onClick(tr("تفتح البطاقة")) { tap(card); true }
+                        }
+                    },
+            ) {
+                // Without its picture, the strip stays on the open card.
+                Strip(card, Modifier.graphicsLayer { alpha = if (picture != null) 1f - body else 1f })
+                if (picture != null) {
+                    // Some pictures have up to 4 of their 1440 pixels left ivory at an edge; a 2% zoom keeps that out of sight.
+                    Image(
+                        picture, null,
+                        Modifier.fillMaxSize().graphicsLayer { alpha = body; scaleX = 1.02f; scaleY = 1.02f; transformOrigin = TransformOrigin(0.5f, 0f) },
+                        alignment = Alignment.TopCenter, contentScale = ContentScale.Crop,
                     )
                 }
             }
+            if (place.whole || body > 0f) Foot(card, Modifier.graphicsLayer { alpha = body })
         }
-    }
-
-/** CSS's cubic-bezier(.2,.8,.2,1) over 0.45 s, as in the design. Nothing moves when animations are off. */
-private fun glide(): FiniteAnimationSpec<Dp> = if (motionAllowed) tween(450, easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)) else snap()
-private fun fade(millis: Int): FiniteAnimationSpec<Float> = if (motionAllowed) tween(millis) else snap()
-
-@Composable
-private fun Face(card: WalletCard, picture: ImageBitmap?, isBig: Boolean, x: Dp, y: Dp, w: Dp, h: Dp, corner: Dp, modifier: Modifier) {
-    val left by animateDpAsState(x, glide(), label = "x")
-    val down by animateDpAsState(y, glide(), label = "y")
-    val width by animateDpAsState(w, glide(), label = "w")
-    val height by animateDpAsState(h, glide(), label = "h")
-    val round by animateDpAsState(corner, glide(), label = "corner")
-    val shown by animateFloatAsState(if (isBig) 1f else 0f, fade(300), label = "picture")
-    val square by animateFloatAsState(if (isBig) 0f else 1f, fade(250), label = "square")
-    val shape = RoundedCornerShape(round)
-    val shadow = if (isBig) Shadow(15.dp, hex(0x32230F), offset = DpOffset(0.dp, 14.dp), alpha = 0.26f)
-    else Shadow(8.dp, hex(0x32230F), offset = DpOffset(0.dp, 5.dp), alpha = 0.2f)
-    Box(
-        // The offset comes first, so taps and the card's place for TalkBack move with it.
-        Modifier.offset { IntOffset(left.roundToPx(), down.roundToPx()) }.then(modifier).size(width, height)
-            .dropShadow(shape, shadow).clip(shape).background(hex(card.color))
-            .border(1.dp, Color.White.copy(alpha = 0.1f * square), shape),
-    ) {
-        if (picture != null) {
-            // Some pictures have up to 4 of their 1440 pixels left ivory at an edge; a 2% zoom keeps that out of sight.
-            Image(
-                picture, null,
-                Modifier.fillMaxSize().graphicsLayer { alpha = shown; scaleX = 1.02f; scaleY = 1.02f; transformOrigin = TransformOrigin(0.5f, 0f) },
-                alignment = Alignment.TopCenter, contentScale = ContentScale.Crop,
-            )
-        } else {
-            Text(card.name, Modifier.padding(18.dp).graphicsLayer { alpha = shown }, style = Type.headline, color = Color.White.copy(alpha = 0.85f))
-        }
-        if (square > 0f) Square(card, Modifier.fillMaxSize().graphicsLayer { alpha = square }.background(hex(card.color)))
     }
 }
 
-/** A card below the large one: its symbol at the top, its name and when it is said at the bottom. */
+/** A card in the pile: its symbol, its name, and when it is said. */
 @Composable
-private fun Square(card: WalletCard, modifier: Modifier) =
-    Column(modifier.padding(start = 13.dp, end = 11.dp, top = 11.dp, bottom = 9.dp)) {
-        WalletSymbols.of(card.id)?.let { Icon(it, null, Modifier.size(23.dp), tint = Color.White) }
-        Spacer(Modifier.weight(1f))
+private fun Strip(card: WalletCard, modifier: Modifier) = Row(
+    modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 10.dp), Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
+) {
+    WalletSymbols.of(card.id)?.let { Icon(it, null, Modifier.size(26.dp), tint = Color.White) }
+    Column(Modifier.weight(1f)) {
         Text(
             card.name, style = Type.callout.bold().copy(lineHeight = 21.sp), color = Color.White,
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
         )
         Text(
-            card.whenSaid, style = Type.footnote.copy(lineHeight = 17.sp), color = Color.White,
+            card.whenSaid, style = Type.caption.copy(lineHeight = 16.sp), color = Color.White.copy(alpha = 0.78f),
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
         )
     }
+}
 
+/** Under the open card's picture: when it is said, and «قريبًا» where the iPhone has Apple's button. */
 @Composable
-private fun Foot(count: Int) = Column(
-    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+private fun Foot(card: WalletCard, modifier: Modifier) = Column(
+    modifier.fillMaxWidth().height(FOOT.dp).padding(top = 4.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally,
 ) {
     Text(
-        // D243: the panel may hide some.
-        if (count == 7) tr("7 بطاقات من أذكار اليوم والليلة") else tr("بطاقات من أذكار اليوم والليلة"), Modifier.heightIn(min = 30.dp).wrapContentHeight(Alignment.CenterVertically),
-        style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center,
+        card.whenSaid, Modifier.fillMaxWidth().padding(horizontal = 18.dp), style = Type.footnote, color = Color.White.copy(alpha = 0.78f),
+        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
     )
     ComingSoon()
 }
@@ -237,11 +306,40 @@ private fun Foot(count: Int) = Column(
 /** In the place of «Add to Wallet», until Google Wallet passes exist. Not a button. */
 @Composable
 private fun ComingSoon() = Row(
-    Modifier.fillMaxWidth().background(Horizon.soft, RoundedCornerShape(12.dp)).heightIn(min = 50.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+    Modifier.padding(horizontal = 18.dp).dropShadow(CircleShape, Shadow(6.dp, hex(0x281E0A), offset = DpOffset(0.dp, 3.dp), alpha = 0.2f))
+        .background(Horizon.card, CircleShape).heightIn(min = 46.dp).padding(horizontal = 18.dp, vertical = 8.dp),
     Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
 ) {
     Icon(Icons.Rounded.Wallet, null, Modifier.size(20.dp), tint = Horizon.ink)
-    Text(tr("الإضافة إلى محفظة Google قريبًا"), style = Type.subheadline.semibold(), color = Horizon.ink)
+    Text(tr("الإضافة إلى محفظة Google قريبًا"), style = Type.subheadline.semibold(), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+/** At the top, in the iPhone's green chip: how many cards there are. */
+@Composable
+private fun Chip(text: String) {
+    val ok = adaptive(0x0A5D4D, 0x8FD0AE)
+    Row(
+        Modifier.heightIn(min = 30.dp).background(adaptive(0xE6EFE8, 0x1D2C25), CircleShape).padding(horizontal = 12.dp),
+        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.dp).background(ok, CircleShape))
+        Text(text, style = Type.footnote.bold(), color = ok)
+    }
+}
+
+/** «اعرضها كلها» / «رصّها». */
+@Composable
+private fun SpreadButton(spread: Boolean, onClick: () -> Unit) {
+    val turn by animateFloatAsState(if (spread) 180f else 0f, fade(400), label = "chevron")
+    Box(Modifier.fillMaxWidth().padding(top = 16.dp), Alignment.Center) {
+        Row(
+            Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 44.dp).padding(horizontal = 16.dp),
+            Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(18.dp).rotate(turn), tint = Horizon.accent)
+            Text(if (spread) tr("رصّها") else tr("اعرضها كلها"), style = Type.subheadline.bold(), color = Horizon.accent)
+        }
+    }
 }
 
 /** The design's line symbols for the seven cards, on a 24-point grid with a 2-point stroke. */
