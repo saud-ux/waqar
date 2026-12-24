@@ -1,0 +1,26 @@
+/* D94 ١: «التعديل | الملاحظات» switch in the panel header; the notes page slides in from the side. */
+.top .seg{flex:none;width:300px;height:44px;border-radius:99px;background:rgba(0,0,0,.22);display:grid;grid-template-columns:1fr 1fr;position:relative;padding:3px}
+.seg .k{position:absolute;top:3px;bottom:3px;right:3px;width:calc(50% - 3px);border-radius:99px;background:var(--onf);box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .5s var(--ease)}
+body.nts .seg .k{transform:translateX(-100%)}
+.seg button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:15px;line-height:1;font-family:inherit;color:var(--onf);background:none;border:0;border-radius:99px;cursor:pointer;transition:color .4s var(--ease),transform .15s}
+.seg button:active{transform:scale(.95)}
+.seg button.on{color:#183B2F}
+.seg svg{width:18px;height:18px;flex:none}
+.seg .dot{min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--sand);color:#1B2A22;font-size:11.5px;font-weight:700;display:inline-grid;place-items:center}
+.seg .dot[hidden]{display:none}
+#nts{position:fixed;left:0;right:0;bottom:0;top:var(--th,60px);z-index:45;background:var(--page);transform:translateX(-100%);visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s}
+body.nts #nts{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
+#nts iframe{border:0;width:100%;height:100%;display:block;background:var(--page)}
+html{overflow-x:clip}
+.lay{transition:transform .55s var(--ease),opacity .45s var(--ease)}
+@media(min-width:700px){body.nts .lay{transform:translateX(100%)}}
+@media(max-width:699px){body.nts .lay{transform:scale(.96);opacity:0}}
+body.nts #ttlB,body.nts #barB,body.nts #srB{display:none!important}
+@media(max-width:699px){
+  .top{flex-wrap:wrap;row-gap:6px}
+  .top .seg{order:0;flex:1;width:auto}
+  .top #srB{order:1}
+  .top #ttlB{order:2;flex-basis:100%}
+  .top #barB{order:3}
+}
+@media(prefers-reduced-motion:reduce){.seg .k,#nts,.lay{transition:none!important}}

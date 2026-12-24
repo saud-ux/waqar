@@ -1,0 +1,24 @@
+# لوحة وقار (waqar-panel-72k9.netlify.app)
+
+The owner's panel as it is served: `index.html`, `/a/` (scripts, styles, pictures, named by their content),
+`/notes/` (the notes page inside the panel), `panel-data.json`. Until 2026-12-24 it lived only on Netlify;
+this folder is the copy taken from the site that day, plus the changes below. A file in `/a/` is cached for a
+year, so a changed file gets a new name and `index.html` points at it.
+
+## 2026-12-24: the safety layer
+
+- Changes that are not published yet are kept on the device (IndexedDB `waqar-panel`) and come back when the
+  panel opens again, with a message. Publishing clears them.
+- «لون وشكل القوائم» and «التفاصيل الصغيرة» have no row in `app_config`; what is «published» of them is now
+  kept on the device, so «انحفظ هنا» stays true after closing the page. They still do not reach the apps.
+- An answer from Supabase that comes late no longer undoes what the owner already changed.
+- A line under the header when the app's settings cannot be read or there is no network, with «جرّب الحين».
+- «راجع وانشر» says before publishing when the owner is not signed in (button to the sign-in) or offline.
+- Publishing before the settings were read says why, instead of «ما وصل».
+- «رجّعه» in the review asks for a second tap.
+- Phone: the page's name and «راجع وانشر» share one header row; messages come from the bottom and stay
+  longer when they are long; the repeated «اضغط أي شيء تبي تعدّله» message is gone (the hint on the phone
+  picture stays); the inactive tab in the header is easier to read.
+
+Files: `a/908e23bc4ee6.js` + `a/dc181ba2f629.css` (new), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
+`a/d339d912ea98.js` (the panel, was `e3eaad7199a8.js`).

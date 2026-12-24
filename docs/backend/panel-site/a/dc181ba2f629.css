@@ -1,0 +1,25 @@
+/* Waqar panel, the safety layer (Dec 24): the line under the header, the notice before publishing,
+   one header row less on the phone, and messages that do not cover the header. */
+#wqs{position:fixed;z-index:44;top:calc(var(--th,60px) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 20px);padding:8px 8px 8px 14px;border-radius:16px;background:var(--probs);color:var(--prob);border:1px solid color-mix(in srgb,var(--prob) 35%,transparent);box-shadow:0 6px 20px var(--sh);font-size:13.5px;font-weight:700;line-height:1.5}
+#wqs[hidden]{display:none}
+#wqs span{flex:1;min-width:0}
+#wqs button{flex:none;min-height:36px;padding:0 13px;border-radius:99px;background:var(--prob);color:#fff;font:inherit;font-size:13px;border:0;cursor:pointer}
+#wqs.try button{opacity:.55}
+body.nts #wqs{display:none}
+#wqn{margin:0 0 10px;padding:12px 14px;border-radius:15px;background:var(--sands);color:var(--ink);border:1px solid var(--sand);font-size:14px;line-height:1.7;display:grid;gap:9px}
+#wqn p{margin:0}
+#wqn button{justify-self:start;min-height:42px;padding:0 18px;border-radius:99px;background:var(--btn);color:#fff;font:inherit;font-weight:700;border:0;cursor:pointer}
+[data-rev].sure{color:var(--prob);font-weight:700}
+/* the inactive tab was hard to read on the green header */
+body .top .seg button:not(.on){color:rgba(248,246,239,.86)}
+@media(max-width:699px){
+  /* the page's name and «راجع وانشر» share one row */
+  body .top #ttlB{flex:1 1 55%;min-width:0}
+  body .top #barB{flex:none}
+}
+@media(max-width:999px){
+  /* messages come from the bottom, clear of the header and of «قبل | بعد» */
+  body #toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px)}
+  body #toast.on{transform:translate(-50%,0)}
+}
+@media(prefers-reduced-motion:reduce){body #toast{transition:opacity .2s}}
