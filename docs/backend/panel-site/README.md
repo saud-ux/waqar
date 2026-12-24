@@ -20,5 +20,14 @@ year, so a changed file gets a new name and `index.html` points at it.
   longer when they are long; the repeated «اضغط أي شيء تبي تعدّله» message is gone (the hint on the phone
   picture stays); the inactive tab in the header is easier to read.
 
-Files: `a/908e23bc4ee6.js` + `a/dc181ba2f629.css` (new), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
+Files: `a/aaba73747b4f.js` + `a/928e93e9d9d0.css` (new), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
 `a/d339d912ea98.js` (the panel, was `e3eaad7199a8.js`).
+
+## 2026-12-24: lists, for the phone first
+
+- Every list in the editor is one rounded card; a row that opens its own page has a small arrow and shows
+  the press; a hidden row says «مخفي» and a row that cannot be hidden says «ثابت»; rows without a grip no
+  longer touch the edge.
+- The pages list: section names quieter, rows show the press.
+- «راجع وانشر»: the sign-in / no-network notice is at the top, and «انشر للناس» stays at the bottom of the
+  screen on the phone while the changes scroll.
