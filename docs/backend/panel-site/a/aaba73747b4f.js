@@ -110,7 +110,7 @@
       else if (!window.waqarLink.signedIn()) { msg = 'عشان توصل تعديلاتك للتطبيق لازم تسجّل دخولك أول. تعديلاتك تبقى محفوظة.'; btn = 'سجّل دخولك'; }
     }
     if (!msg) { if (n) n.remove(); return; }
-    if (!n) { n = document.createElement('div'); n.id = 'wqn'; n.setAttribute('role', 'alert'); pub.parentNode.insertBefore(n, pub); }
+    if (!n) { n = document.createElement('div'); n.id = 'wqn'; n.setAttribute('role', 'alert'); pub.parentNode.insertBefore(n, pub.parentNode.firstChild); }
     if (n.dataset.m === msg) return;      // nothing new to say
     n.dataset.m = msg;
     n.innerHTML = '<p></p>' + (btn ? '<button type="button" data-wq="in">' + btn + '</button>' : '');
