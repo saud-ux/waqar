@@ -48,7 +48,7 @@ class PanelPartBTest {
         val shown = AdhkarSection.shown
         assertEquals(AdhkarSection.EVENING, shown.first())
         assertFalse(AdhkarSection.MORNING in shown)
-        assertEquals(7, shown.size)
+        assertEquals(AdhkarSection.entries.size - 1, shown.size)
         assertEquals("المساء", AdhkarSection.EVENING.title)
         assertEquals("الرقية الشرعية", AdhkarSection.RUQYAH.title)
         val allHidden = AdhkarSection.entries.joinToString { "{\"id\":\"${it.id}\",\"hidden\":true}" }
