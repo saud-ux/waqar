@@ -41,3 +41,9 @@ Files: `a/38d4ba3e52f7.js` + `a/7723d20f6c27.css` (new; their names change with 
 - Touch: fields are 16px on a phone (the iPhone zoomed into smaller ones and stayed zoomed), no double-tap
   zoom or grey tap flash on buttons, no text selection by a long press on a button, and pulling the page
   down no longer reloads it on Android.
+
+## Uploading
+
+`_headers` repeats what the site sent on 2026-12-24 (no indexing, no referrer, a year of cache for `/a/`), so
+an upload of this folder alone keeps them. From the folder that holds the repo:
+`netlify deploy --prod --dir docs/backend/panel-site` (the Netlify site is `waqar-panel-72k9`).
