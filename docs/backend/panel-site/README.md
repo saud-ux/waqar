@@ -20,7 +20,7 @@ year, so a changed file gets a new name and `index.html` points at it.
   longer when they are long; the repeated «اضغط أي شيء تبي تعدّله» message is gone (the hint on the phone
   picture stays); the inactive tab in the header is easier to read.
 
-Files: `a/aaba73747b4f.js` + `a/928e93e9d9d0.css` (new), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
+Files: `a/38d4ba3e52f7.js` + `a/7723d20f6c27.css` (new; their names change with every edit, `index.html` has the current ones), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
 `a/d339d912ea98.js` (the panel, was `e3eaad7199a8.js`).
 
 ## 2026-12-24: lists, for the phone first
@@ -31,3 +31,13 @@ Files: `a/aaba73747b4f.js` + `a/928e93e9d9d0.css` (new), `a/b359647427ec.js` (th
 - The pages list: section names quieter, rows show the press.
 - «راجع وانشر»: the sign-in / no-network notice is at the top, and «انشر للناس» stays at the bottom of the
   screen on the phone while the changes scroll.
+
+## 2026-12-24: motion and touch
+
+- Going into a row's page slides in and back slides the other way; the «المحتوى | الشكل» tabs cross-fade;
+  a switch travels to its new side (the page is redrawn on every tap, so it used to jump); the buttons under
+  the phone come in when the mode changes; «راجع وانشر» pops in and its count bumps; the review's cards and
+  the notices rise in. Buttons shrink a little under the finger. All of it is off with «تقليل الحركة».
+- Touch: fields are 16px on a phone (the iPhone zoomed into smaller ones and stayed zoomed), no double-tap
+  zoom or grey tap flash on buttons, no text selection by a long press on a button, and pulling the page
+  down no longer reloads it on Android.

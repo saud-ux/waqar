@@ -145,3 +145,44 @@
     else setTimeout(function () { loadLocal().then(restore); }, 6000);   // the answer is late: do not wait for it
   })();
 })();
+
+/* Motion (Dec 24). The panel redraws a page's inside in one go, so a change of place had no movement at all.
+   Here: going into a row's page and back slides, the two tabs cross-fade, a switch travels to its new side,
+   and the buttons under the phone come in when they change. Nothing moves with «تقليل الحركة». */
+(function () {
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function ready() { try { return typeof sheet === 'function' && typeof barP === 'function' && typeof st !== 'undefined' && document.getElementById('shb'); } catch (e) { return false; } }
+  function where() { try { return { o: OPEN || '', s: SUB ? (SUB.add ? 'new' : String(SUB.i == null ? 'x' : SUB.i)) : '', t: typeof TAB === 'undefined' ? 0 : TAB, e: typeof EL === 'undefined' ? '' : EL, n: typeof ONE === 'undefined' ? '' : ONE }; } catch (e) { return { o: '', s: '', t: 0, e: '', n: '' }; } }
+  function play(el, cls) { if (!el) return; el.classList.remove('wq-fwd', 'wq-back', 'wq-fade', 'wq-in'); void el.offsetWidth; el.classList.add(cls); }
+  var flip = null;
+  if (!calm) document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#shb .sw');
+    flip = b ? { a: b.getAttribute('data-tg'), l: b.getAttribute('aria-label'), was: b.getAttribute('aria-checked') } : null;
+  }, true);
+  var tries = 0; (function wait() {
+    if (!ready()) { if (++tries < 600) setTimeout(wait, 100); return; }
+    if (calm) return;
+    var core = window.sheet, last = where();   // the place is changed before sheet() is called, so remember the one drawn last
+    window.sheet = function (keep) {
+      var a = last, r = core.apply(this, arguments), b = where(), box = document.getElementById('shb');
+      last = b;
+      if (b.o && a.o === b.o) {
+        if (a.s !== b.s) { play(box, b.s && !a.s ? 'wq-fwd' : !b.s && a.s ? 'wq-back' : 'wq-fade'); play(document.getElementById('shT'), 'wq-fade'); }
+        else if (a.t !== b.t || a.n !== b.n || (a.e !== b.e && !keep)) play(box, 'wq-fade');
+      }
+      if (flip) {
+        var f = flip; flip = null;
+        var sw = [].slice.call(document.querySelectorAll('#shb .sw')).filter(function (x) { return x.getAttribute('data-tg') === f.a && x.getAttribute('aria-label') === f.l; })[0];
+        if (sw && sw.getAttribute('aria-checked') !== f.was) { sw.classList.add(f.was === 'true' ? 'wq-off' : 'wq-on'); setTimeout(function () { sw.classList.remove('wq-on', 'wq-off'); }, 400); }
+      }
+      return r;
+    };
+    var coreB = window.barP, sig = '';
+    window.barP = function () {
+      var r = coreB.apply(this, arguments), el = document.getElementById('bbr');
+      var now = [].map.call(el.children, function (x) { return (x.dataset.bb || '') + (x.className.indexOf(' y') >= 0 ? 'y' : ''); }).join(',');
+      if (sig && now !== sig) play(el, 'wq-in');
+      sig = now; return r;
+    };
+  })();
+})();

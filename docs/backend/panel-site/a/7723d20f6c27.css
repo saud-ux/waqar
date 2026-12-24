@@ -56,3 +56,48 @@ body #nav h2:first-of-type{margin-top:12px}
 @media(max-width:999px){
   body #rvs #pub{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 18px 6px var(--card),0 34px 0 14px var(--card)}
 }
+
+/* ===== touch (Dec 24): the phone is where the panel is used most ===== */
+html{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}
+button,[role=switch],label,summary{touch-action:manipulation}
+button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){
+  /* under 16px the iPhone zooms the page into the field and leaves it zoomed */
+  body input:not([type=range]):not([type=color]):not([type=file]),body textarea,body select{font-size:16px!important}
+}
+/* ===== motion (Dec 24) ===== */
+@keyframes wq-fwd{from{opacity:0;transform:translateX(-22px)}}
+@keyframes wq-back{from{opacity:0;transform:translateX(22px)}}
+@keyframes wq-fade{from{opacity:0}}
+@keyframes wq-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes wq-down{from{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes wq-pop{from{opacity:0;transform:scale(.8)}60%{transform:scale(1.05)}}
+@keyframes wq-bump{40%{transform:scale(1.35)}}
+@keyframes wq-on{from{transform:none}}
+@keyframes wq-off{from{transform:translateX(-20px)}}
+@keyframes wq-bgon{from{background:#A9AFA5}}
+@keyframes wq-bgoff{from{background:#2F7A58}}
+@media(prefers-reduced-motion:no-preference){
+  #shb.wq-fwd{animation:wq-fwd .3s var(--ease)}
+  #shb.wq-back{animation:wq-back .3s var(--ease)}
+  #shb.wq-fade,#shT.wq-fade{animation:wq-fade .24s ease-out}
+  .sw.wq-on i{animation:wq-bgon .28s}.sw.wq-on i::after{animation:wq-on .28s var(--ease)}
+  .sw.wq-off i{animation:wq-bgoff .28s}.sw.wq-off i::after{animation:wq-off .28s var(--ease)}
+  .sw i::after{transition:transform .28s var(--ease),width .18s var(--ease)}
+  .sw:active i::after{width:26px}
+  #bbr.wq-in button{animation:wq-up .34s var(--ease) both}
+  #bbr.wq-in button:nth-child(2){animation-delay:.04s}#bbr.wq-in button:nth-child(3){animation-delay:.08s}#bbr.wq-in button:nth-child(4){animation-delay:.12s}
+  .top #barB:not([hidden]){animation:wq-pop .38s var(--ease)}
+  #barB .cnt{display:inline-grid;animation:wq-bump .36s var(--ease)}
+  #wqs:not([hidden]){animation:wq-down .34s var(--ease)}
+  #wqn{animation:wq-up .34s var(--ease)}
+  #rvs.on .rvc{animation:wq-up .42s var(--ease) both}
+  #rvs.on .rvc:nth-child(2){animation-delay:.05s}#rvs.on .rvc:nth-child(3){animation-delay:.1s}#rvs.on .rvc:nth-child(n+4){animation-delay:.15s}
+  /* every button answers the finger */
+  #bbr button,.ib,.nv,.lkb,#barB,.tb2 button,.pb,.addb,.pri,.chips button,.ics button,.arw button,.shp button,.rvc header button,#wqs button,#wqn button,.sg button,.tg4 button{transition:transform .16s var(--ease),background-color .16s,box-shadow .16s,opacity .16s}
+  #bbr button:active,.ib:active,.lkb:active,#barB:active,.pb:active,.chips button:active,.ics button:active,.arw button:active,.shp button:active,#wqs button:active,#wqn button:active,.sg button:active,.tg4 button:active{transform:scale(.95)}
+  .nv:active,.tb2 button:active{transform:scale(.98)}
+  .ls li.dr{transition:box-shadow .2s;transform-origin:center}
+  .ls li.of .tx b::after{animation:wq-pop .3s var(--ease)}
+  .fl input,.fl textarea,.wf textarea,.wr input{transition:border-color .2s,box-shadow .2s}
+}
