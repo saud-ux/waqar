@@ -23,8 +23,8 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 151)
-        XCTAssertEqual(c.categories.count, 38)
+        XCTAssertEqual(c.entries.count, 161)
+        XCTAssertEqual(c.categories.count, 44)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
         XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
         XCTAssertEqual(counts[.evening], 26)
@@ -34,6 +34,7 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(counts[.variousDuas], 19)
         XCTAssertEqual(counts[.ruqyah], 28, "18 passages of the Quran and ten prophetic ruqyah pages (D196)")
         XCTAssertEqual(counts[.sickness], 20, "what the sick person says for themselves (D193, D195)")
+        XCTAssertEqual(counts[.karb], 10, "the distress duas of Hisn al-Muslim in a section of their own (D249)")
     }
     func testEverythingBundledIsReleasedWithAVerifiedQuranCorpus() throws {
         let c = try catalog()
@@ -123,10 +124,23 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(c.unmappedCategoryIDs(), [])
         XCTAssertEqual(WaqarAdhkarSection.allCases.map(\.titleArabic),
                        ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة",
-                        "الرقية الشرعية", "أدعية المرض"])
+                        "الرقية الشرعية", "أدعية المرض", "أدعية الكرب"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 151)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 161)
+    }
+
+    /// D249: «أدعية الكرب»: Hisn al-Muslim only, every dua once, the words the same as in «أدعية المرض».
+    func testKarbSection() throws {
+        let c = try catalog()
+        let karb = c.releasedItems(in: .karb, verifiedQuranCorpus: false)
+        XCTAssertEqual(karb.map(\.id), ["KARB_DISTRESS_H122", "KARB_DISTRESS_H123", "KARB_DISTRESS_H124", "KARB_DISTRESS_H125",
+                                        "KARB_WORRY_H120", "KARB_WORRY_H121", "KARB_HARDSHIP_H139", "KARB_TRUST_H128",
+                                        "KARB_HAWQALA_H260_1", "KARB_CALAMITY_H154"])
+        XCTAssertTrue(karb.allSatisfy { $0.repeatCount == 1 && $0.source.work == "حصن المسلم من أذكار الكتاب والسنة" })
+        XCTAssertEqual(karb.map(\.source.chapterNumber), [35, 35, 35, 35, 34, 34, 43, 36, 130, 53])
+        let sick = c.releasedItems(in: .sickness, verifiedQuranCorpus: false).suffix(10)
+        XCTAssertEqual(karb.map { $0.segments?.compactMap(\.text) }, sick.map { $0.segments?.compactMap(\.text) })
     }
 
     /// D193: «الرقية الشرعية» and «أدعية المرض», in order, with the counts their sources give.

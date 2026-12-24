@@ -24,9 +24,9 @@ class AdhkarTest {
 
     @Test fun theFileIsSoundAndComplete() {
         assertEquals(emptyList(), catalog.errors()); assertEquals(emptyList(), catalog.unmappedCategories())
-        assertEquals(2, catalog.schemaVersion); assertEquals(151, catalog.entries.size); assertEquals(38, catalog.categories.size)
+        assertEquals(2, catalog.schemaVersion); assertEquals(161, catalog.entries.size); assertEquals(44, catalog.categories.size)
         val perSection = AdhkarSection.entries.associateWith { s -> catalog.entries.count { it.categoryId in s.categories } }
-        assertEquals(listOf(25, 26, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { perSection[it] })
+        assertEquals(listOf(25, 26, 11, 19, 3, 19, 28, 20, 10), AdhkarSection.entries.map { perSection[it] })
         val mapped = AdhkarSection.entries.flatMap { it.categories }
         assertEquals(mapped.size, mapped.toSet().size)
         assertEquals("morning", catalog.categories.single { it.id == "morning" }.resetBucket)
@@ -35,7 +35,7 @@ class AdhkarTest {
     }
 
     @Test fun releasedItemsPerSection() {
-        assertEquals(listOf(25, 23, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { released(it).size })
+        assertEquals(listOf(25, 23, 11, 19, 3, 19, 28, 20, 10), AdhkarSection.entries.map { released(it).size })
         assertEquals(39, catalog.entries.count { it.quran().isNotEmpty() })
         assertTrue(catalog.entries.none { it.quran().isNotEmpty() && it.mayPublish(verifiedQuran = false) })
         assertEquals(21, released(AdhkarSection.MORNING, false).size); assertEquals(10, released(AdhkarSection.RUQYAH, false).size)
@@ -75,6 +75,15 @@ class AdhkarTest {
         assertEquals(listOf(1, 1, 1, 3, 3, 3, 3, 7, 3) + List(11) { 1 }, sick.map { it.repeatCount })
         assertEquals(listOf(QuranPassage(21, 83, 83, 5)), sick.first().quran())
         assertEquals(listOf(same("لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ")), item("SICK_HAWQALA_H260_1").texts().map(::same))
+    }
+
+    /** D249: «أدعية الكرب»: Hisn al-Muslim only, every dua once, the words the same as in «أدعية المرض». */
+    @Test fun karbSection() {
+        val karb = released(AdhkarSection.KARB, false)
+        assertEquals(listOf("KARB_DISTRESS_H122", "KARB_DISTRESS_H123", "KARB_DISTRESS_H124", "KARB_DISTRESS_H125", "KARB_WORRY_H120",
+            "KARB_WORRY_H121", "KARB_HARDSHIP_H139", "KARB_TRUST_H128", "KARB_HAWQALA_H260_1", "KARB_CALAMITY_H154"), karb.map { it.id })
+        assertTrue(karb.all { it.repeatCount == 1 })
+        assertEquals(released(AdhkarSection.SICKNESS, false).takeLast(10).map { it.texts() }, karb.map { it.texts() })
     }
 
     @Test fun everyEntryRecordsItsSource() {

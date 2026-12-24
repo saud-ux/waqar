@@ -86,7 +86,7 @@ data class AdhkarItem(
 @Serializable
 data class AdhkarCategory(val id: String, val titleAr: String, val hisnChapterNumber: Int, val resetBucket: String)
 
-/** The eight owner-approved sections (D16, D193). Source categories are mapped explicitly, never guessed. */
+/** The owner-approved sections (D16, D193, D249). Source categories are mapped explicitly, never guessed. */
 enum class AdhkarSection(val id: String, private val arabic: String, val categories: Set<String>) {
     MORNING("morning", "أذكار الصباح", setOf("morning")),
     EVENING("evening", "أذكار المساء", setOf("evening")),
@@ -104,6 +104,10 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
     SICKNESS("sickness", "أدعية المرض", setOf(
         "sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
         "sick_trust", "sick_hawqala", "calamity",
+    )),
+    /** D249: the distress duas of Hisn al-Muslim (ch. 35, 34, 43, 36, 130, 53) in a section of their own. */
+    KARB("karb", "أدعية الكرب", setOf(
+        "karb_distress", "karb_worry", "karb_hardship", "karb_trust", "karb_hawqala", "karb_calamity",
     ));
 
     /** D243: the panel's name for it, as written, or the app's own. */
@@ -112,7 +116,7 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
     companion object {
         fun ofCategory(id: String): AdhkarSection? = entries.firstOrNull { id in it.categories }
 
-        /** D243: the sections offered, in the panel's order and without the hidden; all eight without the panel. */
+        /** D243: the sections offered, in the panel's order and without the hidden; all of them without the panel. */
         val shown: List<AdhkarSection> get() = AdhkarPanel.now().sections
     }
 }

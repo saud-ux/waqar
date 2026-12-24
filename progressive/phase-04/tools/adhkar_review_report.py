@@ -23,6 +23,7 @@ SECTIONS = [
                         "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril"}),
     ("أدعية المرض", {"sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
                      "sick_trust", "sick_hawqala", "calamity"}),
+    ("أدعية الكرب", {"karb_distress", "karb_worry", "karb_hardship", "karb_trust", "karb_hawqala", "karb_calamity"}),
 ]
 
 

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.Mosque
+import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -85,6 +86,7 @@ internal val AdhkarSection.symbol: ImageVector
         AdhkarSection.VARIOUS -> Icons.Rounded.Favorite
         AdhkarSection.RUQYAH -> Icons.Rounded.Book
         AdhkarSection.SICKNESS -> Icons.Rounded.MedicalServices
+        AdhkarSection.KARB -> Icons.Rounded.WbCloudy
     }
 
 private val AdhkarSection.colors: List<Color>
@@ -97,6 +99,7 @@ private val AdhkarSection.colors: List<Color>
         AdhkarSection.VARIOUS -> listOf(hex(0xE0858A), hex(0xB04E63))
         AdhkarSection.RUQYAH -> listOf(hex(0x6E9BC9), hex(0x2F5E8E))
         AdhkarSection.SICKNESS -> listOf(hex(0x8DB58A), hex(0x4E7D4B))
+        AdhkarSection.KARB -> listOf(hex(0x9A86C4), hex(0x5C4A8C))
     }
 
 @Composable

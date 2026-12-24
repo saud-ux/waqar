@@ -463,7 +463,7 @@ struct AdhkarScreen: View {
         }
     }
 
-    /// The sections in one menu (design «ج»), instead of the row of chips; eight since D193.
+    /// The sections in one menu (design «ج»), instead of the row of chips; eight since D193, nine since D249.
     private var sectionPicker: some View {
         Menu {
             Picker(tr("القسم"), selection: $selected) {
@@ -510,6 +510,7 @@ struct AdhkarScreen: View {
         case .variousDuas: return [Color(hex: 0xE0858A), Color(hex: 0xB04E63)]
         case .ruqyah: return [Color(hex: 0x6E9BC9), Color(hex: 0x2F5E8E)]
         case .sickness: return [Color(hex: 0x8DB58A), Color(hex: 0x4E7D4B)]
+        case .karb: return [Color(hex: 0x9A86C4), Color(hex: 0x5C4A8C)]
         }
     }
 
@@ -1139,6 +1140,7 @@ struct AdhkarScreen: View {
         case .variousDuas: return "heart.text.square.fill"
         case .ruqyah: return "book.closed.fill"
         case .sickness: return "cross.case.fill"
+        case .karb: return "cloud.sun.fill"
         }
     }
 }

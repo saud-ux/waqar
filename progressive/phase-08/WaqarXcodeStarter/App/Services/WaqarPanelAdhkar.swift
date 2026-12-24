@@ -2,7 +2,7 @@ import Foundation
 import WaqarAdhkarCore
 import WaqarWords
 
-/// D243: the panel's key `adhkar`: the order, names and hiding of the eight sections, an entry's count, hiding,
+/// D243: the panel's key `adhkar`: the order, names and hiding of the sections, an entry's count, hiding,
 /// words and source line, the order inside a section, and entries the owner adds. `WaqarPanelAdhkar()` is the
 /// app as it is. Same rules as Android.
 struct WaqarPanelAdhkar: Equatable {
@@ -42,6 +42,7 @@ struct WaqarPanelAdhkar: Equatable {
         case .variousDuas: return "distress"
         case .ruqyah: return "ruqyah_sunnah"
         case .sickness: return "sick_wellbeing"
+        case .karb: return "karb_distress"
         }
     }
 

@@ -60,6 +60,12 @@ RIYAD = ROOT / "data" / "binbaz_riyad"
 RIYAD_CATEGORIES = {"ruqyah_prophet": 902, "ruqyah_jibril": 908}
 WHOLE_SURAHS = {109, 112, 113, 114}
 D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"}
+# D249: «أدعية الكرب», its own section (owner, 2026-12-24: «اضف ادعيه عند الكرب»، «ابي المصادر من الحكومه
+# السعوديه او اشياء موثوقيتها عاليه جدا»). Only Hisn al-Muslim, the book the two government sites publish:
+# the same chapters and words already approved for «أدعية المرض» in D195.
+D249_CATEGORIES = {"karb_distress", "karb_worry", "karb_hardship", "karb_trust", "karb_hawqala", "karb_calamity"}
+D249_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D249"
+D249_DATE = "2026-12-24"
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
@@ -108,6 +114,13 @@ CATEGORIES = [
     ("sick_trust", "حسبنا الله ونعم الوكيل", 36, "other"),
     ("sick_hawqala", "لا حول ولا قوة إلا بالله", 130, "other"),
     ("calamity", "دعاء من أصيب بمصيبة", 53, "other"),
+    # D249: «أدعية الكرب», in this order.
+    ("karb_distress", "دعاء الكرب", 35, "other"),
+    ("karb_worry", "دعاء الهم والحزن", 34, "other"),
+    ("karb_hardship", "دعاء من استصعب عليه أمر", 43, "other"),
+    ("karb_trust", "حسبنا الله ونعم الوكيل", 36, "other"),
+    ("karb_hawqala", "لا حول ولا قوة إلا بالله", 130, "other"),
+    ("karb_calamity", "دعاء من أصيب بمصيبة", 53, "other"),
 ]
 
 # D193: of chapter 27, only the two items that ask for wellbeing («اللهم عافني في بدني…» and
@@ -115,6 +128,8 @@ CATEGORIES = [
 ONLY_ITEMS = {"sick_wellbeing": {82, 84},
               # D195: of chapter 36 only «حسبنا الله ونعم الوكيل»; of chapter 130 only the hawqala.
               "sick_trust": {128}, "sick_hawqala": {260},
+              # D249: the same two in «أدعية الكرب».
+              "karb_trust": {128}, "karb_hawqala": {260},
               # D196: of chapter 49 only «أسأل الله العظيم…»; of chapter 28 only «اللهم رب السموات السبع…».
               "ruqyah_visit": {148}, "ruqyah_sleep": {107}}
 
@@ -194,6 +209,8 @@ SPLIT_PHRASES = {
                            ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
     # D195: the hawqala itself, without the hadith's narration around it.
     ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
+    # D249: the same in «أدعية الكرب».
+    ("karb_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
 }
 
 # D232: diacritic errors in the snapshot's own text, corrected on import (the raw checksummed
@@ -332,6 +349,8 @@ def source_phrase(source: str, phrase: str) -> str | None:
 
 
 def approval(cat_id) -> dict:
+    if cat_id in D249_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D249_REVIEWER, "reviewDate": D249_DATE}
     if cat_id in D196_CATEGORIES:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D196_REVIEWER, "reviewDate": D193_DATE}
     if cat_id in D195_CATEGORIES:
@@ -448,6 +467,7 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
                  + (" (mirror snapshot, owner decision D193)" if cat_id in D193_CATEGORIES else "")
                  + (" (owner decision D195)" if cat_id in D195_CATEGORIES else "")
                  + (" (owner decision D196)" if cat_id in D196_CATEGORIES else "")
+                 + (" (owner decision D249)" if cat_id in D249_CATEGORIES else "")
                  + (" (one part of the item, owner decisions D65/D66)" if split else ""),
         "publishApproved": True,
     }

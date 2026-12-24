@@ -33,7 +33,7 @@ public extension AdhkarItem {
 /// «أدعية المرض» (D193). Source categories are mapped explicitly; an unmapped source category is
 /// reported, never guessed.
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
-    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness
+    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness, karb
     public var id: String { rawValue }
 
     /// Its name in the language on screen.
@@ -49,6 +49,7 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .variousDuas: return "أدعية متنوعة"
         case .ruqyah: return "الرقية الشرعية"
         case .sickness: return "أدعية المرض"
+        case .karb: return "أدعية الكرب"
         }
     }
 
@@ -72,6 +73,9 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         // distress (ch. 35), worry (ch. 34), a hard matter (ch. 43), «حسبنا الله» (ch. 36) and the hawqala (ch. 130).
         case .sickness: return ["sick_quran", "pain", "sick_wellbeing", "sick_distress", "sick_worry", "sick_hardship",
                                 "sick_trust", "sick_hawqala", "calamity"]
+        // D249: distress (Hisn ch. 35), worry (ch. 34), a hard matter (ch. 43), «حسبنا الله» (ch. 36), the
+        // hawqala (ch. 130) and an affliction (ch. 53): the words approved in D195, in a section of their own.
+        case .karb: return ["karb_distress", "karb_worry", "karb_hardship", "karb_trust", "karb_hawqala", "karb_calamity"]
         }
     }
 
