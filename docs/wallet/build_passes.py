@@ -54,14 +54,15 @@ def pass_json(n, card_id, name, colour, text, team):
         'serialNumber': 'waqar-adhkar-' + card_id,
         'organizationName': 'وقار',
         'description': 'بطاقة ' + name + ' من وقار',
-        'logoText': 'وقار',
+        # The card's name sits next to the logo, where Wallet keeps Arabic letters joined (owner, 2026-12-24,
+        # with a picture of «أذكار المساء»: a header field spread its letters apart, and the number field
+        # «' 3 '» showed marks like dots, «فيه مشكله ... تطلع فيها علامه النقطه»). No header or number field.
+        'logoText': name,
         'foregroundColor': 'rgb(255, 255, 255)',
         'labelColor': rgb(tuple(round(v + (255 - v) * 0.72) for v in colour)),
         'backgroundColor': rgb(colour),
         'sharingProhibited': False,
         'storeCard': {
-            'headerFields': [{'key': 'name', 'label': '', 'value': name}],
-            'auxiliaryFields': [{'key': 'num', 'label': "' %d '" % n, 'value': ''}],
             'backFields': [
                 {'key': 'text', 'label': name, 'value': text},
                 {'key': 'about', 'label': 'من وقار',
