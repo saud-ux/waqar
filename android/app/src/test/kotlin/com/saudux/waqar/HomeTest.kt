@@ -359,14 +359,14 @@ class HomeTest : Shots() {
         assertEquals("جارٍ تحديد موقعك…", prayerEmptyMessage(session))
     }
 
-    // D237: the first place, found on the map
+    // D252: the first place, found while the logo draws itself
 
-    @Test fun onlyTheFirstAutomaticSearchShowsTheMap() {
+    @Test fun onlyTheFirstAutomaticSearchShowsTheLogo() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
         shadowOf(app.getSystemService(LocationManager::class.java)).setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
         session.useCurrentLocation()
         assertTrue(session.firstLocationMoment is FirstLocationMoment.Scanning)
-        // Choosing a city instead puts the map away.
+        // Choosing a city instead puts the logo away.
         session.selectCity(session.cities!!.search("جدة").first())
         assertNull(session.firstLocationMoment)
         // A place found by an earlier launch: never again.
@@ -378,23 +378,38 @@ class HomeTest : Shots() {
         assertNull(later.firstLocationMoment)
     }
 
-    @Test fun theBeamSlowsDownOntoTheCityAndTheMapFadesIntoHome() {
-        // Found after one second: the beam still turns until 2.6 s, then takes 1.7 s to stop on Riyadh.
+    @Test fun theLogoDrawsItselfThenNamesTheCityAndFadesIntoHome() {
+        // While it looks: the outer arch is drawn by 2.4 s, the inner one from 0.8 s to 3 s, then the logo breathes.
+        val looking = FirstLocationMoment.Scanning(0)
+        assertEquals(0.0, FirstLocationScene(looking, 800).innerDrawn, 0.0)
+        assertEquals(1.0, FirstLocationScene(looking, 2_400).outerDrawn, 0.001)
+        assertTrue(FirstLocationScene(looking, 2_400).innerDrawn < 1)
+        assertEquals(1.0, FirstLocationScene(looking, 3_000).innerDrawn, 0.001)
+        assertEquals(1.0, FirstLocationScene(looking, 3_000).archOpacity, 0.001)
+        assertEquals(0.75, FirstLocationScene(looking, 4_600).archOpacity, 0.001)
+        assertEquals(0, FirstLocationScene(looking, 60_000).labelStep)
+        assertNull(FirstLocationScene(looking, 60_000).pinDrop())
+        assertEquals(1.0, FirstLocationScene(looking, 60_000).overlayOpacity, 0.0)
+        // Found after one second: the logo is whole first, at 3 s, and only then the place shows.
         val riyadh = FirstLocationMoment.Found(0, 1_000, 24.71, 46.68, "الرياض")
-        val target = FirstLocationScene.angle(FirstLocationScene.mapX(46.68), FirstLocationScene.mapY(24.71))
-        assertEquals(target, FirstLocationScene(riyadh, 4_300).beamAngle(4.3) % 360, 0.01)
-        assertEquals(0, FirstLocationScene(riyadh, 4_700).labelStep)
-        assertEquals(1, FirstLocationScene(riyadh, 4_900).labelStep)
-        assertEquals(2, FirstLocationScene(riyadh, 6_400).labelStep)
-        assertEquals(0.0, FirstLocationScene(riyadh, 7_500).edgeProgress, 0.0)
-        assertEquals(1.0, FirstLocationScene(riyadh, 8_700).edgeProgress, 0.0)
-        assertEquals(8_600L, FirstLocationScene.endMillis(riyadh))
+        assertEquals(0, FirstLocationScene(riyadh, 2_900).labelStep)
+        assertEquals(0.0, FirstLocationScene(riyadh, 2_900).baseOpacity, 0.0)
+        assertEquals(1, FirstLocationScene(riyadh, 3_100).labelStep)
+        assertNull(FirstLocationScene(riyadh, 3_200).pinDrop())
+        assertEquals(0.9, FirstLocationScene(riyadh, 3_600).baseOpacity, 0.001)
+        assertEquals(0.0, FirstLocationScene(riyadh, 4_000).pinDrop()!!.second, 0.5)
+        assertEquals(2, FirstLocationScene(riyadh, 4_600).labelStep)
+        assertEquals("الرياض", FirstLocationScene(riyadh, 4_600).placeName)
+        assertEquals(1.0, FirstLocationScene(riyadh, 5_800).overlayOpacity, 0.001)
+        assertEquals(0.5, FirstLocationScene(riyadh, 6_100).overlayOpacity, 0.001)
+        assertEquals(0.0, FirstLocationScene(riyadh, 6_400).overlayOpacity, 0.001)
+        assertEquals(6_400L, FirstLocationScene.endMillis(riyadh))
         assertNull(FirstLocationScene.endMillis(FirstLocationMoment.Scanning(0)))
-        // Abroad the map only fades away.
-        assertEquals(3_200L, FirstLocationScene.endMillis(FirstLocationMoment.Found(0, 1_000, 51.51, -0.13, "لندن")))
+        // A place that comes late shows at once; abroad is no different, there is no map to be outside of.
+        assertEquals(12_400L, FirstLocationScene.endMillis(FirstLocationMoment.Found(0, 9_000, 51.51, -0.13, "لندن")))
     }
 
-    @Test fun theFirstPlaceOnTheMap() {
+    @Test fun theFirstPlaceUnderTheLogo() {
         val riyadh = FirstLocationMoment.Found(0, 1_000, 24.69, 46.72, "الرياض")
         var scene by mutableStateOf(FirstLocationScene(FirstLocationMoment.Scanning(0), 1_300))
         shot("first-place-scanning") {
@@ -402,12 +417,12 @@ class HomeTest : Shots() {
                 FirstLocationFrameView(scene, 24.dp + 64.dp, 240.dp, Modifier.height(348.dp + 24.dp))
             }
         }
-        // The beam stops on Riyadh 4.3 s after the search began.
-        scene = FirstLocationScene(riyadh, 4_300 + 800)
+        // The logo is whole 3 s after the search began, and the place shows from then.
+        scene = FirstLocationScene(riyadh, 3_000 + 800)
         again("first-place-found")
-        scene = FirstLocationScene(riyadh, 4_300 + 2_900)
+        scene = FirstLocationScene(riyadh, 3_000 + 2_000)
         again("first-place-pin")
-        scene = FirstLocationScene(riyadh, 4_300 + 3_800)
+        scene = FirstLocationScene(riyadh, 3_000 + 3_100)
         again("first-place-fading")
     }
 

@@ -41,7 +41,7 @@ enum WaqarPlaceStatus: Equatable {
     case unavailable(String)    // Arabic explanation
 }
 
-/// D237: the first automatic place ever is found on Home with the radar on the map of the Kingdom.
+/// D237, D252: the first automatic place ever is found on Home while the logo draws itself.
 /// `since` is when the search began; `found` is when the place came, at its coordinates and name.
 enum WaqarFirstLocationMoment: Equatable {
     case scanning(since: Date)
@@ -127,7 +127,7 @@ final class WaqarSession: ObservableObject {
         static let options = "waqar.reminders.options"
         static let fasting = "waqar.fasting.days"
         static let adhanSound = "waqar.adhan.sound"
-        /// D237: true once an automatic place was ever found, so the radar map shows only the first time.
+        /// D237: true once an automatic place was ever found, so the first-location moment shows only the first time.
         static let firstPlaceFound = "waqar.location.firstPlaceFound"
         /// UI tests pass `-waqar.uitest.resetPrayerSettings YES` to start from a clean state.
         static let uiTestReset = "waqar.uitest.resetPrayerSettings"
@@ -286,7 +286,7 @@ final class WaqarSession: ObservableObject {
             if let stored = decode(WaqarResolvedPlace.self, Key.lastPlace), stored.source != .manualCity {
                 place = stored
                 placeStatus = .lastKnown
-                // Found before D237: the radar map is not shown again.
+                // Found before D237: the first-location moment is not shown again.
                 defaults.set(true, forKey: Key.firstPlaceFound)
             }
         }
@@ -409,7 +409,7 @@ final class WaqarSession: ObservableObject {
             encode(newPlace.roundedForStorage(), Key.lastPlace)   // one record, ~1 km, no history
             defaults.set(true, forKey: Key.firstPlaceFound)
             if case .scanning(let since)? = firstLocationMoment {
-                // With Reduce Motion, Home shows the end state at once: no radar, no fade.
+                // With Reduce Motion, Home shows the end state at once: no logo, no fade.
                 firstLocationMoment = UIAccessibility.isReduceMotionEnabled ? nil
                     : .found(since: since, at: Date(), latitude: newPlace.latitude, longitude: newPlace.longitude,
                              name: newPlace.cityName ?? tr("موقعك الحالي"))
@@ -418,7 +418,7 @@ final class WaqarSession: ObservableObject {
         recalculate()
     }
 
-    // MARK: - D237: the first place, found on the map
+    // MARK: - D237, D252: the first place
 
     /// Only the first automatic search ever, once the phone allows the location; travelling never shows it.
     private func beginFirstLocationMoment() {
@@ -428,7 +428,7 @@ final class WaqarSession: ObservableObject {
         firstLocationMoment = .scanning(since: Date())
     }
 
-    /// Home calls this when the map has faded into it.
+    /// Home calls this when the first-location ground has faded into it.
     func finishFirstLocationMoment() {
         firstLocationMoment = nil
     }

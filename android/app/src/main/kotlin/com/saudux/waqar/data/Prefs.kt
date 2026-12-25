@@ -49,7 +49,7 @@ class Prefs(context: Context) {
     val ramadanNoticeHiddenUntil = string("waqar.ramadanNotice.hiddenUntil", "")
     /** «ليس الآن» under the travel card (D233); a tap on the card asks again. */
     val backgroundLocationDeclined = flag("waqar.location.background.declined", false)
-    /** D237: an automatic place was found once, so the radar map is not shown again. */
+    /** D237: an automatic place was found once, so the logo moment is not shown again (D252). */
     val firstPlaceFound = flag("waqar.location.firstPlaceFound", false)
 
     // Quran and recitations
