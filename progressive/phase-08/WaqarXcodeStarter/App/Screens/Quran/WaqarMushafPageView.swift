@@ -5,10 +5,12 @@ import WaqarQuranCore
 import WaqarWords
 
 /// One screenful of a page as in a mushaf in the hand: all of it on the paper, without scrolling (owner, 2026-12-19,
-/// look «أ», D212). `onTap` gets nil beside the verses; both tell where the finger is, in points from the top left.
+/// look «أ», D212), in the colours of the app's look (D256). `onTap` gets nil beside the verses; both tell where the
+/// finger is, in points from the top left.
 struct WaqarMushafPageView: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.waqarReaderInk) private var ink
     let pages: WaqarMushafPages
     let leaf: WaqarLeaf
     let focus: WaqarVerseKey?
@@ -18,7 +20,7 @@ struct WaqarMushafPageView: View {
     var body: some View {
         let screen = pages.screen(leaf)
         ZStack(alignment: .topLeading) {
-            Image(uiImage: pages.image(leaf, focus: focus, displayScale: displayScale))
+            Image(uiImage: pages.image(leaf, focus: focus, displayScale: displayScale, colours: ink))
                 .resizable()
                 .frame(width: pages.width, height: pages.height)
                 .accessibilityHidden(true)

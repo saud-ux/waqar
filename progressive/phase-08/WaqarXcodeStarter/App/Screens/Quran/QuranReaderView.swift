@@ -28,8 +28,8 @@ struct QuranReaderView: View {
     @EnvironmentObject private var listening: WaqarListening
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
-    /// The appearance around the reader; the mushaf page itself always reads as paper (D31).
-    @Environment(\.colorScheme) private var scheme
+    /// D256: the page and everything on it take the colours of the app's look.
+    @Environment(\.waqarReaderInk) private var ink
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
@@ -79,17 +79,9 @@ struct QuranReaderView: View {
     /// Each toast hides only itself: a quick second tap keeps the new one up for its own moment.
     @State private var tajweedToasts = 0
 
-    private static let paper = Color(hex: 0xFBF6E9)
-    private static let paperEdge = Color(hex: 0xE3D2A6)
-    private static let gold = Color(hex: 0xB5873F)
+    /// The same in every look; the rest are `ink`'s (D256).
     private static let goldLight = Color(hex: 0xE3C995)
-    private static let forest = Color(hex: 0x254D32)
-    private static let ink = Color(hex: 0x25372B)
-    private static let muted = Color(hex: 0x6B6459)
-    private static let card = Color(hex: 0xFFFAF3)
-    private static let track = Color(hex: 0xEFE6D3)
     private static let deep = Color(hex: 0x1F4A35)
-    private static let cream = Color(hex: 0xFFF8EA)
     private static var sizes: [(title: String, scale: Double)] {
         [(tr("صغير"), 0.88), (tr("متوسط"), 1.0), (tr("كبير"), 1.15), (tr("أكبر"), 1.3)]
     }
@@ -123,17 +115,12 @@ struct QuranReaderView: View {
         }
     }
 
-    /// D31: the mushaf stays cream paper in dark mode, slightly dimmed so it does not glare at night.
+    /// D256 (replaces D31 for the reader): the mushaf follows the look. Cream paper in «فاتح», the look's own page
+    /// with light ink in «داكن» and «زيتوني»; nothing is forced light or dimmed any more.
     var body: some View {
-        paperAppearance(reader)
+        reader
             // Read as the mushaf opens, so the first verse touched already has its meaning.
             .task(id: WaqarWords.language) { meanings = await WaqarMeaningsCache.shared.meanings(WaqarWords.language) }
-    }
-
-    private func paperAppearance(_ content: some View) -> some View {
-        content
-            .environment(\.colorScheme, .light)
-            .brightness(scheme == .dark ? -0.06 : 0)
     }
 
     @ViewBuilder private var reader: some View {
@@ -142,7 +129,7 @@ struct QuranReaderView: View {
         }
         // Screen directions: the next page is always the one on the left.
         .environment(\.layoutDirection, .leftToRight)
-        .background(Self.paper.ignoresSafeArea())
+        .background(ink[\.page].ignoresSafeArea())
         .navigationTitle(tr("الصفحة {}", WaqarArabic.digits(leaf.page)))
         .navigationBarTitleDisplayMode(.inline)
         // The reader's own bar comes and goes over the page, so the page never moves for it (D212).
@@ -257,14 +244,14 @@ struct QuranReaderView: View {
             Text(names.joined(separator: " · "))
                 .font(WaqarWords.isArabic ? Font.custom(WaqarQuranLibrary.fontName, size: 15, relativeTo: .subheadline)
                                           : Font.subheadline.weight(.semibold))
-                .foregroundStyle(Self.forest)
+                .foregroundStyle(ink[\.accent])
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
             Text(tr("الجزء {}", juz))
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Self.muted)
+                .foregroundStyle(ink[\.muted])
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityLabel(tr("الصفحة {} · الجزء {}", WaqarArabic.digits(page), juz) + tr("، ") + names.joined(separator: tr(" و")))
@@ -571,12 +558,12 @@ struct QuranReaderView: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Self.forest)
+        .foregroundStyle(ink[\.accent])
         .padding(.horizontal, 4)
         .frame(minHeight: 52)
         .padding(.bottom, 20)
         // The page fades out under the bar.
-        .background(LinearGradient(stops: [.init(color: Self.paper, location: 0.72), .init(color: Self.paper.opacity(0), location: 1)],
+        .background(LinearGradient(stops: [.init(color: ink[\.page], location: 0.72), .init(color: ink[\.page].opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom))
     }
 
@@ -653,9 +640,9 @@ struct QuranReaderView: View {
                     .minimumScaleFactor(0.4)
                 Text(tr("الجزء {}", WaqarArabic.digits(library.juz(forPage: leaf.page))))
                     .font(.caption)
-                    .foregroundStyle(Self.muted)
+                    .foregroundStyle(ink[\.muted])
             }
-            .foregroundStyle(Self.ink)
+            .foregroundStyle(ink[\.title])
             .padding(.horizontal, 4)
             .contentShape(Rectangle())
         }
@@ -682,14 +669,14 @@ struct QuranReaderView: View {
             } label: {
                 Image(systemName: "checkmark")
                     .font(.footnote.weight(.bold))
-                    .foregroundStyle(confirmed ? Color.white : Self.forest)
+                    .foregroundStyle(confirmed ? Color.white : ink[\.accent])
                     .frame(width: 28, height: 28)
                     .background {
                         if confirmed {
                             Circle().fill(LinearGradient(colors: [Color(hex: 0x3F8A63), Self.deep],
                                                          startPoint: .topLeading, endPoint: .bottomTrailing))
                         } else {
-                            Circle().stroke(Self.forest, lineWidth: 1.8)
+                            Circle().stroke(ink[\.accent], lineWidth: 1.8)
                         }
                     }
                     .frame(width: 44, height: 44)
@@ -728,18 +715,18 @@ struct QuranReaderView: View {
                 }
             } label: {
                 capsuleIcon("ellipsis")
-                    .background(Self.track, in: Circle())
+                    .background(ink[\.track], in: Circle())
                     .padding(2)
             }
             .accessibilityLabel(tr("أدوات أخرى"))
             .accessibilityIdentifier("reader.tool.more")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Self.forest)
+        .foregroundStyle(ink[\.accent])
         .padding(4)
         .background(.ultraThinMaterial, in: Capsule())
-        .background(Self.card.opacity(0.82), in: Capsule())
-        .overlay(Capsule().stroke(Self.paperEdge, lineWidth: 1))
+        .background(ink[\.card].opacity(0.82), in: Capsule())
+        .overlay(Capsule().stroke(ink[\.edge], lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
     }
 
@@ -750,16 +737,16 @@ struct QuranReaderView: View {
             .contentShape(Rectangle())
     }
 
-    /// The recitation that is playing, as a small dark pill over the paper.
+    /// The recitation that is playing, as a small dark pill over the page; on the dark pages it has their edge.
     @ViewBuilder private var listeningPill: some View {
         if let track = listening.currentTrack {
             HStack(spacing: 6) {
                 Button { listening.togglePause() } label: {
                     Image(systemName: listening.isPlaying ? "pause.fill" : "play.fill")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(Self.deep)
+                        .foregroundStyle(ink[\.pill])
                         .frame(width: 28, height: 28)
-                        .background(Self.cream, in: Circle())
+                        .background(ink[\.pillText], in: Circle())
                         .frame(width: 40, height: 40)
                         .contentShape(Rectangle())
                 }
@@ -788,10 +775,11 @@ struct QuranReaderView: View {
                 .accessibilityIdentifier("reader.player.stop")
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Self.cream)
+            .foregroundStyle(ink[\.pillText])
             .padding(.horizontal, 4)
-            .background(Self.deep.opacity(0.96), in: Capsule())
-            .shadow(color: Self.deep.opacity(0.35), radius: 10, y: 5)
+            .background(ink[\.pill].opacity(0.96), in: Capsule())
+            .overlay(Capsule().stroke(ink[\.edge], lineWidth: 1).opacity(ink.look == .paper ? 0 : 1))
+            .shadow(color: ink[\.pill].opacity(0.35), radius: 10, y: 5)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("reader.player")
@@ -825,7 +813,7 @@ struct QuranReaderView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("المعنى · {} {}", library.surahShortName(verse.surah), WaqarArabic.digits(verse.ayah)))
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color(hex: 0x9A6F26))
+                .foregroundStyle(ink[\.mark])
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             // A long meaning scrolls; the title and who translated it stay in view.
@@ -833,11 +821,11 @@ struct QuranReaderView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: meaning.text)
                         .font(.callout)
-                        .foregroundStyle(Self.ink)
+                        .foregroundStyle(ink[\.title])
                     if !meaning.notes.isEmpty {
                         Text(verbatim: meaning.notes)
                             .font(.caption)
-                            .foregroundStyle(Self.muted)
+                            .foregroundStyle(ink[\.muted])
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -848,7 +836,7 @@ struct QuranReaderView: View {
             if let meanings {
                 Text(verbatim: meanings.credit)
                     .font(.caption2)
-                    .foregroundStyle(Self.muted)
+                    .foregroundStyle(ink[\.muted])
             }
         }
         .multilineTextAlignment(.leading)
@@ -856,8 +844,8 @@ struct QuranReaderView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .environment(\.layoutDirection, .leftToRight)
-        .background(Self.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
+        .background(ink[\.card], in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ink[\.edge], lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)
         // A tap on the meaning stays on it rather than choosing the verse under it.
         .contentShape(Rectangle())
@@ -875,21 +863,21 @@ struct QuranReaderView: View {
                     go(WaqarLeaf(page: Int(scrub)))
                 }
             })
-            .tint(Self.gold)
+            .tint(ink[\.gold])
             .accessibilityLabel(tr("الانتقال إلى صفحة"))
             .accessibilityValue(tr("الصفحة {}", WaqarArabic.digits(Int(scrub))))
             .accessibilityIdentifier("reader.scrubber")
             Text(verbatim: "\(WaqarArabic.digits(Int(scrub))) / 604")
                 .font(WaqarBrandFont.time(size: 13, relativeTo: .caption, weight: .medium, fallback: .caption))
-                .foregroundStyle(Self.muted)
+                .foregroundStyle(ink[\.muted])
                 .monospacedDigit()
                 .frame(minWidth: 62)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Self.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Self.paperEdge, lineWidth: 1))
+        .background(ink[\.card], in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ink[\.edge], lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }

@@ -17,14 +17,9 @@ enum WaqarMushafPrinter {
         return cache
     }()
 
+    /// The small page's own paper and frame; its words and marks are `WaqarReaderInk.paper` in every look.
     private static let paper = color(0xFBF6E9)
     private static let paperEdge = color(0xE3D2A6)
-    private static let ink = color(0x1C2924)
-    private static let gold = color(0xB5873F)
-    private static let markGold = color(0x9A6F26)
-    private static let forest = color(0x254D32)
-    private static let plaque = color(0xF3EAD0)
-    private static let highlight = color(0xC4923A).withAlphaComponent(0.27)
 
     /// Widths at size 1, measured at 100.
     static let font = WaqarMushaf.Font(space: wide(" ")) { wide($0) }
@@ -73,12 +68,15 @@ enum WaqarMushafPrinter {
     }
 
     /// One screenful of a page, `width` wide without its margins, from the context's origin: the same marks in the
-    /// reader, on the shelf and in the khatma. Needs a UIKit context, as in an image renderer.
+    /// reader, on the shelf and in the khatma. Needs a UIKit context, as in an image renderer. `colours` are the
+    /// reader's for its look (D256); the small pages give none and stay cream paper.
     @MainActor static func draw(_ screen: WaqarMushaf.Screen, size: Double, focus: WaqarVerseKey?, width inside: CGFloat,
-                                library: WaqarQuranLibrary, in context: CGContext) {
+                                library: WaqarQuranLibrary, colours: WaqarReaderInk = .paper, in context: CGContext) {
         let text = CGFloat(size)
+        let ink = colours.ui(\.verse)
+        let markGold = colours.ui(\.mark)
         if let focus {
-            highlight.setFill()
+            colours.ui(\.highlight).withAlphaComponent(colours.highlightAlpha).setFill()
             let key = WaqarMushaf.Key(surah: focus.surah, ayah: focus.ayah)
             let pad = size * 0.13
             marked(screen.boxes(for: key, height: screen.pitch).map {
@@ -86,7 +84,8 @@ enum WaqarMushafPrinter {
             }, radius: text * 0.35).fill()
         }
         for heading in screen.headings {
-            surahPlaque(library.mushafTitle(heading.surah), middle: heading.middle, width: inside, height: heading.height, text: text * 0.98, in: context)
+            surahPlaque(library.mushafTitle(heading.surah), middle: heading.middle, width: inside, height: heading.height, text: text * 0.98,
+                        colours: colours, in: context)
         }
         for middle in screen.basmalas {
             centred(library.basmalaHeading ?? "", width: inside, middle: middle, size: text, room: inside, color: ink, in: context)
@@ -151,7 +150,11 @@ enum WaqarMushafPrinter {
     }
 
     /// The surah's name between two ornaments, as on mushaf headings.
-    private static func surahPlaque(_ title: String, middle: CGFloat, width: CGFloat, height: CGFloat, text: CGFloat, in context: CGContext) {
+    private static func surahPlaque(_ title: String, middle: CGFloat, width: CGFloat, height: CGFloat, text: CGFloat,
+                                    colours: WaqarReaderInk, in context: CGContext) {
+        let plaque = colours.ui(\.plaque)
+        let gold = colours.ui(\.gold)
+        let forest = colours.ui(\.plaqueTitle)
         let box = CGRect(x: 0, y: middle - height / 2, width: width, height: height)
         let edge = UIBezierPath(cgPath: WaqarSurahPlaque(inset: 1).path(in: box).cgPath)
         plaque.setFill()

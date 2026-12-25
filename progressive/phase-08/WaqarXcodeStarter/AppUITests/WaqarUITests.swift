@@ -270,7 +270,11 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-waqar.appearance", "dark"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("33-home-dark")
-        openTab("القرآن")
+        // D256: the mushaf being read is the charcoal page with light ink.
+        openTab("القرآن", quranHub: false)
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
+        snapshot("38-quran-reader-dark")
+        readerControl("reader.hub").tap()
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         snapshot("34-quran-menu-dark")
         openTab("المزيد")
@@ -287,6 +291,10 @@ final class WaqarUITests: XCTestCase {
         launch(extraArguments: ["-waqar.appearance", "olive"])
         XCTAssertTrue(text("الصلاة القادمة").waitForExistence(timeout: 30))
         snapshot("36-home-olive")
+        // D256: the mushaf being read is the olive page with light ink.
+        openTab("القرآن", quranHub: false)
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
+        snapshot("39-quran-reader-olive")
         openTab("المزيد")
         let appearance = app.segmentedControls["more.appearance"]
         reveal(appearance)
