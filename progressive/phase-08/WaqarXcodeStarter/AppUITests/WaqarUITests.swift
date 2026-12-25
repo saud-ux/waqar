@@ -925,23 +925,18 @@ final class WaqarUITests: XCTestCase {
         XCTAssertEqual(heart.label, before, "a second tap puts it back")
     }
 
-    /// D41: the Quran tab's listening side shows «متابعة الاستماع» and the four tiles; «قائمة القراء»
-    /// lists the five reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
+    /// The Quran tab's listening side shows the reciter's main button and three tiles; «القراء» is
+    /// gone (D250): the reciter is chosen by swiping the pictures.
     /// The mode comes from a launch argument, so the saved choice is never changed by this test.
-    func testQuranListeningHomeLeadsToRecitersList() {
+    func testQuranListeningHomeShowsItsTiles() {
         launch(extraArguments: ["-waqar.quran.mode", "listening"])
         openTab("القرآن")
         XCTAssertTrue(app.buttons["listen.resume"].waitForExistence(timeout: 10), "the reciter's main button")
-        for id in ["listen.index", "listen.reciters", "listen.favorites", "listen.downloads"] {
+        for id in ["listen.index", "listen.favorites", "listen.downloads"] {
             XCTAssertTrue(app.buttons[id].exists, "\(id) button")
         }
+        XCTAssertFalse(app.buttons["listen.reciters"].exists, "«القراء» is removed (D250)")
         snapshot("26-quran-listening")
-        app.buttons["listen.reciters"].tap()
-        for key in ["yasser_aldossary", "muhammad_alminshawi", "badr_alturki", "maher_almuaiqly", "abdullah_albuayjan", "ali_jaber"] {
-            XCTAssertTrue(app.buttons["reciters.play.\(key)"].waitForExistence(timeout: 10), "\(key) can be played")
-        }
-        XCTAssertTrue(app.buttons["reciters.chooseSurah"].exists, "«اختيار سورة للاستماع»")
-        snapshot("27-reciters-list")
     }
 
     /// The approved Home verse is one tappable surface; do not require a tiny nested button.
