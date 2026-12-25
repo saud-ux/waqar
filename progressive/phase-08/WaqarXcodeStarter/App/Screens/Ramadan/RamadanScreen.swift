@@ -12,6 +12,9 @@ import WaqarWords
 /// marked) and the day's three tiles. Then the khatma plan with today's wird, and the iftar supplication.
 struct RamadanScreen: View {
     @EnvironmentObject private var session: WaqarSession
+    /// The app's own scheme, read before this page turns itself to night; the Quran reader opened from
+    /// «ابدأ» follows the app's look (D256), not the page's forced dark.
+    @Environment(\.colorScheme) private var appScheme
     @ObservedObject private var store = WaqarRamadanStore.shared
     /// The page has moved up, so its top fades out under the title (before the month).
     @State private var scrolled = false
@@ -401,6 +404,7 @@ struct RamadanScreen: View {
                     Spacer(minLength: 8)
                     NavigationLink {
                         QuranReaderView(page: wird.from, focus: nil)
+                            .environment(\.colorScheme, appScheme)
                     } label: {
                         Text(tr("ابدأ"))
                             .font(.system(size: 16, weight: .bold))

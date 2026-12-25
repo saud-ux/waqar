@@ -189,11 +189,13 @@ struct HomeScreen: View {
                 // on ivory over the photo.
                 .overlay(alignment: .bottom) {
                     if showsFirstLocationLogo, let moment = session.firstLocationMoment {
-                        WaqarFirstLocationLogo(moment: moment, areaTop: Self.heroBleed + 64,
+                        // It starts under the status bar, not behind it: the clock and battery keep the
+                        // photo behind them, so they read in every look (white icons on ivory would not).
+                        WaqarFirstLocationLogo(moment: moment, areaTop: 64,
                                                areaHeight: Self.heroHeight - 38 - 64 - 6) {
                             session.finishFirstLocationMoment()
                         }
-                        .frame(height: Self.heroHeight + Self.heroBleed)
+                        .frame(height: Self.heroHeight)
                     }
                 }
                 .accessibilityHidden(true)
