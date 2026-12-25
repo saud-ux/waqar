@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Festival
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MedicalServices
@@ -83,6 +84,7 @@ internal val AdhkarSection.symbol: ImageVector
         AdhkarSection.SLEEP_AND_WAKING -> Icons.Rounded.Bed
         AdhkarSection.MOSQUE -> Icons.Rounded.Mosque
         AdhkarSection.VARIOUS -> Icons.Rounded.Favorite
+        AdhkarSection.HAJJ_UMRAH -> Icons.Rounded.Festival
         AdhkarSection.RUQYAH -> Icons.Rounded.Book
         AdhkarSection.SICKNESS -> Icons.Rounded.MedicalServices
     }
@@ -95,6 +97,7 @@ private val AdhkarSection.colors: List<Color>
         AdhkarSection.SLEEP_AND_WAKING -> listOf(hex(0x58B0AC), hex(0x27727A))
         AdhkarSection.MOSQUE -> listOf(hex(0xC39A72), hex(0x87592F))
         AdhkarSection.VARIOUS -> listOf(hex(0xE0858A), hex(0xB04E63))
+        AdhkarSection.HAJJ_UMRAH -> listOf(hex(0x7C8794), hex(0x3F4955))
         AdhkarSection.RUQYAH -> listOf(hex(0x6E9BC9), hex(0x2F5E8E))
         AdhkarSection.SICKNESS -> listOf(hex(0x8DB58A), hex(0x4E7D4B))
     }

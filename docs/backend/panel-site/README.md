@@ -21,7 +21,7 @@ year, so a changed file gets a new name and `index.html` points at it.
   picture stays); the inactive tab in the header is easier to read.
 
 Files: `a/38d4ba3e52f7.js` + `a/7723d20f6c27.css` (new; their names change with every edit, `index.html` has the current ones), `a/b359647427ec.js` (the link, was `8d2c0f3e4004.js`),
-`a/d339d912ea98.js` (the panel, was `e3eaad7199a8.js`).
+`a/d339d912ea98.js` (the panel, was `e3eaad7199a8.js`; now `a/4f6d688011bd.js`, see D254 below).
 
 ## 2026-12-24: lists, for the phone first
 
@@ -47,3 +47,13 @@ Files: `a/38d4ba3e52f7.js` + `a/7723d20f6c27.css` (new; their names change with 
 `_headers` repeats what the site sent on 2026-12-24 (no indexing, no referrer, a year of cache for `/a/`), so
 an upload of this folder alone keeps them. From the folder that holds the repo:
 `netlify deploy --prod --dir docs/backend/panel-site` (the Netlify site is `waqar-panel-72k9`).
+
+## 2026-12-25: «أدعية الحج والعمرة» (D254)
+
+- `panel-data.json` has the ninth section `hajjUmrah` after `variousDuas`, its four adhkar, and «دعاء دخول السوق»
+  (`MARKET_H209`) in «أدعية متنوعة»: 156 adhkar. The sections list of the panel is filled from this file.
+- The panel script has the new name too (its built-in list of sections, its copy of the English words and
+  its map of where each word is in the app): `a/4f6d688011bd.js` (was
+  `a/d339d912ea98.js`), and `index.html` points at it.
+- A published `adhkar.sections` list that does not name `hajjUmrah` shows it last, in the apps and in the
+  panel, until the owner moves it and publishes.

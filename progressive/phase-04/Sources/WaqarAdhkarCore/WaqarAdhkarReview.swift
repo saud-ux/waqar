@@ -29,11 +29,11 @@ public extension AdhkarItem {
     }
 }
 
-/// The eight owner-approved user-facing sections: six since D16, plus «الرقية الشرعية» and
-/// «أدعية المرض» (D193). Source categories are mapped explicitly; an unmapped source category is
+/// The nine owner-approved user-facing sections: six since D16, «الرقية الشرعية» and
+/// «أدعية المرض» (D193), and «أدعية الحج والعمرة» (D254). Source categories are mapped explicitly; an unmapped source category is
 /// reported, never guessed.
 public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
-    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, ruqyah, sickness
+    case morning, evening, afterPrayer, sleepAndWaking, mosque, variousDuas, hajjUmrah, ruqyah, sickness
     public var id: String { rawValue }
 
     /// Its name in the language on screen.
@@ -47,6 +47,7 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .sleepAndWaking: return "أذكار النوم والاستيقاظ"
         case .mosque: return "أذكار المسجد"
         case .variousDuas: return "أدعية متنوعة"
+        case .hajjUmrah: return "أدعية الحج والعمرة"
         case .ruqyah: return "الرقية الشرعية"
         case .sickness: return "أدعية المرض"
         }
@@ -61,7 +62,11 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         case .sleepAndWaking: return ["sleep", "wake"]
         case .mosque: return ["mosque_going", "mosque_entry", "mosque_exit"]
         case .variousDuas: return ["restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit",
-                                   "home_entry", "distress", "travel", "iftar", "rain", "food"]
+                                   "home_entry", "distress", "travel", "iftar", "rain", "food", "market"]
+        // D254: the talbiyah (Hisn ch. 115), the dua between the two corners (ch. 117, Al-Baqarah 201),
+        // what is said on as-Safa and al-Marwah (ch. 118) and on the day of Arafah (ch. 119). «دعاء دخول
+        // السوق» (ch. 98) is in «أدعية متنوعة».
+        case .hajjUmrah: return ["hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah"]
         // D196: the owner's list: 18 passages of the Quran (official text), then the prophetic ruqyah from
         // Hisn al-Muslim (ch. 49, 124, 48, 104, 30, 128, 28) and Riyad al-Salihin 902 and 908.
         case .ruqyah: return ["ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",

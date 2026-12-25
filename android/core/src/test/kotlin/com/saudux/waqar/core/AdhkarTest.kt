@@ -24,9 +24,9 @@ class AdhkarTest {
 
     @Test fun theFileIsSoundAndComplete() {
         assertEquals(emptyList(), catalog.errors()); assertEquals(emptyList(), catalog.unmappedCategories())
-        assertEquals(2, catalog.schemaVersion); assertEquals(151, catalog.entries.size); assertEquals(38, catalog.categories.size)
+        assertEquals(2, catalog.schemaVersion); assertEquals(156, catalog.entries.size); assertEquals(43, catalog.categories.size)
         val perSection = AdhkarSection.entries.associateWith { s -> catalog.entries.count { it.categoryId in s.categories } }
-        assertEquals(listOf(25, 26, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { perSection[it] })
+        assertEquals(listOf(25, 26, 11, 19, 3, 20, 4, 28, 20), AdhkarSection.entries.map { perSection[it] })
         val mapped = AdhkarSection.entries.flatMap { it.categories }
         assertEquals(mapped.size, mapped.toSet().size)
         assertEquals("morning", catalog.categories.single { it.id == "morning" }.resetBucket)
@@ -35,8 +35,8 @@ class AdhkarTest {
     }
 
     @Test fun releasedItemsPerSection() {
-        assertEquals(listOf(25, 23, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { released(it).size })
-        assertEquals(39, catalog.entries.count { it.quran().isNotEmpty() })
+        assertEquals(listOf(25, 23, 11, 19, 3, 20, 4, 28, 20), AdhkarSection.entries.map { released(it).size })
+        assertEquals(40, catalog.entries.count { it.quran().isNotEmpty() })
         assertTrue(catalog.entries.none { it.quran().isNotEmpty() && it.mayPublish(verifiedQuran = false) })
         assertEquals(21, released(AdhkarSection.MORNING, false).size); assertEquals(10, released(AdhkarSection.RUQYAH, false).size)
         assertEquals(14, released(AdhkarSection.SICKNESS, false).size)
@@ -75,6 +75,22 @@ class AdhkarTest {
         assertEquals(listOf(1, 1, 1, 3, 3, 3, 3, 7, 3) + List(11) { 1 }, sick.map { it.repeatCount })
         assertEquals(listOf(QuranPassage(21, 83, 83, 5)), sick.first().quran())
         assertEquals(listOf(same("لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ")), item("SICK_HAWQALA_H260_1").texts().map(::same))
+    }
+
+    /** D254: «دعاء دخول السوق» and «أدعية الحج والعمرة»: only the words to say, with the counts the items give. */
+    @Test fun marketAndHajjUmrah() {
+        assertEquals("MARKET_H209", released(AdhkarSection.VARIOUS).last().id)
+        assertEquals(listOf("variousDuas", "hajjUmrah", "ruqyah"), AdhkarSection.entries.map { it.id }.subList(5, 8))
+        val hajj = released(AdhkarSection.HAJJ_UMRAH)
+        assertEquals(listOf("HAJJ_TALBIYAH_H233", "HAJJ_CORNERS_H235", "HAJJ_SAFA_MARWA_H236_1", "HAJJ_ARAFAH_H237_1"), hajj.map { it.id })
+        assertEquals(listOf(1, 1, 3, 1), hajj.map { it.repeatCount })
+        assertEquals(listOf(QuranPassage(2, 201, 201, 4)), hajj[1].quran()); assertEquals(emptyList(), hajj[1].texts())
+        assertEquals(3, released(AdhkarSection.HAJJ_UMRAH, false).size)
+        for (e in hajj + item("MARKET_H209")) {
+            assertEquals("مالك التطبيق (saud-ux) — قرار الاعتماد D254", e.review.reviewer); assertEquals("2026-12-25", e.review.reviewDate)
+            for (text in e.texts()) for (mark in listOf("((", "))", "﴿")) assertFalse(mark in text, "${e.id}: the words alone")
+        }
+        assertTrue(item("MARKET_H209").texts().single().has("حَيٌّ لاَ يَمُوتُ"))
     }
 
     @Test fun everyEntryRecordsItsSource() {

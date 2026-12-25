@@ -66,7 +66,7 @@ the signed file from waqarapp.com (changing it needs re-signing, docs/wallet/bui
 
 ### adhkar
 ```
-{"sections": [{"id":"morning","title"?,"hidden"?}, …],          // order of the 8 sections; ids as in code
+{"sections": [{"id":"morning","title"?,"hidden"?}, …],          // order of the 9 sections; ids as in code
  "entries":  {"MORNING_H83": {"count"?: 1–100, "hidden"?: true, "text"?: "…", "source"?: "…"}},
  "order":    {"morning": ["MORNING_H78", "x-…", …]},             // order inside a section; not listed → after
  "added":    [{"id":"x-<a-z0-9->","section":"morning","text":"… ≤ 1500","count":1–100,"source":"… (required)"}]}

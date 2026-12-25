@@ -86,7 +86,7 @@ data class AdhkarItem(
 @Serializable
 data class AdhkarCategory(val id: String, val titleAr: String, val hisnChapterNumber: Int, val resetBucket: String)
 
-/** The eight owner-approved sections (D16, D193). Source categories are mapped explicitly, never guessed. */
+/** The nine owner-approved sections (D16, D193, D254). Source categories are mapped explicitly, never guessed. */
 enum class AdhkarSection(val id: String, private val arabic: String, val categories: Set<String>) {
     MORNING("morning", "أذكار الصباح", setOf("morning")),
     EVENING("evening", "أذكار المساء", setOf("evening")),
@@ -95,8 +95,10 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
     MOSQUE("mosque", "أذكار المسجد", setOf("mosque_going", "mosque_entry", "mosque_exit")),
     VARIOUS("variousDuas", "أدعية متنوعة", setOf(
         "restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit", "home_entry",
-        "distress", "travel", "iftar", "rain", "food",
+        "distress", "travel", "iftar", "rain", "food", "market",
     )),
+    /** D254: the talbiyah, the dua between the two corners, on as-Safa and al-Marwah, and on the day of Arafah. */
+    HAJJ_UMRAH("hajjUmrah", "أدعية الحج والعمرة", setOf("hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah")),
     RUQYAH("ruqyah", "الرقية الشرعية", setOf(
         "ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",
         "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril",
@@ -112,7 +114,7 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
     companion object {
         fun ofCategory(id: String): AdhkarSection? = entries.firstOrNull { id in it.categories }
 
-        /** D243: the sections offered, in the panel's order and without the hidden; all eight without the panel. */
+        /** D243: the sections offered, in the panel's order and without the hidden; all nine without the panel. */
         val shown: List<AdhkarSection> get() = AdhkarPanel.now().sections
     }
 }
