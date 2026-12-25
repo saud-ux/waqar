@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -94,6 +95,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.saudux.waqar.core.MushafSheet
 import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.ReaderMushaf
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.VerseKey
@@ -124,6 +126,8 @@ private val cream = hex(0xFFF8EA)
 private val card = hex(0xFFFAF3)
 private val track = hex(0xEFE6D3)
 private val shade = hex(0x4B3620).copy(alpha = 0.45f)
+/** D253: the two mushafs, in the menu's order. */
+private val mushafs get() = listOf(ReaderMushaf.MADINAH to tr("مصحف المدينة"), ReaderMushaf.ADJUSTABLE to tr("مصحف بخط متغيّر"))
 private val sizes get() = listOf(tr("صغير") to 0.88f, tr("متوسط") to 1f, tr("كبير") to 1.15f, tr("أكبر") to 1.3f)
 
 /** What is on screen and the marked verse. */
@@ -185,8 +189,12 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     val fontScale = app.prefs.readerFontScale.value.toFloatOrNull() ?: 1f
     // The page is fitted to the screen, so the phone's own text size only counts when it is set for weak sight.
     val phoneScale = LocalDensity.current.fontScale.let { if (it >= 1.5f) it else 1f }
+    // D253: in the Madinah mushaf neither size counts, so a page is one screen; the chosen size is kept for the other mushaf.
+    val mushaf = ReaderMushaf.of(app.prefs.readerMushaf.value)
+    val scale = mushaf.scale(fontScale, phoneScale)
     val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
-    val pages = remember(width, height, fontScale, phoneScale) { MushafPages(quran, ink, width, height, fontScale * phoneScale) }
+    // A leaf is a page and a word on it, so the same words stay in view when the size or the mushaf changes.
+    val pages = remember(width, height, scale) { MushafPages(quran, ink, width, height, scale) }
     val page = state.at.page
     val verses = remember(page) { quran.page(page) }
     var actionVerse by remember { mutableStateOf<Verse?>(null) }
@@ -361,8 +369,8 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 Scrubber(page) { go(Leaf(it)) }
             }
             AnimatedVisibility(areControlsShown, Modifier.padding(top = 10.dp), enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))) {
-                Capsule(session.isKhatmaConfirmed(page), fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
-                    onSearch = { router.push(Screen.QuranSearch) }, onSize = { app.prefs.readerFontScale.value = it.toString() })
+                Capsule(session.isKhatmaConfirmed(page), mushaf, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
+                    onSearch = { router.push(Screen.QuranSearch) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
             }
         }
         // The tajweed toast, above the capsule.
@@ -433,9 +441,12 @@ private fun Bar(
     }
 }
 
-/** Listen, «أتممت», and «⋯» for search and the text size (D123). */
+/** Listen, «أتممت», and «⋯» for search, the mushaf and, in the adjustable one, the text size (D123, D253). */
 @Composable
-private fun Capsule(isConfirmed: Boolean, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit, onSearch: () -> Unit, onSize: (Float) -> Unit) = Row(
+private fun Capsule(
+    isConfirmed: Boolean, mushaf: ReaderMushaf, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit,
+    onSearch: () -> Unit, onMushaf: (ReaderMushaf) -> Unit, onSize: (Float) -> Unit,
+) = Row(
     Modifier.shadow(10.dp, CircleShape, ambientColor = shade, spotColor = shade)
         .background(card, CircleShape).border(1.dp, paperEdge, CircleShape).padding(2.dp),
     Arrangement.spacedBy(2.dp), Alignment.CenterVertically,
@@ -453,6 +464,13 @@ private fun Capsule(isConfirmed: Boolean, fontScale: Float, isOpen: Boolean, onM
         }
         DropdownMenu(isOpen, { onMenu(false) }, containerColor = card) {
             DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = paperInk) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
+            HorizontalDivider(color = paperEdge)
+            Text(tr("المصحف"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = paperMuted)
+            for ((choice, title) in mushafs) DropdownMenuItem({ Text(title, style = Type.body, color = paperInk) }, { onMenu(false); onMushaf(choice) },
+                Modifier.testTag("reader-mushaf-${choice.key}").semantics { if (choice == mushaf) stateDescription = tr("محدد") },
+                leadingIcon = { if (choice == mushaf) Icon(Icons.Rounded.Check, null, tint = forest) })
+            // D253: the Madinah mushaf has one size, so it has no sizes to choose from.
+            if (mushaf != ReaderMushaf.ADJUSTABLE) return@DropdownMenu
             HorizontalDivider(color = paperEdge)
             Text(tr("حجم الخط"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = paperMuted)
             for ((title, scale) in sizes) DropdownMenuItem({ Text(title, style = Type.body, color = paperInk) }, { onMenu(false); onSize(scale) },

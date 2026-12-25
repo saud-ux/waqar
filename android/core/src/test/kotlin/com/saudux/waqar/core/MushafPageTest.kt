@@ -43,6 +43,24 @@ class MushafPageTest {
         assertTrue(sheet(42, scale = 1.3f).size > sheet(42).size)
     }
 
+    /** D253. */
+    @Test fun theMadinahMushafHasOneSizeAndTheAdjustableOneKeepsItsSizes() {
+        for (chosen in listOf(0.88f, 1f, 1.15f, 1.3f)) for (phone in listOf(1f, 1.5f, 2f)) {
+            assertEquals(1f, ReaderMushaf.MADINAH.scale(chosen, phone))
+            assertEquals(chosen * phone, ReaderMushaf.ADJUSTABLE.scale(chosen, phone))
+        }
+        val screens = (1..604).map { sheet(it, scale = ReaderMushaf.MADINAH.scale(1.3f, 2f)).screens.size }
+        assertTrue(screens.all { it == 1 }, "pages with more: ${screens.withIndex().filter { it.value > 1 }.map { it.index + 1 }}")
+        assertTrue(sheet(42, scale = ReaderMushaf.ADJUSTABLE.scale(1.3f, 1f)).screens.size > 1)
+    }
+
+    @Test fun theFirstMushafIsMadinahUnlessASizeWasAlreadyChosen() {
+        for (stored in listOf(null, "", "1", "1.0", "damaged")) assertEquals(ReaderMushaf.MADINAH, ReaderMushaf.first(stored), "$stored")
+        for (stored in listOf("0.88", "1.15", "1.3")) assertEquals(ReaderMushaf.ADJUSTABLE, ReaderMushaf.first(stored), stored)
+        assertEquals(ReaderMushaf.MADINAH, ReaderMushaf.of("madinah")); assertEquals(ReaderMushaf.ADJUSTABLE, ReaderMushaf.of("adjustable"))
+        assertEquals(ReaderMushaf.MADINAH, ReaderMushaf.of("")); assertEquals(listOf("madinah", "adjustable"), ReaderMushaf.entries.map { it.key })
+    }
+
     @Test fun aPlaceIsFoundAgainAtAnotherSize() {
         for (page in listOf(1, 42, 50, 187, 576, 604)) {
             val verses = quran.page(page)

@@ -205,3 +205,29 @@ class MushafSheet(val size: Float, val screens: List<MushafScreen>) {
         }
     }
 }
+
+/**
+ * D253: the reader's two mushafs. «مصحف المدينة» is always one size, so each of the 604 pages is one screen and every
+ * screen ends where a verse ends; «مصحف بخط متغيّر» is the reader as it was, with its four sizes. [key] is what is
+ * stored, under the iPhone's own names.
+ */
+enum class ReaderMushaf(val key: String) {
+    MADINAH("madinah"), ADJUSTABLE("adjustable");
+
+    /**
+     * How large the reader's text is, for `MushafSheet.of`. [chosen] is the size from «حجم الخط» and [phone] is what the
+     * phone's own text size adds; neither counts in the Madinah mushaf.
+     */
+    fun scale(chosen: Float, phone: Float): Float = if (this == MADINAH) 1f else chosen * phone
+
+    companion object {
+        fun of(key: String): ReaderMushaf = ReaderMushaf.entries.firstOrNull { it.key == key } ?: MADINAH
+
+        /**
+         * D253: the mushaf before any was chosen. It is the Madinah mushaf, except for someone who had already chosen a
+         * text size other than the usual one before there were two: they stay in the adjustable mushaf, so nothing
+         * changes under them. [storedScale] is the reader's stored text size, null when none is.
+         */
+        fun first(storedScale: String?): ReaderMushaf = if ((storedScale?.toFloatOrNull() ?: 1f) != 1f) ADJUSTABLE else MADINAH
+    }
+}

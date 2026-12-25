@@ -66,7 +66,9 @@ struct QuranReaderView: View {
     @State private var number = WaqarPageNumber()
     /// The number going back to its place after a turn.
     @State private var numberTask: Task<Void, Never>?
-    @AppStorage("waqar.reader.fontScale") private var fontScale = 1.0
+    @AppStorage(WaqarReaderMushaf.fontScaleKey) private var fontScale = 1.0
+    /// D253: «مصحف المدينة» or «مصحف بخط متغيّر». `init` settles it before it is first read.
+    @AppStorage(WaqarReaderMushaf.storageKey) private var mushafKind = WaqarReaderMushaf.madinah
     /// File 104 ٣: the tajweed button shows only when the panel's `tajweed_button` is true; the person's choice
     /// is kept, and the colours draw only while the button shows.
     @ObservedObject private var panel = WaqarPanel.shared
@@ -94,6 +96,8 @@ struct QuranReaderView: View {
 
     init(page: Int, focus: WaqarVerseKey?, isTabHome: Bool = false) {
         self.isTabHome = isTabHome
+        // D253: someone who chose a text size before the two mushafs came keeps the adjustable one.
+        WaqarReaderMushaf.settle()
         let clamped = min(max(page, 1), 604)
         _leaf = State(initialValue: WaqarLeaf(page: clamped))
         _scrub = State(initialValue: Double(clamped))
@@ -106,7 +110,8 @@ struct QuranReaderView: View {
     /// A screen reader cannot look for hidden buttons.
     private var areControlsShown: Bool { showsControls || isVoiceOverOn || UIAccessibility.isSwitchControlRunning }
 
-    /// The page fits the screen, so the system's text size only counts when it is set for weak sight.
+    /// The page fits the screen, so the system's text size only counts when it is set for weak sight, and only in
+    /// the adjustable mushaf (D253).
     private static func systemScale(_ size: DynamicTypeSize) -> Double {
         switch size {
         case .accessibility1: return 1.5
@@ -180,7 +185,7 @@ struct QuranReaderView: View {
     /// The pages, the edges that turn them, the number under them, and what floats over them.
     private func mushaf(size: CGSize) -> some View {
         let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
-                                        scale: fontScale * Self.systemScale(typeSize))
+                                        scale: mushafKind.scale(fontScale: fontScale, systemScale: Self.systemScale(typeSize)))
         let next = pages.beside(leaf, forward: true)
         let previous = pages.beside(leaf, forward: false)
         return ZStack {
@@ -661,7 +666,7 @@ struct QuranReaderView: View {
         .accessibilityIdentifier("reader.pageJump")
     }
 
-    /// Listen, «أتممت», and «⋯» for search and the text size (D123); pages turn at their edges.
+    /// Listen, «أتممت», and «⋯» for search, the mushaf (D253) and the text size (D123); pages turn at their edges.
     private var capsule: some View {
         let confirmed = session.isKhatmaConfirmed(page: leaf.page)
         return HStack(spacing: 2) {
@@ -698,16 +703,29 @@ struct QuranReaderView: View {
                     Label(tr("بحث"), systemImage: "magnifyingglass")
                 }
                 .accessibilityIdentifier("reader.tool.search")
-                Menu {
-                    Picker(tr("حجم الخط"), selection: $fontScale) {
-                        ForEach(Self.sizes, id: \.scale) { size in
-                            Text(size.title).tag(size.scale)
-                        }
+                // D253: the two mushafs, each with its tick. The leaf stays, so the same words stay on the screen.
+                Picker(tr("المصحف"), selection: $mushafKind) {
+                    ForEach(WaqarReaderMushaf.allCases, id: \.self) { kind in
+                        Text(tr(kind.arabicTitle))
+                            .tag(kind)
+                            .accessibilityIdentifier("reader.tool.mushaf.\(kind.rawValue)")
                     }
-                } label: {
-                    Label(tr("حجم الخط"), systemImage: "textformat.size")
                 }
-                .accessibilityIdentifier("reader.tool.fontSize")
+                .pickerStyle(.inline)
+                .accessibilityIdentifier("reader.tool.mushaf")
+                // The Madinah mushaf has one size.
+                if mushafKind == .adjustable {
+                    Menu {
+                        Picker(tr("حجم الخط"), selection: $fontScale) {
+                            ForEach(Self.sizes, id: \.scale) { size in
+                                Text(size.title).tag(size.scale)
+                            }
+                        }
+                    } label: {
+                        Label(tr("حجم الخط"), systemImage: "textformat.size")
+                    }
+                    .accessibilityIdentifier("reader.tool.fontSize")
+                }
             } label: {
                 capsuleIcon("ellipsis")
                     .background(Self.track, in: Circle())
