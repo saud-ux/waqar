@@ -12,7 +12,7 @@ final class OliveAppearanceTests: XCTestCase {
 
     func testTheOpenPageChangesColourWithoutBeingRebuilt() {
         WaqarAppearance.willChoose("dark")
-        defer { WaqarAppearance.willChoose(WaqarAppearance.system.rawValue) }
+        defer { WaqarAppearance.willChoose(WaqarAppearance.light.rawValue) }
 
         XCTAssertEqual(colour(Self.page, olive: false), 0x121110, "charcoal first")
         WaqarAppearance.willChoose("olive")

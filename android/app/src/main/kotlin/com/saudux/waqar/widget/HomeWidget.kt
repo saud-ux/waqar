@@ -3,7 +3,6 @@ package com.saudux.waqar.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.RectF
@@ -103,13 +102,13 @@ private fun open(context: Context, link: DeepLink) =
  * The light and the dark picture: from Android 12 the launcher itself swaps them, before that only the current one is
  * drawn. A widget may hold pictures of one and a half screens in all, so they share that between the [sizes] Android keeps.
  * Design 96 (owner, 2026-12-23): the widgets follow «المظهر» in the app; «فاتح», «داكن» and «زيتوني» draw the one look
- * whatever the phone is in, and «تلقائي» follows the phone as before.
+ * whatever the phone is in (D252: «تلقائي» is gone).
  */
 private fun drawLooks(
     context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int, extras: WidgetExtras, appearance: Appearance,
 ): List<WidgetPicture> {
-    val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    val looks = (if (Build.VERSION.SDK_INT >= 31) listOf(false, true) else listOf(night)).map { appearance.look(it) }
+    // D252: one look, the app's own, whatever the phone is in.
+    val looks = listOf(appearance.look)
     val drawn = looks.distinct()
     val screen = context.resources.displayMetrics
     val room = 1.5f * screen.widthPixels * screen.heightPixels / (drawn.size * sizes.coerceAtLeast(1))

@@ -15,7 +15,7 @@ import WaqarWords
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
-    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.light.rawValue
     @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
     /// D206: saved in the App Group, where the widget extension reads it.
     @AppStorage(WaqarLockWidgetTextSize.storageKey, store: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
@@ -218,7 +218,7 @@ struct MoreScreen: View {
         }
     }
 
-    /// D31, D129: «تلقائي · فاتح · داكن · زيتوني», chosen on the page; «داكن» is «فحمي دافئ», «زيتوني» the olive night.
+    /// D31, D129: «فاتح · داكن · زيتوني» (D252: no «تلقائي»), chosen on the page; «داكن» is «فحمي دافئ», «زيتوني» the olive night.
     private var appearanceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
@@ -228,7 +228,7 @@ struct MoreScreen: View {
                     .foregroundStyle(P.ink)
             }
             // D231: the change fades softly, «تلاشي هادئ» (the old look fades away over the new one).
-            Picker(tr("المظهر"), selection: Binding(get: { appearance }, set: { new in
+            Picker(tr("المظهر"), selection: Binding(get: { WaqarAppearance.of(appearance).rawValue }, set: { new in
                 WaqarAppearanceTransition.change(from: appearance, to: new) {
                     WaqarAppearance.willChoose(new)
                     appearance = new

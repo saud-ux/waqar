@@ -11,7 +11,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +72,7 @@ class TasbihActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = waqar
         setContent {
-            val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
+            val look = Appearance.of(app.prefs.appearance.value).look
             LaunchedEffect(look) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val bars = if (look.isDark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)

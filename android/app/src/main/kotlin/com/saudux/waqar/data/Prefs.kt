@@ -16,7 +16,7 @@ import kotlinx.serialization.json.Json
 class Prefs(context: Context) {
     private val store: SharedPreferences = context.getSharedPreferences("waqar", Context.MODE_PRIVATE)
 
-    val appearance = string("waqar.appearance", "system")
+    val appearance = string("waqar.appearance", "light")
     /** A language code; empty until one is chosen. */
     val language = string("waqar.language", "")
     val otherLanguage = string("waqar.language.other", "")

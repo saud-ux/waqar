@@ -2,7 +2,6 @@ package com.saudux.waqar.ui
 
 import android.content.res.AssetManager
 import android.graphics.Typeface
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -28,20 +27,16 @@ import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.core.tr
 import kotlin.math.roundToInt
 
-/** The user's choice in «المظهر» (D31, D129). */
-enum class Appearance(val id: String, private val arabic: String) {
-    SYSTEM("system", "تلقائي"), LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني");
+/**
+ * The user's choice in «المظهر» (D31, D129). D252: the app no longer follows the phone's light or dark mode;
+ * «تلقائي» is gone, and where "system" was saved, or nothing is, the app is «فاتح».
+ */
+enum class Appearance(val id: String, private val arabic: String, val look: Look) {
+    LIGHT("light", "فاتح", Look.LIGHT), DARK("dark", "داكن", Look.CHARCOAL), OLIVE("olive", "زيتوني", Look.OLIVE);
 
     val title get() = tr(arabic)
 
-    fun look(deviceIsDark: Boolean): Look = when (this) {
-        SYSTEM -> if (deviceIsDark) Look.CHARCOAL else Look.LIGHT
-        LIGHT -> Look.LIGHT
-        DARK -> Look.CHARCOAL
-        OLIVE -> Look.OLIVE
-    }
-
-    companion object { fun of(id: String): Appearance = entries.firstOrNull { it.id == id } ?: SYSTEM }
+    companion object { fun of(id: String): Appearance = entries.firstOrNull { it.id == id } ?: LIGHT }
 }
 
 /** What is on screen now: ivory by day, warm charcoal, or the olive night. */
@@ -186,7 +181,7 @@ fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
 
 /** In the app's own language and its direction, whatever the phone's language is (D215). */
 @Composable
-fun WaqarTheme(look: Look = if (isSystemInDarkTheme()) Look.CHARCOAL else Look.LIGHT, content: @Composable () -> Unit) {
+fun WaqarTheme(look: Look = Look.LIGHT, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalLook provides look, LocalLayoutDirection provides if (Words.language.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val scheme = (if (look.isDark) darkColorScheme() else lightColorScheme()).copy(
             primary = Horizon.accent, onPrimary = Horizon.onAccent, secondary = WaqarPalette.forest, onSecondary = Color.White,

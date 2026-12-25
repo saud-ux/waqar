@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.core.app.NotificationManagerCompat
@@ -37,7 +36,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
+            val look = Appearance.of(app.prefs.appearance.value).look
             LaunchedEffect(look) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val bars = if (look.isDark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)

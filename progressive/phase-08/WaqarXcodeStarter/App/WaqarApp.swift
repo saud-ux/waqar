@@ -24,14 +24,14 @@ struct WaqarApp: App {
     /// D243: the panel's language files, kept on the phone.
     @StateObject private var panelLanguages = WaqarPanelLanguages.shared
     @Environment(\.scenePhase) private var scenePhase
-    /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
-    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
+    /// «فاتح · داكن · زيتوني» (D31, D129, D252); the dark palettes are «فحمي دافئ» and the olive night.
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.light.rawValue
 
     var body: some Scene {
         WindowGroup {
             WaqarRootView()
                 // «داكن» and «زيتوني» are both the dark appearance; this is what tells them apart.
-                .environment(\.waqarOlive, WaqarAppearance(rawValue: appearance)?.isOlive == true)
+                .environment(\.waqarOlive, WaqarAppearance.of(appearance).isOlive)
                 // D243: the control panel's colours, drawn again on the open pages when they change.
                 .environment(\.waqarPanelLook, session.panelLook)
                 .environmentObject(session)
@@ -46,7 +46,7 @@ struct WaqarApp: App {
                 // D6: Saudi Arabic formatting with Arabic-Indic digits for system-rendered times/counters.
                 .environment(\.locale, WaqarArabic.locale)
                 .tint(WaqarPalette.forest)
-                .preferredColorScheme(WaqarAppearance(rawValue: appearance)?.scheme)
+                .preferredColorScheme(WaqarAppearance.of(appearance).scheme)
                 // Design 96: the widgets follow the appearance too.
                 .onChange(of: appearance, initial: true) { _, new in WaqarWidgetLook.save(new) }
                 .task {

@@ -3,7 +3,6 @@ package com.saudux.waqar
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -266,7 +265,7 @@ class MoreTest : Shots() {
     @Test fun choicesAreSavedAndTheLookChanges() {
         app.prefs.appearance.value = "light"
         compose.setContent {
-            WaqarTheme(Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())) {
+            WaqarTheme(Appearance.of(app.prefs.appearance.value).look) {
                 CompositionLocalProvider(LocalRouter provides router) { MoreScreen() }
             }
         }

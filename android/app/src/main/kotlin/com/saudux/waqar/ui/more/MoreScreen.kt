@@ -4,7 +4,6 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -221,13 +220,12 @@ private fun AppearanceCard(title: String? = null, subtitle: String? = null) {
     val context = LocalContext.current
     val prefs = context.waqar.prefs
     val activity = LocalActivity.current
-    val deviceIsDark = isSystemInDarkTheme()
     val chosen = Appearance.of(prefs.appearance.value)
     ChoiceCard(title ?: tr("المظهر"), subtitle, Icons.Rounded.Contrast, 0xC39A72, 0x87592F) {
         SegmentedChoice(tr("المظهر"), Appearance.entries.map { it to it.title }, chosen) { new ->
             // The widgets follow the look too (design 96).
             val apply = { prefs.appearance.value = new.id; Widgets.refresh(context) }
-            if (new.look(deviceIsDark) == chosen.look(deviceIsDark)) apply() else changeLook(activity, apply)
+            if (new.look == chosen.look) apply() else changeLook(activity, apply)
         }
     }
 }

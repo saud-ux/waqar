@@ -9,7 +9,7 @@ enum WaqarAppearanceTransition {
     /// (the same look, Reduce Motion, no window) applies it directly.
     static func change(from old: String, to new: String, apply: () -> Void) {
         guard let window = keyWindow, !UIAccessibility.isReduceMotionEnabled,
-              look(old, in: window) != look(new, in: window),
+              WaqarAppearance.of(old) != WaqarAppearance.of(new),
               let picture = window.snapshotView(afterScreenUpdates: false) else {
             apply()
             return
@@ -40,13 +40,5 @@ enum WaqarAppearanceTransition {
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
             .first(where: \.isKeyWindow)
-    }
-
-    /// The palette a choice shows on this device: «تلقائي» follows the device's own setting.
-    private static func look(_ raw: String, in window: UIWindow) -> WaqarAppearance {
-        let choice = WaqarAppearance(rawValue: raw) ?? .system
-        guard choice == .system else { return choice }
-        let deviceDark = (window.windowScene?.screen.traitCollection.userInterfaceStyle ?? .light) == .dark
-        return deviceDark ? .dark : .light
     }
 }

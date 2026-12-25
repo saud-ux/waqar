@@ -3,11 +3,14 @@ import SwiftUI
 import UIKit
 import WaqarWords
 
-/// The user's appearance choice (D31): follow the iPhone, or always light, or always dark; and
-/// since D129 «زيتوني», the dark appearance in a deep green-olive instead of warm charcoal.
+/// The user's appearance choice (D31): light or dark; and since D129 «زيتوني», the dark appearance
+/// in a deep green-olive instead of warm charcoal. D252: the app no longer follows the iPhone's own
+/// light or dark mode; «تلقائي» is gone, and where it was saved, or nothing is, the app is «فاتح».
 enum WaqarAppearance: String, CaseIterable, Identifiable {
-    case system, light, dark, olive
+    case light, dark, olive
     static let key = "waqar.appearance"
+    /// The saved choice; «system» (saved before D252) and anything unknown is «فاتح».
+    static func of(_ raw: String) -> WaqarAppearance { WaqarAppearance(rawValue: raw) ?? .light }
     var isOlive: Bool { self == .olive }
     /// Read by every dynamic colour each time it is drawn, from any thread: kept in memory, so drawing
     /// never goes to the saved settings.
@@ -19,15 +22,13 @@ enum WaqarAppearance: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .system: return tr("تلقائي")
         case .light: return tr("فاتح")
         case .dark: return tr("داكن")
         case .olive: return tr("زيتوني")
         }
     }
-    var scheme: ColorScheme? {
+    var scheme: ColorScheme {
         switch self {
-        case .system: return nil
         case .light: return .light
         case .dark, .olive: return .dark
         }
