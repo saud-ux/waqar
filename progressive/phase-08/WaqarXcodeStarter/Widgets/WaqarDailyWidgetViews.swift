@@ -110,23 +110,69 @@ struct Rosette: View {
     }
 }
 
-/// City and mosque silhouette along the bottom of the night sky.
-struct SkylineShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let w = rect.width / 158, h = rect.height, b = rect.maxY
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: b))
-        let steps: [(CGFloat, CGFloat)] = [(0, 18), (12, 18), (12, 28), (20, 28), (20, 34), (25, 42), (30, 34), (30, 28),
-                                           (36, 28), (36, 18), (50, 18), (50, 26)]
-        for (x, y) in steps { p.addLine(to: CGPoint(x: rect.minX + x * w, y: b - y)) }
-        p.addArc(center: CGPoint(x: rect.minX + 64 * w, y: b - 26), radius: 14 * w,
-                 startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
-        let rest: [(CGFloat, CGFloat)] = [(78, 18), (92, 18), (92, 30), (102, 30), (102, 18), (120, 18), (120, 24),
-                                          (128, 24), (128, 18), (158, 18), (158, 0)]
-        for (x, y) in rest { p.addLine(to: CGPoint(x: rect.minX + x * w, y: b - y)) }
-        p.closeSubpath()
-        _ = h
-        return p
+/// Dunes and palms along the bottom of the sky (D249, owner 2026-12-25, in place of the city blocks):
+/// a far dune with a small domed mosque, then a near dune with three palms. Drawn in a Canvas, which
+/// is not mirrored in a right-to-left widget, so the two palms stand at the left and the mosque at
+/// the right, where the sun sets. Units are the 158-pt small widget, measured up from the bottom edge.
+struct DunesSkyline: View {
+    /// The sky's ground colour, opaque; the two depths set their own opacity.
+    let color: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let u = size.width / 158, v = min(u, size.height / 158), b = size.height
+            func pt(_ x: CGFloat, _ up: CGFloat) -> CGPoint { CGPoint(x: x * u, y: b - up * v) }
+            func dune(_ crests: [(CGFloat, CGFloat)]) -> Path {
+                var p = Path()
+                p.move(to: CGPoint(x: 0, y: b))
+                p.addLine(to: pt(crests[0].0, crests[0].1))
+                for i in 1..<crests.count {
+                    let (x0, y0) = crests[i - 1], (x1, y1) = crests[i], mid = (x0 + x1) / 2
+                    p.addCurve(to: pt(x1, y1), control1: pt(mid, y0), control2: pt(mid, y1))
+                }
+                p.addLine(to: CGPoint(x: size.width, y: b))
+                p.closeSubpath()
+                return p
+            }
+            func palm(_ layer: GraphicsContext, x: CGFloat, base: CGFloat, height: CGFloat, lean: CGFloat) {
+                let foot = CGPoint(x: x * u, y: b - (base - 2) * v)
+                let top = CGPoint(x: x * u + lean * v, y: b - (base + height) * v)
+                var trunk = Path()
+                trunk.move(to: foot)
+                trunk.addQuadCurve(to: top, control: CGPoint(x: x * u + lean * 0.2 * v, y: b - (base + height * 0.5) * v))
+                layer.stroke(trunk, with: .color(color), style: StrokeStyle(lineWidth: 1.5 * v, lineCap: .round))
+                let fronds: [(CGFloat, CGFloat, CGFloat)] = [(-9, 4, -5), (9, 4, -5), (-8.5, -1, -6), (8.5, -1, -6),
+                                                             (-5, -6, -7), (5, -6, -7), (0.5, -8, -8)]
+                var leaves = Path()
+                for (dx, dy, lift) in fronds {
+                    leaves.move(to: top)
+                    leaves.addQuadCurve(to: CGPoint(x: top.x + dx * v, y: top.y + dy * v),
+                                        control: CGPoint(x: top.x + dx * 0.45 * v, y: top.y + lift * v))
+                }
+                layer.stroke(leaves, with: .color(color), style: StrokeStyle(lineWidth: 1.25 * v, lineCap: .round))
+            }
+
+            var far = context
+            far.opacity = 0.3
+            far.drawLayer { layer in
+                layer.fill(dune([(0, 30), (44, 22), (96, 34), (158, 24)]), with: .color(color))
+                let centre = 109 * u
+                var mosque = Path(CGRect(x: centre - 8 * v, y: b - 37 * v, width: 16 * v, height: 8 * v))
+                mosque.addArc(center: CGPoint(x: centre, y: b - 37 * v), radius: 5 * v,
+                              startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+                layer.fill(mosque, with: .color(color))
+            }
+            var near = context
+            near.opacity = 0.92
+            near.drawLayer { layer in
+                palm(layer, x: 22, base: 18, height: 34, lean: 4)
+                palm(layer, x: 34, base: 20, height: 25, lean: -4)
+                palm(layer, x: 140, base: 14, height: 28, lean: -3)
+                layer.fill(dune([(0, 14), (38, 22), (84, 12), (126, 19), (158, 13)]), with: .color(color))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -198,7 +244,7 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, 26).padding(.bottom, 14)
             }
-            SkylineShape().fill(sky.city).frame(height: 44)
+            DunesSkyline(color: sky.city)
         }
     case (.hijriDate, _):
         HijriLeafBackground()
@@ -231,6 +277,7 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
 /// back to the earlier sky keyed to the next prayer's name.
 struct WidgetSky {
     let colors: [Color]
+    /// The ground's colour, opaque (D249): `DunesSkyline` sets the opacity of each depth.
     let city: Color
     /// Star opacity, 0 … 1.
     let stars: Double
@@ -253,7 +300,7 @@ struct WidgetSky {
 
     private init(clock: WaqarWidgetSkyClock) {
         colors = clock.skyStops.map(\.color)
-        city = clock.city.color
+        city = Color(.sRGB, red: clock.city.r, green: clock.city.g, blue: clock.city.b, opacity: 1)
         stars = clock.stars
         sun = false
         clockSun = clock.sun
@@ -268,19 +315,19 @@ struct WidgetSky {
         switch prayer {
         case "الفجر":
             colors = [rgb(0x0F1A38), rgb(0x36396A), rgb(0x9A7896), rgb(0xE6B097)]
-            city = rgb(0x1E2440).opacity(0.85); stars = 1; sun = false
+            city = rgb(0x1E2440); stars = 1; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         case "الظهر", "العصر":
             colors = [rgb(0x2A6896), rgb(0x5B9AC3), rgb(0xCFE3EA)]
-            city = rgb(0x3A5A4A).opacity(0.75); stars = 0; sun = false
+            city = rgb(0x3A5A4A); stars = 0; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         case "المغرب":
             colors = [rgb(0x2A2A4E), rgb(0x7A4A64), rgb(0xD7775A), rgb(0xF2B36E)]
-            city = rgb(0x3A2A3A).opacity(0.85); stars = 0; sun = true
+            city = rgb(0x3A2A3A); stars = 0; sun = true
             ink = WidgetHero.cream; ring = WidgetHero.cream
         default:
             colors = [rgb(0x1B2B4A), rgb(0x3B3F6E), rgb(0x8E6A86)]
-            city = rgb(0x0F1A2E).opacity(0.85); stars = 1; sun = false
+            city = rgb(0x0F1A2E); stars = 1; sun = false
             ink = WidgetHero.cream; ring = WidgetHero.lightGold
         }
     }
@@ -291,7 +338,7 @@ extension WaqarWidgetSkyClock.RGB {
 }
 
 /// The D121 sun: a soft glow and a disc, placed in screen terms (Canvas is not mirrored in RTL),
-/// so it rises at the left and sets at the right over the skyline's minaret.
+/// so it rises at the left and sets at the right, behind the dunes by the small mosque.
 struct WidgetSun: View {
     let sun: WaqarWidgetSkyClock.Sun
     var body: some View {
