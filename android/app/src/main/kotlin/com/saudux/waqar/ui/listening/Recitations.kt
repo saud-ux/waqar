@@ -276,7 +276,14 @@ private fun ReciterCard(reciter: Reciter, photo: Modifier) {
     }
 }
 
-/** The card while the list scrolls: a small player for this reciter's surah, with how much is left. */
+private val waveBars = listOf(5, 9, 14, 8, 16, 11, 6, 12, 17, 10, 6, 12, 15, 8, 13, 7, 16, 11, 5, 9)
+
+/**
+ * The card while the list scrolls: a small player for this reciter's surah, with how much is left. D253 (owner,
+ * 2026-12-25, «اعتمد 5»): «موجة الصوت», a sand card in the light look and the soft surface of «داكن» and «زيتوني», a
+ * larger photo, the accent's play button, and a small sound wave whose heard bars take the accent, in the place of
+ * the gold progress line.
+ */
 @Composable
 private fun CompactCard(reciter: Reciter) {
     val app = LocalContext.current.waqar
@@ -289,24 +296,30 @@ private fun CompactCard(reciter: Reciter) {
     val duration = if (current != null) listening.duration else saved?.duration ?: 0.0
     val playing = current != null && listening.isPlaying
     val known = duration > 0 && position > 0
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Horizon.heroTop, Horizon.heroBottom)))) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            ReciterPhoto(reciter.key, 46.dp, shape = RoundedCornerShape(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(app.library.surahTitle(surah), style = Type.surahName(18), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(reciter.title + if (known) tr(" · بقي {}", clock((duration - position).coerceAtLeast(0.0))) else "",
-                    style = Type.caption, color = Horizon.onHero.copy(alpha = 0.82f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            IconButton({
-                if (current != null) listening.togglePause()
-                else if (saved != null) listening.resumeLast()
-                else app.library.audio.track(reciter, surah)?.let { listening.play(it) }
-            }, Modifier.size(44.dp).background(playerGold, CircleShape)) {
-                Icon(playIcon(playing), if (playing) tr("إيقاف مؤقت") else tr("تابع {}", app.library.plainSurahName(surah)), tint = onPlayerGold)
+    val played = if (known) (position / duration).coerceIn(0.0, 1.0) else 0.0
+    val quiet = adaptive(0x8FA58F, 0x6E6657)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(adaptive(0xEFE3CB, 0x2A2620)).heightIn(min = 92.dp).padding(12.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        ReciterPhoto(reciter.key, 68.dp, shape = RoundedCornerShape(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(app.library.surahTitle(surah), style = Type.surahName(20), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(reciter.title + if (known) tr(" · بقي {}", clock((duration - position).coerceAtLeast(0.0))) else "",
+                style = Type.caption, color = Horizon.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The sound wave is the progress: the bars already heard take the accent.
+            Row(Modifier.padding(top = 3.dp).height(18.dp), Arrangement.spacedBy(3.dp), Alignment.CenterVertically) {
+                waveBars.forEachIndexed { index, bar ->
+                    Box(Modifier.width(3.dp).height(bar.dp).background(if (index + 0.5 <= played * waveBars.size) Horizon.accent else quiet, CircleShape))
+                }
             }
         }
-        Box(Modifier.fillMaxWidth().height(4.dp).alpha(if (known) 1f else 0f).background(Horizon.onHero.copy(alpha = 0.18f))) {
-            if (known) Box(Modifier.fillMaxWidth((position / duration).toFloat().coerceIn(0f, 1f)).fillMaxHeight().background(playerGold))
+        IconButton({
+            if (current != null) listening.togglePause()
+            else if (saved != null) listening.resumeLast()
+            else app.library.audio.track(reciter, surah)?.let { listening.play(it) }
+        }, Modifier.size(48.dp).background(Horizon.accent, CircleShape)) {
+            Icon(playIcon(playing), if (playing) tr("إيقاف مؤقت") else tr("تابع {}", app.library.plainSurahName(surah)), tint = Horizon.onAccent)
         }
     }
 }

@@ -212,8 +212,14 @@ struct RecitationsView: View {
         if compactHero { compactCard(reciter) } else { fullHero(reciter) }
     }
 
-    /// The card once the surah list scrolls under it: a small player for this reciter's surah,
-    /// with how much is left and a progress line (design option «هـ», 2026-11-19).
+    /// The card once the surah list scrolls under it: a small player for this reciter's surah, with how
+    /// much is left. D253 (owner, 2026-12-25, «اعتمد 5»): «موجة الصوت», a sand card in the light look
+    /// and the soft surface of «داكن» and «زيتوني», a larger photo, the accent's play button, and a
+    /// small sound wave whose heard bars take the accent, in the place of the gold progress line.
+    private static let waveBars: [CGFloat] = [5, 9, 14, 8, 16, 11, 6, 12, 17, 10, 6, 12, 15, 8, 13, 7, 16, 11, 5, 9]
+    private static let waveGround = Color(light: 0xEFE3CB, dark: 0x2A2620)
+    private static let waveQuiet = Color(light: 0x8FA58F, dark: 0x6E6657)
+
     private func compactCard(_ reciter: ResolvedReciter) -> some View {
         let current = player.currentTrackID.flatMap(trackFromID).flatMap { $0.reciterKey == reciter.ownerKey ? $0 : nil }
         let last = lastSurah(for: reciter)
@@ -225,64 +231,64 @@ struct RecitationsView: View {
         let playing = current != nil && (player.state == .playing || player.state == .buffering || player.state == .loading)
         var subtitle = reciter.title
         if duration > 0, position > 0 { subtitle += tr(" · بقي {}", clock(max(0, duration - position))) }
-        return VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Group {
-                    if let image = photo(reciter.ownerKey) {
-                        image.resizable().scaledToFill()
-                    } else {
-                        LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)
-                    }
-                }
-                .frame(width: 46, height: 46)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(library.surahTitle(surah))
-                        .font(.custom(WaqarQuranLibrary.fontName, size: 18, relativeTo: .subheadline))
-                        .lineLimit(1)
-                    Text(subtitle).font(.caption).opacity(0.82).lineLimit(1)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Button {
-                    if current != nil {
-                        switch player.state {
-                        case .playing, .buffering, .loading: player.pause()
-                        case .paused: player.resume()
-                        default: play(surah)
-                        }
-                    } else if saved != nil {
-                        remember(surah, for: reciter.ownerKey)
-                        Task { await listening.resumeLast() }
-                    } else {
-                        play(surah)
-                    }
-                } label: {
-                    Image(systemName: playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(Color(hex: 0x1A1407))
-                        .frame(width: 44, height: 44)
-                        .background(Color(hex: 0xD9B56E), in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(playing ? tr("إيقاف مؤقت") : tr("تابع {}", plainName(surah)))
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 68)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(P.onHero.opacity(0.18))
-                    Rectangle().fill(Color(hex: 0xD9B56E))
-                        .frame(width: duration > 0 ? geo.size.width * min(1, position / duration) : 0)
+        let played = duration > 0 && position > 0 ? min(1, position / duration) : 0
+        return HStack(spacing: 12) {
+            Group {
+                if let image = photo(reciter.ownerKey) {
+                    image.resizable().scaledToFill()
+                } else {
+                    LinearGradient(colors: [Color(hex: 0xF4ECD8), Color(hex: 0xE7D7B2)], startPoint: .top, endPoint: .bottom)
                 }
             }
-            .frame(height: 4)
-            .opacity(duration > 0 && position > 0 ? 1 : 0)
+            .frame(width: 68, height: 68)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(library.surahTitle(surah))
+                    .font(.custom(WaqarQuranLibrary.fontName, size: 20, relativeTo: .subheadline))
+                    .foregroundStyle(P.ink)
+                    .lineLimit(1)
+                Text(subtitle).font(.caption).foregroundStyle(P.muted).lineLimit(1)
+                // The sound wave is the progress: the bars already heard take the accent.
+                HStack(alignment: .center, spacing: 3) {
+                    ForEach(Array(Self.waveBars.enumerated()), id: \.offset) { index, height in
+                        Capsule()
+                            .fill(Double(index) + 0.5 <= played * Double(Self.waveBars.count) ? P.accent : Self.waveQuiet)
+                            .frame(width: 3, height: height)
+                    }
+                }
+                .frame(height: 18)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                if current != nil {
+                    switch player.state {
+                    case .playing, .buffering, .loading: player.pause()
+                    case .paused: player.resume()
+                    default: play(surah)
+                    }
+                } else if saved != nil {
+                    remember(surah, for: reciter.ownerKey)
+                    Task { await listening.resumeLast() }
+                } else {
+                    play(surah)
+                }
+            } label: {
+                Image(systemName: playing ? "pause.fill" : "play.fill")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(P.onAccent)
+                    .frame(width: 48, height: 48)
+                    .background(P.accent, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(playing ? tr("إيقاف مؤقت") : tr("تابع {}", plainName(surah)))
         }
-        .foregroundStyle(P.onHero)
-        .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(12)
+        .frame(minHeight: 92)
+        .background(Self.waveGround)
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recitations.reciterCard")
     }
