@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.more.motionAllowed
 import kotlinx.coroutines.delay
 
@@ -87,8 +86,6 @@ class PageNumber {
     private companion object { const val STAYS = 700L }
 }
 
-private val gold = hex(0xB5873F)
-
 /** Under the page: its number between the two arrows. The edges themselves stay empty. */
 @Composable
 fun BoxScope.PageFoot(label: String, number: PageNumber, hasNext: Boolean, hasPrevious: Boolean, onTurn: (forward: Boolean) -> Unit) {
@@ -96,7 +93,9 @@ fun BoxScope.PageFoot(label: String, number: PageNumber, hasNext: Boolean, hasPr
     // A page on several screens has «42 · 1/2» for its number, which needs more room.
     val isWide = maxOf(label.length, change?.from?.length ?: 0, change?.to?.length ?: 0) > 3
     val turn by rememberUpdatedState(onTurn)
-    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(MushafPages.BAND.dp).background(paper).clearAndSetSemantics {})
+    val colours = ReaderInk.current
+    val gold = colours.gold
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(MushafPages.BAND.dp).background(colours.page).clearAndSetSemantics {})
     for (forward in listOf(true, false)) if (if (forward) hasNext else hasPrevious) Box(
         // A screen reader has the edges for this, so the arrows are only for fingers.
         Modifier.align(Alignment.BottomCenter).absoluteOffset(x = (if (isWide) 108 else 80).dp * if (forward) -1 else 1).size(54.dp, 44.dp)
@@ -118,8 +117,8 @@ fun BoxScope.PageFoot(label: String, number: PageNumber, hasNext: Boolean, hasPr
                 shadowElevation = 8.dp.toPx() * number.grown; shape = CircleShape
             },
     ) {
-        Figure(change?.from ?: label, hex(0x4E4637), Modifier.background(hex(0xFFFAF3), CircleShape))
-        if (change != null) Figure(change.to, Color.White, Modifier.drawWithContent {
+        Figure(change?.from ?: label, colours.pillInk, gold, Modifier.background(colours.card, CircleShape))
+        if (change != null) Figure(change.to, colours.onGold, gold, Modifier.drawWithContent {
             val part = size.width * number.shown
             clipRect(left = if (change.forward) 0f else size.width - part, right = if (change.forward) part else size.width) { this@drawWithContent.drawContent() }
         }.background(gold, CircleShape))
@@ -129,7 +128,7 @@ fun BoxScope.PageFoot(label: String, number: PageNumber, hasNext: Boolean, hasPr
 private const val LARGE = 48f
 
 @Composable
-private fun Figure(text: String, color: Color, modifier: Modifier) = Box(modifier.fillMaxSize().clip(CircleShape).border(1.5.dp, gold, CircleShape), Alignment.Center) {
+private fun Figure(text: String, color: Color, edge: Color, modifier: Modifier) = Box(modifier.fillMaxSize().clip(CircleShape).border(1.5.dp, edge, CircleShape), Alignment.Center) {
     val size = if (text.length > 3) 26 else 32
     Text(text, style = Type.time(size, FontWeight.Bold).copy(fontSize = with(LocalDensity.current) { size.dp.toSp() }), color = color, maxLines = 1, softWrap = false)
 }

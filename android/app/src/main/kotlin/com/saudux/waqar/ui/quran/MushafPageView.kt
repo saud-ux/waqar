@@ -41,7 +41,6 @@ import com.saudux.waqar.core.MushafSheet
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.tr
-import com.saudux.waqar.ui.hex
 
 /** The official font, one word at a time: no word is ever stretched, so every mark stays on its letter. */
 class MushafInk(face: Typeface) {
@@ -97,19 +96,16 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
     }
 }
 
-private val ink = hex(0x1C2924)
-private val gold = hex(0xB5873F)
-private val markGold = hex(0x9A6F26)
-private val forest = hex(0x254D32)
-private val plaque = hex(0xF3EAD0)
-private val highlight = hex(0xC4923A).copy(alpha = 0.27f)
-
 /**
  * A page as in a mushaf in the hand: all of it on the paper, between the surah's name and its number
  * (owner, 2026-12-19). [onTap] gets null beside the verses. Both tell where the finger is, in dp.
+ * [colours] are the reader's, by the look (D256).
  */
 @Composable
-fun MushafPageView(pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit) {
+fun MushafPageView(
+    pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, colours: ReaderInk = ReaderInk.Paper,
+    onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit,
+) {
     val sheet = pages.sheet(leaf.page)
     val index = sheet.screenAt(leaf.start)
     val screen = sheet.screens[index]
@@ -123,13 +119,16 @@ fun MushafPageView(pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: M
             detectTapGestures(onLongPress = { at -> verse(at)?.let { press(it, place(at)) } }) { tap(verse(it), place(it)) }
         },
     ) {
-        Canvas(Modifier.fillMaxSize()) { drawMushaf(pages, leaf, focus, size.width) }
+        Canvas(Modifier.fillMaxSize()) { drawMushaf(pages, leaf, focus, size.width, colours) }
         Spoken(quran, leaf.page, screen)
     }
 }
 
-/** One screenful of a page, [full] wide with its margins: the same marks in the reader, on the shelf and in the khatma. */
-internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKey?, full: Float) {
+/**
+ * One screenful of a page, [full] wide with its margins: the same marks in the reader, on the shelf and in the khatma.
+ * Only the reader gives [colours] (D256); the small pages stay on cream paper.
+ */
+internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKey?, full: Float, colours: ReaderInk = ReaderInk.Paper) {
     val sheet = pages.sheet(leaf.page)
     val screen = pages.screen(leaf)
     val quran = pages.quran
@@ -138,10 +137,10 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
         val text = sheet.size.dp.toPx()
         if (focus != null) drawPath(marked(screen.boxes(focus, screen.pitch).map {
             Rect(it.left.dp.toPx() - text * 0.13f, it.top.dp.toPx(), it.right.dp.toPx() + text * 0.13f, it.bottom.dp.toPx())
-        }, CornerRadius(text * 0.35f)), highlight)
-        for (heading in screen.headings) surahPlaque(pages.ink, quran.surah(heading.surah)?.mushafTitle.orEmpty(), heading.middle.dp.toPx(), Size(width, heading.height.dp.toPx()), text * 0.98f)
-        for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), text, width, ink)
-        for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) markGold else ink)
+        }, CornerRadius(text * 0.35f)), colours.highlight)
+        for (heading in screen.headings) surahPlaque(pages.ink, quran.surah(heading.surah)?.mushafTitle.orEmpty(), heading.middle.dp.toPx(), Size(width, heading.height.dp.toPx()), text * 0.98f, colours)
+        for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), text, width, colours.ink)
+        for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
     }
 }
 
@@ -183,16 +182,17 @@ private fun DrawScope.centred(ink: MushafInk, text: String, width: Float, middle
 }
 
 /** The surah's name between two ornaments, as on mushaf headings. */
-private fun DrawScope.surahPlaque(ink: MushafInk, title: String, middle: Float, size: Size, text: Float) {
+private fun DrawScope.surahPlaque(ink: MushafInk, title: String, middle: Float, size: Size, text: Float, colours: ReaderInk) {
+    val gold = colours.gold
     translate(0f, middle - size.height / 2) {
         fun outline(inset: Float) = SurahPlaque.createOutline(Size(size.width - 2 * inset, size.height - 2 * inset), LayoutDirection.Ltr, this)
         val edge = outline(1.dp.toPx())
         translate(1.dp.toPx(), 1.dp.toPx()) {
-            drawOutline(edge, plaque)
+            drawOutline(edge, colours.plaque)
             drawOutline(edge, gold, style = Stroke(1.5.dp.toPx()))
         }
         val inner = 5.dp.toPx()
-        translate(inner, inner) { drawOutline(outline(inner), forest.copy(alpha = 0.7f), style = Stroke(0.8.dp.toPx())) }
+        translate(inner, inner) { drawOutline(outline(inner), colours.plaqueInk.copy(alpha = 0.7f), style = Stroke(0.8.dp.toPx())) }
         val y = size.height / 2
         val unit = 1.dp.toPx()
         for ((x, way) in listOf(23 * unit to 1f, size.width - 23 * unit to -1f)) {
@@ -204,5 +204,5 @@ private fun DrawScope.surahPlaque(ink: MushafInk, title: String, middle: Float, 
             drawLine(gold, Offset(from + way * 8 * unit, y), Offset(from + way * 8 * unit + way * maxOf(6 * unit, size.width * 0.08f), y), unit)
         }
     }
-    centred(ink, title, size.width, middle, text, size.width * 0.62f, forest)
+    centred(ink, title, size.width, middle, text, size.width * 0.62f, colours.plaqueInk)
 }

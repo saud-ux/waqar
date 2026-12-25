@@ -8,6 +8,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -54,6 +56,7 @@ import com.saudux.waqar.ui.quran.QuranFinder
 import com.saudux.waqar.ui.quran.smallPages
 import com.saudux.waqar.ui.quran.QuranScreen
 import com.saudux.waqar.ui.quran.QuranSearchScreen
+import com.saudux.waqar.ui.quran.ReaderInk
 import com.saudux.waqar.ui.quran.ReaderScreen
 import com.saudux.waqar.ui.quran.VerseRing
 import org.junit.Assert.assertEquals
@@ -525,6 +528,56 @@ class QuranScreensTest : Shots() {
     @Test fun menuAtNight() = shot("quran-menu-olive", Look.OLIVE) { QuranScreen() }
     @Test fun menuInCharcoal() = shot("quran-menu-charcoal", Look.CHARCOAL) { QuranScreen() }
     @Test fun readerAtNight() = shot("quran-reader-night", Look.CHARCOAL) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+    @Test fun readerInOlive() = shot("quran-reader-olive", Look.OLIVE) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+    @Test fun readerByDay() = shot("quran-reader-light", Look.LIGHT) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+
+    /** D256: on a dark page the slider still opens, and the menu with the two mushafs (D253). */
+    private fun toolsOpen(name: String, look: Look) {
+        shot("quran-reader-$name-tools", look) { ReaderScreen(42, VerseKey(2, 255), isTabHome = false) }
+        compose.onNodeWithContentDescription("الصفحة 42، ${quran.surah(2)!!.title}").performClick()
+        again("quran-reader-$name-slider")
+        compose.onNodeWithContentDescription("الانتقال إلى صفحة").assertIsDisplayed()
+        compose.onNodeWithContentDescription("أدوات أخرى").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("مصحف المدينة").assertIsDisplayed(); compose.onNodeWithText("بحث").assertIsDisplayed()
+        compose.onAllNodes(isRoot())[1].captureRoboImage("build/shots/quran-reader-$name-menu.png")
+    }
+
+    @Test fun theToolsOpenInCharcoal() = toolsOpen("charcoal", Look.CHARCOAL)
+    @Test fun theToolsOpenInOlive() = toolsOpen("olive", Look.OLIVE)
+
+    /** D256: by day the reader is the cream page exactly as it was; each dark look has its own page, with light ink. */
+    @Test fun theReadersColoursFollowTheLook() {
+        fun rgb(value: Long) = Color(0xFF000000 or value)
+        assertEquals(ReaderInk.Paper, ReaderInk.of(Look.LIGHT)); assertEquals(ReaderInk.Charcoal, ReaderInk.of(Look.CHARCOAL)); assertEquals(ReaderInk.Olive, ReaderInk.of(Look.OLIVE))
+        assertEquals(
+            ReaderInk(
+                page = rgb(0xFBF6E9), ink = rgb(0x1C2924), mark = rgb(0x9A6F26), plaque = rgb(0xF3EAD0), plaqueInk = rgb(0x254D32), gold = rgb(0xB5873F),
+                accent = rgb(0x254D32), title = rgb(0x25372B), muted = rgb(0x6B6459), pillInk = rgb(0x4E4637), card = rgb(0xFFFAF3), track = rgb(0xEFE6D3),
+                edge = rgb(0xE3D2A6), highlight = rgb(0xC4923A).copy(alpha = 0.27f), onGold = Color.White, toast = rgb(0x1C2924), onToast = rgb(0xFAF6EC),
+            ),
+            ReaderInk.Paper,
+        )
+        assertEquals(
+            ReaderInk(
+                page = rgb(0x121110), ink = rgb(0xEEE8DF), mark = rgb(0xD9B56E), plaque = rgb(0x24211D), plaqueInk = rgb(0xE3C995), gold = rgb(0xD9B56E),
+                accent = rgb(0xD9B56E), title = rgb(0xEEE8DF), muted = rgb(0xABA294), pillInk = rgb(0xEEE8DF), card = rgb(0x1C1A17), track = rgb(0x2B2722),
+                edge = rgb(0x494237), highlight = rgb(0xD9B56E).copy(alpha = 0.2f), onGold = rgb(0x1A1407), toast = rgb(0x2B2722), onToast = rgb(0xEEE8DF),
+            ),
+            ReaderInk.Charcoal,
+        )
+        assertEquals(
+            ReaderInk(
+                page = rgb(0x1C2620), ink = rgb(0xF1EBDD), mark = rgb(0xD9B56E), plaque = rgb(0x29332B), plaqueInk = rgb(0xE3C995), gold = rgb(0xD9B56E),
+                accent = rgb(0xD9B56E), title = rgb(0xF1EBDD), muted = rgb(0xB3AE9C), pillInk = rgb(0xF1EBDD), card = rgb(0x252F28), track = rgb(0x2E382F),
+                edge = rgb(0x3F4A3A), highlight = rgb(0xD9B56E).copy(alpha = 0.2f), onGold = rgb(0x1C2620), toast = rgb(0x2E382F), onToast = rgb(0xF1EBDD),
+            ),
+            ReaderInk.Olive,
+        )
+        // The small pages on the shelf, on Home and in the khatma are drawn with the default, which is the cream page.
+        assertEquals(rgb(0xFBF6E9), ReaderInk.Paper.page)
+        for (dark in listOf(ReaderInk.Charcoal, ReaderInk.Olive)) assertTrue("light ink on a dark page", dark.ink.luminance() > 0.7f && dark.page.luminance() < 0.05f)
+    }
 
     @Test fun largePhoneText() {
         var screen by mutableIntStateOf(0)

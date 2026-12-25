@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -71,9 +70,6 @@ object VerseRing {
     private fun between(value: Float, least: Float, most: Float) = value.coerceAtMost(most).coerceAtLeast(least)
 }
 
-private val gold = hex(0x9A6F26)
-private val forest = hex(0x254D32)
-private val card = hex(0xFFFAF3)
 private val shade = hex(0x3C2A12)
 
 /**
@@ -102,7 +98,8 @@ fun VerseRing(finger: Offset, width: Float, height: Float, isBookmarked: Boolean
 private fun Circle(spoken: String, title: String, icon: ImageVector, isDone: Boolean, index: Int, place: Offset, finger: Offset, onClick: () -> Unit) {
     val out = remember { Animatable(if (motionAllowed) 0f else 1f) }
     LaunchedEffect(Unit) { if (out.value < 1f) { delay(index * 35L); out.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 500f)) } }
-    val color = if (isDone) Color.White else forest
+    val colours = ReaderInk.current
+    val color = if (isDone) colours.onGold else colours.accent
     Box(Modifier.fillMaxSize(), AbsoluteAlignment.TopLeft) {
         Column(
             Modifier.absoluteOffset((place.x - VerseRing.CIRCLE / 2).dp, (place.y - VerseRing.CIRCLE / 2).dp).size(VerseRing.CIRCLE.dp)
@@ -112,8 +109,8 @@ private fun Circle(spoken: String, title: String, icon: ImageVector, isDone: Boo
                     scaleX = 0.3f + 0.7f * out.value; scaleY = scaleX
                     alpha = out.value.coerceIn(0f, 1f)
                 }
-                .shadow(8.dp, CircleShape, ambientColor = shade, spotColor = shade).background(if (isDone) gold else card, CircleShape)
-                .border(1.dp, if (isDone) gold else paperEdge, CircleShape).clip(CircleShape)
+                .shadow(8.dp, CircleShape, ambientColor = shade, spotColor = shade).background(if (isDone) colours.mark else colours.card, CircleShape)
+                .border(1.dp, if (isDone) colours.mark else colours.edge, CircleShape).clip(CircleShape)
                 .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = spoken }.padding(horizontal = 7.dp),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
