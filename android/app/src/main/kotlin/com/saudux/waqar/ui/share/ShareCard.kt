@@ -75,7 +75,7 @@ class CardArt(context: Context, private val card: ShareCard) {
 
     private val note = if (card.kind != ShareKind.FRIDAY || !card.note) null else
         // The note uses the brand colour, not faded ink, so it reads on every template (D116).
-        lines(ShareContent.FRIDAY_NOTE, interfacePaint(context, 2.8f, template.brandInk).shadow(template.textShadow), width, 0f)
+        lines(ShareContent.FRIDAY_NOTE, interfacePaint(context, 2.8f, template.noteInk).shadow(template.textShadow), width, 0f)
     /** The note with its line and the spaces above it. */
     private val noteRoom = note?.let { w(3.2f) + w(1f) + w(2f) + it.height } ?: 0f
     internal val text: StaticLayout = fitText(context)
@@ -163,7 +163,7 @@ class CardArt(context: Context, private val card: ShareCard) {
         if (note != null) {
             canvas.translate(0f, text.height + w(4.2f))
             val half = (0 until note.lineCount).maxOf(note::getLineMax) / 2
-            canvas.drawRect(width / 2 - half, 0f, width / 2 + half, w(0.25f), paint(null, 0f, template.brandInk).apply { alpha = 128 })
+            canvas.drawRect(width / 2 - half, 0f, width / 2 + half, w(0.25f), paint(null, 0f, template.noteInk).apply { alpha = 128 })
             canvas.translate(0f, w(2f))
             note.draw(canvas)
         }

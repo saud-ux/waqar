@@ -34,6 +34,8 @@ data class ShareTemplate(
     val glow: Glow? = null,
     val textShadow: Boolean = true,
     val brandShadow: Boolean = false,
+    /** The Friday note's colour, only when it must differ from [brandInk]. */
+    val noteInk: Int = brandInk,
     /** How far «وقار» is from the bottom. */
     val brandBottom: Float = 17f,
     /** Set for a photo the owner added (D186), kept in the cache folder. */
@@ -93,7 +95,7 @@ object ShareTemplates {
             veil = veil(0x080A0A, 0.86 to 0.0, 0.72 to 0.3, 0.0 to 0.46)),
         ShareTemplate("10-haram-aerial", "الحرم من فوق", box(20, 116, 9, 9), 5.4, CREAM, CREAM,
             veil = veil(0x0F141C, 0.4 to 0.0, 0.0 to 0.38)),
-        ShareTemplate("11-madinah-sky", "سماء المدينة", box(20, 110, 36, 6), 4.8, 0x1B2A3A, CREAM, textShadow = false, brandShadow = true),
+        ShareTemplate("11-madinah-sky", "سماء المدينة", box(20, 110, 36, 6), 4.8, 0x1B2A3A, CREAM, textShadow = false, brandShadow = true, noteInk = 0x000000),
         ShareTemplate("12-prophets-mosque-arcades", "أروقة الحرم النبوي", box(20, 118, 8, 8), 4.6, CREAM, GOLD,
             veil = veil(0x0A0A0A, 0.86 to 0.0, 0.7 to 0.3, 0.0 to 0.46)),
         ShareTemplate("14-prophets-mosque-cat", "قطة في الحرم النبوي", box(20, 118, 8, 8), 4.6, CREAM, GOLD, coverX = 0.06f,

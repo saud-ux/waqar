@@ -38,7 +38,7 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.NorthWest
@@ -471,7 +471,7 @@ private fun VerseCard(session: WaqarSession, at: Instant, sharing: Boolean = tru
             if (verse != null) {
                 val place = tr("{} • الآية {}", quran?.surah(verse.key.surah)?.title, verse.key.ayah)
                 @Composable fun pills() {
-                    if (sharing) VersePill(tr("مشاركة"), Icons.Rounded.IosShare) { router.openShare(ShareKind.AYAH) }
+                    if (sharing) VersePill(tr("مشاركة"), Icons.Rounded.Share) { router.openShare(ShareKind.AYAH) }
                     VersePill(tr("اقرأ في المصحف"), Icons.AutoMirrored.Rounded.MenuBook, ::open)
                 }
                 if (hasLargeText) {

@@ -97,7 +97,7 @@ svg,img{{display:block;flex:none}}p{{margin:0}}
 const OK='<svg viewBox="0 0 24 24" width="74" height="74" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg>';
 let n=0;
 // Android has no Google Play page yet: a plain line, no button.
-if(/Android/i.test(navigator.userAgent)){{$('get').remove();$('dls').textContent='على App Store، وقريبًا على أندرويد';dl.removeAttribute('href');dl.setAttribute('role','note')}}
+if(/Android/i.test(navigator.userAgent)){{$('get').remove();$('dls').textContent='قريبًا على أندرويد';dl.removeAttribute('href');dl.setAttribute('role','note')}}
 function roll(v){{const old=box.lastElementChild,nw=document.createElement('b');nw.innerHTML=v;box.append(nw);
  if(reduce||!old||!nw.animate){{[...box.children].forEach(x=>x!==nw&&x.remove());return}}
  [...box.children].slice(0,-2).forEach(x=>x.remove());old.animate([{{transform:'none',opacity:1}},{{transform:'translateY(-70%)',opacity:0}}],{{duration:260,easing:'ease-in',fill:'forwards'}});setTimeout(()=>old.remove(),270);

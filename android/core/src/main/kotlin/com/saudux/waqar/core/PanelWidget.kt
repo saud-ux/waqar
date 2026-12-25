@@ -35,7 +35,7 @@ object PanelWidgets {
     private val safeLink = Regex("https://[A-Za-z0-9.-]+(:[0-9]{1,5})?([/?#][^\\s]*)?")
     private val page = Regex("page:[a-z0-9-]{1,40}")
     private val targets = setOf(
-        "none", "quran", "adhkar", "qibla", "prayer_times", "ramadan", "umrah", "share_cards", "wallet_cards",
+        "none", "quran", "adhkar", "qibla", "prayer_times", "ramadan", "umrah", "share_cards",
         "notifications", "adhan_sound", "calendar",
     )
 

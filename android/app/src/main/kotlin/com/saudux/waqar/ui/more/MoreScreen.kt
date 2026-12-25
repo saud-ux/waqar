@@ -27,12 +27,11 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.FormatSize
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Wallet
 import androidx.compose.material.icons.rounded.WatchLater
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -88,8 +87,6 @@ import com.saudux.waqar.widget.Widgets
 import java.time.Instant
 import java.time.ZoneId
 
-/** «بطاقات المحفظة» waits for a Google Wallet issuer account. False hides its row. */
-private const val SHOWS_WALLET_CARDS = true
 /** D206. False hides «خط ويدجت شاشة القفل», if the app ships without lock screen widgets. */
 private const val SHOWS_LOCK_WIDGET_TEXT = false
 
@@ -149,7 +146,6 @@ private fun shownRows(config: AppConfig): List<MoreRow> = PanelMore.of(config.ra
         "umrah" -> config.allows(PanelFeatures.UMRAH)
         // D240: the control panel can hide the share cards row; the share page still opens from Home and the reminder.
         "share_cards" -> config.allows(AppConfig.MORE_SHARE_CARDS)
-        "wallet_cards" -> SHOWS_WALLET_CARDS && config.allows(PanelFeatures.WALLET_CARDS)
         "lock_widget_text" -> SHOWS_LOCK_WIDGET_TEXT
         "feedback" -> config.allows(PanelFeatures.FEEDBACK)
         else -> true
@@ -177,8 +173,7 @@ private fun MoreRowView(row: MoreRow) {
         // D30: all year, a countdown before the month and the board during it.
         "ramadan" -> Destination(row.title ?: tr("رمضان"), row.subtitle ?: ramadanDetail(session.clock, session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
         "umrah" -> Destination(row.title ?: tr("العمرة"), row.subtitle ?: umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
-        "share_cards" -> Destination(row.title ?: tr("بطاقات للمشاركة"), row.subtitle ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.IosShare, 0xE0858A, 0xB04E63, Screen.Share())
-        "wallet_cards" -> Destination(row.title ?: tr("بطاقات المحفظة"), row.subtitle ?: tr("أذكار على بطاقات في محفظة Google، قريبًا"), Icons.Rounded.Wallet, 0x2F7A66, 0x0A5D4D, Screen.WalletCards)
+        "share_cards" -> Destination(row.title ?: tr("بطاقات للمشاركة"), row.subtitle ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.Share, 0xE0858A, 0xB04E63, Screen.Share())
         "licenses" -> Destination(row.title ?: tr("الحقوق والتراخيص"), row.subtitle ?: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
         else -> if (row.isLink) LinkRow(row)
     }

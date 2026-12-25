@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.serialization.json.Json
 
-/** D243: the owner's pages, and the wallet list. */
+/** D243: the owner's pages. */
 class PanelPagesTest {
     private fun json(text: String) = Json.parseToJsonElement(text)
 
@@ -40,19 +40,5 @@ class PanelPagesTest {
         assertEquals("a", PanelPages.find(raw, "a")?.id)
         assertNull(PanelPages.find(raw, "b"), "a hidden page does not open")
         assertEquals(emptyList(), PanelPages.parse(json("{}")))
-    }
-
-    @Test fun walletCards() {
-        assertNull(PanelWallet.parse(null))
-        assertNull(PanelWallet.parse(json("{}")))
-        assertEquals(PanelWallet.OWN, PanelWallet.parse(json("[]"))!!.map { it.id })
-        val cards = PanelWallet.parse(json(
-            """[{"id":"sleep","name":" النوم ","when":"قبل النوم","color":"#112233"},{"id":"kursi","hidden":true},{"id":"mars"},
-               {"id":"qadr","color":"red","name":""},{"id":"sleep","hidden":true}]""",
-        ))!!
-        assertEquals(WalletCardChange("sleep", "النوم", "قبل النوم", 0x112233), cards[0])
-        assertEquals(WalletCardChange("qadr"), cards[1])
-        assertEquals(listOf("sleep", "qadr", "morning", "evening", "travel", "home"), cards.map { it.id })
-        assertNull(PanelWallet.parse(json(PanelWallet.OWN.joinToString(",", "[", "]") { """{"id":"$it","hidden":true}""" })), "nothing left: the app's own")
     }
 }

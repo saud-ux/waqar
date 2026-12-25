@@ -15,15 +15,13 @@ object PanelFeatures {
     const val RAMADAN = "ramadan"
     /** Every way into the share page: the More row, the verse share, the Friday card's «غيّر», «خصّص البطاقة». */
     const val SHARE_CARDS = "share_cards"
-    /** The More row. */
-    const val WALLET_CARDS = "wallet_cards"
     /** «شارك هذا الذكر» on the adhkar page. */
     const val DHIKR_SHARE = "dhikr_share"
     /** The feedback card in More. */
     const val FEEDBACK = "feedback"
     /** The listening side of the Quran tab; the mushaf stays. */
     const val RECITATIONS = "recitations"
-    val NAMES = setOf(UMRAH, RAMADAN, SHARE_CARDS, WALLET_CARDS, DHIKR_SHARE, FEEDBACK, RECITATIONS)
+    val NAMES = setOf(UMRAH, RAMADAN, SHARE_CARDS, DHIKR_SHARE, FEEDBACK, RECITATIONS)
 
     private val memo = PanelKeyMemo(::parse)
 

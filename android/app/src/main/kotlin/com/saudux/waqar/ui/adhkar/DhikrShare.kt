@@ -57,7 +57,7 @@ import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -325,7 +325,7 @@ private fun ShareBar(share: DhikrToShare, message: DhikrMessageText, card: Share
             },
             Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.IosShare, null, Modifier.size(22.dp), tint = Horizon.onAccent)
+            Icon(Icons.Rounded.Share, null, Modifier.size(22.dp), tint = Horizon.onAccent)
             Text(if (card == null) tr("شارك الكلام") else tr("شارك البطاقة"), style = Type.headline.bold(), color = Horizon.onAccent, maxLines = 1)
         }
         Box(

@@ -13,7 +13,6 @@ import com.saudux.waqar.ui.more.MyFeedbackScreen
 import com.saudux.waqar.ui.more.PanelPageScreen
 import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
-import com.saudux.waqar.ui.more.WalletCardsScreen
 import com.saudux.waqar.ui.prayer.CityPickerScreen
 import com.saudux.waqar.ui.prayer.FocusGuideScreen
 import com.saudux.waqar.ui.prayer.IqamaSettingsScreen
@@ -59,7 +58,6 @@ fun ScreenContent(screen: Screen) = when (screen) {
     Screen.HijriCalendar -> HijriCalendarScreen()
     is Screen.Share -> ShareScreen(screen.kind, screen.pinned)
     Screen.MyFeedback -> MyFeedbackScreen()
-    Screen.WalletCards -> WalletCardsScreen()
     Screen.Sources -> SourcesScreen()
     is Screen.SourceDetail -> SourceDetailScreen(screen.id)
     is Screen.PanelPage -> PanelPageScreen(screen.id)
