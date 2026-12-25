@@ -4,6 +4,8 @@ build/
 local.properties
 *.jks
 *.keystore
+# D257: the shared key for test builds is kept on purpose.
+!app/debug.keystore
 keystore.properties
 *.aab
 *.apk
