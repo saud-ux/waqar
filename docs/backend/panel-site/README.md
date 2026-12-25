@@ -57,3 +57,5 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
   `a/d339d912ea98.js`), and `index.html` points at it.
 - A published `adhkar.sections` list that does not name `hajjUmrah` shows it last, in the apps and in the
   panel, until the owner moves it and publishes.
+- D255: six more adhkar in `hajjUmrah` from two official Saudi pages («بوابة القاصد» and «نسك»), in the order of the
+  rites: `panel-data.json` has 162 adhkar. The panel script did not change.

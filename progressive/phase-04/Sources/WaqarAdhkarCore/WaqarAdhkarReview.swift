@@ -66,7 +66,10 @@ public enum WaqarAdhkarSection: String, CaseIterable, Identifiable, Sendable {
         // D254: the talbiyah (Hisn ch. 115), the dua between the two corners (ch. 117, Al-Baqarah 201),
         // what is said on as-Safa and al-Marwah (ch. 118) and on the day of Arafah (ch. 119). «دعاء دخول
         // السوق» (ch. 98) is in «أدعية متنوعة».
-        case .hajjUmrah: return ["hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah"]
+        // D255: from two official Saudi pages («بوابة القاصد» and «نسك»): what is said at the start of tawaf,
+        // during it, on drinking Zamzam and during sa'i; in the order of the rites.
+        case .hajjUmrah: return ["hajj_talbiyah", "hajj_tawaf_start", "hajj_tawaf", "hajj_corners", "hajj_zamzam",
+                                 "hajj_safa_marwa", "hajj_sai", "hajj_arafah"]
         // D196: the owner's list: 18 passages of the Quran (official text), then the prophetic ruqyah from
         // Hisn al-Muslim (ch. 49, 124, 48, 104, 30, 128, 28) and Riyad al-Salihin 902 and 908.
         case .ruqyah: return ["ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",

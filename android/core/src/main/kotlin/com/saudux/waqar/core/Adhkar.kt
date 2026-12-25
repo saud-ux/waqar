@@ -97,8 +97,14 @@ enum class AdhkarSection(val id: String, private val arabic: String, val categor
         "restroom_entry", "restroom_exit", "wudu_before", "wudu_after", "home_exit", "home_entry",
         "distress", "travel", "iftar", "rain", "food", "market",
     )),
-    /** D254: the talbiyah, the dua between the two corners, on as-Safa and al-Marwah, and on the day of Arafah. */
-    HAJJ_UMRAH("hajjUmrah", "أدعية الحج والعمرة", setOf("hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah")),
+    /**
+     * D254: the talbiyah, the dua between the two corners, on as-Safa and al-Marwah, and on the day of Arafah.
+     * D255: tawaf, Zamzam and sa'i, from two official Saudi pages («بوابة القاصد» and «نسك»).
+     */
+    HAJJ_UMRAH("hajjUmrah", "أدعية الحج والعمرة", setOf(
+        "hajj_talbiyah", "hajj_tawaf_start", "hajj_tawaf", "hajj_corners", "hajj_zamzam",
+        "hajj_safa_marwa", "hajj_sai", "hajj_arafah",
+    )),
     RUQYAH("ruqyah", "الرقية الشرعية", setOf(
         "ruqyah_quran", "ruqyah_visit", "ruqyah_pain", "ruqyah_prophet", "ruqyah_sunnah",
         "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep", "ruqyah_jibril",

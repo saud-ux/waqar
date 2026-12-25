@@ -41,3 +41,6 @@ progressive/phase-07/reference/** -text
 
 # hisnmuslim.com API snapshot (D16): kept byte-for-byte so MANIFEST.json checksums match.
 progressive/phase-04/data/hisnmuslim_snapshot/** -text
+
+# Official Hajj and Umrah pages (D255): kept byte-for-byte so MANIFEST.json checksums match.
+progressive/phase-04/data/gov_hajj_umrah/** -text

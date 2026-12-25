@@ -41,6 +41,14 @@ for x in s["entries"]:
         # D196: Riyad al-Salihin as binbaz.org.sa gives it, checked against data/binbaz_riyad.
         assert x["source"]["chapterNumber"] == 0 and x["source"]["onlineSource"].startswith("https://binbaz.org.sa/"), x["id"]
         assert all("text" in seg for seg in x["segments"]), x["id"]
+    elif x["categoryId"] in ("hajj_tawaf_start", "hajj_tawaf", "hajj_zamzam", "hajj_sai"):
+        # D255: the words of two official Saudi pages, cut out of data/gov_hajj_umrah by the importer.
+        assert x["source"]["chapterNumber"] == 0 and x["source"]["onlineItemId"] is None, x["id"]
+        assert x["source"]["onlineSource"] in ("https://services.prh.gov.sa/ar/adiya.php?mode=",
+                                               "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"), x["id"]
+        assert x["rights"]["evidenceUrl"] == x["source"]["onlineSource"] and "حصن المسلم" not in x["source"]["work"], x["id"]
+        assert len(x["segments"]) == 1 and "text" in x["segments"][0] and x["repeatCount"] == 1, x["id"]
+        assert not any(mark in x["segments"][0]["text"] for mark in "«»\"()"), x["id"]
     else:
         assert x["source"]["onlineSource"].startswith("https://hisnmuslim.com/i/ar/"), x["id"]
 print("PASS: {} approved adhkar in {} categories; Quran passages by verse reference only".format(len(ids), len(cs)))

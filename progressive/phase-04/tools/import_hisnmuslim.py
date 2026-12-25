@@ -22,11 +22,17 @@
   the words to say are stored (WORDS_ONLY, SPLIT_PHRASES); chapters 116, 120 and 121 describe an act
   without words to recite and are left out.
 
+* Owner decision D255 (2026-12-25) adds six duas of tawaf, Zamzam and sa'i to «أدعية الحج والعمرة», from
+  two official Saudi pages kept as downloaded in `data/gov_hajj_umrah/` (checksummed): «بوابة القاصد»
+  (services.prh.gov.sa) and «نسك» (nusuk.sa). The words are cut out of the stored page by its own
+  lead-in (GOV_DUAS); nothing is typed, and no grading is added.
+
 Run: python3 progressive/phase-04/tools/import_hisnmuslim.py [--check]
 """
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import sqlite3
@@ -69,6 +75,31 @@ D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust",
 D254_CATEGORIES = {"market", "hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah"}
 D254_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D254"
 D254_DATE = "2026-12-25"
+# D255: more duas of the Umrah's rites, from two official Saudi pages (owner, 2026-12-25: «اكثر بس
+# اشياء تبع الحكومه السعوديه»). Per category, in order: (id key, page file, title, the paragraph's words
+# before the dua, its words after it). The whole paragraph must be exactly before + dua + after, so
+# the dua is the page's own words, letter for letter. The titles say «من الدعاء…»: the official Umrah
+# booklet (risala.prh.gov.sa) says tawaf and sa'i have no prescribed dua.
+GOV = ROOT / "data" / "gov_hajj_umrah"
+D255_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D255"
+D255_DATE = "2026-12-25"
+GOV_DUAS = {
+    "hajj_tawaf_start": [
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في بداية الطواف", "• في بداية طوافك: «", "»."),
+        ("PRH", "prh_adiya.html", "من الذكر في بداية الطواف", "إذا أخذ في الطواف قال: ", ". رواه ابن ماجه."),
+    ],
+    "hajj_tawaf": [
+        ("PRH", "prh_adiya.html", "من الدعاء في الطواف", "ويقول في الطواف: \"", "\" أخرجه الطبراني."),
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في الطواف", "• خلال طوافك: «", "»."),
+    ],
+    "hajj_zamzam": [
+        ("PRH", "prh_adiya.html", "من الدعاء عند شرب ماء زمزم",
+         "إذا شرب زمزم استحب له الدعاء بالشفاء ونحوه، قال ﷺ: زمزم لما شرب له. وكان ابن عباس إذا شرب دعا بقوله: ", "."),
+    ],
+    "hajj_sai": [
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في السعي", "وطوال سعيك تردد: «", "»."),
+    ],
+}
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
@@ -98,8 +129,13 @@ CATEGORIES = [
     ("market", "دعاء دخول السوق", 98, "other"),
     # D254: «أدعية الحج والعمرة», in the order of the rites and of Hisn al-Muslim.
     ("hajj_talbiyah", "التلبية", 115, "other"),
+    # D255. Chapter 0: official pages, not Hisn chapters; placed by the order of the rites.
+    ("hajj_tawaf_start", "بداية الطواف", 0, "other"),
+    ("hajj_tawaf", "الطواف", 0, "other"),
     ("hajj_corners", "الدعاء بين الركن اليماني والحجر الأسود", 117, "other"),
+    ("hajj_zamzam", "شرب ماء زمزم", 0, "other"),
     ("hajj_safa_marwa", "دعاء الوقوف على الصفا والمروة", 118, "other"),
+    ("hajj_sai", "السعي", 0, "other"),
     ("hajj_arafah", "الدعاء يوم عرفة", 119, "other"),
     # D193. Chapter 0: verses of the Quran, not a Hisn chapter.
     ("ruqyah_quran", "آيات الرقية", 0, "other"),
@@ -394,6 +430,8 @@ def approval(cat_id) -> dict:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D196_REVIEWER, "reviewDate": D193_DATE}
     if cat_id in D195_CATEGORIES:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D195_REVIEWER, "reviewDate": D193_DATE}
+    if cat_id in GOV_DUAS:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D255_REVIEWER, "reviewDate": D255_DATE}
     if cat_id in D254_CATEGORIES:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D254_REVIEWER, "reviewDate": D254_DATE}
     new = cat_id in D193_CATEGORIES
@@ -548,6 +586,52 @@ def riyad_entry(cat_id: str, title: str, number: int) -> dict:
     }
 
 
+def gov_entries(cat_id: str) -> list[dict]:
+    """D255: duas cut out of the stored official pages. Each must be one whole paragraph of its page,
+    between the lead-in and the ending given in GOV_DUAS; the pages' checksums are kept."""
+    manifest = json.loads((GOV / "MANIFEST.json").read_text(encoding="utf-8"))
+    made = []
+    for key, name, title, before, after in GOV_DUAS[cat_id]:
+        raw = (GOV / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != manifest["sha256"][name]:
+            raise SystemExit(f"FAIL checksum gov_hajj_umrah/{name}")
+        page, text = manifest["pages"][name], raw.decode("utf-8")
+        if not all(page[field] in text for field in ("site", "publisher", "title")):
+            raise SystemExit(f"FAIL: {name}: the page does not name its site, publisher and title as the manifest does")
+        paragraphs = [html.unescape(p) for p in re.findall(r"<p\b[^>]*>(.*?)</p>", text, flags=re.S)]
+        found = [p[len(before):len(p) - len(after)] for p in paragraphs
+                 if p.startswith(before) and p.endswith(after) and len(p) > len(before) + len(after)]
+        if len(found) != 1 or re.search(r"[<>«»\"\n]", found[0]) or found[0] != found[0].strip():
+            raise SystemExit(f"FAIL: {name}: «{before}» does not mark exactly one clean dua: {found}")
+        attribution = after.strip(" .\"»")
+        made.append({
+            "id": f"{cat_id.upper()}_{key}",
+            "categoryId": cat_id,
+            "titleAr": title,
+            "bodyAr": None,
+            "quranRef": None,
+            "segments": [{"text": found[0]}],
+            "repeatCount": 1,
+            "source": {
+                "work": f"{page['site']} — {page['title']}",
+                "author": page["publisher"],
+                "chapterNumber": 0,
+                "governmentReference": page["home"],
+                "secondaryGovernmentReference": page["url"],
+                "onlineSource": page["url"],
+                "onlineItemId": None,
+            },
+            "review": approval(cat_id),
+            "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": page["url"]},
+            "notes": f"{page['site']} ({page['publisher']}), page fetched {manifest['fetchedOn']} (sha256 {manifest['sha256'][name][:12]}…), "
+                     f"the paragraph «{before.strip(' «:•' + chr(34))}»"
+                     + (f"; the page adds «{attribution}», which the app does not show" if attribution else "")
+                     + " (owner decision D255)",
+            "publishApproved": True,
+        })
+    return made
+
+
 def main() -> int:
     manifest = json.loads((SNAPSHOT / "MANIFEST.json").read_text(encoding="utf-8"))
     for name, digest in manifest["sha256"].items():
@@ -566,6 +650,9 @@ def main() -> int:
     for cat_id, cat_title, chapter, _ in CATEGORIES:
         if cat_id in RIYAD_CATEGORIES:
             entries.append(riyad_entry(cat_id, cat_title, RIYAD_CATEGORIES[cat_id]))
+            continue
+        if cat_id in GOV_DUAS:
+            entries.extend(gov_entries(cat_id))
             continue
         if cat_id == "ruqyah_quran":
             entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
@@ -632,7 +719,9 @@ def main() -> int:
                         "written licence. Quran passages are shown from the bundled KFGQPC text. "
                         "Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public "
                         "mirror of the same data, verified identical to the API snapshot; so do "
-                        "chapters 98, 115, 117, 118 and 119 (owner decision D254)."),
+                        "chapters 98, 115, 117, 118 and 119 (owner decision D254). Six duas of tawaf, Zamzam "
+                        "and sa'i (owner decision D255) are the words of two official Saudi pages, "
+                        "services.prh.gov.sa and nusuk.sa, kept as downloaded with their checksums."),
         "categories": [{"id": c, "titleAr": t, "hisnChapterNumber": n, "resetBucket": b}
                        for c, t, n, b in CATEGORIES],
         "entries": entries,
