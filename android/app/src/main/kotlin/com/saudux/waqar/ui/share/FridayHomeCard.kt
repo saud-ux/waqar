@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -116,7 +116,7 @@ fun FridayHomeCard() {
                     .background(Brush.linearGradient(listOf(hex(0x3F8A63), hex(0x1F4A35)))).clickable(role = Role.Button) { send(toInstagram = false) },
                 Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.IosShare, null, Modifier.size(19.dp), tint = Color.White)
+                Icon(Icons.Rounded.Share, null, Modifier.size(19.dp), tint = Color.White)
                 Text(tr("أرسلها"), style = Type.subheadline.bold(), color = Color.White)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

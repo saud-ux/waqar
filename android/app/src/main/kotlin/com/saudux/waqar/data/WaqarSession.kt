@@ -108,7 +108,7 @@ sealed interface PlaceStatus {
 }
 
 /**
- * D237: the first automatic place ever is found on Home with the radar on the map of the Kingdom.
+ * D237: the first automatic place ever is found on Home while the logo draws itself (D252; before, the radar on the map of the Kingdom).
  * Times are epoch milliseconds: when the search began and when the place came.
  */
 sealed interface FirstLocationMoment {
@@ -264,7 +264,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         }
         prefs.lastPlace.decode(ResolvedPlace.serializer())?.takeIf { it.source != PlaceSource.MANUAL_CITY }?.let {
             place = it; placeStatus = PlaceStatus.LastKnown
-            // Found before D237: the radar map is not shown again.
+            // Found before D237: the logo moment is not shown again.
             prefs.firstPlaceFound.value = true
         }
     }
@@ -352,7 +352,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         recalculate()
     }
 
-    /** Home calls this when the map has faded into it (D237). */
+    /** Home calls this when the logo's sheet has faded into it (D237, D252). */
     fun finishFirstLocationMoment() { firstLocationMoment = null }
 
     /** D147: Morocco's Maghrib and sunrise depend on the ground's height. */

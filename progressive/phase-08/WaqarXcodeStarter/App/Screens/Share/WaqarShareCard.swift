@@ -128,10 +128,10 @@ struct WaqarShareCard: View {
                 // The note uses the brand colour, not faded ink, so it reads on every template (D116).
                 Text(WaqarShareContent.fridayNote)
                     .font(.system(size: w(2.8), weight: .semibold))
-                    .foregroundStyle(Color(hex: template.brandInk))
+                    .foregroundStyle(Color(hex: template.noteInk ?? template.brandInk))
                     .padding(.top, w(2))
                     .overlay(alignment: .top) {
-                        Rectangle().fill(Color(hex: template.brandInk)).frame(height: max(w(0.25), 0.5)).opacity(0.5)
+                        Rectangle().fill(Color(hex: template.noteInk ?? template.brandInk)).frame(height: max(w(0.25), 0.5)).opacity(0.5)
                     }
                     .padding(.top, w(1))
             }

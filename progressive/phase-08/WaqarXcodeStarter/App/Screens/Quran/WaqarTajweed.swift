@@ -3,7 +3,8 @@ import WaqarWords
 
 /// The tajweed button, file 104 option ٣ (owner, 2026-12-23): a small button of coloured dots beside the bookmark
 /// in the reader's bar. One tap turns the tajweed colours on, one more turns them off; the first time, a green ring
-/// fills round it while the colours are made ready. The paper stays cream in every look.
+/// fills round it while the colours are made ready. The page under it follows the look (D256); the four dots and
+/// the green ring are the same in every look.
 ///
 /// The colours' source is not chosen yet (it must be checked by a specialist before it ships), so the colours
 /// plugged in now, `WaqarNoTajweedColours`, draw nothing: the mushaf is exactly as it is. The button is hidden
@@ -66,15 +67,15 @@ struct WaqarTajweedButton: View {
     /// 0 to 1 while the colours are made ready; nil otherwise.
     let progress: Double?
     let action: () -> Void
+    @Environment(\.waqarReaderInk) private var ink
 
     private static let dots: [UInt32] = [0xD7262C, 0x14964A, 0x1B9AD8, 0xEB7A12]
     private static let green = Color(hex: 0x2F8F5B)
-    private static let onFill = Color(hex: 0xE2EEE5)
 
     var body: some View {
         Button(action: action) {
             ZStack {
-                Circle().fill(isOn ? Self.onFill : Color.clear)
+                Circle().fill(isOn ? ink[\.tajweedOn] : Color.clear)
                 if isOn { Circle().strokeBorder(Self.green, lineWidth: 1.6) }
                 VStack(spacing: 3) {
                     HStack(spacing: 3) { dot(0); dot(1) }
@@ -115,19 +116,21 @@ private struct WaqarTajweedPress: ButtonStyle {
     }
 }
 
-/// «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page.
+/// «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page, and the
+/// look's own raised tone on the dark pages (D256).
 struct WaqarTajweedToast: View {
     let text: String
+    @Environment(\.waqarReaderInk) private var ink
 
     var body: some View {
         Text(text)
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFAF6EC))
+            .foregroundStyle(ink[\.toastText])
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 16)
             .padding(.vertical, 9)
-            .background(Color(hex: 0x1C2924), in: Capsule())
+            .background(ink[\.toast], in: Capsule())
             .shadow(color: Color(hex: 0x4B3620).opacity(0.2), radius: 10, y: 6)
             .allowsHitTesting(false)
             .accessibilityIdentifier("reader.tajweedToast")

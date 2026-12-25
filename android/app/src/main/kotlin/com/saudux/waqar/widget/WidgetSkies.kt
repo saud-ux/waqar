@@ -275,17 +275,54 @@ internal fun WidgetPainter.ringSky(clock: SkyClock?, prayer: Prayer?): Int {
     return ring
 }
 
-/** The city and its mosque. iOS mirrors shapes in a right-to-left widget, so the minaret stands at the right, where the sun sets. */
+/**
+ * Dunes and palms (D249, owner 2026-12-25, in place of the city blocks): a far dune with a small domed mosque,
+ * then a near dune with three palms. The two palms stand at the left and the mosque at the right, where the sun
+ * sets, as on iOS. Units are the 158-dp small widget, measured up from the bottom edge.
+ */
 private fun WidgetPainter.skyline(color: Int) {
-    val unit = w / 158
-    val path = Path()
-    fun to(x: Int, up: Int) = path.lineTo(x * unit, h - up)
-    path.moveTo(0f, h)
-    for ((x, up) in listOf(0 to 18, 12 to 18, 12 to 28, 20 to 28, 20 to 34, 25 to 42, 30 to 34, 30 to 28, 36 to 28, 36 to 18, 50 to 18, 50 to 26)) to(x, up)
-    path.arcTo(RectF(50 * unit, h - 26 - 14 * unit, 78 * unit, h - 26 + 14 * unit), 180f, 180f)
-    for ((x, up) in listOf(78 to 18, 92 to 18, 92 to 30, 102 to 30, 102 to 18, 120 to 18, 120 to 24, 128 to 24, 128 to 18, 158 to 18, 158 to 0)) to(x, up)
-    path.close()
-    canvas.save(); canvas.scale(-1f, 1f, w / 2, 0f)
-    canvas.drawPath(path, fill(color))
+    val solid = color or (0xFF shl 24)
+    val u = w / 158
+    val v = minOf(u, h / 158)
+    fun dune(vararg crests: Pair<Float, Float>) = Path().apply {
+        moveTo(0f, h)
+        lineTo(crests[0].first * u, h - crests[0].second * v)
+        for (i in 1 until crests.size) {
+            val (x0, y0) = crests[i - 1]
+            val (x1, y1) = crests[i]
+            val mid = (x0 + x1) / 2 * u
+            cubicTo(mid, h - y0 * v, mid, h - y1 * v, x1 * u, h - y1 * v)
+        }
+        lineTo(w, h)
+        close()
+    }
+    fun palm(x: Float, base: Float, height: Float, lean: Float) {
+        val topX = x * u + lean * v
+        val topY = h - (base + height) * v
+        val trunk = Path().apply {
+            moveTo(x * u, h - (base - 2) * v)
+            quadTo(x * u + lean * 0.2f * v, h - (base + height * 0.5f) * v, topX, topY)
+        }
+        canvas.drawPath(trunk, line(solid, 1.5f * v, round = true))
+        val leaves = Path()
+        for ((dx, dy, lift) in listOf(Triple(-9f, 4f, -5f), Triple(9f, 4f, -5f), Triple(-8.5f, -1f, -6f), Triple(8.5f, -1f, -6f),
+            Triple(-5f, -6f, -7f), Triple(5f, -6f, -7f), Triple(0.5f, -8f, -8f))) {
+            leaves.moveTo(topX, topY)
+            leaves.quadTo(topX + dx * 0.45f * v, topY + lift * v, topX + dx * v, topY + dy * v)
+        }
+        canvas.drawPath(leaves, line(solid, 1.25f * v, round = true))
+    }
+    // Each depth is drawn opaque into its own layer, so overlapping strokes do not darken each other.
+    canvas.saveLayerAlpha(null, 77)
+    canvas.drawPath(dune(0f to 30f, 44f to 22f, 96f to 34f, 158f to 24f), fill(solid))
+    val centre = 109 * u
+    canvas.drawRect(centre - 8 * v, h - 37 * v, centre + 8 * v, h - 29 * v, fill(solid))
+    canvas.drawArc(centre - 5 * v, h - 42 * v, centre + 5 * v, h - 32 * v, 180f, 180f, true, fill(solid))
+    canvas.restore()
+    canvas.saveLayerAlpha(null, 235)
+    palm(22f, 18f, 34f, 4f)
+    palm(34f, 20f, 25f, -4f)
+    palm(140f, 14f, 28f, -3f)
+    canvas.drawPath(dune(0f to 14f, 38f to 22f, 84f to 12f, 126f to 19f, 158f to 13f), fill(solid))
     canvas.restore()
 }

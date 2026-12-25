@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material3.Icon
@@ -93,7 +93,7 @@ internal fun ShareDock(card: ShareCard, page: SharePage, modifier: Modifier, onN
             }.padding(horizontal = 12.dp),
             Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.IosShare, null, Modifier.size(22.dp), tint = Horizon.onAccent)
+            Icon(Icons.Rounded.Share, null, Modifier.size(22.dp), tint = Horizon.onAccent)
             Text(tr("مشاركة"), style = Type.headline.bold(), color = Horizon.onAccent, maxLines = 1)
         }
         if (remember { ShareTargets.isInstalled(context, ShareTargets.SNAPCHAT) }) {

@@ -44,7 +44,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -201,7 +201,7 @@ private fun BottomBar(router: Router) {
         if (playing) ListeningBar { router.openPlayer() }
         // D243: the panel's "dhikr_share" switch takes «شارك هذا الذكر» away.
         else if (router.tab == WaqarTab.ADHKAR && shared != null && RemoteConfig.config.allows(PanelFeatures.DHIKR_SHARE)) TextButton({ router.showsDhikrShare = true }, Modifier.fillMaxWidth()) {
-            Icon(Icons.Rounded.IosShare, null, Modifier.size(18.dp), tint = Horizon.accent)
+            Icon(Icons.Rounded.Share, null, Modifier.size(18.dp), tint = Horizon.accent)
             Text(tr("شارك هذا الذكر"), Modifier.padding(start = 8.dp), style = Type.subheadline.semibold(), color = Horizon.accent)
         }
         NavigationBar(containerColor = Horizon.card) {

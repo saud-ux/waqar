@@ -14,7 +14,6 @@ enum class PanelPlace(val id: String) {
     RAMADAN("ramadan"),
     UMRAH("umrah"),
     SHARE_CARDS("share_cards"),
-    WALLET_CARDS("wallet_cards"),
     NOTIFICATIONS("notifications"),
     ADHAN_SOUND("adhan_sound"),
     CALENDAR("calendar"),
@@ -55,7 +54,6 @@ fun AppConfig.canOpen(opens: PanelOpens?): Boolean = when (opens) {
         PanelPlace.RAMADAN -> allows(PanelFeatures.RAMADAN)
         PanelPlace.UMRAH -> allows(PanelFeatures.UMRAH)
         PanelPlace.SHARE_CARDS -> allows(PanelFeatures.SHARE_CARDS)
-        PanelPlace.WALLET_CARDS -> allows(PanelFeatures.WALLET_CARDS)
         else -> true
     }
 }

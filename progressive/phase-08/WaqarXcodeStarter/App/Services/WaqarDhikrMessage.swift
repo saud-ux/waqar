@@ -113,6 +113,9 @@ enum WaqarDhikrMessage {
         if work.hasPrefix("حصن المسلم") { return tr("من حصن المسلم") }
         if work.hasPrefix("القرآن الكريم") { return tr("من القرآن الكريم") }
         if work.hasPrefix("رياض الصالحين") { return tr("من رياض الصالحين") }
+        // D255: the two official Saudi pages.
+        if work.hasPrefix("بوابة القاصد") { return tr("من بوابة القاصد") }
+        if work.hasPrefix("نسك") { return tr("من منصة نسك") }
         return nil
     }
 

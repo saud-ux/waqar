@@ -29,7 +29,6 @@ fun Router.openPanel(opens: PanelOpens, config: AppConfig, openLink: (String) ->
             PanelPlace.RAMADAN -> push(Screen.Ramadan)
             PanelPlace.UMRAH -> push(Screen.Umrah)
             PanelPlace.SHARE_CARDS -> push(Screen.Share())
-            PanelPlace.WALLET_CARDS -> push(Screen.WalletCards)
             PanelPlace.NOTIFICATIONS -> push(Screen.NotificationSettings)
             PanelPlace.ADHAN_SOUND -> push(Screen.PrayerSound)
             PanelPlace.CALENDAR -> push(Screen.HijriCalendar)

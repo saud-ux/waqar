@@ -101,6 +101,9 @@ object DhikrMessage {
             work.startsWith("حصن المسلم") -> tr("من حصن المسلم")
             work.startsWith("القرآن الكريم") -> tr("من القرآن الكريم")
             work.startsWith("رياض الصالحين") -> tr("من رياض الصالحين")
+            // D255: the two official Saudi pages.
+            work.startsWith("بوابة القاصد") -> tr("من بوابة القاصد")
+            work.startsWith("نسك") -> tr("من منصة نسك")
             else -> null
         }
     }

@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 
 private const val LISTENING = "listening"
 
-// Mushaf paper stays cream at night, like the reader (D31).
+// The small mushaf pages stay cream paper at night (D31). The reader has its own colours by the look (D256, ReaderInk).
 internal val paper = hex(0xFBF6E9)
 internal val paperEdge = hex(0xE3D2A6)
 internal val paperInk = hex(0x25372B)

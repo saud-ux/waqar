@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
+import com.saudux.waqar.core.ReaderMushaf
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlinx.serialization.KSerializer
@@ -49,12 +50,17 @@ class Prefs(context: Context) {
     val ramadanNoticeHiddenUntil = string("waqar.ramadanNotice.hiddenUntil", "")
     /** «ليس الآن» under the travel card (D233); a tap on the card asks again. */
     val backgroundLocationDeclined = flag("waqar.location.background.declined", false)
-    /** D237: an automatic place was found once, so the radar map is not shown again. */
+    /** D237: an automatic place was found once, so the logo moment is not shown again (D252). */
     val firstPlaceFound = flag("waqar.location.firstPlaceFound", false)
 
     // Quran and recitations
     val quranMode = string("waqar.quran.mode", "reading")
     val readerFontScale = string("waqar.reader.fontScale", "1.0")
+    /**
+     * D253: «مصحف المدينة» or «مصحف بخط متغيّر», a [ReaderMushaf]'s key. Nothing stored means none was chosen yet: the
+     * first one is decided here, once, and kept, so a later change of the text size cannot move anyone to the other.
+     */
+    val readerMushaf = string("waqar.reader.mushaf", "").also { if (it.value.isEmpty()) it.value = ReaderMushaf.first(readerFontScale.value).key }
     /** File 104 ٣: the tajweed colours, on or off (shown only while the panel's `tajweed_button` is true). */
     val readerTajweed = flag("waqar.reader.tajweed", false)
     /** Only for the stand-in colours of [com.saudux.waqar.ui.quran.Tajweed]: the pretend download was seen. */

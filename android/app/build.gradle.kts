@@ -20,6 +20,20 @@ android {
         versionCode = 1
         versionName = "1.0.0"
     }
+    // D257: one fixed key for test builds, kept in the repo, so a build from any machine installs over the
+    // previous one instead of «حزمة التثبيت تتعارض مع حزمة حالية». It signs test builds only and is not a
+    // secret; the Google Play upload key is separate and never stored here.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+    buildTypes {
+        getByName("debug") { signingConfig = signingConfigs.getByName("debug") }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

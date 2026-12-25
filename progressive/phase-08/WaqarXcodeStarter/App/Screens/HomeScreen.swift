@@ -185,24 +185,28 @@ struct HomeScreen: View {
                     .frame(height: 400)
                     .offset(y: -(400 + Self.heroBleed))
                 }
-                // D237: the first place ever is found on the map of the Kingdom, over the photo.
+                // D252 (was D237's map): while the first place ever is found, the logo draws itself
+                // on ivory over the photo.
                 .overlay(alignment: .bottom) {
-                    if showsFirstLocationMap, let moment = session.firstLocationMoment {
-                        WaqarFirstLocationMap(moment: moment, mapTop: Self.heroBleed + 64,
-                                              mapHeight: Self.heroHeight - 38 - 64 - 6) {
+                    if showsFirstLocationLogo, let moment = session.firstLocationMoment {
+                        // It starts under the status bar, not behind it: the clock and battery keep the
+                        // photo behind them, so they read in every look (white icons on ivory would not).
+                        WaqarFirstLocationLogo(moment: moment, areaTop: 64,
+                                               areaHeight: Self.heroHeight - 38 - 64 - 6) {
                             session.finishFirstLocationMoment()
                         }
-                        .frame(height: Self.heroHeight + Self.heroBleed)
+                        .frame(height: Self.heroHeight)
                     }
                 }
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 heroHeader
+                    .animation(.easeInOut(duration: 0.6), value: showsFirstLocationLogo)
                 nextPrayer
-                    // The map takes the photo's place while it searches (D237).
-                    .opacity(showsFirstLocationMap ? 0 : 1)
-                    .animation(.easeInOut(duration: 0.6), value: showsFirstLocationMap)
+                    // The logo takes the photo's place while it searches (D252).
+                    .opacity(showsFirstLocationLogo ? 0 : 1)
+                    .animation(.easeInOut(duration: 0.6), value: showsFirstLocationLogo)
                 Spacer(minLength: 0)
             }
             .padding(.top, 14)
@@ -220,8 +224,14 @@ struct HomeScreen: View {
 
     private var heroArt: WaqarHomeHeroArt { WaqarHomeHeroArt.current(dark: colorScheme == .dark) }
 
-    /// D237: Reduce Motion shows the end state, Home itself, with no radar and no fade.
-    private var showsFirstLocationMap: Bool { session.firstLocationMoment != nil && !reduceMotion }
+    /// D237: Reduce Motion shows the end state, Home itself, with no logo and no fade.
+    private var showsFirstLocationLogo: Bool { session.firstLocationMoment != nil && !reduceMotion }
+
+    /// The header's inks. The first-location ground is ivory in light and dark alike (D252), so over it
+    /// the header keeps its light-mode inks; dark mode's cream ones would not show.
+    private var headerInk: Color { showsFirstLocationLogo ? Color(hex: 0x25372B) : C.heroInk }
+    private var headerForest: Color { showsFirstLocationLogo ? Color(hex: 0x254D32) : C.heroForest }
+    private var headerBellGold: Color { showsFirstLocationLogo ? Color(hex: 0xB5873F) : C.bellGold }
 
     /// The small radar beside the city while the place is being found; the usual arrow after.
     private var showsRadarIcon: Bool {
@@ -365,7 +375,7 @@ struct HomeScreen: View {
                                         .transition(.scale(scale: 0.4).combined(with: .opacity))
                                 }
                             }
-                            // Back to the arrow half a second after the map has gone (design 89).
+                            // Back to the arrow half a second after the first-location ground has gone (design 89).
                             .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(showsRadarIcon ? 0 : 0.5),
                                        value: showsRadarIcon)
                             Text(session.city ?? tr("حدّد مدينتك"))
@@ -381,7 +391,7 @@ struct HomeScreen: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(C.heroInk)
+                    .foregroundStyle(headerInk)
                     .frame(maxWidth: 132, minHeight: 44, alignment: .topLeading)
                     .contentShape(Rectangle())
                 }
@@ -392,7 +402,7 @@ struct HomeScreen: View {
 
                 Button { showNotifications = true } label: {
                     // D219: clear glass, so the sky shows through it.
-                    WaqarBellGlyph(ink: C.heroForest, gold: C.bellGold)
+                    WaqarBellGlyph(ink: headerForest, gold: headerBellGold)
                         .frame(width: 25, height: 25)
                         .frame(width: 44, height: 44)
                         .background(Color.white.opacity(colorScheme == .dark ? 0.1 : 0.2), in: Circle())
@@ -417,7 +427,7 @@ struct HomeScreen: View {
                 Text("W A Q A R")
                     .font(.system(size: 7.5, weight: .bold, design: .serif))
             }
-            .foregroundStyle(C.heroForest)
+            .foregroundStyle(headerForest)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(tr("وقار"))
         }

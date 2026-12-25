@@ -47,7 +47,6 @@ sealed interface Screen {
     data object HijriCalendar : Screen
     data class Share(val kind: ShareKind = ShareKind.AYAH, val pinned: ShareItem? = null) : Screen
     data object MyFeedback : Screen
-    data object WalletCards : Screen
     data object Sources : Screen
     data class SourceDetail(val id: String) : Screen
     /** D243: one of the owner's pages from the panel, by its id. */

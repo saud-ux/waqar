@@ -24,9 +24,9 @@ class AdhkarTest {
 
     @Test fun theFileIsSoundAndComplete() {
         assertEquals(emptyList(), catalog.errors()); assertEquals(emptyList(), catalog.unmappedCategories())
-        assertEquals(2, catalog.schemaVersion); assertEquals(151, catalog.entries.size); assertEquals(38, catalog.categories.size)
+        assertEquals(2, catalog.schemaVersion); assertEquals(162, catalog.entries.size); assertEquals(47, catalog.categories.size)
         val perSection = AdhkarSection.entries.associateWith { s -> catalog.entries.count { it.categoryId in s.categories } }
-        assertEquals(listOf(25, 26, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { perSection[it] })
+        assertEquals(listOf(25, 26, 11, 19, 3, 20, 10, 28, 20), AdhkarSection.entries.map { perSection[it] })
         val mapped = AdhkarSection.entries.flatMap { it.categories }
         assertEquals(mapped.size, mapped.toSet().size)
         assertEquals("morning", catalog.categories.single { it.id == "morning" }.resetBucket)
@@ -35,8 +35,8 @@ class AdhkarTest {
     }
 
     @Test fun releasedItemsPerSection() {
-        assertEquals(listOf(25, 23, 11, 19, 3, 19, 28, 20), AdhkarSection.entries.map { released(it).size })
-        assertEquals(39, catalog.entries.count { it.quran().isNotEmpty() })
+        assertEquals(listOf(25, 23, 11, 19, 3, 20, 10, 28, 20), AdhkarSection.entries.map { released(it).size })
+        assertEquals(40, catalog.entries.count { it.quran().isNotEmpty() })
         assertTrue(catalog.entries.none { it.quran().isNotEmpty() && it.mayPublish(verifiedQuran = false) })
         assertEquals(21, released(AdhkarSection.MORNING, false).size); assertEquals(10, released(AdhkarSection.RUQYAH, false).size)
         assertEquals(14, released(AdhkarSection.SICKNESS, false).size)
@@ -77,11 +77,41 @@ class AdhkarTest {
         assertEquals(listOf(same("لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ")), item("SICK_HAWQALA_H260_1").texts().map(::same))
     }
 
+    /** D254: «دعاء دخول السوق» and «أدعية الحج والعمرة»: only the words to say, with the counts the items give. */
+    @Test fun marketAndHajjUmrah() {
+        assertEquals("MARKET_H209", released(AdhkarSection.VARIOUS).last().id)
+        assertEquals(listOf("variousDuas", "hajjUmrah", "ruqyah"), AdhkarSection.entries.map { it.id }.subList(5, 8))
+        val hajj = released(AdhkarSection.HAJJ_UMRAH)
+        // D255: in the order of the rites.
+        assertEquals(listOf("HAJJ_TALBIYAH_H233", "HAJJ_TAWAF_START_NUSUK", "HAJJ_TAWAF_START_PRH", "HAJJ_TAWAF_PRH", "HAJJ_TAWAF_NUSUK",
+            "HAJJ_CORNERS_H235", "HAJJ_ZAMZAM_PRH", "HAJJ_SAFA_MARWA_H236_1", "HAJJ_SAI_NUSUK", "HAJJ_ARAFAH_H237_1"), hajj.map { it.id })
+        assertEquals(listOf(1, 1, 1, 1, 1, 1, 1, 3, 1, 1), hajj.map { it.repeatCount })
+        val corners = item("HAJJ_CORNERS_H235")
+        assertEquals(listOf(QuranPassage(2, 201, 201, 4)), corners.quran()); assertEquals(emptyList(), corners.texts())
+        assertEquals(9, released(AdhkarSection.HAJJ_UMRAH, false).size)
+        // D255: the pages' own words and spelling, most of them without vowel marks; never named as a required dua.
+        assertEquals(listOf("اللهم إني أسألك علماً نافعاً ورزقاً واسعاً وشفاء من كل داء"), item("HAJJ_ZAMZAM_PRH").texts())
+        assertTrue(hajj.filter { "_H2" !in it.id }.all { it.titleAr.startsWith("من ") })
+        assertEquals("من بوابة القاصد", DhikrMessage.sourceLine(item("HAJJ_ZAMZAM_PRH"))); assertEquals("من منصة نسك", DhikrMessage.sourceLine(item("HAJJ_SAI_NUSUK")))
+        for (e in hajj + item("MARKET_H209")) {
+            assertEquals("مالك التطبيق (saud-ux) — قرار الاعتماد " + if (e.source.chapterNumber == 0) "D255" else "D254", e.review.reviewer)
+            assertEquals("2026-12-25", e.review.reviewDate)
+            for (text in e.texts()) for (mark in listOf("((", "))", "﴿")) assertFalse(mark in text, "${e.id}: the words alone")
+        }
+        assertTrue(item("MARKET_H209").texts().single().has("حَيٌّ لاَ يَمُوتُ"))
+    }
+
     @Test fun everyEntryRecordsItsSource() {
         val riyad = mapOf("ruqyah_prophet" to 902, "ruqyah_jibril" to 908)
         for (e in catalog.entries) when {
             e.categoryId in riyad -> {
                 assertEquals(riyad[e.categoryId], e.source.onlineItemId); assertTrue(e.source.onlineSource!!.startsWith("https://binbaz.org.sa/audios/"))
+            }
+            // D255: tawaf, Zamzam and sa'i, from «بوابة القاصد» (services.prh.gov.sa) and «نسك» (nusuk.sa).
+            e.categoryId in setOf("hajj_tawaf_start", "hajj_tawaf", "hajj_zamzam", "hajj_sai") -> {
+                val page = if (e.id.endsWith("_PRH")) "https://services.prh.gov.sa/ar/adiya.php?mode=" else "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"
+                assertEquals(page, e.source.onlineSource); assertEquals(page, e.rights.evidenceUrl); assertNull(e.source.onlineItemId)
+                assertEquals(0, e.source.chapterNumber); assertFalse("حصن المسلم" in e.source.work, e.id)
             }
             e.categoryId == "ruqyah_quran" || e.categoryId == "sick_quran" -> {
                 assertNull(e.source.onlineSource); assertEquals("https://qurancomplex.gov.sa/quran-dev/", e.rights.evidenceUrl)

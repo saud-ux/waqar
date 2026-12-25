@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.more.motionAllowed
@@ -56,7 +57,7 @@ import kotlinx.serialization.json.booleanOrNull
 /**
  * The tajweed button, file 104 option ٣ (owner, 2026-12-23): a small button of coloured dots beside the bookmark
  * in the reader's bar. One tap turns the tajweed colours on, one more turns them off; the first time, a green ring
- * fills round it while the colours are made ready. The paper stays cream in every look.
+ * fills round it while the colours are made ready. The page under it follows the look (D256).
  *
  * The colours' source is not chosen yet (it must be checked by a specialist before it ships), so the colours
  * plugged in now, [NoTajweedColours], draw nothing: the mushaf is exactly as it is. The button is hidden unless the
@@ -118,7 +119,10 @@ internal fun TajweedButton(isOn: Boolean, progress: Float?, onClick: () -> Unit)
     val pressed by touch.collectIsPressedAsState()
     // The button itself goes in a little under the finger.
     val scale by animateFloatAsState(if (pressed && motionAllowed) 0.9f else 1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "tajweed press")
-    val fill by animateColorAsState(if (isOn) onFill else onFill.copy(alpha = 0f), tween(300), label = "tajweed fill")
+    // D256: the pale green fill is for the cream page; on a dark page the «⋯» circle's tone carries the dots.
+    val look = LocalLook.current
+    val on = if (look.isDark) ReaderInk.of(look).track else onFill
+    val fill by animateColorAsState(if (isOn) on else on.copy(alpha = 0f), tween(300), label = "tajweed fill")
     Box(
         Modifier.size(48.dp)
             .toggleable(isOn, touch, ripple(bounded = false, radius = 22.dp), role = Role.Switch) { onClick() }
@@ -155,14 +159,16 @@ internal fun TajweedButton(isOn: Boolean, progress: Float?, onClick: () -> Unit)
 @Composable
 private fun Dot(color: Color) = Box(Modifier.size(7.dp).background(color, CircleShape))
 
-/** «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page. */
+/** «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page, a raised tone on a dark one (D256). */
 @Composable
-internal fun TajweedToast(text: String, modifier: Modifier = Modifier) =
+internal fun TajweedToast(text: String, modifier: Modifier = Modifier) {
+    val colours = ReaderInk.current
     Text(
         text,
         modifier.shadow(10.dp, CircleShape, ambientColor = hex(0x4B3620).copy(alpha = 0.2f), spotColor = hex(0x4B3620).copy(alpha = 0.2f))
-            .background(hex(0x1C2924), CircleShape).padding(horizontal = 16.dp, vertical = 9.dp)
+            .background(colours.toast, CircleShape).padding(horizontal = 16.dp, vertical = 9.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         style = Type.footnote.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-        color = hex(0xFAF6EC), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        color = colours.onToast, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
+}

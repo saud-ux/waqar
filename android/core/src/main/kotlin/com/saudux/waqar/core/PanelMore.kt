@@ -26,7 +26,7 @@ object PanelMore {
     /** The app's own rows and cards, in its own order. */
     val OWN = listOf(
         "calendar", "prayer_times", "location", "notifications", "adhan_sound", "ramadan", "umrah",
-        "share_cards", "wallet_cards", "language", "appearance", "lock_widget_text", "feedback", "licenses",
+        "share_cards", "language", "appearance", "lock_widget_text", "feedback", "licenses",
     )
     /** These cannot be hidden. */
     val FIXED = setOf("location", "notifications", "licenses")
@@ -36,7 +36,7 @@ object PanelMore {
     private val GROUPS = mapOf(
         "prayer_times" to "الصلاة", "location" to "الصلاة", "notifications" to "الصلاة", "adhan_sound" to "الصلاة",
         "ramadan" to "المواسم والأماكن", "umrah" to "المواسم والأماكن",
-        "share_cards" to "التطبيق", "wallet_cards" to "التطبيق", "language" to "التطبيق", "appearance" to "التطبيق",
+        "share_cards" to "التطبيق", "language" to "التطبيق", "appearance" to "التطبيق",
         "lock_widget_text" to "التطبيق", "feedback" to "التطبيق",
     )
     val DEFAULT = OWN.map { MoreRow(it) }

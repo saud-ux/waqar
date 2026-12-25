@@ -36,6 +36,8 @@ struct WaqarShareTemplate: Identifiable {
     let base: Double
     let ink: UInt32
     let brandInk: UInt32
+    /// The Friday note's colour, only when it must differ from `brandInk` (nil: the note uses `brandInk`).
+    var noteInk: UInt32? = nil
     var textShadow = true
     var brandShadow = false
     /// Distance of «وقار» from the bottom, as a share of the card width.
@@ -119,7 +121,7 @@ enum WaqarShareTemplates {
                            ink: cream, brandInk: cream),
         WaqarShareTemplate(id: "11-madinah-sky", name: "سماء المدينة",
                            box: .init(top: 20, bottom: 110, start: 36, end: 6), base: 4.8,
-                           ink: 0x1B2A3A, brandInk: cream,
+                           ink: 0x1B2A3A, brandInk: cream, noteInk: 0x000000,
                            textShadow: false, brandShadow: true),
         WaqarShareTemplate(id: "12-prophets-mosque-arcades", name: "أروقة الحرم النبوي",
                            veil: [shade(0x0A0A0A, 0.86, 0), shade(0x0A0A0A, 0.7, 0.3), shade(0x0A0A0A, 0, 0.46)],

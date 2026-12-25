@@ -3,7 +3,6 @@ package com.saudux.waqar.ui.quran
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.view.accessibility.AccessibilityManager
-import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -55,7 +54,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -72,7 +70,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -80,6 +77,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -91,23 +89,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import com.saudux.waqar.core.MushafSheet
 import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.ReaderMushaf
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteConfig
-import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.LocalRouter
-import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarPage
-import com.saudux.waqar.ui.WaqarTheme
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.more.motionAllowed
 import com.saudux.waqar.ui.semibold
@@ -117,13 +112,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val gold = hex(0xB5873F)
-private val forest = hex(0x254D32)
 private val deep = hex(0x1F4A35)
 private val cream = hex(0xFFF8EA)
-private val card = hex(0xFFFAF3)
-private val track = hex(0xEFE6D3)
 private val shade = hex(0x4B3620).copy(alpha = 0.45f)
+/** D253: the two mushafs, in the menu's order. */
+private val mushafs get() = listOf(ReaderMushaf.MADINAH to tr("مصحف المدينة"), ReaderMushaf.ADJUSTABLE to tr("مصحف بخط متغيّر"))
 private val sizes get() = listOf(tr("صغير") to 0.88f, tr("متوسط") to 1f, tr("كبير") to 1.15f, tr("أكبر") to 1.3f)
 
 /** What is on screen and the marked verse. */
@@ -146,19 +139,9 @@ private class Reading(at: Leaf, focus: VerseKey?) {
 fun ReaderScreen(page: Int, focus: VerseKey?, isTabHome: Boolean) {
     val quran = LocalContext.current.waqar.library.quran
     if (quran == null) { WaqarPage(tr("القرآن الكريم")) { MissingMushaf() }; return }
-    val look = LocalLook.current
-    val activity = LocalActivity.current
-    if (look.isDark && activity != null) DisposableEffect(activity) {
-        // The page is cream at night too, so the clock and battery above it must be dark.
-        val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
-        bars.isAppearanceLightStatusBars = true
-        onDispose { bars.isAppearanceLightStatusBars = false }
-    }
-    // D31: paper in every look, slightly dimmed at night.
-    WaqarTheme(Look.LIGHT) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(paper).drawWithContent { drawContent(); if (look.isDark) drawRect(Color.Black.copy(alpha = 0.06f)) }.statusBarsPadding()) {
-            Mushaf(quran, Screen.Reader(page, focus, isTabHome), maxWidth.value, maxHeight.value)
-        }
+    // D256: the page follows the look (cream by day, the look's own page at night), and so do the clock and battery above it.
+    BoxWithConstraints(Modifier.fillMaxSize().background(ReaderInk.current.page).statusBarsPadding()) {
+        Mushaf(quran, Screen.Reader(page, focus, isTabHome), maxWidth.value, maxHeight.value)
     }
 }
 
@@ -185,8 +168,12 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     val fontScale = app.prefs.readerFontScale.value.toFloatOrNull() ?: 1f
     // The page is fitted to the screen, so the phone's own text size only counts when it is set for weak sight.
     val phoneScale = LocalDensity.current.fontScale.let { if (it >= 1.5f) it else 1f }
+    // D253: in the Madinah mushaf neither size counts, so a page is one screen; the chosen size is kept for the other mushaf.
+    val mushaf = ReaderMushaf.of(app.prefs.readerMushaf.value)
+    val scale = mushaf.scale(fontScale, phoneScale)
     val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
-    val pages = remember(width, height, fontScale, phoneScale) { MushafPages(quran, ink, width, height, fontScale * phoneScale) }
+    // A leaf is a page and a word on it, so the same words stay in view when the size or the mushaf changes.
+    val pages = remember(width, height, scale) { MushafPages(quran, ink, width, height, scale) }
     val page = state.at.page
     val verses = remember(page) { quran.page(page) }
     var actionVerse by remember { mutableStateOf<Verse?>(null) }
@@ -336,7 +323,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 Modifier.fillMaxSize().graphicsLayer { translationX = (turn?.placeOf(leaf) ?: 0f) * size.width }
                     .then(if (isCurrent) Modifier else Modifier.clearAndSetSemantics {}),
             ) {
-                MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
+                MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, colours = ReaderInk.current, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
                 // HOOK: the tajweed colours go over the page here; nothing is drawn yet.
                 if (tajweedShows) TajweedLayer(leaf)
                 PageHead(quran, leaf.page, Modifier.then(if (areControlsShown) Modifier.clearAndSetSemantics {} else Modifier.clickable(
@@ -361,8 +348,8 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 Scrubber(page) { go(Leaf(it)) }
             }
             AnimatedVisibility(areControlsShown, Modifier.padding(top = 10.dp), enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))) {
-                Capsule(session.isKhatmaConfirmed(page), fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
-                    onSearch = { router.push(Screen.QuranSearch) }, onSize = { app.prefs.readerFontScale.value = it.toString() })
+                Capsule(session.isKhatmaConfirmed(page), mushaf, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
+                    onSearch = { router.push(Screen.QuranSearch) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
             }
         }
         // The tajweed toast, above the capsule.
@@ -384,12 +371,13 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
 @Composable
 private fun PageHead(quran: QuranStore, page: Int, modifier: Modifier) {
     val names = remember(page) { quran.namesOn(quran.page(page)) }
+    val colours = ReaderInk.current
     Row(
         Modifier.fillMaxWidth().height(MushafPages.BAND.dp).then(modifier).semantics(mergeDescendants = true) { contentDescription = tr("الصفحة {}، {}", page, names.joinToString(tr(" و"))) }.padding(horizontal = 20.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
-        FittedText(names.joinToString(" · "), surahNameStyle(15f), forest, Modifier.weight(1f).clearAndSetSemantics {})
-        FittedText(tr("الجزء {}", quran.juzForPage(page)), Type.footnote.semibold(), paperMuted, Modifier.clearAndSetSemantics {})
+        FittedText(names.joinToString(" · "), surahNameStyle(15f), colours.accent, Modifier.weight(1f).clearAndSetSemantics {})
+        FittedText(tr("الجزء {}", quran.juzForPage(page)), Type.footnote.semibold(), colours.muted, Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -410,8 +398,10 @@ private fun Bar(
 ) {
     val router = LocalRouter.current
     val names = quran.namesOn(verses)
+    val colours = ReaderInk.current
+    val forest = colours.accent
     // The page fades out under the bar.
-    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(0.72f to paper, 1f to paper.copy(alpha = 0f))).heightIn(min = 52.dp).padding(start = 4.dp, end = 4.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(0.72f to colours.page, 1f to colours.page.copy(alpha = 0f))).heightIn(min = 52.dp).padding(start = 4.dp, end = 4.dp, bottom = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton({ router.back() }) {
             // Opened by the tab itself, there is nothing to go back to: the button leads to the Quran menu (D21).
             if (isTabHome) Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, tr("قائمة المصحف"), tint = forest)
@@ -422,8 +412,8 @@ private fun Bar(
                 .semantics { contentDescription = tr("الصفحة {}، {}", page, names.joinToString(tr(" و"))) }.padding(horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            FittedText(names.joinToString(" · ") + " · $page", Type.headline, paperInk, Modifier.clearAndSetSemantics {})
-            Text(tr("الجزء {}", quran.juzForPage(page)), Modifier.clearAndSetSemantics {}, style = Type.caption, color = paperMuted)
+            FittedText(names.joinToString(" · ") + " · $page", Type.headline, colours.title, Modifier.clearAndSetSemantics {})
+            Text(tr("الجزء {}", quran.juzForPage(page)), Modifier.clearAndSetSemantics {}, style = Type.caption, color = colours.muted)
         }
         IconButton(onBookmark) {
             Icon(if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
@@ -433,31 +423,45 @@ private fun Bar(
     }
 }
 
-/** Listen, «أتممت», and «⋯» for search and the text size (D123). */
+/** Listen, «أتممت», and «⋯» for search, the mushaf and, in the adjustable one, the text size (D123, D253). */
 @Composable
-private fun Capsule(isConfirmed: Boolean, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit, onSearch: () -> Unit, onSize: (Float) -> Unit) = Row(
-    Modifier.shadow(10.dp, CircleShape, ambientColor = shade, spotColor = shade)
-        .background(card, CircleShape).border(1.dp, paperEdge, CircleShape).padding(2.dp),
-    Arrangement.spacedBy(2.dp), Alignment.CenterVertically,
+private fun Capsule(
+    isConfirmed: Boolean, mushaf: ReaderMushaf, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit,
+    onSearch: () -> Unit, onMushaf: (ReaderMushaf) -> Unit, onSize: (Float) -> Unit,
 ) {
-    IconButton(onListen) { Icon(Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), tint = forest) }
-    IconButton(onConfirm, Modifier.semantics { if (isConfirmed) stateDescription = tr("اضغط للتراجع عن التأكيد") }) {
-        val mark = Modifier.size(28.dp)
-        Box(if (isConfirmed) mark.background(Brush.linearGradient(listOf(hex(0x3F8A63), deep)), CircleShape) else mark.border(1.8.dp, forest, CircleShape), Alignment.Center) {
-            Icon(Icons.Rounded.Check, if (isConfirmed) tr("الصفحة مؤكدة في الختمة") else tr("تأكيد إتمام قراءة هذه الصفحة"), Modifier.size(18.dp), tint = if (isConfirmed) Color.White else forest)
+    val colours = ReaderInk.current
+    val forest = colours.accent
+    Row(
+        Modifier.shadow(10.dp, CircleShape, ambientColor = shade, spotColor = shade)
+            .background(colours.card, CircleShape).border(1.dp, colours.edge, CircleShape).padding(2.dp),
+        Arrangement.spacedBy(2.dp), Alignment.CenterVertically,
+    ) {
+        IconButton(onListen) { Icon(Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), tint = forest) }
+        IconButton(onConfirm, Modifier.semantics { if (isConfirmed) stateDescription = tr("اضغط للتراجع عن التأكيد") }) {
+            val mark = Modifier.size(28.dp)
+            Box(if (isConfirmed) mark.background(Brush.linearGradient(listOf(hex(0x3F8A63), deep)), CircleShape) else mark.border(1.8.dp, forest, CircleShape), Alignment.Center) {
+                Icon(Icons.Rounded.Check, if (isConfirmed) tr("الصفحة مؤكدة في الختمة") else tr("تأكيد إتمام قراءة هذه الصفحة"), Modifier.size(18.dp), tint = if (isConfirmed) Color.White else forest)
+            }
         }
-    }
-    Box {
-        IconButton({ onMenu(true) }) {
-            Box(Modifier.size(40.dp).background(track, CircleShape), Alignment.Center) { Icon(Icons.Rounded.MoreHoriz, tr("أدوات أخرى"), tint = forest) }
-        }
-        DropdownMenu(isOpen, { onMenu(false) }, containerColor = card) {
-            DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = paperInk) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
-            HorizontalDivider(color = paperEdge)
-            Text(tr("حجم الخط"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = paperMuted)
-            for ((title, scale) in sizes) DropdownMenuItem({ Text(title, style = Type.body, color = paperInk) }, { onMenu(false); onSize(scale) },
-                Modifier.semantics { if (scale == fontScale) stateDescription = tr("محدد") },
-                leadingIcon = { if (scale == fontScale) Icon(Icons.Rounded.Check, null, tint = forest) })
+        Box {
+            IconButton({ onMenu(true) }) {
+                Box(Modifier.size(40.dp).background(colours.track, CircleShape), Alignment.Center) { Icon(Icons.Rounded.MoreHoriz, tr("أدوات أخرى"), tint = forest) }
+            }
+            DropdownMenu(isOpen, { onMenu(false) }, containerColor = colours.card) {
+                DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = colours.title) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
+                HorizontalDivider(color = colours.edge)
+                Text(tr("المصحف"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = colours.muted)
+                for ((choice, title) in mushafs) DropdownMenuItem({ Text(title, style = Type.body, color = colours.title) }, { onMenu(false); onMushaf(choice) },
+                    Modifier.testTag("reader-mushaf-${choice.key}").semantics { if (choice == mushaf) stateDescription = tr("محدد") },
+                    leadingIcon = { if (choice == mushaf) Icon(Icons.Rounded.Check, null, tint = forest) })
+                // D253: the Madinah mushaf has one size, so it has no sizes to choose from.
+                if (mushaf != ReaderMushaf.ADJUSTABLE) return@DropdownMenu
+                HorizontalDivider(color = colours.edge)
+                Text(tr("حجم الخط"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = colours.muted)
+                for ((title, scale) in sizes) DropdownMenuItem({ Text(title, style = Type.body, color = colours.title) }, { onMenu(false); onSize(scale) },
+                    Modifier.semantics { if (scale == fontScale) stateDescription = tr("محدد") },
+                    leadingIcon = { if (scale == fontScale) Icon(Icons.Rounded.Check, null, tint = forest) })
+            }
         }
     }
 }
@@ -470,18 +474,20 @@ private fun Scrubber(page: Int, onPage: (Int) -> Unit) {
     val open by rememberUpdatedState(onPage)
     val target = value.roundToInt()
     val shape = RoundedCornerShape(18.dp)
+    val colours = ReaderInk.current
+    val gold = colours.gold
     Row(
         Modifier.fillMaxWidth().shadow(8.dp, shape, ambientColor = shade, spotColor = shade)
-            .background(card, shape).border(1.dp, paperEdge, shape).padding(horizontal = 14.dp, vertical = 4.dp),
+            .background(colours.card, shape).border(1.dp, colours.edge, shape).padding(horizontal = 14.dp, vertical = 4.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
     ) {
         Slider(value, { value = it }, Modifier.weight(1f).semantics { contentDescription = tr("الانتقال إلى صفحة"); stateDescription = tr("الصفحة {}", target) },
             valueRange = 1f..604f, onValueChangeFinished = { open(value.roundToInt()) },
             thumb = { Box(Modifier.size(22.dp).background(gold, CircleShape)) },
             track = {
-                SliderDefaults.Track(it, Modifier.height(4.dp), colors = SliderDefaults.colors(activeTrackColor = gold, inactiveTrackColor = track),
+                SliderDefaults.Track(it, Modifier.height(4.dp), colors = SliderDefaults.colors(activeTrackColor = gold, inactiveTrackColor = colours.track),
                     drawStopIndicator = null, thumbTrackGapSize = 0.dp)
             })
-        Text("$target / 604", Modifier.widthIn(min = 62.dp).clearAndSetSemantics {}, style = Type.time(13).copy(textAlign = TextAlign.Center), color = paperMuted)
+        Text("$target / 604", Modifier.widthIn(min = 62.dp).clearAndSetSemantics {}, style = Type.time(13).copy(textAlign = TextAlign.Center), color = colours.muted)
     }
 }

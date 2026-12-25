@@ -44,8 +44,6 @@ import com.saudux.waqar.waqar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val gold = hex(0x9A6F26)
-private val card = hex(0xFFFAF3)
 private val shade = hex(0x3C2A12)
 
 /** The meanings in the language on screen, read once off the main thread; null in Arabic or until read. */
@@ -77,24 +75,25 @@ fun VerseMeaningCard(verse: Verse, meanings: QuranMeanings?, fingerY: Float, hei
 private fun MeaningPanel(verse: Verse, meaning: Meaning, meanings: QuranMeanings, modifier: Modifier) {
     val quran = LocalContext.current.waqar.library.quran
     val shape = RoundedCornerShape(18.dp)
+    val colours = ReaderInk.current
     // The translation reads from the left, whichever way the app does.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(
-            modifier.shadow(10.dp, shape, ambientColor = shade, spotColor = shade).background(card, shape).border(1.dp, paperEdge, shape)
+            modifier.shadow(10.dp, shape, ambientColor = shade, spotColor = shade).background(colours.card, shape).border(1.dp, colours.edge, shape)
                 // A tap on the meaning stays on it rather than choosing the verse under it.
                 .pointerInput(Unit) { detectTapGestures { } }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             Arrangement.spacedBy(6.dp),
         ) {
             val name = quran?.surah(verse.key.surah)?.shownName.orEmpty()
-            Text(tr("المعنى · {} {}", name, verse.key.ayah), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = gold,
+            Text(tr("المعنى · {} {}", name, verse.key.ayah), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = colours.mark,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // A long meaning scrolls; the title and who translated it stay in view.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-                MeaningText(meaning.text, Type.callout, paperInk)
-                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption, paperMuted)
+                MeaningText(meaning.text, Type.callout, colours.title)
+                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption, colours.muted)
             }
-            MeaningText(meanings.credit, Type.caption2, paperMuted)
+            MeaningText(meanings.credit, Type.caption2, colours.muted)
         }
     }
 }

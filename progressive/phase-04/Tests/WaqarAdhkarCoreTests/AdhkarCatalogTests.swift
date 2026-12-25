@@ -23,15 +23,16 @@ final class AdhkarCatalogTests: XCTestCase {
 
     func testCountsPerSection() throws {
         let c = try catalog()
-        XCTAssertEqual(c.entries.count, 151)
-        XCTAssertEqual(c.categories.count, 38)
+        XCTAssertEqual(c.entries.count, 162)
+        XCTAssertEqual(c.categories.count, 47)
         let counts = Dictionary(uniqueKeysWithValues: WaqarAdhkarSection.allCases.map { ($0, c.candidates(in: $0).count) })
         XCTAssertEqual(counts[.morning], 25, "chapter 27 without the evening-only item; the three Quls are three pages (D65)")
         XCTAssertEqual(counts[.evening], 26)
         XCTAssertEqual(counts[.afterPrayer], 11, "tasbih, tahmid, takbir and tahlil are four pages (D66)")
         XCTAssertEqual(counts[.sleepAndWaking], 19, "the bedtime tasbih is three pages (D66)")
         XCTAssertEqual(counts[.mosque], 3)
-        XCTAssertEqual(counts[.variousDuas], 19)
+        XCTAssertEqual(counts[.variousDuas], 20, "with the dua of entering the market (D254)")
+        XCTAssertEqual(counts[.hajjUmrah], 10, "four from Hisn al-Muslim (D254) and six from two official Saudi pages (D255)")
         XCTAssertEqual(counts[.ruqyah], 28, "18 passages of the Quran and ten prophetic ruqyah pages (D196)")
         XCTAssertEqual(counts[.sickness], 20, "what the sick person says for themselves (D193, D195)")
     }
@@ -46,7 +47,7 @@ final class AdhkarCatalogTests: XCTestCase {
     func testQuranPassagesNeedTheOfficialCorpus() throws {
         let c = try catalog()
         let withQuran = c.entries.filter { $0.segments?.contains { $0.quran != nil } == true }
-        XCTAssertEqual(withQuran.count, 39, "15 from Hisn al-Muslim, 18 ruqyah passages (D196), the prayer of Ayyub (D193) and five read by the sick (D195)")
+        XCTAssertEqual(withQuran.count, 40, "16 from Hisn al-Muslim (with Al-Baqarah 201 between the two corners, D254), 18 ruqyah passages (D196), the prayer of Ayyub (D193) and five read by the sick (D195)")
         XCTAssertTrue(withQuran.allSatisfy { !$0.mayPublish(verifiedQuranCorpus: false) }, "never the site's spelling instead")
         XCTAssertEqual(c.releasedItems(in: .morning, verifiedQuranCorpus: false).count, 21)
     }
@@ -93,7 +94,21 @@ final class AdhkarCatalogTests: XCTestCase {
         let d193: Set<String> = ["ruqyah_quran", "ruqyah_sunnah", "sick_quran", "pain", "sick_wellbeing", "calamity",
                                  "sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala",
                                  "ruqyah_visit", "ruqyah_pain", "ruqyah_stop", "ruqyah_fear", "ruqyah_shayatin", "ruqyah_sleep"]
+        let d254: Set<String> = ["market", "hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah"]
         let quranOnly: Set<String> = ["ruqyah_quran", "sick_quran"]
+        // D255: tawaf, Zamzam and sa'i, from «بوابة القاصد» (services.prh.gov.sa) and «نسك» (nusuk.sa).
+        let official: Set<String> = ["hajj_tawaf_start", "hajj_tawaf", "hajj_zamzam", "hajj_sai"]
+        let pages = ["PRH": "https://services.prh.gov.sa/ar/adiya.php?mode=", "NUSUK": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"]
+        for item in try catalog().entries where official.contains(item.categoryId) {
+            let page = try XCTUnwrap(pages.first { item.id.hasSuffix("_" + $0.key) }?.value, item.id)
+            XCTAssertEqual(item.source.onlineSource, page)
+            XCTAssertEqual(item.rights.evidenceUrl, page)
+            XCTAssertEqual(item.source.chapterNumber, 0)
+            XCTAssertNil(item.source.onlineItemId)
+            XCTAssertFalse(item.source.work.contains("حصن المسلم"), item.id)
+            XCTAssertEqual(item.review.reviewer, "مالك التطبيق (saud-ux) — قرار الاعتماد D255")
+            XCTAssertEqual(item.review.reviewDate, "2026-12-25")
+        }
         // D196: two prophetic ruqyah that Hisn al-Muslim does not have, from Riyad al-Salihin on binbaz.org.sa.
         let riyad: [String: Int] = ["ruqyah_prophet": 902, "ruqyah_jibril": 908]
         for item in try catalog().entries where riyad[item.categoryId] != nil {
@@ -102,10 +117,12 @@ final class AdhkarCatalogTests: XCTestCase {
             XCTAssertTrue(item.source.onlineSource?.hasPrefix("https://binbaz.org.sa/audios/") == true)
             XCTAssertEqual(item.review.reviewDate, "2026-12-07")
         }
-        for item in try catalog().entries where !quranOnly.contains(item.categoryId) && riyad[item.categoryId] == nil {
+        for item in try catalog().entries where !quranOnly.contains(item.categoryId) && riyad[item.categoryId] == nil
+            && !official.contains(item.categoryId) {
             XCTAssertEqual(item.source.onlineSource, "https://hisnmuslim.com/i/ar/\(item.source.chapterNumber)")
             XCTAssertNotNil(item.source.onlineItemId)
-            XCTAssertEqual(item.review.reviewDate, d193.contains(item.categoryId) ? "2026-12-07" : "2026-11-02")
+            XCTAssertEqual(item.review.reviewDate,
+                           d254.contains(item.categoryId) ? "2026-12-25" : d193.contains(item.categoryId) ? "2026-12-07" : "2026-11-02")
             XCTAssertEqual(item.rights.evidenceUrl, "https://hisnmuslim.com/api/husn.json")
         }
         // D193: the ruqyah verses and the prayer of Ayyub are the Quran itself, from the official KFGQPC text only.
@@ -123,10 +140,36 @@ final class AdhkarCatalogTests: XCTestCase {
         XCTAssertEqual(c.unmappedCategoryIDs(), [])
         XCTAssertEqual(WaqarAdhkarSection.allCases.map(\.titleArabic),
                        ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم والاستيقاظ", "أذكار المسجد", "أدعية متنوعة",
-                        "الرقية الشرعية", "أدعية المرض"])
+                        "أدعية الحج والعمرة", "الرقية الشرعية", "أدعية المرض"])
         let all = WaqarAdhkarSection.allCases.flatMap { Array($0.sourceCategoryIDs) }
         XCTAssertEqual(all.count, Set(all).count, "no source category in two sections")
-        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 151)
+        XCTAssertEqual(WaqarAdhkarSection.allCases.reduce(0) { $0 + c.candidates(in: $1).count }, 162)
+    }
+
+    /// D254: «دعاء دخول السوق» and «أدعية الحج والعمرة»: only the words to say, with the counts the items give.
+    func testMarketAndHajjUmrah() throws {
+        let c = try catalog()
+        XCTAssertEqual(c.releasedItems(in: .variousDuas, verifiedQuranCorpus: true).last?.id, "MARKET_H209")
+        let hajj = c.releasedItems(in: .hajjUmrah, verifiedQuranCorpus: true)
+        XCTAssertEqual(hajj.map(\.id), ["HAJJ_TALBIYAH_H233", "HAJJ_TAWAF_START_NUSUK", "HAJJ_TAWAF_START_PRH", "HAJJ_TAWAF_PRH", "HAJJ_TAWAF_NUSUK",
+                                      "HAJJ_CORNERS_H235", "HAJJ_ZAMZAM_PRH", "HAJJ_SAFA_MARWA_H236_1", "HAJJ_SAI_NUSUK", "HAJJ_ARAFAH_H237_1"],
+                       "in the order of the rites (D255)")
+        XCTAssertEqual(hajj.map(\.repeatCount), [1, 1, 1, 1, 1, 1, 1, 3, 1, 1], "on as-Safa and al-Marwah three times, as the item says")
+        let corners = try XCTUnwrap(hajj.first { $0.id == "HAJJ_CORNERS_H235" })
+        XCTAssertEqual(corners.segments?.compactMap(\.quran), [QuranPassage(surah: 2, fromAyah: 201, toAyah: 201, fromWord: 4)], "from «ربنا»")
+        XCTAssertEqual(corners.segments?.compactMap(\.text), [], "the official text only")
+        XCTAssertEqual(c.releasedItems(in: .hajjUmrah, verifiedQuranCorpus: false).count, 9)
+        // D255: the pages' own words and spelling, most of them without vowel marks.
+        XCTAssertEqual(c.entries.first { $0.id == "HAJJ_ZAMZAM_PRH" }?.segments?.compactMap(\.text),
+                       ["اللهم إني أسألك علماً نافعاً ورزقاً واسعاً وشفاء من كل داء"])
+        XCTAssertTrue(hajj.filter { !$0.id.contains("_H2") }.allSatisfy { $0.titleAr.hasPrefix("من ") }, "never named as a required dua")
+        for item in hajj + c.entries.filter({ $0.id == "MARKET_H209" }) {
+            XCTAssertEqual(item.review.reviewer, "مالك التطبيق (saud-ux) — قرار الاعتماد " + (item.source.chapterNumber == 0 ? "D255" : "D254"))
+            for text in item.segments?.compactMap(\.text) ?? [] {
+                XCTAssertFalse(text.contains("((") || text.contains("))") || text.contains("﴿"), "\(item.id): the words alone")
+            }
+        }
+        XCTAssertTrue(c.entries.first { $0.id == "MARKET_H209" }?.segments?.first?.text?.contains("حَيٌّ لاَ يَمُوتُ") == true)
     }
 
     /// D193: «الرقية الشرعية» and «أدعية المرض», in order, with the counts their sources give.

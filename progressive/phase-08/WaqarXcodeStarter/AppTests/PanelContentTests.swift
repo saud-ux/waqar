@@ -58,12 +58,12 @@ final class PanelContentTests: XCTestCase {
         """))
         XCTAssertEqual(panel.sections.first, .evening)
         XCTAssertFalse(panel.sections.contains(.ruqyah))
-        XCTAssertEqual(panel.sections.count, 7)
+        XCTAssertEqual(panel.sections.count, 8)
         XCTAssertEqual(panel.title(.evening), "المساء")
         XCTAssertEqual(panel.sections[1], .morning, "the rest in the app's order")
         let allHidden = WaqarPanelAdhkar.decode(json("{\"sections\":[" + WaqarAdhkarSection.allCases
             .map { "{\"id\":\"\($0.rawValue)\",\"hidden\":true}" }.joined(separator: ",") + "]}"))
-        XCTAssertEqual(allHidden.sections.count, 8, "at least one section stays")
+        XCTAssertEqual(allHidden.sections.count, 9, "at least one section stays")
     }
 
     func testEntriesChangeCountWordsAndHide() throws {

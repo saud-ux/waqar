@@ -6,7 +6,7 @@
  "publicationStatus": "OWNER_APPROVED_D16",
  "primaryGovernmentSource": "https://risala.prh.gov.sa/ar/content/51",
  "secondaryGovernmentSource": "https://ebook.moia.gov.sa/lib/book/77",
- "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text. Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public mirror of the same data, verified identical to the API snapshot.",
+ "limitations": "Text from the hisnmuslim.com public API snapshot of 2026-11-02; approved for publication by the app owner (D16). No word-by-word scholarly proofreading is recorded and the site states no written licence. Quran passages are shown from the bundled KFGQPC text. Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public mirror of the same data, verified identical to the API snapshot; so do chapters 98, 115, 117, 118 and 119 (owner decision D254). Six duas of tawaf, Zamzam and sa'i (owner decision D255) are the words of two official Saudi pages, services.prh.gov.sa and nusuk.sa, kept as downloaded with their checksums.",
  "categories": [
   {
    "id": "wake",
@@ -120,6 +120,60 @@
    "id": "travel",
    "titleAr": "دعاء السفر",
    "hisnChapterNumber": 96,
+   "resetBucket": "other"
+  },
+  {
+   "id": "market",
+   "titleAr": "دعاء دخول السوق",
+   "hisnChapterNumber": 98,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_talbiyah",
+   "titleAr": "التلبية",
+   "hisnChapterNumber": 115,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_tawaf_start",
+   "titleAr": "بداية الطواف",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_tawaf",
+   "titleAr": "الطواف",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_corners",
+   "titleAr": "الدعاء بين الركن اليماني والحجر الأسود",
+   "hisnChapterNumber": 117,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_zamzam",
+   "titleAr": "شرب ماء زمزم",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_safa_marwa",
+   "titleAr": "دعاء الوقوف على الصفا والمروة",
+   "hisnChapterNumber": 118,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_sai",
+   "titleAr": "السعي",
+   "hisnChapterNumber": 0,
+   "resetBucket": "other"
+  },
+  {
+   "id": "hajj_arafah",
+   "titleAr": "الدعاء يوم عرفة",
+   "hisnChapterNumber": 119,
    "resetBucket": "other"
   },
   {
@@ -3914,6 +3968,385 @@
     "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
    },
    "notes": "دعاء السفر — hisnmuslim.com item 207",
+   "publishApproved": true
+  },
+  {
+   "id": "MARKET_H209",
+   "categoryId": "market",
+   "titleAr": "دعاء دخول السوق",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لاَ يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 98,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/98",
+    "onlineItemId": 209
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D254",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء دخول السوق — hisnmuslim.com item 209 (mirror snapshot, owner decision D254)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_TALBIYAH_H233",
+   "categoryId": "hajj_talbiyah",
+   "titleAr": "التلبية",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 115,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/115",
+    "onlineItemId": 233
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D254",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "كيف يلبي المحرم في الحج أو العمرة ؟ — hisnmuslim.com item 233 (mirror snapshot, owner decision D254)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_TAWAF_START_NUSUK",
+   "categoryId": "hajj_tawaf_start",
+   "titleAr": "من الدعاء في بداية الطواف",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللهم إيمانًا بك، وتصديقًا بكتابك، ووفاءً بعهدك، واتباعًا لسنة نبيك محمد صلى الله عليه وسلم"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "نسك — أدعية ترافقك في رحلة العمرة",
+    "author": "وزارة الحج والعمرة",
+    "chapterNumber": 0,
+    "governmentReference": "https://www.nusuk.sa",
+    "secondaryGovernmentReference": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineSource": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"
+   },
+   "notes": "نسك (وزارة الحج والعمرة), page fetched 2026-12-25 (sha256 167b8ad4e6fc…), the paragraph «في بداية طوافك» (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_TAWAF_START_PRH",
+   "categoryId": "hajj_tawaf_start",
+   "titleAr": "من الذكر في بداية الطواف",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "سبحان الله والحمد لله ولا إله إلا الله والله أكبر ولا حول ولا قوة إلا بالله"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "بوابة القاصد — أدعية الحاج والمعتمر",
+    "author": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+    "chapterNumber": 0,
+    "governmentReference": "https://services.prh.gov.sa",
+    "secondaryGovernmentReference": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineSource": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://services.prh.gov.sa/ar/adiya.php?mode="
+   },
+   "notes": "بوابة القاصد (رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي), page fetched 2026-12-25 (sha256 dad2a2adaadc…), the paragraph «إذا أخذ في الطواف قال»; the page adds «رواه ابن ماجه», which the app does not show (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_TAWAF_PRH",
+   "categoryId": "hajj_tawaf",
+   "titleAr": "من الدعاء في الطواف",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللّهُمَّ اغفر وارحم وأنتَ الأعزُّ الأكرمُ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "بوابة القاصد — أدعية الحاج والمعتمر",
+    "author": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+    "chapterNumber": 0,
+    "governmentReference": "https://services.prh.gov.sa",
+    "secondaryGovernmentReference": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineSource": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://services.prh.gov.sa/ar/adiya.php?mode="
+   },
+   "notes": "بوابة القاصد (رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي), page fetched 2026-12-25 (sha256 dad2a2adaadc…), the paragraph «ويقول في الطواف»; the page adds «أخرجه الطبراني», which the app does not show (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_TAWAF_NUSUK",
+   "categoryId": "hajj_tawaf",
+   "titleAr": "من الدعاء في الطواف",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "نسك — أدعية ترافقك في رحلة العمرة",
+    "author": "وزارة الحج والعمرة",
+    "chapterNumber": 0,
+    "governmentReference": "https://www.nusuk.sa",
+    "secondaryGovernmentReference": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineSource": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"
+   },
+   "notes": "نسك (وزارة الحج والعمرة), page fetched 2026-12-25 (sha256 167b8ad4e6fc…), the paragraph «خلال طوافك» (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_CORNERS_H235",
+   "categoryId": "hajj_corners",
+   "titleAr": "الدعاء بين الركن اليماني والحجر الأسود",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "quran": {
+      "surah": 2,
+      "fromAyah": 201,
+      "toAyah": 201,
+      "fromWord": 4
+     }
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 117,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/117",
+    "onlineItemId": 235
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D254",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الدعاء بين الركن اليماني والحجر الأسود — hisnmuslim.com item 235 (mirror snapshot, owner decision D254)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_ZAMZAM_PRH",
+   "categoryId": "hajj_zamzam",
+   "titleAr": "من الدعاء عند شرب ماء زمزم",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "اللهم إني أسألك علماً نافعاً ورزقاً واسعاً وشفاء من كل داء"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "بوابة القاصد — أدعية الحاج والمعتمر",
+    "author": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+    "chapterNumber": 0,
+    "governmentReference": "https://services.prh.gov.sa",
+    "secondaryGovernmentReference": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineSource": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://services.prh.gov.sa/ar/adiya.php?mode="
+   },
+   "notes": "بوابة القاصد (رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي), page fetched 2026-12-25 (sha256 dad2a2adaadc…), the paragraph «إذا شرب زمزم استحب له الدعاء بالشفاء ونحوه، قال ﷺ: زمزم لما شرب له. وكان ابن عباس إذا شرب دعا بقوله» (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_SAFA_MARWA_H236_1",
+   "categoryId": "hajj_safa_marwa",
+   "titleAr": "دعاء الوقوف على الصفا والمروة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ"
+    }
+   ],
+   "repeatCount": 3,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 118,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/118",
+    "onlineItemId": 236
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D254",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "دعاء الوقوف على الصفا والمروة — hisnmuslim.com item 236 (mirror snapshot, owner decision D254) (one part of the item, owner decisions D65/D66)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_SAI_NUSUK",
+   "categoryId": "hajj_sai",
+   "titleAr": "من الدعاء في السعي",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "رَبِّ اغفِرْ وارحم، واعفُ عمَّا تعلم، وأنت الأعزُّ الأكرمُ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "نسك — أدعية ترافقك في رحلة العمرة",
+    "author": "وزارة الحج والعمرة",
+    "chapterNumber": 0,
+    "governmentReference": "https://www.nusuk.sa",
+    "secondaryGovernmentReference": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineSource": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+    "onlineItemId": null
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D255",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/"
+   },
+   "notes": "نسك (وزارة الحج والعمرة), page fetched 2026-12-25 (sha256 167b8ad4e6fc…), the paragraph «وطوال سعيك تردد» (owner decision D255)",
+   "publishApproved": true
+  },
+  {
+   "id": "HAJJ_ARAFAH_H237_1",
+   "categoryId": "hajj_arafah",
+   "titleAr": "الدعاء يوم عرفة",
+   "bodyAr": null,
+   "quranRef": null,
+   "segments": [
+    {
+     "text": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+    }
+   ],
+   "repeatCount": 1,
+   "source": {
+    "work": "حصن المسلم من أذكار الكتاب والسنة",
+    "author": "سعيد بن علي بن وهف القحطاني",
+    "chapterNumber": 119,
+    "governmentReference": "https://risala.prh.gov.sa/ar/content/51",
+    "secondaryGovernmentReference": "https://ebook.moia.gov.sa/lib/book/77",
+    "onlineSource": "https://hisnmuslim.com/i/ar/119",
+    "onlineItemId": 237
+   },
+   "review": {
+    "textStatus": "approved",
+    "repeatStatus": "approved",
+    "reviewer": "مالك التطبيق (saud-ux) — قرار الاعتماد D254",
+    "reviewDate": "2026-12-25"
+   },
+   "rights": {
+    "status": "cleared_for_app_distribution",
+    "evidenceUrl": "https://hisnmuslim.com/api/husn.json"
+   },
+   "notes": "الدعاء يوم عرفة — hisnmuslim.com item 237 (mirror snapshot, owner decision D254) (one part of the item, owner decisions D65/D66)",
    "publishApproved": true
   },
   {

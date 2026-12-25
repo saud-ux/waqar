@@ -29,7 +29,6 @@ import com.saudux.waqar.data.LiveUpdates
 import com.saudux.waqar.data.RemoteBackgrounds
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
-import com.saudux.waqar.ui.more.WalletPasses
 import java.io.IOException
 import java.time.Duration
 import org.junit.Before
@@ -63,7 +62,6 @@ abstract class Shots {
         AdhanSounds.reset()
         LiveUpdates.connects = false
         FeedbackServer.transport = { throw IOException("no network in tests") }
-        WalletPasses.fetch = { _, _ -> throw IOException("no network in tests") }
     }
 
     @Before fun chooseRiyadh() {

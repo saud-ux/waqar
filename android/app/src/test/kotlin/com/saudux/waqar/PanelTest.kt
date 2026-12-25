@@ -130,6 +130,7 @@ class PanelTest : Shots() {
         assertTrue(refresh())
         shot("panel-more") { MoreScreen() }
         compose.onNodeWithText("بطاقات للمشاركة").assertDoesNotExist()
-        compose.onNodeWithText("بطاقات المحفظة").assertExists()
+        compose.onNodeWithText("العمرة").assertExists()
+        compose.onNodeWithText("بطاقات المحفظة").assertDoesNotExist()
     }
 }

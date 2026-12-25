@@ -26,6 +26,16 @@ class PanelOpensTest {
         assertEquals(PanelOpens.Place(PanelPlace.UMRAH), PanelOpens.of(json("\"umrah\"")))
     }
 
+    /** The wallet cards are the iPhone's alone: on Android the panel's `wallet_cards` is an unknown place, so no tap. */
+    @Test fun walletCardsIsNotAPlaceHere() {
+        assertEquals(PanelOpens.None, PanelOpens.parse("wallet_cards"))
+        assertEquals(PanelOpens.None, PanelOpens.of(json("\"wallet_cards\"")))
+        assertFalse(AppConfig.parse("[]")!!.canOpen(PanelOpens.parse("wallet_cards")))
+        assertTrue(PanelPlace.entries.none { it.id == "wallet_cards" })
+        assertFalse("wallet_cards" in PanelMore.OWN)
+        assertFalse("wallet_cards" in PanelFeatures.NAMES)
+    }
+
     @Test fun panelFilePathsAndImages() {
         assertTrue(PanelFile.isPath("home/eid-2027.webp"))
         assertTrue(PanelFile.isPath("a.jpg"))

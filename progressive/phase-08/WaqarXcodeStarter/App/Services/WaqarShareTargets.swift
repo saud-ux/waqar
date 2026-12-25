@@ -45,10 +45,10 @@ enum WaqarInstagramStories {
 /// pasteboard under Creative Kit's keys and Snapchat opens its Preview screen with it
 /// (github.com/Snapchat/creative-kit, README and ios/CKLiteSample, read 2026-11-27).
 /// Snap Kit project «waqar»: the Staging client ID works only for the Demo Users listed in the
-/// portal; switch `approved` to true once Snap approves the project, to use the Production ID.
+/// portal; Snap approved the project on 2026-12-25 (D258), so `approved` is true and the Production ID is used.
 @MainActor
 enum WaqarSnapchatCreativeKit {
-    static let approved = false
+    static let approved = true
     static let productionClientID = "8ddadff9-7418-4e8a-aa5e-a19daae87bc0"
     static let stagingClientID = "196de0fa-01c8-4cbe-ba9e-a88552c1f838"
     static var clientID: String { approved ? productionClientID : stagingClientID }

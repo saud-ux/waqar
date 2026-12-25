@@ -41,7 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +90,7 @@ import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
+import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
@@ -110,20 +113,28 @@ private val ENTERED_FOR = Duration.ofMinutes(30)
 internal fun Hero(session: WaqarSession, days: List<PrayerDay>, now: () -> Instant, at: Instant, statusBar: Dp) =
     Box(Modifier.fillMaxWidth().height(HERO_HEIGHT + statusBar)) {
         HeroScene(SkyPhase.of(PrayerTimeline.next(days, at), at), statusBar)
-        // D237: the first place ever is found on the map of the Kingdom, over the photo. With the
-        // animations off, Home itself at once: no radar and no fade.
+        // D252: the first place ever is found while the logo draws itself on ivory, over the photo. With the
+        // animations off, Home itself at once: no logo moment and no fade.
         val reduced = rememberReducedMotion()
         val moment = session.firstLocationMoment
         LaunchedEffect(reduced, moment) { if (reduced && moment is FirstLocationMoment.Found) session.finishFirstLocationMoment() }
-        val showsMap = moment != null && !reduced
-        if (moment != null && !reduced) FirstLocationMap(moment, statusBar + 64.dp, HERO_HEIGHT - 38.dp - 64.dp - 6.dp, session::finishFirstLocationMoment)
-        val hidden by animateFloatAsState(if (showsMap) 0f else 1f, tween(600), label = "next-prayer")
+        val showsLogo = moment != null && !reduced
+        if (moment != null && !reduced) FirstLocationLogo(moment, statusBar + 64.dp, HERO_HEIGHT - 38.dp - 64.dp - 6.dp, session::finishFirstLocationMoment)
+        val hidden by animateFloatAsState(if (showsLogo) 0f else 1f, tween(600), label = "next-prayer")
+        // The sheet is ivory in every look, so the header is written in the day's ink until the sheet is half gone.
+        var fading by remember(moment) { mutableStateOf(false) }
+        LaunchedEffect(moment) {
+            val half = moment?.let { FirstLocationScene.halfFadedMillis(it) } ?: return@LaunchedEffect
+            kotlinx.coroutines.delay((half - System.currentTimeMillis()).coerceAtLeast(0))
+            fading = true
+        }
+        val headerLook = if (showsLogo && !fading) Look.LIGHT else LocalLook.current
         // The hero has a fixed height, so its text stops growing.
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.2f))) {
             Column(Modifier.padding(top = statusBar + 14.dp), Arrangement.spacedBy(8.dp)) {
-                HeroHeader(session, at)
-                // The map takes the photo's place while it searches.
+                CompositionLocalProvider(LocalLook provides headerLook) { HeroHeader(session, at) }
+                // The logo takes the photo's place while it searches.
                 Box(Modifier.graphicsLayer { alpha = hidden }) { NextPrayer(session, days, now) }
             }
         }
@@ -210,7 +221,7 @@ private fun HeroHeader(session: WaqarSession, at: Instant) {
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     // D237: a small radar while the place is being found; the usual arrow after, half a second
-                    // after the map has gone.
+                    // after the logo has gone.
                     val radar = session.firstLocationMoment != null || (session.placeStatus == PlaceStatus.Locating && session.place == null)
                     AnimatedContent(radar, label = "city-icon", transitionSpec = {
                         if (targetState) (scaleIn(tween(300), 0.5f) + fadeIn(tween(300))) togetherWith fadeOut(tween(200))

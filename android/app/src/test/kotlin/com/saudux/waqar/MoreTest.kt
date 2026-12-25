@@ -6,8 +6,6 @@ import android.view.ViewGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
@@ -18,7 +16,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
-import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.data.FeedbackAnswer
 import com.saudux.waqar.data.FeedbackKind
@@ -41,8 +38,6 @@ import com.saudux.waqar.ui.more.MyFeedbackScreen
 import com.saudux.waqar.ui.more.Source
 import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
-import com.saudux.waqar.ui.more.WalletCardsScreen
-import com.saudux.waqar.ui.more.WalletPasses
 import com.saudux.waqar.ui.more.ramadanDetail
 import com.saudux.waqar.ui.more.umrahDetail
 import java.io.File
@@ -59,7 +54,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -72,8 +66,6 @@ class MoreTest : Shots() {
 
     @Before fun noNetwork() {
         FeedbackServer.transport = { requests += it; answer(it) }
-        val site = File("../../docs/wallet/site/cards")
-        WalletPasses.fetch = { url, _ -> WalletPasses.Picture(File(site, url.substringAfterLast('/')).readBytes(), "\"v1\"") }
     }
 
     private fun note(message: String = "الخط صغير", kind: FeedbackKind = FeedbackKind.PROBLEM) = FeedbackNote(kind, message, "1.0.0 (1)", "Android 15", "Pixel 9")
@@ -246,7 +238,7 @@ class MoreTest : Shots() {
         shot("more-top") { MoreScreen() }
         val rows = listOf("مواقيت الصلاة" to Screen.PrayerTimes, "الموقع" to Screen.PrayerLocation, "التنبيهات" to Screen.NotificationSettings,
             "صوت الأذان" to Screen.PrayerSound, "رمضان" to Screen.Ramadan, "العمرة" to Screen.Umrah, "بطاقات للمشاركة" to Screen.Share(),
-            "بطاقات المحفظة" to Screen.WalletCards, "الحقوق والتراخيص" to Screen.Sources)
+            "الحقوق والتراخيص" to Screen.Sources)
         rows.forEach { (title, _) -> compose.onNodeWithText(title).performScrollTo().performClick() }
         assertEquals(rows.map { it.second }, router.stack(WaqarTab.HOME).toList())
         again("more-bottom")
@@ -316,73 +308,10 @@ class MoreTest : Shots() {
         assertEquals(File("../adhan2/LICENSE").readLines(), app.library.text("licenses/ADHAN_KOTLIN_MIT.txt").lines().dropLastWhile(String::isEmpty))
     }
 
-    // The wallet
-
-    /** ب٢: the open card under the pile is the only one that does not answer a tap. */
-    private fun largeWalletCard() =
-        WalletPasses.cards.single { SemanticsActions.OnClick !in compose.onNodeWithContentDescription(it.name).fetchSemanticsNode().config }
-
-    private fun walletPictures() = File(app.cacheDir, "WalletPasses").let { folder -> until { WalletPasses.cards.all { File(folder, "${it.id}.etag").exists() } } }
-
-    @Test fun walletStripOpensUnderThePile() {
-        assertEquals("morning", WalletPasses.suggestion(TimedAdhkar.MORNING).id); assertEquals("evening", WalletPasses.suggestion(TimedAdhkar.EVENING).id)
-        assertEquals("sleep", WalletPasses.suggestion(TimedAdhkar.SLEEP).id); assertEquals("kursi", WalletPasses.suggestion(null).id)
-        shot("more-wallet") { WalletCardsScreen() }
-        walletPictures()
-        again("more-wallet")
-        val first = largeWalletCard()
-        assertTrue(first.id in setOf("kursi", "morning", "evening", "sleep"))
-        compose.onNodeWithText("7 بطاقات من أذكار اليوم والليلة").assertExists()
-        compose.onNodeWithText("الإضافة إلى محفظة Google قريبًا").assertExists()
-        compose.onNodeWithContentDescription("دعاء السفر").performClick()
-        again("more-wallet-opened")
-        assertEquals("travel", largeWalletCard().id)
-        compose.onNodeWithContentDescription(first.name).assertHasClickAction()
-        compose.onNodeWithContentDescription("دعاء السفر").performClick()
-        assertEquals("tapping the open card changes nothing", "travel", largeWalletCard().id)
-    }
-
-    @Test fun walletSpreadsAndStacksAgain() {
-        shot("more-wallet-stacked") { WalletCardsScreen() }
-        walletPictures()
-        val first = largeWalletCard()
-        compose.onNodeWithText("اعرضها كلها").performClick()
-        again("more-wallet-spread")
-        for (card in WalletPasses.cards) compose.onNodeWithContentDescription(card.name).assertHasClickAction()
-        compose.onNodeWithText("رصّها").performScrollTo().performClick()
-        assertEquals("stacked again with the same card open", first.id, largeWalletCard().id)
-        compose.onNodeWithText("اعرضها كلها").performClick()
-        compose.onNodeWithContentDescription("دعاء ليلة القدر").performScrollTo().performClick()
-        assertEquals("a card tapped while spread opens under the pile", "qadr", largeWalletCard().id)
-        compose.onNodeWithText("اعرضها كلها").assertExists()
-        again("more-wallet-spread-picked")
-    }
-
-    @Test fun walletInTheDark() {
-        shot("more-wallet-dark", Look.CHARCOAL) { WalletCardsScreen() }
-        walletPictures()
-        again("more-wallet-dark")
-        compose.onNodeWithContentDescription("دعاء الخروج").performClick()
-        assertEquals("home", largeWalletCard().id)
-        again("more-wallet-dark-opened")
-    }
-
-    @Test fun walletPicturesAreKeptAndAskedForOnce() {
-        val asked = mutableListOf<String?>()
-        val fake = WalletPasses.fetch
-        WalletPasses.fetch = { url, etag -> asked += etag; if (etag == null) fake(url, null) else null }
-        val shown = mutableListOf<String>()
-        repeat(2) { await { WalletPasses.pictures(app.cacheDir) { id, _ -> shown += id } } }
-        assertEquals(List(7) { null } + List(7) { "\"v1\"" }, asked)
-        assertEquals(WalletPasses.cards.map { it.id } + WalletPasses.cards.map { it.id }, shown)
-    }
-
-    @Test fun walletWithoutPictures() {
-        WalletPasses.fetch = { _, _ -> throw IOException("offline") }
-        shot("more-wallet-offline", Look.CHARCOAL) { WalletCardsScreen() }
-        compose.onNodeWithContentDescription("دعاء ليلة القدر").performClick()
-        assertEquals("qadr", largeWalletCard().id)
-        again("more-wallet-offline-open")
-        assertNull(File(app.cacheDir, "WalletPasses").listFiles())
+    /** Apple Wallet cards are the iPhone's alone: the Android page has no row for them. */
+    @Test fun noWalletCardsRow() {
+        shot("more-no-wallet") { MoreScreen() }
+        compose.onNodeWithText("بطاقات للمشاركة").assertExists()
+        compose.onNodeWithText("بطاقات المحفظة").assertDoesNotExist()
     }
 }

@@ -58,7 +58,8 @@ struct WaqarVerseRing: View {
     }
 }
 
-/// One circle: it comes out of the finger, a little after the one before it.
+/// One circle: it comes out of the finger, a little after the one before it. Its colours are the reader's for the
+/// look (D256).
 private struct WaqarVerseCircle: View {
     let look: WaqarVerseRing.Look
     let isDone: Bool
@@ -67,12 +68,9 @@ private struct WaqarVerseCircle: View {
     let finger: CGPoint
     let action: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.waqarReaderInk) private var ink
     @State private var isOut = false
 
-    private static let gold = Color(hex: 0x9A6F26)
-    private static let forest = Color(hex: 0x254D32)
-    private static let card = Color(hex: 0xFFFAF3)
-    private static let paperEdge = Color(hex: 0xE3D2A6)
     private static let shade = Color(hex: 0x3C2A12)
 
     var body: some View {
@@ -88,11 +86,11 @@ private struct WaqarVerseCircle: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
             }
-            .foregroundStyle(isDone ? Color.white : Self.forest)
+            .foregroundStyle(isDone ? ink[\.onGold] : ink[\.accent])
             .padding(.horizontal, 7)
             .frame(width: side, height: side)
-            .background(isDone ? Self.gold : Self.card, in: Circle())
-            .overlay(Circle().strokeBorder(isDone ? Self.gold : Self.paperEdge, lineWidth: 1))
+            .background(isDone ? ink[\.mark] : ink[\.card], in: Circle())
+            .overlay(Circle().strokeBorder(isDone ? ink[\.mark] : ink[\.edge], lineWidth: 1))
             .contentShape(Circle())
         }
         .buttonStyle(.plain)

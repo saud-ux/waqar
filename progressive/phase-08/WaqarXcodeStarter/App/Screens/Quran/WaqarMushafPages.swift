@@ -24,7 +24,6 @@ final class WaqarMushafPages {
     }()
 
     private static var kept: WaqarMushafPages?
-    private static let paper = UIColor(red: 0xFB / 255.0, green: 0xF6 / 255.0, blue: 0xE9 / 255.0, alpha: 1)
 
     /// The layout for this size, made once while the size stays.
     static func of(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double) -> WaqarMushafPages {
@@ -92,9 +91,16 @@ final class WaqarMushafPages {
         screen(leaf)?.firstVerse.map { WaqarVerseKey(surah: $0.surah, ayah: $0.ayah) }
     }
 
-    /// The leaf as paper with its words, as large as the screen. The text is the official one, word by word.
-    func image(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat) -> UIImage {
-        let key = "\(leaf.page)-\(leaf.start)-\(focus?.anchorID ?? "")-\(displayScale)" as NSString
+    /// The name a drawn leaf is kept under. The look is part of it (D256): a page drawn in one look is never shown
+    /// in another.
+    static func imageKey(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk) -> String {
+        "\(leaf.page)-\(leaf.start)-\(focus?.anchorID ?? "")-\(displayScale)-\(colours.look.rawValue)"
+    }
+
+    /// The leaf as the look's page with its words (D256), as large as the screen. The text is the official one,
+    /// word by word.
+    func image(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk = .paper) -> UIImage {
+        let key = Self.imageKey(leaf, focus: focus, displayScale: displayScale, colours: colours) as NSString
         if let image = images.object(forKey: key) { return image }
         guard width >= 1, height >= 1 else { return UIImage() }
         let format = UIGraphicsImageRendererFormat()
@@ -105,11 +111,12 @@ final class WaqarMushafPages {
         let inside = width - 2 * Self.margin
         let library = self.library
         let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { canvas in
-            Self.paper.setFill()
+            colours.ui(\.page).setFill()
             UIRectFill(CGRect(x: 0, y: 0, width: width, height: height))
             guard let shown else { return }
             canvas.cgContext.translateBy(x: Self.margin, y: Self.band)
-            WaqarMushafPrinter.draw(shown, size: size, focus: focus, width: inside, library: library, in: canvas.cgContext)
+            WaqarMushafPrinter.draw(shown, size: size, focus: focus, width: inside, library: library,
+                                    colours: colours, in: canvas.cgContext)
         }
         if library.isAvailable { images.setObject(image, forKey: key) }
         return image

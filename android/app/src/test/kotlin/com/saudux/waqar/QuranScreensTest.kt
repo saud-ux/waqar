@@ -8,6 +8,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.QuranStore
+import com.saudux.waqar.core.ReaderMushaf
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.ui.Look
@@ -52,6 +56,7 @@ import com.saudux.waqar.ui.quran.QuranFinder
 import com.saudux.waqar.ui.quran.smallPages
 import com.saudux.waqar.ui.quran.QuranScreen
 import com.saudux.waqar.ui.quran.QuranSearchScreen
+import com.saudux.waqar.ui.quran.ReaderInk
 import com.saudux.waqar.ui.quran.ReaderScreen
 import com.saudux.waqar.ui.quran.VerseRing
 import org.junit.Assert.assertEquals
@@ -105,6 +110,7 @@ class QuranScreensTest : Shots() {
 
     /** Pictures of whole pages to look at, and nothing of a page is drawn outside it. */
     @Test fun wholePages() {
+        adjustable()
         var page by mutableIntStateOf(1)
         shot("quran-page-001-default") { key(page) { ReaderScreen(page, null, false) } }
         for ((name, scale) in scales) for (number in if (name == "default") checkedPages else listOf(2, 42, 604)) {
@@ -167,7 +173,7 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun largerTextTurnsThroughThePagesScreens() {
-        app.prefs.readerFontScale.value = "1.3"
+        adjustable(); app.prefs.readerFontScale.value = "1.3"
         openReader(Screen.Reader(42))
         val count = pages().sheet(42).screens.size
         assertTrue(count > 1)
@@ -292,6 +298,7 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun theTextSizeIsKept() {
+        adjustable()
         openReader(Screen.Reader(2))
         val before = pages().sheet(2).size
         showControls()
@@ -301,6 +308,97 @@ class QuranScreensTest : Shots() {
         assertEquals("1.3", app.prefs.readerFontScale.value)
         assertEquals(before * 1.3f, pages().sheet(2).size, 0.01f)
         assertEquals("1.3", com.saudux.waqar.data.Prefs(app).readerFontScale.value)
+    }
+
+    // The two mushafs (D253)
+
+    @Test fun theMadinahMushafComesFirstAndHasNoTextSizes() {
+        assertEquals("madinah", app.prefs.readerMushaf.value)
+        openReader(Screen.Reader(42)); showControls(); openTools()
+        compose.onNodeWithText("بحث").assertIsDisplayed()
+        compose.onNode(hasText("المصحف") and isHeading()).assertIsDisplayed()
+        compose.onNode(hasText("مصحف المدينة") and isChosen).assertIsDisplayed()
+        compose.onNodeWithText("مصحف بخط متغيّر").assertIsDisplayed()
+        assertEquals(0, compose.onAllNodes(hasText("مصحف بخط متغيّر") and isChosen).fetchSemanticsNodes().size)
+        for (absent in listOf("حجم الخط", "صغير", "متوسط", "كبير", "أكبر")) compose.onNodeWithText(absent).assertDoesNotExist()
+        compose.onAllNodes(isRoot())[1].captureRoboImage("build/shots/quran-reader-mushafs.png")
+    }
+
+    @Test fun theAdjustableMushafHasTheTextSizesAndIsKept() {
+        openReader(Screen.Reader(42)); showControls()
+        chooseMushaf("مصحف بخط متغيّر")
+        assertEquals("adjustable", app.prefs.readerMushaf.value)
+        assertEquals("adjustable", com.saudux.waqar.data.Prefs(app).readerMushaf.value)
+        assertWholePage(42)
+        openTools()
+        compose.onNode(hasText("مصحف بخط متغيّر") and isChosen).assertIsDisplayed()
+        compose.onNode(hasText("حجم الخط") and isHeading()).assertIsDisplayed()
+        compose.onAllNodes(isRoot())[1].captureRoboImage("build/shots/quran-reader-mushafs-adjustable.png")
+        compose.onNodeWithText("أكبر").performClick(); compose.waitForIdle()
+        assertEquals("1.3", app.prefs.readerFontScale.value)
+        assertTrue(pages().sheet(42).screens.size > 1); assertPage(42)
+        // The Madinah mushaf shows the whole page again and keeps the size for the way back.
+        chooseMushaf("مصحف المدينة")
+        assertEquals("madinah", app.prefs.readerMushaf.value); assertEquals("1.3", app.prefs.readerFontScale.value)
+        assertWholePage(42)
+        openTools(); compose.onNodeWithText("حجم الخط").assertDoesNotExist(); compose.onNodeWithText("بحث").assertIsDisplayed()
+        compose.onNodeWithText("مصحف بخط متغيّر").performClick(); compose.waitForIdle()
+        assertTrue(pages().sheet(42).screens.size > 1); assertEquals(spoken(pages().sheet(42).screens.first().keys), shown())
+    }
+
+    /** Whoever had chosen a size before there were two mushafs goes on with it; everyone else starts in the Madinah mushaf. */
+    @Test fun aSizeChosenBeforeTheTwoMushafsStaysInTheAdjustableOne() {
+        val store = app.getSharedPreferences("waqar", android.content.Context.MODE_PRIVATE)
+        fun first(scale: String?): String {
+            store.edit().remove("waqar.reader.mushaf").apply { if (scale == null) remove("waqar.reader.fontScale") else putString("waqar.reader.fontScale", scale) }.commit()
+            return com.saudux.waqar.data.Prefs(app).readerMushaf.value
+        }
+        assertEquals("madinah", first(null)); assertEquals("madinah", first("1.0")); assertEquals("madinah", first("1"))
+        assertEquals("adjustable", first("1.3")); assertEquals("adjustable", first("0.88"))
+        // Settled once: back at the usual size, the mushaf is still the one they had.
+        store.edit().putString("waqar.reader.fontScale", "1.0").commit()
+        assertEquals("adjustable", com.saudux.waqar.data.Prefs(app).readerMushaf.value)
+        assertEquals("adjustable", store.getString("waqar.reader.mushaf", null))
+    }
+
+    @Test fun aSizeChosenBeforeOpensTheReaderWithItsSizes() {
+        app.prefs.readerFontScale.value = "1.3"; app.prefs.readerMushaf.value = ReaderMushaf.first("1.3").key
+        openReader(Screen.Reader(42))
+        assertTrue(pages().sheet(42).screens.size > 1); assertEquals(spoken(pages().sheet(42).screens.first().keys), shown())
+        showControls(); openTools()
+        compose.onNode(hasText("مصحف بخط متغيّر") and isChosen).assertIsDisplayed()
+        compose.onNode(hasText("أكبر") and isChosen).assertIsDisplayed()
+    }
+
+    /** Neither the size kept from the other mushaf nor the phone's own large text cuts a page of the Madinah mushaf. */
+    @Test fun theMadinahMushafShowsEveryPageWholeWhateverTheSizes() {
+        app.prefs.readerFontScale.value = "1.3"
+        assertEquals("madinah", app.prefs.readerMushaf.value)
+        var page by mutableIntStateOf(42)
+        shot("quran-madinah-large-text-042") {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) { key(page) { ReaderScreen(page, null, false) } }
+        }
+        for (number in listOf(42, 2, 187, 293, 604)) {
+            page = number; compose.waitForIdle()
+            assertWholePage(number); assertEquals("page $number", 1, pages().sheet(number).screens.size)
+        }
+        again("quran-madinah-large-text-604")
+        assertEquals("1.3", app.prefs.readerFontScale.value)
+    }
+
+    @Test fun switchingTheMushafStaysAtTheSameWords() {
+        adjustable(); app.prefs.readerFontScale.value = "1.3"
+        openReader(Screen.Reader(42))
+        val last = pages().sheet(42).screens.last()
+        repeat(pages().sheet(42).screens.size - 1) { drag(0.2f, 0.8f) }
+        assertEquals(last.firstVerse, position())
+        showControls(); chooseMushaf("مصحف المدينة")
+        assertWholePage(42); assertEquals("the place is not moved", last.firstVerse, position())
+        // And back: the screen that has those words, not the page's first.
+        chooseMushaf("مصحف بخط متغيّر")
+        assertEquals(spoken(last.keys), shown())
+        // From the Madinah mushaf one turn is the next page.
+        chooseMushaf("مصحف المدينة"); drag(0.2f, 0.8f); assertWholePage(43); assertEquals(quran.page(43).first().key, position())
     }
 
     @Test fun theTabOpensOnTheMushafWithAMenuInsteadOfBack() {
@@ -330,6 +428,7 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun readingContinuesAtTheFocusedVerse() {
+        adjustable()
         for (scale in listOf("1", "1.3", "1.15")) for (key in listOf(VerseKey(2, 5), VerseKey(2, 283), VerseKey(67, 1), VerseKey(55, 60), VerseKey(114, 4))) {
             val verse = quran.verse(key)!!
             app.prefs.readerFontScale.value = scale
@@ -429,6 +528,56 @@ class QuranScreensTest : Shots() {
     @Test fun menuAtNight() = shot("quran-menu-olive", Look.OLIVE) { QuranScreen() }
     @Test fun menuInCharcoal() = shot("quran-menu-charcoal", Look.CHARCOAL) { QuranScreen() }
     @Test fun readerAtNight() = shot("quran-reader-night", Look.CHARCOAL) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+    @Test fun readerInOlive() = shot("quran-reader-olive", Look.OLIVE) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+    @Test fun readerByDay() = shot("quran-reader-light", Look.LIGHT) { ReaderScreen(42, VerseKey(2, 255), isTabHome = true) }
+
+    /** D256: on a dark page the slider still opens, and the menu with the two mushafs (D253). */
+    private fun toolsOpen(name: String, look: Look) {
+        shot("quran-reader-$name-tools", look) { ReaderScreen(42, VerseKey(2, 255), isTabHome = false) }
+        compose.onNodeWithContentDescription("الصفحة 42، ${quran.surah(2)!!.title}").performClick()
+        again("quran-reader-$name-slider")
+        compose.onNodeWithContentDescription("الانتقال إلى صفحة").assertIsDisplayed()
+        compose.onNodeWithContentDescription("أدوات أخرى").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("مصحف المدينة").assertIsDisplayed(); compose.onNodeWithText("بحث").assertIsDisplayed()
+        compose.onAllNodes(isRoot())[1].captureRoboImage("build/shots/quran-reader-$name-menu.png")
+    }
+
+    @Test fun theToolsOpenInCharcoal() = toolsOpen("charcoal", Look.CHARCOAL)
+    @Test fun theToolsOpenInOlive() = toolsOpen("olive", Look.OLIVE)
+
+    /** D256: by day the reader is the cream page exactly as it was; each dark look has its own page, with light ink. */
+    @Test fun theReadersColoursFollowTheLook() {
+        fun rgb(value: Long) = Color(0xFF000000 or value)
+        assertEquals(ReaderInk.Paper, ReaderInk.of(Look.LIGHT)); assertEquals(ReaderInk.Charcoal, ReaderInk.of(Look.CHARCOAL)); assertEquals(ReaderInk.Olive, ReaderInk.of(Look.OLIVE))
+        assertEquals(
+            ReaderInk(
+                page = rgb(0xFBF6E9), ink = rgb(0x1C2924), mark = rgb(0x9A6F26), plaque = rgb(0xF3EAD0), plaqueInk = rgb(0x254D32), gold = rgb(0xB5873F),
+                accent = rgb(0x254D32), title = rgb(0x25372B), muted = rgb(0x6B6459), pillInk = rgb(0x4E4637), card = rgb(0xFFFAF3), track = rgb(0xEFE6D3),
+                edge = rgb(0xE3D2A6), highlight = rgb(0xC4923A).copy(alpha = 0.27f), onGold = Color.White, toast = rgb(0x1C2924), onToast = rgb(0xFAF6EC),
+            ),
+            ReaderInk.Paper,
+        )
+        assertEquals(
+            ReaderInk(
+                page = rgb(0x121110), ink = rgb(0xEEE8DF), mark = rgb(0xD9B56E), plaque = rgb(0x24211D), plaqueInk = rgb(0xE3C995), gold = rgb(0xD9B56E),
+                accent = rgb(0xD9B56E), title = rgb(0xEEE8DF), muted = rgb(0xABA294), pillInk = rgb(0xEEE8DF), card = rgb(0x1C1A17), track = rgb(0x2B2722),
+                edge = rgb(0x494237), highlight = rgb(0xD9B56E).copy(alpha = 0.2f), onGold = rgb(0x1A1407), toast = rgb(0x2B2722), onToast = rgb(0xEEE8DF),
+            ),
+            ReaderInk.Charcoal,
+        )
+        assertEquals(
+            ReaderInk(
+                page = rgb(0x1C2620), ink = rgb(0xF1EBDD), mark = rgb(0xD9B56E), plaque = rgb(0x29332B), plaqueInk = rgb(0xE3C995), gold = rgb(0xD9B56E),
+                accent = rgb(0xD9B56E), title = rgb(0xF1EBDD), muted = rgb(0xB3AE9C), pillInk = rgb(0xF1EBDD), card = rgb(0x252F28), track = rgb(0x2E382F),
+                edge = rgb(0x3F4A3A), highlight = rgb(0xD9B56E).copy(alpha = 0.2f), onGold = rgb(0x1C2620), toast = rgb(0x2E382F), onToast = rgb(0xF1EBDD),
+            ),
+            ReaderInk.Olive,
+        )
+        // The small pages on the shelf, on Home and in the khatma are drawn with the default, which is the cream page.
+        assertEquals(rgb(0xFBF6E9), ReaderInk.Paper.page)
+        for (dark in listOf(ReaderInk.Charcoal, ReaderInk.Olive)) assertTrue("light ink on a dark page", dark.ink.luminance() > 0.7f && dark.page.luminance() < 0.05f)
+    }
 
     @Test fun largePhoneText() {
         var screen by mutableIntStateOf(0)
@@ -443,6 +592,7 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun theSliderAndTheSizesOpen() {
+        adjustable()
         shot("quran-reader") { ReaderScreen(42, VerseKey(2, 255), isTabHome = false) }
         compose.onNodeWithContentDescription("الصفحة 42، ${quran.surah(2)!!.title}").performClick()
         again("quran-reader-slider")
@@ -501,9 +651,30 @@ class QuranScreensTest : Shots() {
     private fun assertPage(number: Int) {
         val names = quran.page(number).map { it.key.surah }.distinct().joinToString(" و") { quran.surah(it)!!.title }
         compose.onNodeWithContentDescription("الصفحة $number، $names").assertExists()
-        val shown = compose.onAllNodes(isParagraph).fetchSemanticsNodes().flatMap { it.config[SemanticsProperties.ContentDescription].single().split("، ") }
+        val shown = shown()
         assertTrue("page $number", shown.isNotEmpty() && quran.page(number).joinToString("، ") { it.imlaei }.split("، ").containsAll(shown))
     }
+
+    /** The verses on the screen, as they are spoken. */
+    private fun shown() = compose.onAllNodes(isParagraph).fetchSemanticsNodes().flatMap { it.config[SemanticsProperties.ContentDescription].single().split("، ") }
+
+    /** All of the page is on the one screen. */
+    private fun assertWholePage(number: Int) {
+        assertPage(number)
+        assertEquals("page $number is whole", spoken(quran.page(number).map { it.key }), shown())
+    }
+
+    /** What a screen with these verses says. */
+    private fun spoken(keys: List<VerseKey>) = keys.joinToString("، ") { quran.verse(it)!!.imlaei }.split("، ")
+
+    /** The tests of the sizes read the mushaf that has them (D253). */
+    private fun adjustable() { app.prefs.readerMushaf.value = ReaderMushaf.ADJUSTABLE.key }
+
+    private val isChosen = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "محدد")
+
+    private fun openTools() { compose.onNodeWithContentDescription("أدوات أخرى").performClick(); compose.waitForIdle() }
+
+    private fun chooseMushaf(title: String) { openTools(); compose.onNodeWithText(title).performClick(); compose.waitForIdle() }
 
     private fun drag(from: Float, to: Float) {
         compose.onRoot().performTouchInput { swipe(Offset(width * from, height * 0.4f), Offset(width * to, height * 0.42f), 250) }
@@ -516,7 +687,7 @@ class QuranScreensTest : Shots() {
     private fun pages(): MushafPages {
         val edge = compose.onAllNodesWithContentDescription("الصفحة التالية").fetchSemanticsNodes().firstOrNull() ?: compose.onNodeWithContentDescription("الصفحة السابقة").fetchSemanticsNode()
         top = edge.positionInRoot.y
-        return with(compose.density) { pages(compose.onRoot().fetchSemanticsNode().size.width.toDp().value, edge.size.height.toDp().value, app.prefs.readerFontScale.value.toFloat()) }
+        return with(compose.density) { pages(compose.onRoot().fetchSemanticsNode().size.width.toDp().value, edge.size.height.toDp().value, ReaderMushaf.of(app.prefs.readerMushaf.value).scale(app.prefs.readerFontScale.value.toFloat(), 1f)) }
     }
     private var top = 0f
     private fun screen(leaf: Leaf) = pages().screen(leaf)

@@ -17,11 +17,22 @@
   only trusted after it matches every chapter of the API snapshot exactly. The ruqyah verses are
   verse references only (RUQYAH_QURAN), shown from the official KFGQPC text.
 
+* Owner decision D254 (2026-12-25) adds «دعاء دخول السوق» (chapter 98, in «أدعية متنوعة») and the
+  section «أدعية الحج والعمرة» (chapters 115, 117, 118, 119), from the same checksummed mirror. Only
+  the words to say are stored (WORDS_ONLY, SPLIT_PHRASES); chapters 116, 120 and 121 describe an act
+  without words to recite and are left out.
+
+* Owner decision D255 (2026-12-25) adds six duas of tawaf, Zamzam and sa'i to «أدعية الحج والعمرة», from
+  two official Saudi pages kept as downloaded in `data/gov_hajj_umrah/` (checksummed): «بوابة القاصد»
+  (services.prh.gov.sa) and «نسك» (nusuk.sa). The words are cut out of the stored page by its own
+  lead-in (GOV_DUAS); nothing is typed, and no grading is added.
+
 Run: python3 progressive/phase-04/tools/import_hisnmuslim.py [--check]
 """
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import sqlite3
@@ -60,6 +71,35 @@ RIYAD = ROOT / "data" / "binbaz_riyad"
 RIYAD_CATEGORIES = {"ruqyah_prophet": 902, "ruqyah_jibril": 908}
 WHOLE_SURAHS = {109, 112, 113, 114}
 D195_CATEGORIES = {"sick_distress", "sick_worry", "sick_hardship", "sick_trust", "sick_hawqala"}
+# D254: «دعاء دخول السوق» in «أدعية متنوعة», and the section «أدعية الحج والعمرة» (owner, 2026-12-25).
+D254_CATEGORIES = {"market", "hajj_talbiyah", "hajj_corners", "hajj_safa_marwa", "hajj_arafah"}
+D254_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D254"
+D254_DATE = "2026-12-25"
+# D255: more duas of the Umrah's rites, from two official Saudi pages (owner, 2026-12-25: «اكثر بس
+# اشياء تبع الحكومه السعوديه»). Per category, in order: (id key, page file, title, the paragraph's words
+# before the dua, its words after it). The whole paragraph must be exactly before + dua + after, so
+# the dua is the page's own words, letter for letter. The titles say «من الدعاء…»: the official Umrah
+# booklet (risala.prh.gov.sa) says tawaf and sa'i have no prescribed dua.
+GOV = ROOT / "data" / "gov_hajj_umrah"
+D255_REVIEWER = "مالك التطبيق (saud-ux) — قرار الاعتماد D255"
+D255_DATE = "2026-12-25"
+GOV_DUAS = {
+    "hajj_tawaf_start": [
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في بداية الطواف", "• في بداية طوافك: «", "»."),
+        ("PRH", "prh_adiya.html", "من الذكر في بداية الطواف", "إذا أخذ في الطواف قال: ", ". رواه ابن ماجه."),
+    ],
+    "hajj_tawaf": [
+        ("PRH", "prh_adiya.html", "من الدعاء في الطواف", "ويقول في الطواف: \"", "\" أخرجه الطبراني."),
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في الطواف", "• خلال طوافك: «", "»."),
+    ],
+    "hajj_zamzam": [
+        ("PRH", "prh_adiya.html", "من الدعاء عند شرب ماء زمزم",
+         "إذا شرب زمزم استحب له الدعاء بالشفاء ونحوه، قال ﷺ: زمزم لما شرب له. وكان ابن عباس إذا شرب دعا بقوله: ", "."),
+    ],
+    "hajj_sai": [
+        ("NUSUK", "nusuk_duas.html", "من الدعاء في السعي", "وطوال سعيك تردد: «", "»."),
+    ],
+}
 KFGQPC = "https://qurancomplex.gov.sa/quran-dev/"
 KFGQPC_DOWNLOAD = "https://download.qurancomplex.gov.sa/resources_dev/kfgqpc_hafs_v30.zip"
 
@@ -85,6 +125,18 @@ CATEGORIES = [
     ("iftar", "دعاء الإفطار", 68, "other"),
     ("food", "قبل الطعام", 69, "other"),
     ("travel", "دعاء السفر", 96, "other"),
+    # D254: the last of «أدعية متنوعة».
+    ("market", "دعاء دخول السوق", 98, "other"),
+    # D254: «أدعية الحج والعمرة», in the order of the rites and of Hisn al-Muslim.
+    ("hajj_talbiyah", "التلبية", 115, "other"),
+    # D255. Chapter 0: official pages, not Hisn chapters; placed by the order of the rites.
+    ("hajj_tawaf_start", "بداية الطواف", 0, "other"),
+    ("hajj_tawaf", "الطواف", 0, "other"),
+    ("hajj_corners", "الدعاء بين الركن اليماني والحجر الأسود", 117, "other"),
+    ("hajj_zamzam", "شرب ماء زمزم", 0, "other"),
+    ("hajj_safa_marwa", "دعاء الوقوف على الصفا والمروة", 118, "other"),
+    ("hajj_sai", "السعي", 0, "other"),
+    ("hajj_arafah", "الدعاء يوم عرفة", 119, "other"),
     # D193. Chapter 0: verses of the Quran, not a Hisn chapter.
     ("ruqyah_quran", "آيات الرقية", 0, "other"),
     # D196, in the owner's order.
@@ -118,8 +170,8 @@ ONLY_ITEMS = {"sick_wellbeing": {82, 84},
               # D196: of chapter 49 only «أسأل الله العظيم…»; of chapter 28 only «اللهم رب السموات السبع…».
               "ruqyah_visit": {148}, "ruqyah_sleep": {107}}
 
-# D193: Hisn chapters read from the checksummed mirror (not in the API snapshot).
-MIRROR_CHAPTERS = {30, 34, 36, 43, 48, 49, 53, 104, 124, 128, 130}
+# D193: Hisn chapters read from the checksummed mirror (not in the API snapshot). D254: 98, 115–119.
+MIRROR_CHAPTERS = {30, 34, 36, 43, 48, 49, 53, 98, 104, 115, 117, 118, 119, 124, 128, 130}
 
 # D193: the ruqyah verses, in this order: (surah, from, to, times, title). Whole surahs other than
 # al-Fatiha (whose first verse is the basmala) open with «بسم الله الرحمن الرحيم», as in D65.
@@ -180,6 +232,7 @@ SPLIT_BY_SURAH = {("morning", 76), ("evening", 76)}
 # with its own count, never one 100-step page. Each phrase is the source's own words (the joining
 # «وَ» dropped) and must appear in the item's text; ids are «<CATEGORY>_H<item>_<n>».
 TAHLIL = "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+SAFA_MARWA = (TAHLIL + "، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ")
 SPLIT_PHRASES = {
     ("after_prayer", 69): [("التسبيح", "سُبْحَانَ اللَّهِ", 33), ("التحميد", "الْحَمْدُ لِلَّهِ", 33),
                            ("التكبير", "اللَّهُ أَكْبَرُ", 33), ("التهليل", TAHLIL, 1)],
@@ -194,16 +247,33 @@ SPLIT_PHRASES = {
                            ("على موضع الألم: أعوذ بالله وقدرته", "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ", 7)],
     # D195: the hawqala itself, without the hadith's narration around it.
     ("sick_hawqala", 260): [("الحوقلة", "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ", 1)],
+    # D254: what is said on as-Safa and on al-Marwah, without the hadith's narration around it. Three
+    # times, as the item's own words say («قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ»); the snapshot gives 1.
+    ("hajj_safa_marwa", 236): [("دعاء الوقوف على الصفا والمروة", SAFA_MARWA, 3)],
+    # D254: the words themselves, without «خير الدعاء دعاء يوم عرفة…» before them.
+    ("hajj_arafah", 237): [("الدعاء يوم عرفة", TAHLIL, 1)],
 }
+# D254: items whose whole text is the words to say inside the source's «((…)).». Only those marks
+# are dropped, so the page shows the words alone; an item with anything else around them stops the
+# build. H235 is a verse (Al-Baqarah 201 from «رَبَّنَا»), which leaves the verse reference alone.
+WORDS_ONLY = {("market", 209), ("hajj_talbiyah", 233), ("hajj_corners", 235)}
+WORDS_ONLY_FROM_WORD = {235: (2, 201, 4, "ربنا")}
 
 # D232: diacritic errors in the snapshot's own text, corrected on import (the raw checksummed
 # snapshot stays as downloaded). «نَبَيِّنَا» in the salawat of the morning and evening adhkar
 # (Hisn 98) must be «نَبِيِّنَا»; the hisnmuslim.com text itself has the error.
-TEXT_FIXES = {"\u0646\u064e\u0628\u064e\u064a\u0651\u0650\u0646\u064e\u0627": "\u0646\u064e\u0628\u0650\u064a\u0651\u0650\u0646\u064e\u0627"}  # نَبَيِّنَا → نَبِيِّنَا, letters as the snapshot orders them
+# D254: «لاِ يَمُوتُ» in the dua of entering the market (Hisn 209) must be «لاَ يَمُوتُ»; it is the only
+# «لاِ» in the whole mirror, which writes the word «لاَ» everywhere else.
+TEXT_FIXES = {"\u0646\u064e\u0628\u064e\u064a\u0651\u0650\u0646\u064e\u0627": "\u0646\u064e\u0628\u0650\u064a\u0651\u0650\u0646\u064e\u0627",  # نَبَيِّنَا → نَبِيِّنَا, letters as the snapshot orders them
+              "\u0644\u0627\u0650 \u064a\u064e\u0645\u064f\u0648\u062a\u064f": "\u0644\u0627\u064e \u064a\u064e\u0645\u064f\u0648\u062a\u064f"}  # لاِ يَمُوتُ → لاَ يَمُوتُ
 
 # ﴿…﴾ passages that are not recited verses and therefore stay as the site's words.
 QURAN_KEPT_AS_TEXT = {
     (110, "الم"): "surah name reference («يقرأ الم تنزيل السجدة»), not a recited passage",
+    # D254: the opening words of Al-Baqarah 158 inside the hadith's narration, not a whole verse. They
+    # are never stored: of this item only the SPLIT_PHRASES words go in the dataset.
+    (236, "\u0625\u0650\u0646\u0651\u064e \u0627\u0644\u0635\u0651\u064e\u0641\u064e\u0627 \u0648\u064e\u0627\u0644\u0652\u0645\u064e\u0631\u0652\u0648\u064e\u0629\u064e \u0645\u0650\u0646\u0652 \u0634\u064e\u0639\u064e\u0622\u0626\u0650\u0631\u0650 \u0627\u0644\u0644\u0651\u064e\u0647\u0650"):  # إن الصفا والمروة من شعائر الله, marks as the mirror orders them
+        "part of a verse quoted in the narration; not stored",
 }
 
 DIACRITICS = re.compile("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
@@ -316,6 +386,30 @@ def segments_for(item, surahs, problems):
     return merged
 
 
+def words_only(cat_id: str, item, segments, problems) -> list[dict]:
+    """D254: the segments of an item that is nothing but «((words)).», without those marks."""
+    flat = "".join(s["text"] if "text" in s else "\0" for s in segments)
+    if not (flat.startswith("((") and flat.endswith(")).")
+            and not any(mark in flat[2:-3] for mark in ("((", "))"))):
+        problems.append(f"{cat_id} {item['ID']}: the item is not one «((…)).» alone")
+        return []
+    kept = []
+    for seg in segments:
+        if "quran" in seg:
+            sura, aya, word, expected = WORDS_ONLY_FROM_WORD.get(int(item["ID"]), (0, 0, 0, ""))
+            ref = seg["quran"]
+            if (ref["surah"], ref["fromAyah"], ref["toAyah"], ref.get("fromWord", 1)) != (sura, aya, aya, word):
+                problems.append(f"{cat_id} {item['ID']}: unexpected passage {ref}")
+                return []
+            checked_from_word(sura, aya, word, expected)
+            kept.append(seg)
+            continue
+        text = seg["text"].replace("((", "").replace(")).", "").strip()
+        if text:
+            kept.append({"text": text})
+    return kept
+
+
 def source_phrase(source: str, phrase: str) -> str | None:
     """The source's own spelling of `phrase` (same words; mark order and edge punctuation ignored)."""
     def key(word: str) -> str:
@@ -336,6 +430,10 @@ def approval(cat_id) -> dict:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D196_REVIEWER, "reviewDate": D193_DATE}
     if cat_id in D195_CATEGORIES:
         return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D195_REVIEWER, "reviewDate": D193_DATE}
+    if cat_id in GOV_DUAS:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D255_REVIEWER, "reviewDate": D255_DATE}
+    if cat_id in D254_CATEGORIES:
+        return {"textStatus": "approved", "repeatStatus": "approved", "reviewer": D254_REVIEWER, "reviewDate": D254_DATE}
     new = cat_id in D193_CATEGORIES
     return {"textStatus": "approved", "repeatStatus": "approved",
             "reviewer": D193_REVIEWER if new else REVIEWER, "reviewDate": D193_DATE if new else REVIEW_DATE}
@@ -448,6 +546,7 @@ def entry(cat_id, key, title, segments, item, chapter, chapter_title) -> dict:
                  + (" (mirror snapshot, owner decision D193)" if cat_id in D193_CATEGORIES else "")
                  + (" (owner decision D195)" if cat_id in D195_CATEGORIES else "")
                  + (" (owner decision D196)" if cat_id in D196_CATEGORIES else "")
+                 + (" (mirror snapshot, owner decision D254)" if cat_id in D254_CATEGORIES else "")
                  + (" (one part of the item, owner decisions D65/D66)" if split else ""),
         "publishApproved": True,
     }
@@ -487,6 +586,52 @@ def riyad_entry(cat_id: str, title: str, number: int) -> dict:
     }
 
 
+def gov_entries(cat_id: str) -> list[dict]:
+    """D255: duas cut out of the stored official pages. Each must be one whole paragraph of its page,
+    between the lead-in and the ending given in GOV_DUAS; the pages' checksums are kept."""
+    manifest = json.loads((GOV / "MANIFEST.json").read_text(encoding="utf-8"))
+    made = []
+    for key, name, title, before, after in GOV_DUAS[cat_id]:
+        raw = (GOV / name).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != manifest["sha256"][name]:
+            raise SystemExit(f"FAIL checksum gov_hajj_umrah/{name}")
+        page, text = manifest["pages"][name], raw.decode("utf-8")
+        if not all(page[field] in text for field in ("site", "publisher", "title")):
+            raise SystemExit(f"FAIL: {name}: the page does not name its site, publisher and title as the manifest does")
+        paragraphs = [html.unescape(p) for p in re.findall(r"<p\b[^>]*>(.*?)</p>", text, flags=re.S)]
+        found = [p[len(before):len(p) - len(after)] for p in paragraphs
+                 if p.startswith(before) and p.endswith(after) and len(p) > len(before) + len(after)]
+        if len(found) != 1 or re.search(r"[<>«»\"\n]", found[0]) or found[0] != found[0].strip():
+            raise SystemExit(f"FAIL: {name}: «{before}» does not mark exactly one clean dua: {found}")
+        attribution = after.strip(" .\"»")
+        made.append({
+            "id": f"{cat_id.upper()}_{key}",
+            "categoryId": cat_id,
+            "titleAr": title,
+            "bodyAr": None,
+            "quranRef": None,
+            "segments": [{"text": found[0]}],
+            "repeatCount": 1,
+            "source": {
+                "work": f"{page['site']} — {page['title']}",
+                "author": page["publisher"],
+                "chapterNumber": 0,
+                "governmentReference": page["home"],
+                "secondaryGovernmentReference": page["url"],
+                "onlineSource": page["url"],
+                "onlineItemId": None,
+            },
+            "review": approval(cat_id),
+            "rights": {"status": "cleared_for_app_distribution", "evidenceUrl": page["url"]},
+            "notes": f"{page['site']} ({page['publisher']}), page fetched {manifest['fetchedOn']} (sha256 {manifest['sha256'][name][:12]}…), "
+                     f"the paragraph «{before.strip(' «:•' + chr(34))}»"
+                     + (f"; the page adds «{attribution}», which the app does not show" if attribution else "")
+                     + " (owner decision D255)",
+            "publishApproved": True,
+        })
+    return made
+
+
 def main() -> int:
     manifest = json.loads((SNAPSHOT / "MANIFEST.json").read_text(encoding="utf-8"))
     for name, digest in manifest["sha256"].items():
@@ -505,6 +650,9 @@ def main() -> int:
     for cat_id, cat_title, chapter, _ in CATEGORIES:
         if cat_id in RIYAD_CATEGORIES:
             entries.append(riyad_entry(cat_id, cat_title, RIYAD_CATEGORIES[cat_id]))
+            continue
+        if cat_id in GOV_DUAS:
+            entries.extend(gov_entries(cat_id))
             continue
         if cat_id == "ruqyah_quran":
             entries.extend(quran_entries(cat_id, RUQYAH_QURAN, "آيات الرقية"))
@@ -534,6 +682,11 @@ def main() -> int:
                     made = entry(cat_id, f"{item['ID']}_{n}", title, [{"text": found}], item, chapter, chapter_title)
                     made["repeatCount"] = count
                     entries.append(made)
+                continue
+            if (cat_id, int(item["ID"])) in WORDS_ONLY:
+                words = words_only(cat_id, item, segments, problems)
+                if words and len(items) == 1:  # named by its chapter, like every one-dhikr chapter
+                    entries.append(entry(cat_id, str(item["ID"]), cat_title, words, item, chapter, chapter_title))
                 continue
             if (cat_id, int(item["ID"])) in SPLIT_BY_SURAH:
                 closing = segments[-1] if "text" in segments[-1] else None
@@ -565,7 +718,10 @@ def main() -> int:
                         "No word-by-word scholarly proofreading is recorded and the site states no "
                         "written licence. Quran passages are shown from the bundled KFGQPC text. "
                         "Chapters 48, 53 and 124 (owner decision D193) come from a checksummed public "
-                        "mirror of the same data, verified identical to the API snapshot."),
+                        "mirror of the same data, verified identical to the API snapshot; so do "
+                        "chapters 98, 115, 117, 118 and 119 (owner decision D254). Six duas of tawaf, Zamzam "
+                        "and sa'i (owner decision D255) are the words of two official Saudi pages, "
+                        "services.prh.gov.sa and nusuk.sa, kept as downloaded with their checksums."),
         "categories": [{"id": c, "titleAr": t, "hisnChapterNumber": n, "resetBucket": b}
                        for c, t, n, b in CATEGORIES],
         "entries": entries,

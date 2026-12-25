@@ -1,0 +1,24 @@
+{
+ "fetchedOn": "2026-12-25",
+ "sha256": {
+  "nusuk_duas.html": "167b8ad4e6fc9579416a0e3f6519a9893be1e15c47d9955b533c08a0e518fb30",
+  "prh_adiya.html": "dad2a2adaadc334df04644937a0be22f6130b274233e38341400cf5e980e44bb"
+ },
+ "pages": {
+  "nusuk_duas.html": {
+   "site": "نسك",
+   "publisher": "وزارة الحج والعمرة",
+   "title": "أدعية ترافقك في رحلة العمرة",
+   "url": "https://www.nusuk.sa/coming-for-umrah/umrah-duas/",
+   "home": "https://www.nusuk.sa",
+   "pageLastUpdated": "24-12-2026"
+  },
+  "prh_adiya.html": {
+   "site": "بوابة القاصد",
+   "publisher": "رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي",
+   "title": "أدعية الحاج والمعتمر",
+   "url": "https://services.prh.gov.sa/ar/adiya.php?mode=",
+   "home": "https://services.prh.gov.sa"
+  }
+ }
+}

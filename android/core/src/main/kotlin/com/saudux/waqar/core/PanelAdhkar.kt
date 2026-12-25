@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /**
- * D243 key `adhkar`: the order, names and hiding of the eight sections, and inside them the count, hiding,
+ * D243 key `adhkar`: the order, names and hiding of the nine sections, and inside them the count, hiding,
  * text, source and order of each dhikr, plus the owner's own adhkar. The adhkar file itself is never changed:
  * this is laid over what it releases. A Quran part is never typed by hand, so a dhikr with verses keeps its
  * words. [NONE] is the app as it is.

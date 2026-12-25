@@ -36,8 +36,9 @@ final class WaqarPageNumber {
 }
 
 /// Under the page: its number between two gold arrows (owner, 2026-12-19, choice «هـ», D213). The edges themselves stay
-/// empty, and still turn the page when tapped.
+/// empty, and still turn the page when tapped. Its colours are the reader's for the look (D256).
 struct WaqarPageFoot: View {
+    @Environment(\.waqarReaderInk) private var ink
     let label: String
     let number: WaqarPageNumber
     let hasNext: Bool
@@ -46,8 +47,6 @@ struct WaqarPageFoot: View {
 
     /// The number is laid out at its large size and drawn at half of it at rest, so it stays sharp as it grows.
     private static let large: CGFloat = 48
-    private static let gold = Color(hex: 0xB5873F)
-    private static let paper = Color(hex: 0xFBF6E9)
 
     var body: some View {
         let change = number.change
@@ -56,15 +55,15 @@ struct WaqarPageFoot: View {
         let wide: CGFloat = isWide ? 168 : 104
         let grown = number.grown
         ZStack(alignment: .bottom) {
-            Self.paper
+            ink[\.page]
                 .frame(height: WaqarMushafPages.band)
                 .allowsHitTesting(false)
             if hasNext { arrow(forward: true).offset(x: -(isWide ? 108 : 80)) }
             if hasPrevious { arrow(forward: false).offset(x: isWide ? 108 : 80) }
             ZStack {
-                figure(change?.from ?? label, color: Color(hex: 0x4E4637), fill: Color(hex: 0xFFFAF3))
+                figure(change?.from ?? label, color: ink[\.number], fill: ink[\.card])
                 if let change {
-                    figure(change.to, color: .white, fill: Self.gold)
+                    figure(change.to, color: ink[\.onGold], fill: ink[\.gold])
                         .mask(alignment: change.forward ? .leading : .trailing) {
                             Rectangle().frame(width: wide * number.shown)
                         }
@@ -88,7 +87,7 @@ struct WaqarPageFoot: View {
 
     private func arrow(forward: Bool) -> some View {
         Chevron(pointsLeft: forward)
-            .stroke(Self.gold, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+            .stroke(ink[\.gold], style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
             .frame(width: 54, height: WaqarMushafPages.band)
             .frame(width: 54, height: 44, alignment: .bottom)
             .contentShape(Rectangle())
@@ -105,7 +104,7 @@ struct WaqarPageFoot: View {
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(fill, in: Capsule())
-            .overlay(Capsule().strokeBorder(Self.gold, lineWidth: 1.5))
+            .overlay(Capsule().strokeBorder(ink[\.gold], lineWidth: 1.5))
             .clipShape(Capsule())
     }
 
