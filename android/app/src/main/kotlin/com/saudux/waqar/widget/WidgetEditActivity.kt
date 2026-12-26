@@ -7,7 +7,7 @@ import android.os.Bundle
 import com.saudux.waqar.MainActivity
 
 /**
- * D260: the launcher's «تعديل الويدجت» on a placed prayer widget (Android 12 and later, `widgetFeatures`
+ * D260: the launcher's «تعديل الويدجت» on any placed widget (Android 12 and later, `widgetFeatures`
  * reconfigurable and optional at placing). It opens the app straight into that kind's editor in «الويدجت» and
  * tells the launcher all is well; it draws nothing itself.
  */

@@ -37,7 +37,23 @@ private val LARGE = 338f to 354f
 private const val EDGE = 16f
 
 /** The first page of each juz in the app's mushaf. */
-private val JUZ_STARTS = listOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 401, 422, 441, 462, 482, 502, 522, 542, 562, 582)
+internal val JUZ_STARTS = listOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 401, 422, 441, 462, 482, 502, 522, 542, 562, 582)
+
+internal fun juzOf(page: Int) = JUZ_STARTS.indexOfLast { it <= page } + 1
+
+/** The occasion nearest to [date] (today included), or the white days when they come first. */
+internal fun nearestOccasion(date: java.time.LocalDate): String {
+    val today = HijriDay(date)
+    if (today.isWhiteDay && today.occasion == null) return tr("اليوم من الأيام البيض")
+    val (occasionDay, occasionIn) = HijriCalendar.upcoming(date, 1).firstOrNull() ?: (null to Int.MAX_VALUE)
+    val whiteIn = HijriCalendar.daysToWhiteDays(date).let { if (it < 0) Int.MAX_VALUE else it }
+    val (name, days) = if (occasionDay != null && occasionIn <= whiteIn) occasionDay.occasion!! to occasionIn else tr("الأيام البيض") to whiteIn
+    return when (days) {
+        0 -> tr("اليوم {}", name)
+        1 -> tr("بكرة {}", name)
+        else -> "$name ${HijriCalendar.distance(days)}"
+    }
+}
 
 /** The iPhone's Home Screen widgets. [base] is the iPhone's size in points; [wide] is the medium size of a kind that has two. */
 enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: Pair<Float, Float>? = null) {
@@ -361,20 +377,6 @@ internal class WidgetDrawing(
         p.say(coming)
     }
 
-    /** The occasion nearest to [date] (today included), or the white days when they come first. */
-    private fun nearestOccasion(date: java.time.LocalDate): String {
-        val today = HijriDay(date)
-        if (today.isWhiteDay && today.occasion == null) return tr("اليوم من الأيام البيض")
-        val (occasionDay, occasionIn) = HijriCalendar.upcoming(date, 1).firstOrNull() ?: (null to Int.MAX_VALUE)
-        val whiteIn = HijriCalendar.daysToWhiteDays(date).let { if (it < 0) Int.MAX_VALUE else it }
-        val (name, days) = if (occasionDay != null && occasionIn <= whiteIn) occasionDay.occasion!! to occasionIn else tr("الأيام البيض") to whiteIn
-        return when (days) {
-            0 -> tr("اليوم {}", name)
-            1 -> tr("بكرة {}", name)
-            else -> "$name ${HijriCalendar.distance(days)}"
-        }
-    }
-
     private fun crescent(x: Float, y: Float, r: Float, color: Int) {
         val disc = Path().apply { addCircle(x, y, r, Path.Direction.CW) }
         disc.op(Path().apply { addCircle(x - r * 0.55f, y - r * 0.3f, r * 0.95f, Path.Direction.CW) }, Path.Op.DIFFERENCE)
@@ -427,8 +429,6 @@ internal class WidgetDrawing(
         }
         p.say(tr("الختمة {}", khatmaPercent)); p.say(surah); place?.let(p::say); p.say(footer)
     }
-
-    private fun juzOf(page: Int) = JUZ_STARTS.indexOfLast { it <= page } + 1
 
     // «الصلاة القادمة» in ivory and forest, small and medium (D43, D157)
 

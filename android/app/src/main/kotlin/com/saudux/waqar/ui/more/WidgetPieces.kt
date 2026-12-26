@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -258,5 +257,3 @@ internal fun Modifier.sideways(
     }
 }
 
-/** A control that phase 1 does not let change yet («قريبًا»). */
-internal fun Modifier.dimmed(enabled: Boolean) = if (enabled) this else alpha(0.45f)

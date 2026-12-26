@@ -80,7 +80,8 @@ class WidgetStyleTest {
     @Test fun theCatalogueHasTheTwentyOneWidgets() {
         assertEquals(21, WidgetCatalog.ALL.size)
         assertEquals(21, WidgetCatalog.ALL.map { it.kind }.toSet().size)
-        assertEquals(listOf("next", "ring", "approved", "times", "list", "tidy", "count", "summary"), WidgetCatalog.ALL.filter { it.styled }.map { it.id })
+        // Phase 2: every one of them is styled; none says «قريبًا».
+        assertEquals(WidgetCatalog.ALL, WidgetCatalog.ALL.filter { it.styled })
         assertEquals(listOf(8, 4, 4, 2, 3), WidgetCategory.entries.map { c -> WidgetCatalog.ALL.count { it.category == c } })
         for (entry in WidgetCatalog.ALL) for (part in entry.parts) part.needs?.let { assertTrue(entry.part(it) != null, "${entry.id}.${part.id}") }
         assertEquals("DAILY_SUMMARY", WidgetCatalog.of("summary")!!.kind); assertEquals("summary", WidgetCatalog.ofKind("DAILY_SUMMARY")!!.id)
@@ -128,6 +129,52 @@ class WidgetStyleTest {
         assertEquals(listOf("icons", "pnames", "ptimes", "sun", "fade"), tidy.parts.filter { !tidy.showsTile(it, off) }.map { it.id })
         assertTrue(tidy.parts.all { tidy.showsTile(it, WidgetLook()) })
         assertFalse(off.drawn(tidy, "pnames")); assertTrue(WidgetLook().drawn(tidy, "pnames"))
+    }
+
+    /** SPEC-ALL §3, items 9–21: the parts of the thirteen of phase 2, in tile order, and the part each sits in. */
+    @Test fun thePartsOfTheThirteen() {
+        fun parts(id: String) = WidgetCatalog.of(id)!!.parts.joinToString(" ") { part ->
+            part.id + (if (part.on) "" else "-") + (part.needs?.let { "<$it" } ?: "")
+        }
+        assertEquals("title surah page bar btn", parts("resume"))
+        assertEquals("title pct juz left", parts("khatma"))
+        assertEquals("title ref text share-", parts("verse"))
+        assertEquals("title date quran adhkar check<quran btn<adhkar", parts("wird"))
+        assertEquals("title name time btn", parts("adhkar"))
+        assertEquals("title step text arrows count goal<count", parts("acount"))
+        assertEquals("title step text count goal<count", parts("acountm"))
+        assertEquals("title text src", parts("dua"))
+        assertEquals("title status photo surah reciter bar times controls fav", parts("listen"))
+        assertEquals("photo play surah reciter bar", parts("listens"))
+        assertEquals("band day weekday greg occ", parts("hijri"))
+        assertEquals("title city compass label", parts("qibla"))
+        assertEquals("title logo text btn", parts("panel"))
+        // Only «زر المشاركة» starts off, so «رجّع كل الأجزاء» shows on opening «آية اليوم» and nowhere else of the thirteen.
+        val thirteen = listOf("resume", "khatma", "verse", "wird", "adhkar", "acount", "acountm", "dua", "listen", "listens", "hijri", "qibla", "panel")
+        assertEquals(listOf("verse"), thirteen.filter { id -> WidgetCatalog.of(id)!!.parts.any { !it.on } })
+        val wird = WidgetCatalog.of("wird")!!
+        assertEquals(listOf("check"), wird.parts.filter { !wird.showsTile(it, WidgetLook(content = mapOf("quran" to false))) }.map { it.id })
+        val counter = WidgetCatalog.of("acount")!!
+        assertFalse(WidgetLook(content = mapOf("count" to false)).drawn(counter, "goal"), "the goal sits in the circle")
+    }
+
+    @Test fun theThirteenFollowTheLookAsThePrayerWidgetsDo() {
+        val clear = WidgetLook(WidgetStyle().withBackground("clear"))
+        for (id in listOf("resume", "khatma", "wird", "acount", "acountm", "listen", "hijri", "adhkar", "listens", "qibla", "panel")) {
+            val entry = WidgetCatalog.of(id)!!
+            assertFalse(entry.shows(WidgetControl.OP, clear), id); assertTrue(entry.shows(WidgetControl.BORDER, clear), id)
+            assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id: no ground and «كلام بس»")
+            assertTrue(entry.shows(WidgetControl.RADIUS, WidgetLook(WidgetStyle(bg = "clear", parts = "line"))), "$id: its boxes are round")
+            assertTrue(entry.shows(WidgetControl.ACC, clear), id)
+            assertFalse(entry.shows(WidgetControl.H24, WidgetLook()), "$id shows no clock")
+        }
+        for (id in listOf("verse", "dua")) {
+            val entry = WidgetCatalog.of(id)!!
+            assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id has no boxes")
+            assertFalse(entry.shows(WidgetControl.PARTS, WidgetLook()), id)
+        }
+        assertTrue(WidgetCatalog.of("verse")!!.shows(WidgetControl.DIG, WidgetLook()), "the verse's number")
+        assertFalse(WidgetCatalog.of("dua")!!.shows(WidgetControl.DIG, WidgetLook()))
     }
 
     // Undo

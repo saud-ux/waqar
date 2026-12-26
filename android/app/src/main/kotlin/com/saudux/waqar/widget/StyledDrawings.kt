@@ -1,34 +1,46 @@
 package com.saudux.waqar.widget
 
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.NearMe
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.SkyClock
+import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.WidgetAdhkarCount
 import com.saudux.waqar.core.WidgetDay
 import com.saudux.waqar.core.WidgetEntry
 import com.saudux.waqar.core.WidgetLook
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.WidgetStyle
+import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
 /**
- * D260: the eight prayer widgets in the look chosen in «الويدجت», laid out as the approved design (SPEC-ALL §3,
- * §4.9) with the real times. Only a kind with a saved look comes here; one without is drawn by [WidgetDrawing] as
- * before. Each part that «المحتوى» can hide is left out when it is off, and its place is kept for the editor.
+ * D260: the 21 widgets in the look chosen in «الويدجت», laid out as the approved design (SPEC-ALL §3, §4.9) with
+ * the real times, texts and recitation: the eight prayer widgets since phase 1, the other thirteen since phase 2.
+ * Only a kind with a saved look comes here; one without is drawn by [WidgetDrawing] as before. Each part that
+ * «المحتوى» can hide is left out when it is off, with its button, and its place is kept for the editor.
  * Android draws widgets as pictures: a clear ground is real transparency, and nothing can blur the wallpaper.
  */
 internal class StyledDrawing(
     private val entry: WidgetEntry, private val look: WidgetLook, private val snapshot: WidgetSnapshot?, private val now: Instant,
     private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter, private val fonts: WidgetFonts,
+    private val extras: WidgetExtras = WidgetExtras(),
 ) {
     private val s = look.style
     private val next = snapshot?.next(now)
@@ -86,6 +98,19 @@ internal class StyledDrawing(
             "tidy" -> prayerTidy()
             "count" -> prayerCount()
             "summary" -> summary()
+            "resume" -> resumeQuran()
+            "khatma" -> khatma()
+            "verse" -> dailyVerse()
+            "wird" -> dailyWird()
+            "adhkar" -> adhkar()
+            "acount" -> adhkarCount(large = true)
+            "acountm" -> adhkarCount(large = false)
+            "dua" -> dailyDua()
+            "listen" -> listening()
+            "listens" -> listeningSmall()
+            "hijri" -> hijriDate()
+            "qibla" -> qibla()
+            "panel" -> panel()
         }
         return p.finish()
     }
@@ -182,20 +207,25 @@ internal class StyledDrawing(
         return box
     }
 
-    /** From the last adhan to the next, filling from the right in «لون التمييز». */
-    private fun bar(box: RectF) {
+    /** From the last adhan to the next (or [done] of something else), filling from the right in «لون التمييز». */
+    private fun bar(box: RectF, done: Float? = waited) {
         when (s.parts) {
             "fill" -> p.capsule(box, p.fill(lineColor))
             "line" -> p.capsule(box, p.line(lineColor, 1f))
         }
-        waited?.let { p.capsule(RectF(box.right - maxOf(box.height(), box.width() * it), box.top, box.right, box.bottom), p.fill(accent)) }
+        done?.let { p.capsule(RectF(box.right - maxOf(box.height(), box.width() * it), box.top, box.right, box.bottom), p.fill(accent)) }
     }
 
-    /** The title at the right; at the left the city, then the Hijri day. Returns where the content starts. */
-    private fun header(title: String, hijri: Boolean = true): Float {
+    /**
+     * The title at the right; at the left the city, then the Hijri day. Phase 2: the widget's own [extra] at the far
+     * left (part id and words, or «شعار وقار» with [logo]). Returns where the content starts.
+     */
+    private fun header(title: String, hijri: Boolean = true, extra: Pair<String, String>? = null, logo: Boolean = false): Float {
         val size = 11.5f
         p.say(title)
-        val roomy = on("city") || (hijri && on("hijri"))
+        val shownExtra = extra?.takeIf { on(it.first) }
+        val shownLogo = logo && on("logo")
+        val roomy = on("city") || (hijri && on("hijri")) || shownExtra != null || shownLogo
         var end = right
         if (on("title")) {
             val box = text(title, if (roomy) left + (right - left) * 0.42f else left, right, pad, size, head = true)
@@ -203,9 +233,22 @@ internal class StyledDrawing(
             end = box.left - 8
         }
         var x = left
+        if (shownLogo) {
+            val side = 18f * k
+            val box = RectF(left, pad + (high(size) - side) / 2, left + side, pad + (high(size) + side) / 2)
+            p.canvas.drawRoundRect(box, 6f * k, 6f * k, p.fill(accent))
+            p.part("logo", box)
+            x = box.right + 6
+        }
+        if (shownExtra != null) {
+            val box = text(shownExtra.second, x, end, pad + 1, 10.5f, quiet, align = Align.LEFT, min = 0.6f)
+            p.part(shownExtra.first, box)
+            p.say(shownExtra.second)
+            x = box.right + 6
+        }
         val name = city
         if (on("city") && name != null) {
-            val box = text(name, left, minOf(end - 16, left + 130), pad + 1, 10.5f, quiet, align = Align.LEFT, min = 0.6f)
+            val box = text(name, x, minOf(end - 16, x + 130), pad + 1, 10.5f, quiet, align = Align.LEFT, min = 0.6f)
             p.icon(Icons.Rounded.NearMe, box.right + 7 * k, box.centerY(), 11f * k, quiet)
             p.part("city", RectF(box.left, box.top, box.right + 13 * k, box.bottom))
             x = box.right + 13 * k + 6
@@ -621,5 +664,514 @@ internal class StyledDrawing(
         p.part("dhikr", box)
         p.tap(DeepLink.Tab(WaqarTab.ADHKAR), tr("{}، ابدأ", moment.title), box)
         p.say(moment.title)
+    }
+
+    // Phase 2: the other thirteen
+
+    /** The accent button at the right, where the design's buttons start, standing on [bottom]. */
+    private fun goRight(label: String, r: Float, bottom: Float, size: Float = 11f): RectF {
+        val padX = if (s.parts == "none") 0f else 10f
+        return go(label, r - (width(label, size, bold = true) + padX * 2 + 2), bottom, size)
+    }
+
+    /** What to do when there is nothing to show yet. */
+    private fun hint(words: String, top: Float, align: Align = Align.RIGHT) {
+        p.say(words)
+        p.paragraph(words, left, right, top, 12f * k, quiet, align)
+    }
+
+    /**
+     * «دايرة العد» and the play button: filled with «لون التمييز», outlined in it, or with «كلام بس» nothing, and what
+     * is on it in the accent, as the buttons' words are, so the accent still shows. Returns the colour on it.
+     */
+    private fun accentDisc(x: Float, y: Float, r: Float): Int = when (s.parts) {
+        "fill" -> { p.disc(x, y, r, accent); onAccent }
+        "line" -> { p.canvas.drawCircle(x, y, r - 1, p.line(accent, 2f)); ink }
+        else -> accent
+    }
+
+    /** The reciter's photo in a circle, or the design's sand and sage without one. */
+    private fun avatar(key: String, x: Float, y: Float, r: Float) {
+        val box = RectF(x - r, y - r, x + r, y + r)
+        p.photo(key)?.let { p.picture(it, box, r) } ?: p.canvas.drawOval(box, p.diagonal(box, rgb(0xC9A86A), rgb(0x748D7B)))
+    }
+
+    private val khatmaPages = (snapshot?.khatmaPages ?: 0).coerceIn(0, 604)
+    private val khatmaPercent get() = digits(Arabic.progressPercent(khatmaPages / 604.0))
+    /** The juz read to their last page. */
+    private val juzDone = (0 until 30).count { khatmaPages >= JUZ_STARTS.getOrElse(it + 1) { 605 } - 1 }
+
+    /** «متابعة القرآن»: the surah, the page and the juz where reading stopped, the khatma's bar and «تابع». */
+    private fun resumeQuran() {
+        val top = header(tr("متابعة القرآن"), hijri = false)
+        val page = snapshot?.quranPage
+        var y = bottom
+        if (on("btn")) {
+            val box = goRight(if (page == null) tr("ابدأ ←") else tr("تابع ←"), right, y)
+            p.part("btn", box)
+            y = box.top - 7
+        }
+        if (on("bar")) {
+            val box = RectF(left, y - 4, right, y)
+            bar(box, (khatmaPages / 604f).takeIf { it > 0 })
+            p.part("bar", RectF(left, box.top - 5, right, box.bottom + 5))
+            y = box.top - 7
+        }
+        if (on("page") && page != null) {
+            val words = digits(tr("الصفحة {} · الجزء {}", page, juzOf(page)))
+            val box = text(words, left, right, y - high(11f), 11f, quiet, min = 0.6f)
+            p.part("page", box)
+            p.say(words)
+            y = box.top - 2
+        }
+        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah ?: digits(tr("الصفحة {}", page))
+        p.say(name)
+        if (on("surah")) {
+            val size = if (page == null) 17f else 26f
+            p.part("surah", text(name, left, right, maxOf(top, y - high(size)), size, head = true, min = 0.55f))
+        }
+    }
+
+    /** «تقدّم الختمة»: how much is read, the thirty juz as dots, and how many are left. */
+    private fun khatma() {
+        val top = header(tr("تقدّم الختمة"), hijri = false)
+        p.say(tr("الختمة {}", khatmaPercent))
+        if (on("pct")) p.part("pct", text(khatmaPercent, left, right, top, 30f, head = true))
+        var y = bottom
+        if (on("left")) {
+            val words = digits(if (juzDone == 30) tr("اكتملت الختمة") else tr("باقي {}", Arabic.count(30 - juzDone, "جزء", "جزءان", "أجزاء", one = "جزء")))
+            val box = text(words, left, right, y - high(11f), 11f, quiet)
+            p.part("left", box)
+            p.say(words)
+            y = box.top - 6
+        }
+        if (on("juz")) {
+            val gap = 3f
+            val dot = 8f * k
+            val width = (right - left - gap * 9) / 10
+            val area = RectF(left, y - dot * 3 - gap * 2, right, y)
+            for (i in 0 until 30) {
+                val x = right - (width + gap) * (i % 10) - width
+                val box = RectF(x, area.top + (i / 10) * (dot + gap), x + width, area.top + (i / 10) * (dot + gap) + dot)
+                when {
+                    i < juzDone -> p.canvas.drawRoundRect(box, 3f, 3f, p.fill(accent))
+                    s.parts == "fill" -> p.canvas.drawRoundRect(box, 3f, 3f, p.fill(cellColor))
+                    s.parts == "line" -> p.canvas.drawRoundRect(inset(box, 0.5f), 3f, 3f, p.line(lineColor, 1f))
+                    else -> p.canvas.drawRoundRect(box, 3f, 3f, p.fill(lineColor))
+                }
+            }
+            p.part("juz", area)
+        }
+    }
+
+    /** «آية اليوم» in the mushaf's face, its surah and number in the header, and «شارك» to the phone's share sheet. */
+    private fun dailyVerse() {
+        val daily = snapshot?.dailyText(now)
+        val top = header(tr("آية اليوم"), hijri = false, extra = daily?.let { "ref" to digits(it.verseReference) })
+        if (daily == null) return hint(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), top)
+        val source = tr("سورة {}", daily.verseReference)
+        var floor = bottom
+        if (on("share")) {
+            val box = goRight(tr("شارك"), right, bottom)
+            p.part("share", box)
+            p.tap(DeepLink.Tab(WaqarTab.HOME), tr("شارك"), box, share = "${daily.verse}\n$source")
+            floor = box.top - 6
+        }
+        if (on("text")) {
+            val box = RectF(left, top, right, floor)
+            p.sacred(daily.verse, box, 21f * k, ink, glow)
+            p.part("text", box)
+        }
+        p.say(daily.verse); p.say(source)
+    }
+
+    /** «ورد اليوم»: the Quran where reading stopped and the adhkar of the moment, each opening its own place. */
+    private fun dailyWird() {
+        val day = HijriDay(now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate())
+        val top = header(tr("ورد اليوم"), hijri = false, extra = "date" to digits("${day.day} ${day.monthName}"))
+        val quran = on("quran")
+        val adhkar = on("adhkar")
+        val split = (left + right) / 2
+        if (quran) quranCell(RectF(if (adhkar) split + 3 else left, top, right, bottom))
+        if (adhkar) wirdAdhkarCell(RectF(left, top, if (quran) split - 3 else right, bottom))
+    }
+
+    /** The Quran's box: the surah, and the khatma's share in «علامة «تم»»: the phone does not know today's portion. */
+    private fun quranCell(box: RectF) {
+        val words = cell(box)
+        val l = box.left + 10
+        val r = box.right - 10
+        val page = snapshot?.quranPage
+        text(tr("القرآن"), l, r, box.top + 9, 11f, words.faded(0.74f))
+        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah?.let { tr("سورة {}", it) } ?: digits(tr("الصفحة {}", page))
+        text(name, l, r, box.top + 9 + high(11f) + 4, 16f, words, head = true, min = 0.55f)
+        if (on("check")) {
+            val said = tr("الختمة {}", khatmaPercent)
+            val size = 11f
+            val padX = if (s.parts == "none") 0f else 9f
+            val chip = RectF(maxOf(l, r - width(said, size, bold = true) - padX * 2 - 2), box.bottom - 9 - high(size) - 2, r, box.bottom - 9)
+            pill(chip)
+            text(said, chip.left + padX, chip.right - padX, chip.top + 1, size, words, bold = true, align = Align.CENTER, min = 0.6f)
+            p.part("check", chip)
+            p.say(said)
+        }
+        p.part("quran", box)
+        p.tap(DeepLink.QuranResume, if (page == null) tr("{}، ابدأ", tr("القرآن")) else tr("{}، تابع", name), box)
+        p.say(name)
+    }
+
+    private fun wirdAdhkarCell(box: RectF) {
+        val words = cell(box)
+        val moment = AdhkarMoment.at(now, zone ?: ZoneId.systemDefault())
+        val l = box.left + 10
+        val r = box.right - 10
+        text(tr("الأذكار"), l, r, box.top + 9, 11f, words.faded(0.74f))
+        text(moment.title, l, r, box.top + 9 + high(11f) + 4, 16f, words, head = true, min = 0.55f)
+        if (on("btn")) p.part("btn", goRight(tr("ابدأ"), r, box.bottom - 9))
+        p.part("adhkar", box)
+        p.tap(DeepLink.Tab(WaqarTab.ADHKAR), tr("{}، ابدأ", moment.title), box)
+        p.say(moment.title)
+    }
+
+    /** «أذكار اليوم»: the adhkar of the moment, when they are said, and «ابدأ». */
+    private fun adhkar() {
+        val top = header(tr("أذكار اليوم"), hijri = false)
+        val moment = AdhkarMoment.at(now, zone ?: ZoneId.systemDefault())
+        p.say(moment.title)
+        var y = bottom
+        if (on("btn")) {
+            val box = goRight(tr("ابدأ ←"), right, y)
+            p.part("btn", box)
+            y = box.top - 7
+        }
+        if (on("time")) {
+            val words = when (moment) {
+                AdhkarMoment.MORNING -> tr("بعد الفجر")
+                AdhkarMoment.EVENING -> tr("بعد العصر")
+                AdhkarMoment.MIDDAY -> moment.hint
+            }
+            val box = text(words, left, right, y - high(11f), 11f, quiet, min = 0.6f)
+            p.part("time", box)
+            p.say(words)
+            y = box.top - 2
+        }
+        if (on("name")) p.part("name", text(moment.title, left, right, maxOf(top, y - high(22f)), 22f, head = true, min = 0.55f))
+    }
+
+    /** «عدّاد الأذكار»: the five of the morning or the evening, counted on the widget itself (D238). */
+    private fun adhkarCount(large: Boolean) {
+        val (timed, period) = WidgetAdhkarCount.section(now, snapshot)
+        val list = snapshot?.widgetAdhkar?.get(timed)
+        if (list == null || list.items.isEmpty()) return hint(tr("افتح وقار لتظهر الأذكار هنا."), header(timed.title, hijri = false))
+        val count = WidgetAdhkarCount.current(extras.adhkarCount, period, list)
+        val n = list.items.size
+        val of = digits(tr("{} من {}", if (count.done) n else count.at + 1, n))
+        val top = header(timed.title, hijri = false, extra = "step" to of)
+        if (count.done) return adhkarDone(timed, list.rest, top)
+        val dhikr = list.items[count.at]
+        val remaining = count.left[count.at]
+        p.say(dhikr.text); p.say(tr("باقي {}", remaining))
+        val counted = (dhikr.count - remaining).coerceIn(0, dhikr.count)
+        if (large) {
+            val r = 55f * k
+            val y = bottom - r
+            val counts = on("count") || on("arrows")
+            if (on("text")) {
+                val box = RectF(left + 4, top + 4, right - 4, if (counts) y - r - 10 else bottom)
+                p.fitted(dhikr.text, box, 24f * k, ink, face = headFace, glow = glow)
+                p.part("text", box)
+            }
+            if (on("count")) countDisc(p.w / 2, y, r, counted, dhikr.count, 34f, 11f)
+            if (on("arrows")) {
+                val rtl = Words.language.isRtl
+                val reach = (if (on("count")) r else 0f) + 16 + 17 * k
+                for ((x, step) in listOf(p.w / 2 + reach to -1, p.w / 2 - reach to 1)) {
+                    val key = RectF(x - 17 * k, y - 13 * k, x + 17 * k, y + 13 * k)
+                    pill(key)
+                    p.icon(if ((step < 0) == rtl) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft, x, y, 20f * k, ink)
+                    p.part("arrows", key)
+                    p.tap(DeepLink.Adhkar(timed), if (step < 0) tr("اللي قبله") else tr("اللي بعده"), RectF(x - 24, y - 24, x + 24, y + 24), "adhkar:move:$step")
+                }
+            }
+        } else {
+            val r = minOf(42f * k, (bottom - top) / 2)
+            val x = left + r
+            val y = (top + bottom) / 2
+            if (on("count")) countDisc(x, y, r, counted, dhikr.count, 26f, 10f)
+            if (on("text")) {
+                val box = RectF(if (on("count")) x + r + 12 else left, top, right, bottom)
+                p.fitted(dhikr.text, box, 19f * k, ink, align = Align.RIGHT, face = headFace, glow = glow)
+                p.part("text", box)
+            }
+        }
+    }
+
+    /** «دايرة العد»: how many are said, and «العدد المطلوب» under it. A tap counts one. */
+    private fun countDisc(x: Float, y: Float, r: Float, counted: Int, total: Int, size: Float, small: Float) {
+        val words = accentDisc(x, y, r)
+        val plain = s.parts == "fill"
+        val goal = on("goal")
+        var top = y - (high(size) + if (goal) high(small) else 0f) / 2
+        text(digits("$counted"), x - r * 0.8f, x + r * 0.8f, top, size, words, bold = true, align = Align.CENTER, min = 0.5f, plain = plain)
+        top += high(size)
+        if (goal) p.part("goal", text(digits(tr("من {}", total)), x - r * 0.8f, x + r * 0.8f, top, small, words, align = Align.CENTER, min = 0.6f, plain = plain))
+        p.part("count", RectF(x - r, y - r, x + r, y + r))
+        p.tap(DeepLink.Tab(WaqarTab.ADHKAR), tr("عدّ"), RectF(x - r - 6, y - r - 6, x + r + 6, y + r + 6), "adhkar:count")
+    }
+
+    /** All five said: «تقبّل الله», and «كمّلها في وقار» for the rest. */
+    private fun adhkarDone(timed: TimedAdhkar, rest: Int, top: Float) {
+        val title = tr("تقبّل الله")
+        val detail = if (rest > 0) tr("خلّصت اللي هنا، وباقي {} في التطبيق", digits("$rest")) else tr("خلّصتها كلها")
+        val middle = (top + bottom) / 2
+        text(title, left, right, middle - high(22f) - high(12f) / 2 - 4, 22f, head = true, align = Align.CENTER)
+        text(detail, left, right, middle - high(12f) / 2, 12f, quiet, align = Align.CENTER, min = 0.6f)
+        val label = tr("كمّلها في وقار")
+        val size = 12f
+        val padX = if (s.parts == "none") 0f else 10f
+        val box = go(label, (p.w - width(label, size, bold = true) - padX * 2 - 2) / 2, middle + high(12f) / 2 + 8 + high(size) + 8, size)
+        p.tap(DeepLink.Adhkar(timed), label, box)
+        p.say(title); p.say(detail)
+    }
+
+    /** «دعاء اليوم» in the mushaf's face, with where it is from. */
+    private fun dailyDua() {
+        val top = header(tr("دعاء اليوم"), hijri = false)
+        val daily = snapshot?.dailyText(now) ?: return hint(tr("افتح وقار ليظهر دعاء اليوم."), top)
+        var floor = bottom
+        if (on("src")) {
+            val box = text(daily.duaReference, left, right, bottom - high(11f), 11f, quiet, min = 0.6f)
+            p.part("src", box)
+            floor = box.top - 4
+        }
+        if (on("text")) {
+            val box = RectF(left, top, right, floor)
+            p.sacred(daily.dua, box, (if (wide) 20f else 17f) * k, ink, glow)
+            p.part("text", box)
+        }
+        p.say(daily.dua); p.say(daily.duaReference)
+    }
+
+    private val recitation = extras.listening ?: WidgetListening.EMPTY
+
+    private fun listeningLabel(rec: WidgetListening) = when {
+        rec.playing -> tr("يتلو الحين")
+        rec.started -> tr("كمّل الاستماع")
+        else -> tr("ابدأ الاستماع")
+    }
+
+    /** The play button over «لون التمييز». A tap plays or pauses without opening the app. */
+    private fun playButton(x: Float, y: Float, r: Float, playing: Boolean) {
+        val words = accentDisc(x, y, r)
+        p.icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, x, y, r * 1.05f, words)
+        p.tap(DeepLink.Tab(WaqarTab.QURAN), if (playing) tr("إيقاف") else tr("تشغيل"), RectF(x - r - 6, y - r - 6, x + r + 6, y + r + 6), "listen:toggle")
+    }
+
+    /** «الاستماع»: what plays, its progress and minutes, play with the surah before and after, and three favourites. */
+    private fun listening() {
+        val rec = recitation
+        val top = header(tr("الاستماع"), hijri = false, extra = "status" to listeningLabel(rec))
+        val surah = tr("سورة {}", rec.surahName)
+        p.say(surah); p.say(rec.reciterName)
+        val photo = 64f * k
+        if (on("photo")) {
+            avatar(rec.reciter, right - photo / 2, top + 4 + photo / 2, photo / 2)
+            p.part("photo", RectF(right - photo, top + 4, right, top + 4 + photo))
+        }
+        val column = if (on("photo")) right - photo - 10 else right
+        val names = (if (on("surah")) high(22f) else 0f) + if (on("reciter") && rec.reciterName.isNotBlank()) high(11f) + 2 else 0f
+        var ty = top + 4 + (photo - names) / 2
+        if (on("surah")) { p.part("surah", text(surah, left, column, ty, 22f, head = true, min = 0.55f)); ty += high(22f) }
+        if (on("reciter") && rec.reciterName.isNotBlank()) p.part("reciter", text(rec.reciterName, left, column, ty + 2, 11f, quiet, min = 0.6f))
+        var y = bottom
+        if (on("fav")) {
+            val favorites = rec.favorites
+            val gap = 5f
+            val height = high(10.5f) + 16
+            val width = (right - left - gap * (favorites.size - 1).coerceAtLeast(0)) / favorites.size.coerceAtLeast(1)
+            for ((i, favorite) in favorites.withIndex()) {
+                val (number, name) = favorite
+                val x = right - i * (width + gap) - width
+                val box = RectF(x, y - height, x + width, y)
+                val words = cell(box)
+                text(name, box.left + 4, box.right - 4, box.centerY() - high(10.5f) / 2, 10.5f, words, head = true, align = Align.CENTER, min = 0.6f)
+                p.tap(DeepLink.Tab(WaqarTab.QURAN), tr("سورة {}", name), box, "listen:surah:$number")
+            }
+            p.part("fav", RectF(left, y - height, right, y))
+            y -= height + 8
+        }
+        if (on("controls")) {
+            val r = 27f * k
+            val cy = y - r
+            playButton(p.w / 2, cy, r, rec.playing)
+            // «السورة التالية» is at the right of the phone in either language, as on any player.
+            val reach = r + 22 + 11 * k
+            val after = if (Words.language.isRtl) p.w / 2 + reach else p.w / 2 - reach
+            for ((x, step) in listOf(after to 1, p.w - after to -1)) {
+                val surahNumber = (rec.surah - 1 + step).mod(114) + 1
+                p.icon(if (step > 0) Icons.Rounded.SkipNext else Icons.Rounded.SkipPrevious, x, cy, 22f * k, ink)
+                p.tap(DeepLink.Tab(WaqarTab.QURAN), if (step > 0) tr("السورة التالية") else tr("السورة السابقة"),
+                    RectF(x - 20, cy - 20, x + 20, cy + 20), "listen:surah:$surahNumber")
+            }
+            p.part("controls", RectF(p.w / 2 - reach - 12 * k, cy - r, p.w / 2 + reach + 12 * k, cy + r))
+            y = cy - r - 8
+        }
+        if (on("times") && rec.duration > 0) {
+            val size = 11f
+            val at = y - high(size)
+            text(digits(Arabic.countdownClock(rec.duration.toLong())), left, p.w / 2, at, size, quiet, bold = true, align = Align.LEFT)
+            if (rec.playing) {
+                val start = Instant.ofEpochMilli(rec.measuredAt - (rec.position * 1000).toLong())
+                p.live(start, Instant.ofEpochMilli(rec.measuredAt), RectF(p.w / 2, at, right, at + high(size)), size * k, quiet, Align.RIGHT, countsDown = false)
+            } else text(digits(Arabic.countdownClock(rec.position.toLong())), p.w / 2, right, at, size, quiet, bold = true)
+            p.part("times", RectF(left, at, right, at + high(size)))
+            y = at - 6
+        }
+        if (on("bar")) {
+            val box = RectF(left, y - 4, right, y)
+            bar(box, rec.fraction.takeIf { it > 0 })
+            p.part("bar", RectF(left, box.top - 5, right, box.bottom + 5))
+        }
+    }
+
+    /** «الاستماع — صغير»: the reciter and the play button, then the surah, the reciter's name and the progress. */
+    private fun listeningSmall() {
+        val rec = recitation
+        val surah = tr("سورة {}", rec.surahName)
+        p.say(listeningLabel(rec)); p.say(surah)
+        val photo = 46f * k
+        if (on("photo")) {
+            avatar(rec.reciter, right - photo / 2, pad + photo / 2, photo / 2)
+            p.part("photo", RectF(right - photo, pad, right, pad + photo))
+        }
+        if (on("play")) {
+            val r = 19f * k
+            playButton(left + r, pad + r, r, rec.playing)
+            p.part("play", RectF(left, pad, left + r * 2, pad + r * 2))
+        }
+        var y = bottom
+        if (on("bar")) {
+            val box = RectF(left, y - 4, right, y)
+            bar(box, rec.fraction.takeIf { it > 0 })
+            p.part("bar", RectF(left, box.top - 5, right, box.bottom + 5))
+            y = box.top - 7
+        }
+        if (on("reciter") && rec.reciterName.isNotBlank()) {
+            val box = text(rec.reciterName, left, right, y - high(11f), 11f, quiet, min = 0.6f)
+            p.part("reciter", box)
+            y = box.top - 1
+        }
+        if (on("surah")) p.part("surah", text(surah, left, right, y - high(19f), 19f, head = true, min = 0.55f))
+    }
+
+    /** «التقويم الهجري»: the month in a band of «لون التمييز», the day, the weekday and the Gregorian date, then the nearest occasion. */
+    private fun hijriDate() {
+        val date = now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate()
+        val day = HijriDay(date)
+        p.say(tr("{}، {}", day.fullText, "${date.dayOfMonth} ${day.gregorianMonthYear}"))
+        var top = pad
+        if (on("band")) {
+            val height = 6 + high(12f) + 6
+            val band = RectF(0f, 0f, p.w, height)
+            val words = when (s.parts) {
+                "fill" -> { p.canvas.drawRect(band, p.fill(accent)); onAccent }
+                "line" -> { p.canvas.drawRect(0f, height - 1, p.w, height, p.fill(lineColor)); ink }
+                else -> accent
+            }
+            val year = text(digits("${day.year}"), left, left + 60, 6f, 12f, words, head = true, align = Align.LEFT, plain = s.parts == "fill")
+            text(day.monthName, year.right + 6, right, 6f, 12f, words, head = true, min = 0.6f, plain = s.parts == "fill")
+            p.part("band", band)
+            top = height + 4
+        }
+        var floor = bottom
+        if (on("occ")) {
+            val words = digits(nearestOccasion(date))
+            val size = 10.5f
+            val padX = if (s.parts == "none") 0f else 9f
+            val w = minOf(width(words, size, bold = true) + padX * 2 + 2, right - left)
+            val chip = RectF((p.w - w) / 2, bottom - high(size) - 4, (p.w + w) / 2, bottom)
+            pill(chip)
+            text(words, chip.left + padX, chip.right - padX, chip.top + 2, size, ink, bold = true, align = Align.CENTER, min = 0.6f)
+            p.part("occ", chip)
+            p.say(words)
+            floor = chip.top - 4
+        }
+        val weekday = day.weekday.takeIf { on("weekday") }
+        val gregorian = digits("${date.dayOfMonth} ${day.gregorianMonth}").takeIf { on("greg") }
+        val lower = if (weekday != null || gregorian != null) high(11f) else 0f
+        var y = (top + floor - (if (on("day")) high(44f) else 0f) - lower) / 2
+        if (on("day")) {
+            p.part("day", text(digits("${day.day}"), left, right, y, 44f, head = true, align = Align.CENTER))
+            y += high(44f)
+        }
+        if (lower == 0f) return
+        // «اليوم · التاريخ الميلادي» as one line from the middle; the « · » only between the two.
+        val dot = if (weekday != null && gregorian != null) " · " else ""
+        val widths = listOf(weekday?.let { width(it, 11f) + 1 } ?: 0f, width(dot, 11f), gregorian?.let { width(it, 11f) + 1 } ?: 0f)
+        var x = minOf(right, p.w / 2 + widths.sum() / 2)
+        if (weekday != null) { p.part("weekday", text(weekday, maxOf(left, x - widths[0]), x, y, 11f, quiet, min = 0.6f)); x -= widths[0] }
+        if (dot.isNotEmpty()) { text(dot, x - widths[1], x, y, 11f, quiet); x -= widths[1] }
+        if (gregorian != null) p.part("greg", text(gregorian, maxOf(left, x - widths[2]), x, y, 11f, quiet, min = 0.6f))
+    }
+
+    /**
+     * «القبلة»: a ring with the needle at the Qibla's bearing from true north, top of the widget as north. The widget
+     * cannot know which way the phone faces; a tap opens the live compass.
+     */
+    private fun qibla() {
+        val top = header(tr("القبلة"), hijri = false)
+        val bearing = extras.qibla
+        var floor = bottom
+        if (on("label")) {
+            val words = if (bearing != null) tr("اتجاه مكة") else tr("حدّد موقعك لتحديد القبلة")
+            val box = text(words, left, right, bottom - high(11f), 11f, quiet, align = Align.CENTER, min = 0.6f)
+            p.part("label", box)
+            p.say(words)
+            floor = box.top - 4
+        }
+        if (on("compass")) {
+            val r = minOf(42f * k, (floor - top) / 2)
+            val x = p.w / 2
+            val y = (top + floor) / 2
+            when (s.parts) {
+                "fill" -> p.disc(x, y, r, cellColor)
+                "line" -> p.canvas.drawCircle(x, y, r - 1, p.line(lineColor, 2f))
+            }
+            if (bearing != null) {
+                // The picture is mirrored for a language read from the left; the needle must not be.
+                p.canvas.save()
+                p.canvas.rotate((if (Words.language.isRtl) bearing else -bearing).toFloat(), x, y)
+                val half = 9f * k
+                val tall = 36f * k
+                p.canvas.drawPath(Path().apply {
+                    moveTo(x, y - tall * 0.8f); lineTo(x + half, y + tall * 0.2f); lineTo(x - half, y + tall * 0.2f); close()
+                }, p.fill(accent))
+                p.canvas.restore()
+            }
+            p.part("compass", RectF(x - r, y - r, x + r, y + r))
+        }
+    }
+
+    /** «من وقار»: the owner's words (D243), or the verse of the day without them, and «افتح». */
+    private fun panel() {
+        val top = header(tr("من وقار"), hijri = false, logo = true)
+        val shown = snapshot?.panelWidget
+        var floor = bottom
+        if (on("btn")) {
+            val box = goRight(tr("افتح"), right, bottom)
+            p.part("btn", box)
+            floor = box.top - 6
+        }
+        if (!on("text")) return
+        val box = RectF(left, top, right, floor)
+        if (shown != null) {
+            val words = listOfNotNull(shown.number, shown.title, shown.body).filter { it.isNotBlank() }.joinToString("\n")
+            if (words.isNotEmpty()) p.fitted(words, box, (if (wide) 17f else 15f) * k, ink, align = Align.RIGHT, face = headFace, glow = glow)
+            p.say(words)
+        } else snapshot?.dailyText(now)?.let {
+            p.sacred(it.verse, box, (if (wide) 20f else 17f) * k, ink, glow)
+            p.say(it.verse)
+        }
+        p.part("text", box)
     }
 }

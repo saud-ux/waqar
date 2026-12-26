@@ -5,11 +5,15 @@ import androidx.compose.runtime.snapshots.Snapshot
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.RecitersPanel
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.qibla.QiblaMath
 import com.saudux.waqar.waqar
 import java.time.Instant
 
-/** What a few widgets show beyond the snapshot (D238): the adhkar widget's own count and the recitation. */
-data class WidgetExtras(val adhkarCount: String = "", val listening: WidgetListening? = null) {
+/**
+ * What a few widgets show beyond the snapshot (D238): the adhkar widget's own count and the recitation. D260: the
+ * Qibla's bearing from true north for «القبلة» in a saved look, from the place the prayer times use; null without one.
+ */
+data class WidgetExtras(val adhkarCount: String = "", val listening: WidgetListening? = null, val qibla: Double? = null) {
     companion object {
         /** Read in the widget's composition, so a change of these draws the widget again. */
         fun read(context: Context, kind: WidgetKind): WidgetExtras {
@@ -17,6 +21,7 @@ data class WidgetExtras(val adhkarCount: String = "", val listening: WidgetListe
             return when (kind) {
                 WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM -> WidgetExtras(adhkarCount = app.prefs.widgetAdhkarCount.value)
                 WidgetKind.LISTENING, WidgetKind.LISTENING_SMALL -> WidgetExtras(listening = WidgetListening.of(context))
+                WidgetKind.QIBLA -> WidgetExtras(qibla = app.session.place?.point?.let(QiblaMath::bearing))
                 else -> WidgetExtras()
             }
         }

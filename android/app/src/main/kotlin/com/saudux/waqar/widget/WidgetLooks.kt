@@ -9,7 +9,8 @@ import com.saudux.waqar.waqar
 
 /**
  * D260: the looks chosen in «الويدجت», one per kind (both sizes of a kind, and the same widget placed twice, share
- * it), in Prefs "waqar.widget.styles.v1". Only the eight prayer widgets of phase 1 are drawn with theirs.
+ * it), in Prefs "waqar.widget.styles.v1". All 21 are drawn with theirs: the eight prayer widgets since phase 1,
+ * the other thirteen since phase 2.
  */
 internal object WidgetLooks {
     fun entry(kind: WidgetKind): WidgetEntry? = WidgetCatalog.ofKind(kind.name)

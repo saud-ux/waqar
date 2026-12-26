@@ -89,7 +89,7 @@ fun WidgetsScreen() {
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
                         for (entry in row) {
                             val kind = WidgetLooks.kind(entry) ?: continue
-                            WidgetCard(entry, if (entry.styled) saved[entry.id] else null, kind in placed, height, now, second, Modifier.weight(1f))
+                            WidgetCard(entry, saved[entry.id], kind in placed, height, now, second, Modifier.weight(1f))
                         }
                         if (row.size == 1 && row[0].size != WidgetSize.MEDIUM) Spacer(Modifier.weight(1f))
                     }

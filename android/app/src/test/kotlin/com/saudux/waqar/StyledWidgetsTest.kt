@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.WidgetAdhkarCount
 import com.saudux.waqar.core.WidgetCatalog
 import com.saudux.waqar.core.WidgetControl
 import com.saudux.waqar.core.WidgetDay
@@ -29,9 +29,12 @@ import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.more.WidgetEditorScreen
 import com.saudux.waqar.ui.more.WidgetsScreen
+import com.saudux.waqar.widget.KhatmaWidget
 import com.saudux.waqar.widget.PrayerTimesWidget
 import com.saudux.waqar.widget.WidgetEditActivity
+import com.saudux.waqar.widget.WidgetExtras
 import com.saudux.waqar.widget.WidgetKind
+import com.saudux.waqar.widget.WidgetListening
 import com.saudux.waqar.widget.WidgetLooks
 import com.saudux.waqar.widget.WidgetPicture
 import com.saudux.waqar.widget.drawWidget
@@ -48,7 +51,7 @@ import org.junit.Test
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 
-/** D260 «الويدجت»: the eight prayer widgets in their saved looks, the hub, the editor and «تعديل الويدجت». */
+/** D260 «الويدجت»: the 21 widgets in their saved looks, the hub, the editor and «تعديل الويدجت». */
 class StyledWidgetsTest : Shots() {
     private val riyadh = ZoneId.of("Asia/Riyadh")
     private val small = DpSize(158.dp, 158.dp)
@@ -62,7 +65,8 @@ class StyledWidgetsTest : Shots() {
         fun day(date: LocalDate) = WidgetDay(date.toString(), Prayer.entries.zip(listOf(LocalTime.of(4, 43), LocalTime.of(11, 38), LocalTime.of(14, 56),
             LocalTime.of(17, 21), LocalTime.of(18, 51))).associate { (p, t) -> p to date.at(t) }, date.at(LocalTime.of(6, 0)))
         val friday = LocalDate.of(2026, 10, 23)
-        saved.copy(days = listOf(day(friday), day(friday.plusDays(1))))
+        saved.copy(days = listOf(day(friday), day(friday.plusDays(1))), khatmaPages = 147,
+            dailyTexts = saved.dailyTexts.take(2).mapIndexed { i, t -> t.copy(localDay = friday.plusDays(i.toLong()).toString()) })
     }
     /** After Dhuhr: Fajr and Dhuhr have gone (they fade), Asr is coming at 2:56 (12 and 24 hours differ). */
     private val afternoon = LocalDate.of(2026, 10, 23).atTime(13, 10).atZone(riyadh).toInstant()
@@ -71,8 +75,19 @@ class StyledWidgetsTest : Shots() {
     private fun kind(entry: WidgetEntry) = WidgetLooks.kind(entry)!!
     private fun size(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> small; WidgetSize.MEDIUM -> medium; WidgetSize.LARGE -> large }
 
-    private fun draw(entry: WidgetEntry, look: WidgetLook?, dark: Boolean = false, now: Instant = afternoon, scale: Float = 1f): WidgetPicture =
-        drawWidget(app, kind(entry), snapshot, now, size(entry), dark, scale, look = look)
+    /** Maher reciting Yusuf, 500 of 1600 seconds in, and Riyadh's bearing to the Kaaba: each kind shows all it can. */
+    private val playing = WidgetListening("maher_almuaiqly", "ماهر المعيقلي", 12, "يوسف", true, true, 500.0, 1600.0,
+        listOf(18 to "الكهف", 36 to "يس", 67 to "الملك"), afternoon.toEpochMilli(), afternoon.plusSeconds(1100))
+    private fun extrasOf(kind: WidgetKind) = when (kind) {
+        WidgetKind.LISTENING, WidgetKind.LISTENING_SMALL -> WidgetExtras(listening = playing)
+        WidgetKind.QIBLA -> WidgetExtras(qibla = 244.0)
+        else -> WidgetExtras.read(app, kind)
+    }
+
+    private fun draw(
+        entry: WidgetEntry, look: WidgetLook?, dark: Boolean = false, now: Instant = afternoon, scale: Float = 1f, at: DpSize = size(entry),
+        extras: WidgetExtras = extrasOf(kind(entry)),
+    ): WidgetPicture = drawWidget(app, kind(entry), snapshot, now, at, dark, scale, extras = extras, look = look)
 
     private fun same(a: WidgetPicture, b: WidgetPicture) = a.bitmap.sameAs(b.bitmap) && a.times == b.times
 
@@ -82,19 +97,24 @@ class StyledWidgetsTest : Shots() {
     // Nothing saved draws exactly what was drawn before
 
     @Test fun aKindWithNothingSavedIsDrawnAsBefore() {
-        assertEquals(8, styled.size)
+        // Phase 2: all 21 are styled.
+        assertEquals(21, styled.size)
         assertEquals(WidgetKind.entries.size, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
-        // Another kind's look changes nothing for the others.
+        // Another kind's look changes nothing for the others: every one of them, at every size it has, in both looks,
+        // is the very picture drawn without the page.
         WidgetLooks.save(app, WidgetCatalog.of("times")!!, WidgetLook(WidgetStyle(bg = "solid")))
         for (entry in styled - WidgetCatalog.of("times")!!) for (dark in listOf(false, true)) {
             assertNull(entry.id, WidgetLooks.of(app, kind(entry)))
-            assertTrue(entry.id, same(draw(entry, null, dark), draw(entry, WidgetLooks.of(app, kind(entry)), dark)))
+            val sizes = listOfNotNull(size(entry), medium.takeIf { kind(entry).wide != null && size(entry) != medium })
+            for (at in sizes) assertTrue("${entry.id} $at", same(draw(entry, null, dark, at = at), draw(entry, WidgetLooks.of(app, kind(entry)), dark, at = at)))
         }
-        // The thirteen not styled yet keep their drawing whatever is saved for them.
+        // A look saved for one of the thirteen of phase 2 draws it styled now, and only it.
         val verse = WidgetCatalog.of("verse")!!
-        app.prefs.widgetStyles.value = WidgetStyles.with(app.prefs.widgetStyles.value, verse.id, WidgetLook(WidgetStyle(bg = "solid")))
-        assertNull(WidgetLooks.of(app, WidgetKind.DAILY_VERSE))
+        WidgetLooks.save(app, verse, WidgetLook(WidgetStyle(bg = "glass")))
+        assertEquals(WidgetLook(WidgetStyle(bg = "glass")), WidgetLooks.of(app, WidgetKind.DAILY_VERSE))
+        assertFalse(same(draw(verse, null), draw(verse, WidgetLooks.of(app, WidgetKind.DAILY_VERSE))))
         assertEquals(WidgetLook(WidgetStyle(bg = "solid")), WidgetLooks.of(app, WidgetKind.PRAYER_TIMES))
+        assertNull(WidgetLooks.of(app, WidgetKind.KHATMA))
     }
 
     @Test fun aDamagedSaveDrawsAsBefore() {
@@ -167,7 +187,7 @@ class StyledWidgetsTest : Shots() {
 
     // Pictures
 
-    @Test fun styleShotsOfTheEightInBothLooks() {
+    @Test fun styleShotsOfTheTwentyOneInBothLooks() {
         val looks = listOf(
             "default" to WidgetStyle(), "clear" to WidgetStyle().withBackground("clear"), "glass" to WidgetStyle(bg = "glass", op = 35, border = true),
             "night" to WidgetStyle(bg = "solid", solid = "#10161F", op = 100, acc = "#7FB8F0", radius = 20), "line" to WidgetStyle(bg = "clear", parts = "line"),
@@ -177,6 +197,43 @@ class StyledWidgetsTest : Shots() {
             val picture = draw(entry, WidgetLook(style), dark, scale = 2f)
             save(picture.bitmap, "build/shots/widgets/styled-${entry.id}-$name-${if (dark) "dark" else "light"}.png")
         }
+        // The medium size of «دعاء اليوم» and «من وقار» in the same look as their small one.
+        for (id in listOf("dua", "panel")) for ((name, style) in looks.take(3)) {
+            val picture = draw(WidgetCatalog.of(id)!!, WidgetLook(style), scale = 2f, at = medium)
+            save(picture.bitmap, "build/shots/widgets/styled-$id-medium-$name.png")
+        }
+    }
+
+    // What can be tapped keeps working
+
+    @Test fun theButtonsOfAStyledWidgetStillAct() {
+        fun actions(id: String, look: WidgetLook = WidgetLook()) = WidgetCatalog.of(id)!!.let { entry -> draw(entry, look).taps.map { it.action } }
+        // The counter counts and moves on the widget; hiding the arrows leaves the count.
+        val adhkar = WidgetCatalog.of("acount")!!
+        assertEquals(listOf("adhkar:count", "adhkar:move:-1", "adhkar:move:1"), actions("acount"))
+        assertEquals(listOf("adhkar:count"), actions("acount", WidgetLook().with("arrows", false)))
+        assertEquals(listOf("adhkar:move:-1", "adhkar:move:1"), actions("acount", WidgetLook().with("count", false)))
+        assertEquals(listOf("adhkar:count"), actions("acountm"))
+        // All five said: «كمّلها في وقار» opens them.
+        val done = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("morning/2026-10-23", listOf(0, 0, 0, 0, 0), 0)))
+        val finished = draw(adhkar, WidgetLook(), extras = done)
+        assertTrue(finished.description, "تقبّل الله" in finished.description)
+        assertEquals("waqar://adhkar/morning", finished.taps.single().link.url)
+        // The recitation plays and pauses, goes to the surah before and after, and plays a favourite.
+        val favourites = listOf(18, 36, 67).map { "listen:surah:$it" }
+        assertEquals(favourites + listOf("listen:toggle", "listen:surah:13", "listen:surah:11"), actions("listen"))
+        assertEquals(favourites, actions("listen", WidgetLook().with("controls", false)))
+        assertEquals(listOf("listen:toggle", "listen:surah:13", "listen:surah:11"), actions("listen", WidgetLook().with("fav", false)))
+        assertEquals(listOf("listen:toggle"), actions("listens"))
+        assertEquals(emptyList<String?>(), actions("listens", WidgetLook().with("play", false)))
+        // «شارك» hands the verse of the day to the phone's share sheet; it is off until it is turned on.
+        val verse = WidgetCatalog.of("verse")!!
+        assertTrue(draw(verse, WidgetLook()).taps.isEmpty())
+        val share = draw(verse, WidgetLook().with("share", true)).taps.single()
+        assertTrue(share.share!!.startsWith(snapshot.dailyTexts[0].verse))
+        // The others open their place with a tap anywhere, as before.
+        for (id in listOf("resume", "khatma", "adhkar", "dua", "hijri", "qibla", "panel")) assertEquals(id, emptyList<String?>(), actions(id))
+        assertEquals(listOf("waqar://quran/resume", "waqar://adhkar"), draw(WidgetCatalog.of("wird")!!, WidgetLook()).taps.map { it.link.url })
     }
 
     // The pages
@@ -255,11 +312,26 @@ class StyledWidgetsTest : Shots() {
         assertTrue(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]!!.content.values.all { it })
     }
 
-    @Test fun aWidgetNotStyledYetSaysSoon() {
+    @Test fun theThirteenOfPhaseTwoAreEditedToo() {
         shot("widget-editor-verse", Look.CHARCOAL) { WidgetEditorScreen("verse") }
-        compose.onNodeWithText("قريبًا").assertExists()
-        compose.onNodeWithText("سما الوقت").assertIsNotEnabled()
+        compose.onNodeWithText("قريبًا").assertDoesNotExist()
         assertEquals("", app.prefs.widgetStyles.value)
+        compose.onNodeWithText("زجاج").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals("glass", WidgetStyles.parse(app.prefs.widgetStyles.value)["verse"]?.style?.bg)
+        assertEquals("glass", WidgetLooks.of(app, WidgetKind.DAILY_VERSE)?.style?.bg)
+        compose.onNodeWithText("المحتوى").performClick()
+        again("widget-editor-verse-content")
+        compose.onNodeWithText("زر المشاركة").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(true, WidgetStyles.parse(app.prefs.widgetStyles.value)["verse"]?.content?.get("share"))
+    }
+
+    @Test fun theEditorOfTheCounterAndTheListening() {
+        shot("widget-editor-acount") { WidgetEditorScreen("acount") }
+        compose.onNodeWithText("المحتوى").performClick(); again("widget-editor-acount-content")
+        shot("widget-editor-listen-olive", Look.OLIVE) { WidgetEditorScreen("listen") }
+        compose.onNodeWithText("الألوان").performClick(); again("widget-editor-listen-olive-colours")
     }
 
     @Test fun theEditorInTheDarkLook() {
@@ -286,5 +358,11 @@ class StyledWidgetsTest : Shots() {
         assertEquals(MainActivity.ACTION_EDIT_WIDGET, started.action)
         assertEquals("times", started.getStringExtra(MainActivity.WIDGET))
         assertTrue(activity.isFinishing)
+        // Phase 2: the thirteen are reconfigurable too.
+        val khatma = 42
+        shadowOf(AppWidgetManager.getInstance(app)).addBoundWidget(khatma, AppWidgetProviderInfo().apply { provider = ComponentName(app, KhatmaWidget::class.java) })
+        val second = Robolectric.buildActivity(WidgetEditActivity::class.java, Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, khatma))
+            .create().get()
+        assertEquals("khatma", shadowOf(second).nextStartedActivity.getStringExtra(MainActivity.WIDGET))
     }
 }

@@ -30,8 +30,11 @@ import kotlin.math.ceil
 /** Digits that Android keeps running over the picture, in the widget's own dp. */
 data class LiveTime(val at: Instant, val countsDown: Boolean, val box: RectF, val size: Float, val color: Int, val align: Align)
 
-/** A part of the widget that opens its own place, or does [action] in the app without opening it (D238). */
-data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null)
+/**
+ * A part of the widget that opens its own place, or does [action] in the app without opening it (D238). D260: [share]
+ * is text the phone's share sheet offers instead («شارك» on «آية اليوم»).
+ */
+data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null, val share: String? = null)
 
 /** D260: where a part of a styled widget is, in the widget's own dp, for «اضغط أي جزء» in the editor and its tiles. */
 data class WidgetPartBox(val id: String, val box: RectF, val tappable: Boolean)
@@ -92,7 +95,7 @@ internal class WidgetPainter(
 
     /** What TalkBack reads; the running digits read themselves. */
     fun say(text: String?) { if (!text.isNullOrBlank()) words += text }
-    fun tap(link: DeepLink, label: String, box: RectF, action: String? = null) { taps += WidgetTap(link, label, box.inDp(), action) }
+    fun tap(link: DeepLink, label: String, box: RectF, action: String? = null, share: String? = null) { taps += WidgetTap(link, label, box.inDp(), action, share) }
     fun photo(key: String): Bitmap? = fonts.photo(key)
     /** D260: a styled widget's part, kept for the editor. */
     fun part(id: String, box: RectF, tappable: Boolean = true) { parts += WidgetPartBox(id, box.inDp(), tappable) }
@@ -195,20 +198,28 @@ internal class WidgetPainter(
         return if (bottom == null) y + built.height else y
     }
 
-    /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. */
-    fun sacred(text: String, box: RectF, size: Float, color: Int) {
-        var paint = paint(size, color, false, fonts.mushaf)
+    /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. D260: [glow] as in [line]. */
+    fun sacred(text: String, box: RectF, size: Float, color: Int, glow: Int? = null) {
+        fun of(at: Float) = paint(at, color, false, fonts.mushaf).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+        var paint = of(size)
         var built = layout(text, paint, box.width(), Align.CENTER, 4f)
         while (built.height > box.height() && paint.textSize > 5) {
-            paint = paint(paint.textSize * 0.96f, color, false, fonts.mushaf)
+            paint = of(paint.textSize * 0.96f)
             built = layout(text, paint, box.width(), Align.CENTER, 4f * paint.textSize / size)
         }
         upright(box.left, box.centerY() - built.height / 2f, built.width.toFloat()) { built.draw(canvas) }
     }
 
-    /** A whole dhikr in the app's face, centred and made smaller until all of it fits. It is never cut. */
-    fun fitted(text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f) {
-        fun built(at: Float) = layout(text, paint(at, color, bold, fonts.plex), box.width(), align, at * spacing - paint(at, color, bold, fonts.plex).fontSpacing)
+    /**
+     * A whole dhikr in the app's face, centred and made smaller until all of it fits. It is never cut. D260: a styled
+     * widget passes its own [face] and the colour of its [glow].
+     */
+    fun fitted(
+        text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f,
+        face: Typeface? = null, glow: Int? = null,
+    ) {
+        fun paintAt(at: Float) = paint(at, color, bold && face == null, face ?: fonts.plex).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+        fun built(at: Float) = layout(text, paintAt(at), box.width(), align, at * spacing - paintAt(at).fontSpacing)
         var at = size
         var shown = built(at)
         while (shown.height > box.height() && at > 6) { at *= 0.95f; shown = built(at) }

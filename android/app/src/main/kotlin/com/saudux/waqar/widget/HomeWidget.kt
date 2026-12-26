@@ -90,7 +90,8 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
         }
         picture.taps.forEach { tap ->
             Box(GlanceModifier.fillMaxSize().within(tap.box, size)) {
-                val action = tap.action?.let { actionRunCallback<WidgetAction>(actionParametersOf(WidgetAction.COMMAND to it)) } ?: open(context, tap.link)
+                val action = tap.share?.let { share(it) }
+                    ?: tap.action?.let { actionRunCallback<WidgetAction>(actionParametersOf(WidgetAction.COMMAND to it)) } ?: open(context, tap.link)
                 Box(GlanceModifier.fillMaxSize().clickable(action).semantics { contentDescription = tap.label }) {}
             }
         }
@@ -99,6 +100,11 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
 
 private fun GlanceModifier.within(box: RectF, size: DpSize) = absolutePadding(
     box.left.dp, box.top.dp, (size.width.value - box.right).coerceAtLeast(0f).dp, (size.height.value - box.bottom).coerceAtLeast(0f).dp,
+)
+
+/** D260: the phone's own share sheet with [text], as «شارك» on «آية اليوم». */
+private fun share(text: String) = actionStartActivity(
+    Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
 )
 
 private fun open(context: Context, link: DeepLink) =
@@ -145,7 +151,7 @@ internal fun drawWidget(
     }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
     val painter = WidgetPainter(faces, w, h, base, pixelsPerDp, radius)
-    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces).draw()
+    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
     return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive).draw()
 }
