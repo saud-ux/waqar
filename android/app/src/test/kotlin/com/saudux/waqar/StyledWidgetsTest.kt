@@ -327,9 +327,13 @@ class StyledWidgetsTest : Shots() {
         assertEquals(true, WidgetStyles.parse(app.prefs.widgetStyles.value)["verse"]?.content?.get("share"))
     }
 
-    @Test fun theEditorOfTheCounterAndTheListening() {
+    @Test fun theEditorOfTheCounter() {
         shot("widget-editor-acount") { WidgetEditorScreen("acount") }
         compose.onNodeWithText("المحتوى").performClick(); again("widget-editor-acount-content")
+    }
+
+    // A test can set its page once, so the listening widget has a test of its own.
+    @Test fun theEditorOfTheListening() {
         shot("widget-editor-listen-olive", Look.OLIVE) { WidgetEditorScreen("listen") }
         compose.onNodeWithText("الألوان").performClick(); again("widget-editor-listen-olive-colours")
     }
