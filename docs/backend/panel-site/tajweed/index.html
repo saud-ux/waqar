@@ -121,6 +121,11 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
 .sheet .btns .ok{color:var(--forest);border-color:#CFE0D3;background:#EEF5EF}
 .sheet .btns .save{flex:1.3;background:#B3261E;border-color:#B3261E;color:#fff}
 .sheet .btns .save:disabled{opacity:.45;cursor:default}
+.sheet .wide{display:block;width:100%;height:50px;margin-top:14px;border-radius:16px;border:1px solid #CFE0D3;background:#EEF5EF;color:var(--forest);font:700 15px Kufi,sans-serif}
+.sheet .rep{display:flex;align-items:center;gap:6px;margin:12px auto 0;border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px 10px}
+.sheet .rep svg{color:#B3261E}
+.sheet [hidden]{display:none!important}
+.sheet .btns .cancel{flex:1}
 .sheet .del{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline}
 @media print{.sheet,.shade{display:none}.bar,#flagbox,.toast{display:none}body{background:#fff}.hero{padding-bottom:30px}section,.card{break-inside:avoid-page;box-shadow:none}}
 
@@ -161,22 +166,22 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
  <div class="src">
   <div><b>نص المصحف</b>من مجمع الملك فهد، برواية حفص عن عاصم (<a href="https://qurancomplex.gov.sa/quran-dev/" target="_blank" rel="noopener">qurancomplex.gov.sa</a>). ما كُتب فيه ولا شيء باليد.</div>
   <div><b>الخط</b>خط حفص العثماني من المجمع.</div>
-  <div class="us"><b>ألوان التجويد</b>أُخذت من مصحف التجويد اللي ينشره المجمع، وقُورنت بمصدر ثاني، وما لُوّن شيء باليد.</div>
+  <div class="us"><b>ألوان التجويد</b>أُخذت من مصحف التجويد الذي ينشره المجمع، وقُورنت بمصدر ثانٍ، وما لُوّن شيء باليد.</div>
  </div></div>
 
 <div class="card">
   <h2>الألوان</h2>
   <table><tr><td><span class="sw" style="background:#8E1616"></span><span class="sw2" style="background:#8E1616"></span></td><td><b>مد لازم</b> <code>L</code></td><td>٦ حركات</td><td>حرف مدّ بعده حرف مشدّد أو ساكن، يُمدّ ست حركات.</td><td class="num">١٤٨</td></tr>
-<tr><td><span class="sw" style="background:#D7262C"></span><span class="sw2" style="background:#D7262C"></span></td><td><b>مد ٤ أو ٥ حركات</b> <code>W</code></td><td>٤ أو ٥ حركات</td><td>حرف مدّ بعده همزة، في نفس الكلمة أو في الكلمة اللي بعدها.</td><td class="num">٥١٦٩</td></tr>
-<tr><td><span class="sw" style="background:#EB7A12"></span><span class="sw2" style="background:#EB7A12"></span></td><td><b>مد عارض للسكون</b> <code>J</code></td><td>٢ أو ٤ أو ٦</td><td>حرف مدّ بعده حرف تسكّنه لأنك وقفت عليه في آخر الآية.</td><td class="num">٤٥٤٣</td></tr>
+<tr><td><span class="sw" style="background:#D7262C"></span><span class="sw2" style="background:#D7262C"></span></td><td><b>مد ٤ أو ٥ حركات</b> <code>W</code></td><td>٤ أو ٥ حركات</td><td>حرف مدّ بعده همزة، في الكلمة نفسها أو في الكلمة التي بعدها.</td><td class="num">٥١٦٩</td></tr>
+<tr><td><span class="sw" style="background:#EB7A12"></span><span class="sw2" style="background:#EB7A12"></span></td><td><b>مد عارض للسكون</b> <code>J</code></td><td>٢ أو ٤ أو ٦</td><td>حرف مدّ بعده حرف يُسكَّن للوقف عليه في آخر الآية.</td><td class="num">٤٥٤٣</td></tr>
 <tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#14964A"></span></td><td><b>غنّة</b> <code>n</code></td><td>حركتان</td><td>النون أو الميم المشدّدة، تُنطق بصوت من الأنف.</td><td class="num">٧٣٤٢</td></tr>
 <tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#00838F"></span></td><td><b>إخفاء</b> <code>k</code></td><td>حركتان</td><td>نون ساكنة أو تنوين قبل حرف من حروف الإخفاء، تُنطق بين الإظهار والإدغام مع غنّة.</td><td class="num">٥٢٩٣</td></tr>
-<tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#6A3FB5"></span></td><td><b>إدغام بغنّة</b> <code>d</code></td><td>حركتان</td><td>نون ساكنة أو تنوين بعدها حرف من «ينمو»، تدخل فيه مع غنّة.</td><td class="num">٣٩١٦</td></tr>
+<tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#6A3FB5"></span></td><td><b>إدغام بغنّة</b> <code>d</code></td><td>حركتان</td><td>نون ساكنة أو تنوين بعدها حرف من «ينمو»، تُدغم فيه مع غنّة.</td><td class="num">٣٩١٦</td></tr>
 <tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#C2185B"></span></td><td><b>إقلاب</b> <code>b</code></td><td>حركتان</td><td>نون ساكنة أو تنوين بعدها باء، تنقلب ميمًا مع غنّة.</td><td class="num">٥٥٧</td></tr>
-<tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#7CB342"></span></td><td><b>إخفاء شفوي</b> <code>m</code></td><td>حركتان</td><td>ميم ساكنة بعدها باء، تُخفى مع غنّة.</td><td class="num">٤٩٦</td></tr><tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#7CB342"></span></td><td><b>إدغام شفوي</b> <code>S</code></td><td>حركتان</td><td>ميم ساكنة بعدها ميم، تدخل فيها مع غنّة.</td><td class="num">١٦٥٧</td></tr>
+<tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#7CB342"></span></td><td><b>إخفاء شفوي</b> <code>m</code></td><td>حركتان</td><td>ميم ساكنة بعدها باء، تُخفى مع غنّة.</td><td class="num">٤٩٦</td></tr><tr><td><span class="sw" style="background:#14964A"></span><span class="sw2" style="background:#7CB342"></span></td><td><b>إدغام شفوي</b> <code>S</code></td><td>حركتان</td><td>ميم ساكنة بعدها ميم، تُدغم فيها مع غنّة.</td><td class="num">١٦٥٧</td></tr>
 <tr><td><span class="sw" style="background:#1B9AD8"></span><span class="sw2" style="background:#1B9AD8"></span></td><td><b>قلقلة</b> <code>q</code></td><td>نبرة خفيفة</td><td>حرف من «قطب جد» ساكن، يُنطق بنبرة خفيفة.</td><td class="num">٣٨٣٤</td></tr>
 
-<tr><td><span class="sw" style="background:#A2A6AA"></span><span class="sw2" style="background:#8D6E63"></span></td><td><b>إدغام بلا غنّة</b> <code>x</code></td><td>يدخل في اللي بعده</td><td>نون ساكنة أو تنوين بعدها لام أو راء، تدخل فيها بلا غنّة.</td><td class="num">٨٨٧</td></tr>
+<tr><td><span class="sw" style="background:#A2A6AA"></span><span class="sw2" style="background:#8D6E63"></span></td><td><b>إدغام بلا غنّة</b> <code>x</code></td><td>يُدغم فيما بعده</td><td>نون ساكنة أو تنوين بعدها لام أو راء، تُدغم فيها بلا غنّة.</td><td class="num">٨٨٧</td></tr>
 <tr><td><span class="sw" style="background:#A2A6AA"></span><span class="sw2" style="background:#A2A6AA"></span></td><td><b>لا يُنطق</b> <code>g</code></td><td>عند الوصل</td><td>يُكتب ولا يُقرأ عند وصل الكلام.</td><td class="num">٢٣٠٣٢</td></tr></table>
   <p class="hint">العدد في آخر كل سطر: عدد الحروف الملوّنة بهذا الحكم في المصحف كله.</p>
 </div>
@@ -233,15 +238,19 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
     var note=st[k]?st[k].note||'':'';
     SB.innerHTML='<div class="grab"></div><button class="x" aria-label="إغلاق">✕</button><div class="where">'+esc(document.querySelector('#a'+p[0]+'-'+p[1])?('الآية '+ar(p[0])+':'+ar(p[1])+' · الكلمة '+ar(p[2])):'')+'</div>'+
       '<div class="big">'+w.innerHTML+'</div>'+
-      (parts?'<div class="parts">'+parts+'</div>':'<div class="none">هذي الكلمة ما فيها حرف ملوّن.</div>')+
-      '<label class="t" for="fix">إذا فيه غلط، وش الصح؟</label><textarea id="fix" placeholder="مثلًا: النون هنا إظهار مو إخفاء، أو: الراء مرققة"></textarea>'+
-      '<div class="btns"><button class="ok">الحكم صح</button><button class="save" disabled>احفظ التصحيح</button></div>'+(st[k]?'<button class="del">شيل ملاحظتي على هذي الكلمة</button>':'');
-    var ta=SB.querySelector('#fix'),sv=SB.querySelector('.save');ta.value=note;sv.disabled=!note.trim();
+      (parts?'<div class="parts">'+parts+'</div>':'<div class="none">هذه الكلمة ليس فيها حرف ملوّن.</div>')+
+      '<button class="ok wide">الحكم صحيح</button>'+
+      '<button class="rep"'+(note?' hidden':'')+'><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>الإبلاغ عن خطأ</button>'+
+      '<div class="repbox"'+(note?'':' hidden')+'><label class="t" for="fix">ما الخطأ؟ وما الصواب؟</label><textarea id="fix" placeholder="مثال: النون هنا إظهار لا إخفاء"></textarea>'+
+      '<div class="btns"><button class="cancel">إلغاء</button><button class="save" disabled>حفظ البلاغ</button></div>'+(st[k]?'<button class="del">حذف ملاحظتي على هذه الكلمة</button>':'')+'</div>';
+    var ta=SB.querySelector('#fix'),sv=SB.querySelector('.save'),rp=SB.querySelector('.rep'),rb=SB.querySelector('.repbox');ta.value=note;sv.disabled=!note.trim();
+    rp.onclick=function(){rp.hidden=true;rb.hidden=false;ta.focus()};
+    SB.querySelector('.cancel').onclick=function(){if(st[k]){closeSheet()}else{ta.value='';sv.disabled=true;rb.hidden=true;rp.hidden=false}};
     ta.addEventListener('input',function(){sv.disabled=!ta.value.trim()});
     SB.querySelector('.x').onclick=closeSheet;
-    SB.querySelector('.ok').onclick=function(){if(st[k]){delete st[k];w.classList.remove('flag');save();draw()}closeSheet();toast('تمام، الحكم صح')};
-    sv.onclick=function(){st[k]={note:ta.value.trim()};w.classList.add('flag');save();draw();closeSheet();toast('حفظت التصحيح على «'+w.textContent+'»')};
-    var dl=SB.querySelector('.del');if(dl)dl.onclick=function(){delete st[k];w.classList.remove('flag');save();draw();closeSheet();toast('شلت الملاحظة')};
+    SB.querySelector('.ok').onclick=function(){if(st[k]){delete st[k];w.classList.remove('flag');save();draw()}closeSheet();toast('شكرًا، الحكم صحيح')};
+    sv.onclick=function(){st[k]={note:ta.value.trim()};w.classList.add('flag');save();draw();closeSheet();toast('حُفظ البلاغ على «'+w.textContent+'»')};
+    var dl=SB.querySelector('.del');if(dl)dl.onclick=function(){delete st[k];w.classList.remove('flag');save();draw();closeSheet();toast('حُذفت الملاحظة')};
     SH.classList.add('show');SB.classList.add('show');
   }
   draw();
@@ -306,21 +315,21 @@ var bs=d.querySelectorAll('button');bs[0].onclick=function(){set(z-.1)};bs[1].on
   btn.addEventListener('click',function(){
     var ls=notes(),name=localStorage.getItem('waqar-tajweed-name')||'';
     S.innerHTML='<div class="grab"></div><button class="x" aria-label="إغلاق">✕</button><div class="sendbox"><h2 style="margin:4px 0 4px">إرسال المراجعة</h2>'+
-      '<p class="hint">'+(ls.length?'معك '+ar(ls.length)+' ملاحظة، توصل لصاحب التطبيق مباشرة.':'ما علّمت على أي كلمة. إذا الألوان كلها صحيحة، أرسل اعتمادك.')+'</p>'+
+      '<p class="hint">'+(ls.length?'معك '+ar(ls.length)+' ملاحظة، تصل إلى صاحب التطبيق مباشرة.':'لم تعلّم على أي كلمة. إن كانت الألوان كلها صحيحة، فأرسل اعتمادك.')+'</p>'+
       '<label class="t" for="snm" style="display:block;margin-top:12px;font:700 14px Kufi,sans-serif;color:var(--forest)">اسمك الكريم</label><input id="snm" autocomplete="name">'+
       '<label class="t" for="sgn" style="display:block;margin-top:12px;font:700 14px Kufi,sans-serif;color:var(--forest)">كلمة أخيرة (اختياري)</label><textarea id="sgn" style="width:100%;min-height:70px;font:inherit;border:1px solid var(--line);border-radius:14px;padding:10px 12px"></textarea>'+
       '<button class="go">'+(ls.length?'أرسل الملاحظات':'أعتمد الألوان وأرسل')+'</button></div>';
     var nm=S.querySelector('#snm'),gn=S.querySelector('#sgn'),go=S.querySelector('.go');nm.value=name;
     S.querySelector('.x').onclick=close;
     go.onclick=function(){var n=nm.value.trim();if(!n){nm.focus();return}
-      localStorage.setItem('waqar-tajweed-name',n);go.disabled=true;go.textContent='يرسل…';
+      localStorage.setItem('waqar-tajweed-name',n);go.disabled=true;go.textContent='جارٍ الإرسال…';
       var head='[مراجعة التجويد] من '+n,msgs=ls.length?chunks(head+' — '+ar(ls.length)+' ملاحظة:',ls):[head+': الألوان صحيحة، أعتمدها.'];
       if(gn.value.trim())msgs.push((head+' — كلمة أخيرة: '+gn.value.trim()).slice(0,1990));
       msgs.reduce(function(p,m){return p.then(function(){return post(ls.length?'problem':'suggestion',m)})},Promise.resolve()).then(function(){
-        S.querySelector('.sendbox').innerHTML='<div class="done"><div style="font-size:40px">✓</div><b>جزاك الله خيرًا</b><p class="hint">وصلت مراجعتك لصاحب التطبيق.</p></div>';
-      },function(){go.disabled=false;go.textContent='ما وصلت، جرّب مرة ثانية';
+        S.querySelector('.sendbox').innerHTML='<div class="done"><div style="font-size:40px">✓</div><b>جزاك الله خيرًا</b><p class="hint">وصلت مراجعتك إلى صاحب التطبيق.</p></div>';
+      },function(){go.disabled=false;go.textContent='لم تصل، حاول مرة أخرى';
         var t=document.createElement('textarea');t.readOnly=true;t.style.cssText='width:100%;min-height:110px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px';
-        t.value=msgs.join('\n\n');S.querySelector('.sendbox').appendChild(t);var h=document.createElement('p');h.className='hint';h.textContent='أو انسخ الملاحظات من هنا وأرسلها برسالة:';t.before(h)})};
+        t.value=msgs.join('\n\n');S.querySelector('.sendbox').appendChild(t);var h=document.createElement('p');h.className='hint';h.textContent='أو انسخ الملاحظات من هنا وأرسلها في رسالة:';t.before(h)})};
     SH.classList.add('show');S.classList.add('show')});
 })();
 </script></body>
