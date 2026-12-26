@@ -125,6 +125,7 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
 .sheet .rep{display:flex;align-items:center;gap:6px;margin:12px auto 0;border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px 10px}
 .sheet .rep svg{color:#B3261E}
 .sheet [hidden]{display:none!important}
+.nolig{font-variant-ligatures:none}
 .sheet .btns .cancel{flex:1}
 .sheet .del{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline}
 @media print{.sheet,.shade{display:none}.bar,#flagbox,.toast{display:none}body{background:#fff}.hero{padding-bottom:30px}section,.card{break-inside:avoid-page;box-shadow:none}}
@@ -237,7 +238,7 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
     var parts=[].map.call(w.querySelectorAll('.r'),function(r){var n=r.title,i=TIPS[n]||{};return '<div class="part"><i style="background:'+getComputedStyle(r).color+'"></i><span class="l '+r.className.replace('r ','')+'">'+esc(r.textContent)+'</span><div><b>'+esc(n)+'</b><small>'+esc((i.count?i.count+' · ':'')+(i.tip||''))+'</small></div></div>'}).join('');
     var note=st[k]?st[k].note||'':'';
     SB.innerHTML='<div class="grab"></div><button class="x" aria-label="إغلاق">✕</button><div class="where">'+esc(document.querySelector('#a'+p[0]+'-'+p[1])?('الآية '+ar(p[0])+':'+ar(p[1])+' · الكلمة '+ar(p[2])):'')+'</div>'+
-      '<div class="big">'+w.innerHTML+'</div>'+
+      '<div class="big'+(w.classList.contains('nolig')?' nolig':'')+'">'+w.innerHTML+'</div>'+
       (parts?'<div class="parts">'+parts+'</div>':'<div class="none">هذه الكلمة ليس فيها حرف ملوّن.</div>')+
       '<button class="ok wide">الحكم صحيح</button>'+
       '<button class="rep"'+(note?' hidden':'')+'><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>الإبلاغ عن خطأ</button>'+
@@ -253,6 +254,9 @@ ol li b{font:700 14.5px Kufi,sans-serif;color:var(--forest)}
     var dl=SB.querySelector('.del');if(dl)dl.onclick=function(){delete st[k];w.classList.remove('flag');save();draw();closeSheet();toast('حُذفت الملاحظة')};
     SH.classList.add('show');SB.classList.add('show');
   }
+  // A colour inside the ligature of the Name of Allah would paint the whole word: such words are drawn without
+  // that ligature, so only the letters the rule covers take its colour.
+  [].forEach.call(document.querySelectorAll('.w'),function(w){if(!w.querySelector('.r'))return;var t=w.textContent.replace(/[^\u0621-\u064A\u0671]/g,'');if(t.indexOf('لله')>=0&&!/ل[اأإآ]/.test(t))w.classList.add('nolig')});
   draw();
   document.querySelectorAll('input[name=mode]').forEach(function(r){r.addEventListener('change',function(){document.body.className=r.value})});
   document.getElementById('copy').addEventListener('click',function(){var ks=Object.keys(st).filter(function(k){return words[k]}).sort(order);
