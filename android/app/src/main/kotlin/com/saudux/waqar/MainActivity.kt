@@ -16,6 +16,7 @@ import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.WidgetCatalog
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.data.LiveUpdates
 import com.saudux.waqar.data.RemoteConfig
@@ -86,6 +87,10 @@ class MainActivity : ComponentActivity() {
             ACTION_MY_FEEDBACK -> router.open(WaqarTab.MORE, Screen.MyFeedback)
             // The next prayer on the lock screen (D235).
             ACTION_OPEN_HOME -> router.open(WaqarTab.HOME)
+            // D260: «تعديل الويدجت» from the Home Screen opens that widget's editor, over «الويدجت».
+            ACTION_EDIT_WIDGET -> intent.getStringExtra(WIDGET)?.takeIf { WidgetCatalog.of(it) != null }?.let {
+                router.open(WaqarTab.MORE, Screen.Widgets, Screen.WidgetEditor(it))
+            }
             else -> intent.dataString?.let(DeepLink::parse)?.let { router.open(it, waqar.session.readingPosition) }
         }
     }
@@ -96,5 +101,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_KAHF = "com.saudux.waqar.OPEN_KAHF"
         const val ACTION_MY_FEEDBACK = "com.saudux.waqar.MY_FEEDBACK"
         const val ACTION_OPEN_HOME = "com.saudux.waqar.OPEN_HOME"
+        const val ACTION_EDIT_WIDGET = "com.saudux.waqar.EDIT_WIDGET"
+        /** The widget's id in «الويدجت» (`WidgetCatalog`). */
+        const val WIDGET = "widget"
     }
 }

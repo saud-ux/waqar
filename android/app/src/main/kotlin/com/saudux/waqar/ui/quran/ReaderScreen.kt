@@ -38,9 +38,13 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.outlined.ArrowCircleDown
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Search
@@ -50,6 +54,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -90,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.MushafSheet
+import com.saudux.waqar.core.PrintedMushaf
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.ReaderMushaf
 import com.saudux.waqar.core.Reciter
@@ -97,6 +103,7 @@ import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.MushafFonts
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -132,8 +139,9 @@ private class Reading(at: Leaf, focus: VerseKey?) {
 
 /**
  * The mushaf, page by page, from the official KFGQPC Hafs text (D53, D123, D212). The whole page is on the screen and
- * the controls come with a tap. Tap a page's edge or pull it: the next page comes from the left. Lines follow the
- * screen, so it is not a copy of the printed Madinah page.
+ * the controls come with a tap. Tap a page's edge or pull it: the next page comes from the left. In «مصحف بخط متغيّر»
+ * the lines follow the screen. In «مصحف المدينة» (D261) a page is the 1421H print's fifteen lines once its font is on
+ * the phone, and until then the Hafs page as before.
  */
 @Composable
 fun ReaderScreen(page: Int, focus: VerseKey?, isTabHome: Boolean) {
@@ -172,9 +180,14 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     val mushaf = ReaderMushaf.of(app.prefs.readerMushaf.value)
     val scale = mushaf.scale(fontScale, phoneScale)
     val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
+    // D261: «مصحف المدينة» is the 1421H print wherever a page has its font; the other mushaf never uses it.
+    val print = remember(mushaf) { app.library.printed?.takeIf { mushaf == ReaderMushaf.MADINAH }?.let { PrintedSource(it, app.mushafFonts) } }
     // A leaf is a page and a word on it, so the same words stay in view when the size or the mushaf changes.
-    val pages = remember(width, height, scale) { MushafPages(quran, ink, width, height, scale) }
+    val pages = remember(width, height, scale, print) { MushafPages(quran, ink, width, height, scale, print) }
     val page = state.at.page
+    LaunchedEffect(page, print) { print?.fonts?.want(page) }
+    /** A quiet word while the open page's font is on its way; a failure says nothing, and the Hafs page stays. */
+    val fetchesFont = print != null && page in print.fonts.loading && pages.printInk(page) == null
     val verses = remember(page) { quran.page(page) }
     var actionVerse by remember { mutableStateOf<Verse?>(null) }
     /** Where the verse was touched, in dp: its tools come out around it. */
@@ -326,7 +339,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, colours = ReaderInk.current, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
                 // HOOK: the tajweed colours go over the page here; nothing is drawn yet.
                 if (tajweedShows) TajweedLayer(leaf)
-                PageHead(quran, leaf.page, Modifier.then(if (areControlsShown) Modifier.clearAndSetSemantics {} else Modifier.clickable(
+                PageHead(quran, leaf.page, fetchesFont && isCurrent, Modifier.then(if (areControlsShown) Modifier.clearAndSetSemantics {} else Modifier.clickable(
                     remember { MutableInteractionSource() }, indication = null, onClickLabel = tr("يُظهر الأدوات")) { tap(null, Offset.Zero) }))
             }
         }
@@ -348,7 +361,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 Scrubber(page) { go(Leaf(it)) }
             }
             AnimatedVisibility(areControlsShown, Modifier.padding(top = 10.dp), enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))) {
-                Capsule(session.isKhatmaConfirmed(page), mushaf, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
+                Capsule(session.isKhatmaConfirmed(page), mushaf, print?.fonts, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
                     onSearch = { router.push(Screen.QuranSearch) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
             }
         }
@@ -369,7 +382,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
 
 /** The line above the page: the surah and the juz, as in a printed mushaf. A tap on it shows the controls. */
 @Composable
-private fun PageHead(quran: QuranStore, page: Int, modifier: Modifier) {
+private fun PageHead(quran: QuranStore, page: Int, fetchesFont: Boolean, modifier: Modifier) {
     val names = remember(page) { quran.namesOn(quran.page(page)) }
     val colours = ReaderInk.current
     Row(
@@ -377,6 +390,7 @@ private fun PageHead(quran: QuranStore, page: Int, modifier: Modifier) {
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         FittedText(names.joinToString(" · "), surahNameStyle(15f), colours.accent, Modifier.weight(1f).clearAndSetSemantics {})
+        if (fetchesFont) FittedText(tr("يُنزّل خط الصفحة…"), Type.caption2, colours.muted, Modifier.clearAndSetSemantics {})
         FittedText(tr("الجزء {}", quran.juzForPage(page)), Type.footnote.semibold(), colours.muted, Modifier.clearAndSetSemantics {})
     }
 }
@@ -423,10 +437,13 @@ private fun Bar(
     }
 }
 
-/** Listen, «أتممت», and «⋯» for search, the mushaf and, in the adjustable one, the text size (D123, D253). */
+/**
+ * Listen, «أتممت», and «⋯» for search, the mushaf and, in the adjustable one, the text size (D123, D253); in the
+ * Madinah one, [fonts] downloads or deletes the whole print (D261).
+ */
 @Composable
 private fun Capsule(
-    isConfirmed: Boolean, mushaf: ReaderMushaf, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit,
+    isConfirmed: Boolean, mushaf: ReaderMushaf, fonts: MushafFonts?, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit,
     onSearch: () -> Unit, onMushaf: (ReaderMushaf) -> Unit, onSize: (Float) -> Unit,
 ) {
     val colours = ReaderInk.current
@@ -455,7 +472,10 @@ private fun Capsule(
                     Modifier.testTag("reader-mushaf-${choice.key}").semantics { if (choice == mushaf) stateDescription = tr("محدد") },
                     leadingIcon = { if (choice == mushaf) Icon(Icons.Rounded.Check, null, tint = forest) })
                 // D253: the Madinah mushaf has one size, so it has no sizes to choose from.
-                if (mushaf != ReaderMushaf.ADJUSTABLE) return@DropdownMenu
+                if (mushaf != ReaderMushaf.ADJUSTABLE) {
+                    if (fonts != null) { HorizontalDivider(color = colours.edge); WholePrint(fonts) }
+                    return@DropdownMenu
+                }
                 HorizontalDivider(color = colours.edge)
                 Text(tr("حجم الخط"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = colours.muted)
                 for ((title, scale) in sizes) DropdownMenuItem({ Text(title, style = Type.body, color = colours.title) }, { onMenu(false); onSize(scale) },
@@ -463,6 +483,33 @@ private fun Capsule(
                     leadingIcon = { if (scale == fontScale) Icon(Icons.Rounded.Check, null, tint = forest) })
             }
         }
+    }
+}
+
+/** D261: the whole print on the phone at once, with its progress and a way to stop; then a way to free the room. */
+@Composable
+private fun WholePrint(fonts: MushafFonts) {
+    val colours = ReaderInk.current
+    val forest = colours.accent
+    val whole = fonts.whole
+    val megabytes = LocalContext.current.waqar.library.printFonts?.totalBytes?.let { (it / 1_000_000).toInt() } ?: 208
+    when {
+        whole != null -> {
+            Column(Modifier.widthIn(min = 200.dp).padding(horizontal = 16.dp, vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("تنزّل {} من {}", whole, PrintedMushaf.PAGES), style = Type.footnote, color = colours.title)
+                LinearProgressIndicator({ whole / PrintedMushaf.PAGES.toFloat() }, Modifier.fillMaxWidth(), color = colours.gold, trackColor = colours.track)
+            }
+            DropdownMenuItem({ Text(tr("إلغاء"), style = Type.body, color = colours.title) }, { fonts.cancelAll() }, leadingIcon = { Icon(Icons.Rounded.Close, null, tint = forest) })
+        }
+        fonts.isComplete -> {
+            Row(Modifier.widthIn(min = 200.dp).heightIn(min = 48.dp).padding(horizontal = 12.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Icon(Icons.Rounded.CheckCircle, null, tint = forest)
+                Text(tr("المصحف كامل على الجوال"), style = Type.body, color = colours.title)
+            }
+            DropdownMenuItem({ Text(tr("حذف الخطوط"), style = Type.body, color = colours.title) }, { fonts.deleteAll() }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null, tint = forest) })
+        }
+        else -> DropdownMenuItem({ Text(tr("تنزيل المصحف كاملًا ({} م.ب)", megabytes), style = Type.body, color = colours.title) }, { fonts.downloadAll() },
+            Modifier.testTag("reader-print-download"), leadingIcon = { Icon(Icons.Outlined.ArrowCircleDown, null, tint = forest) })
     }
 }
 

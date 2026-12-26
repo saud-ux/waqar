@@ -7,6 +7,7 @@ import com.saudux.waqar.core.Language
 import com.saudux.waqar.data.AdhanSounds
 import com.saudux.waqar.data.Languages
 import com.saudux.waqar.data.Library
+import com.saudux.waqar.data.MushafFonts
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
@@ -21,6 +22,8 @@ class WaqarApp : Application() {
     val library by lazy { Library(this) }
     val session by lazy { WaqarSession(this, prefs, library) }
     val listening by lazy { Listening(this, prefs, library) }
+    /** D261: the 1421H print's page fonts, downloaded as the pages are read. */
+    val mushafFonts by lazy { MushafFonts(this, library) }
 
     /** Kept here so a rotation or a change of theme does not close the open pages. */
     val router by lazy { Router() }

@@ -1,0 +1,454 @@
+package com.saudux.waqar.ui.more
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.WidgetCatalog
+import com.saudux.waqar.core.WidgetControl
+import com.saudux.waqar.core.WidgetEntry
+import com.saudux.waqar.core.WidgetLook
+import com.saudux.waqar.core.WidgetPart
+import com.saudux.waqar.core.WidgetSize
+import com.saudux.waqar.core.WidgetStyle
+import com.saudux.waqar.core.UndoHistory
+import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.Horizon
+import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.WaqarFonts
+import com.saudux.waqar.ui.WaqarPage
+import com.saudux.waqar.ui.WaqarTopBar
+import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.rightwards
+import com.saudux.waqar.ui.semibold
+import com.saudux.waqar.widget.WidgetKind
+import com.saudux.waqar.widget.WidgetLooks
+import com.saudux.waqar.widget.WidgetPicture
+import kotlin.math.abs
+import kotlin.math.sign
+
+/**
+ * D260: the approved editor («تصاميم الاختيار», approved-widget-editor SPEC): the widget pinned at the top in its
+ * real drawing, «تراجع» under it, and four tabs. Every change is kept at once (no «حفظ»); a whole drag counts once.
+ * A tap on a part of the picture hides it. The 13 widgets phase 1 does not style yet show their controls dimmed,
+ * with «قريبًا».
+ */
+@Composable
+fun WidgetEditorScreen(id: String) {
+    val entry = WidgetCatalog.of(id)
+    val kind = entry?.let { WidgetLooks.kind(it) }
+    if (entry == null || kind == null) { WaqarPage(tr("الويدجت"), background = Horizon.page) {}; return }
+    val context = LocalContext.current
+    val view = LocalView.current
+    val styled = entry.styled
+    // What was saved when the editor opened. Each step of «تراجع» remembers whether a look was saved then, so going
+    // back to a step with nothing saved (the editor's opening, or after «رجّع الشكل الأصلي») draws the widget as before.
+    val opened = remember(id) { WidgetLooks.saved(context)[id] }
+    val history = remember(id) { UndoHistory<KeptLook>().also { it.reset(KeptLook(opened ?: WidgetLook(), opened != null)) } }
+    var look by remember(id) { mutableStateOf(opened ?: WidgetLook()) }
+    // This kind has a saved look, so it is drawn styled: «رجّع الشكل الأصلي» is offered.
+    var saved by remember(id) { mutableStateOf(opened != null) }
+    // The look a finger is dragging to; kept when the finger lifts.
+    var dragging by remember(id) { mutableStateOf<WidgetLook?>(null) }
+    var canUndo by remember(id) { mutableStateOf(false) }
+    var tab by remember(id) { mutableIntStateOf(0) }
+    val toast = remember { EditorToast() }
+
+    fun keep(next: WidgetLook) {
+        dragging = null
+        if (!styled || next == look) return
+        look = next
+        WidgetLooks.save(context, entry, next)
+        saved = true
+        history.record(KeptLook(next, true))
+        canUndo = history.canUndo
+    }
+    fun undo() {
+        val back = history.undo() ?: return
+        dragging = null
+        look = back.look
+        saved = back.saved
+        canUndo = history.canUndo
+        if (back.saved) WidgetLooks.save(context, entry, back.look) else WidgetLooks.forget(context, entry)
+        view.tick()
+        toast.show(tr("رجّعت آخر تغيير"))
+    }
+    // «رجّع الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the defaults,
+    // and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
+    fun restoreOriginal() {
+        if (!styled || !saved) return
+        dragging = null
+        WidgetLooks.forget(context, entry)
+        look = WidgetLook()
+        saved = false
+        history.record(KeptLook(look, false))
+        canUndo = history.canUndo
+        view.tick()
+        toast.show(tr("رجعت الويدجت لشكلها الأصلي"))
+    }
+
+    val shown = dragging ?: look
+    Box(Modifier.fillMaxSize().background(Horizon.page)) {
+        Column(Modifier.fillMaxSize()) {
+            WaqarTopBar(entry.name, tint = Horizon.ink)
+            Preview(entry, kind, if (styled) shown else null) { part ->
+                keep(look.with(part.id, false))
+                view.tick()
+                toast.show(tr("شلت «{}» · ترجّعه من «المحتوى»", part.label))
+            }
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp).padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                if (styled) Text(tr("اضغط أي جزء في الويدجت يختفي، وترجّعه من «المحتوى»."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
+                else Text(tr("قريبًا"), Modifier.weight(1f), style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi), color = Horizon.accent)
+                AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
+                    Row(
+                        Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(RoundedCornerShape(13.dp)).background(WidgetEditorColors.undo)
+                            .clickable(role = Role.Button) { undo() }.padding(horizontal = 12.dp),
+                        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(16.dp), tint = Horizon.accent)
+                        Text(tr("تراجع"), style = Type.footnote.bold(), color = Horizon.accent)
+                    }
+                }
+            }
+            val titles = listOf(tr("الشكل"), tr("الألوان"), tr("الخط والأرقام"), tr("المحتوى"))
+            val swiped = remember { BooleanArray(1) }
+            val swipe = with(LocalDensity.current) { 45.dp.toPx() }
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    // «تبويبات تنسحب»: a sideways swipe over a pane opens the next or the one before, once a swipe.
+                    .sideways(Unit, onMove = { _, dx ->
+                        if (!swiped[0] && abs(dx) > swipe) {
+                            swiped[0] = true
+                            val next = (tab + sign(dx).toInt() * rightwards).coerceIn(0, titles.lastIndex)
+                            if (next != tab) { view.tick(); tab = next }
+                        }
+                    }, onEnd = { swiped[0] = false }),
+            ) {
+                EditorTabs(titles, tab) { tab = it }
+                AnimatedContent(
+                    tab, label = "pane",
+                    transitionSpec = {
+                        val side = if (targetState > initialState) -1 else 1
+                        if (motionAllowed) (fadeIn(tween(260)) + slideInHorizontally(tween(260)) { side * it / 28 }) togetherWith fadeOut(tween(120))
+                        else EnterTransition.None togetherWith ExitTransition.None
+                    },
+                ) { pane ->
+                    Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val editor = Editor(entry, kind, look, shown, styled, ::keep) { dragging = it }
+                        when (pane) {
+                            0 -> editor.ShapePane()
+                            1 -> editor.ColorsPane()
+                            2 -> editor.DigitsPane()
+                            else -> editor.ContentPane { toast.show(it) }
+                        }
+                    }
+                }
+                if (styled && saved) TextButton(
+                    ::restoreOriginal,
+                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp).fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = Horizon.accent),
+                ) { Text(tr("رجّع الشكل الأصلي"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
+            }
+        }
+        EditorToastHost(toast)
+    }
+}
+
+/** A step of «تراجع»: the look, and whether it was saved then (false: the widget was drawn as before the page). */
+private data class KeptLook(val look: WidgetLook, val saved: Boolean)
+
+/** How big the pinned picture is: small 1, medium .92, large .66 of the widget. */
+private fun previewScale(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> 1f; WidgetSize.MEDIUM -> 0.92f; WidgetSize.LARGE -> 0.66f }
+
+/** The widget on the dusk backdrop; each part that can be tapped hides with a tap. */
+@Composable
+private fun Preview(entry: WidgetEntry, kind: WidgetKind, look: WidgetLook?, onHide: (WidgetPart) -> Unit) {
+    val scale = previewScale(entry)
+    val picture = rememberWidgetPicture(kind, look, scale, rememberMinute())
+    Box(
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(WidgetBackdrop)
+            .heightIn(min = 150.dp).padding(horizontal = 8.dp, vertical = 12.dp),
+        Alignment.Center,
+    ) {
+        WidgetImage(picture, kind.sheet, scale, Modifier.semantics { picture?.description?.let { contentDescription = it } }, now = rememberSecond()) {
+            if (look != null && picture != null) PartButtons(entry, look, picture, scale, onHide)
+        }
+    }
+}
+
+/** A button over every part that is drawn, the biggest first so the one inside wins the tap. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.PartButtons(entry: WidgetEntry, look: WidgetLook, picture: WidgetPicture, scale: Float, onHide: (WidgetPart) -> Unit) {
+    val boxes = picture.parts.filter { it.tappable && look.drawn(entry, it.id) }.sortedByDescending { it.box.width() * it.box.height() }
+    for (box in boxes) {
+        val part = entry.part(box.id) ?: continue
+        Box(
+            Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset((box.box.left * scale).dp, (box.box.top * scale).dp)
+                .size((box.box.width() * scale).dp, (box.box.height() * scale).dp)
+                .clickable(role = Role.Button, onClickLabel = tr("إخفاء {}", part.label)) { onHide(part) }
+                .semantics { contentDescription = tr("إخفاء {}", part.label) },
+        )
+    }
+}
+
+/** One open editor's cards; [keep] saves a look, [drag] only shows one while a finger is on a bar. */
+private class Editor(
+    val entry: WidgetEntry, val kind: WidgetKind, val look: WidgetLook, val shown: WidgetLook, val enabled: Boolean,
+    val keep: (WidgetLook) -> Unit, val drag: (WidgetLook) -> Unit,
+) {
+    val s: WidgetStyle get() = look.style
+    fun has(control: WidgetControl) = entry.shows(control, look)
+    fun style(change: WidgetStyle.() -> WidgetStyle) = keep(look.copy(style = s.change()))
+    fun dragStyle(change: WidgetStyle.() -> WidgetStyle) = drag(look.copy(style = s.change()))
+
+    @Composable
+    fun Card(visible: Boolean, content: @Composable () -> Unit) = AnimatedVisibility(
+        visible,
+        enter = if (motionAllowed) fadeIn(tween(220)) + expandVertically(tween(260)) else EnterTransition.None,
+        exit = if (motionAllowed) fadeOut(tween(160)) + shrinkVertically(tween(220)) else ExitTransition.None,
+    ) { Box(Modifier.dimmed(enabled)) { content() } }
+
+    /** «الشكل». */
+    @Composable
+    fun ShapePane() {
+        val ink = Horizon.accent
+        val solid = hex(s.solid.removePrefix("#").toLong(16))
+        Card(true) {
+            EditorCard(tr("الخلفية")) {
+                Segments(tr("الخلفية"), listOf(
+                    Choice("sky", tr("سما الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
+                    Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
+                    Choice("solid", tr("لون"), chip = Chips.solid(solid)),
+                ), s.bg, enabled) { style { withBackground(it) } }
+            }
+        }
+        Card(has(WidgetControl.PARTS)) {
+            EditorCard(tr("الأجزاء اللي داخلها"), tr("المربعات والأزرار")) {
+                Segments(tr("الأجزاء اللي داخلها"), listOf(
+                    Choice("fill", tr("معبّاة"), chip = Chips.shape("fill", ink)), Choice("line", tr("إطار بس"), chip = Chips.shape("line", ink)),
+                    Choice("none", tr("كلام بس"), chipWord = "أبج"),
+                ), s.parts, enabled) { style { copy(parts = it) } }
+            }
+        }
+        Card(has(WidgetControl.OP)) {
+            WideBar(tr("قوة الخلفية"), shown.style.op, 0..100, WidgetStyle().op, BarGlyph.OPACITY, "${shown.style.op}%", enabled,
+                onDrag = { dragStyle { copy(op = it) } }, onDone = { style { copy(op = it) } })
+        }
+        Card(has(WidgetControl.SOLID)) {
+            EditorCard(tr("لون الخلفية")) { Swatches(WidgetStyle.SOLIDS, s.solid, enabled, { style { copy(solid = it) } }) }
+        }
+        Card(has(WidgetControl.RADIUS)) {
+            WideBar(tr("الزوايا"), shown.style.radius, WidgetStyle.RADIUS, WidgetStyle().radius, BarGlyph.RADIUS, "${shown.style.radius}", enabled,
+                onDrag = { dragStyle { copy(radius = it) } }, onDone = { style { copy(radius = it) } })
+        }
+        Card(has(WidgetControl.BORDER)) {
+            EditorCard(null) { SwitchRow(tr("إطار رفيع"), s.border, enabled) { on -> style { copy(border = on) } } }
+        }
+    }
+
+    /** «الألوان». */
+    @Composable
+    fun ColorsPane() {
+        val ink = Horizon.accent
+        val accent = has(WidgetControl.ACC)
+        Card(accent) {
+            EditorCard(tr("لون التمييز"), tr("للأزرار والأشرطة")) { Swatches(WidgetStyle.ACCENTS, s.acc, enabled, { style { copy(acc = it) } }) }
+        }
+        Card(has(WidgetControl.CG)) {
+            EditorCard(tr("لون المربعات"), tr("اللي فيها الصلوات")) {
+                Segments(tr("لون المربعات"), listOf(
+                    Choice("plain", tr("عادي"), chip = Chips.plain), Choice("sky", tr("تدرّج وقت كل صلاة"), chip = Chips.daySky),
+                ), s.cg, enabled) { style { copy(cg = it) } }
+            }
+        }
+        Card(has(WidgetControl.MK)) {
+            EditorCard(tr("لون الصلاة الجاية"), tr("اللي حولها إطار")) {
+                // Without «لون التمييز» on this widget the pill is not offered; the accent's own swatch stands for it.
+                val selected = if (s.mk.isEmpty()) (if (accent) null else s.acc) else s.mk
+                val pill: (@Composable () -> Unit)? = if (accent) { { SamePill(s.mk.isEmpty(), enabled) { style { copy(mk = "") } } } } else null
+                Swatches(WidgetStyle.MARKS, selected, enabled, { style { copy(mk = it) } }, pill)
+            }
+        }
+        Card(has(WidgetControl.MKS)) {
+            EditorCard(tr("شكل تمييزها")) {
+                Segments(tr("شكل تمييزها"), listOf(
+                    Choice("line", tr("إطار"), chip = Chips.shape("line", ink)), Choice("thick", tr("إطار عريض"), chip = Chips.shape("thick", ink)),
+                    Choice("fill", tr("تعبئة"), chip = Chips.shape("fill", ink)),
+                ), s.mks, enabled) { style { copy(mks = it) } }
+            }
+        }
+        Card(true) {
+            EditorCard(tr("لون الكلام")) {
+                Segments(tr("لون الكلام"), listOf(Choice("auto", tr("تلقائي"), tr("حسب الخلفية")), Choice("w", tr("أبيض")), Choice("d", tr("غامق"))),
+                    s.txt, enabled) { style { copy(txt = it) } }
+            }
+        }
+        Card(true) {
+            EditorCard(tr("ظل للكلام"), tr("يوضّح الكلام فوق الصور")) {
+                Segments(tr("ظل للكلام"), listOf(Choice("auto", tr("تلقائي")), Choice("on", tr("دايم")), Choice("off", tr("بدون"))),
+                    s.tsh, enabled) { style { copy(tsh = it) } }
+            }
+        }
+    }
+
+    /** «الخط والأرقام». */
+    @Composable
+    fun DigitsPane() {
+        Card(true) {
+            EditorCard(tr("الخط"), note = tr("آيات القرآن تبقى بخط المصحف دايم.")) {
+                Segments(tr("الخط"), listOf(Choice("waqar", tr("وقار")), Choice("plex", tr("بسيط")), Choice("kufi", tr("كوفي"))),
+                    s.font, enabled) { style { copy(font = it) } }
+            }
+        }
+        Card(true) {
+            WideBar(tr("حجم الكلام"), shown.style.size, WidgetStyle.SIZE, WidgetStyle().size, BarGlyph.SIZE, "${shown.style.size}%", enabled,
+                onDrag = { dragStyle { copy(size = it) } }, onDone = { style { copy(size = it) } })
+        }
+        Card(has(WidgetControl.DIG)) {
+            EditorCard(tr("الأرقام")) {
+                Segments(tr("الأرقام"), listOf(Choice("en", "123"), Choice("ar", "١٢٣")), s.dig, enabled) { style { copy(dig = it) } }
+            }
+        }
+        Card(has(WidgetControl.H24)) {
+            EditorCard(tr("الساعة")) {
+                Segments(tr("الساعة"), listOf(Choice("12", tr("12 ساعة")), Choice("24", tr("24 ساعة"))), s.h24, enabled) { style { copy(h24 = it) } }
+            }
+        }
+    }
+
+    /** «المحتوى»: a picture tile for each part that can change the widget now. */
+    @Composable
+    fun ContentPane(say: (String) -> Unit) {
+        val tiles = entry.parts.filter { entry.showsTile(it, look) }
+        Card(true) {
+            EditorCard(tr("وش يطلع في «{}»", entry.name), tr("{} من {} ظاهرة", tiles.count { look.shows(it) }, tiles.size),
+                note = tr("اضغط المربع يطفي، واضغطه مرة ثانية يشتغل.")) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (pair in tiles.chunked(2)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                        for (part in pair) Tile(part, Modifier.weight(1f))
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                    if (entry.parts.any { !look.shows(it) }) Box(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.restore)
+                            .clickable(enabled = enabled, role = Role.Button) { keep(look.allParts(entry)); say(tr("رجعت كل الأجزاء")) }.padding(10.dp),
+                        Alignment.Center,
+                    ) { Text(tr("رجّع كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = Horizon.accent) }
+                }
+            }
+        }
+    }
+
+    /** The widget with [part] on and everything else faded, the part outlined in gold. A tap turns it on or off. */
+    @Composable
+    private fun Tile(part: WidgetPart, modifier: Modifier) {
+        val on = look.shows(part)
+        val scale = when (entry.size) { WidgetSize.SMALL -> 0.8f; WidgetSize.MEDIUM -> 0.43f; WidgetSize.LARGE -> 0.41f }
+        val picture = rememberWidgetPicture(kind, if (enabled) look.with(part.id, true) else null, scale, rememberMinute())
+        val forest = Horizon.accent
+        Column(
+            modifier.clip(RoundedCornerShape(15.dp)).background(WidgetEditorColors.tile)
+                .then(if (on) Modifier.outlined(forest) else Modifier)
+                .toggleable(on, enabled = enabled, role = Role.Checkbox) { keep(look.with(part.id, it)) }.padding(6.dp),
+            Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 74.dp).clip(RoundedCornerShape(11.dp)).background(TileBackdrop), Alignment.Center) {
+                WidgetImage(picture, kind.sheet, scale, Modifier.padding(vertical = 6.dp).alpha(if (on) 1f else 0.35f), grey = !on) {
+                    val boxes = picture?.parts?.filter { it.id == part.id }.orEmpty()
+                    if (boxes.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {
+                        val k = scale * density
+                        // Everything but the part fades to .12.
+                        var clipped: () -> Unit = { drawRect(TileBackdrop, alpha = 0.88f) }
+                        for (b in boxes) {
+                            val inner = clipped
+                            clipped = { clipRect(b.box.left * k, b.box.top * k, b.box.right * k, b.box.bottom * k, ClipOp.Difference) { inner() } }
+                        }
+                        clipped()
+                        for (b in boxes) drawRoundRect(
+                            hex(0xF5C451), Offset(b.box.left * k - 1.5f * density, b.box.top * k - 1.5f * density),
+                            Size(b.box.width() * k + 3 * density, b.box.height() * k + 3 * density), CornerRadius(4 * density), Stroke(2.2f * density),
+                        )
+                    }
+                }
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(4.dp).size(22.dp).background(if (on) forest else Color(0x8C28241E), CircleShape),
+                    Alignment.Center,
+                ) { Text(if (on) "✓" else "+", style = Type.caption.bold(), color = if (on) Horizon.onAccent else Color.White) }
+            }
+            Text(part.label, Modifier.fillMaxWidth(), style = Type.caption.semibold().copy(fontSize = 12.5.sp, textDecoration = if (on) null else TextDecoration.LineThrough),
+                color = if (on) Horizon.ink else Horizon.muted, textAlign = TextAlign.Center, maxLines = 2)
+        }
+    }
+}
+
+private val TileBackdrop = Brush.verticalGradient(listOf(hex(0x2E4C78), hex(0xB48FA6)))
+
+/** The chosen tile's forest ring, inside its edge. */
+private fun Modifier.outlined(color: Color) = drawWithContent {
+    drawContent()
+    val w = 2.dp.toPx()
+    drawRoundRect(color, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(15.dp.toPx() - w / 2), Stroke(w))
+}

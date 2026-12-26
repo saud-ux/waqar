@@ -457,7 +457,7 @@ private fun ExactAlarmCard() {
 private val Context.packageUri: Uri get() = Uri.fromParts("package", packageName, null)
 
 /** A few phones lack one of these pages; the app's own page always exists. The answer is read when the user comes back. */
-private fun Context.openSettings(page: Intent) = try {
+internal fun Context.openSettings(page: Intent) = try {
     startActivity(page)
 } catch (_: ActivityNotFoundException) {
     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))

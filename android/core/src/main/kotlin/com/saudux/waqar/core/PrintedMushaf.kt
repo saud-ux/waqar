@@ -1,0 +1,140 @@
+package com.saudux.waqar.core
+
+import java.security.MessageDigest
+import kotlin.math.max
+import kotlin.math.min
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+
+/**
+ * D261: «مصحف المدينة» as the King Fahd Complex printed it in 1421H, in QUL's layout: 604 pages of fifteen lines,
+ * each line holding the printed words, drawn with its page's own QPC V2 font, one glyph or a few for each word.
+ * The glyphs are that font's own characters, not Arabic text: the verses read aloud stay the Hafs text.
+ */
+class PrintedWord(val key: VerseKey, val glyphs: String, val isVerseStart: Boolean, val isVerseEnd: Boolean)
+
+class PrintedLine(val number: Int, val kind: Kind, val isCentred: Boolean, val surah: Int, val words: List<PrintedWord>) {
+    enum class Kind(val key: String) { AYAH("ayah"), SURAH_NAME("surah_name"), BASMALA("basmallah") }
+}
+
+/** The bundled `waqar_madinah_1421.sqlite`; it refuses any file that is not the whole print. */
+class PrintedMushaf(private val db: QuranDatabase) {
+    init {
+        val decision = db.query("SELECT value FROM provenance WHERE key='decision'") { it.text(0) }.singleOrNull()
+        if (decision != "D261") throw QuranNotApproved("decision: $decision")
+        val counts = db.query("SELECT COUNT(DISTINCT page), (SELECT COUNT(*) FROM word), (SELECT COUNT(*) FROM (SELECT DISTINCT surah, ayah FROM word)) FROM line") { row ->
+            List(3, row::int)
+        }.single()
+        if (counts != listOf(PAGES, WORDS, 6236)) throw QuranNotApproved("counts: $counts")
+    }
+
+    /** The page's lines in order, from the top. */
+    fun page(number: Int): List<PrintedLine> {
+        val words = db.query(
+            "SELECT w.id, w.surah, w.ayah, w.word, w.glyph, w.word = (SELECT MAX(x.word) FROM word x WHERE x.surah = w.surah AND x.ayah = w.ayah) " +
+                "FROM word w WHERE w.page = $number ORDER BY w.id",
+        ) { it.int(0) to PrintedWord(VerseKey(it.int(1), it.int(2)), it.text(4), it.int(3) == 1, it.int(5) == 1) }.toMap()
+        return db.query("SELECT line, kind, centered, COALESCE(surah, 0), COALESCE(first_word, 0), COALESCE(last_word, -1) FROM line WHERE page = $number ORDER BY line") { row ->
+            val kind = PrintedLine.Kind.entries.first { it.key == row.text(1) }
+            PrintedLine(row.int(0), kind, row.int(2) == 1, row.int(3), (row.int(4)..row.int(5)).mapNotNull(words::get))
+        }
+    }
+
+    companion object {
+        const val PAGES = 604
+        const val WORDS = 83668
+    }
+}
+
+/** `waqar_madinah_1421_fonts.json`: the size and SHA-256 of each page's font, which every download must match. */
+class PrintFontManifest(private val files: Map<Int, Entry>) {
+    data class Entry(val bytes: Long, val sha256: String)
+
+    fun entry(page: Int): Entry? = files[page]
+    val totalBytes: Long get() = files.values.sumOf { it.bytes }
+
+    fun matches(page: Int, data: ByteArray): Boolean {
+        val entry = files[page] ?: return false
+        return data.size.toLong() == entry.bytes && sha256(data) == entry.sha256
+    }
+
+    companion object {
+        fun fileName(page: Int) = "p$page.ttf"
+
+        /** Null unless it names every one of the 604 pages with a size and a 64-digit SHA-256. */
+        fun parse(text: String): PrintFontManifest? = runCatching {
+            val root = Json.parseToJsonElement(text).jsonObject
+            if (root["pages"]?.jsonPrimitive?.int != PrintedMushaf.PAGES) return null
+            val files = root.getValue("files").jsonObject
+            val entries = (1..PrintedMushaf.PAGES).associateWith { page ->
+                val file = files.getValue(fileName(page)) as JsonObject
+                Entry(file.getValue("bytes").jsonPrimitive.long, file.getValue("sha256").jsonPrimitive.content)
+            }
+            if (files.size != PrintedMushaf.PAGES || entries.values.any { it.bytes <= 0 || !Regex("[0-9a-f]{64}").matches(it.sha256) }) return null
+            PrintFontManifest(entries)
+        }.getOrNull()
+
+        fun sha256(data: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+    }
+}
+
+/**
+ * The printed page in a box of [width] by [height] dp: fifteen equal line slots from top to bottom, every verse
+ * line reaching both edges with the room spread evenly between its words, each glyph drawn on its own. A centred
+ * line keeps the words' natural spacing. One size for every page of a screen, from the widest printed line.
+ * The answer is a one-screen [MushafSheet], so the reader's taps, rings and highlights work as they do on the Hafs page.
+ */
+object PrintedLayout {
+    const val LINES = 15
+    /** The widest printed line of the 604 fonts is 16.15 em of glyph advances (page 254), so this always fits. */
+    const val WIDEST = 16.2f
+    /** A line slot is never shorter than this many sizes of the glyphs. */
+    const val TALL = 1.75f
+    /** Between the words of a centred line: the usual room on a justified line of the print, in em. */
+    const val GAP = 0.075f
+
+    /** [advance] is a glyph's width at size 1. */
+    fun sheet(lines: List<PrintedLine>, advance: (Char) -> Float, width: Float, height: Float): MushafSheet {
+        val pitch = height / LINES
+        fun natural(word: PrintedWord) = word.glyphs.sumOf { advance(it).toDouble() }.toFloat()
+        val ayahs = lines.filter { it.kind == PrintedLine.Kind.AYAH && it.words.isNotEmpty() }
+        // A font measured a little wider than the print never pushes a word past the edge.
+        val widest = ayahs.maxOfOrNull { line -> line.words.sumOf { natural(it).toDouble() }.toFloat() } ?: 0f
+        val size = min(min(width / WIDEST, pitch / TALL), if (widest > 0) width / widest else Float.MAX_VALUE)
+        val pieces = mutableListOf<MushafPiece>()
+        val headings = mutableListOf<MushafScreen.Heading>()
+        val basmalas = mutableListOf<Float>()
+        // Pages 1 and 2 have eight lines, in the middle of the page as printed.
+        val top = max(0, LINES - lines.size) / 2f * pitch
+        lines.forEachIndexed { index, line ->
+            val middle = top + (index + 0.5f) * pitch
+            when (line.kind) {
+                PrintedLine.Kind.SURAH_NAME -> headings += MushafScreen.Heading(line.surah, middle, max(pitch * 0.6f, min(pitch - 6f, size * 2.1f)))
+                PrintedLine.Kind.BASMALA -> basmalas += middle
+                PrintedLine.Kind.AYAH -> if (line.words.isNotEmpty()) {
+                    val widths = line.words.map { natural(it) * size }
+                    val gaps = line.words.size - 1
+                    val slack = width - widths.sum()
+                    val centred = line.isCentred && slack >= gaps * GAP * size || gaps == 0
+                    val gap = if (centred) GAP * size else slack / gaps
+                    var right = if (centred) width - (slack - gaps * gap) / 2 else width
+                    line.words.forEachIndexed { at, word ->
+                        // The glyphs of a word touch, right to left; a waqf sign has no width and sits on its word.
+                        var x = right
+                        word.glyphs.forEachIndexed { glyph, char ->
+                            val wide = advance(char) * size
+                            pieces += MushafPiece(word.key, char.toString(), word.isVerseEnd, word.isVerseStart && glyph == 0, x - wide, x, middle)
+                            x -= wide
+                        }
+                        right -= widths[at] + gap
+                    }
+                }
+            }
+        }
+        return MushafSheet(size, listOf(MushafScreen(0, pieces, headings, basmalas, pitch)))
+    }
+}

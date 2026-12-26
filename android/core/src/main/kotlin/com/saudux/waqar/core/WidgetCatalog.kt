@@ -1,0 +1,162 @@
+package com.saudux.waqar.core
+
+/** D260: a part of a widget that «المحتوى» turns on and off; [needs] is the part it sits in. */
+data class WidgetPart(
+    val id: String,
+    private val arabic: String,
+    val on: Boolean = true,
+    val needs: String? = null,
+    /** False for a part with nothing of its own to tap («الشروق», «تمييز الصلاة الجاية», «الصلوات اللي راحت تبهت»). */
+    val tappable: Boolean = true,
+) {
+    val label: String get() = tr(arabic)
+}
+
+enum class WidgetSize(private val arabic: String) {
+    SMALL("صغير"), MEDIUM("متوسط"), LARGE("كبير");
+
+    val title: String get() = tr(arabic)
+}
+
+enum class WidgetCategory(private val arabic: String) {
+    PRAYER("الصلاة"), QURAN("القرآن"), ADHKAR("الأذكار والدعاء"), LISTENING("الاستماع"), CALENDAR("التقويم والقبلة");
+
+    val title: String get() = tr(arabic)
+}
+
+/** The editor's cards; [WidgetEntry.shows] says which ones change a widget. */
+enum class WidgetControl { BG, PARTS, OP, SOLID, RADIUS, BORDER, ACC, CG, MK, MKS, TXT, TSH, FONT, SIZE, DIG, H24 }
+
+/**
+ * D260: one of the 21 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled] is
+ * false for the 13 that phase 1 lists but does not style yet («قريبًا»). [optional] is the design's own table of
+ * the controls that change it, worked out from its render (§4.8).
+ */
+class WidgetEntry internal constructor(
+    val id: String,
+    val kind: String,
+    private val arabic: String,
+    val category: WidgetCategory,
+    val size: WidgetSize,
+    val parts: List<WidgetPart>,
+    private val optional: Set<WidgetControl>,
+    val styled: Boolean,
+) {
+    val name: String get() = tr(arabic)
+
+    fun part(id: String): WidgetPart? = parts.firstOrNull { it.id == id }
+
+    /** Whether [control] changes this widget now, as the design decides it (relevance). */
+    fun shows(control: WidgetControl, look: WidgetLook): Boolean {
+        val s = look.style
+        fun table(c: WidgetControl) = c in optional
+        val boxes = table(WidgetControl.PARTS)
+        val marked = table(WidgetControl.MK) && (part("mark") == null || look.drawn(this, "mark"))
+        return when (control) {
+            WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE -> true
+            WidgetControl.OP -> s.bg != "clear"
+            WidgetControl.SOLID -> s.bg == "solid"
+            WidgetControl.BORDER -> s.showsBorder
+            WidgetControl.RADIUS -> s.bg != "clear" || (s.border && s.showsBorder) || (boxes && s.parts != "none")
+            WidgetControl.PARTS, WidgetControl.ACC, WidgetControl.DIG, WidgetControl.H24 -> table(control)
+            WidgetControl.MK -> marked
+            WidgetControl.MKS -> marked && s.parts != "none"
+            WidgetControl.CG -> table(WidgetControl.CG) && s.parts == "fill"
+        }
+    }
+
+    /** A tile of «المحتوى» shows only when turning it off would change the widget: the part it sits in is drawn. */
+    fun showsTile(part: WidgetPart, look: WidgetLook): Boolean = part.needs?.let { look.drawn(this, it) } ?: true
+}
+
+object WidgetCatalog {
+    private fun p(id: String, arabic: String, on: Boolean = true, needs: String? = null, tappable: Boolean = true) = WidgetPart(id, arabic, on, needs, tappable)
+    private val title = p("title", "عنوان الويدجت")
+    private val city = p("city", "المدينة|ويدجت")
+    private val hijri = p("hijri", "التاريخ الهجري", on = false)
+    private val countdown = p("cd", "العد التنازلي")
+    private val name = p("name", "اسم الصلاة الجاية")
+    private val time = p("time", "وقتها")
+    private val names = p("pnames", "أسماء الصلوات")
+    private val times = p("ptimes", "أوقات الصلوات")
+    private fun sun(needs: String? = null) = p("sun", "الشروق", needs = needs, tappable = false)
+    private fun mark(needs: String? = null) = p("mark", "تمييز الصلاة الجاية", needs = needs, tappable = false)
+    private fun fade(needs: String? = null) = p("fade", "الصلوات اللي راحت تبهت", needs = needs, tappable = false)
+
+    private val C = WidgetControl.entries.associateBy { it.name.lowercase() }
+    private fun controls(vararg names: String) = names.map { C.getValue(it) }.toSet()
+    private val numbers = controls("dig", "acc", "parts", "op", "radius")
+
+    val ALL: List<WidgetEntry> = listOf(
+        // «الصلاة»: the eight styled in phase 1.
+        WidgetEntry("next", "NEXT_PRAYER", "الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
+            listOf(title, city, p("icon", "الأيقونة"), name, time, countdown, p("left", "كلمة «باقي»", needs = "cd", tappable = false)),
+            controls("dig", "h24", "parts", "op", "radius"), styled = true),
+        WidgetEntry("ring", "PRAYER_RING", "حلقة الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
+            listOf(p("ring", "الحلقة"), p("label", "كلمة «القادمة»"), name, countdown),
+            controls("acc", "op", "radius"), styled = true),
+        WidgetEntry("approved", "APPROVED_PRAYER", "الصلاة القادمة — التصميم المعتمد", WidgetCategory.PRAYER, WidgetSize.SMALL,
+            listOf(p("title", "كلمة «القادمة»"), city, name, time, countdown, p("rest", "باقي الصلوات")),
+            controls("dig", "h24", "parts", "op", "radius"), styled = true),
+        WidgetEntry("times", "PRAYER_TIMES", "مواقيت الصلاة", WidgetCategory.PRAYER, WidgetSize.MEDIUM,
+            listOf(title, city, hijri, p("icons", "الأيقونات"), names, times, sun(), countdown, mark(), fade()),
+            controls("dig", "h24", "parts", "op", "radius", "mk", "mks", "cg"), styled = true),
+        WidgetEntry("list", "PRAYER_LIST", "قائمة الصلوات", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, names, times, sun(), countdown, mark(), fade()),
+            controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
+        WidgetEntry("tidy", "PRAYER_TIDY", "مواقيت اليوم — مرتّبة", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, p("box", "مربع الصلاة الجاية", tappable = false), p("label", "كلمة «القادمة»"), name, time, countdown,
+                p("bar", "شريط الوقت"), p("others", "باقي المواقيت"), p("icons", "الأيقونات", needs = "others"),
+                names.copy(needs = "others"), times.copy(needs = "others"), sun("others"), fade("others")),
+            controls("dig", "h24", "acc", "parts", "op", "radius", "cg"), styled = true),
+        WidgetEntry("count", "PRAYER_COUNT", "العدّ للصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, p("label", "كلمة «باقي على»"), name, countdown, p("table", "المواقيت الست"),
+                names.copy(needs = "table"), times.copy(needs = "table"), sun("table"), mark("table"), fade("table")),
+            controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
+        WidgetEntry("summary", "DAILY_SUMMARY", "ملخص اليوم", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, p("label", "كلمة «الصلاة القادمة»"), name, time, countdown, p("bar", "شريط الوقت"),
+                p("mini", "الصلوات الصغيرة"), sun("mini"), mark("mini"), fade("mini"), p("verse", "آخر آية وقفت عندها"),
+                p("dhikr", "الأذكار"), p("btn", "زر «ابدأ»", needs = "dhikr")),
+            controls("dig", "h24", "acc", "parts", "op", "radius", "mk", "mks"), styled = true),
+        // «القرآن»
+        WidgetEntry("resume", "RESUME_QURAN", "متابعة القرآن", WidgetCategory.QURAN, WidgetSize.SMALL,
+            listOf(title, p("surah", "اسم السورة"), p("page", "الصفحة والجزء"), p("bar", "شريط الختمة"), p("btn", "زر «تابع»")), numbers, styled = false),
+        WidgetEntry("khatma", "KHATMA", "تقدّم الختمة", WidgetCategory.QURAN, WidgetSize.SMALL,
+            listOf(title, p("pct", "النسبة"), p("juz", "الأجزاء الثلاثين"), p("left", "كم باقي")), numbers, styled = false),
+        WidgetEntry("verse", "DAILY_VERSE", "آية اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
+            listOf(title, p("ref", "اسم السورة ورقم الآية"), p("text", "نص الآية"), p("share", "زر المشاركة", on = false)),
+            controls("dig", "op", "radius"), styled = false),
+        WidgetEntry("wird", "DAILY_WIRD", "ورد اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
+            listOf(title, p("date", "التاريخ"), p("quran", "ورد القرآن"), p("adhkar", "ورد الأذكار"), p("check", "علامة «تم»", needs = "quran"),
+                p("btn", "زر «ابدأ»", needs = "adhkar")), numbers, styled = false),
+        // «الأذكار والدعاء»
+        WidgetEntry("adhkar", "ADHKAR", "أذكار اليوم", WidgetCategory.ADHKAR, WidgetSize.SMALL,
+            listOf(title, p("name", "اسم الأذكار"), p("time", "وقتها"), p("btn", "زر «ابدأ»")), controls("acc", "parts", "op", "radius"), styled = false),
+        WidgetEntry("acount", "ADHKAR_COUNT", "عدّاد الأذكار", WidgetCategory.ADHKAR, WidgetSize.LARGE,
+            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("arrows", "الأسهم"), p("count", "دايرة العد"), p("goal", "العدد المطلوب", needs = "count")),
+            numbers, styled = false),
+        WidgetEntry("acountm", "ADHKAR_COUNT_MEDIUM", "عدّاد الأذكار — متوسط", WidgetCategory.ADHKAR, WidgetSize.MEDIUM,
+            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("count", "دايرة العد"), p("goal", "العدد المطلوب", needs = "count")),
+            numbers, styled = false),
+        WidgetEntry("dua", "DAILY_DUA", "دعاء اليوم", WidgetCategory.ADHKAR, WidgetSize.SMALL,
+            listOf(title, p("text", "نص الدعاء"), p("src", "المصدر")), controls("op", "radius"), styled = false),
+        // «الاستماع»
+        WidgetEntry("listen", "LISTENING", "الاستماع", WidgetCategory.LISTENING, WidgetSize.LARGE,
+            listOf(title, p("status", "كلمة «يُتلى الحين»"), p("photo", "صورة القارئ"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"),
+                p("bar", "تقدّم السورة"), p("times", "الدقايق"), p("controls", "أزرار التشغيل"), p("fav", "سورك المفضلة")), numbers, styled = false),
+        WidgetEntry("listens", "LISTENING_SMALL", "الاستماع — صغير", WidgetCategory.LISTENING, WidgetSize.SMALL,
+            listOf(p("photo", "صورة القارئ"), p("play", "زر التشغيل"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"), p("bar", "تقدّم السورة")),
+            controls("acc", "parts", "op", "radius"), styled = false),
+        // «التقويم والقبلة»
+        WidgetEntry("hijri", "HIJRI_DATE", "التقويم الهجري", WidgetCategory.CALENDAR, WidgetSize.SMALL,
+            listOf(p("band", "الشهر والسنة"), p("day", "رقم اليوم"), p("weekday", "اليوم"), p("greg", "التاريخ الميلادي"), p("occ", "أقرب مناسبة")),
+            numbers, styled = false),
+        WidgetEntry("qibla", "QIBLA", "القبلة", WidgetCategory.CALENDAR, WidgetSize.SMALL,
+            listOf(title, city, p("compass", "البوصلة"), p("label", "كلمة «اتجاه مكة»")), controls("acc", "parts", "op", "radius"), styled = false),
+        WidgetEntry("panel", "PANEL", "من وقار", WidgetCategory.CALENDAR, WidgetSize.SMALL,
+            listOf(title, p("logo", "شعار وقار"), p("text", "الرسالة"), p("btn", "زر «افتح»")), controls("acc", "parts", "op", "radius"), styled = false),
+    )
+
+    fun of(id: String): WidgetEntry? = ALL.firstOrNull { it.id == id }
+    fun ofKind(kind: String): WidgetEntry? = ALL.firstOrNull { it.kind == kind }
+}

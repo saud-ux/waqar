@@ -124,7 +124,9 @@ enum WaqarSource: String, CaseIterable, Identifiable {
         case .cities:
             return [tr("بيانات المدن من GeoNames (geonames.org) بترخيص المشاع الإبداعي CC BY 4.0، وبعض الأسماء العربية من Wikidata (CC0).")]
         case .mushafFont:
-            return [tr("خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت.")]
+            // D261: the 1421 print's page fonts, fetched by the reader, and its page layout.
+            return [tr("خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت."),
+                    tr("خط مصحف المدينة (طبعة 1421هـ) QPC V2 من مجمع الملك فهد لطباعة المصحف الشريف، ومخطط الصفحات من مكتبة QUL")]
         case .appFonts:
             return [tr("أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1."),
                     tr("عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1."),
@@ -134,8 +136,12 @@ enum WaqarSource: String, CaseIterable, Identifiable {
 
     var links: [(title: String, url: URL)] {
         switch self {
-        case .quran, .mushafFont:
+        case .quran:
             return [(tr("منصة مطوري برمجيات القرآن الكريم"), URL(string: "https://qurancomplex.gov.sa/quran-dev/")!)]
+        case .mushafFont:
+            return [(tr("منصة مطوري برمجيات القرآن الكريم"), URL(string: "https://qurancomplex.gov.sa/quran-dev/")!),
+                    (tr("شروط استخدام خطوط المجمع"), URL(string: "https://dm.qurancomplex.gov.sa/en/copyright-2")!),
+                    (tr("مكتبة QUL"), URL(string: "https://qul.tarteel.ai")!)]
         case .meanings:
             return [(tr("الترجمة في QuranEnc.com"), URL(string: "https://quranenc.com/en/browse/english_rwwad")!),
                     (tr("شروط QuranEnc.com"), URL(string: "https://quranenc.com/en/home/api/")!)]

@@ -481,6 +481,38 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["share.sheet"].waitForExistence(timeout: 5), "«تم» brings the share buttons back")
     }
 
+    /// D260: «المزيد» → «الويدجت» (with the Lock Screen text size, moved there) → a widget's editor.
+    func testWidgetsHubOpensFromMoreAndOpensAnEditor() {
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        XCTAssertFalse(app.segmentedControls["more.lockWidgetTextSize"].exists, "the Lock Screen text size moved to «الويدجت»")
+        let row = app.buttons["more.widgets"]
+        reveal(row)
+        row.tap()
+        XCTAssertTrue(element("widgets.hub").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.segmentedControls["widgets.lockWidgetTextSize"].waitForExistence(timeout: 5), "«شاشة القفل» comes first")
+        XCTAssertTrue(element("widgets.lockPreview").exists)
+        snapshot("70-widgets-hub")
+        let times = element("widgets.card.times")
+        reveal(times)
+        times.tap()
+        XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("widgets.editor.preview").exists)
+        XCTAssertTrue(element("widgets.editor.tab.shape").exists)
+        XCTAssertFalse(element("widgets.editor.soon").exists, "a prayer widget can be changed")
+        snapshot("71-widgets-editor-times")
+        element("widgets.editor.tab.content").tap()
+        XCTAssertTrue(element("widgets.editor.tile.city").waitForExistence(timeout: 5), "the content tiles")
+        snapshot("72-widgets-editor-content")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(element("widgets.hub").waitForExistence(timeout: 5))
+        let khatma = element("widgets.card.khatma")
+        reveal(khatma)
+        khatma.tap()
+        XCTAssertTrue(element("widgets.editor.soon").waitForExistence(timeout: 10), "phase 2 widgets say «قريبًا»")
+    }
+
     func testShareCardsShowEachKindWithShareActions() {
         launch()
         XCTAssertTrue(navigationIsReady())

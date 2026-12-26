@@ -19,8 +19,10 @@ enum QuranRoute: Hashable {
 /// 2026-12-19, D212): the whole page is on the screen without scrolling, the surah and the juz above it, and the
 /// controls come with a tap and go again. Tap a page's edge or pull it a fifth of the screen: the next page comes from
 /// the left (D211). The page's number sits between two gold arrows under it and changes with a gold wipe (D213), and a
-/// verse's tools come out around the finger (D214). Lines follow the screen, so it is NOT a facsimile of the printed
-/// Madinah page's fifteen lines; this is stated in the docs. Android's `ReaderScreen` is the same.
+/// verse's tools come out around the finger (D214). D261: «مصحف المدينة» is the 1421H print's page, its fifteen lines
+/// with their printed words in the page's own QPC V2 font, fetched when the page is first shown; until the font is on
+/// the phone the page is drawn as before, its lines following the screen. «مصحف بخط متغيّر» always follows the screen.
+/// Android's `ReaderScreen` is the same.
 struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
@@ -72,6 +74,8 @@ struct QuranReaderView: View {
     /// File 104 ٣: the tajweed button shows only when the panel's `tajweed_button` is true; the person's choice
     /// is kept, and the colours draw only while the button shows.
     @ObservedObject private var panel = WaqarPanel.shared
+    /// D261: the 1421 page fonts on the phone, and «تنزيل المصحف كاملًا».
+    @ObservedObject private var fonts = WaqarPageFonts.shared
     @AppStorage(WaqarTajweed.storageKey) private var tajweedChosen = false
     /// The ring round the button the first time, 0 to 1.
     @State private var tajweedProgress: Double?
@@ -173,13 +177,15 @@ struct QuranReaderView: View {
     private func mushaf(size: CGSize) -> some View {
         let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
                                         scale: mushafKind.scale(fontScale: fontScale, systemScale: Self.systemScale(typeSize)))
+        // D261: the 1421 print, drawn for each page whose font is here.
+        let print = mushafKind == .madinah ? WaqarMadinahPrint.of(width: size.width, height: size.height) : nil
         let next = pages.beside(leaf, forward: true)
         let previous = pages.beside(leaf, forward: false)
         return ZStack {
             ZStack {
                 // Known by its place, the page that comes in stays as it is once it has arrived.
                 ForEach(turn?.leaves ?? [leaf], id: \.self) { shown in
-                    leafView(shown, pages: pages)
+                    leafView(shown, pages: pages, print: print)
                         .modifier(WaqarTurningPage(pull: pull, turn: turn, leaf: shown, width: size.width))
                         .accessibilityHidden(shown != leaf)
                 }
@@ -209,10 +215,10 @@ struct QuranReaderView: View {
     }
 
     /// One screenful with the line above it, which moves with it.
-    private func leafView(_ shown: WaqarLeaf, pages: WaqarMushafPages) -> some View {
+    private func leafView(_ shown: WaqarLeaf, pages: WaqarMushafPages, print: WaqarMadinahPrint?) -> some View {
         let isCurrent = shown == leaf
         return ZStack(alignment: .top) {
-            WaqarMushafPageView(pages: pages, leaf: shown, focus: isCurrent ? focus : nil,
+            WaqarMushafPageView(pages: pages, print: print, leaf: shown, focus: isCurrent ? focus : nil,
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
@@ -700,6 +706,8 @@ struct QuranReaderView: View {
                 }
                 .pickerStyle(.inline)
                 .accessibilityIdentifier("reader.tool.mushaf")
+                // D261: the Madinah mushaf's page fonts, all at once, and the space they take back.
+                if mushafKind == .madinah { wholeMushaf }
                 // The Madinah mushaf has one size.
                 if mushafKind == .adjustable {
                     Menu {
@@ -728,6 +736,40 @@ struct QuranReaderView: View {
         .background(ink[\.card].opacity(0.82), in: Capsule())
         .overlay(Capsule().stroke(ink[\.edge], lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
+    }
+
+    /// D261: «تنزيل المصحف كاملًا» with how many have come and a way to stop, then «المصحف كامل على الجوال» and
+    /// «حذف الخطوط». A plain task while the app is open (`WaqarPageFonts`).
+    @ViewBuilder private var wholeMushaf: some View {
+        Section {
+            if fonts.isComplete {
+                Label(tr("المصحف كامل على الجوال"), systemImage: "checkmark.circle")
+                    .accessibilityIdentifier("reader.tool.mushafComplete")
+            } else if fonts.isFetchingAll {
+                Label(tr("تنزّل {} من {}", WaqarArabic.digits(fonts.stored.count), WaqarArabic.digits(fonts.pageCount)),
+                      systemImage: "arrow.down.circle")
+                    .accessibilityIdentifier("reader.tool.mushafProgress")
+                Button(role: .cancel) { fonts.cancelFetchAll() } label: {
+                    Label(tr("إلغاء التنزيل"), systemImage: "xmark.circle")
+                }
+                .accessibilityIdentifier("reader.tool.mushafCancel")
+            } else {
+                Button {
+                    touchedControls = true
+                    fonts.fetchAll()
+                } label: {
+                    Label(tr("تنزيل المصحف كاملًا ({} م.ب)", WaqarArabic.digits(fonts.totalMegabytes)),
+                          systemImage: "arrow.down.circle")
+                }
+                .accessibilityIdentifier("reader.tool.mushafDownload")
+            }
+            if !fonts.stored.isEmpty, !fonts.isFetchingAll {
+                Button(role: .destructive) { fonts.deleteAll() } label: {
+                    Label(tr("حذف الخطوط"), systemImage: "trash")
+                }
+                .accessibilityIdentifier("reader.tool.mushafDelete")
+            }
+        }
     }
 
     private func capsuleIcon(_ symbol: String) -> some View {

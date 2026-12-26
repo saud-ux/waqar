@@ -215,7 +215,10 @@ struct WaqarAdhkarCounterProvider: TimelineProvider {
 
 struct AdhkarCounterView: View {
     let entry: WaqarAdhkarCounterEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// D260: the app's «الويدجت» previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -491,7 +494,10 @@ struct ReciterPhoto: View {
 
 struct ListeningWidgetView: View {
     let entry: WaqarListeningEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// D260: the app's «الويدجت» previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.colorScheme) private var scheme
 
     private static let shortNames = [

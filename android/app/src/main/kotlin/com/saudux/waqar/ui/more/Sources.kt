@@ -130,8 +130,13 @@ enum class Source(
         "mushafFont", "خط المصحف", "مجمع الملك فهد", Icons.Rounded.AutoStories, 0x294936,
         texts = listOf(
             "خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت.",
+            // D261: the reader's «مصحف المدينة»; its page fonts are downloaded, not bundled.
+            "خط مصحف المدينة (طبعة 1421هـ) QPC V2 من مجمع الملك فهد لطباعة المصحف الشريف، ومخطط الصفحات من مكتبة QUL.",
         ),
-        addresses = listOf("منصة مطوري برمجيات القرآن الكريم" to "https://qurancomplex.gov.sa/quran-dev/"),
+        addresses = listOf(
+            "منصة مطوري برمجيات القرآن الكريم" to "https://qurancomplex.gov.sa/quran-dev/",
+            "شروط استخدام خطوط المجمع" to "https://dm.qurancomplex.gov.sa/en/copyright-2",
+        ),
         files = listOf(
             "ترخيص خط المجمع (النص الأصلي)" to "Quran/KFGQPC_FONT_LICENSE.txt",
         ),

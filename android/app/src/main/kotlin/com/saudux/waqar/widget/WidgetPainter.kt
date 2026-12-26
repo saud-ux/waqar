@@ -33,7 +33,13 @@ data class LiveTime(val at: Instant, val countsDown: Boolean, val box: RectF, va
 /** A part of the widget that opens its own place, or does [action] in the app without opening it (D238). */
 data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null)
 
-class WidgetPicture(val bitmap: Bitmap, val times: List<LiveTime>, val taps: List<WidgetTap>, val description: String)
+/** D260: where a part of a styled widget is, in the widget's own dp, for «اضغط أي جزء» in the editor and its tiles. */
+data class WidgetPartBox(val id: String, val box: RectF, val tappable: Boolean)
+
+class WidgetPicture(
+    val bitmap: Bitmap, val times: List<LiveTime>, val taps: List<WidgetTap>, val description: String,
+    val parts: List<WidgetPartBox> = emptyList(),
+)
 
 internal fun rgb(value: Int, alpha: Float = 1f): Int = (Math.round(alpha * 255) shl 24) or value
 
@@ -50,6 +56,8 @@ enum class Align {
 internal class WidgetFonts(context: Context) {
     val plex: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
+    /** D260: «كوفي» and the headings of «وقار» on a styled widget; read only when one is drawn. */
+    val kufi: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
     private val app = context.applicationContext
     private val photos = mutableMapOf<String, Bitmap?>()
 
@@ -80,12 +88,15 @@ internal class WidgetPainter(
     private val times = mutableListOf<LiveTime>()
     private val taps = mutableListOf<WidgetTap>()
     private val words = mutableListOf<String>()
+    private val parts = mutableListOf<WidgetPartBox>()
 
     /** What TalkBack reads; the running digits read themselves. */
     fun say(text: String?) { if (!text.isNullOrBlank()) words += text }
     fun tap(link: DeepLink, label: String, box: RectF, action: String? = null) { taps += WidgetTap(link, label, box.inDp(), action) }
     fun photo(key: String): Bitmap? = fonts.photo(key)
-    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")))
+    /** D260: a styled widget's part, kept for the editor. */
+    fun part(id: String, box: RectF, tappable: Boolean = true) { parts += WidgetPartBox(id, box.inDp(), tappable) }
+    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")), parts)
 
     private fun RectF.inDp() =
         if (mirrored) RectF((w - right) * scale, top * scale, (w - left) * scale, bottom * scale)
@@ -148,20 +159,21 @@ internal class WidgetPainter(
                 Align.RIGHT -> Layout.Alignment.ALIGN_NORMAL; Align.CENTER -> Layout.Alignment.ALIGN_CENTER; Align.LEFT -> Layout.Alignment.ALIGN_OPPOSITE
             }).build()
 
-    fun widthOf(text: String, size: Float, bold: Boolean = false) = Layout.getDesiredWidth(text, paint(size, 0, bold, fonts.plex))
+    fun widthOf(text: String, size: Float, bold: Boolean = false, face: Typeface? = null) = Layout.getDesiredWidth(text, paint(size, 0, bold, face ?: fonts.plex))
 
     /**
      * One line between [left] and [right], 1.2 × [size] tall as on the iPhone. It shrinks down to [min], then ends in «…».
-     * Returns the box the text takes.
+     * Returns the box the text takes. D260: a styled widget passes its own [face] and the colour of its [glow].
      */
     fun line(
         text: String, left: Float, right: Float, top: Float, size: Float, color: Int, bold: Boolean = false, align: Align = Align.RIGHT,
-        min: Float = 0.7f, mushaf: Boolean = false, shadow: Boolean = false,
+        min: Float = 0.7f, mushaf: Boolean = false, shadow: Boolean = false, face: Typeface? = null, glow: Int? = null,
     ): RectF {
         // The mushaf's face has Arabic letters only.
         val sacred = mushaf && (!mirrored || text.any { it in '\u0600'..'\u06FF' })
-        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else fonts.plex)
+        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else face ?: fonts.plex)
         if (shadow) paint.setShadowLayer(2f, 0f, 1f, rgb(0, 0.35f))
+        else if (glow != null) paint.setShadowLayer(2.5f, 0f, 1f, glow)
         val room = (right - left).coerceAtLeast(1f)
         val natural = Layout.getDesiredWidth(text, paint)
         if (natural > room) paint.textSize = size * (room / natural * 0.99f).coerceAtLeast(min)

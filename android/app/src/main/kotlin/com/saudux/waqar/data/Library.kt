@@ -8,6 +8,8 @@ import com.saudux.waqar.core.AudioCatalog
 import com.saudux.waqar.core.AyahTimings
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Meaning
+import com.saudux.waqar.core.PrintFontManifest
+import com.saudux.waqar.core.PrintedMushaf
 import com.saudux.waqar.core.QuranDatabase
 import com.saudux.waqar.core.QuranMeanings
 import com.saudux.waqar.core.QuranRow
@@ -19,7 +21,11 @@ import java.io.File
 /** The bundled content, opened once and read only. Nothing here uses the network. */
 class Library(private val context: Context) {
     /** Null when the file does not pass the store's checks; screens then show the honest gate. */
-    val quran: QuranStore? by lazy { runCatching { QuranStore(AssetQuranDatabase(context)) }.getOrNull() }
+    val quran: QuranStore? by lazy { runCatching { QuranStore(AssetQuranDatabase(context, "waqar_hafs")) }.getOrNull() }
+    /** D261: the 1421H print's lines and words; null when the file does not pass its checks, and the Hafs page is shown. */
+    val printed: PrintedMushaf? by lazy { runCatching { PrintedMushaf(AssetQuranDatabase(context, "waqar_madinah_1421")) }.getOrNull() }
+    /** D261: what each page's font must be once downloaded. */
+    val printFonts: PrintFontManifest? by lazy { runCatching { PrintFontManifest.parse(text("Quran/waqar_madinah_1421_fonts.json")) }.getOrNull() }
     val adhkar: AdhkarCatalog by lazy { AdhkarCatalog.parse(text("waqar_adhkar_candidates_ar.json")) }
     val audio: AudioCatalog by lazy { AudioCatalog.parse(text("Audio/mp3quran_verified_tracks.json")) }
     val timings: AyahTimings by lazy { AyahTimings.parse(text("Audio/mp3quran_ayah_timings.json")) }
@@ -40,17 +46,17 @@ class Library(private val context: Context) {
     fun text(asset: String): String = context.assets.open(asset).bufferedReader().use { it.readText() }
 }
 
-/** SQLite needs a real file, so the asset is copied once for each app version. */
-private class AssetQuranDatabase(context: Context) : QuranDatabase {
+/** SQLite needs a real file, so the asset `Quran/[name].sqlite` is copied once for each app version. */
+private class AssetQuranDatabase(context: Context, name: String) : QuranDatabase {
     private val db: SQLiteDatabase
 
     init {
         val version = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
-        val file = File(context.noBackupFilesDir, "waqar_hafs-$version.sqlite")
+        val file = File(context.noBackupFilesDir, "$name-$version.sqlite")
         if (!file.exists()) {
-            file.parentFile?.listFiles { f -> f.name.startsWith("waqar_hafs-") }?.forEach { it.delete() }
+            file.parentFile?.listFiles { f -> f.name.startsWith("$name-") }?.forEach { it.delete() }
             val part = File(file.path + ".part")
-            context.assets.open("Quran/waqar_hafs.sqlite").use { input -> part.outputStream().use(input::copyTo) }
+            context.assets.open("Quran/$name.sqlite").use { input -> part.outputStream().use(input::copyTo) }
             check(part.renameTo(file)) { "could not place the Quran file" }
         }
         db = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)

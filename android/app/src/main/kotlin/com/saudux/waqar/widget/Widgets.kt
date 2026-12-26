@@ -75,6 +75,18 @@ object Widgets {
         for ((kind, id) in placed(context)) if (kind in kinds) HomeWidget(kind).update(context, manager.getGlanceIdBy(id))
     }
 
+    /** D260: a kind's look was changed in «الويدجت»; only its widgets are drawn again. */
+    fun restyled(context: Context, kind: WidgetKind) {
+        val app = context.applicationContext
+        scope.launch { refreshKinds(app, setOf(kind)) }
+    }
+
+    /** D260: the kinds on the Home Screen now, for «في جوالك». */
+    fun placedKinds(context: Context): Set<WidgetKind> = runCatching { placed(context).map { it.first }.toSet() }.getOrDefault(emptySet())
+
+    /** The kind a receiver draws, by its class name (the launcher's «تعديل الويدجت», D260). */
+    internal fun kindOf(receiver: String?): WidgetKind? = receivers.entries.firstOrNull { it.value.java.name == receiver }?.key
+
     private val adhkarKinds = setOf(WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM)
     private val listeningKinds = setOf(WidgetKind.LISTENING, WidgetKind.LISTENING_SMALL)
 

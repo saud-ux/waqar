@@ -114,6 +114,17 @@
             android:taskAffinity="com.saudux.waqar.tasbih"
             android:configChanges="locale|layoutDirection"
             android:screenOrientation="portrait" />
+        <!-- D260: «تعديل الويدجت» on a Home Screen prayer widget opens its editor in «الويدجت». -->
+        <activity
+            android:name=".widget.WidgetEditActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- D233: the phone's own location updates while travelling, a few a day at most. -->
         <receiver android:name=".data.TravelFixReceiver" android:exported="false" />
         <receiver android:name=".widget.NextPrayerWidget" android:exported="false" android:label="@string/widget_next_prayer">

@@ -106,7 +106,9 @@ final class PanelScreensTests: XCTestCase {
         let blocks = WaqarPanelMore.blocks(WaqarAppConfig().moreRows)
         XCTAssertEqual(blocks.map(\.id), ["calendar", "heading-الصلاة", "rows-prayer_times", "heading-المواسم والأماكن",
                                           "rows-ramadan", "heading-التطبيق", "rows-share_cards", "language", "appearance",
-                                          "lock_widget_text", "feedback", "rows-licenses"])
+                                          "feedback", "rows-licenses"])
+        guard case .rows(let app) = blocks[6] else { return XCTFail("rows") }
+        XCTAssertEqual(app.map(\.id), ["share_cards", "wallet_cards", "widgets"], "D260: «الويدجت» is the last row of «التطبيق»")
         guard case .rows(let prayer) = blocks[2] else { return XCTFail("rows") }
         XCTAssertEqual(prayer.map(\.id), ["prayer_times", "location", "notifications", "adhan_sound"])
     }

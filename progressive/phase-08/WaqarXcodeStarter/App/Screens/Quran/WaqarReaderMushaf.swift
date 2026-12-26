@@ -3,7 +3,9 @@ import Foundation
 /// D253 (owner, 2026-12-25): the reader has two mushafs, chosen in its «⋯» menu and remembered.
 /// «مصحف المدينة» keeps every page on one screen, so each screen ends where a verse ends, and its text has one size.
 /// «مصحف بخط متغيّر» is the reader as it was: four sizes, the system's large text, and a page that may take more than
-/// one screen. Android keeps the choice under the same name with the same two values.
+/// one screen. D261 (2026-12-26): «مصحف المدينة» is now the 1421H print, fifteen printed lines in each page's own
+/// QPC V2 font (`WaqarMadinahPrint`), and the one-screen page above while a page's font is not on the phone.
+/// Android keeps the choice under the same name with the same two values.
 enum WaqarReaderMushaf: String, CaseIterable {
     case madinah
     case adjustable

@@ -22,7 +22,7 @@ class PanelMoreTest {
                 card("calendar"),
                 MoreBlock.Title("الصلاة"), row("prayer_times", "location", "notifications", "adhan_sound"),
                 MoreBlock.Title("المواسم والأماكن"), row("ramadan", "umrah"),
-                MoreBlock.Title("التطبيق"), row("share_cards"), card("language"), card("appearance"), card("feedback"),
+                MoreBlock.Title("التطبيق"), row("share_cards", "widgets"), card("language"), card("appearance"), card("feedback"),
                 row("licenses"),
             ),
             page,
@@ -40,7 +40,7 @@ class PanelMoreTest {
         assertEquals(MoreRow("prayer_times", null, "كل يوم"), parsed[3], "a title too long keeps the app's own")
         assertEquals(
             listOf("feedback", "location", "licenses", "prayer_times", "calendar", "notifications", "adhan_sound", "ramadan",
-                "share_cards", "language", "appearance", "lock_widget_text"),
+                "share_cards", "widgets", "language", "appearance", "lock_widget_text"),
             parsed.map { it.id },
         )
     }

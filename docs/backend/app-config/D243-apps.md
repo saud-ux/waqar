@@ -42,8 +42,10 @@ unchanged. iPhone `WaqarTajweed.isOffered`, Android `Tajweed.isOffered`.
 
 ### more_rows
 `[{"id","title"?,"subtitle"?,"hidden"?}]` in order. Ids: "prayer_times", "location", "notifications",
-"adhan_sound", "ramadan", "umrah", "share_cards", "wallet_cards", "language", "appearance",
+"adhan_sound", "ramadan", "umrah", "share_cards", "wallet_cards", "widgets", "language", "appearance",
 "lock_widget_text", "feedback", "licenses", "calendar". "location", "notifications", "licenses" cannot be hidden.
+D260: "widgets" is «الويدجت» (last row of «التطبيق»); on iPhone the Lock Screen text size moved into it, so the
+iPhone no longer has "lock_widget_text" (the id is ignored there).
 Not listed → after, in the app's order. New rows: `{"id":"link-<a-z0-9->","title","subtitle"?,"opens"}`.
 A feature switch that is off still hides its row.
 

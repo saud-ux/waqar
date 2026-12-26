@@ -1,0 +1,22 @@
+{
+  "source": "Quranic Universal Library (qul.tarteel.ai), downloaded by the owner 2026-12-26",
+  "publisher": "King Fahd Glorious Quran Printing Complex",
+  "terms": "https://web.archive.org/web/20210227223243/https://dm.qurancomplex.gov.sa/en/copyright-2/",
+  "files": {
+    "qpc-v2-15-lines.db.zip": {
+      "resource": "mushaf-layout/kfgqpc-v2-layout-1421h-print (download 18)",
+      "bytes": 99483,
+      "sha256": "697cbc7f16db1f56b6d95c4d11a9eea074ad4759babd2d75abcad5738e2fdf96"
+    },
+    "qpc-v2.json.zip": {
+      "resource": "quran-script/qpc-v2-glyph-word-by-word (download 589)",
+      "bytes": 1133859,
+      "sha256": "da9d1b29607aee4340e89b03a1b06cc24f18ae545d8de6c45a7e62b20dbffafb"
+    }
+  },
+  "fonts_not_in_repo": {
+    "resource": "font/qpc-v2-font (download 616, TTF)",
+    "bytes": 136208148,
+    "files": "p1.ttf … p604.ttf, 208,121,760 bytes unpacked"
+  }
+}

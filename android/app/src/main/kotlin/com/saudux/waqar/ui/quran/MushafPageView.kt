@@ -38,9 +38,12 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.MushafFont
 import com.saudux.waqar.core.MushafScreen
 import com.saudux.waqar.core.MushafSheet
+import com.saudux.waqar.core.PrintedLayout
+import com.saudux.waqar.core.PrintedMushaf
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.MushafFonts
 
 /** The official font, one word at a time: no word is ever stretched, so every mark stays on its letter. */
 class MushafInk(face: Typeface) {
@@ -60,18 +63,65 @@ class MushafInk(face: Typeface) {
     private companion object { const val RISE = 0.267f }
 }
 
+/**
+ * D261: one page font of the 1421H print. Each glyph is drawn by itself, left to right as the font gives it, so no
+ * shaping or mirroring touches it; the fonts have one colour, so the look's ink colours them.
+ */
+class PrintInk(val face: Typeface) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { typeface = face }
+    private val widths = HashMap<Char, Float>()
+
+    /** At size 1. */
+    fun advance(glyph: Char): Float = widths.getOrPut(glyph) {
+        paint.textSize = 100f
+        val text = glyph.toString()
+        paint.getRunAdvance(text, 0, text.length, 0, text.length, false, text.length) / 100f
+    }
+
+    /** [middle] is the middle of the line slot. */
+    fun draw(scope: DrawScope, glyph: String, left: Float, middle: Float, size: Float, color: Color) {
+        paint.textSize = size
+        paint.color = color.toArgb()
+        scope.drawContext.canvas.nativeCanvas.drawTextRun(glyph, 0, glyph.length, 0, glyph.length, left, middle + RISE * size, false, paint)
+    }
+
+    /** The middle of the print's glyphs is about this far above their baseline, in sizes. */
+    private companion object { const val RISE = 0.36f }
+}
+
+/** D261: the print for the reader's «مصحف المدينة»: its lines and words, and the page fonts as they arrive. */
+class PrintedSource(val mushaf: PrintedMushaf, val fonts: MushafFonts)
+
 /** One screenful of a page: the page, and the number of the word it starts with. */
 data class Leaf(val page: Int, val start: Int = 0)
 
-/** The pages laid out for one size of screen. [width] and [height] are in dp and include the margins. */
-class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float) {
+/**
+ * The pages laid out for one size of screen. [width] and [height] are in dp and include the margins. With [print]
+ * (D261) a page whose font is on the phone is the 1421H print's fifteen lines; any other page is the Hafs page.
+ */
+class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float, val print: PrintedSource? = null) {
     private val inside = Size(width - 2 * MARGIN, height - 2 * BAND)
-    private val sheets = HashMap<Int, MushafSheet>()
 
-    fun sheet(page: Int): MushafSheet = sheets.getOrPut(page) {
-        if (sheets.size > 12) sheets.clear()
-        MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
+    /** A page as it was laid out, and with which font: it is laid out again once its font arrives or goes. */
+    private class Laid(val sheet: MushafSheet, val face: Typeface?, val ink: PrintInk?)
+    private val laid = HashMap<Int, Laid>()
+
+    private fun laid(page: Int): Laid {
+        val face = print?.fonts?.face(page)
+        laid[page]?.let { if (it.face === face) return it }
+        if (laid.size > 12) laid.clear()
+        val printInk = face?.let(::PrintInk)
+        val printed = if (print != null && printInk != null) runCatching {
+            PrintedLayout.sheet(print.mushaf.page(page), printInk::advance, inside.width, inside.height)
+        }.getOrNull() else null
+        val sheet = printed ?: MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
+        return Laid(sheet, face, printInk.takeIf { printed != null }).also { laid[page] = it }
     }
+
+    fun sheet(page: Int): MushafSheet = laid(page).sheet
+
+    /** The page's print font when the page is drawn from the print; null when it is the Hafs page. */
+    fun printInk(page: Int): PrintInk? = laid(page).ink
     fun screen(leaf: Leaf): MushafScreen = sheet(leaf.page).let { it.screens[it.screenAt(leaf.start)] }
 
     /** The number under a page; «42 · 1/2» when the page takes more than one screen. */
@@ -106,6 +156,8 @@ fun MushafPageView(
     pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, colours: ReaderInk = ReaderInk.Paper,
     onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit,
 ) {
+    // Read here so that a font that arrives lays the page out again (D261).
+    pages.print?.fonts?.revision
     val sheet = pages.sheet(leaf.page)
     val index = sheet.screenAt(leaf.start)
     val screen = sheet.screens[index]
@@ -119,7 +171,8 @@ fun MushafPageView(
             detectTapGestures(onLongPress = { at -> verse(at)?.let { press(it, place(at)) } }) { tap(verse(it), place(it)) }
         },
     ) {
-        Canvas(Modifier.fillMaxSize()) { drawMushaf(pages, leaf, focus, size.width, colours) }
+        // A font that arrives draws the page again (D261).
+        Canvas(Modifier.fillMaxSize()) { pages.print?.fonts?.revision; drawMushaf(pages, leaf, focus, size.width, colours) }
         Spoken(quran, leaf.page, screen)
     }
 }
@@ -132,15 +185,20 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
     val sheet = pages.sheet(leaf.page)
     val screen = pages.screen(leaf)
     val quran = pages.quran
+    val print = pages.printInk(leaf.page)
     translate(MushafPages.MARGIN.dp.toPx(), MushafPages.BAND.dp.toPx()) {
         val width = full - 2 * MushafPages.MARGIN.dp.toPx()
         val text = sheet.size.dp.toPx()
+        // D261: the print's surah names and basmalas are the Hafs ones, each inside its one line slot.
+        val hafs = if (print == null) text else minOf(text, screen.pitch.dp.toPx() / 1.9f)
         if (focus != null) drawPath(marked(screen.boxes(focus, screen.pitch).map {
             Rect(it.left.dp.toPx() - text * 0.13f, it.top.dp.toPx(), it.right.dp.toPx() + text * 0.13f, it.bottom.dp.toPx())
         }, CornerRadius(text * 0.35f)), colours.highlight)
-        for (heading in screen.headings) surahPlaque(pages.ink, quran.surah(heading.surah)?.mushafTitle.orEmpty(), heading.middle.dp.toPx(), Size(width, heading.height.dp.toPx()), text * 0.98f, colours)
-        for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), text, width, colours.ink)
-        for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
+        for (heading in screen.headings) surahPlaque(pages.ink, quran.surah(heading.surah)?.mushafTitle.orEmpty(), heading.middle.dp.toPx(), Size(width, heading.height.dp.toPx()), hafs * 0.98f, colours)
+        for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), hafs, width, colours.ink)
+        // The print's ayah marks are in its one-colour glyphs, so they take the verses' ink.
+        if (print != null) for (piece in screen.pieces) print.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, colours.ink)
+        else for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
     }
 }
 

@@ -51,6 +51,10 @@ sealed interface Screen {
     data class SourceDetail(val id: String) : Screen
     /** D243: one of the owner's pages from the panel, by its id. */
     data class PanelPage(val id: String) : Screen
+    /** D260: «الويدجت», the Lock Screen and every Home Screen widget. */
+    data object Widgets : Screen
+    /** D260: one widget's editor, by its id in `WidgetCatalog`. */
+    data class WidgetEditor(val id: String) : Screen
 }
 
 /** A Home shortcut's icon, which flies to the title corner of the page it opens (D20). */

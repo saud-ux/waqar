@@ -55,6 +55,9 @@ venv/
 *.db
 # The one owner-approved, checksum-pinned Quran database (config/WAQAR_CONTENT_SOURCES.json).
 !progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite
+# D261: the KFGQPC 1421H print layout (built by progressive/phase-05/tools/build_madinah_1421.py) and its QUL inputs.
+!progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_madinah_1421.sqlite
+!progressive/phase-05/data/qul-qpc-v2/*.zip
 
 # --- Editors / OS / user state ---
 .DS_Store
