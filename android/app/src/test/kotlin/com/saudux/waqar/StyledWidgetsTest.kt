@@ -130,7 +130,7 @@ class StyledWidgetsTest : Shots() {
         WidgetControl.OP -> listOf(s.copy(op = 40))
         WidgetControl.SOLID -> listOf(s.copy(solid = "#6B3A3A"))
         WidgetControl.RADIUS -> listOf(s.copy(radius = 8))
-        WidgetControl.BORDER -> listOf(s.copy(border = !s.border))
+        WidgetControl.BW -> listOf(s.copy(bw = if (s.bw > 0) 0 else 1), s.copy(bw = 6))
         WidgetControl.ACC -> listOf(s.copy(acc = "#7FB8F0"))
         WidgetControl.CG -> listOf(s.copy(cg = "sky"))
         WidgetControl.MK -> listOf(s.copy(mk = "#F2A7B8"))
@@ -189,7 +189,7 @@ class StyledWidgetsTest : Shots() {
 
     @Test fun styleShotsOfTheTwentyOneInBothLooks() {
         val looks = listOf(
-            "default" to WidgetStyle(), "clear" to WidgetStyle().withBackground("clear"), "glass" to WidgetStyle(bg = "glass", op = 35, border = true),
+            "default" to WidgetStyle(), "clear" to WidgetStyle().withBackground("clear"), "glass" to WidgetStyle(bg = "glass", op = 35, bw = 1),
             "night" to WidgetStyle(bg = "solid", solid = "#10161F", op = 100, acc = "#7FB8F0", radius = 20), "line" to WidgetStyle(bg = "clear", parts = "line"),
             "sand" to WidgetStyle(bg = "solid", solid = "#F8F6EF", txt = "auto", acc = "#234F40", mks = "fill", cg = "sky", font = "kufi", size = 110, dig = "ar", h24 = "24"),
         )
@@ -201,6 +201,15 @@ class StyledWidgetsTest : Shots() {
         for (id in listOf("dua", "panel")) for ((name, style) in looks.take(3)) {
             val picture = draw(WidgetCatalog.of(id)!!, WidgetLook(style), scale = 2f, at = medium)
             save(picture.bitmap, "build/shots/widgets/styled-$id-medium-$name.png")
+        }
+        // «سمك الإطار» at 3 on a few kinds, on a ground and on none.
+        for (id in listOf("next", "times", "ring", "verse", "listen", "panel")) for ((name, style) in listOf(
+            "sky" to WidgetStyle(bw = 3), "clear" to WidgetStyle().withBackground("clear").copy(bw = 3), "sand" to WidgetStyle(bg = "solid", solid = "#F8F6EF", radius = 12, bw = 3),
+        )) {
+            val entry = WidgetCatalog.of(id)!!
+            val picture = draw(entry, WidgetLook(style), scale = 2f)
+            assertFalse("$id $name", same(draw(entry, WidgetLook(style.copy(bw = 0)), scale = 2f), picture))
+            save(picture.bitmap, "build/shots/widgets/styled-$id-bw3-$name.png")
         }
     }
 

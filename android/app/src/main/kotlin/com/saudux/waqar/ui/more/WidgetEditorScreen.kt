@@ -302,8 +302,10 @@ private class Editor(
             WideBar(tr("الزوايا"), shown.style.radius, WidgetStyle.RADIUS, WidgetStyle().radius, BarGlyph.RADIUS, "${shown.style.radius}", true,
                 onDrag = { dragStyle { copy(radius = it) } }, onDone = { style { copy(radius = it) } })
         }
-        Card(has(WidgetControl.BORDER)) {
-            EditorCard(null) { SwitchRow(tr("إطار رفيع"), s.border, true) { on -> style { copy(border = on) } } }
+        Card(has(WidgetControl.BW)) {
+            val bw = shown.style.bw
+            WideBar(tr("سمك الإطار"), bw, WidgetStyle.BORDER, WidgetStyle().bw, BarGlyph.BORDER, if (bw > 0) "$bw" else tr("بدون"), true,
+                onDrag = { dragStyle { copy(bw = it) } }, onDone = { style { copy(bw = it) } })
         }
     }
 

@@ -31,15 +31,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -197,7 +194,7 @@ internal object Chips {
 }
 
 /** What the icon inside a wide bar draws as its value moves. */
-internal enum class BarGlyph { RADIUS, OPACITY, SIZE }
+internal enum class BarGlyph { RADIUS, BORDER, OPACITY, SIZE }
 
 /**
  * «أشرطة سحب عريضة»: a 56 dp bar that fills from the start, its icon, label and value inside, the white copy only
@@ -285,6 +282,11 @@ private fun BarLabel(glyph: BarGlyph, label: String, shown: String, fraction: Fl
                     val r = (2 + fraction * 10).dp.toPx()
                     val w = 2.5.dp.toPx()
                     drawRoundRect(color, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius(r), Stroke(w))
+                }
+                // The design's `.ico.bw`: a 22 px rounded square whose line grows with the value.
+                BarGlyph.BORDER -> Canvas(Modifier.size(22.dp)) {
+                    val w = (1 + fraction * 5).dp.toPx()
+                    drawRoundRect(color, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius((7.dp.toPx() - w / 2).coerceAtLeast(0f)), Stroke(w))
                 }
                 BarGlyph.OPACITY -> Canvas(Modifier.size(24.dp)) {
                     val w = 2.5.dp.toPx()
@@ -381,20 +383,6 @@ private fun Modifier.swatchRingPill(on: Boolean): Modifier {
         drawRoundRect(ring, Offset(-3.dp.toPx(), -3.dp.toPx()), Size(size.width + 6.dp.toPx(), size.height + 6.dp.toPx()),
             CornerRadius(20.dp.toPx()), Stroke(2.dp.toPx()))
     }
-}
-
-/** «إطار رفيع». */
-@Composable
-internal fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) = Row(
-    Modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange).padding(vertical = 7.dp),
-    Arrangement.SpaceBetween, Alignment.CenterVertically,
-) {
-    Text(label, style = Type.subheadline.copy(fontSize = 13.5.sp), color = Horizon.ink)
-    Switch(checked, null, enabled = enabled, colors = SwitchDefaults.colors(
-        checkedThumbColor = Color.White, checkedTrackColor = Horizon.accent, checkedBorderColor = Color.Transparent,
-        uncheckedThumbColor = Color.White, uncheckedTrackColor = WidgetEditorColors.switchOff, uncheckedBorderColor = Color.Transparent,
-        disabledCheckedTrackColor = Horizon.accent.copy(alpha = 0.45f), disabledUncheckedTrackColor = WidgetEditorColors.switchOff.copy(alpha = 0.45f),
-    ))
 }
 
 /**

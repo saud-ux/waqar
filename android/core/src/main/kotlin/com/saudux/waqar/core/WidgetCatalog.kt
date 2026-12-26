@@ -25,7 +25,7 @@ enum class WidgetCategory(private val arabic: String) {
 }
 
 /** The editor's cards; [WidgetEntry.shows] says which ones change a widget. */
-enum class WidgetControl { BG, PARTS, OP, SOLID, RADIUS, BORDER, ACC, CG, MK, MKS, TXT, TSH, FONT, SIZE, DIG, H24 }
+enum class WidgetControl { BG, PARTS, OP, SOLID, RADIUS, BW, ACC, CG, MK, MKS, TXT, TSH, FONT, SIZE, DIG, H24 }
 
 /**
  * D260: one of the 21 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled]: its
@@ -56,8 +56,8 @@ class WidgetEntry internal constructor(
             WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE -> true
             WidgetControl.OP -> s.bg != "clear"
             WidgetControl.SOLID -> s.bg == "solid"
-            WidgetControl.BORDER -> s.showsBorder
-            WidgetControl.RADIUS -> s.bg != "clear" || (s.border && s.showsBorder) || (boxes && s.parts != "none")
+            WidgetControl.BW -> true
+            WidgetControl.RADIUS -> s.bg != "clear" || s.bw > 0 || (boxes && s.parts != "none")
             WidgetControl.PARTS, WidgetControl.ACC, WidgetControl.DIG, WidgetControl.H24 -> table(control)
             WidgetControl.MK -> marked
             WidgetControl.MKS -> marked && s.parts != "none"

@@ -3,7 +3,12 @@ package com.saudux.waqar.core
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlin.math.roundToInt
 
 /**
  * D260: how one Home Screen widget kind looks, as chosen in «الويدجت». The defaults are the approved design's
@@ -20,8 +25,11 @@ data class WidgetStyle(
     val solid: String = "#234F40",
     /** «الزوايا», 6 to 34 points. */
     val radius: Int = 24,
-    /** «إطار رفيع»; drawn only when the ground is clear or faint ([showsBorder]). */
-    val border: Boolean = false,
+    /**
+     * «سمك الإطار», 0 to 6 points; 0 is «بدون». It replaced «إطار رفيع» (`border`): an old look with
+     * `"border": true` and no `bw` reads as 1 ([WidgetStyles.parse]).
+     */
+    val bw: Int = 0,
     /** «لون التمييز», for buttons and bars. */
     val acc: String = "#D7C49E",
     /** «لون الكلام»: auto, w (white) or d (dark). */
@@ -57,7 +65,7 @@ data class WidgetStyle(
             op = op.coerceIn(0, 100),
             solid = color(solid, base.solid),
             radius = radius.coerceIn(RADIUS.first, RADIUS.last),
-            border = border,
+            bw = bw.coerceIn(BORDER.first, BORDER.last),
             acc = color(acc, base.acc),
             txt = choice(txt, setOf("auto", "w", "d"), base.txt),
             font = choice(font, setOf("waqar", "plex", "kufi"), base.font),
@@ -82,15 +90,14 @@ data class WidgetStyle(
         else -> copy(bg = value, parts = if (parts == "none") "fill" else parts, op = if (op < 10) 60 else op)
     }
 
-    /** «إطار رفيع» only shows on a clear or faint ground (`brdOK`). */
-    val showsBorder: Boolean get() = bg == "clear" || op < 35
-
     /** The colour of the coming prayer's mark: its own, or the accent («مثل التمييز»). */
     val markColor: String get() = mk.ifEmpty { acc }
 
     companion object {
         val BACKGROUNDS = setOf("sky", "clear", "tint", "glass", "solid")
         val RADIUS = 6..34
+        /** «سمك الإطار», in points. */
+        val BORDER = 0..6
         val SIZE = 85..118
         private val HEX = Regex("#[0-9A-Fa-f]{6}")
 
@@ -140,10 +147,27 @@ object WidgetStyles {
         return buildMap {
             for ((id, value) in all) {
                 if (WidgetCatalog.of(id) == null) continue
-                val look = runCatching { json.decodeFromJsonElement(WidgetLook.serializer(), value) }.getOrNull() ?: continue
+                val look = runCatching { json.decodeFromJsonElement(WidgetLook.serializer(), withBorderWidth(value)) }.getOrNull() ?: continue
                 put(id, look.copy(style = look.style.checked()))
             }
         }
+    }
+
+    /**
+     * «سمك الإطار» as a whole number of points: an old `"border": true` with no `bw` is 1, anything else that is
+     * not a number is 0, and a number is rounded and clamped to 0…6. The old `border` is never written again.
+     */
+    private fun withBorderWidth(look: JsonElement): JsonElement {
+        val obj = look as? JsonObject ?: return look
+        val style = obj["style"] as? JsonObject ?: return look
+        val saved = style["bw"]
+        val number = (saved as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+        val bw = when {
+            saved == null -> if ((style["border"] as? JsonPrimitive)?.booleanOrNull == true) 1 else 0
+            number == null || number.isNaN() -> 0
+            else -> number.coerceIn(0.0, WidgetStyle.BORDER.last.toDouble()).roundToInt()
+        }
+        return JsonObject(obj + ("style" to JsonObject(style - "border" + ("bw" to JsonPrimitive(bw)))))
     }
 
     fun encode(looks: Map<String, WidgetLook>): String = json.encodeToString(looks)

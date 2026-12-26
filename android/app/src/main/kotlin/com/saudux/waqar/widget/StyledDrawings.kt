@@ -112,12 +112,13 @@ internal class StyledDrawing(
             "qibla" -> qibla()
             "panel" -> panel()
         }
+        edge()
         return p.finish()
     }
 
     // The shell
 
-    /** «الخلفية» at «قوة الخلفية», and «إطار رفيع» where it shows. The corners are the picture's own (drawWidget). */
+    /** «الخلفية» at «قوة الخلفية». The corners are the picture's own (drawWidget). */
     private fun ground() {
         val alpha = s.op / 100f
         when (s.bg) {
@@ -131,10 +132,19 @@ internal class StyledDrawing(
             "glass" -> p.canvas.drawRect(p.all, p.fill(rgb(0xFFFFFF, alpha * 0.55f)))
             else -> p.canvas.drawRect(p.all, p.fill(color(s.solid, alpha)))
         }
-        if (s.border && s.showsBorder) {
-            val r = s.radius.toFloat()
-            p.canvas.drawRoundRect(RectF(0.5f, 0.5f, p.w - 0.5f, p.h - 0.5f), r, r, p.line(lineColor, 1f))
-        }
+    }
+
+    /**
+     * «سمك الإطار»: [WidgetStyle.bw] points along the widget's outer edge, in the words' colour at 70%, over
+     * everything else. Inset by half its width so the picture's round clip does not cut it, and following the
+     * picture's corners («الزوايا», drawWidget). Nothing at 0, so a look without it draws as before.
+     */
+    private fun edge() {
+        if (s.bw <= 0) return
+        val half = s.bw / 2f
+        val r = (s.radius - half).coerceAtLeast(0f)
+        val color = if (darkText) rgb(0x1E2A25, 0.7f) else rgb(0xFFFFFF, 0.7f)
+        p.canvas.drawRoundRect(RectF(half, half, p.w - half, p.h - half), r, r, p.line(color, s.bw.toFloat()))
     }
 
     /** One line in the chosen face, size and colour, with the text shadow when it is on. */

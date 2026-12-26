@@ -17,8 +17,8 @@ class WidgetStyleTest {
     @Test fun theDefaultsAreTheDesignsBase() {
         val base = WidgetStyle()
         assertEquals(
-            listOf("sky", 92, "#234F40", 24, false, "#D7C49E", "auto", "waqar", 100, "en", "12", "sec", "", "line", "plain", "fill", "auto"),
-            listOf(base.bg, base.op, base.solid, base.radius, base.border, base.acc, base.txt, base.font, base.size, base.dig, base.h24, base.cd,
+            listOf("sky", 92, "#234F40", 24, 0, "#D7C49E", "auto", "waqar", 100, "en", "12", "sec", "", "line", "plain", "fill", "auto"),
+            listOf(base.bg, base.op, base.solid, base.radius, base.bw, base.acc, base.txt, base.font, base.size, base.dig, base.h24, base.cd,
                 base.mk, base.mks, base.cg, base.parts, base.tsh),
         )
         assertEquals("#D7C49E", base.markColor)
@@ -36,7 +36,7 @@ class WidgetStyleTest {
 
     @Test fun aSavedLookComesBackTheSame() {
         val look = WidgetLook(WidgetStyle(bg = "solid", op = 70, solid = "#10161F", radius = 18, acc = "#7FB8F0", font = "kufi", size = 110, dig = "ar", h24 = "24",
-            mk = "#F5C451", mks = "thick", cg = "sky", parts = "line", tsh = "on", txt = "w", border = true), mapOf("hijri" to true, "cd" to false))
+            mk = "#F5C451", mks = "thick", cg = "sky", parts = "line", tsh = "on", txt = "w", bw = 4), mapOf("hijri" to true, "cd" to false))
         val text = WidgetStyles.encode(mapOf("times" to look, "next" to WidgetLook()))
         assertEquals(mapOf("times" to look, "next" to WidgetLook()), WidgetStyles.parse(text))
         val again = WidgetStyles.with(text, "next", look.copy(content = emptyMap()))
@@ -46,6 +46,24 @@ class WidgetStyleTest {
         val without = WidgetStyles.without(again, "next")
         assertEquals(setOf("times"), WidgetStyles.parse(without).keys)
         assertEquals(without, WidgetStyles.without(without, "next"))
+        // «سمك الإطار» is written as bw, and the old «إطار رفيع» never again.
+        assertTrue("\"bw\":4" in text); assertFalse("\"border\"" in text)
+    }
+
+    /** «سمك الإطار» replaced «إطار رفيع»: an old look keeps its thin line, as 1 point. */
+    @Test fun theOldThinBorderIsOnePoint() {
+        fun bw(style: String) = WidgetStyles.parse("""{"times":{"style":$style}}""").getValue("times").style.bw
+        assertEquals(1, bw("""{"border":true}"""))
+        assertEquals(0, bw("""{"border":false}"""))
+        assertEquals(0, bw("""{}"""))
+        assertEquals(3, bw("""{"border":true,"bw":3}"""), "a saved bw wins")
+        assertEquals(0, bw("""{"border":true,"bw":0}"""))
+        assertEquals(6, bw("""{"bw":40}""")); assertEquals(0, bw("""{"bw":-2}""")); assertEquals(2, bw("""{"bw":2.4}"""))
+        assertEquals(0, bw("""{"bw":"wide"}""")); assertEquals(0, bw("""{"bw":null}"""))
+        assertEquals(WidgetStyle(), WidgetStyles.parse("""{"times":{"style":{"border":false}}}""").getValue("times").style)
+        assertEquals(6, WidgetStyle(bw = 9).checked().bw); assertEquals(0, WidgetStyle(bw = -1).checked().bw)
+        val again = WidgetStyles.encode(WidgetStyles.parse("""{"times":{"style":{"border":true}}}"""))
+        assertTrue("\"bw\":1" in again); assertFalse("border" in again)
     }
 
     @Test fun aDamagedLookFallsBackToTheDefaults() {
@@ -62,7 +80,7 @@ class WidgetStyleTest {
 
     @Test fun theBackgroundCouplesTheParts() {
         val clear = WidgetStyle().withBackground("clear")
-        assertEquals("none", clear.parts); assertTrue(clear.showsBorder)
+        assertEquals("none", clear.parts)
         val back = clear.copy(op = 5).withBackground("glass")
         assertEquals("fill", back.parts); assertEquals(60, back.op)
         assertEquals("line", WidgetStyle(parts = "line").withBackground("tint").parts)
@@ -103,19 +121,20 @@ class WidgetStyleTest {
             val shown = optional.joinToString("") { if (entry.shows(it, WidgetLook())) "1" else "0" }
             assertEquals(table[entry.id], shown, entry.id)
             for (always in listOf(WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE)) assertTrue(entry.shows(always, WidgetLook()))
-            assertFalse(entry.shows(WidgetControl.SOLID, WidgetLook())); assertFalse(entry.shows(WidgetControl.BORDER, WidgetLook()))
+            assertFalse(entry.shows(WidgetControl.SOLID, WidgetLook())); assertTrue(entry.shows(WidgetControl.BW, WidgetLook()), "«سمك الإطار» always shows")
         }
     }
 
     @Test fun controlsComeAndGoWithTheLook() {
         fun shows(control: WidgetControl, style: WidgetStyle, content: Map<String, Boolean> = emptyMap()) = times.shows(control, WidgetLook(style, content))
         val clear = WidgetStyle().withBackground("clear")
-        assertFalse(shows(WidgetControl.OP, clear)); assertTrue(shows(WidgetControl.BORDER, clear))
+        assertFalse(shows(WidgetControl.OP, clear)); assertTrue(shows(WidgetControl.BW, clear))
         assertFalse(shows(WidgetControl.RADIUS, clear), "no ground and no boxes")
-        assertTrue(shows(WidgetControl.RADIUS, clear.copy(border = true)))
+        assertTrue(shows(WidgetControl.RADIUS, clear.copy(bw = 1)), "the frame's corners")
+        assertFalse(shows(WidgetControl.RADIUS, clear.copy(bw = 0)))
         assertFalse(shows(WidgetControl.MKS, clear)); assertFalse(shows(WidgetControl.CG, clear))
         assertTrue(shows(WidgetControl.MK, clear))
-        assertTrue(shows(WidgetControl.BORDER, WidgetStyle(op = 34))); assertFalse(shows(WidgetControl.BORDER, WidgetStyle(op = 35)))
+        for (bg in WidgetStyle.BACKGROUNDS) for (op in listOf(0, 34, 35, 100)) assertTrue(shows(WidgetControl.BW, WidgetStyle(bg = bg, op = op)), "$bg $op")
         assertTrue(shows(WidgetControl.SOLID, WidgetStyle(bg = "solid")))
         assertFalse(shows(WidgetControl.CG, WidgetStyle(parts = "line")))
         assertFalse(shows(WidgetControl.MK, WidgetStyle(), mapOf("mark" to false)), "no mark, nothing to colour")
@@ -162,7 +181,7 @@ class WidgetStyleTest {
         val clear = WidgetLook(WidgetStyle().withBackground("clear"))
         for (id in listOf("resume", "khatma", "wird", "acount", "acountm", "listen", "hijri", "adhkar", "listens", "qibla", "panel")) {
             val entry = WidgetCatalog.of(id)!!
-            assertFalse(entry.shows(WidgetControl.OP, clear), id); assertTrue(entry.shows(WidgetControl.BORDER, clear), id)
+            assertFalse(entry.shows(WidgetControl.OP, clear), id); assertTrue(entry.shows(WidgetControl.BW, clear), id)
             assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id: no ground and «كلام بس»")
             assertTrue(entry.shows(WidgetControl.RADIUS, WidgetLook(WidgetStyle(bg = "clear", parts = "line"))), "$id: its boxes are round")
             assertTrue(entry.shows(WidgetControl.ACC, clear), id)
@@ -172,6 +191,7 @@ class WidgetStyleTest {
             val entry = WidgetCatalog.of(id)!!
             assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id has no boxes")
             assertFalse(entry.shows(WidgetControl.PARTS, WidgetLook()), id)
+            assertTrue(entry.shows(WidgetControl.RADIUS, WidgetLook(clear.style.copy(bw = 2))), "$id: the frame is round")
         }
         assertTrue(WidgetCatalog.of("verse")!!.shows(WidgetControl.DIG, WidgetLook()), "the verse's number")
         assertFalse(WidgetCatalog.of("dua")!!.shows(WidgetControl.DIG, WidgetLook()))
