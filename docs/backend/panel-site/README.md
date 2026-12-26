@@ -59,3 +59,12 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
   panel, until the owner moves it and publishes.
 - D255: six more adhkar in `hajjUmrah` from two official Saudi pages («بوابة القاصد» and «نسك»), in the order of the
   rites: `panel-data.json` has 162 adhkar. The panel script did not change.
+
+## 2026-12-26: «التجويد» tab
+
+- A third tab in the header after «التعديل» and «الملاحظات»: `/tajweed-notes/` in its own frame. On top, the link of
+  the sheikh's colour review page (`/tajweed/`) with copy, share and open; under it what he sent from that page
+  (rows of `public.feedback` with `device = tajweed-review`), one card per sending, with «تمّت» to mark it done.
+  It uses the sign-in of «الملاحظات» (`waqar-inbox-session`); `#tajweed` opens it.
+- `/notes/` leaves those rows out, so the app's notes and the sheikh's reviews do not mix.
+- The tabs script: `a/d794615813a2.js` (was `a/52572c0b8e98.js`).

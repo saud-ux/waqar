@@ -929,7 +929,8 @@ body:not(.signed-in) .bgs { display: none }
     busy = true;
     var btn = $('refresh'); btn.classList.remove('ok'); btn.classList.add('spin');
     fetchRows().then(function (list) {
-      rows = Array.isArray(list) ? list : [];
+      // The sheikh's tajweed reviews have their own tab («التجويد»), so they stay out of here.
+      rows = Array.isArray(list) ? list.filter(function (r) { return r.device !== 'tajweed-review'; }) : [];
       var st = $('stamp'); st.hidden = false; st.classList.remove('stale');
       st.textContent = 'آخر تحديث ' + timeFmt.format(new Date());
       if (demo || writingReply()) counts(); else render(seen ? 'new' : 'all');
