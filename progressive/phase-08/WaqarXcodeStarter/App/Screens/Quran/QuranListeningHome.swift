@@ -81,7 +81,6 @@ struct QuranListeningHome: View {
                 .accessibilityIdentifier("listen.resume")
             HStack(spacing: 0) {
                 WaqarShelfTool(title: tr("السور"), symbol: "list.bullet", identifier: "listen.index") { open(.surahs, with: reciter) }
-                WaqarShelfTool(title: tr("القراء"), symbol: "person", identifier: "listen.reciters") { place = .reciters }
                 WaqarShelfTool(title: tr("المفضلة"), symbol: "heart", identifier: "listen.favorites") { open(.favorites, with: reciter) }
                 WaqarShelfTool(title: tr("التنزيلات"), symbol: "arrow.down.to.line", identifier: "listen.downloads") { open(.downloads, with: reciter) }
             }
