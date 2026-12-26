@@ -68,3 +68,5 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
   It uses the sign-in of «الملاحظات» (`waqar-inbox-session`); `#tajweed` opens it.
 - `/notes/` leaves those rows out, so the app's notes and the sheikh's reviews do not mix.
 - The tabs script: `a/d794615813a2.js` (was `a/52572c0b8e98.js`).
+- Each review has «نسخ الآيات» and the list has «نسخ الكل» (the reviews not marked done, or all of them when every
+  one is done): surah name, ayah, word, the word, its key `s:a:w`, and the note, one ayah per line.

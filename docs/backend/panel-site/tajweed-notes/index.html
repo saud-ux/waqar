@@ -73,7 +73,7 @@ li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10p
 li:last-child { border-bottom: 0 }
 .ref { grid-row: span 2; align-self: start; font-size: 12px; font-weight: 700; color: var(--forest); background: var(--sage-soft); border-radius: 10px; padding: 4px 8px; text-align: center; min-width: 64px }
 @media (prefers-color-scheme: dark) { .ref { color: var(--sage) } }
-.word { font-family: "KFGQPC Uthmanic Script HAFS", "Amiri Quran", "Amiri", "Traditional Arabic", serif; font-size: 24px; line-height: 1.5 }
+.word { font-family: var(--text); font-size: 22px; font-weight: 600; line-height: 1.6 }
 .note { font-size: 14.5px }
 .note:empty::before { content: 'علّم عليها بدون ملاحظة'; color: var(--muted) }
 .say { padding: 12px 16px; font-size: 14.5px; white-space: pre-wrap }
@@ -87,8 +87,10 @@ li:last-child { border-bottom: 0 }
 .empty b { display: block; font-family: var(--display); font-size: 17px; margin-top: 6px }
 .empty p { color: var(--muted); font-size: 14px; margin: 4px 0 14px }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0;
-  background: #1B2A22; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px; transition: .35s var(--ease); pointer-events: none }
+  background: #1B2A22; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px; white-space: nowrap; transition: .35s var(--ease); pointer-events: none }
 .toast.on { transform: translate(-50%, 0); opacity: 1 }
+.secthead .btn { min-height: 36px; padding: 0 12px; font-size: 13px }
+.secthead .r { display: flex; align-items: center; gap: 10px }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 </style>
 </head>
@@ -108,7 +110,7 @@ li:last-child { border-bottom: 0 }
       <a class="btn" id="open" target="_blank" rel="noopener">افتح الصفحة</a>
     </div>
   </section>
-  <div class="secthead"><h2>المراجعات</h2><span id="count"></span></div>
+  <div class="secthead"><h2>المراجعات</h2><div class="r"><span id="count"></span><button class="btn" id="copyall" type="button" hidden>نسخ الكل</button></div></div>
   <div id="list"></div>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -209,11 +211,39 @@ li:last-child { border-bottom: 0 }
       .then(function () { g.parts.forEach(function (p) { p.row.status = value; }); render(); }, function () { card.classList.toggle('done', value !== 'done'); toast('ما انحفظ، جرّب مرة ثانية'); });
   }
 
+  var SURA = 'الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(function (n) { return n.replace(/_/g, ' '); });
+  function en(x) { return String(x).replace(/[٠-٩]/g, function (d) { return AR.indexOf(d); }); }
+  // The ayat of one sending as text to paste: surah, ayah, word, the word itself, the key s:a:w, the note.
+  function asText(g) {
+    var notes = [], ok = false, last = [];
+    g.parts.forEach(function (p) { if (p.type === 'notes') notes = notes.concat(p.items); else if (p.type === 'ok') ok = true; else last.push(p.text); });
+    var out = ['مراجعة التجويد — ' + g.name + ' — ' + dateFmt.format(new Date(g.start))];
+    notes.forEach(function (n, i) {
+      var sa = en(n.ref).split(':'), w = en(n.at).replace(/\D/g, ''), sura = SURA[+sa[0] - 1] || '';
+      out.push(ar(i + 1) + ') سورة ' + sura + ' — الآية ' + ar(sa[1] || '') + ' — الكلمة ' + ar(w) + ' «' + n.word + '» [' + sa[0] + ':' + (sa[1] || '') + ':' + w + ']');
+      out.push('   الملاحظة: ' + (n.note || '(علّم عليها بدون ملاحظة)'));
+    });
+    if (ok) out.push('الألوان صحيحة، أعتمدها.');
+    last.forEach(function (t) { out.push('كلمة أخيرة: ' + t); });
+    return out.join('\n');
+  }
+  function copyText(t, msg) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast(msg); }, function () {
+      var a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+      try { document.execCommand('copy'); toast(msg); } catch (e) { toast('ما قدرت أنسخ'); } a.remove();
+    });
+  }
+  $('copyall').onclick = function () {
+    var open = groups.filter(function (g) { return !g.parts.every(function (p) { return p.row.status === 'done'; }); });
+    var use = open.length ? open : groups;
+    copyText(use.map(asText).join('\n\n————\n\n'), open.length ? 'نسخت المراجعات اللي ما تمّت' : 'نسخت كل المراجعات');
+  };
+
   var groups = null;
   function render() {
     var list = $('list'); list.textContent = '';
     if (!groups.length) {
-      $('count').textContent = '';
+      $('count').textContent = ''; $('copyall').hidden = true;
       list.appendChild(stateBox(I_BOOK, 'ما وصلت مراجعة للحين', 'إذا أرسل الشيخ ملاحظاته أو اعتمد الألوان، تطلع هنا.'));
       post(0); return;
     }
@@ -237,11 +267,14 @@ li:last-child { border-bottom: 0 }
       }
       if (ok) card.appendChild(el('div', 'say', 'الألوان صحيحة، أعتمدها.'));
       last.forEach(function (t) { card.appendChild(el('div', 'say last', t)); });
-      var f = el('div', 'rf'), b = el('button', 'btn', done ? 'رجّعها جديدة' : 'تمّت');
+      var f = el('div', 'rf'), cp = el('button', 'btn', 'نسخ الآيات');
+      cp.type = 'button'; cp.onclick = function () { copyText(asText(g), 'نسخت آيات المراجعة'); }; f.appendChild(cp);
+      var b = el('button', 'btn', done ? 'رجّعها جديدة' : 'تمّت');
       b.type = 'button'; b.onclick = function () { setStatus(g, done ? 'new' : 'done', card); };
       f.appendChild(b); card.appendChild(f);
       list.appendChild(card);
     });
+    $('copyall').hidden = false;
     $('count').textContent = ar(groups.length) + (groups.length === 1 ? ' مراجعة' : ' مراجعات');
     post(open);
   }
