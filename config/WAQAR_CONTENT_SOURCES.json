@@ -134,6 +134,8 @@
   ],
   "bundled_files": {
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_hafs.sqlite": "0a1c9bbe075e913a033948d069b751a12f6f8e31b7d0b015ecedbd4d77399d34",
+    "progressive/phase-05/data/qul-qpc-v2/qpc-v2-15-lines.db.zip": "697cbc7f16db1f56b6d95c4d11a9eea074ad4759babd2d75abcad5738e2fdf96",
+    "progressive/phase-05/data/qul-qpc-v2/qpc-v2.json.zip": "da9d1b29607aee4340e89b03a1b06cc24f18ae545d8de6c45a7e62b20dbffafb",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_madinah_1421.sqlite": "8bced6a706fea3c14ebca5165bea1accc612ace35affdae96583508606b8763a",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/waqar_madinah_1421_fonts.json": "7a3ed7411051c86d48b1fce5c6720065d113be990a1926da7b88e3f47894c0e8",
     "progressive/phase-08/WaqarXcodeStarter/App/Resources/Quran/kfgqpc_hafs_v30.ttf": "9ccd82324319bfe9e57efd34c830770ce86655f01661ca06b50e3b0c20073c57",
