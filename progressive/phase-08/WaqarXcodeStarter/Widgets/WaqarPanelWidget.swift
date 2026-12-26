@@ -188,7 +188,7 @@ struct PanelWidget: Widget {
             WaqarPanelWidgetView(entry: entry)
         }
         .configurationDisplayName(tr("من وقار"))
-        .description(tr("كلمة أو صورة أو رقم من وقار يتجدد من غير تحديث، وآية اليوم إذا ما فيه جديد."))
+        .description(tr("كلمة أو صورة أو رقم من وقار يتجدد دون تحديث، وآية اليوم إذا لم يكن هناك جديد."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

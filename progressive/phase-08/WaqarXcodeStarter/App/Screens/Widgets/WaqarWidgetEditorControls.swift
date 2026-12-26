@@ -287,7 +287,7 @@ struct WaqarEditorSlider: View {
                         .background(T.slider, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(WaqarPressStyle())
-                .accessibilityLabel(tr("رجّع {} للأصلي", title))
+                .accessibilityLabel(tr("أعِد {} إلى الأصل", title))
                 .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
         }
@@ -452,14 +452,14 @@ struct WaqarEditorSwatches: View {
             }
             Text(isCustom ? "✎" : "+").font(.system(size: 15, weight: .bold)).foregroundStyle(.white).allowsHitTesting(false)
             // The system picker, invisible over the circle so a tap opens it.
-            ColorPicker(tr("لون من عندك"), selection: colour, supportsOpacity: false)
+            ColorPicker(tr("لون من اختيارك"), selection: colour, supportsOpacity: false)
                 .labelsHidden()
                 .scaleEffect(1.4)
                 .opacity(0.02)
         }
         .frame(width: 34, height: 34)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(tr("لون من عندك"))
+        .accessibilityLabel(tr("لون من اختيارك"))
         .accessibilityAddTraits(isCustom ? .isSelected : [])
         .accessibilityIdentifier(identifier + ".custom")
     }

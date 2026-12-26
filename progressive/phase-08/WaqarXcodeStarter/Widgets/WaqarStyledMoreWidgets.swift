@@ -167,7 +167,7 @@ extension WaqarStyledLayout {
             }
             if on("left") {
                 note(left == 0 ? tr("اكتملت الختمة")
-                     : n(tr("باقي {}", WaqarArabic.count(left, singular: "جزء", dual: "جزءان", plural: "أجزاء", one: "جزء واحد"))))
+                     : n(tr("بقي {}", WaqarArabic.count(left, singular: "جزء", dual: "جزءان", plural: "أجزاء", one: "جزء واحد"))))
                     .padding(.top, 2)
                     .modifier(part("left"))
             }
@@ -370,7 +370,7 @@ extension WaqarStyledLayout {
         }
         .padding(.horizontal, size * 0.14 * ink.k), size: size))
         .accessibilityLabel(tr("عدّ"))
-        .accessibilityValue(tr("باقي {}", WaqarArabic.digits(left)))
+        .accessibilityValue(tr("بقي {}", WaqarArabic.digits(left)))
     }
 
     /// The dhikr before or after (-1, 1), as the arrows of today.
@@ -380,7 +380,7 @@ extension WaqarStyledLayout {
                    .font(.system(size: 16 * ink.k, weight: .bold))
                    .foregroundStyle(ink.t)
                    .frame(width: 26 * ink.k, height: 26 * ink.k)))
-            .accessibilityLabel(step < 0 ? tr("اللي قبله") : tr("اللي بعده"))
+            .accessibilityLabel(step < 0 ? tr("السابق") : tr("التالي"))
     }
 
     /// All of this section said: «تقبّل الله», and the rest in the app.
@@ -388,9 +388,9 @@ extension WaqarStyledLayout {
         VStack(spacing: 6) {
             Spacer(minLength: 0)
             text(tr("تقبّل الله"), ink.heading(card.id == "acount" ? 24 : 19))
-            text(rest > 0 ? n(tr("خلّصت اللي هنا، وباقي {} في التطبيق", String(rest))) : tr("خلّصتها كلها"), ink.body(12), ink.t2)
+            text(rest > 0 ? n(tr("أنهيت ما هنا، وبقي {} في التطبيق", String(rest))) : tr("أنهيتها كلها"), ink.body(12), ink.t2)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.75)
-            linked(WaqarDeepLink.adhkarSection(section.lockSection).url, go(tr("كمّلها في وقار")))
+            linked(WaqarDeepLink.adhkarSection(section.lockSection).url, go(tr("أكملها في وقار")))
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
@@ -463,13 +463,13 @@ extension WaqarStyledLayout {
                           .foregroundStyle(ink.t)
                           .frame(width: 40, height: 40)
                           .contentShape(Rectangle()))
-            .accessibilityLabel(step > 0 ? tr("القارئ اللي بعده") : tr("القارئ اللي قبله"))
+            .accessibilityLabel(step > 0 ? tr("القارئ التالي") : tr("القارئ السابق"))
             .accessibilityValue(s.reciterNames[key] ?? "")
     }
 
     private var listen: some View {
         let s = recitation
-        let status = s.playing ? tr("يتلو الحين") : (s.started ? tr("كمّل الاستماع") : tr("ابدأ الاستماع"))
+        let status = s.playing ? tr("يتلو الآن") : (s.started ? tr("أكمل الاستماع") : tr("ابدأ الاستماع"))
         return VStack(alignment: .leading, spacing: 6) {
             titled(tr("الاستماع")) { if on("status") { aside(status).modifier(part("status")) } }
             HStack(spacing: 10) {

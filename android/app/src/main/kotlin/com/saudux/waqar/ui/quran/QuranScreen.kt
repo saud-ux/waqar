@@ -243,6 +243,6 @@ private fun UndoNote(modifier: Modifier, onUndo: () -> Unit) = Row(
     modifier.padding(16.dp).shadow(8.dp, CircleShape).background(hex(0x26302A), CircleShape).heightIn(min = 50.dp).padding(start = 20.dp, end = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(tr("انحذفت العلامة"), style = Type.subheadline, color = Horizon.onHero)
+    Text(tr("حُذفت العلامة"), style = Type.subheadline, color = Horizon.onHero)
     TextButton(onUndo) { Text(tr("تراجع"), style = Type.subheadline.bold().copy(fontSize = 15.sp), color = hex(0xEBCB86)) }
 }

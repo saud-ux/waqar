@@ -142,7 +142,7 @@ public struct WaqarWidgetListening: Codable, Equatable, Sendable {
     public var surah: Int
     public var surahName: String
     public var playing: Bool
-    /// Something was listened to before (the label says «كمّل الاستماع» rather than «ابدأ الاستماع»).
+    /// Something was listened to before (the label says «أكمل الاستماع» rather than «ابدأ الاستماع»).
     public var started: Bool
     public var position: Double
     public var duration: Double

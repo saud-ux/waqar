@@ -21,18 +21,18 @@ enum WaqarUmrahWords {
         return toMarwa(run) ? tr("إلى المروة") : tr("إلى الصفا")
     }
 
-    static func question(_ run: WaqarUmrahRun) -> String { tr("خلصت الشوط {}؟", digits((run.counter?.count ?? 0) + 1)) }
+    static func question(_ run: WaqarUmrahRun) -> String { tr("أنهيت الشوط {}؟", digits((run.counter?.count ?? 0) + 1)) }
 
     static func questionHeader(_ run: WaqarUmrahRun) -> String {
-        run.progress.mode == .confirm ? tr("أكّد الشوط") : tr("ما تأكدنا من هالشوط")
+        run.progress.mode == .confirm ? tr("أكّد الشوط") : tr("لم نتأكد من هذا الشوط")
     }
 
     static func questionDetail(_ run: WaqarUmrahRun) -> String {
         let pending = run.counter?.pending ?? 0
-        if pending == 2 { return tr("وفيه شوط ثاني بعده نسألك عنه") }
-        if pending > 2 { return tr("وفيه {} بعده نسألك عنها", digits(pending - 1)) }
-        if !isTawaf(run) { return toMarwa(run) ? tr("يعني وصلت المروة") : tr("يعني وصلت الصفا") }
-        return tr("يعني عدّيت خط الحجر الأسود")
+        if pending == 2 { return tr("وبعده شوط آخر نسألك عنه") }
+        if pending > 2 { return tr("وبعده {} نسألك عنها", digits(pending - 1)) }
+        if !isTawaf(run) { return toMarwa(run) ? tr("أي أنك وصلت المروة") : tr("أي أنك وصلت الصفا") }
+        return tr("أي أنك تجاوزت خط الحجر الأسود")
     }
 
     static func signalWord(_ level: Int) -> String {
@@ -51,8 +51,8 @@ enum WaqarUmrahWords {
         }
         if (run.counter as? WaqarTawafCounter)?.beforeFirstLine == true { return tr("العدّ يبدأ من خط الحجر الأسود") }
         if run.counter?.checking == true { return tr("يتأكد من الشوط…") }
-        if run.progress.mode == .confirm { return tr("ينبهك إذا خلص الشوط") }
-        return tr("يعدّ لحاله · الإشارة {}", signalWord(signal))
+        if run.progress.mode == .confirm { return tr("ينبهك إذا انتهى الشوط") }
+        return tr("يعدّ تلقائيًا · الإشارة {}", signalWord(signal))
     }
 
     static func roundLine(_ run: WaqarUmrahRun) -> String {
@@ -60,11 +60,11 @@ enum WaqarUmrahWords {
     }
 
     static var lateTitle: String { tr("بدأت بعد خط الحجر الأسود") }
-    static var lateDetail: String { tr("هالشوط ما ينحسب، والعدّ يبدأ من خط الحجر الأسود الجاي.") }
+    static var lateDetail: String { tr("هذا الشوط لا يُحسب، والعدّ يبدأ من خط الحجر الأسود القادم.") }
 
     static func modeTitle(_ mode: WaqarCountMode) -> String {
         switch mode {
-        case .auto: return tr("يعدّ لحاله")
+        case .auto: return tr("يعدّ تلقائيًا")
         case .confirm: return tr("أكّد كل شوط بضغطة")
         case .manual: return tr("أعدّ بنفسي")
         }
@@ -73,8 +73,8 @@ enum WaqarUmrahWords {
     static func modeDetail(_ mode: WaqarCountMode) -> String {
         switch mode {
         case .auto: return tr("وإذا شك يسألك")
-        case .confirm: return tr("ينبهك وأنت تأكد، وهذا الأضمن")
-        case .manual: return tr("مثل الحين، بدون موقع")
+        case .confirm: return tr("ينبهك وأنت تؤكد، وهذا الأضمن")
+        case .manual: return tr("كما هو الآن، بدون موقع")
         }
     }
 }

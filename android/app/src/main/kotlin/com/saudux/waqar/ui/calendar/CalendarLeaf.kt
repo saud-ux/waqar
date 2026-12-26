@@ -455,10 +455,10 @@ private fun spokenSummary(day: HijriDay, offset: Int) = listOfNotNull(
 
 internal fun leavesLeft(left: Int, month: String): String = when (left) {
     0 -> tr("آخر ورقة في {}", month)
-    1 -> tr("باقي ورقة واحدة في {}", month)
-    2 -> tr("باقي ورقتان في {}", month)
-    in 3..10 -> tr("باقي {} أوراق في {}", left, month)
-    else -> tr("باقي {} ورقة في {}", left, month)
+    1 -> tr("بقيت ورقة واحدة في {}", month)
+    2 -> tr("بقيت ورقتان في {}", month)
+    in 3..10 -> tr("بقيت {} أوراق في {}", left, month)
+    else -> tr("بقيت {} ورقة في {}", left, month)
 }
 
 internal fun relativeDay(offset: Int): String = if (offset >= 0) HijriCalendar.distance(offset) else when (-offset) {

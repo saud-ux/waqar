@@ -135,7 +135,7 @@ fun NotificationSettingsScreen() {
         MenuLine(tr("شغّل كل التنبيهات"), Icons.Rounded.NotificationsNone) {
             close(); kinds.filter { it !in session.enabledKinds }.forEach(session::toggleNotice)
         }
-        MenuLine(tr("طفّ كل التنبيهات"), Icons.Rounded.NotificationsOff) {
+        MenuLine(tr("أوقف كل التنبيهات"), Icons.Rounded.NotificationsOff) {
             close(); kinds.filter { it in session.enabledKinds }.forEach(session::toggleNotice)
         }
         BackgroundLine(close)
@@ -145,9 +145,9 @@ fun NotificationSettingsScreen() {
         Text(ReminderWords.date(Instant.now(), session.zone), Modifier.padding(top = 8.dp), style = Type.subheadline.semibold(), color = SettingsSky.ink(night).copy(alpha = 0.75f))
         val time = next?.let { Arabic.time(it.date, session.zone) }
         ReminderRollingText(time ?: "--:--", Type.time(80, FontWeight.Bold), SettingsSky.ink(night),
-            Modifier.clearAndSetSemantics { contentDescription = if (time == null) tr("لا تنبيهات قادمة") else tr("التنبيه الجاي، {}", time) }, shrinkTo = 40)
+            Modifier.clearAndSetSemantics { contentDescription = if (time == null) tr("لا تنبيهات قادمة") else tr("التنبيه القادم، {}", time) }, shrinkTo = 40)
         if (next != null) NextNotice(next, night, session.zone)
-        else Text(tr("ما فيه تنبيهات قادمة"), Modifier.padding(top = 14.dp), style = Type.footnote, color = SettingsSky.ink(night).copy(alpha = 0.6f))
+        else Text(tr("لا توجد تنبيهات قادمة"), Modifier.padding(top = 14.dp), style = Type.footnote, color = SettingsSky.ink(night).copy(alpha = 0.6f))
     }, bottom = {
         Text(tr("اضغط مطوّلاً للإعداد"), Modifier.padding(bottom = 8.dp), style = Type.caption2, color = SettingsSky.ink(night).copy(alpha = 0.5f))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -350,8 +350,8 @@ private fun LockNoticeRow(night: Boolean) {
     ) {
         Icon(Icons.Rounded.Lock, null, Modifier.size(22.dp), tint = SettingsSky.gold(night))
         Column(Modifier.weight(1f)) {
-            Text(tr("الصلاة الجاية على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
-            Text(if (allowed) tr("إشعار ثابت بدون صوت، فيه الوقت الباقي") else tr("يحتاج إذن الإشعارات"),
+            Text(tr("الصلاة القادمة على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
+            Text(if (allowed) tr("إشعار ثابت بدون صوت، يعرض الوقت المتبقي") else tr("يحتاج إذن الإشعارات"),
                 style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
         }
         Switch(on, null, colors = SwitchDefaults.colors(
@@ -402,7 +402,7 @@ private fun RamadanNoticeRow(night: Boolean) {
         Icon(Icons.Rounded.DarkMode, null, Modifier.size(22.dp), tint = SettingsSky.gold(night))
         Column(Modifier.weight(1f)) {
             Text(tr("عدّاد الإفطار على شاشة القفل"), style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
-            Text(if (allowed) tr("يطلع في رمضان ويعدّ للإفطار وبعده للفجر.") else tr("يحتاج إذن الإشعارات"),
+            Text(if (allowed) tr("يظهر في رمضان ويعدّ للإفطار ثم للفجر.") else tr("يحتاج إذن الإشعارات"),
                 style = Type.caption, color = SettingsSky.ink(night).copy(alpha = 0.65f))
         }
         Switch(on, null, colors = SwitchDefaults.colors(

@@ -152,7 +152,7 @@ struct WaqarStyledInk {
 
 // MARK: - Background
 
-/// The widget's ground: «سما الوقت» is the sky of the coming prayer (as «الصلاة القادمة» draws it), «لون» a colour,
+/// The widget's ground: «سماء الوقت» is the sky of the coming prayer (as «الصلاة القادمة» draws it), «لون» a colour,
 /// both at «قوة الخلفية»; «شفافة» draws nothing (iOS shows its own plate), «ظل خفيف» and «زجاج» a tint (iOS cannot blur
 /// the wallpaper). «سمك الإطار» (bw > 0) is a line of bw pt along the widget's edge, in the text colour at 70%: it
 /// follows the system's own corners (ContainerRelativeShape), sits inside the edge so nothing clips it, and is the
@@ -489,7 +489,7 @@ struct WaqarStyledLayout: View {
                 }
                 if on("cd") {
                     pill(HStack(spacing: 3) {
-                        if on("left") { text(tr("باقي"), ink.body(11.5)) }
+                        if on("left") { text(tr("بقي"), ink.body(11.5)) }
                         countdown(next.time, 12.5)
                     })
                     .padding(.top, 6)
@@ -564,7 +564,7 @@ struct WaqarStyledLayout: View {
                 }
                 if on("cd") {
                     HStack(spacing: 3) {
-                        text(tr("باقي"), ink.body(11.5), ink.t2)
+                        text(tr("بقي"), ink.body(11.5), ink.t2)
                         countdown(next.time, 11.5, ink.t2)
                     }
                     .modifier(WaqarStyledPart(id: "cd", label: label("cd")))
@@ -650,7 +650,7 @@ struct WaqarStyledLayout: View {
                                 }
                                 if on("cd") {
                                     HStack(spacing: 3) {
-                                        text(tr("باقي"), ink.body(11), colours.1)
+                                        text(tr("بقي"), ink.body(11), colours.1)
                                         countdown(row.time, 11, colours.1)
                                     }
                                     .modifier(WaqarStyledPart(id: "cd", label: label("cd")))
@@ -705,7 +705,7 @@ struct WaqarStyledLayout: View {
                             }
                             if on("cd") {
                                 HStack(spacing: 3) {
-                                    text(tr("باقي"), ink.body(11), ink.t2)
+                                    text(tr("بقي"), ink.body(11), ink.t2)
                                     countdown(next.time, 11, ink.t2)
                                 }
                                 .modifier(WaqarStyledPart(id: "cd", label: label("cd")))
@@ -759,7 +759,7 @@ struct WaqarStyledLayout: View {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 0) {
                         if on("label") {
-                            text(tr("باقي على"), ink.body(12), ink.t2).modifier(WaqarStyledPart(id: "label", label: label("label")))
+                            text(tr("بقي على"), ink.body(12), ink.t2).modifier(WaqarStyledPart(id: "label", label: label("label")))
                         }
                         if on("name") {
                             text(next.title, ink.heading(22)).lineLimit(1).minimumScaleFactor(0.6)

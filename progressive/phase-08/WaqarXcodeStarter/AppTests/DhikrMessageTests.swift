@@ -1,7 +1,7 @@
 import XCTest
 import WaqarAdhkarCore
 
-/// D230: the message built from «خصّص الكلام» (design 52, way 3), as on Android.
+/// D230: the message built from «خصّص النص» (design 52, way 3), as on Android.
 @MainActor
 final class DhikrMessageTests: XCTestCase {
     private var library: WaqarQuranLibrary { WaqarQuranLibrary(bundle: Bundle(for: DhikrMessageTests.self)) }

@@ -239,7 +239,7 @@ class LockScreenTest : Shots() {
         allowNotices()
         app.session.readPermissions()
         shot("lock-switch-on") { NotificationSettingsScreen() }
-        compose.onNodeWithText("الصلاة الجاية على شاشة القفل").assertExists()
+        compose.onNodeWithText("الصلاة القادمة على شاشة القفل").assertExists()
         again("lock-switch-on")
         compose.onNodeWithTag("notifications.lockNotice").performClick()
         compose.waitForIdle()
@@ -295,7 +295,7 @@ class LockScreenTest : Shots() {
         shot("travel-background-ask") { PrayerLocationScreen() }
         compose.mainClock.advanceTimeBy(2_000)
         compose.onNodeWithText("افتح صفحة الإذن").assertExists()
-        compose.onNodeWithText("يتحدّث موقعك لما تفتح وقار").assertExists()
+        compose.onNodeWithText("يُحدَّث موقعك عندما تفتح وقار").assertExists()
         again("travel-background-ask")
         compose.onNodeWithText("ليس الآن").performClick()
         compose.mainClock.advanceTimeBy(1_000)
@@ -331,7 +331,7 @@ class LockScreenTest : Shots() {
         compose.mainClock.autoAdvance = false
         shot("travel-background-on") { PrayerLocationScreen() }
         compose.mainClock.advanceTimeBy(2_000)
-        compose.onNodeWithText("يتحدّث موقعك وأنت مسافر، حتى لو وقار مقفل").assertExists()
+        compose.onNodeWithText("يُحدَّث موقعك وأنت مسافر، حتى لو كان وقار مغلقًا").assertExists()
         assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag("location.background")).fetchSemanticsNodes().size)
         again("travel-background-on")
     }

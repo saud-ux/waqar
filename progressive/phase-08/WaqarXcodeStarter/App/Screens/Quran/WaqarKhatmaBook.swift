@@ -28,7 +28,7 @@ struct WaqarKhatmaBook: View {
                 .padding(.top, 24)
                 HStack(spacing: 8) {
                     arrow("chevron.right", label: tr("الصفحتان السابقتان"), isEnabled: right > 1) { right = max(1, right - 2) }
-                    Text(tr("علّم الصفحة اللي قرأتها"))
+                    Text(tr("علّم الصفحة التي قرأتها"))
                         .font(.subheadline)
                         .foregroundStyle(P.muted)
                         .multilineTextAlignment(.center)

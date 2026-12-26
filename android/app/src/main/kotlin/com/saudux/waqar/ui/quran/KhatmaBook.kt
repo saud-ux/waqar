@@ -129,7 +129,7 @@ internal fun KhatmaBook(quran: QuranStore, session: WaqarSession) {
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, tr("الصفحتان السابقتان"), right > 1) { if (!isTurning) right = (right - 2).coerceAtLeast(1) }
-                Text(tr("علّم الصفحة اللي قرأتها"), Modifier.weight(1f), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
+                Text(tr("علّم الصفحة التي قرأتها"), Modifier.weight(1f), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
                 Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tr("الصفحتان التاليتان"), right < 603) { if (!isTurning) right = (right + 2).coerceAtMost(603) }
             }
         }

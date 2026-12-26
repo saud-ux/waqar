@@ -129,7 +129,7 @@ enum class Source(
     MUSHAF_FONT(
         "mushafFont", "خط المصحف", "مجمع الملك فهد", Icons.Rounded.AutoStories, 0x294936,
         texts = listOf(
-            "خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي تحت.",
+            "خط مجمع الملك فهد لطباعة المصحف الشريف، الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، مستخدم كما هو بلا تعديل. نص ترخيصه الأصلي أدناه.",
             // D261: the reader's «مصحف المدينة»; its page fonts are downloaded, not bundled.
             "خط مصحف المدينة (طبعة 1421هـ) QPC V2 من مجمع الملك فهد لطباعة المصحف الشريف، ومخطط الصفحات من مكتبة QUL.",
         ),
@@ -146,7 +146,7 @@ enum class Source(
         texts = listOf(
             "أرقام الشاشة الرئيسية بخط Noto Kufi Arabic من مشروع Noto، بترخيص SIL Open Font License 1.1.",
             "عدّاد الشاشة الرئيسية وأوقاتها بخط Rubik من مشروع Rubik، بترخيص SIL Open Font License 1.1.",
-            "الأدعية والأذكار في بطاقات المشاركة بالخط اللي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1.",
+            "الأدعية والأذكار في بطاقات المشاركة بالخط الذي يختاره المستخدم. كل الخطوط من مكتبة Google Fonts، بترخيص SIL Open Font License 1.1.",
         ),
         files = listOf(
             "Noto Kufi Arabic" to "NotoKufiArabic/NOTO_KUFI_ARABIC_OFL.txt",

@@ -116,7 +116,7 @@ struct RamadanScreen: View {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let days = Self.secondsLeft(until: until.start.date, model: model, now: context.date) / 86_400
                         VStack(spacing: 2) {
-                            Text(tr("باقي على رمضان"))
+                            Text(tr("بقي على رمضان"))
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(N.soft)
                             // The face's tall line box is centred on the digits; the slot keeps the words close.
@@ -428,7 +428,7 @@ struct RamadanScreen: View {
                 .accessibilityValue(tr("{} من 30", WaqarArabic.digits(doneDays)))
             } else {
                 let perPrayer = Int((per / 5).rounded())
-                Text(tr("يعني تقريبًا {} بعد كل صلاة. وإذا دخل الشهر يطلع لك ورد كل يوم هنا.",
+                Text(tr("أي تقريبًا {} بعد كل صلاة. وعندما يدخل الشهر يظهر لك ورد كل يوم هنا.",
                         WaqarArabic.digits(perPrayer) + " " + Self.count(perPrayer, one: "صفحة", two: "صفحتين", few: "صفحات", many: "صفحة", other: "صفحة")))
                     .font(.system(size: 14))
                     .foregroundStyle(N.soft)

@@ -384,7 +384,7 @@ private fun Pager(prayer: Prayer, forward: Boolean, ink: Color, onChoose: (Praye
             },
         ) { Text(it.title, Modifier.fillMaxWidth(), style = Type.title2.bold(), textAlign = TextAlign.Center) }
         Dots(Prayer.entries, prayer, { it.title }, ink, ink, 30.dp, 22.dp, 8.dp, onChoose = onChoose)
-        Text(tr("اسحب يمين ويسار لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
+        Text(tr("اسحب يمينًا ويسارًا لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
     }
 }
 

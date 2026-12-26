@@ -131,7 +131,7 @@ class PrayerSettingsTest : Shots() {
         shot("travel-off") {
             Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
                 for (night in listOf(false, true)) Box(Modifier.locationSky(night).padding(12.dp)) {
-                    TravelCard(on, night, "حدّث موقعي وأنا مسافر", { if (it) "يتحدّث موقعك لما تفتح وقار" else "اضغط هنا، ويتحدّث لما تفتح وقار" }) { on = !on }
+                    TravelCard(on, night, "حدّث موقعي وأنا مسافر", { if (it) "يُحدَّث موقعك عندما تفتح وقار" else "اضغط هنا ليُحدَّث عندما تفتح وقار" }) { on = !on }
                 }
             }
         }
@@ -159,7 +159,7 @@ class PrayerSettingsTest : Shots() {
         later()
         again("prayer-location-automatic-unused")
         assertFalse("looking is not choosing", session.isAutomatic)
-        compose.onNodeWithText("غير مستخدم الآن. شغّله من تحت.").assertExists()
+        compose.onNodeWithText("غير مستخدم الآن. فعّله من الأسفل.").assertExists()
         compose.onNodeWithText("فتح إعدادات التطبيق في الجوال").assertDoesNotExist()
         compose.onNodeWithText("حدّث موقعي وأنا مسافر").performScrollTo().performClick()
         later()
@@ -178,7 +178,7 @@ class PrayerSettingsTest : Shots() {
         shot("prayer-location-automatic") { PrayerLocationScreen() }
         compose.onNodeWithText("آخر موقع موثوق محفوظ").assertExists()
         compose.onNodeWithText("جدة").assertExists()
-        compose.onNodeWithText("يتحدّث موقعك لما تفتح وقار").assertExists()
+        compose.onNodeWithText("يُحدَّث موقعك عندما تفتح وقار").assertExists()
         compose.onNode(hasText("حدّث موقعي وأنا مسافر") and isSelectable()).assertIsSelected()
     }
 

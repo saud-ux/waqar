@@ -123,7 +123,7 @@ fun FeedbackCard() {
             RowIcon(Icons.Rounded.Forum, 0x3F8A63, 0x1F4A35)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(tr("شاركنا رأيك"), style = Type.body.semibold(), color = Horizon.ink)
-                Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا نحسّنه"), style = Type.caption, color = Horizon.muted)
+                Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"), style = Type.caption, color = Horizon.muted)
             }
         }
         SendArea(store)

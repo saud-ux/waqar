@@ -103,11 +103,11 @@ fun WidgetEditorScreen(id: String) {
     val context = LocalContext.current
     val view = LocalView.current
     // What was saved when the editor opened. Each step of «تراجع» remembers whether a look was saved then, so going
-    // back to a step with nothing saved (the editor's opening, or after «رجّع الشكل الأصلي») draws the widget as before.
+    // back to a step with nothing saved (the editor's opening, or after «أعِد الشكل الأصلي») draws the widget as before.
     val opened = remember(id) { WidgetLooks.saved(context)[id] }
     val history = remember(id) { UndoHistory<KeptLook>().also { it.reset(KeptLook(opened ?: WidgetLook(), opened != null)) } }
     var look by remember(id) { mutableStateOf(opened ?: WidgetLook()) }
-    // This kind has a saved look, so it is drawn styled: «رجّع الشكل الأصلي» is offered.
+    // This kind has a saved look, so it is drawn styled: «أعِد الشكل الأصلي» is offered.
     var saved by remember(id) { mutableStateOf(opened != null) }
     // The look a finger is dragging to; kept when the finger lifts.
     var dragging by remember(id) { mutableStateOf<WidgetLook?>(null) }
@@ -132,9 +132,9 @@ fun WidgetEditorScreen(id: String) {
         canUndo = history.canUndo
         if (back.saved) WidgetLooks.save(context, entry, back.look) else WidgetLooks.forget(context, entry)
         view.tick()
-        toast.show(tr("رجّعت آخر تغيير"))
+        toast.show(tr("تراجعت عن آخر تغيير"))
     }
-    // «رجّع الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the defaults,
+    // «أعِد الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the defaults,
     // and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     fun restoreOriginal() {
         if (!saved) return
@@ -145,7 +145,7 @@ fun WidgetEditorScreen(id: String) {
         history.record(KeptLook(look, false))
         canUndo = history.canUndo
         view.tick()
-        toast.show(tr("رجعت الويدجت لشكلها الأصلي"))
+        toast.show(tr("عادت الويدجت إلى شكلها الأصلي"))
     }
 
     val shown = dragging ?: look
@@ -155,10 +155,10 @@ fun WidgetEditorScreen(id: String) {
             Preview(entry, kind, shown) { part ->
                 keep(look.with(part.id, false))
                 view.tick()
-                toast.show(tr("شلت «{}» · ترجّعه من «المحتوى»", part.label))
+                toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp).padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(tr("اضغط أي جزء في الويدجت يختفي، وترجّعه من «المحتوى»."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
+                Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى»."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
                 AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
                     Row(
                         Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(RoundedCornerShape(13.dp)).background(WidgetEditorColors.undo)
@@ -208,7 +208,7 @@ fun WidgetEditorScreen(id: String) {
                     Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp).fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = Horizon.accent),
-                ) { Text(tr("رجّع الشكل الأصلي"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
+                ) { Text(tr("أعِد الشكل الأصلي"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
             }
         }
         EditorToastHost(toast)
@@ -277,17 +277,17 @@ private class Editor(
         Card(true) {
             EditorCard(tr("الخلفية")) {
                 Segments(tr("الخلفية"), listOf(
-                    Choice("sky", tr("سما الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
+                    Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
                     Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
                     Choice("solid", tr("لون"), chip = Chips.solid(solid)),
                 ), s.bg, true) { style { withBackground(it) } }
             }
         }
         Card(has(WidgetControl.PARTS)) {
-            EditorCard(tr("الأجزاء اللي داخلها"), tr("المربعات والأزرار")) {
-                Segments(tr("الأجزاء اللي داخلها"), listOf(
-                    Choice("fill", tr("معبّاة"), chip = Chips.shape("fill", ink)), Choice("line", tr("إطار بس"), chip = Chips.shape("line", ink)),
-                    Choice("none", tr("كلام بس"), chipWord = "أبج"),
+            EditorCard(tr("الأجزاء التي داخلها"), tr("المربعات والأزرار")) {
+                Segments(tr("الأجزاء التي داخلها"), listOf(
+                    Choice("fill", tr("معبّأة"), chip = Chips.shape("fill", ink)), Choice("line", tr("إطار فقط"), chip = Chips.shape("line", ink)),
+                    Choice("none", tr("نص فقط"), chipWord = "أبج"),
                 ), s.parts, true) { style { copy(parts = it) } }
             }
         }
@@ -318,14 +318,14 @@ private class Editor(
             EditorCard(tr("لون التمييز"), tr("للأزرار والأشرطة")) { Swatches(WidgetStyle.ACCENTS, s.acc, true, { style { copy(acc = it) } }) }
         }
         Card(has(WidgetControl.CG)) {
-            EditorCard(tr("لون المربعات"), tr("اللي فيها الصلوات")) {
+            EditorCard(tr("لون المربعات"), tr("التي فيها الصلوات")) {
                 Segments(tr("لون المربعات"), listOf(
                     Choice("plain", tr("عادي"), chip = Chips.plain), Choice("sky", tr("تدرّج وقت كل صلاة"), chip = Chips.daySky),
                 ), s.cg, true) { style { copy(cg = it) } }
             }
         }
         Card(has(WidgetControl.MK)) {
-            EditorCard(tr("لون الصلاة الجاية"), tr("اللي حولها إطار")) {
+            EditorCard(tr("لون الصلاة القادمة"), tr("التي حولها إطار")) {
                 // Without «لون التمييز» on this widget the pill is not offered; the accent's own swatch stands for it.
                 val selected = if (s.mk.isEmpty()) (if (accent) null else s.acc) else s.mk
                 val pill: (@Composable () -> Unit)? = if (accent) { { SamePill(s.mk.isEmpty(), true) { style { copy(mk = "") } } } } else null
@@ -341,14 +341,14 @@ private class Editor(
             }
         }
         Card(true) {
-            EditorCard(tr("لون الكلام")) {
-                Segments(tr("لون الكلام"), listOf(Choice("auto", tr("تلقائي"), tr("حسب الخلفية")), Choice("w", tr("أبيض")), Choice("d", tr("غامق"))),
+            EditorCard(tr("لون النص")) {
+                Segments(tr("لون النص"), listOf(Choice("auto", tr("تلقائي"), tr("حسب الخلفية")), Choice("w", tr("أبيض")), Choice("d", tr("غامق"))),
                     s.txt, true) { style { copy(txt = it) } }
             }
         }
         Card(true) {
-            EditorCard(tr("ظل للكلام"), tr("يوضّح الكلام فوق الصور")) {
-                Segments(tr("ظل للكلام"), listOf(Choice("auto", tr("تلقائي")), Choice("on", tr("دايم")), Choice("off", tr("بدون"))),
+            EditorCard(tr("ظل للنص"), tr("يوضّح النص فوق الصور")) {
+                Segments(tr("ظل للنص"), listOf(Choice("auto", tr("تلقائي")), Choice("on", tr("دائمًا")), Choice("off", tr("بدون"))),
                     s.tsh, true) { style { copy(tsh = it) } }
             }
         }
@@ -358,13 +358,13 @@ private class Editor(
     @Composable
     fun DigitsPane() {
         Card(true) {
-            EditorCard(tr("الخط"), note = tr("آيات القرآن تبقى بخط المصحف دايم.")) {
+            EditorCard(tr("الخط"), note = tr("آيات القرآن تبقى بخط المصحف دائمًا.")) {
                 Segments(tr("الخط"), listOf(Choice("waqar", tr("وقار")), Choice("plex", tr("بسيط")), Choice("kufi", tr("كوفي"))),
                     s.font, true) { style { copy(font = it) } }
             }
         }
         Card(true) {
-            WideBar(tr("حجم الكلام"), shown.style.size, WidgetStyle.SIZE, WidgetStyle().size, BarGlyph.SIZE, "${shown.style.size}%", true,
+            WideBar(tr("حجم النص"), shown.style.size, WidgetStyle.SIZE, WidgetStyle().size, BarGlyph.SIZE, "${shown.style.size}%", true,
                 onDrag = { dragStyle { copy(size = it) } }, onDone = { style { copy(size = it) } })
         }
         Card(has(WidgetControl.DIG)) {
@@ -384,8 +384,8 @@ private class Editor(
     fun ContentPane(say: (String) -> Unit) {
         val tiles = entry.parts.filter { entry.showsTile(it, look) }
         Card(true) {
-            EditorCard(tr("وش يطلع في «{}»", entry.name), tr("{} من {} ظاهرة", tiles.count { look.shows(it) }, tiles.size),
-                note = tr("اضغط المربع يطفي، واضغطه مرة ثانية يشتغل.")) {
+            EditorCard(tr("ماذا يظهر في «{}»", entry.name), tr("{} من {} ظاهرة", tiles.count { look.shows(it) }, tiles.size),
+                note = tr("اضغط المربع ليتوقف، واضغطه مرة أخرى ليعمل.")) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (pair in tiles.chunked(2)) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                         for (part in pair) Tile(part, Modifier.weight(1f))
@@ -393,9 +393,9 @@ private class Editor(
                     }
                     if (entry.parts.any { !look.shows(it) }) Box(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.restore)
-                            .clickable(role = Role.Button) { keep(look.allParts(entry)); say(tr("رجعت كل الأجزاء")) }.padding(10.dp),
+                            .clickable(role = Role.Button) { keep(look.allParts(entry)); say(tr("عادت كل الأجزاء")) }.padding(10.dp),
                         Alignment.Center,
-                    ) { Text(tr("رجّع كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = Horizon.accent) }
+                    ) { Text(tr("أعِد كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = Horizon.accent) }
                 }
             }
         }

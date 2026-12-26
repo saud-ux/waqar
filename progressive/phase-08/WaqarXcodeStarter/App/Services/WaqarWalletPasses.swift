@@ -41,7 +41,7 @@ enum WaqarWalletPasses {
 
     static func card(_ id: String) -> WaqarWalletCard? { cards.first { $0.id == id } }
 
-    /// «الحين»: the card for this moment, by the same windows as the Lock Screen adhkar (D185), and
+    /// «الآن»: the card for this moment, by the same windows as the Lock Screen adhkar (D185), and
     /// the line above the stack. After a prayer, and between Dhuhr and Asr, it is Ayat al-Kursi.
     static func suggestion(for section: WaqarLockAdhkarSection?) -> (card: WaqarWalletCard, line: String) {
         switch section {

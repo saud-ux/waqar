@@ -94,7 +94,7 @@ private object Night {
 
 /**
  * «عمرتي» (D61, D228): the five steps as a strip and one large card. «ابدأ العمرة» starts the tawaf;
- * the phone then counts each round by itself when it is certain and asks «خلصت الشوط؟» when it is not.
+ * the phone then counts each round by itself when it is certain and asks «أنهيت الشوط؟» when it is not.
  * The seven boxes show the counted rounds, the asked ones and the round being walked. «أعدّ بنفسي» keeps
  * D61's counting by tap. The screen stays on while open; with the phone locked the notification carries on.
  */
@@ -288,7 +288,7 @@ private fun Modes(selected: CountMode, onPick: (CountMode) -> Unit) = Column(Mod
 private fun StartCard(modifier: Modifier, mode: CountMode, onPick: (CountMode) -> Unit, onStart: () -> Unit) = BigCard(modifier) {
     Modes(mode, onPick)
     GoButton(tr("ابدأ العمرة"), onClick = onStart)
-    Text(tr("اضغطه قبل ما توصل الحجر الأسود"), Modifier.padding(top = 8.dp), style = Type.subheadline, color = Night.sub, textAlign = TextAlign.Center)
+    Text(tr("اضغطه قبل أن تصل إلى الحجر الأسود"), Modifier.padding(top = 8.dp), style = Type.subheadline, color = Night.sub, textAlign = TextAlign.Center)
 }
 
 @Composable
@@ -312,7 +312,7 @@ private fun CountCard(modifier: Modifier, run: UmrahRun, act: (UmrahRun.() -> Un
             Text(run.questionHeader(), style = Type.title3, color = Night.sub)
             Text(run.question(), Modifier.padding(vertical = 8.dp), style = Type.title.bold().copy(fontSize = 33.sp), color = Night.text, textAlign = TextAlign.Center)
             Text(run.questionDetail(), style = Type.title3, color = Night.sub, textAlign = TextAlign.Center)
-            Answers(tr("إي، خلصته"), { act { yes() } }, { act { no() } })
+            Answers(tr("نعم، أنهيته"), { act { yes() } }, { act { no() } })
         }
         run.lateStart -> BigCard(modifier.semantics { liveRegion = LiveRegionMode.Assertive }, gold = true) {
             Text(tr("الشوط {} من 7", run.round), style = Type.title3, color = Night.sub)
@@ -323,7 +323,7 @@ private fun CountCard(modifier: Modifier, run: UmrahRun, act: (UmrahRun.() -> Un
         else -> {
             val manual = !run.automatic
             BigCard(modifier, onClick = if (manual) ({ act { plus() } }) else null,
-                // In the phone's counting the pill (signal, «يتأكد من الشوط…») is read out with the round.
+                // In the phone's counting the pill (signal, «جارٍ التأكد من الشوط…») is read out with the round.
                 label = tr("{}، الشوط {} من 7، {}", run.progress.step.fullName, run.round, run.headline()) +
                     (if (manual) "" else tr("، ") + run.pill(UmrahLive.signal))) {
                 Text(tr("أنت في الشوط"), style = Type.title3.copy(fontSize = 18.sp), color = Night.sub)
@@ -358,8 +358,8 @@ private fun SafaCard(modifier: Modifier, act: (UmrahRun.() -> Unit) -> Unit) {
     BigCard(modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
         Text(tr("الخطوة {}", 4), style = Type.title3.copy(fontSize = 18.sp), color = Night.sub)
         Text(tr("وصلت الصفا؟"), style = Type.title.bold(), color = Night.text)
-        Text(if (later) tr("تمام، نسألك بعد شوي") else tr("نبدأ عدّ السعي"), style = Type.title3.copy(fontSize = 18.sp), color = Night.sub)
-        Answers(tr("إي، ابدأ"), { act { startSai() } }, { later = true })
+        Text(if (later) tr("تمام، نسألك لاحقًا") else tr("نبدأ عدّ السعي"), style = Type.title3.copy(fontSize = 18.sp), color = Night.sub)
+        Answers(tr("نعم، ابدأ"), { act { startSai() } }, { later = true })
     }
 }
 
@@ -373,7 +373,7 @@ private fun Footer(run: UmrahRun, act: (UmrahRun.() -> Unit) -> Unit, onModes: (
         Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(20.dp), tint = Night.text)
         Text(tr("تراجع"), style = Type.callout.bold(), color = Night.text, maxLines = 1)
     }
-    FootButton(Modifier.weight(1f), canPlus, { act { plus() } }, tr("زد شوط")) {
+    FootButton(Modifier.weight(1f), canPlus, { act { plus() } }, tr("أضف شوطًا")) {
         Text("+1", style = Type.time(20, FontWeight.Bold), color = Night.text)
     }
     FootButton(Modifier.weight(1.2f), true, onModes) {

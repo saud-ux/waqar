@@ -731,7 +731,7 @@ struct WidgetHijriDate {
         }
         switch days {
         case 0: return tr("اليوم {}", name)
-        case 1: return tr("بكرة {}", name)
+        case 1: return tr("غدًا {}", name)
         default: return name + " " + tr("بعد {}", WaqarArabic.days(days))
         }
     }
@@ -897,7 +897,7 @@ struct KhatmaView: View {
         let p = D238Palette(scheme)
         let page = facts.snapshot?.quranPage
         let left = 604 - min(604, max(0, pages))
-        let footer = left == 0 ? tr("اكتملت الختمة") : tr("باقي {}", WaqarArabic.pages(left))
+        let footer = left == 0 ? tr("اكتملت الختمة") : tr("بقي {}", WaqarArabic.pages(left))
         let done = D238Palette.hex(p.dark ? 0x9FC2A3 : 0x254D32)
         let gold = D238Palette.hex(p.dark ? 0xD9B56E : 0xCEAA62)
         let place = page.map { tr("الجزء {} · صفحة {}", WaqarArabic.digits(Self.juz(of: $0)), WaqarArabic.digits($0)) }

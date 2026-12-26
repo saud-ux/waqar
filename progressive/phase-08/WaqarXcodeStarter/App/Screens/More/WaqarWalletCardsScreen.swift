@@ -87,10 +87,10 @@ struct WaqarWalletCardsScreen: View {
             }
         }
         .onChange(of: list.map(\.id)) { _, ids in arrange(ids) }
-        .alert(tr("ما قدرنا نجيب البطاقة"), isPresented: $failed) {
+        .alert(tr("لم نتمكن من جلب البطاقة"), isPresented: $failed) {
             Button(tr("حسنًا"), role: .cancel) {}
         } message: {
-            Text(tr("تأكد من الإنترنت وحاول مرة ثانية."))
+            Text(tr("تأكد من الإنترنت وحاول مرة أخرى."))
         }
     }
 
@@ -367,7 +367,7 @@ struct WaqarWalletCardsScreen: View {
                     .frame(maxWidth: .infinity, minHeight: 30)
                 addButton(id: "all", cards: missing)
                     .frame(height: 50)
-                    .accessibilityLabel(missing.count == 7 ? tr("أضف البطاقات السبع إلى Apple Wallet") : tr("أضف البطاقات الباقية إلى Apple Wallet"))
+                    .accessibilityLabel(missing.count == 7 ? tr("أضف البطاقات السبع إلى Apple Wallet") : tr("أضف البطاقات المتبقية إلى Apple Wallet"))
                     .accessibilityIdentifier("wallet.addAll")
             }
         }
@@ -376,10 +376,10 @@ struct WaqarWalletCardsScreen: View {
     /// The line above the button: how many cards are not in Wallet yet.
     static func missingLine(_ count: Int) -> String {
         switch count {
-        case 7: return tr("السبع تنضاف مرة وحدة")
-        case 1: return tr("باقي بطاقة وحدة")
-        case 2: return tr("باقي بطاقتين، تنضاف مرة وحدة")
-        default: return tr("باقي {} بطاقات، تنضاف مرة وحدة", count)
+        case 7: return tr("تُضاف السبع دفعة واحدة")
+        case 1: return tr("بقيت بطاقة واحدة")
+        case 2: return tr("بقيت بطاقتان، تُضافان دفعة واحدة")
+        default: return tr("بقيت {} بطاقات، تُضاف دفعة واحدة", count)
         }
     }
 

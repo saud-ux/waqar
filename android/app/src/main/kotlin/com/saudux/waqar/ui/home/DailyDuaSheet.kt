@@ -152,7 +152,7 @@ internal fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
                 HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f)) { index -> DuaPage(week[index], today, quran) }
                 Dots(week.size, pager.currentPage, rule)
                 Text(
-                    tr("اسحب يمين ويسار للأيام اللي فاتت"), Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp),
+                    tr("اسحب يمينًا ويسارًا للأيام الماضية"), Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp),
                     style = Type.caption, color = WaqarPalette.muted, textAlign = TextAlign.Center,
                 )
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 30.dp), Arrangement.spacedBy(8.dp)) {

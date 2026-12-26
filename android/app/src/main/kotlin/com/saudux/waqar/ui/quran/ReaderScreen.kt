@@ -287,13 +287,13 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     fun toggleTajweed() {
         if (tajweedProgress != null) return
         val chosen = app.prefs.readerTajweed
-        if (chosen.value) { chosen.value = false; showTajweedToast(tr("رجع المصحف العادي")); return }
+        if (chosen.value) { chosen.value = false; showTajweedToast(tr("عاد المصحف العادي")); return }
         val colours = Tajweed.colours
-        if (colours.isReady(app)) { chosen.value = true; showTajweedToast(tr("ألوان التجويد شغّالة")); return }
+        if (colours.isReady(app)) { chosen.value = true; showTajweedToast(tr("ألوان التجويد مفعّلة")); return }
         tajweedProgress = 0f
         scope.launch {
             val ready = try { colours.prepare(app) { tajweedProgress = it } } finally { tajweedProgress = null }
-            if (ready) { chosen.value = true; showTajweedToast(tr("ألوان التجويد شغّالة")) }
+            if (ready) { chosen.value = true; showTajweedToast(tr("ألوان التجويد مفعّلة")) }
         }
     }
 

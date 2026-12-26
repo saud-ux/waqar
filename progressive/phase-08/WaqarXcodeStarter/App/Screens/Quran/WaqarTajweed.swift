@@ -116,7 +116,7 @@ private struct WaqarTajweedPress: ButtonStyle {
     }
 }
 
-/// «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page, and the
+/// «ألوان التجويد مفعّلة» / «عاد المصحف العادي» for a moment above the capsule: dark ink on the cream page, and the
 /// look's own raised tone on the dark pages (D256).
 struct WaqarTajweedToast: View {
     let text: String

@@ -185,7 +185,7 @@ struct UmrahScreen: View {
             bigCard {
                 modes(startMode) { startMode = $0 }
                 goButton(tr("ابدأ العمرة"), id: "umrah.start") { live.start(startMode) }
-                Text(tr("اضغطه قبل ما توصل الحجر الأسود"))
+                Text(tr("اضغطه قبل أن تصل إلى الحجر الأسود"))
                     .font(.subheadline)
                     .foregroundStyle(Night.sub)
                     .multilineTextAlignment(.center)
@@ -203,8 +203,8 @@ struct UmrahScreen: View {
             bigCard {
                 Text(tr("الخطوة {}", WaqarArabic.digits(4))).font(.title3).foregroundStyle(Night.sub)
                 Text(tr("وصلت الصفا؟")).font(.title.weight(.bold))
-                Text(safaLater ? tr("تمام، نسألك بعد شوي") : tr("نبدأ عدّ السعي")).font(.title3).foregroundStyle(Night.sub)
-                answers(yes: tr("إي، ابدأ"), onYes: { safaLater = false; live.act { $0.startSai() } }, onNo: { safaLater = true })
+                Text(safaLater ? tr("تمام، نسألك لاحقًا") : tr("نبدأ عدّ السعي")).font(.title3).foregroundStyle(Night.sub)
+                answers(yes: tr("نعم، ابدأ"), onYes: { safaLater = false; live.act { $0.startSai() } }, onNo: { safaLater = true })
             }
         } else if progress.step == .prayer {
             bigCard {
@@ -244,7 +244,7 @@ struct UmrahScreen: View {
                     .padding(.vertical, 8)
                     .accessibilityIdentifier("umrah.question")
                 Text(WaqarUmrahWords.questionDetail(run)).font(.title3).foregroundStyle(Night.sub).multilineTextAlignment(.center)
-                answers(yes: tr("إي، خلصته"), onYes: { live.act { $0.yes() } }, onNo: { live.act { $0.no() } })
+                answers(yes: tr("نعم، أنهيته"), onYes: { live.act { $0.yes() } }, onNo: { live.act { $0.no() } })
             }
         } else if run.lateStart {
             bigCard(gold: true) {
@@ -415,7 +415,7 @@ struct UmrahScreen: View {
             footButton(enabled: canPlus, id: "umrah.plus", action: { live.act { $0.plus() } }) {
                 Text(verbatim: "+1").font(.system(size: 20, weight: .bold)).environment(\.layoutDirection, .leftToRight)
             }
-            .accessibilityLabel(tr("زد شوط"))
+            .accessibilityLabel(tr("زد شوطًا"))
             footButton(enabled: true, id: "umrah.modes", action: { sheet = true }) {
                 Text(tr("طريقة العدّ")).font(.subheadline.weight(.bold)).foregroundStyle(Night.sub).lineLimit(1).minimumScaleFactor(0.7)
             }

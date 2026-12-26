@@ -37,7 +37,7 @@ struct WaqarDailyDuaSheet: View {
                 chips
                 pager
                 dots
-                Text(tr("اسحب يمين ويسار للأيام اللي فاتت"))
+                Text(tr("اسحب يمينًا ويسارًا للأيام الماضية"))
                     .font(.caption)
                     .foregroundStyle(WaqarPalette.muted)
                     .multilineTextAlignment(.center)

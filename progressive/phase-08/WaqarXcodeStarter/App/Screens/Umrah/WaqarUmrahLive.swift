@@ -10,7 +10,7 @@ import WaqarWords
 /// at once under `waqar.umrah.progress.v1`, so a closed app loses no round; the counter then asks about
 /// the round being walked.
 ///
-/// While a counted step is walked (and in «يعدّ لحاله» or «أكّد كل شوط بضغطة») it reads the precise
+/// While a counted step is walked (and in «يعدّ تلقائيًا» or «أكّد كل شوط بضغطة») it reads the precise
 /// location every second, the pedometer and the device motion, and feeds the engine twice a second.
 /// The updates were started from the open screen with «While Using» permission, and the app keeps them
 /// with the phone locked through the `location` background mode (blue pill in the status bar); no
@@ -112,7 +112,7 @@ final class WaqarUmrahLive: NSObject, ObservableObject, @preconcurrency CLLocati
         WaqarUmrahActivity.shared.follow(run)
     }
 
-    /// D238: «إي، خلصته», «لا» and «خلّصت شوط» from the Live Activity (`WaqarUmrahAnswerIntent`).
+    /// D238: «نعم، أنهيته», «لا» and «أنهيت شوطًا» from the Live Activity (`WaqarUmrahAnswerIntent`).
     func answer(_ answer: String) {
         switch answer {
         case "yes": act { $0.yes() }

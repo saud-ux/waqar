@@ -318,10 +318,10 @@ private fun TimeLeft(next: PrayerMoment?, from: PrayerMoment?, at: Instant) {
     // Rounded up, so the last second shown is 00:00:01.
     val left = next?.let { (Duration.between(at, it.time).toMillis().coerceAtLeast(0) + 999) / 1000 }
     Column(
-        Modifier.clearAndSetSemantics { contentDescription = if (left == null) tr("الوقت غير متاح") else tr("متبقي للصلاة، {}", Arabic.relativeTime(left)) },
+        Modifier.clearAndSetSemantics { contentDescription = if (left == null) tr("الوقت غير متاح") else tr("متبقٍّ للصلاة، {}", Arabic.relativeTime(left)) },
         Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
     ) {
-        Above(tr("متبقي"))
+        Above(tr("متبقٍّ"))
         if (left == null) Text("—", Modifier.bigLine(), style = text(38.0, FontWeight.Bold), color = forest)
         else CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {

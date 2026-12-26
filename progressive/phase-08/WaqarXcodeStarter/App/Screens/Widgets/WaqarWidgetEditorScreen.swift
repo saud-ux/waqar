@@ -75,13 +75,13 @@ final class WaqarWidgetEditorModel: ObservableObject {
         guard liveStart == nil, let step = history.undoStep() else { return }
         record = step.record
         if step.saved { persist() } else { forget() }
-        show(tr("رجّعت آخر تغيير"))
+        show(tr("تراجعت عن آخر تغيير"))
     }
 
-    /// «رجّع الشكل الأصلي» is offered while this widget is drawn with a saved look.
+    /// «استعد الشكل الأصلي» is offered while this widget is drawn with a saved look.
     var canRestoreOriginal: Bool { saved }
 
-    /// «رجّع الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the
+    /// «استعد الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the
     /// defaults, and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     func restoreOriginal() {
         guard liveStart == nil else { return }
@@ -89,14 +89,14 @@ final class WaqarWidgetEditorModel: ObservableObject {
         saved = false
         record = .standard(for: card)
         reload(card.kind)
-        show(tr("رجعت الويدجت لشكلها الأصلي"))
+        show(tr("عادت الويدجت إلى شكلها الأصلي"))
     }
 
     /// A tap on a part of the preview hides it.
     func hide(_ part: String) {
         guard let found = card.part(part), record.isOn(part, in: card) else { return }
         edit { $0.content[part] = false }
-        show(tr("شلت «{}» · ترجّعه من «المحتوى»", tr(found.label)))
+        show(tr("أزلت «{}» · أعِده من «المحتوى»", tr(found.label)))
     }
 
     func toggle(_ part: String) {
@@ -110,7 +110,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         edit { record in
             for part in card.parts { record.content[part.id] = true }
         }
-        show(tr("رجعت كل الأجزاء"))
+        show(tr("عادت كل الأجزاء"))
     }
 
     private func persist() {
@@ -221,7 +221,7 @@ struct WaqarWidgetEditorScreen: View {
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
             HStack(spacing: 8) {
-                Text(tr("اضغط أي جزء في الويدجت يختفي، وترجّعه من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
+                Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 undoButton
@@ -261,7 +261,7 @@ struct WaqarWidgetEditorScreen: View {
         .allowsHitTesting(can)
         .accessibilityHidden(!can)
         .accessibilityLabel(tr("تراجع"))
-        .accessibilityHint(tr("رجّعت آخر تغيير"))
+        .accessibilityHint(tr("تراجعت عن آخر تغيير"))
         .accessibilityIdentifier("widgets.editor.undo")
         .animation(ease, value: can)
     }
@@ -343,14 +343,14 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.bottom, 36)
     }
 
-    /// «رجّع الشكل الأصلي», under every tab's pane while this widget has a saved look.
+    /// «استعد الشكل الأصلي», under every tab's pane while this widget has a saved look.
     @ViewBuilder private var restoreOriginalButton: some View {
         if model.canRestoreOriginal {
             Button {
                 WaqarWidgetsHaptics.tick()
                 withAnimation(ease) { model.restoreOriginal() }
             } label: {
-                Text(tr("رجّع الشكل الأصلي"))
+                Text(tr("استعد الشكل الأصلي"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(T.forest)
                     .multilineTextAlignment(.center)
@@ -360,7 +360,7 @@ struct WaqarWidgetEditorScreen: View {
             .buttonStyle(WaqarPressStyle(scale: 0.98))
             .padding(.horizontal, 12)
             .padding(.bottom, 28)
-            .accessibilityLabel(tr("رجّع الشكل الأصلي"))
+            .accessibilityLabel(tr("استعد الشكل الأصلي"))
             .accessibilityIdentifier("widgets.editor.restoreOriginal")
             .transition(.opacity)
         }
@@ -375,7 +375,7 @@ struct WaqarWidgetEditorScreen: View {
     @ViewBuilder private var shapePane: some View {
         let style = model.style
         WaqarEditorCard(title: tr("الخلفية"),
-                        note: tr("بالآيفون الشفافية تجي من الجوال: اضغط مطوّل على الشاشة ← تعديل ← «شفاف». ولما تختاره، يمشي على خيار «الأجزاء اللي داخلها».")) {
+                        note: tr("في الآيفون تأتي الشفافية من الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف». وعندما تختارها، تُطبَّق على خيار «الأجزاء التي داخلها».")) {
             WaqarSlidingSegments(options: WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
                                  identifier: { "widgets.editor.bg.\($0.rawValue)" },
                                  onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
@@ -384,7 +384,7 @@ struct WaqarWidgetEditorScreen: View {
             }
         }
         if shown.contains(.parts) {
-            WaqarEditorCard(title: tr("الأجزاء اللي داخلها"), small: tr("المربعات والأزرار")) {
+            WaqarEditorCard(title: tr("الأجزاء التي داخلها"), small: tr("المربعات والأزرار")) {
                 WaqarSlidingSegments(options: S.Parts.allCases, selection: style.parts, height: 72,
                                      identifier: { "widgets.editor.parts.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.parts = value } },
@@ -433,7 +433,7 @@ struct WaqarWidgetEditorScreen: View {
             .transition(cardTransition)
         }
         if shown.contains(.cg) {
-            WaqarEditorCard(title: tr("لون المربعات"), small: tr("اللي فيها الصلوات")) {
+            WaqarEditorCard(title: tr("لون المربعات"), small: tr("التي فيها الصلوات")) {
                 WaqarSlidingSegments(options: S.CellColor.allCases, selection: style.cg, height: 72,
                                      identifier: { "widgets.editor.cg.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.cg = value } },
@@ -448,7 +448,7 @@ struct WaqarWidgetEditorScreen: View {
         if shown.contains(.mk) {
             // With «لون التمييز» hidden, «مثل التمييز» is hidden too and the accent's own circle reads as chosen (SPEC §5).
             let withAccent = shown.contains(.acc)
-            WaqarEditorCard(title: tr("لون الصلاة الجاية"), small: tr("اللي حولها إطار")) {
+            WaqarEditorCard(title: tr("لون الصلاة القادمة"), small: tr("التي حولها إطار")) {
                 WaqarEditorSwatches(colours: S.markerSwatches, selected: withAccent ? style.mk : style.markerColour,
                                     pill: withAccent ? tr("مثل التمييز") : nil, identifier: "widgets.editor.mk") { hex in
                     model.edit { $0.style.mk = hex }
@@ -467,7 +467,7 @@ struct WaqarWidgetEditorScreen: View {
             }
             .transition(cardTransition)
         }
-        WaqarEditorCard(title: tr("لون الكلام")) {
+        WaqarEditorCard(title: tr("لون النص")) {
             textSegments(S.TextColor.allCases, selection: style.txt, id: "txt",
                          title: { value in
                              switch value {
@@ -478,12 +478,12 @@ struct WaqarWidgetEditorScreen: View {
                          },
                          small: { $0 == .auto ? tr("حسب الخلفية") : nil }) { $0.style.txt = $1 }
         }
-        WaqarEditorCard(title: tr("ظل للكلام"), small: tr("يوضّح الكلام فوق الصور")) {
+        WaqarEditorCard(title: tr("ظل للنص"), small: tr("يوضّح النص فوق الصور")) {
             textSegments(S.Shadow.allCases, selection: style.tsh, id: "tsh",
                          title: { value in
                              switch value {
                              case .auto: return tr("تلقائي")
-                             case .on: return tr("دايم")
+                             case .on: return tr("دائمًا")
                              case .off: return tr("بدون")
                              }
                          }) { $0.style.tsh = $1 }
@@ -494,7 +494,7 @@ struct WaqarWidgetEditorScreen: View {
 
     @ViewBuilder private var digitsPane: some View {
         let style = model.style
-        WaqarEditorCard(title: tr("الخط"), note: tr("آيات القرآن تبقى بخط المصحف دايم.")) {
+        WaqarEditorCard(title: tr("الخط"), note: tr("آيات القرآن تبقى بخط المصحف دائمًا.")) {
             textSegments(S.Typeface.allCases, selection: style.font, id: "font",
                          title: { value in
                              switch value {
@@ -504,7 +504,7 @@ struct WaqarWidgetEditorScreen: View {
                              }
                          }) { $0.style.font = $1 }
         }
-        slider(tr("حجم الكلام"), .size, value: style.size, range: S.sizeRange, standard: S.base.size, percent: true,
+        slider(tr("حجم النص"), .size, value: style.size, range: S.sizeRange, standard: S.base.size, percent: true,
                id: "size") { record, value in record.style.size = value }
         if shown.contains(.dig) {
             WaqarEditorCard(title: tr("الأرقام")) {
@@ -527,15 +527,15 @@ struct WaqarWidgetEditorScreen: View {
     @ViewBuilder private var contentPane: some View {
         let tiles = WaqarWidgetRelevance.tiles(card, model.record)
         let on = tiles.filter { model.record.isOn($0.id, in: card) }.count
-        WaqarEditorCard(title: tr("وش يطلع في «{}»", card.title), small: tr("{} من {} ظاهرة", "\(on)", "\(tiles.count)"),
-                        note: tr("اضغط المربع يطفي، واضغطه مرة ثانية يشتغل.")) {
+        WaqarEditorCard(title: tr("ماذا يظهر في «{}»", card.title), small: tr("{} من {} ظاهرة", "\(on)", "\(tiles.count)"),
+                        note: tr("اضغط المربع ليختفي، واضغطه مرة أخرى ليظهر.")) {
             VStack(spacing: 8) {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                     ForEach(tiles) { part in tile(part) }
                 }
                 if model.anyPartOff {
                     Button { model.restoreAll() } label: {
-                        Text(tr("رجّع كل الأجزاء"))
+                        Text(tr("أعِد كل الأجزاء"))
                             .font(WaqarBrandFont.numbers(size: 14, relativeTo: .body, weight: .bold, fallback: .body.weight(.bold)))
                             .foregroundStyle(T.forest)
                             .frame(maxWidth: .infinity, minHeight: 46)
@@ -636,7 +636,7 @@ struct WaqarWidgetEditorScreen: View {
 
     private func backgroundTitle(_ value: S.Background) -> String {
         switch value {
-        case .sky: return tr("سما الوقت")
+        case .sky: return tr("سماء الوقت")
         case .clear: return tr("شفافة")
         case .tint: return tr("ظل خفيف")
         case .glass: return tr("زجاج")
@@ -646,9 +646,9 @@ struct WaqarWidgetEditorScreen: View {
 
     private func partsTitle(_ value: S.Parts) -> String {
         switch value {
-        case .fill: return tr("معبّاة")
-        case .line: return tr("إطار بس")
-        case .none: return tr("كلام بس")
+        case .fill: return tr("معبّأة")
+        case .line: return tr("إطار فقط")
+        case .none: return tr("نص فقط")
         }
     }
 

@@ -1106,8 +1106,8 @@ final class WaqarUITests: XCTestCase {
         let detail = element("home.timeDetail")
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "tapped time shows its distance from now")
         let detailLabel = plain(detail.label)
-        // D131: the bubble reads «الظهر، بعد 34 د», «الظهر، قبل 3 ساعات» or «الظهر، الحين».
-        XCTAssertTrue(["الظهر، بعد", "الظهر، قبل", "الظهر، الحين"].contains { detailLabel.hasPrefix($0) }, detailLabel)
+        // D131: the bubble reads «الظهر، بعد 34 د», «الظهر، قبل 3 ساعات» or «الظهر، الآن».
+        XCTAssertTrue(["الظهر، بعد", "الظهر، قبل", "الظهر، الآن"].contains { detailLabel.hasPrefix($0) }, detailLabel)
         snapshot("18-home-time-detail")
         dhuhr.tap()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "second tap hides it")

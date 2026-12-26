@@ -50,7 +50,7 @@ internal fun LanguageWelcome() {
                 else SecondaryButton(language.ownName, Modifier.fillMaxWidth()) { app.choose(language) }
             }
             if (Language.entries.size > offered.size) OtherLanguagesButton { showsAll = true }
-            Text(tr("تقدر تغيّرها لاحقًا من «المزيد»"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+            Text(tr("يمكنك تغييرها لاحقًا من «المزيد»"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
         }
     }
 }

@@ -290,7 +290,7 @@ private struct WirdSkyStrip: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(marks?.relation(clock) ?? tr("اختر مدينتك عشان تظهر المواقيت"))
+        .accessibilityLabel(marks?.relation(clock) ?? tr("اختر مدينتك لتظهر المواقيت"))
     }
 
     /// The prototype counts from where reading begins: 5% for the first midnight, 95% for the next.
@@ -340,7 +340,7 @@ struct LastThirdReminderSheet: View {
                 }
                 .opacity(isOn ? 1 : 0.35)
                 .allowsHitTesting(isOn)
-                ReminderSwitchRow(title: tr("يجيك التذكير"), detail: whenText, isOn: isOn) {
+                ReminderSwitchRow(title: tr("يصلك التذكير"), detail: whenText, isOn: isOn) {
                     session.toggleNotice(.lastThird)
                 }
                 ReminderSaveButton(isOn: isOn, time: reminder.map { WaqarDates.time($0, timeZone: zone) },
@@ -480,7 +480,7 @@ private struct LastThirdSkyStrip: View {
     }
 
     private var accessibilityText: String {
-        guard let night else { return tr("اختر مدينتك عشان تظهر المواقيت") }
+        guard let night else { return tr("اختر مدينتك لتظهر المواقيت") }
         return tr("المغرب {}، يبدأ الثلث الأخير {}، الفجر {}", clock(night.maghrib), clock(night.start), clock(night.fajr))
             + (leftText.map { tr("، ") + $0 } ?? "")
     }

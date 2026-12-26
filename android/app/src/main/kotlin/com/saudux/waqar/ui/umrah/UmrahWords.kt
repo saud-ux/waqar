@@ -26,17 +26,17 @@ internal fun UmrahRun.headline(): String = when {
     else -> tr("إلى الصفا")
 }
 
-internal fun UmrahRun.question() = tr("خلصت الشوط {}؟", (counter?.count ?: 0) + 1)
+internal fun UmrahRun.question() = tr("أنهيت الشوط {}؟", (counter?.count ?: 0) + 1)
 
-internal fun UmrahRun.questionHeader() = if (progress.mode == CountMode.CONFIRM) tr("أكّد الشوط") else tr("ما تأكدنا من هالشوط")
+internal fun UmrahRun.questionHeader() = if (progress.mode == CountMode.CONFIRM) tr("أكّد الشوط") else tr("لم نتأكد من هذا الشوط")
 
 internal fun UmrahRun.questionDetail(): String {
     val pending = counter?.pending ?: 0
     return when {
-        pending == 2 -> tr("وفيه شوط ثاني بعده نسألك عنه")
-        pending > 2 -> tr("وفيه {} بعده نسألك عنها", pending - 1)
-        !isTawaf -> if (toMarwa) tr("يعني وصلت المروة") else tr("يعني وصلت الصفا")
-        else -> tr("يعني عدّيت خط الحجر الأسود")
+        pending == 2 -> tr("وبعده شوط آخر نسألك عنه")
+        pending > 2 -> tr("وبعده {} نسألك عنها", pending - 1)
+        !isTawaf -> if (toMarwa) tr("أي أنك وصلت المروة") else tr("أي أنك وصلت الصفا")
+        else -> tr("أي أنك تجاوزت خط الحجر الأسود")
     }
 }
 
@@ -54,15 +54,15 @@ internal fun UmrahRun.pill(signal: Int): String = when {
         else -> tr("اضغط عند وصول الصفا")
     }
     (counter as? TawafCounter)?.beforeFirstLine == true -> tr("العدّ يبدأ من خط الحجر الأسود")
-    counter?.checking == true -> tr("يتأكد من الشوط…")
-    progress.mode == CountMode.CONFIRM -> tr("ينبهك إذا خلص الشوط")
-    else -> tr("يعدّ لحاله · الإشارة {}", signalWord(signal))
+    counter?.checking == true -> tr("جارٍ التأكد من الشوط…")
+    progress.mode == CountMode.CONFIRM -> tr("ينبّهك عند انتهاء الشوط")
+    else -> tr("يعدّ تلقائيًا · الإشارة {}", signalWord(signal))
 }
 
 /** The small words at the top of the lock-screen card. */
 internal fun UmrahRun.signalLine(signal: Int): String = when {
     progress.mode == CountMode.MANUAL -> tr("أعدّ بنفسي")
-    counter?.checking == true -> tr("يتأكد…")
+    counter?.checking == true -> tr("جارٍ التأكد…")
     else -> tr("الإشارة {}", signalWord(signal))
 }
 
@@ -73,4 +73,4 @@ internal val UmrahRun.asking get() = (counter?.pending ?: 0) > 0
 internal val UmrahRun.saiCounter get() = counter as? SaiCounter
 
 internal fun lateTitle() = tr("بدأت بعد خط الحجر الأسود")
-internal fun lateDetail() = tr("هالشوط ما ينحسب، والعدّ يبدأ من خط الحجر الأسود الجاي.")
+internal fun lateDetail() = tr("هذا الشوط لا يُحسب، والعدّ يبدأ من خط الحجر الأسود القادم.")

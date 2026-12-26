@@ -23,7 +23,7 @@ import com.saudux.waqar.core.tr
 
 /**
  * D238 «الزر الكبير»: in «أعدّ بنفسي» nothing reads the location, so no service runs; a plain notification on the lock
- * screen shows the rounds and «خلّصت شوط». Like «إي، خلصته», Android asks to unlock before the button acts, so a
+ * screen shows the rounds and «أنهيت شوطًا». Like «نعم، أنهيته», Android asks to unlock before the button acts, so a
  * pocket cannot count. After the seventh it says what comes next until the next step starts in the app.
  */
 object UmrahManualNotice {
@@ -66,11 +66,11 @@ object UmrahManualNotice {
 
     private fun isDone(run: UmrahRun, step: UmrahStep) = run.progress.step != step || run.progress.roundsComplete
 
-    /** «باقي 4 أشواط»، «باقي شوطين»، «باقي شوط واحد» */
+    /** «بقيت 4 أشواط»، «بقي شوطان»، «بقي شوط واحد» */
     internal fun left(rounds: Int): String = when (rounds) {
-        1 -> tr("باقي شوط واحد")
-        2 -> tr("باقي شوطين")
-        else -> tr("باقي {} أشواط", rounds)
+        1 -> tr("بقي شوط واحد")
+        2 -> tr("بقي شوطان")
+        else -> tr("بقيت {} أشواط", rounds)
     }
 
     fun notification(context: Context, run: UmrahRun): Notification {
@@ -93,7 +93,7 @@ object UmrahManualNotice {
             .setContentIntent(open)
         if (done) builder.addAction(NotificationCompat.Action.Builder(0, tr("افتح وقار"), open).build())
         else builder.addAction(
-            NotificationCompat.Action.Builder(0, tr("خلّصت شوط"), PendingIntent.getBroadcast(context, 4,
+            NotificationCompat.Action.Builder(0, tr("أنهيت شوطًا"), PendingIntent.getBroadcast(context, 4,
                 Intent(context, UmrahManualReceiver::class.java).setAction(ACTION_PLUS), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
             ).setAuthenticationRequired(true).build(),
         )
@@ -101,7 +101,7 @@ object UmrahManualNotice {
     }
 
     private fun doneTitle(step: UmrahStep) = if (step == UmrahStep.TAWAF) tr("اكتمل الطواف") else tr("اكتمل السعي")
-    private fun doneDetail(step: UmrahStep) = if (step == UmrahStep.TAWAF) tr("بعدها ركعتان خلف المقام") else tr("باقي الحلق أو التقصير")
+    private fun doneDetail(step: UmrahStep) = if (step == UmrahStep.TAWAF) tr("بعدها ركعتان خلف المقام") else tr("بقي الحلق أو التقصير")
 
     /** The card's own view, also drawn by the screenshot tests. */
     fun card(context: Context, run: UmrahRun): RemoteViews = RemoteViews(context.packageName, R.layout.umrah_manual).apply {
@@ -118,7 +118,7 @@ object UmrahManualNotice {
     }
 }
 
-/** «خلّصت شوط» on the lock screen: one round, as the big card in the app. */
+/** «أنهيت شوطًا» on the lock screen: one round, as the big card in the app. */
 class UmrahManualReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == UmrahManualNotice.ACTION_PLUS) UmrahLive.act(context.applicationContext) { plus() }

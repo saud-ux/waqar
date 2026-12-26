@@ -14,7 +14,7 @@ struct WaqarMessageWords: Equatable {
     var isQuran = false
 }
 
-/// «وش يكون في الرسالة», «سطر منك» and «زخرفة». Kept as one JSON value under `storageKey`, with the same
+/// «ماذا في الرسالة», «سطر منك» and «زخرفة». Kept as one JSON value under `storageKey`, with the same
 /// field names as on Android, so the last choices come back.
 struct WaqarMessageChoices: Codable, Equatable {
     var tashkeel = true

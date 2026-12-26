@@ -151,7 +151,7 @@ class StyledWidgetsTest : Shots() {
             val before = draw(entry, look)
             for (control in WidgetControl.entries) if (entry.shows(control, look)) for (style in changes(control, start)) {
                 if (style == start) continue
-                // «تلقائي» already shadows the text on a clear ground, so there «دايم» is the same picture and «بدون»
+                // «تلقائي» already shadows the text on a clear ground, so there «دائمًا» is the same picture and «بدون»
                 // is the one that differs.
                 if (control == WidgetControl.TSH && same(before, draw(entry, look.copy(style = style)))) {
                     if (same(before, draw(entry, look.copy(style = start.copy(tsh = "off"))))) dull += "${entry.id} $control on and off"
@@ -223,7 +223,7 @@ class StyledWidgetsTest : Shots() {
         assertEquals(listOf("adhkar:count"), actions("acount", WidgetLook().with("arrows", false)))
         assertEquals(listOf("adhkar:move:-1", "adhkar:move:1"), actions("acount", WidgetLook().with("count", false)))
         assertEquals(listOf("adhkar:count"), actions("acountm"))
-        // All five said: «كمّلها في وقار» opens them.
+        // All five said: «أكملها في وقار» opens them.
         val done = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("morning/2026-10-23", listOf(0, 0, 0, 0, 0), 0)))
         val finished = draw(adhkar, WidgetLook(), extras = done)
         assertTrue(finished.description, "تقبّل الله" in finished.description)
@@ -249,7 +249,7 @@ class StyledWidgetsTest : Shots() {
 
     @Test fun theHubListsEveryWidgetAndOpensItsEditor() {
         shot("widgets-hub") { WidgetsScreen() }
-        compose.onNodeWithText("الصلاة الجاية على شاشة القفل").assertExists()
+        compose.onNodeWithText("الصلاة القادمة على شاشة القفل").assertExists()
         compose.onNodeWithText("مواقيت الصلاة").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(Screen.WidgetEditor("times"), router.stack(WaqarTab.HOME).last())
@@ -280,27 +280,27 @@ class StyledWidgetsTest : Shots() {
     @Test fun restoreOriginalForgetsTheLookAndUndoBringsItBack() {
         val times = WidgetCatalog.of("times")!!
         shot("widget-editor-restore") { WidgetEditorScreen("times") }
-        compose.onNodeWithText("رجّع الشكل الأصلي").assertDoesNotExist()
+        compose.onNodeWithText("أعِد الشكل الأصلي").assertDoesNotExist()
         compose.onNodeWithText("الخط والأرقام").performClick()
         compose.onNodeWithText("كوفي").performScrollTo().performClick()
         compose.waitForIdle()
         val kept = WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]!!
         assertEquals("kufi", kept.style.font)
-        compose.onNodeWithText("رجّع الشكل الأصلي").performScrollTo()
+        compose.onNodeWithText("أعِد الشكل الأصلي").performScrollTo()
         again("widget-editor-restore-shown")
-        compose.onNodeWithText("رجّع الشكل الأصلي").performClick()
+        compose.onNodeWithText("أعِد الشكل الأصلي").performClick()
         compose.waitForIdle()
         // Nothing saved for the kind: the phone draws the widget exactly as before the page.
         assertNull(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
         assertNull(WidgetLooks.of(app, kind(times)))
         for (dark in listOf(false, true)) assertTrue(same(draw(times, null, dark), draw(times, WidgetLooks.of(app, kind(times)), dark)))
-        compose.onNodeWithText("رجّع الشكل الأصلي").assertDoesNotExist()
+        compose.onNodeWithText("أعِد الشكل الأصلي").assertDoesNotExist()
         // «تراجع» brings the look back and saves it again.
         compose.onNodeWithText("تراجع").performClick()
         compose.waitForIdle()
         assertEquals(kept, WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
         assertEquals(kept, WidgetLooks.of(app, kind(times)))
-        compose.onNodeWithText("رجّع الشكل الأصلي").assertExists()
+        compose.onNodeWithText("أعِد الشكل الأصلي").assertExists()
         // And once more, back to before anything was saved.
         compose.onNodeWithText("تراجع").performClick()
         compose.waitForIdle()
@@ -316,7 +316,7 @@ class StyledWidgetsTest : Shots() {
         assertEquals(false, WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]?.content?.get("title"))
         compose.onNodeWithText("المحتوى").performClick()
         again("widget-editor-content")
-        compose.onNodeWithText("رجّع كل الأجزاء").performScrollTo().performClick()
+        compose.onNodeWithText("أعِد كل الأجزاء").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]!!.content.values.all { it })
     }

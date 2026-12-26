@@ -6,7 +6,7 @@ data class WidgetPart(
     private val arabic: String,
     val on: Boolean = true,
     val needs: String? = null,
-    /** False for a part with nothing of its own to tap («الشروق», «تمييز الصلاة الجاية», «الصلوات اللي راحت تبهت»). */
+    /** False for a part with nothing of its own to tap («الشروق», «تمييز الصلاة القادمة», «الصلوات التي مضت تخفت»). */
     val tappable: Boolean = true,
 ) {
     val label: String get() = tr(arabic)
@@ -75,13 +75,13 @@ object WidgetCatalog {
     private val city = p("city", "المدينة|ويدجت")
     private val hijri = p("hijri", "التاريخ الهجري", on = false)
     private val countdown = p("cd", "العد التنازلي")
-    private val name = p("name", "اسم الصلاة الجاية")
+    private val name = p("name", "اسم الصلاة القادمة")
     private val time = p("time", "وقتها")
     private val names = p("pnames", "أسماء الصلوات")
     private val times = p("ptimes", "أوقات الصلوات")
     private fun sun(needs: String? = null) = p("sun", "الشروق", needs = needs, tappable = false)
-    private fun mark(needs: String? = null) = p("mark", "تمييز الصلاة الجاية", needs = needs, tappable = false)
-    private fun fade(needs: String? = null) = p("fade", "الصلوات اللي راحت تبهت", needs = needs, tappable = false)
+    private fun mark(needs: String? = null) = p("mark", "تمييز الصلاة القادمة", needs = needs, tappable = false)
+    private fun fade(needs: String? = null) = p("fade", "الصلوات التي مضت تخفت", needs = needs, tappable = false)
 
     private val C = WidgetControl.entries.associateBy { it.name.lowercase() }
     private fun controls(vararg names: String) = names.map { C.getValue(it) }.toSet()
@@ -90,13 +90,13 @@ object WidgetCatalog {
     val ALL: List<WidgetEntry> = listOf(
         // «الصلاة»: the eight of phase 1; the other thirteen came in phase 2.
         WidgetEntry("next", "NEXT_PRAYER", "الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
-            listOf(title, city, p("icon", "الأيقونة"), name, time, countdown, p("left", "كلمة «باقي»", needs = "cd", tappable = false)),
+            listOf(title, city, p("icon", "الأيقونة"), name, time, countdown, p("left", "كلمة «متبقٍّ»", needs = "cd", tappable = false)),
             controls("dig", "h24", "parts", "op", "radius"), styled = true),
         WidgetEntry("ring", "PRAYER_RING", "حلقة الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
             listOf(p("ring", "الحلقة"), p("label", "كلمة «القادمة»"), name, countdown),
             controls("acc", "op", "radius"), styled = true),
         WidgetEntry("approved", "APPROVED_PRAYER", "الصلاة القادمة — التصميم المعتمد", WidgetCategory.PRAYER, WidgetSize.SMALL,
-            listOf(p("title", "كلمة «القادمة»"), city, name, time, countdown, p("rest", "باقي الصلوات")),
+            listOf(p("title", "كلمة «القادمة»"), city, name, time, countdown, p("rest", "بقية الصلوات")),
             controls("dig", "h24", "parts", "op", "radius"), styled = true),
         WidgetEntry("times", "PRAYER_TIMES", "مواقيت الصلاة", WidgetCategory.PRAYER, WidgetSize.MEDIUM,
             listOf(title, city, hijri, p("icons", "الأيقونات"), names, times, sun(), countdown, mark(), fade()),
@@ -105,12 +105,12 @@ object WidgetCatalog {
             listOf(title, city, hijri, names, times, sun(), countdown, mark(), fade()),
             controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
         WidgetEntry("tidy", "PRAYER_TIDY", "مواقيت اليوم — مرتّبة", WidgetCategory.PRAYER, WidgetSize.LARGE,
-            listOf(title, city, hijri, p("box", "مربع الصلاة الجاية", tappable = false), p("label", "كلمة «القادمة»"), name, time, countdown,
-                p("bar", "شريط الوقت"), p("others", "باقي المواقيت"), p("icons", "الأيقونات", needs = "others"),
+            listOf(title, city, hijri, p("box", "مربع الصلاة القادمة", tappable = false), p("label", "كلمة «القادمة»"), name, time, countdown,
+                p("bar", "شريط الوقت"), p("others", "بقية المواقيت"), p("icons", "الأيقونات", needs = "others"),
                 names.copy(needs = "others"), times.copy(needs = "others"), sun("others"), fade("others")),
             controls("dig", "h24", "acc", "parts", "op", "radius", "cg"), styled = true),
         WidgetEntry("count", "PRAYER_COUNT", "العدّ للصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.LARGE,
-            listOf(title, city, hijri, p("label", "كلمة «باقي على»"), name, countdown, p("table", "المواقيت الست"),
+            listOf(title, city, hijri, p("label", "كلمة «بقي على»"), name, countdown, p("table", "المواقيت الست"),
                 names.copy(needs = "table"), times.copy(needs = "table"), sun("table"), mark("table"), fade("table")),
             controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
         WidgetEntry("summary", "DAILY_SUMMARY", "ملخص اليوم", WidgetCategory.PRAYER, WidgetSize.LARGE,
@@ -122,7 +122,7 @@ object WidgetCatalog {
         WidgetEntry("resume", "RESUME_QURAN", "متابعة القرآن", WidgetCategory.QURAN, WidgetSize.SMALL,
             listOf(title, p("surah", "اسم السورة"), p("page", "الصفحة والجزء"), p("bar", "شريط الختمة"), p("btn", "زر «تابع»")), numbers, styled = true),
         WidgetEntry("khatma", "KHATMA", "تقدّم الختمة", WidgetCategory.QURAN, WidgetSize.SMALL,
-            listOf(title, p("pct", "النسبة"), p("juz", "الأجزاء الثلاثين"), p("left", "كم باقي")), numbers, styled = true),
+            listOf(title, p("pct", "النسبة"), p("juz", "الأجزاء الثلاثين"), p("left", "كم بقي")), numbers, styled = true),
         WidgetEntry("verse", "DAILY_VERSE", "آية اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
             listOf(title, p("ref", "اسم السورة ورقم الآية"), p("text", "نص الآية"), p("share", "زر المشاركة", on = false)),
             controls("dig", "op", "radius"), styled = true),
@@ -133,17 +133,17 @@ object WidgetCatalog {
         WidgetEntry("adhkar", "ADHKAR", "أذكار اليوم", WidgetCategory.ADHKAR, WidgetSize.SMALL,
             listOf(title, p("name", "اسم الأذكار"), p("time", "وقتها"), p("btn", "زر «ابدأ»")), controls("acc", "parts", "op", "radius"), styled = true),
         WidgetEntry("acount", "ADHKAR_COUNT", "عدّاد الأذكار", WidgetCategory.ADHKAR, WidgetSize.LARGE,
-            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("arrows", "الأسهم"), p("count", "دايرة العد"), p("goal", "العدد المطلوب", needs = "count")),
+            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("arrows", "الأسهم"), p("count", "دائرة العدّ"), p("goal", "العدد المطلوب", needs = "count")),
             numbers, styled = true),
         WidgetEntry("acountm", "ADHKAR_COUNT_MEDIUM", "عدّاد الأذكار — متوسط", WidgetCategory.ADHKAR, WidgetSize.MEDIUM,
-            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("count", "دايرة العد"), p("goal", "العدد المطلوب", needs = "count")),
+            listOf(title, p("step", "رقم الذكر"), p("text", "نص الذكر"), p("count", "دائرة العدّ"), p("goal", "العدد المطلوب", needs = "count")),
             numbers, styled = true),
         WidgetEntry("dua", "DAILY_DUA", "دعاء اليوم", WidgetCategory.ADHKAR, WidgetSize.SMALL,
             listOf(title, p("text", "نص الدعاء"), p("src", "المصدر")), controls("op", "radius"), styled = true),
         // «الاستماع»
         WidgetEntry("listen", "LISTENING", "الاستماع", WidgetCategory.LISTENING, WidgetSize.LARGE,
-            listOf(title, p("status", "كلمة «يُتلى الحين»"), p("photo", "صورة القارئ"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"),
-                p("bar", "تقدّم السورة"), p("times", "الدقايق"), p("controls", "أزرار التشغيل"), p("fav", "سورك المفضلة")), numbers, styled = true),
+            listOf(title, p("status", "كلمة «يتلو الآن»"), p("photo", "صورة القارئ"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"),
+                p("bar", "تقدّم السورة"), p("times", "الدقائق"), p("controls", "أزرار التشغيل"), p("fav", "سورك المفضلة")), numbers, styled = true),
         WidgetEntry("listens", "LISTENING_SMALL", "الاستماع — صغير", WidgetCategory.LISTENING, WidgetSize.SMALL,
             listOf(p("photo", "صورة القارئ"), p("play", "زر التشغيل"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"), p("bar", "تقدّم السورة")),
             controls("acc", "parts", "op", "radius"), styled = true),

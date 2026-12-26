@@ -39,7 +39,7 @@ internal object WidgetLooks {
     }
 
     /**
-     * «تراجع» back to before anything was saved, or «رجّع الشكل الأصلي»: the kind is drawn as it was before again.
+     * «تراجع» back to before anything was saved, or «أعِد الشكل الأصلي»: the kind is drawn as it was before again.
      * Draws the kind again only when something was saved.
      */
     fun forget(context: Context, entry: WidgetEntry) {

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- D238 «الزر الكبير»: «أعدّ بنفسي» on the lock screen. Filled by UmrahManualNotice.card; «خلّصت شوط» is the notification's action. -->
+<!-- D238 «الزر الكبير»: «أعدّ بنفسي» on the lock screen. Filled by UmrahManualNotice.card; «أنهيت شوطًا» is the notification's action. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

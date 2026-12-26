@@ -121,7 +121,7 @@ struct WaqarShareScreen: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             } else {
-                Text(templates.isEmpty ? tr("القوالب تحت المراجعة، وبتتوفر قريبًا.") : tr("المحتوى غير متاح الآن."))
+                Text(templates.isEmpty ? tr("القوالب قيد المراجعة، وستتوفر قريبًا.") : tr("المحتوى غير متاح الآن."))
                     .font(.subheadline)
                     .foregroundStyle(P.muted)
                     .frame(maxWidth: .infinity)
@@ -596,7 +596,7 @@ struct WaqarShareScreen: View {
             }
             .padding(.horizontal, 20)
             if item.isQuran {
-                Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"))
+                Text(tr("الآيات دائمًا بخط المصحف، ويمكنك تكبيرها وتصغيرها"))
                     .font(.footnote)
                     .foregroundStyle(P.muted)
                     .multilineTextAlignment(.center)
@@ -783,7 +783,7 @@ struct WaqarShareScreen: View {
                             foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
-                    if !WaqarSnapchatCreativeKit.share(image) { show(tr("ما قدرنا نفتح سناب شات")) }
+                    if !WaqarSnapchatCreativeKit.share(image) { show(tr("لم نتمكن من فتح سناب شات")) }
                 }
             }
             if WaqarInstagramStories.isAvailable {
@@ -802,9 +802,9 @@ struct WaqarShareScreen: View {
                 remember(item, template: template)
                 Task {
                     switch await WaqarPhotoSaver.save(image) {
-                    case .saved: show(tr("انحفظت في الصور"))
+                    case .saved: show(tr("حُفظت في الصور"))
                     case .denied: show(tr("اسمح بإضافة الصور من الإعدادات"))
-                    case .failed: show(tr("ما انحفظت، حاول مرة ثانية"))
+                    case .failed: show(tr("لم تُحفظ، حاول مرة أخرى"))
                     }
                 }
             }

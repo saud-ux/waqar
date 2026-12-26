@@ -506,7 +506,7 @@ private fun Dots(page: SharePage, count: Int, at: Int, modifier: Modifier) = Box
     val many = count > 24
     val dot = if (many) 4.dp else 6.dp
     if (abs(page.shift) > 0.005f) Text(
-        tr("إرجاعه للوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
+        tr("إعادته إلى الوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
         style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1,
     ) else if (count > 1) Row(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(if (many) 3.dp else 5.dp), Alignment.CenterVertically) {
         repeat(count) { index ->
@@ -564,7 +564,7 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
             ) { Text(tr("تم"), style = Type.subheadline.bold(), color = Horizon.onAccent) }
         }
         if (card.item.isQuran) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp), Alignment.Center) {
-            Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+            Text(tr("الآيات دائمًا بخط المصحف، ويمكنك تكبيرها وتصغيرها"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
         } else Fonts(card.font) { prefs.shareFont.value = it.id }
         TextSize(prefs)
         Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) {

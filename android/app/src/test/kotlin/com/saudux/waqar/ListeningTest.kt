@@ -336,7 +336,7 @@ class ListeningTest : Shots() {
         again("listening-index-downloaded")
         compose.onNodeWithContentDescription(app.library.quran!!.surah(1)!!.title + " منزّلة، اضغط للحذف").performClick()
         compose.onNodeWithText("حذف التنزيل").performClick()
-        compose.onNodeWithText("ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.").assertIsDisplayed()
+        compose.onNodeWithText("لم تنزّل سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.").assertIsDisplayed()
     }
 
     @Test fun searchFindsByNameAndNumber() {
@@ -347,7 +347,7 @@ class ListeningTest : Shots() {
         compose.onNodeWithContentDescription("إضافة ${app.library.quran!!.surah(6)!!.title} إلى المفضلة").performClick()
         assertEquals(listOf(6), listening.favorites)
         compose.onNode(hasSetTextAction()).performTextInput("ء")
-        compose.onNodeWithText("ما فيه سورة بهذا الاسم.").assertIsDisplayed()
+        compose.onNodeWithText("لا توجد سورة بهذا الاسم.").assertIsDisplayed()
     }
 
     @Test fun aFailedDownloadSaysSo() {

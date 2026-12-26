@@ -103,7 +103,7 @@ internal fun EditorCard(label: String?, small: String? = null, note: String? = n
 /** One choice of a segment: its value, its word, an optional second line, and an optional chip drawn above. */
 internal class Choice<T>(
     val value: T, val label: String, val small: String? = null, val chip: (DrawScope.(selected: Boolean) -> Unit)? = null,
-    /** A chip that is a word instead of a drawing («أبج» for «كلام بس»). */
+    /** A chip that is a word instead of a drawing («أبج» for «نص فقط»). */
     val chipWord: String? = null,
 )
 
@@ -257,9 +257,9 @@ internal fun WideBar(
             exit = if (motionAllowed) fadeOut() + shrinkHorizontally() else androidx.compose.animation.ExitTransition.None) {
             Box(
                 Modifier.size(48.dp, 56.dp).clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.track)
-                    .clickable(role = Role.Button, onClickLabel = tr("رجّع {} للأصلي", label)) { done(default) },
+                    .clickable(role = Role.Button, onClickLabel = tr("أعِد {} إلى الأصل", label)) { done(default) },
                 Alignment.Center,
-            ) { Icon(Icons.Rounded.Refresh, tr("رجّع {} للأصلي", label), Modifier.size(22.dp), tint = Horizon.accent) }
+            ) { Icon(Icons.Rounded.Refresh, tr("أعِد {} إلى الأصل", label), Modifier.size(22.dp), tint = Horizon.accent) }
         }
     }
 }
@@ -300,7 +300,7 @@ private fun BarLabel(glyph: BarGlyph, label: String, shown: String, fraction: Fl
         Text(shown, style = Type.title3.bold().copy(fontSize = 19.sp, fontFeatureSettings = "tnum"), color = color, maxLines = 1)
     }
 
-/** The design's swatches, with «لون من عندك» last; [same] is the «مثل التمييز» pill before them. */
+/** The design's swatches, with «لون من اختيارك» last; [same] is the «مثل التمييز» pill before them. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun Swatches(colors: List<String>, selected: String?, enabled: Boolean, onSelect: (String) -> Unit, same: (@Composable () -> Unit)? = null) {
@@ -322,7 +322,7 @@ internal fun Swatches(colors: List<String>, selected: String?, enabled: Boolean,
                 .background(if (own) Brush.linearGradient(listOf(hex(selected!!.removePrefix("#").toLong(16)), hex(selected.removePrefix("#").toLong(16))))
                     else Brush.sweepGradient(listOf(hex(0xF25C5C), hex(0xF5C451), hex(0x8FD3A8), hex(0x7FB8F0), hex(0xB9A4F0), hex(0xF25C5C))))
                 .selectable(own, enabled = enabled, role = Role.RadioButton) { picking = true }
-                .semantics { contentDescription = tr("لون من عندك") },
+                .semantics { contentDescription = tr("لون من اختيارك") },
             Alignment.Center,
         ) { Text(if (own) "✎" else "+", style = Type.headline, color = Color.White) }
     }
@@ -338,7 +338,7 @@ private fun Modifier.swatchRing(on: Boolean): Modifier {
     }
 }
 
-/** «لون من عندك»: Android has no colour field of its own, so a palette of tones to choose from. */
+/** «لون من اختيارك»: Android has no colour field of its own, so a palette of tones to choose from. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OwnColorDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
@@ -354,7 +354,7 @@ private fun OwnColorDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
         onDismissRequest = onDismiss,
         confirmButton = {},
         dismissButton = { TextButton(onDismiss) { Text(tr("إلغاء"), style = Type.subheadline, color = Horizon.muted) } },
-        title = { Text(tr("لون من عندك"), style = Type.headline, color = Horizon.ink) },
+        title = { Text(tr("لون من اختيارك"), style = Type.headline, color = Horizon.ink) },
         text = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (color in palette) Box(

@@ -375,7 +375,7 @@ struct AdhkarCounterView: View {
                         .font(.system(size: size * 0.34, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text(tr("باقي")).font(.system(size: 12))
+                    Text(tr("بقي")).font(.system(size: 12))
                 }
                 .foregroundStyle(D238Palette.cream)
                 .padding(.horizontal, size * 0.16)
@@ -384,7 +384,7 @@ struct AdhkarCounterView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tr("عدّ"))
-        .accessibilityValue(tr("باقي {}", WaqarArabic.digits(left)))
+        .accessibilityValue(tr("بقي {}", WaqarArabic.digits(left)))
     }
 
     private func arrow(_ p: D238Palette, step: Int) -> some View {
@@ -395,20 +395,20 @@ struct AdhkarCounterView: View {
                 .background(p.key, in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(step < 0 ? tr("اللي قبله") : tr("اللي بعده"))
+        .accessibilityLabel(step < 0 ? tr("السابق") : tr("التالي"))
     }
 
     private func done(_ p: D238Palette, _ section: WaqarWidgetAdhkarSection, rest: Int, large: Bool) -> some View {
         let k: CGFloat = large ? 1 : 0.82
         return VStack(spacing: 8 * k) {
             Text(tr("تقبّل الله")).font(.system(size: 25 * k, weight: .bold))
-            Text(rest > 0 ? tr("خلّصت اللي هنا، وباقي {} في التطبيق", WaqarArabic.digits(rest)) : tr("خلّصتها كلها"))
+            Text(rest > 0 ? tr("أنهيت ما هنا، وبقي {} في التطبيق", WaqarArabic.digits(rest)) : tr("أنهيتها كلها"))
                 .font(.system(size: 14 * k))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
             Link(destination: WaqarDeepLink.adhkarSection(section.lockSection).url) {
-                Text(tr("كمّلها في وقار"))
+                Text(tr("أكملها في وقار"))
                     .font(.system(size: 15 * k, weight: .bold))
                     .foregroundStyle(p.onForest)
                     .padding(.horizontal, 22 * k)
@@ -533,8 +533,8 @@ struct ListeningWidgetView: View {
     }
 
     private var label: String {
-        if state.playing { return tr("يتلو الحين") }
-        return state.started ? tr("كمّل الاستماع") : tr("ابدأ الاستماع")
+        if state.playing { return tr("يتلو الآن") }
+        return state.started ? tr("أكمل الاستماع") : tr("ابدأ الاستماع")
     }
 
     var body: some View {
@@ -542,7 +542,7 @@ struct ListeningWidgetView: View {
         // D260 phase 2: in the look saved on «الويدجت» for this size («الاستماع» or «— صغير»), else as before.
         let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
         if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.listening, size: family.waqarCardSize, in: group) {
-            // The day's snapshot gives «سما الوقت» its prayer.
+            // The day's snapshot gives «سماء الوقت» its prayer.
             let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
                                                                  isSample: entry.isSample))
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(listening: entry.state))
@@ -694,7 +694,7 @@ struct ListeningWidgetView: View {
     @ViewBuilder private func remaining(_ p: D238Palette, _ s: WaqarWidgetListening) -> some View {
         if s.playing, let end = s.endsAt, end > entry.date {
             HStack(spacing: 3) {
-                Text(tr("باقي"))
+                Text(tr("بقي"))
                 Text(timerInterval: entry.date...end, countsDown: true)
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
@@ -703,7 +703,7 @@ struct ListeningWidgetView: View {
             .font(.system(size: 11.5))
             .foregroundStyle(p.muted)
         } else if s.duration > 0 {
-            Text(tr("باقي {}", WaqarArabic.countdownClock(Int(max(0, s.duration - s.position)))))
+            Text(tr("بقي {}", WaqarArabic.countdownClock(Int(max(0, s.duration - s.position)))))
                 .font(.system(size: 11.5))
                 .foregroundStyle(p.muted)
         } else {
@@ -718,7 +718,7 @@ struct ListeningWidget: Widget {
             ListeningWidgetView(entry: entry).waqarWidgetLook()
         }
         .configurationDisplayName(tr("قرّاؤك"))
-        .description(tr("التلاوة اللي تسمعها، تشغّلها وتوقفها وتغيّر القارئ أو السورة من الويدجت."))
+        .description(tr("التلاوة التي تسمعها، تشغّلها وتوقفها وتغيّر القارئ أو السورة من الويدجت."))
         .supportedFamilies([.systemSmall, .systemLarge])
     }
 }

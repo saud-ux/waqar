@@ -451,10 +451,10 @@ struct WaqarCalendarLeaf: View {
     static func leavesLeft(_ left: Int, month: String) -> String {
         switch left {
         case 0: return tr("آخر ورقة في {}", month)
-        case 1: return tr("باقي ورقة واحدة في {}", month)
-        case 2: return tr("باقي ورقتان في {}", month)
-        case 3...10: return tr("باقي {} أوراق في {}", WaqarArabic.digits(left), month)
-        default: return tr("باقي {} ورقة في {}", WaqarArabic.digits(left), month)
+        case 1: return tr("بقيت ورقة واحدة في {}", month)
+        case 2: return tr("بقيت ورقتان في {}", month)
+        case 3...10: return tr("بقيت {} أوراق في {}", WaqarArabic.digits(left), month)
+        default: return tr("بقيت {} ورقة في {}", WaqarArabic.digits(left), month)
         }
     }
 

@@ -159,7 +159,7 @@ internal fun TajweedButton(isOn: Boolean, progress: Float?, onClick: () -> Unit)
 @Composable
 private fun Dot(color: Color) = Box(Modifier.size(7.dp).background(color, CircleShape))
 
-/** «ألوان التجويد شغّالة» / «رجع المصحف العادي» for a moment above the capsule: dark ink on the cream page, a raised tone on a dark one (D256). */
+/** «ألوان التجويد مفعّلة» / «عاد المصحف العادي» for a moment above the capsule: dark ink on the cream page, a raised tone on a dark one (D256). */
 @Composable
 internal fun TajweedToast(text: String, modifier: Modifier = Modifier) {
     val colours = ReaderInk.current

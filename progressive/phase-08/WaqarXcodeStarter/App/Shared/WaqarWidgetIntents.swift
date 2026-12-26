@@ -84,11 +84,11 @@ struct WaqarListeningIntent: AudioPlaybackIntent {
     }
 }
 
-/// The Umrah Live Activity's buttons: «إي، خلصته» (yes), «لا» (no) and «خلّصت شوط» (plus). Like Android,
+/// The Umrah Live Activity's buttons: «نعم، أنهيته» (yes), «لا» (no) and «أنهيت شوطًا» (plus). Like Android,
 /// the phone is unlocked first, so a pocket cannot answer or count.
 struct WaqarUmrahAnswerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "عمرتي"
-    static var description = IntentDescription("يجاوب سؤال الشوط أو يعدّ شوطًا من شاشة القفل.")
+    static var description = IntentDescription("يجيب عن سؤال الشوط أو يعدّ شوطًا من شاشة القفل.")
     static var openAppWhenRun: Bool = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
@@ -132,7 +132,7 @@ struct WaqarUmrahActivityAttributes: ActivityAttributes {
         var line: String
         /// «خلصت الشوط 4؟» while asking.
         var question: String
-        /// «ما تأكدنا من هالشوط» or «أكّد الشوط».
+        /// «لم نتأكد من هذا الشوط» or «أكّد الشوط».
         var questionHeader: String
         /// «باقي 4 أشواط» for the big button.
         var left: String

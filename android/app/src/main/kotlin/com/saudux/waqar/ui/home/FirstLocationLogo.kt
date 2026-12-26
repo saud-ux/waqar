@@ -80,7 +80,7 @@ internal fun rememberReducedMotion(): Boolean {
  * D252 (in place of D237's map and radar): the first time the app finds the user's place, Home's photo
  * gives way to an ivory sheet on which the Waqar logo draws itself, the outer arch and then the inner one.
  * If the search is still running the arches breathe. When the place comes, the sand base line fades in,
- * the gold pin drops into the inner arch, «لقيناك» and then the city are named, and the sheet fades away
+ * the gold pin drops into the inner arch, «وجدناك» and then the city are named, and the sheet fades away
  * with Home underneath.
  */
 @Composable
@@ -128,7 +128,7 @@ internal fun FirstLocationFrameView(scene: FirstLocationScene, areaTop: Dp, area
     }
 }
 
-/** «نحدد موقعك…», then «لقيناك», then the city: each new line rises into the place of the last. */
+/** «نحدد موقعك…», then «وجدناك», then the city: each new line rises into the place of the last. */
 @Composable
 private fun Label(scene: FirstLocationScene) {
     AnimatedContent(
@@ -139,12 +139,12 @@ private fun Label(scene: FirstLocationScene) {
     ) { step ->
         Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                when (step) { 0 -> tr("نحدد موقعك…"); 1 -> tr("لقيناك"); else -> scene.placeName },
+                when (step) { 0 -> tr("نحدد موقعك…"); 1 -> tr("وجدناك"); else -> scene.placeName },
                 style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, textDirection = TextDirection.Content),
                 color = FOREST, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (step == 2) Text(
-                tr("حسب موقعك الحين"),
+                tr("حسب موقعك الآن"),
                 style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, textDirection = TextDirection.Content),
                 color = SAGE, maxLines = 1,
             )
@@ -220,7 +220,7 @@ internal class FirstLocationScene(moment: FirstLocationMoment, nowMillis: Long) 
         return clamp(time / 0.2) to -90 * (1 - drop.at(time / DROP_FOR))
     }
 
-    /** 0 «نحدد موقعك…», 1 «لقيناك», 2 the city. */
+    /** 0 «نحدد موقعك…», 1 «وجدناك», 2 the city. */
     val labelStep: Int get() = when {
         !found -> 0
         afterFound < NAME_AT -> 1

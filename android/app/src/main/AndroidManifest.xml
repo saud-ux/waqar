@@ -79,7 +79,7 @@
             android:name=".ui.umrah.UmrahService"
             android:exported="false"
             android:foregroundServiceType="location" />
-        <!-- D238: «خلّصت شوط» on the lock screen in «أعدّ بنفسي». -->
+        <!-- D238: «أنهيت شوطًا» on the lock screen in «أعدّ بنفسي». -->
         <receiver android:name=".ui.umrah.UmrahManualReceiver" android:exported="false" />
         <receiver android:name=".notify.NoticeReceiver" android:exported="false" />
         <receiver android:name=".notify.ReplanReceiver" android:exported="false">

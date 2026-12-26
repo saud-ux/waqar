@@ -107,12 +107,12 @@ internal fun ReminderForm(kind: NoticeKind) {
                     }
                 }
             }
-            NoticeKind.FRIDAY -> Section(tr("يجيك يوم الجمعة في هذا الوقت.")) {
+            NoticeKind.FRIDAY -> Section(tr("يصلك يوم الجمعة في هذا الوقت.")) {
                 TimeLine(session.reminderOptions.friday, session.zone) {
                     session.saveReminderOptions(session.reminderOptions.copy(fridayHour = it.hour, fridayMinute = it.minute))
                 }
             }
-            NoticeKind.IFTAR -> Section(tr("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه.")) {
+            NoticeKind.IFTAR -> Section(tr("يصلك مع أذان المغرب في اليوم الذي تختار أنك صائم فيه.")) {
                 session.fastingCandidateDays.forEachIndexed { index, day ->
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Horizon.track)
                     SwitchLine(if (index == 0) tr("صائم اليوم") else tr("صائم غدًا"), day in session.fastingDays, "fasting.$index") { session.setFasting(it, day) }
@@ -171,7 +171,7 @@ private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
 private val cream = hex(0xFFF9EC)
 
 /**
- * One prayer's «قبل الصلاة» time on a long card in that prayer's sky (D189): the name, the adhan and «يجيك …»
+ * One prayer's «قبل الصلاة» time on a long card in that prayer's sky (D189): the name, the adhan and «يصلك …»
  * on one side, the minutes between + and − on the other. Screen readers get one adjustable element.
  */
 @Composable
@@ -197,7 +197,7 @@ private fun BeforePrayerCard(prayer: Prayer, minutes: Int, next: Instant?, zone:
             }
             if (next != null) {
                 Text(tr("الأذان {}", Arabic.time(next.plusSeconds(minutes * 60L), zone)), style = Type.footnote, color = cream.copy(alpha = 0.85f))
-                Text(tr("يجيك {}", alert), Modifier.padding(top = 2.dp).background(Color.Black.copy(alpha = 0.22f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
+                Text(tr("يصلك {}", alert), Modifier.padding(top = 2.dp).background(Color.Black.copy(alpha = 0.22f), CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
                     style = Type.caption.semibold(), color = cream)
             }
         }

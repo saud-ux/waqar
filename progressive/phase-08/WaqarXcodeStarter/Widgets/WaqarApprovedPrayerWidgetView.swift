@@ -67,7 +67,7 @@ struct WaqarApprovedPrayerWidgetView: View {
                             .minimumScaleFactor(0.7)
                     }
                 }
-                Text(tr("متبقي على الأذان"))
+                Text(tr("متبقٍّ على الأذان"))
                     .font(.system(size: 10))
                     .foregroundStyle(muted)
                 countdownPill(next, size: 15)
@@ -105,7 +105,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             .layoutPriority(1)
             Spacer(minLength: 6)
             VStack(spacing: 4) {
-                Text(tr("متبقي على الأذان"))
+                Text(tr("متبقٍّ على الأذان"))
                     .font(.system(size: 11))
                     .foregroundStyle(muted)
                     .lineLimit(1)

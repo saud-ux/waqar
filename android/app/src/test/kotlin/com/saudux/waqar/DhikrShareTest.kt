@@ -35,7 +35,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** D230: «شارك الذكر» (design 51 «ب»), «خصّص الكلام» (design 52 way 3) and the dhikr links. */
+/** D230: «شارك الذكر» (design 51 «ب»), «خصّص النص» (design 52 way 3) and the dhikr links. */
 class DhikrShareTest : Shots() {
     private fun share(id: String, section: AdhkarSection = AdhkarSection.MORNING): DhikrToShare {
         val item = app.library.adhkar.released(section, true).first { it.id == id }
@@ -56,15 +56,15 @@ class DhikrShareTest : Shots() {
     @Test fun theSheetShowsTheWordsFirstThenTheCard() {
         val h86 = share("MORNING_H86")
         shot("dhikr-share-text") { Sheet(h86) }
-        compose.onNodeWithText("كلام").assertIsDisplayed()
-        compose.onNodeWithText("خصّص الكلام").assertIsDisplayed()
-        compose.onNodeWithText("شارك الكلام").assertIsDisplayed()
+        compose.onNodeWithText("نص").assertIsDisplayed()
+        compose.onNodeWithText("خصّص النص").assertIsDisplayed()
+        compose.onNodeWithText("شارك النص").assertIsDisplayed()
         compose.onNodeWithText("https://waqarapp.com/d/MORNING_H86", substring = true).assertIsDisplayed()
     }
 
     @Test fun theSheetInTheDarkWithALongDhikr() {
         shot("dhikr-share-text-dark", Look.CHARCOAL) { Sheet(share("MORNING_H75")) }
-        compose.onNodeWithText("شارك الكلام").assertIsDisplayed()
+        compose.onNodeWithText("شارك النص").assertIsDisplayed()
     }
 
     @Test fun theCardSlideOpensTheCardsPageWithThisDhikr() {
@@ -83,7 +83,7 @@ class DhikrShareTest : Shots() {
         app.prefs.dhikrMessage.value = ""
         val h91 = share("MORNING_H91")
         shot("dhikr-text-page") { DhikrTextPage(h91) {} }
-        compose.onNodeWithText("وش يكون في الرسالة").assertIsDisplayed()
+        compose.onNodeWithText("ماذا يكون في الرسالة").assertIsDisplayed()
         compose.onNodeWithText("100 مرة · أذكار الصباح").assertIsDisplayed()
         compose.onNodeWithText("التشكيل").performClick()
         compose.onNodeWithText("اسم الورد").performClick()
@@ -95,7 +95,7 @@ class DhikrShareTest : Shots() {
         compose.onNodeWithText("100 مرة").assertIsDisplayed()
         compose.onNodeWithText("من حصن المسلم").assertIsDisplayed()
         compose.onNodeWithText("الرابط والعدّاد").performClick()
-        compose.onNodeWithText("بدون الرابط ما يوصله العدّاد، ولا يفتح الذكر").assertIsDisplayed()
+        compose.onNodeWithText("بدون الرابط لا يصل إليه العدّاد، ولا يُفتح الذكر").assertIsDisplayed()
         again("dhikr-text-page-chosen")
         val kept = MessageChoices.parse(app.prefs.dhikrMessage.value)
         assertEquals(MessageChoices(tashkeel = false, section = false, source = true, link = false, note = "تذكير لي ولك", decoration = "🌿"), kept)

@@ -198,7 +198,7 @@ private fun LockScreenCard(now: Instant) {
         ) {
             RowIcon(Icons.Rounded.Notifications, 0x7C8FB5, 0x4A5C86)
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                Text(tr("الصلاة الجاية على شاشة القفل"), style = Type.body.semibold(), color = Horizon.ink)
+                Text(tr("الصلاة القادمة على شاشة القفل"), style = Type.body.semibold(), color = Horizon.ink)
                 Text(if (allowed) tr("إشعار ثابت بدون صوت") else tr("يحتاج إذن الإشعارات"), style = Type.caption, color = Horizon.muted)
             }
             Switch(on, null, colors = SwitchDefaults.colors(
@@ -218,6 +218,6 @@ private fun LockScreenCard(now: Instant) {
                 }
             }
         }
-        Text(tr("بالأندرويد شاشة القفل فيها إشعار بس، وحجم كلامه يحدده الجوال."), style = Type.caption, color = Horizon.muted)
+        Text(tr("في أندرويد تعرض شاشة القفل إشعارًا فقط، ويحدد الجوال حجم نصه."), style = Type.caption, color = Horizon.muted)
     }
 }

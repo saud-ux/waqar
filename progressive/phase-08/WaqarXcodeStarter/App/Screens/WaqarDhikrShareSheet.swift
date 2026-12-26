@@ -31,7 +31,7 @@ private enum DhikrShareColors {
 }
 
 /// «شارك الذكر», design 51 «ب اسحب واختر» (D230): the words first, a swipe away the WAQAR card. Under the
-/// words «خصّص الكلام» opens the full page of design 52 (way 3); under the card «خصّص البطاقة» opens the share
+/// words «خصّص النص» opens the full page of design 52 (way 3); under the card «خصّص البطاقة» opens the share
 /// cards page with this dhikr first in its strip.
 struct WaqarDhikrShareSheet: View {
     let subject: WaqarDhikrShareSubject
@@ -104,7 +104,7 @@ struct WaqarDhikrShareSheet: View {
             .padding(.bottom, 8)
 
             carousel
-            Text(shown == .card ? tr("بطاقة وقار") : tr("كلام"))
+            Text(shown == .card ? tr("بطاقة وقار") : tr("نص"))
                 .font(.headline.weight(.bold))
                 .foregroundStyle(P.ink)
                 .padding(.bottom, 8)
@@ -119,7 +119,7 @@ struct WaqarDhikrShareSheet: View {
                         .accessibilityIdentifier("dhikrShare.customizeCard")
                     }
                 } else {
-                    WaqarDhikrShareRow(title: tr("خصّص الكلام"), symbol: "text.bubble") { showsTextPage = true }
+                    WaqarDhikrShareRow(title: tr("خصّص النص"), symbol: "text.bubble") { showsTextPage = true }
                         .accessibilityIdentifier("dhikrShare.customizeText")
                 }
             }
@@ -212,7 +212,7 @@ struct WaqarDhikrShareSheet: View {
     }
 }
 
-/// «خصّص الكلام» (design 52, way 3): a full page over the sheet, like the cards page. The message on top
+/// «خصّص النص» (design 52, way 3): a full page over the sheet, like the cards page. The message on top
 /// changes as the choices do; the choices are kept for the next share. Back returns to the sheet.
 struct WaqarDhikrTextPage: View {
     let subject: WaqarDhikrShareSubject
@@ -255,7 +255,7 @@ struct WaqarDhikrTextPage: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(tr("رجوع"))
                 Spacer(minLength: 8)
-                Text(tr("خصّص الكلام"))
+                Text(tr("خصّص النص"))
                     .font(.headline.weight(.bold))
                     .foregroundStyle(P.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -280,7 +280,7 @@ struct WaqarDhikrTextPage: View {
 
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
-                    heading(tr("وش يكون في الرسالة"))
+                    heading(tr("ماذا في الرسالة"))
                     parts
                     heading(tr("سطر منك"))
                     notes
@@ -325,7 +325,7 @@ struct WaqarDhikrTextPage: View {
             }
             toggle(tr("الرابط والعدّاد"), \.link)
             if !choices.link {
-                Text(tr("بدون الرابط ما يوصله العدّاد، ولا يفتح الذكر"))
+                Text(tr("بدون الرابط لا يصله العدّاد، ولا يُفتح الذكر"))
                     .font(.footnote)
                     .foregroundStyle(DhikrShareColors.warning)
                     .padding(.horizontal, 2)
@@ -470,7 +470,7 @@ struct WaqarMessageBubble: View {
     private typealias P = WaqarHorizonPalette
 }
 
-/// «خصّص الكلام» / «خصّص البطاقة»: a wide row with its icon and an arrow onward.
+/// «خصّص النص» / «خصّص البطاقة»: a wide row with its icon and an arrow onward.
 private struct WaqarDhikrShareRow: View {
     let title: String
     let symbol: String
@@ -502,7 +502,7 @@ private struct WaqarDhikrShareRow: View {
     }
 }
 
-/// «شارك الكلام» / «شارك البطاقة», and the round button beside it: copy the words, or save the card to Photos.
+/// «شارك النص» / «شارك البطاقة», and the round button beside it: copy the words, or save the card to Photos.
 private struct WaqarDhikrShareBar: View {
     let isCard: Bool
     let text: () -> String
@@ -516,13 +516,13 @@ private struct WaqarDhikrShareBar: View {
         HStack(spacing: 10) {
             Button {
                 if isCard {
-                    guard let picture = image() else { onNotice(tr("ما انحفظت، حاول مرة ثانية")); return }
+                    guard let picture = image() else { onNotice(tr("لم تُحفظ، حاول مرة أخرى")); return }
                     activity = WaqarDhikrActivity(items: [picture, text()])
                 } else {
                     activity = WaqarDhikrActivity(items: [text()])
                 }
             } label: {
-                Label(isCard ? tr("شارك البطاقة") : tr("شارك الكلام"), systemImage: "square.and.arrow.up")
+                Label(isCard ? tr("شارك البطاقة") : tr("شارك النص"), systemImage: "square.and.arrow.up")
                     .font(.headline.weight(.bold))
                     .foregroundStyle(P.onAccent)
                     .lineLimit(1)
@@ -535,17 +535,17 @@ private struct WaqarDhikrShareBar: View {
             .accessibilityIdentifier("dhikrShare.send")
             Button {
                 if isCard {
-                    guard let picture = image() else { onNotice(tr("ما انحفظت، حاول مرة ثانية")); return }
+                    guard let picture = image() else { onNotice(tr("لم تُحفظ، حاول مرة أخرى")); return }
                     Task {
                         switch await WaqarPhotoSaver.save(picture) {
-                        case .saved: onNotice(tr("انحفظت البطاقة"))
+                        case .saved: onNotice(tr("حُفظت البطاقة"))
                         case .denied: onNotice(tr("اسمح بإضافة الصور من الإعدادات"))
-                        case .failed: onNotice(tr("ما انحفظت، حاول مرة ثانية"))
+                        case .failed: onNotice(tr("لم تُحفظ، حاول مرة أخرى"))
                         }
                     }
                 } else {
                     UIPasteboard.general.string = text()
-                    onNotice(tr("انتسخ الكلام"))
+                    onNotice(tr("نُسخ النص"))
                 }
             } label: {
                 Image(systemName: isCard ? "square.and.arrow.down" : "doc.on.doc")
@@ -557,7 +557,7 @@ private struct WaqarDhikrShareBar: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isCard ? tr("احفظ البطاقة") : tr("انسخ الكلام"))
+            .accessibilityLabel(isCard ? tr("احفظ البطاقة") : tr("انسخ النص"))
             .accessibilityIdentifier("dhikrShare.keep")
         }
         .padding(.horizontal, 18)
@@ -587,7 +587,7 @@ private struct WaqarDhikrCheck: View {
     }
 }
 
-/// A short word at the top of the page («انتسخ الكلام», «انحفظت البطاقة»).
+/// A short word at the top of the page («نُسخ النص», «حُفظت البطاقة»).
 private struct WaqarDhikrShareNotice: View {
     let text: String?
 

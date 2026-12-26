@@ -168,7 +168,7 @@ class WidgetStyleTest {
         assertEquals("band day weekday greg occ", parts("hijri"))
         assertEquals("title city compass label", parts("qibla"))
         assertEquals("title logo text btn", parts("panel"))
-        // Only «زر المشاركة» starts off, so «رجّع كل الأجزاء» shows on opening «آية اليوم» and nowhere else of the thirteen.
+        // Only «زر المشاركة» starts off, so «أعِد كل الأجزاء» shows on opening «آية اليوم» and nowhere else of the thirteen.
         val thirteen = listOf("resume", "khatma", "verse", "wird", "adhkar", "acount", "acountm", "dua", "listen", "listens", "hijri", "qibla", "panel")
         assertEquals(listOf("verse"), thirteen.filter { id -> WidgetCatalog.of(id)!!.parts.any { !it.on } })
         val wird = WidgetCatalog.of("wird")!!
@@ -182,7 +182,7 @@ class WidgetStyleTest {
         for (id in listOf("resume", "khatma", "wird", "acount", "acountm", "listen", "hijri", "adhkar", "listens", "qibla", "panel")) {
             val entry = WidgetCatalog.of(id)!!
             assertFalse(entry.shows(WidgetControl.OP, clear), id); assertTrue(entry.shows(WidgetControl.BW, clear), id)
-            assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id: no ground and «كلام بس»")
+            assertFalse(entry.shows(WidgetControl.RADIUS, clear), "$id: no ground and «نص فقط»")
             assertTrue(entry.shows(WidgetControl.RADIUS, WidgetLook(WidgetStyle(bg = "clear", parts = "line"))), "$id: its boxes are round")
             assertTrue(entry.shows(WidgetControl.ACC, clear), id)
             assertFalse(entry.shows(WidgetControl.H24, WidgetLook()), "$id shows no clock")

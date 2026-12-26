@@ -218,7 +218,7 @@ private fun MyLocationRow(marked: Boolean, onClick: () -> Unit) = Column {
         Box(Modifier.size(32.dp), Alignment.Center) { RadarGlyph(Modifier.size(22.dp)) }
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(tr("موقعي الحالي"), style = Type.subheadline.bold(), color = WaqarPalette.forest)
-            Text(tr("تلقائي · يتغيّر لما تسافر"), style = Type.caption2, color = Horizon.muted)
+            Text(tr("تلقائي · يتغيّر عندما تسافر"), style = Type.caption2, color = Horizon.muted)
         }
         Check(marked)
     }

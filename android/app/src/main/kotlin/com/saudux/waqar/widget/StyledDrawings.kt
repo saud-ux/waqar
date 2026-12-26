@@ -48,7 +48,7 @@ internal class StyledDrawing(
     private val today = snapshot?.today(now)
     private val zone = snapshot?.zone
     private val city = snapshot?.city
-    /** «حجم الكلام». */
+    /** «حجم النص». */
     private val k = s.size / 100f
     private val pad = 13f
     private val left = pad
@@ -174,7 +174,7 @@ internal class StyledDrawing(
     private fun inset(box: RectF, by: Float) = RectF(box.left + by, box.top + by, box.right - by, box.bottom - by)
 
     /**
-     * A box of «الأجزاء اللي داخلها» (fill, line or none), with the coming prayer's mark in «شكل تمييزها». [sky] is the
+     * A box of «الأجزاء التي داخلها» (fill, line or none), with the coming prayer's mark in «شكل تمييزها». [sky] is the
      * prayer's own time of day («تدرّج وقت كل صلاة»). Returns the colour of the words inside it.
      */
     private fun cell(box: RectF, marked: Boolean = false, sky: IntArray? = null): Int {
@@ -294,7 +294,7 @@ internal class StyledDrawing(
 
     private fun nameOf(prayer: Prayer?) = prayer?.title ?: tr("الشروق")
 
-    /** A passed time at the design's .45, when «الصلوات اللي راحت تبهت» is on. Returns the layer to restore. */
+    /** A passed time at the design's .45, when «الصلوات التي مضت تخفت» is on. Returns the layer to restore. */
     private fun faded(box: RectF, at: Instant, coming: Boolean): Int =
         if (!coming && at < now && on("fade")) { p.part("fade", box, tappable = false); p.canvas.saveLayerAlpha(box, 115) } else p.canvas.save()
 
@@ -375,7 +375,7 @@ internal class StyledDrawing(
         if (on("cd")) {
             val size = 11.5f
             val inner = if (s.parts == "none") 0f else 9f
-            val word = tr("باقي")
+            val word = tr("متبقٍّ|ويدجت")
             val wordWidth = if (on("left")) width(word, size) + 5 else 0f
             val box = RectF(maxOf(left, right - wordWidth - digitsWidth(size) - inner * 2), y - high(size) - 8, right, y)
             pill(box)
@@ -438,7 +438,7 @@ internal class StyledDrawing(
         if (on("time")) { val box = text(clock(coming.time), textLeft, right, y, if (wide) 19f else 17f, bold = true); p.part("time", box); y = box.bottom + 2 }
         if (on("cd")) {
             val size = 11.5f
-            val word = tr("باقي")
+            val word = tr("متبقٍّ|ويدجت")
             val said = text(word, right - width(word, size) - 1, right, y, size, quiet)
             val box = RectF(maxOf(textLeft, said.left - 4 - digitsWidth(size)), y, said.left - 4, y + high(size) + 2)
             countdown(coming.time, box, size, ink, Align.RIGHT)
@@ -497,7 +497,7 @@ internal class StyledDrawing(
                 val small = 10.5f
                 val digits = RectF(box.left + 10, middle + 1, box.left + 10 + digitsWidth(small), middle + 1 + high(small) + 1)
                 countdown(at, digits, small, words, Align.LEFT)
-                val said = text(tr("باقي"), digits.right + 3, box.left + box.width() * 0.45f, middle + 1, small, words.faded(0.74f), align = Align.LEFT)
+                val said = text(tr("متبقٍّ|ويدجت"), digits.right + 3, box.left + box.width() * 0.45f, middle + 1, small, words.faded(0.74f), align = Align.LEFT)
                 p.part("cd", RectF(digits.left, digits.top, said.right, digits.bottom))
             }
             p.canvas.restoreToCount(layer)
@@ -524,7 +524,7 @@ internal class StyledDrawing(
             val size = 11.5f
             val digits = RectF(box.left + inner, ly, box.left + inner + digitsWidth(size), ly + high(size) + 2)
             countdown(coming.time, digits, size, words, Align.LEFT)
-            val said = text(tr("باقي"), digits.right + 3, box.centerX(), ly, size, words.faded(0.74f), align = Align.LEFT)
+            val said = text(tr("متبقٍّ|ويدجت"), digits.right + 3, box.centerX(), ly, size, words.faded(0.74f), align = Align.LEFT)
             p.part("cd", RectF(digits.left, digits.top, said.right, digits.bottom))
         }
         var y = box.bottom + 9
@@ -547,7 +547,7 @@ internal class StyledDrawing(
         if (day == null || coming == null) return stale(top)
         sayNext()
         var ry = top + 2
-        if (on("label")) { val b = text(tr("باقي على"), p.w / 2, right, ry, 12f, quiet); p.part("label", b); ry = b.bottom }
+        if (on("label")) { val b = text(tr("بقي على"), p.w / 2, right, ry, 12f, quiet); p.part("label", b); ry = b.bottom }
         if (on("name")) { val b = text(coming.prayer.title, p.w / 2, right, ry, 24f, head = true); p.part("name", b); ry = b.bottom }
         var y = maxOf(ry, top + 2)
         if (on("cd")) {
@@ -691,7 +691,7 @@ internal class StyledDrawing(
     }
 
     /**
-     * «دايرة العد» and the play button: filled with «لون التمييز», outlined in it, or with «كلام بس» nothing, and what
+     * «دائرة العدّ» and the play button: filled with «لون التمييز», outlined in it, or with «نص فقط» nothing, and what
      * is on it in the accent, as the buttons' words are, so the accent still shows. Returns the colour on it.
      */
     private fun accentDisc(x: Float, y: Float, r: Float): Int = when (s.parts) {
@@ -749,7 +749,7 @@ internal class StyledDrawing(
         if (on("pct")) p.part("pct", text(khatmaPercent, left, right, top, 30f, head = true))
         var y = bottom
         if (on("left")) {
-            val words = digits(if (juzDone == 30) tr("اكتملت الختمة") else tr("باقي {}", Arabic.count(30 - juzDone, "جزء", "جزءان", "أجزاء", one = "جزء")))
+            val words = digits(if (juzDone == 30) tr("اكتملت الختمة") else tr("بقي {}", Arabic.count(30 - juzDone, "جزء", "جزءان", "أجزاء", one = "جزء")))
             val box = text(words, left, right, y - high(11f), 11f, quiet)
             p.part("left", box)
             p.say(words)
@@ -880,7 +880,7 @@ internal class StyledDrawing(
         if (count.done) return adhkarDone(timed, list.rest, top)
         val dhikr = list.items[count.at]
         val remaining = count.left[count.at]
-        p.say(dhikr.text); p.say(tr("باقي {}", remaining))
+        p.say(dhikr.text); p.say(tr("بقي {}", remaining))
         val counted = (dhikr.count - remaining).coerceIn(0, dhikr.count)
         if (large) {
             val r = 55f * k
@@ -900,7 +900,7 @@ internal class StyledDrawing(
                     pill(key)
                     p.icon(if ((step < 0) == rtl) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft, x, y, 20f * k, ink)
                     p.part("arrows", key)
-                    p.tap(DeepLink.Adhkar(timed), if (step < 0) tr("اللي قبله") else tr("اللي بعده"), RectF(x - 24, y - 24, x + 24, y + 24), "adhkar:move:$step")
+                    p.tap(DeepLink.Adhkar(timed), if (step < 0) tr("الذي قبله") else tr("الذي بعده"), RectF(x - 24, y - 24, x + 24, y + 24), "adhkar:move:$step")
                 }
             }
         } else {
@@ -916,7 +916,7 @@ internal class StyledDrawing(
         }
     }
 
-    /** «دايرة العد»: how many are said, and «العدد المطلوب» under it. A tap counts one. */
+    /** «دائرة العدّ»: how many are said, and «العدد المطلوب» under it. A tap counts one. */
     private fun countDisc(x: Float, y: Float, r: Float, counted: Int, total: Int, size: Float, small: Float) {
         val words = accentDisc(x, y, r)
         val plain = s.parts == "fill"
@@ -929,14 +929,14 @@ internal class StyledDrawing(
         p.tap(DeepLink.Tab(WaqarTab.ADHKAR), tr("عدّ"), RectF(x - r - 6, y - r - 6, x + r + 6, y + r + 6), "adhkar:count")
     }
 
-    /** All five said: «تقبّل الله», and «كمّلها في وقار» for the rest. */
+    /** All five said: «تقبّل الله», and «أكملها في وقار» for the rest. */
     private fun adhkarDone(timed: TimedAdhkar, rest: Int, top: Float) {
         val title = tr("تقبّل الله")
-        val detail = if (rest > 0) tr("خلّصت اللي هنا، وباقي {} في التطبيق", digits("$rest")) else tr("خلّصتها كلها")
+        val detail = if (rest > 0) tr("أنهيت ما هنا، وبقي {} في التطبيق", digits("$rest")) else tr("أنهيتها كلها")
         val middle = (top + bottom) / 2
         text(title, left, right, middle - high(22f) - high(12f) / 2 - 4, 22f, head = true, align = Align.CENTER)
         text(detail, left, right, middle - high(12f) / 2, 12f, quiet, align = Align.CENTER, min = 0.6f)
-        val label = tr("كمّلها في وقار")
+        val label = tr("أكملها في وقار")
         val size = 12f
         val padX = if (s.parts == "none") 0f else 10f
         val box = go(label, (p.w - width(label, size, bold = true) - padX * 2 - 2) / 2, middle + high(12f) / 2 + 8 + high(size) + 8, size)
@@ -965,8 +965,8 @@ internal class StyledDrawing(
     private val recitation = extras.listening ?: WidgetListening.EMPTY
 
     private fun listeningLabel(rec: WidgetListening) = when {
-        rec.playing -> tr("يتلو الحين")
-        rec.started -> tr("كمّل الاستماع")
+        rec.playing -> tr("يتلو الآن")
+        rec.started -> tr("أكمل الاستماع")
         else -> tr("ابدأ الاستماع")
     }
 

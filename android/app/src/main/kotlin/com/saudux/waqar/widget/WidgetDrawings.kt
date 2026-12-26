@@ -50,7 +50,7 @@ internal fun nearestOccasion(date: java.time.LocalDate): String {
     val (name, days) = if (occasionDay != null && occasionIn <= whiteIn) occasionDay.occasion!! to occasionIn else tr("الأيام البيض") to whiteIn
     return when (days) {
         0 -> tr("اليوم {}", name)
-        1 -> tr("بكرة {}", name)
+        1 -> tr("غدًا {}", name)
         else -> "$name ${HijriCalendar.distance(days)}"
     }
 }
@@ -406,7 +406,7 @@ internal class WidgetDrawing(
         val place = page?.let { tr("الجزء {} · صفحة {}", juzOf(it), it) }
         place?.let { p.line(it, l, r, 59f, 11.5f, muted) }
         val left = 604 - khatmaPages.coerceIn(0, 604)
-        val footer = if (left == 0) tr("اكتملت الختمة") else tr("باقي {}", Arabic.pages(left))
+        val footer = if (left == 0) tr("اكتملت الختمة") else tr("بقي {}", Arabic.pages(left))
         p.line(footer, l, r, p.h - 13 - 13.5f, 11f, muted)
         val gap = 2.5f
         val cell = (r - l - gap * 14) / 15
@@ -458,7 +458,7 @@ internal class WidgetDrawing(
                 sayNext()
                 p.line(next.prayer.title, l, r, inset + 17, 24f, warmInk, bold = true)
                 clock(next.time)?.let { p.line(it, l, r, inset + 47, 12f, warmInk, bold = true) }
-                p.line(tr("متبقي على الأذان"), l, r, inset + 68, 10f, warmMuted)
+                p.line(tr("متبقٍّ على الأذان"), l, r, inset + 68, 10f, warmMuted)
                 pill(next, RectF(l, inset + 84, r, inset + 112), 15f)
             }
         }
@@ -492,7 +492,7 @@ internal class WidgetDrawing(
         p.line(next.prayer.title, column + 6, r - 68, middle - 26, 28f, warmInk, bold = true)
         clock(next.time)?.let { p.line(it, column + 6, r - 68, middle + 9, 15f, warmMuted, bold = true) }
         val top = middle - if (city != null) 38 else 30
-        p.line(tr("متبقي على الأذان"), l, column, top, 11f, warmMuted, align = Align.CENTER, min = 0.8f)
+        p.line(tr("متبقٍّ على الأذان"), l, column, top, 11f, warmMuted, align = Align.CENTER, min = 0.8f)
         pill(next, RectF(l, top + 18, column, top + 59), 23f)
         city?.let {
             val box = p.line(it, l + 14, column - 14, top + 63, 11f, warmMuted, align = Align.CENTER, min = 0.8f)
@@ -812,7 +812,7 @@ internal class WidgetDrawing(
         val bar = RectF(band.left + 14, band.top + 52, band.right - 14, band.top + 57)
         p.capsule(bar, p.fill(rgb(0xFFFFFF, 0.18f)))
         waited?.let { p.capsule(RectF(bar.right - maxOf(5f, bar.width() * it), bar.top, bar.right, bar.bottom), p.fill(c.heroGold)) }
-        p.line(tr("باقي"), band.left + 130, band.right - 14, band.top + 66, 12.5f, onHero.faded(0.85f))
+        p.line(tr("متبقٍّ|ويدجت"), band.left + 130, band.right - 14, band.top + 66, 12.5f, onHero.faded(0.85f))
         p.live(coming.time, now, RectF(band.left + 14, band.top + 63, band.left + 130, band.top + 85), 15f, onHero, Align.LEFT)
         val rows = times(today!!).filter { it.first == null || it.first != coming.prayer }
         val top = band.bottom + 6
@@ -838,7 +838,7 @@ internal class WidgetDrawing(
         hero(band)
         p.line(tr("القادمة"), band.left + 160, band.right - 16, band.top + 14, 12f, onHero.faded(0.8f))
         p.line(coming.prayer.title, band.left + 160, band.right - 16, band.top + 33, 24f, onHero, bold = true)
-        p.line(tr("باقي"), band.left + 16, band.left + 160, band.top + 14, 12f, onHero.faded(0.8f), align = Align.LEFT)
+        p.line(tr("متبقٍّ|ويدجت"), band.left + 16, band.left + 160, band.top + 14, 12f, onHero.faded(0.8f), align = Align.LEFT)
         p.live(coming.time, now, RectF(band.left + 16, band.top + 30, band.left + 168, band.top + 72), 30f, onHero, Align.LEFT)
         val times = times(today!!)
         val gap = 7f
@@ -899,7 +899,7 @@ internal class WidgetDrawing(
         if (count.done) { adhkarDone(timed, list.rest, large); return }
         val dhikr = list.items[count.at]
         val left = count.left[count.at]
-        p.say(dhikr.text); p.say(tr("باقي {}", left))
+        p.say(dhikr.text); p.say(tr("بقي {}", left))
         if (large) {
             val y = p.h - 14 - button / 2
             p.fitted(dhikr.text, RectF(l + 4, 15f + 17 * 1.2f + 10 + 5 + 10, r - 4, y - button / 2 - 10), 23f, paperInk)
@@ -909,7 +909,7 @@ internal class WidgetDrawing(
                 p.disc(x, y, 23f, paperKey)
                 val chevron = if ((step < 0) == rtl) Icons.Rounded.ChevronRight else Icons.Rounded.ChevronLeft
                 p.icon(chevron, x, y, 26f, paperInk)
-                p.tap(DeepLink.Adhkar(timed), if (step < 0) tr("اللي قبله") else tr("اللي بعده"), RectF(x - 27, y - 27, x + 27, y + 27), "adhkar:move:$step")
+                p.tap(DeepLink.Adhkar(timed), if (step < 0) tr("الذي قبله") else tr("الذي بعده"), RectF(x - 27, y - 27, x + 27, y + 27), "adhkar:move:$step")
             }
         } else {
             val y = p.h / 2
@@ -936,28 +936,28 @@ internal class WidgetDrawing(
         p.timeRing(x, y, 96f, 6f, (1 - left.toFloat() / total).coerceIn(0f, 1f), paperGold, paperTrack)
         val cream = rgb(0xFFF9EE)
         p.line("$left", x - 36, x + 36, y - 25, 33f, cream, bold = true, align = Align.CENTER, min = 0.5f)
-        p.line(tr("باقي"), x - 36, x + 36, y + 13, 12f, cream, align = Align.CENTER)
+        p.line(tr("متبقٍّ|ويدجت"), x - 36, x + 36, y + 13, 12f, cream, align = Align.CENTER)
         p.tap(DeepLink.Tab(WaqarTab.ADHKAR), tr("عدّ"), RectF(x - 49, y - 49, x + 49, y + 49), "adhkar:count")
     }
 
     private fun adhkarDone(timed: TimedAdhkar, rest: Int, large: Boolean) {
         val middle = if (large) (p.h + 50) / 2 else p.h / 2 + 4
         val title = tr("تقبّل الله")
-        val detail = if (rest > 0) tr("خلّصت اللي هنا، وباقي {} في التطبيق", rest) else tr("خلّصتها كلها")
+        val detail = if (rest > 0) tr("أنهيت ما هنا، وبقي {} في التطبيق", rest) else tr("أنهيتها كلها")
         val scale = if (large) 1f else 0.82f
         p.line(title, 16f, p.w - 16, middle - 52 * scale, 25f * scale, paperInk, bold = true, align = Align.CENTER)
         p.line(detail, 16f, p.w - 16, middle - 16 * scale, 14f * scale, paperInk, align = Align.CENTER, min = 0.75f)
-        val width = p.widthOf(tr("كمّلها في وقار"), 15f * scale, bold = true) + 44 * scale
+        val width = p.widthOf(tr("أكملها في وقار"), 15f * scale, bold = true) + 44 * scale
         val box = RectF((p.w - width) / 2, middle + 12 * scale, (p.w + width) / 2, middle + 12 * scale + 46 * scale)
         p.capsule(box, p.fill(rgb(if (dark) 0x9FC2A3 else 0x254D32)))
-        p.line(tr("كمّلها في وقار"), box.left, box.right, box.centerY() - 15f * scale * 0.6f, 15f * scale, rgb(if (dark) 0x14251B else 0xFFF9EE), bold = true, align = Align.CENTER)
-        p.tap(DeepLink.Adhkar(timed), tr("كمّلها في وقار"), box)
+        p.line(tr("أكملها في وقار"), box.left, box.right, box.centerY() - 15f * scale * 0.6f, 15f * scale, rgb(if (dark) 0x14251B else 0xFFF9EE), bold = true, align = Align.CENTER)
+        p.tap(DeepLink.Adhkar(timed), tr("أكملها في وقار"), box)
         p.say(title); p.say(detail)
     }
 
     private fun listeningLabel(l: WidgetListening) = when {
-        l.playing -> tr("يتلو الحين")
-        l.started -> tr("كمّل الاستماع")
+        l.playing -> tr("يتلو الآن")
+        l.started -> tr("أكمل الاستماع")
         else -> tr("ابدأ الاستماع")
     }
 
@@ -1040,7 +1040,7 @@ internal class WidgetDrawing(
         val top = p.h - 9 - 15.5f
         when {
             rec.playing && rec.endsAt != null -> {
-                val word = tr("باقي")
+                val word = tr("متبقٍّ|ويدجت")
                 val digits = p.widthOf(if (remaining >= 3600) "0:00:00" else "00:00", 11.5f) * 1.1f
                 val wordWidth = p.widthOf(word, 11.5f)
                 val start = (p.w + wordWidth + 4 + digits) / 2
@@ -1048,7 +1048,7 @@ internal class WidgetDrawing(
                 p.live(rec.endsAt, Instant.ofEpochMilli(rec.measuredAt), RectF(start - wordWidth - 4 - digits, top, start - wordWidth - 4, top + 14), 11.5f, paperMuted, align = Align.RIGHT)
             }
             rec.duration > 0 -> {
-                val text = tr("باقي {}", Arabic.countdownClock(remaining))
+                val text = tr("بقي {}", Arabic.countdownClock(remaining))
                 p.line(text, 8f, p.w - 8, top, 11.5f, paperMuted, align = Align.CENTER)
                 p.say(text)
             }

@@ -579,13 +579,13 @@ struct QuranReaderView: View {
         guard tajweedProgress == nil else { return }
         if tajweedChosen {
             tajweedChosen = false
-            showTajweedToast(tr("رجع المصحف العادي"))
+            showTajweedToast(tr("عاد المصحف العادي"))
             return
         }
         let colours = WaqarTajweed.colours
         guard !colours.isReady else {
             tajweedChosen = true
-            showTajweedToast(tr("ألوان التجويد شغّالة"))
+            showTajweedToast(tr("ألوان التجويد مفعّلة"))
             return
         }
         tajweedProgress = 0
@@ -596,7 +596,7 @@ struct QuranReaderView: View {
             tajweedProgress = nil
             guard ready else { return }
             tajweedChosen = true
-            showTajweedToast(tr("ألوان التجويد شغّالة"))
+            showTajweedToast(tr("ألوان التجويد مفعّلة"))
         }
     }
 
@@ -746,7 +746,7 @@ struct QuranReaderView: View {
                 Label(tr("المصحف كامل على الجوال"), systemImage: "checkmark.circle")
                     .accessibilityIdentifier("reader.tool.mushafComplete")
             } else if fonts.isFetchingAll {
-                Label(tr("تنزّل {} من {}", WaqarArabic.digits(fonts.stored.count), WaqarArabic.digits(fonts.pageCount)),
+                Label(tr("نُزّل {} من {}", WaqarArabic.digits(fonts.stored.count), WaqarArabic.digits(fonts.pageCount)),
                       systemImage: "arrow.down.circle")
                     .accessibilityIdentifier("reader.tool.mushafProgress")
                 Button(role: .cancel) { fonts.cancelFetchAll() } label: {

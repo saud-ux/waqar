@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
  */
 @Serializable
 data class WidgetStyle(
-    /** «الخلفية»: sky «سما الوقت», clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
+    /** «الخلفية»: sky «سماء الوقت», clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
     val bg: String = "sky",
     /** «قوة الخلفية», 0 to 100. */
     val op: Int = 92,
@@ -32,11 +32,11 @@ data class WidgetStyle(
     val bw: Int = 0,
     /** «لون التمييز», for buttons and bars. */
     val acc: String = "#D7C49E",
-    /** «لون الكلام»: auto, w (white) or d (dark). */
+    /** «لون النص»: auto, w (white) or d (dark). */
     val txt: String = "auto",
     /** «الخط»: waqar, plex («بسيط») or kufi. */
     val font: String = "waqar",
-    /** «حجم الكلام», 85 to 118 percent. */
+    /** «حجم النص», 85 to 118 percent. */
     val size: Int = 100,
     /** «الأرقام»: en «123» or ar «١٢٣», for the widget's own times only. */
     val dig: String = "en",
@@ -44,15 +44,15 @@ data class WidgetStyle(
     val h24: String = "12",
     /** Kept for the iPhone's JSON; it has no control (the countdown stays live). */
     val cd: String = "sec",
-    /** «لون الصلاة الجاية»; empty is «مثل التمييز». */
+    /** «لون الصلاة القادمة»; empty is «مثل التمييز». */
     val mk: String = "",
     /** «شكل تمييزها»: line, thick or fill. */
     val mks: String = "line",
     /** «لون المربعات»: plain or sky (each prayer in its own time of day). */
     val cg: String = "plain",
-    /** «الأجزاء اللي داخلها»: fill, line or none («كلام بس»). */
+    /** «الأجزاء التي داخلها»: fill, line or none («نص فقط»). */
     val parts: String = "fill",
-    /** «ظل للكلام»: auto, on or off. */
+    /** «ظل للنص»: auto, on or off. */
     val tsh: String = "auto",
 ) {
     /** The same style with every value the editor could not have made put back to its default. */
@@ -128,7 +128,7 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
 
     fun with(part: String, on: Boolean): WidgetLook = copy(content = content + (part to on))
 
-    /** «رجّع كل الأجزاء». */
+    /** «أعِد كل الأجزاء». */
     fun allParts(entry: WidgetEntry): WidgetLook = copy(content = entry.parts.associate { it.id to true })
 
     /** Only what differs from the defaults counts: a look saved as it starts is not «معدّلة». */

@@ -141,7 +141,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
         }
     }
 
-    /// «ظل للكلام»: always, never, or on a clear or faint ground.
+    /// «ظل للنص»: always, never, or on a clear or faint ground.
     var textShadow: Bool {
         switch tsh {
         case .on: return true
@@ -263,13 +263,13 @@ enum WaqarWidgetCatalog {
     private static let city = P(id: "city", label: "المدينة")
     private static let hijri = P(id: "hijri", label: "التاريخ الهجري", standard: false)
     private static let cd = P(id: "cd", label: "العد التنازلي")
-    private static let name = P(id: "name", label: "اسم الصلاة الجاية")
+    private static let name = P(id: "name", label: "اسم الصلاة القادمة")
     private static let time = P(id: "time", label: "وقتها")
     private static let pnames = P(id: "pnames", label: "أسماء الصلوات")
     private static let ptimes = P(id: "ptimes", label: "أوقات الصلوات")
     private static let sun = P(id: "sun", label: "الشروق", tappable: false)
-    private static let mark = P(id: "mark", label: "تمييز الصلاة الجاية", tappable: false)
-    private static let fade = P(id: "fade", label: "الصلوات اللي راحت تبهت", tappable: false)
+    private static let mark = P(id: "mark", label: "تمييز الصلاة القادمة", tappable: false)
+    private static let fade = P(id: "fade", label: "الصلوات التي مضت باهتة", tappable: false)
 
     private static func card(_ id: String, _ kind: String, _ size: WaqarWidgetCard.Size, _ category: WaqarWidgetCard.Category,
                              _ name: String, _ parts: [WaqarWidgetPart]) -> WaqarWidgetCard {
@@ -280,39 +280,39 @@ enum WaqarWidgetCatalog {
     static let cards: [WaqarWidgetCard] = [
         card("next", "waqar.widget.nextPrayer", .small, .prayer, "الصلاة القادمة",
              [title, city, P(id: "icon", label: "الأيقونة"), name, time, cd,
-              P(id: "left", label: "كلمة «باقي»", needs: "cd", tappable: false)]),
+              P(id: "left", label: "كلمة «بقي»", needs: "cd", tappable: false)]),
         card("ring", "waqar.widget.prayerRing", .small, .prayer, "حلقة الصلاة القادمة",
              [P(id: "ring", label: "الحلقة"), P(id: "label", label: "كلمة «القادمة»"), name, cd]),
         card("approved", "waqar.widget.approvedPrayer", .small, .prayer, "الصلاة القادمة — التصميم المعتمد",
-             [P(id: "title", label: "كلمة «القادمة»"), city, name, time, cd, P(id: "rest", label: "باقي الصلوات")]),
+             [P(id: "title", label: "كلمة «القادمة»"), city, name, time, cd, P(id: "rest", label: "بقية الصلوات")]),
         card("times", "waqar.widget.prayerTimes", .medium, .prayer, "مواقيت الصلاة",
              [title, city, hijri, P(id: "icons", label: "الأيقونات"), pnames, ptimes, sun, cd, mark, fade]),
         card("list", "waqar.widget.prayerList", .large, .prayer, "قائمة الصلوات",
              [title, city, hijri, pnames, ptimes, sun, cd, mark, fade]),
         card("tidy", "waqar.widget.prayerTidy", .large, .prayer, "مواقيت اليوم — مرتّبة",
-             [title, city, hijri, P(id: "box", label: "مربع الصلاة الجاية", tappable: false), P(id: "label", label: "كلمة «القادمة»"),
-              name, time, cd, P(id: "bar", label: "شريط الوقت"), P(id: "others", label: "باقي المواقيت"),
+             [title, city, hijri, P(id: "box", label: "مربع الصلاة القادمة", tappable: false), P(id: "label", label: "كلمة «القادمة»"),
+              name, time, cd, P(id: "bar", label: "شريط الوقت"), P(id: "others", label: "بقية المواقيت"),
               P(id: "icons", label: "الأيقونات", needs: "others"), P(id: "pnames", label: "أسماء الصلوات", needs: "others"),
               P(id: "ptimes", label: "أوقات الصلوات", needs: "others"), P(id: "sun", label: "الشروق", needs: "others", tappable: false),
-              P(id: "fade", label: "الصلوات اللي راحت تبهت", needs: "others", tappable: false)]),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "others", tappable: false)]),
         card("count", "waqar.widget.prayerCount", .large, .prayer, "العدّ للصلاة القادمة",
-             [title, city, hijri, P(id: "label", label: "كلمة «باقي على»"), name, cd, P(id: "table", label: "المواقيت الست"),
+             [title, city, hijri, P(id: "label", label: "كلمة «بقي على»"), name, cd, P(id: "table", label: "المواقيت الست"),
               P(id: "pnames", label: "أسماء الصلوات", needs: "table"), P(id: "ptimes", label: "أوقات الصلوات", needs: "table"),
               P(id: "sun", label: "الشروق", needs: "table", tappable: false),
-              P(id: "mark", label: "تمييز الصلاة الجاية", needs: "table", tappable: false),
-              P(id: "fade", label: "الصلوات اللي راحت تبهت", needs: "table", tappable: false)]),
+              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "table", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "table", tappable: false)]),
         card("summary", "waqar.widget.dailySummary", .large, .prayer, "ملخص اليوم",
              [title, city, hijri, P(id: "label", label: "كلمة «الصلاة القادمة»"), name, time, cd, P(id: "bar", label: "شريط الوقت"),
               P(id: "mini", label: "الصلوات الصغيرة"), P(id: "sun", label: "الشروق", needs: "mini", tappable: false),
-              P(id: "mark", label: "تمييز الصلاة الجاية", needs: "mini", tappable: false),
-              P(id: "fade", label: "الصلوات اللي راحت تبهت", needs: "mini", tappable: false),
+              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "mini", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "mini", tappable: false),
               P(id: "verse", label: "آخر آية وقفت عندها"), P(id: "dhikr", label: "الأذكار"),
               P(id: "btn", label: "زر «ابدأ»", needs: "dhikr")]),
         card("resume", "waqar.widget.resumeQuran", .small, .quran, "متابعة القرآن",
              [title, P(id: "surah", label: "اسم السورة"), P(id: "page", label: "الصفحة والجزء"), P(id: "bar", label: "شريط الختمة"),
               P(id: "btn", label: "زر «تابع»")]),
         card("khatma", "waqar.widget.khatma", .small, .quran, "تقدّم الختمة",
-             [title, P(id: "pct", label: "النسبة"), P(id: "juz", label: "الأجزاء الثلاثين"), P(id: "left", label: "كم باقي")]),
+             [title, P(id: "pct", label: "النسبة"), P(id: "juz", label: "الأجزاء الثلاثون"), P(id: "left", label: "كم بقي")]),
         card("verse", "waqar.widget.dailyVerse", .medium, .quran, "آية اليوم",
              [title, P(id: "ref", label: "اسم السورة ورقم الآية"), P(id: "text", label: "نص الآية"),
               P(id: "share", label: "زر المشاركة", standard: false)]),
@@ -323,15 +323,15 @@ enum WaqarWidgetCatalog {
              [title, P(id: "name", label: "اسم الأذكار"), P(id: "time", label: "وقتها"), P(id: "btn", label: "زر «ابدأ»")]),
         card("acount", "waqar.widget.adhkarCounter", .large, .adhkar, "عدّاد الأذكار",
              [title, P(id: "step", label: "رقم الذكر"), P(id: "text", label: "نص الذكر"), P(id: "arrows", label: "الأسهم"),
-              P(id: "count", label: "دايرة العد"), P(id: "goal", label: "العدد المطلوب", needs: "count")]),
+              P(id: "count", label: "دائرة العدّ"), P(id: "goal", label: "العدد المطلوب", needs: "count")]),
         card("acountm", "waqar.widget.adhkarCounter", .medium, .adhkar, "عدّاد الأذكار — متوسط",
-             [title, P(id: "step", label: "رقم الذكر"), P(id: "text", label: "نص الذكر"), P(id: "count", label: "دايرة العد"),
+             [title, P(id: "step", label: "رقم الذكر"), P(id: "text", label: "نص الذكر"), P(id: "count", label: "دائرة العدّ"),
               P(id: "goal", label: "العدد المطلوب", needs: "count")]),
         card("dua", "waqar.widget.dailyDua", .small, .adhkar, "دعاء اليوم",
              [title, P(id: "text", label: "نص الدعاء"), P(id: "src", label: "المصدر")]),
         card("listen", "waqar.widget.listening", .large, .listening, "الاستماع",
-             [title, P(id: "status", label: "كلمة «يُتلى الحين»"), P(id: "photo", label: "صورة القارئ"), P(id: "surah", label: "اسم السورة"),
-              P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"), P(id: "times", label: "الدقايق"),
+             [title, P(id: "status", label: "كلمة «يُتلى الآن»"), P(id: "photo", label: "صورة القارئ"), P(id: "surah", label: "اسم السورة"),
+              P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"), P(id: "times", label: "الدقائق"),
               P(id: "controls", label: "أزرار التشغيل"), P(id: "fav", label: "سورك المفضلة")]),
         card("listens", "waqar.widget.listening", .small, .listening, "الاستماع — صغير",
              [P(id: "photo", label: "صورة القارئ"), P(id: "play", label: "زر التشغيل"), P(id: "surah", label: "اسم السورة"),
@@ -378,7 +378,7 @@ enum WaqarWidgetRelevance {
         var clock = false
         /// A part drawn in «لون التمييز» (ring, bar, button).
         var accent = false
-        /// Boxes, pills, bars or buttons that «الأجزاء اللي داخلها» changes.
+        /// Boxes, pills, bars or buttons that «الأجزاء التي داخلها» changes.
         var parts = false
         /// Rounded boxes whose corners follow «الزوايا».
         var cells = false
@@ -473,7 +473,7 @@ enum WaqarWidgetRelevance {
         card.parts.filter { part in part.needs.map { record.isOn($0, in: card) } ?? true }
     }
 
-    /// iOS offers «سما الوقت» and «لون» only: transparency comes from the phone itself.
+    /// iOS offers «سماء الوقت» and «لون» only: transparency comes from the phone itself.
     static let iOSBackgrounds: [WaqarWidgetStyle.Background] = [.sky, .solid]
 }
 
@@ -530,7 +530,7 @@ enum WaqarWidgetStyles {
         return true
     }
 
-    /// «رجّع الشكل الأصلي»: forgets `card`'s saved look, so its widgets are drawn exactly as before the page, and keeps
+    /// «استعد الشكل الأصلي»: forgets `card`'s saved look, so its widgets are drawn exactly as before the page, and keeps
     /// `current` in `history` so «تراجع» saves it again. True when something was saved (nothing changes otherwise).
     @discardableResult
     static func restoreOriginal(_ current: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, in defaults: UserDefaults?,
@@ -596,7 +596,7 @@ struct WaqarWidgetStyleHistory {
         keep(before, saved: saved)
     }
 
-    /// «رجّع الشكل الأصلي» forgot the saved `before`: kept even when it was the defaults, so «تراجع» saves it again.
+    /// «استعد الشكل الأصلي» forgot the saved `before`: kept even when it was the defaults, so «تراجع» saves it again.
     mutating func restored(from before: WaqarWidgetStyleRecord) { keep(before, saved: true) }
 
     private mutating func keep(_ before: WaqarWidgetStyleRecord, saved: Bool) {

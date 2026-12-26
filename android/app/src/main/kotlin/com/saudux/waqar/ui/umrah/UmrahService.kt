@@ -55,7 +55,7 @@ import kotlin.math.sqrt
  * «location», started from the open Umrah screen, so the location it reads is the «while using the app»
  * permission and no background permission is asked. It reads the fixes every second, the step detector
  * and the gyroscope around the gravity's axis, feeds the engine twice a second, and keeps an ongoing
- * notification with the seven boxes; a question shows «إي، خلصته» and «لا» there. It stops by itself
+ * notification with the seven boxes; a question shows «نعم، أنهيته» and «لا» there. It stops by itself
  * when the counted step is complete or the user counts by hand.
  */
 class UmrahService : Service(), SensorEventListener {
@@ -268,7 +268,7 @@ class UmrahService : Service(), SensorEventListener {
                 .setContentIntent(open)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             if (run.asking) {
-                builder.addAction(NotificationCompat.Action.Builder(0, tr("إي، خلصته"), action(context, ACTION_YES, 1)).setAuthenticationRequired(true).build())
+                builder.addAction(NotificationCompat.Action.Builder(0, tr("نعم، أنهيته"), action(context, ACTION_YES, 1)).setAuthenticationRequired(true).build())
                 builder.addAction(NotificationCompat.Action.Builder(0, tr("لا"), action(context, ACTION_NO, 2)).setAuthenticationRequired(true).build())
             } else if (run.lateStart) {
                 builder.addAction(NotificationCompat.Action.Builder(0, tr("تمام"), action(context, ACTION_LATE_OK, 3)).build())
@@ -309,7 +309,7 @@ class UmrahService : Service(), SensorEventListener {
                     val counted = c?.count ?: run.progress.saiRounds
                     setImageViewBitmap(R.id.umrah_boxes, saiTrack(context, counted % 2 == 0, if (done) 1.0 else walked, done))
                     setTextViewText(R.id.umrah_number, if (done) "✓" else "${run.round}")
-                    setTextViewText(R.id.umrah_line, if (done) tr("باقي الحلق أو التقصير") else tr("{} · {}", run.roundLine(), mode))
+                    setTextViewText(R.id.umrah_line, if (done) tr("بقي الحلق أو التقصير") else tr("{} · {}", run.roundLine(), mode))
                 }
                 else -> {
                     setViewVisibility(R.id.umrah_map, View.GONE)

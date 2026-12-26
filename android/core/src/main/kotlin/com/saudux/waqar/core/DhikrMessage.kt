@@ -29,7 +29,7 @@ object DhikrLinks {
 data class MessageWords(val text: String, val isQuran: Boolean = false)
 
 /**
- * «وش يكون في الرسالة», «سطر منك» and «زخرفة» (design 52, way 3). Kept as one JSON value under the same key
+ * «ماذا يكون في الرسالة», «سطر منك» and «زخرفة» (design 52, way 3). Kept as one JSON value under the same key
  * on both phones, so the last choices come back.
  */
 @Serializable

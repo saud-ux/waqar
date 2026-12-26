@@ -152,7 +152,7 @@ final class WaqarUmrahRun {
         set(next)
     }
 
-    /// «إي، ابدأ» at Safa.
+    /// «نعم، ابدأ» at Safa.
     func startSai() {
         counter = nil
         var next = progress

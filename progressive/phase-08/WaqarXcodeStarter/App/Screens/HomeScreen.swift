@@ -254,7 +254,7 @@ struct HomeScreen: View {
             Image(systemName: "checkmark")
                 .font(.system(size: 12, weight: .bold))
                 .accessibilityHidden(true)
-            Text(tr("صارت المواقيت حسب {}", name))
+            Text(tr("أصبحت المواقيت حسب {}", name))
                 .font(.system(size: 12.5, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -498,7 +498,7 @@ struct HomeScreen: View {
                             .frame(width: 1.5, height: 70)
                             .accessibilityHidden(true)
                         VStack(spacing: 2) {
-                            Text(tr("متبقي"))
+                            Text(tr("متبقٍّ"))
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
                                 .accessibilityHidden(true)
@@ -618,7 +618,7 @@ struct HomeScreen: View {
 
     private static func shortRelative(_ seconds: Double) -> String {
         let minutes = Int((abs(seconds) / 60).rounded())
-        guard minutes >= 1 else { return tr("الحين") }
+        guard minutes >= 1 else { return tr("الآن") }
         let span = minutes < 60 ? tr("{} د", minutes)
             : WaqarArabic.count(Int((Double(minutes) / 60).rounded()), singular: "ساعة", dual: "ساعتين", plural: "ساعات", one: "ساعة")
         return seconds >= 0 ? tr("بعد {}", span) : tr("قبل {}", span)
@@ -1427,7 +1427,7 @@ private struct WaqarNextPrayerCountdown: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(tr("متبقي للصلاة"))
+            .accessibilityLabel(tr("متبقٍّ للصلاة"))
             .accessibilityValue(WaqarArabic.relativeTime(seconds: left))
             .accessibilityIdentifier("next.countdown")
         }

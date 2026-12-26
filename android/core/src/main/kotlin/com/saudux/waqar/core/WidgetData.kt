@@ -87,7 +87,7 @@ data class WidgetSnapshot(
 @Serializable
 data class WidgetDhikr(val id: String, val text: String, val count: Int)
 
-/** The widget's adhkar of a section, and how many the section has in all, for «وباقي N في التطبيق». */
+/** The widget's adhkar of a section, and how many the section has in all, for «وبقي N في التطبيق». */
 @Serializable
 data class WidgetAdhkarList(val items: List<WidgetDhikr>, val total: Int) {
     val rest: Int get() = (total - items.size).coerceAtLeast(0)

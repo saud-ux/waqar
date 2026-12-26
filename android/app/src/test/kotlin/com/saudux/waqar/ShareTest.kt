@@ -354,11 +354,11 @@ class ShareTest : Shots() {
         val card = compose.onNodeWithContentDescription(mine.text)
         card.performTouchInput { swipe(center, center - Offset(0f, height / 10f), 200) }
         compose.waitForIdle()
-        compose.onNodeWithText("إرجاعه للوسط").assertExists()
+        compose.onNodeWithText("إعادته إلى الوسط").assertExists()
         again("share-page-dragged")
-        compose.onNodeWithText("إرجاعه للوسط").performClick(); compose.waitForIdle()
-        compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
-        compose.onNodeWithText("اسحب النص لفوق أو لتحت").assertDoesNotExist()
+        compose.onNodeWithText("إعادته إلى الوسط").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("إعادته إلى الوسط").assertDoesNotExist()
+        compose.onNodeWithText("اسحب النص إلى الأعلى أو إلى الأسفل").assertDoesNotExist()
 
         // In Arabic the next one comes from the left. The text stays, back in the middle.
         val waqar = ShareTemplates.all.filter { it.group == TemplateGroup.WAQAR }
@@ -367,7 +367,7 @@ class ShareTest : Shots() {
         compose.waitForIdle()
         assertEquals(waqar[1].id, app.prefs.shareTemplate.value)
         compose.onNodeWithContentDescription(mine.text).assertExists()
-        compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
+        compose.onNodeWithText("إعادته إلى الوسط").assertDoesNotExist()
         again("share-page-swiped")
         compose.onNodeWithContentDescription(waqar[2].name).performClick(); compose.waitForIdle()
         assertEquals(waqar[2].id, app.prefs.shareTemplate.value)
@@ -477,7 +477,7 @@ class ShareTest : Shots() {
         photos.registerOutputStream(Uri.withAppendedPath(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "1"), out)
         page("share-page-save")
         compose.onNodeWithContentDescription("حفظ الصورة").performClick()
-        until("saved") { compose.onAllNodesWithTextCount("انحفظت في الصور") == 1 }
+        until("saved") { compose.onAllNodesWithTextCount("حُفظت في الصور") == 1 }
         again("share-page-saved")
         val picture = BitmapFactory.decodeByteArray(out.toByteArray(), 0, out.size())
         assertEquals(1080 to 1920, picture.width to picture.height)

@@ -99,7 +99,7 @@ struct WaqarFridayHomeCard: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    Text(tr("‹ اسحب لبطاقة ثانية ›"))
+                    Text(tr("‹ اسحب لبطاقة أخرى ›"))
                         .font(.system(size: 11))
                         .foregroundStyle(C.muted)
                         .frame(maxWidth: .infinity)

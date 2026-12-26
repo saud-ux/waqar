@@ -137,7 +137,7 @@ struct WaqarUmrahLockView: View {
     private var answers: some View {
         HStack(spacing: 9) {
             Button(intent: WaqarUmrahAnswerIntent(answer: "yes")) {
-                Text(tr("إي، خلصته"))
+                Text(tr("نعم، أنهيته"))
                     .font(.system(size: 15.5, weight: .bold))
                     .foregroundStyle(UmrahLook.onGold)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -237,7 +237,7 @@ struct WaqarUmrahLockView: View {
                     .background(UmrahLook.gold, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             } else {
                 Button(intent: WaqarUmrahAnswerIntent(answer: "plus")) {
-                    Text(tr("خلّصت شوط"))
+                    Text(tr("أنهيت شوطًا"))
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(UmrahLook.onGold)
                         .frame(maxWidth: .infinity, minHeight: 54)

@@ -57,12 +57,12 @@ struct NotificationSettingsView: View {
                 .lineLimit(1)
                 .environment(\.layoutDirection, .leftToRight)
                 .contentTransition(.numericText())
-                .accessibilityLabel(next == nil ? tr("لا تنبيهات قادمة") : tr("التنبيه الجاي"))
+                .accessibilityLabel(next == nil ? tr("لا تنبيهات قادمة") : tr("التنبيه القادم"))
                 .accessibilityIdentifier("notifications.next")
             if let next {
                 notice(next).padding(.top, 14)
             } else {
-                Text(tr("ما فيه تنبيهات قادمة")).font(.footnote).opacity(0.6).padding(.top, 14)
+                Text(tr("لا توجد تنبيهات قادمة")).font(.footnote).opacity(0.6).padding(.top, 14)
             }
             Spacer(minLength: 16)
             customRows
@@ -259,7 +259,7 @@ struct NotificationSettingsView: View {
             } label: { Label(tr("شغّل كل التنبيهات"), systemImage: "bell") }
             Button {
                 for kind in kinds where session.enabledNoticeKinds.contains(kind) { session.toggleNotice(kind) }
-            } label: { Label(tr("طفّ كل التنبيهات"), systemImage: "bell.slash") }
+            } label: { Label(tr("أوقف كل التنبيهات"), systemImage: "bell.slash") }
             Button { night.toggle() } label: {
                 Label(night ? tr("خلفية فاتحة") : tr("خلفية داكنة"), systemImage: night ? "sun.max" : "moon")
             }
@@ -345,7 +345,7 @@ private struct NoticeKindSettings: View {
                     Section {
                         Button(action: openSound) { Text(tr("صوت الأذان: {}", session.adhanSound.title)) }
                     } footer: {
-                        Text(tr("يجيك مع دخول وقت كل صلاة."))
+                        Text(tr("يصلك مع دخول وقت كل صلاة."))
                     }
                 // D191: every reminder's sheet says when it comes, and lets you choose it where there
                 // is a choice. D203/D204: the adhkar, the wird and the last third have their own sheets.
@@ -358,7 +358,7 @@ private struct NoticeKindSettings: View {
                     Section {
                         timePicker(hour: \.fridayHour, minute: \.fridayMinute, fallback: 11, id: "notice.time.friday")
                     } footer: {
-                        Text(tr("يجيك يوم الجمعة في هذا الوقت."))
+                        Text(tr("يصلك يوم الجمعة في هذا الوقت."))
                     }
                 case .iftar:
                     Section {
@@ -369,7 +369,7 @@ private struct NoticeKindSettings: View {
                                 .accessibilityIdentifier("fasting." + String(index))
                         }
                     } footer: {
-                        Text(tr("يجيك مع أذان المغرب في اليوم اللي تختار إنك صايم فيه."))
+                        Text(tr("يصلك مع أذان المغرب في اليوم الذي تختار أنك صائم فيه."))
                     }
                     // Design 107: the Ramadan countdown on the Lock Screen and in the Dynamic Island.
                     Section {
@@ -377,7 +377,7 @@ private struct NoticeKindSettings: View {
                             .accessibilityIdentifier("ramadan.lockCountdown")
                             .onChange(of: ramadanCountdown) { _, _ in WaqarRamadanActivity.shared.follow(session, opened: true) }
                     } footer: {
-                        Text(tr("يطلع في رمضان ويعدّ للإفطار وبعده للفجر."))
+                        Text(tr("يظهر في رمضان ويعدّ للإفطار وبعده للفجر."))
                     }
                 default:
                     EmptyView()
@@ -476,7 +476,7 @@ private struct BeforePrayerCard: View {
                     Text(tr("الأذان {}", adhan)).font(.footnote).foregroundStyle(Self.cream.opacity(0.85))
                 }
                 if let alert {
-                    Text(tr("يجيك {}", alert))
+                    Text(tr("يصلك {}", alert))
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10).padding(.vertical, 3)
                         .background(Color.black.opacity(0.22), in: Capsule())

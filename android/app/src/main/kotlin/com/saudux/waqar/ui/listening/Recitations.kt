@@ -153,7 +153,7 @@ fun RecitationsScreen(openPlayer: Boolean) {
                 item("top") { Spacer(Modifier.height(24.dp)) }
                 if (groups.isEmpty()) item("empty") {
                     Text(
-                        if (filter == SurahFilter.DOWNLOADED) tr("ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.") else tr("ما فيه سورة بهذا الاسم."),
+                        if (filter == SurahFilter.DOWNLOADED) tr("لم تنزّل سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.") else tr("لا توجد سورة بهذا الاسم."),
                         Modifier.fillMaxWidth().padding(vertical = 40.dp), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center,
                     )
                 }

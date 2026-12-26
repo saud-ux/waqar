@@ -109,7 +109,7 @@ struct WaqarUmrahReading {
 }
 
 enum WaqarCountMode: Int, CaseIterable, Identifiable {
-    /// «يعدّ لحاله»: counts a round when it is certain, asks when not.
+    /// «يعدّ تلقائيًا»: counts a round when it is certain, asks when not.
     case auto = 0
     /// «أكّد كل شوط بضغطة»: never counts alone; asks after every round.
     case confirm = 1
@@ -172,7 +172,7 @@ class WaqarRoundCounter {
         }
     }
 
-    /// «إي، خلصته»
+    /// «نعم، أنهيته»
     func yes() {
         guard pending > 0 else { return }
         pending -= 1; count += 1; refused = false; confirmed(); emit(.yes)
