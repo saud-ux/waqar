@@ -16,6 +16,8 @@ struct WaqarFridayHomeCard: View {
     /// The size and the Friday line chosen on the share page (D224).
     @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
     @AppStorage(WaqarShareLook.fridayNoteKey) private var fridayNote = true
+    /// The line's black or white on «سماء المدينة», chosen on the share page (2026-12-26).
+    @AppStorage(WaqarShareNoteInk.storageKey) private var noteInkRaw = WaqarShareNoteInk.black.rawValue
     /// D243: «غيّر» opens the share cards page, which the panel can turn off.
     @ObservedObject private var panel = WaqarPanel.shared
     let dayIndex: Int
@@ -32,6 +34,7 @@ struct WaqarFridayHomeCard: View {
     private var font: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     /// The same «أضف للبطاقة» choice as the share page (D120).
     private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
+    private var noteInk: WaqarShareNoteInk { WaqarShareNoteInk(stored: noteInkRaw) }
 
     private var choices: [Choice] {
         let items = WaqarShareContent.items(for: .friday, library: library, adhkar: WaqarContentCatalogs.sharedAdhkar)
@@ -119,7 +122,7 @@ struct WaqarFridayHomeCard: View {
             ForEach([2, 1, 0], id: \.self) { depth in
                 if let entry = choice(depth) {
                     WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 96, textFont: font, brand: brand,
-                                   size: WaqarShareLook.size(textSize), note: fridayNote)
+                                   size: WaqarShareLook.size(textSize), note: fridayNote, noteInk: noteInk)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
                         .scaleEffect(1 - CGFloat(depth) * 0.05, anchor: .bottom)
@@ -154,7 +157,7 @@ struct WaqarFridayHomeCard: View {
 
     private func render(_ entry: Choice) -> UIImage? {
         WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 360, textFont: font, brand: brand,
-                       size: WaqarShareLook.size(textSize), note: fridayNote).storyImage()
+                       size: WaqarShareLook.size(textSize), note: fridayNote, noteInk: noteInk).storyImage()
     }
 
     private func send(_ entry: Choice) {

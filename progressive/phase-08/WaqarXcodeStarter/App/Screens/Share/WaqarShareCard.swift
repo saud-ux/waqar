@@ -43,6 +43,8 @@ struct WaqarShareCard: View {
     var size: CGFloat = 1
     /// The line «اقرأ سورة الكهف…» under a Friday text (D224); on unless the user takes it off.
     var note = true
+    /// The line's colour on «سماء المدينة»: black unless the user picks white (2026-12-26); other templates ignore it.
+    var noteInk: WaqarShareNoteInk = .black
 
     /// The text box always ends at least this far from the bottom (in card-width %), so adding the
     /// logo and the name (17 + 7.5 + 1.2 + about 4.4) never moves or covers the text (D120).
@@ -125,14 +127,18 @@ struct WaqarShareCard: View {
                 .minimumScaleFactor(0.45)
                 .layoutPriority(1)
             if kind == .friday && note {
-                // The note uses the brand colour, not faded ink, so it reads on every template (D116).
+                // The note uses the brand colour, not faded ink, so it reads on every template (D116); on
+                // «سماء المدينة» the user's black or white, white with a soft dark shadow on the pale sky.
+                let noteRGB = WaqarShareNoteInk.rgb(templateID: template.id, own: template.noteInk ?? template.brandInk, choice: noteInk)
+                let noteShadow = WaqarShareNoteInk.shadowed(templateID: template.id, choice: noteInk)
                 Text(WaqarShareContent.fridayNote)
                     .font(.system(size: w(2.8), weight: .semibold))
-                    .foregroundStyle(Color(hex: template.noteInk ?? template.brandInk))
+                    .foregroundStyle(Color(hex: noteRGB))
                     .padding(.top, w(2))
                     .overlay(alignment: .top) {
-                        Rectangle().fill(Color(hex: template.noteInk ?? template.brandInk)).frame(height: max(w(0.25), 0.5)).opacity(0.5)
+                        Rectangle().fill(Color(hex: noteRGB)).frame(height: max(w(0.25), 0.5)).opacity(0.5)
                     }
+                    .shadow(color: .black.opacity(noteShadow ? 0.45 : 0), radius: w(0.8), x: 0, y: w(0.3))
                     .padding(.top, w(1))
             }
         }
@@ -187,7 +193,7 @@ extension WaqarShareCard {
     func storyImage() -> UIImage? {
         let renderer = ImageRenderer(content: WaqarShareCard(template: template, item: item, kind: kind, width: 360,
                                                             textFont: textFont, brand: brand, textShift: textShift,
-                                                            size: size, note: note))
+                                                            size: size, note: note, noteInk: noteInk))
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage

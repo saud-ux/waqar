@@ -14,6 +14,26 @@ enum class TemplateGroup(private val arabic: String) {
 }
 
 /**
+ * The colour of the Friday line «اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.» on «سماء المدينة» (owner, 2026-12-26):
+ * black, as D251 set it, or white with a soft dark shadow so it reads on the pale sky. Chosen on the share page beside
+ * the D224 line switch and remembered; every other template keeps its own colour.
+ */
+enum class NoteInk(val id: String, val rgb: Int) {
+    BLACK("black", 0x000000), WHITE("white", 0xFFFFFF);
+
+    val title get() = if (this == BLACK) tr("أسود") else tr("أبيض")
+
+    companion object {
+        /** The only template whose Friday line takes the user's colour. */
+        const val TEMPLATE = "11-madinah-sky"
+
+        /** Anything not stored, or not known, is black: the look before the choice existed. */
+        fun of(id: String) = entries.firstOrNull { it.id == id } ?: BLACK
+        fun offeredOn(template: ShareTemplate) = template.id == TEMPLATE
+    }
+}
+
+/**
  * One approved photo template (D96–D100). Sizes are percent of the card's width, so the text stays clear
  * of the story bar on top and the reply field at the bottom on Instagram, Snapchat and WhatsApp.
  */

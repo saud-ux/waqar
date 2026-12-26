@@ -92,6 +92,8 @@ class Prefs(context: Context) {
     val shareTextSize = string("waqar.share.textSize", "1.15")
     /** The line about al-Kahf and salawat under a Friday text (D224). */
     val shareFridayNote = flag("waqar.share.fridayNote", true)
+    /** The Friday line's colour on «سماء المدينة» (2026-12-26): "black", as before, or "white"; see `NoteInk`. */
+    val shareFridayNoteInk = string("waqar.share.fridayNoteInk", "black")
     /** What goes in a shared dhikr's message (D230), as JSON: see `MessageChoices`. */
     val dhikrMessage = string("waqar.dhikr.message.v1", "")
     val feedbackNotes = string("waqar.feedback.sent.v1", "")

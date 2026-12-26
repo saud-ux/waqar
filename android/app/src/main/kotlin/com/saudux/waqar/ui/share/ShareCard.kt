@@ -48,11 +48,14 @@ data class ShareCard(
     val name: Boolean = false,
     val note: Boolean = true,
     val size: Float = 1f,
+    /** The Friday line's colour on «سماء المدينة»; other templates ignore it (2026-12-26). */
+    val noteInk: NoteInk = NoteInk.BLACK,
 )
 
-/** The user's font, text size, logo, name and Friday line: the same for every card in the app. */
+/** The user's font, text size, logo, name and Friday line with its colour: the same for every card in the app. */
 internal fun Prefs.card(template: ShareTemplate, item: ShareItem, kind: ShareKind) = ShareCard(
     template, item, kind, ShareFont.of(shareFont.value), shareLogo.value, shareName.value, shareFridayNote.value, cardTextSize,
+    NoteInk.of(shareFridayNoteInk.value),
 )
 
 internal val textSizes = 0.8f..1.5f
@@ -73,9 +76,14 @@ class CardArt(context: Context, private val card: ShareCard) {
     /** The logo and the name never move or cover the text (D120). */
     private val boxHeight = HEIGHT - w(max(template.box.bottom, MIN_TEXT_BOTTOM)) - boxTop
 
+    /** On «سماء المدينة» the user's black or white (2026-12-26); elsewhere the template's own colour. */
+    private val chosenInk = NoteInk.offeredOn(template)
+    private val noteInk = if (chosenInk) card.noteInk.rgb else template.noteInk
+    /** White on the pale sky gets a soft dark shadow so it reads; black and the other templates keep theirs. */
+    private val shadowsNote = chosenInk && card.noteInk == NoteInk.WHITE
     private val note = if (card.kind != ShareKind.FRIDAY || !card.note) null else
         // The note uses the brand colour, not faded ink, so it reads on every template (D116).
-        lines(ShareContent.FRIDAY_NOTE, interfacePaint(context, 2.8f, template.noteInk).shadow(template.textShadow), width, 0f)
+        lines(ShareContent.FRIDAY_NOTE, interfacePaint(context, 2.8f, noteInk).shadow(template.textShadow).noteShadow(), width, 0f)
     /** The note with its line and the spaces above it. */
     private val noteRoom = note?.let { w(3.2f) + w(1f) + w(2f) + it.height } ?: 0f
     internal val text: StaticLayout = fitText(context)
@@ -163,7 +171,7 @@ class CardArt(context: Context, private val card: ShareCard) {
         if (note != null) {
             canvas.translate(0f, text.height + w(4.2f))
             val half = (0 until note.lineCount).maxOf(note::getLineMax) / 2
-            canvas.drawRect(width / 2 - half, 0f, width / 2 + half, w(0.25f), paint(null, 0f, template.noteInk).apply { alpha = 128 })
+            canvas.drawRect(width / 2 - half, 0f, width / 2 + half, w(0.25f), paint(null, 0f, noteInk).apply { alpha = 128 }.noteShadow())
             canvas.translate(0f, w(2f))
             note.draw(canvas)
         }
@@ -206,6 +214,9 @@ class CardArt(context: Context, private val card: ShareCard) {
     private fun TextPaint.shadow(on: Boolean, opacity: Float = 0.55f, radius: Float = 1.25f) = apply {
         if (on) setShadowLayer(blur(w(radius)), 0f, w(0.3f), color(0, opacity))
     }
+
+    /** The white line's shadow on «سماء المدينة»: black at 45%, 0.8% of the width soft, 0.3% down. */
+    private fun TextPaint.noteShadow() = apply { if (shadowsNote) setShadowLayer(blur(w(0.8f)), 0f, w(0.3f), color(0, 0.45f)) }
 
     private fun lines(text: String, paint: TextPaint, width: Float, spacing: Float): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width.roundToInt())

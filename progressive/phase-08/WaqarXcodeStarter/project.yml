@@ -200,6 +200,8 @@ targets:
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift
+    # 2026-12-26: the Friday line's black or white on «سماء المدينة» (Foundation only).
+    - path: App/Screens/Share/WaqarShareNoteInk.swift
     # D230: the dhikr shared as words, and its link (no SwiftUI).
     - path: App/Services/WaqarDhikrMessage.swift
     # D180: when the adhkar counter becomes one bar (layout rule only, no SwiftUI).

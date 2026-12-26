@@ -79,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -574,7 +575,30 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
                 }
             }
         }
-        if (card.kind == ShareKind.FRIDAY) Choice(tr("سطر سورة الكهف"), prefs.shareFridayNote, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
+        if (card.kind == ShareKind.FRIDAY) {
+            Choice(tr("سطر سورة الكهف"), prefs.shareFridayNote, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
+            // Only on «سماء المدينة», and only while the line is on (2026-12-26).
+            if (card.note && NoteInk.offeredOn(card.template)) NoteInks(prefs, card.noteInk)
+        }
+    }
+}
+
+/** «لون السطر»: the Friday line black, as before, or white, as two round swatches (2026-12-26). */
+@Composable
+private fun NoteInks(prefs: Prefs, chosen: NoteInk) = Row(
+    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.track)
+        .heightIn(min = 54.dp).padding(start = 12.dp, end = 6.dp).selectableGroup().testTag("share.fridayNoteInk"),
+    Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+) {
+    Text(tr("لون السطر"), Modifier.weight(1f), style = Type.subheadline.bold(), color = Horizon.ink)
+    NoteInk.entries.forEach { ink ->
+        val on = ink == chosen
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).selectable(on, role = Role.RadioButton) { prefs.shareFridayNoteInk.value = ink.id }
+                .semantics { contentDescription = ink.title }.padding(5.dp)
+                .border(2.5.dp, if (on) Horizon.accent else Color.Transparent, CircleShape).padding(4.dp)
+                .background(Color(ink.rgb or (0xFF shl 24)), CircleShape).border(1.dp, Horizon.muted.copy(alpha = 0.45f), CircleShape),
+        )
     }
 }
 
