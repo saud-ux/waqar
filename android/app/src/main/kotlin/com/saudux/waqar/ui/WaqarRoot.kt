@@ -75,18 +75,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.R
 import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.WaqarTab
-import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.LocationDriver
 import com.saudux.waqar.data.RemoteConfig
+import com.saudux.waqar.ui.home.DailyDuaSheet
 import com.saudux.waqar.ui.listening.ListeningBar
 import com.saudux.waqar.waqar
 import kotlin.math.roundToInt
@@ -264,26 +263,6 @@ private fun LocationChoice(router: Router) {
             PrimaryButton(tr("تحديد الموقع أثناء الاستخدام"), Modifier.fillMaxWidth()) { chosen = true; ask.launch(LocationDriver.PERMISSION) }
             SecondaryButton(tr("اختيار المدينة يدويًا"), Modifier.fillMaxWidth()) { finish(); router.push(Screen.CityPicker) }
             TextButton(::finish, Modifier.fillMaxWidth()) { Text(tr("ليس الآن"), style = Type.subheadline, color = WaqarPalette.muted) }
-        }
-    }
-}
-
-/** The whole text of the dua a widget showed on [day], from the same snapshot the widget was drawn from. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
-    val prefs = LocalContext.current.waqar.prefs
-    val item = remember(day) { WidgetSnapshot.parse(prefs.widgetSnapshot.value)?.dailyTexts?.firstOrNull { it.localDay == day } }
-    ModalBottomSheet(onDismiss, containerColor = WaqarPalette.ivory) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 40.dp),
-            Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
-            Icon(Icons.Rounded.AutoAwesome, null, tint = WaqarPalette.forest)
-            Text(tr("دعاء اليوم"), style = Type.title2.bold(), color = WaqarPalette.forest)
-            if (item == null) Text(tr("لا يتوفر دعاء موثّق لهذا اليوم بعد. افتح وقار لتحديث المحتوى."), style = Type.body, color = WaqarPalette.muted, textAlign = TextAlign.Center)
-            else {
-                Text(item.dua, style = Type.mushaf(29).let { it.copy(lineHeight = it.fontSize * 1.9f) }, color = WaqarPalette.ink, textAlign = TextAlign.Center)
-                Text(item.duaReference, style = Type.subheadline, color = WaqarPalette.muted)
-            }
         }
     }
 }

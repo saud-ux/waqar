@@ -42,7 +42,8 @@ enum WaqarDailyContent {
         return calendar.ordinality(of: .day, in: .era, for: date) ?? 0
     }
 
-    struct Dua { let text: String; let reference: String; let isQuran: Bool }
+    /// D263: `verse` is the ayah a Quran dua is, so «دعاء اليوم» can name and recite it; nil for Hisn al-Muslim.
+    struct Dua: Equatable { let text: String; let reference: String; let isQuran: Bool; var verse: WaqarVerseKey? = nil }
 
     /// The rotation: Quran duas, then released Hisn al-Muslim duas (none until the gate opens).
     static func duas(verse: @MainActor (WaqarVerseKey) -> WaqarVerse?, surahName: @MainActor (Int) -> String?,
@@ -54,7 +55,7 @@ enum WaqarDailyContent {
                 guard let ayah = verse(key), let name = surahName(key.surah) else { return nil }
                 let fullText = WaqarQuranLibrary.displayText(ayah.uthmaniText)
                 guard fullText.count <= maxDuaLength else { return nil }
-                return Dua(text: fullText, reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true)
+                return Dua(text: fullText, reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true, verse: key)
             }
             if !shown.isEmpty { return shown }
         }
@@ -63,7 +64,7 @@ enum WaqarDailyContent {
             let fullText = WaqarQuranLibrary.displayText(ayah.uthmaniText)
             guard fullText.count <= maxDuaLength else { return nil }
             return Dua(text: fullText,
-                       reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true)
+                       reference: "\(name) \(WaqarArabic.digits(key.ayah))", isQuran: true, verse: key)
         }
         let hisn = (adhkar?.releasedItems(in: .variousDuas, verifiedQuranCorpus: false) ?? []).compactMap { item -> Dua? in
             guard let body = item.bodyAr?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -71,6 +72,51 @@ enum WaqarDailyContent {
             return Dua(text: body, reference: tr("حصن المسلم"), isQuran: false)
         }
         return quran + hisn
+    }
+
+    /// D263: one day of the «دعاء اليوم» sheet; `date` is noon of that day in the prayer location's time zone.
+    struct WeekDay: Equatable {
+        let date: Date
+        let localDay: String
+        let dua: Dua?
+    }
+
+    /// D263: the sheet's days, oldest first, ending at `localDay` (the tapped widget day; today when it cannot be
+    /// read). Each day has the dua the rotation gave it, by the same day index as `widgetTexts`, so a past day
+    /// shows the dua it really had.
+    static func week(endingAt localDay: String?, now: Date, timeZone: TimeZone, duas: [Dua], days: Int = 7) -> [WeekDay] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let today = calendar.dateComponents([.year, .month, .day], from: now)
+        guard let end = localDay.flatMap({ noon(of: $0, calendar: calendar) })
+                ?? calendar.date(from: DateComponents(year: today.year, month: today.month, day: today.day, hour: 12))
+        else { return [] }
+        return (0..<max(0, days)).compactMap { step in
+            guard let date = calendar.date(byAdding: .day, value: step - (days - 1), to: end) else { return nil }
+            let index = dayIndex(date, timeZone: timeZone)
+            return WeekDay(date: date, localDay: WaqarWidgetTimeline.dayString(date, timeZone: timeZone),
+                           dua: duas.isEmpty ? nil : duas[index % duas.count])
+        }
+    }
+
+    /// "2026-12-24" → noon of that day; nil for anything that is not a real day.
+    private static func noon(of localDay: String, calendar: Calendar) -> Date? {
+        let parts = localDay.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)),
+              WaqarWidgetTimeline.dayString(date, timeZone: calendar.timeZone) == localDay else { return nil }
+        return date
+    }
+
+    /// D263: «سورة آل عمران · 53» under an ayah; a Hisn al-Muslim dua keeps «حصن المسلم».
+    static func sheetReference(_ dua: Dua, surahName: @MainActor (Int) -> String?) -> String {
+        guard let key = dua.verse, let name = surahName(key.surah) else { return dua.reference }
+        return tr("سورة {}", name) + " · " + WaqarArabic.digits(key.ayah)
+    }
+
+    /// D263: what «انسخ» and «شارك» give: the dua as stored (without the display-only word joiner) and its reference.
+    static func sheetShareText(_ dua: Dua, reference: String) -> String {
+        String(String.UnicodeScalarView(dua.text.unicodeScalars.filter { $0 != "\u{2060}" })) + "\n" + reference
     }
 
     /// D185: «بطاقة أول ذكر» on the Lock Screen shows how the current list opens. Per section, the

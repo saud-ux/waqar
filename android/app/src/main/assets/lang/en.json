@@ -1412,5 +1412,11 @@
 "نص الدعاء": "Dua text",
 "نص الذكر": "Dhikr text",
 "ورد الأذكار": "Adhkar reading",
-"وقتها": "Its time"
+"وقتها": "Its time",
+"دعاء {}": "{}'s dua",
+"سورة {} · {}": "Surah {} · {}",
+"اسحب يمين ويسار للأيام اللي فاتت": "Swipe left or right for the days before",
+"انسخ": "Copy",
+"شارك": "Share",
+"نُسخ الدعاء": "Dua copied"
 }

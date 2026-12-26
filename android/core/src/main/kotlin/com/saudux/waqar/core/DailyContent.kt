@@ -28,7 +28,13 @@ object DailyContent {
     /** A widget cannot scroll, so only complete duas that fit are used; none is ever cut. */
     private const val MAX_DUA_LENGTH = 58
 
-    data class Dua(val text: String, val reference: String)
+    /** [key] is the verse the dua is, for the «دعاء اليوم» sheet's own reference and its listening (D263). */
+    data class Dua(val text: String, val reference: String, val key: VerseKey? = null)
+
+    /** D263: a day of the «دعاء اليوم» sheet; [dua] is null when the mushaf has none to give. */
+    data class DuaDay(val date: LocalDate, val dua: Dua?) {
+        val hijriDay: Int get() = HijriDay(date).day
+    }
 
     /** The same for every screen and widget on a given local day. */
     fun dayIndex(at: Instant, zone: ZoneId): Int = dayIndex(at.atZone(zone).toLocalDate())
@@ -45,7 +51,7 @@ object DailyContent {
     }
 
     fun duas(quran: QuranStore): List<Dua> {
-        fun of(keys: List<VerseKey>) = keys.mapNotNull { key -> quran.verse(key)?.let { Dua(QuranStore.displayText(it.uthmani), reference(it, quran)) } }
+        fun of(keys: List<VerseKey>) = keys.mapNotNull { key -> quran.verse(key)?.let { Dua(QuranStore.displayText(it.uthmani), reference(it, quran), it.key) } }
             .filter { visibleLength(it.text) <= MAX_DUA_LENGTH }
         // D243: a panel list with nothing that fits keeps the app's own.
         return of(quranDuas).ifEmpty { of(ownQuranDuas) }
@@ -62,6 +68,21 @@ object DailyContent {
             WidgetDailyText(date.toString(), dua.text, dua.reference, QuranStore.displayText(ayah.uthmani), reference(ayah, quran))
         }
     }
+
+    /**
+     * D263: the [days] days that end at [last], oldest first, each with the dua the widget showed on it, by the
+     * same rotation as [widgetTexts], so a past day keeps its own.
+     */
+    fun duaWeek(last: LocalDate, quran: QuranStore, days: Int = 7): List<DuaDay> {
+        val duas = duas(quran)
+        return (maxOf(0, days) - 1 downTo 0).map { back ->
+            val date = last.minusDays(back.toLong())
+            DuaDay(date, duas.ifEmpty { null }?.let { it[dayIndex(date).mod(it.size)] })
+        }
+    }
+
+    /** D263: «سورة آل عمران · 53», for the sheet; the widget keeps its shorter one. */
+    fun sheetReference(key: VerseKey, quran: QuranStore): String = tr("سورة {} · {}", quran.surah(key.surah)?.shownName.orEmpty(), key.ayah)
 
     /**
      * How each timed section opens: the first released dhikr made of the source's own words. After prayer only a

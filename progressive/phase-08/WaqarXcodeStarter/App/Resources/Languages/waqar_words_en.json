@@ -1486,5 +1486,17 @@
   "ورد الأذكار": "Adhkar wird",
   "وش يطلع في «{}»": "What shows in “{}”",
   "وقتها": "Its time",
-  "يوضّح الكلام فوق الصور": "Makes text clear over pictures"
+  "يوضّح الكلام فوق الصور": "Makes text clear over pictures",
+ "اسحب يمين ويسار للأيام اللي فاتت": "Swipe left and right for the past days",
+ "أحد": "Sun",
+ "اثنين": "Mon",
+ "ثلاثاء": "Tue",
+ "أربعاء": "Wed",
+ "خميس": "Thu",
+ "جمعة": "Fri",
+ "سبت": "Sat",
+ "دعاء {}": "{}'s dua",
+ "نُسخ الدعاء": "Dua copied",
+ "انسخ": "Copy",
+ "شارك": "Share"
 }
