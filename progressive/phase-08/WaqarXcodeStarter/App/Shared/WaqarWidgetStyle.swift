@@ -216,8 +216,14 @@ struct WaqarWidgetCard: Equatable, Identifiable {
     /// The Arabic key of tr().
     let name: String
     let parts: [WaqarWidgetPart]
-    /// Phase 1: the eight prayer widgets are styled; the others are listed with today's look.
-    var styled: Bool { category == .prayer }
+    /// Phase 2 (owner, 2026-12-26, «كمل صفحات الويدجت كلها»): every widget of the page is styled.
+    var styled: Bool { true }
+
+    /// Where this widget's look is saved: its kind, or for a kind with one card per size (one iOS kind, two widgets
+    /// of the page) the kind and the size, so each of those keeps its own look as the page lists them.
+    var storeKey: String {
+        WaqarWidgetCatalog.kindsWithSizes.contains(kind) ? kind + "|" + size.rawValue : kind
+    }
 
     var title: String { tr(name) }
     func part(_ id: String) -> WaqarWidgetPart? { parts.first { $0.id == id } }
@@ -337,15 +343,20 @@ enum WaqarWidgetCatalog {
 
     static func card(_ id: String) -> WaqarWidgetCard? { cards.first { $0.id == id } }
 
-    /// The styled card of a kind (phase 1: the eight prayer widgets); nil for the others.
-    static func styledCard(kind: String) -> WaqarWidgetCard? { cards.first { $0.kind == kind && $0.styled } }
+    /// The card a widget of `kind` at `size` is drawn by: the one of that size for a kind with one card per size
+    /// («عدّاد الأذكار» large and medium, «الاستماع» large and small), else the kind's only card (a medium
+    /// «دعاء اليوم», «من وقار» or «التصميم المعتمد» takes its small card's look). Nil for a kind not on the page.
+    static func styledCard(kind: String, size: WaqarWidgetCard.Size? = nil) -> WaqarWidgetCard? {
+        let all = cards.filter { $0.kind == kind && $0.styled }
+        return all.first { $0.size == size } ?? all.first
+    }
 
     /// Kinds that have more than one card (one per size): their «في جوالك» also checks the size.
-    static var kindsWithSizes: Set<String> {
+    static let kindsWithSizes: Set<String> = {
         var seen = Set<String>(), twice = Set<String>()
         for card in cards where !seen.insert(card.kind).inserted { twice.insert(card.kind) }
         return twice
-    }
+    }()
 }
 
 // MARK: - Which controls change a widget (SPEC «relevance»)
@@ -373,15 +384,6 @@ enum WaqarWidgetRelevance {
         var columns = false
     }
 
-    /// Phase 2 widgets: SPEC-ALL's table at the defaults (they are shown, but not changed yet).
-    private static let table: [String: Drawn] = {
-        let quran = Drawn(digits: true, accent: true, parts: true, cells: true)
-        let plain = Drawn(accent: true, parts: true, cells: true)
-        return ["resume": quran, "khatma": quran, "wird": quran, "acount": quran, "acountm": quran, "listen": quran,
-                "hijri": quran, "verse": Drawn(digits: true), "adhkar": plain, "listens": plain, "qibla": plain,
-                "panel": plain, "dua": Drawn()]
-    }()
-
     static func drawn(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> Drawn {
         func on(_ part: String) -> Bool { record.isOn(part, in: card) }
         switch card.id {
@@ -405,8 +407,36 @@ enum WaqarWidgetRelevance {
             return Drawn(digits: on("time") || on("cd") || on("mini"), clock: on("time") || on("mini"),
                          accent: on("bar") || on("btn"), parts: on("bar") || on("mini") || on("verse") || on("dhikr"),
                          cells: on("mini") || on("verse") || on("dhikr"), marker: on("mark"))
+        // Phase 2: the other thirteen, as their drawing reads the look (Widgets/WaqarStyledMoreWidgets.swift).
+        case "resume":
+            return Drawn(digits: on("page"), accent: on("bar") || on("btn"), parts: on("bar") || on("btn"))
+        case "khatma":
+            return Drawn(digits: on("pct") || on("left"), accent: on("juz"), parts: on("juz"))
+        case "verse":
+            return Drawn(digits: on("ref"), accent: on("share"), parts: on("share"))
+        case "wird":
+            return Drawn(digits: on("date") || on("quran"), accent: on("btn"), parts: on("quran") || on("adhkar"),
+                         cells: on("quran") || on("adhkar"))
+        case "adhkar":
+            return Drawn(accent: on("btn"), parts: on("btn"))
+        case "acount":
+            return Drawn(digits: on("step") || on("count"), accent: on("count"), parts: on("count") || on("arrows"))
+        case "acountm":
+            return Drawn(digits: on("step") || on("count"), accent: on("count"), parts: on("count"))
+        case "listen":
+            return Drawn(digits: on("times"), accent: on("bar") || on("controls") || on("fav"),
+                         parts: on("bar") || on("controls") || on("fav"), cells: on("fav"))
+        case "listens":
+            return Drawn(accent: on("play") || on("bar"), parts: on("play") || on("bar"))
+        case "hijri":
+            return Drawn(digits: on("band") || on("day") || on("greg"), accent: on("band"), parts: on("band") || on("occ"))
+        case "qibla":
+            return Drawn(accent: on("compass"), parts: on("compass"))
+        case "panel":
+            return Drawn(accent: on("logo") || on("btn"), parts: on("btn"))
         default:
-            return table[card.id] ?? Drawn()
+            // «دعاء اليوم»: words only, nothing that the accent, the parts or the numbers change.
+            return Drawn()
         }
     }
 
@@ -463,16 +493,18 @@ enum WaqarWidgetStyles {
         return out
     }
 
-    static func record(for kind: String, in defaults: UserDefaults?) -> WaqarWidgetStyleRecord? { load(from: defaults)[kind] }
+    /// The saved look under `key` (a card's `storeKey`: its kind, or its kind and size).
+    static func record(for key: String, in defaults: UserDefaults?) -> WaqarWidgetStyleRecord? { load(from: defaults)[key] }
 
-    /// Saves `record` for `card`'s kind (the editor saves on its first change, so from then on the widget is drawn
-    /// as the editor shows it, defaults included). True when the stored value changed.
+    /// Saves `record` for `card` (the editor saves on its first change, so from then on the widget is drawn as the
+    /// editor shows it, defaults included). True when the stored value changed.
     @discardableResult
     static func save(_ record: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, to defaults: UserDefaults?) -> Bool {
-        set(record.normalized(for: card), for: card.kind, in: defaults)
+        set(record.normalized(for: card), for: card.storeKey, in: defaults)
     }
 
-    /// Forgets `kind`'s look: its widgets are drawn as they were before the page. True when something was saved.
+    /// Forgets the look under `kind` (a card's `storeKey`): its widgets are drawn as they were before the page. True
+    /// when something was saved.
     @discardableResult
     static func remove(kind: String, from defaults: UserDefaults?) -> Bool { set(nil, for: kind, in: defaults) }
 
@@ -497,15 +529,41 @@ enum WaqarWidgetStyles {
     @discardableResult
     static func restoreOriginal(_ current: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, in defaults: UserDefaults?,
                                 history: inout WaqarWidgetStyleHistory) -> Bool {
-        guard remove(kind: card.kind, from: defaults) else { return false }
+        guard remove(kind: card.storeKey, from: defaults) else { return false }
         history.restored(from: current)
         return true
     }
 
-    /// What a widget of `kind` draws with: the saved look of a styled kind, nil for «as it was».
-    static func styledRecord(kind: String, in defaults: UserDefaults?) -> (WaqarWidgetCard, WaqarWidgetStyleRecord)? {
-        guard let card = WaqarWidgetCatalog.styledCard(kind: kind), let record = record(for: kind, in: defaults) else { return nil }
+    /// What a widget of `kind` at `size` draws with: its card's saved look, nil for «as it was».
+    static func styledRecord(kind: String, size: WaqarWidgetCard.Size? = nil,
+                             in defaults: UserDefaults?) -> (WaqarWidgetCard, WaqarWidgetStyleRecord)? {
+        guard let card = WaqarWidgetCatalog.styledCard(kind: kind, size: size),
+              let record = record(for: card.storeKey, in: defaults) else { return nil }
         return (card, record)
+    }
+}
+
+// MARK: - The Qibla's direction for «القبلة»
+
+/// D260 phase 2: the Qibla's bearing from true north at the prayer location, written by the app next to the widget
+/// snapshot (which has no coordinates) and read by «القبلة» in a saved look. Missing: no direction is drawn.
+enum WaqarWidgetQibla {
+    static let key = "waqar.widget.qibla.v1"
+
+    static func load(from defaults: UserDefaults?) -> Double? {
+        guard let value = defaults?.object(forKey: key) as? Double, value.isFinite, (0..<360).contains(value) else { return nil }
+        return value
+    }
+
+    /// Keeps `bearing` (nil forgets it), whole degrees only so a small move does not redraw the widget. True when it changed.
+    @discardableResult
+    static func save(_ bearing: Double?, to defaults: UserDefaults?) -> Bool {
+        guard let defaults else { return false }
+        let rounded = bearing.flatMap { $0.isFinite ? (($0.rounded().truncatingRemainder(dividingBy: 360)) + 360)
+            .truncatingRemainder(dividingBy: 360) : nil }
+        guard load(from: defaults) != rounded else { return false }
+        if let rounded { defaults.set(rounded, forKey: key) } else { defaults.removeObject(forKey: key) }
+        return true
     }
 }
 

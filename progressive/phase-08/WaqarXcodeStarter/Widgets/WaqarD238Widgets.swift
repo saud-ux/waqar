@@ -224,13 +224,25 @@ struct AdhkarCounterView: View {
     var body: some View {
         let p = D238Palette(scheme)
         let moment = WaqarWidgetAdhkarCount.section(at: entry.date, snapshot: entry.snapshot)
-        content(p, moment.section, moment.period)
-            .foregroundStyle(p.ink)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .environment(\.layoutDirection, .waqar)
-            .environment(\.locale, WaqarArabic.locale)
-            .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
-            .containerBackground(for: .widget) { D238PaperBackground() }
+        // D260 phase 2: in the look saved on «الويدجت» for this size («عدّاد الأذكار» or «— متوسط»), else as before.
+        if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.adhkarCounter, size: family.waqarCardSize,
+                                                       in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+            let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
+            WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(count: entry.count))
+                .environment(\.layoutDirection, .waqar)
+                .environment(\.locale, WaqarArabic.locale)
+                .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
+                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetLook()
+        } else {
+            content(p, moment.section, moment.period)
+                .foregroundStyle(p.ink)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .environment(\.layoutDirection, .waqar)
+                .environment(\.locale, WaqarArabic.locale)
+                .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
+                .containerBackground(for: .widget) { D238PaperBackground() }
+        }
     }
 
     @ViewBuilder private func content(_ p: D238Palette, _ section: WaqarWidgetAdhkarSection, _ period: String) -> some View {
@@ -527,15 +539,29 @@ struct ListeningWidgetView: View {
 
     var body: some View {
         let p = D238Palette(scheme)
-        Group {
-            if family == .systemSmall { small(p) } else { large(p) }
+        // D260 phase 2: in the look saved on «الويدجت» for this size («الاستماع» or «— صغير»), else as before.
+        let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
+        if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.listening, size: family.waqarCardSize, in: group) {
+            // The day's snapshot gives «سما الوقت» its prayer.
+            let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
+                                                                 isSample: entry.isSample))
+            WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(listening: entry.state))
+                .environment(\.layoutDirection, .waqar)
+                .environment(\.locale, WaqarArabic.locale)
+                .widgetURL(WaqarDeepLink.tab(.quran).url)
+                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetLook()
+        } else {
+            Group {
+                if family == .systemSmall { small(p) } else { large(p) }
+            }
+            .foregroundStyle(p.ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.layoutDirection, .waqar)
+            .environment(\.locale, WaqarArabic.locale)
+            .widgetURL(WaqarDeepLink.tab(.quran).url)
+            .containerBackground(for: .widget) { D238PaperBackground() }
         }
-        .foregroundStyle(p.ink)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.layoutDirection, .waqar)
-        .environment(\.locale, WaqarArabic.locale)
-        .widgetURL(WaqarDeepLink.tab(.quran).url)
-        .containerBackground(for: .widget) { D238PaperBackground() }
     }
 
     private func playButton(_ p: D238Palette, size: CGFloat) -> some View {

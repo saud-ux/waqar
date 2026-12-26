@@ -37,7 +37,7 @@ extension WaqarWidgetCard.Size {
     }
 }
 
-/// A widget as the Home Screen shows it, at `scale`: in `record`'s look for a styled card, as it is today otherwise.
+/// A widget as the Home Screen shows it, at `scale`: in `record`'s look, or as it is today without one.
 struct WaqarWidgetPreview: View {
     let card: WaqarWidgetCard
     let record: WaqarWidgetStyleRecord?
@@ -69,7 +69,7 @@ struct WaqarWidgetPreview: View {
     }
 
     @ViewBuilder private func background(_ facts: WaqarWidgetFacts) -> some View {
-        if card.styled, let record {
+        if let record {
             WaqarStyledBackground(style: record.style, facts: facts)
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
             waqarDailyBackground(type, family: card.size.family, facts: facts)
@@ -80,8 +80,8 @@ struct WaqarWidgetPreview: View {
 
     @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         let group = WaqarWidgetPreviewData.group
-        if card.styled, let record {
-            WaqarStyledWidget(card: card, record: record, facts: facts)
+        if let record {
+            WaqarStyledWidget(card: card, record: record, facts: facts, extras: .stored(in: group))
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
             WaqarWidgetContentView(type: type, facts: facts)
         } else if card.kind == WaqarD238Kind.adhkarCounter {

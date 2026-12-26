@@ -63,6 +63,8 @@ targets:
     # kinds and views too (the extension's @main bundle, providers and Live Activities stay in the extension only).
     - path: Widgets/WaqarWidgetKinds.swift
     - path: Widgets/WaqarStyledWidgets.swift
+    # D260 phase 2: the other thirteen widgets in a saved look.
+    - path: Widgets/WaqarStyledMoreWidgets.swift
     - path: Widgets/WaqarWidgetViews.swift
     - path: Widgets/WaqarDailyWidgetViews.swift
     - path: Widgets/WaqarApprovedPrayerWidgetView.swift

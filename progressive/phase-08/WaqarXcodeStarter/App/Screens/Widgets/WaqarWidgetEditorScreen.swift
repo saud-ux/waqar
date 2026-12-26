@@ -24,16 +24,13 @@ final class WaqarWidgetEditorModel: ObservableObject {
     private let defaults: UserDefaults?
     private let reload: (String) -> Void
 
-    /// Phase 1: the eight prayer widgets; the others are shown with their controls switched off («قريبًا»).
-    var editable: Bool { card.styled }
-
     init(card: WaqarWidgetCard, defaults: UserDefaults? = WaqarWidgetPreviewData.group,
          reload: @escaping (String) -> Void = { WidgetCenter.shared.reloadTimelines(ofKind: $0) }) {
         self.card = card
         self.defaults = defaults
         self.reload = reload
         // History starts empty every time the editor opens (SPEC §7).
-        let stored = WaqarWidgetStyles.record(for: card.kind, in: defaults)
+        let stored = WaqarWidgetStyles.record(for: card.storeKey, in: defaults)
         record = stored?.normalized(for: card) ?? .standard(for: card)
         saved = stored != nil
     }
@@ -43,7 +40,6 @@ final class WaqarWidgetEditorModel: ObservableObject {
 
     /// One change: kept as one undo step and saved.
     func edit(_ change: (inout WaqarWidgetStyleRecord) -> Void) {
-        guard editable else { return }
         let before = record
         var after = record
         change(&after)
@@ -57,7 +53,6 @@ final class WaqarWidgetEditorModel: ObservableObject {
 
     /// A step of a drag or a scrub: shown at once, kept and saved when it ends.
     func live(_ change: (inout WaqarWidgetStyleRecord) -> Void) {
-        guard editable else { return }
         if liveStart == nil {
             liveStart = record
             isLive = true
@@ -84,12 +79,12 @@ final class WaqarWidgetEditorModel: ObservableObject {
     }
 
     /// «رجّع الشكل الأصلي» is offered while this widget is drawn with a saved look.
-    var canRestoreOriginal: Bool { editable && saved }
+    var canRestoreOriginal: Bool { saved }
 
     /// «رجّع الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the
     /// defaults, and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     func restoreOriginal() {
-        guard editable, liveStart == nil else { return }
+        guard liveStart == nil else { return }
         guard WaqarWidgetStyles.restoreOriginal(record, for: card, in: defaults, history: &history) else { return }
         saved = false
         record = .standard(for: card)
@@ -120,12 +115,12 @@ final class WaqarWidgetEditorModel: ObservableObject {
 
     private func persist() {
         if WaqarWidgetStyles.save(record, for: card, to: defaults) { reload(card.kind) }
-        saved = WaqarWidgetStyles.record(for: card.kind, in: defaults) != nil
+        saved = WaqarWidgetStyles.record(for: card.storeKey, in: defaults) != nil
     }
 
     /// Back to a step where nothing was saved: the widget is drawn as before the page again.
     private func forget() {
-        if WaqarWidgetStyles.remove(kind: card.kind, from: defaults) { reload(card.kind) }
+        if WaqarWidgetStyles.remove(kind: card.storeKey, from: defaults) { reload(card.kind) }
         saved = false
     }
 
@@ -213,7 +208,7 @@ struct WaqarWidgetEditorScreen: View {
     private var header: some View {
         VStack(spacing: 4) {
             TimelineView(.everyMinute) { context in
-                WaqarWidgetPreview(card: card, record: model.editable ? model.record : nil,
+                WaqarWidgetPreview(card: card, record: model.record,
                                    entry: WaqarWidgetPreviewData.entry(at: context.date), scale: previewScale)
                     .environment(\.waqarStyledTap, tapToHide)
                     .animation(model.isLive || reduceMotion ? nil : .easeInOut(duration: 0.44), value: model.record)
@@ -225,29 +220,14 @@ struct WaqarWidgetEditorScreen: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
-            if model.editable {
-                HStack(spacing: 8) {
-                    Text(tr("اضغط أي جزء في الويدجت يختفي، وترجّعه من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    undoButton
-                }
-                .frame(minHeight: 40)
-                .padding(.top, 4)
-            } else {
-                HStack(spacing: 8) {
-                    Text(tr("قريبًا")).font(.caption.weight(.bold)).foregroundStyle(T.onForest)
-                        .padding(.horizontal, 9).padding(.vertical, 3)
-                        .background(T.forest, in: Capsule())
-                    Text(tr("تعديل هذي الويدجت جاي في تحديث قريب، وهي الحين على شكلها الحالي."))
-                        .font(.caption).foregroundStyle(T.muted).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: 40)
-                .padding(.top, 4)
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("widgets.editor.soon")
+            HStack(spacing: 8) {
+                Text(tr("اضغط أي جزء في الويدجت يختفي، وترجّعه من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                undoButton
             }
+            .frame(minHeight: 40)
+            .padding(.top, 4)
         }
         .padding(.horizontal, 12)
         .padding(.top, 14)
@@ -255,9 +235,8 @@ struct WaqarWidgetEditorScreen: View {
         .background(T.page)
     }
 
-    /// A tap on a part of the preview hides it (styled widgets only).
+    /// A tap on a part of the preview hides it.
     private var tapToHide: ((String) -> Void)? {
-        guard model.editable else { return nil }
         let model = self.model
         return { part in model.hide(part) }
     }
@@ -362,8 +341,6 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.horizontal, 12)
         .padding(.top, 6)
         .padding(.bottom, 36)
-        .disabled(!model.editable)
-        .opacity(model.editable ? 1 : 0.45)
     }
 
     /// «رجّع الشكل الأصلي», under every tab's pane while this widget has a saved look.
@@ -594,7 +571,7 @@ struct WaqarWidgetEditorScreen: View {
             VStack(spacing: 6) {
                 ZStack {
                     LinearGradient(colors: [Color(hex: 0x2E4C78), Color(hex: 0xB48FA6)], startPoint: .top, endPoint: .bottom)
-                    WaqarWidgetPreview(card: card, record: model.editable ? forced : nil,
+                    WaqarWidgetPreview(card: card, record: forced,
                                        entry: WaqarWidgetPreviewData.entry(at: Date()), scale: tileScale)
                         .environment(\.waqarStyledFocus, part.id)
                         .allowsHitTesting(false)

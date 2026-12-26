@@ -500,7 +500,6 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
         XCTAssertTrue(element("widgets.editor.preview").exists)
         XCTAssertTrue(element("widgets.editor.tab.shape").exists)
-        XCTAssertFalse(element("widgets.editor.soon").exists, "a prayer widget can be changed")
         snapshot("71-widgets-editor-times")
         element("widgets.editor.tab.content").tap()
         XCTAssertTrue(element("widgets.editor.tile.city").waitForExistence(timeout: 5), "the content tiles")
@@ -510,7 +509,11 @@ final class WaqarUITests: XCTestCase {
         let khatma = element("widgets.card.khatma")
         reveal(khatma)
         khatma.tap()
-        XCTAssertTrue(element("widgets.editor.soon").waitForExistence(timeout: 10), "phase 2 widgets say «قريبًا»")
+        // Phase 2: every widget of the page is changed in its editor, «تقدّم الختمة» too.
+        XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
+        element("widgets.editor.tab.content").tap()
+        XCTAssertTrue(element("widgets.editor.tile.juz").waitForExistence(timeout: 5), "its content tiles")
+        snapshot("73-widgets-editor-khatma")
     }
 
     func testShareCardsShowEachKindWithShareActions() {

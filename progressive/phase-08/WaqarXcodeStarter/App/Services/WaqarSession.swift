@@ -1007,6 +1007,11 @@ final class WaqarSession: ObservableObject {
         if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: "waqar.control.adhkar") }
         // Design 107: the Ramadan countdown follows each prayer time while the app runs.
         WaqarRamadanActivity.shared.follow(self)
+        // D260 phase 2: «القبلة» in a look saved on «الويدجت» draws the Qibla's bearing from the prayer location.
+        let qibla = place.flatMap { WaqarQiblaBearing.bearing(latitude: $0.latitude, longitude: $0.longitude) }
+        if WaqarWidgetQibla.save(qibla, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+            WidgetCenter.shared.reloadTimelines(ofKind: WaqarWidgetType.qibla.rawValue)
+        }
         guard !WaqarWidgetSnapshotBuilder.sameContent(lastWidgetSnapshot, snapshot) else { return }
         if WaqarWidgetStorage.save(snapshot, to: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
             lastWidgetSnapshot = snapshot

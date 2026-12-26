@@ -134,10 +134,13 @@ struct WaqarWidgetView: View {
 
     var body: some View {
         let facts = WaqarWidgetFacts(entry: entry)
-        // D260: a prayer widget whose look was saved on «الويدجت» is drawn in that look; any other is drawn as before.
+        // D260: a widget whose look was saved on «الويدجت» is drawn in that look; any other is drawn as before. The
+        // Lock Screen families keep their own drawing.
+        let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
         if !family.isAccessory,
-           let styled = WaqarWidgetStyles.styledRecord(kind: type.rawValue, in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
-            WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts)
+           let styled = WaqarWidgetStyles.styledRecord(kind: type.rawValue, size: family.waqarCardSize, in: group) {
+            WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts,
+                              extras: WaqarStyledExtras(qibla: type == .qibla ? WaqarWidgetQibla.load(from: group) : nil))
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(destination(for: facts))

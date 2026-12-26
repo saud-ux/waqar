@@ -190,9 +190,9 @@ struct WaqarWidgetsHubScreen: View {
         }
     }
 
-    /// The saved look of a styled widget (nil: drawn as it is today, as on the phone).
+    /// The widget's saved look (nil: drawn as it is today, as on the phone).
     private func record(_ card: WaqarWidgetCard) -> WaqarWidgetStyleRecord? {
-        card.styled ? saved[card.kind] : nil
+        saved[card.storeKey]
     }
 
     private func isChanged(_ card: WaqarWidgetCard) -> Bool {

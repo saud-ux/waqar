@@ -8,7 +8,8 @@ import WaqarWords
 // D260 (owner, 2026-12-26): the eight prayer widgets drawn in the look saved on «الويدجت» (the approved editor's
 // widgets, SPEC-ALL §3 and §4.9), with the real times of the app's snapshot. Used only for a kind with a saved look;
 // a kind with nothing saved keeps its own drawing. Compiled in the widget extension and in the app, whose editor
-// draws its preview, its content tiles and the page's cards with this same code.
+// draws its preview, its content tiles and the page's cards with this same code. Phase 2 (owner, «كمل صفحات الويدجت
+// كلها»): the other thirteen widgets are drawn in WaqarStyledMoreWidgets.swift with the pieces below.
 
 // MARK: - The editor's hooks (unset in a real widget)
 
@@ -35,7 +36,7 @@ extension EnvironmentValues {
 }
 
 /// One part of a styled widget: tappable in the editor's preview, outlined in its content tile.
-private struct WaqarStyledPart: ViewModifier {
+struct WaqarStyledPart: ViewModifier {
     let id: String
     let label: String
     /// Parts drawn inside this one (a tile of one of them keeps this one lit).
@@ -79,7 +80,7 @@ func waqarStyledHex(_ text: String, _ alpha: Double = 1) -> Color {
                  blue: Double(value & 0xFF) / 255, opacity: alpha)
 }
 
-private func styledRGB(_ value: UInt32, _ alpha: Double = 1) -> Color {
+func styledRGB(_ value: UInt32, _ alpha: Double = 1) -> Color {
     Color(.sRGB, red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
           blue: Double(value & 0xFF) / 255, opacity: alpha)
 }
@@ -194,10 +195,48 @@ struct WaqarStyledWidget: View {
     let card: WaqarWidgetCard
     let record: WaqarWidgetStyleRecord
     let facts: WaqarWidgetFacts
+    /// What the adhkar counter, the listening widgets, «من وقار» and «القبلة» draw besides the snapshot.
+    var extras = WaqarStyledExtras()
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        WaqarStyledLayout(card: card, record: record, facts: facts, ink: WaqarStyledInk(style: record.style, scheme: scheme))
+        WaqarStyledLayout(card: card, record: record, facts: facts, extras: extras,
+                          ink: WaqarStyledInk(style: record.style, scheme: scheme))
+    }
+}
+
+/// Phase 2: the data of the widgets that have their own (the adhkar counter's count, the recitation, the panel's
+/// widget, the Qibla's bearing), as their own widgets read it from the App Group.
+struct WaqarStyledExtras {
+    var count: WaqarWidgetAdhkarCount?
+    var listening: WaqarWidgetListening?
+    var panel: WaqarPanelWidgetContent?
+    var qibla: Double?
+
+    init(count: WaqarWidgetAdhkarCount? = nil, listening: WaqarWidgetListening? = nil,
+         panel: WaqarPanelWidgetContent? = nil, qibla: Double? = nil) {
+        self.count = count
+        self.listening = listening
+        self.panel = panel
+        self.qibla = qibla
+    }
+
+    /// Everything, from the App Group (the app's previews).
+    static func stored(in group: UserDefaults?) -> WaqarStyledExtras {
+        WaqarStyledExtras(count: WaqarWidgetAdhkarCount.load(from: group), listening: WaqarWidgetListening.load(from: group),
+                          panel: WaqarPanelWidgetContent.load(from: group), qibla: WaqarWidgetQibla.load(from: group))
+    }
+}
+
+extension WidgetFamily {
+    /// The page's size word of a Home Screen family (nil on the Lock Screen).
+    var waqarCardSize: WaqarWidgetCard.Size? {
+        switch self {
+        case .systemSmall: return .small
+        case .systemMedium: return .medium
+        case .systemLarge, .systemExtraLarge: return .large
+        default: return nil
+        }
     }
 }
 
@@ -225,16 +264,21 @@ private struct WaqarStyledRow: Identifiable {
     }
 }
 
-private struct WaqarStyledLayout: View {
+struct WaqarStyledLayout: View {
     let card: WaqarWidgetCard
     let record: WaqarWidgetStyleRecord
     let facts: WaqarWidgetFacts
+    var extras = WaqarStyledExtras()
     let ink: WaqarStyledInk
-    @Environment(\.waqarStyledTap) private var tap
+    @Environment(\.waqarStyledTap) var tap
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    var family: WidgetFamily { shownFamily ?? widgetFamily }
 
-    private var style: WaqarWidgetStyle { record.style }
-    private func on(_ part: String) -> Bool { record.isOn(part, in: card) }
-    private func label(_ part: String) -> String { card.part(part)?.label ?? "" }
+    var style: WaqarWidgetStyle { record.style }
+    func on(_ part: String) -> Bool { record.isOn(part, in: card) }
+    func label(_ part: String) -> String { card.part(part)?.label ?? "" }
 
     var body: some View {
         Group {
@@ -246,7 +290,8 @@ private struct WaqarStyledLayout: View {
             case "list": list
             case "tidy": tidy
             case "count": count
-            default: summary
+            case "summary": summary
+            default: more
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -254,19 +299,19 @@ private struct WaqarStyledLayout: View {
 
     // MARK: Pieces
 
-    private func text(_ value: String, _ font: Font, _ color: Color? = nil, shadow: Bool? = nil) -> some View {
+    func text(_ value: String, _ font: Font, _ color: Color? = nil, shadow: Bool? = nil) -> some View {
         Text(value)
             .font(font)
             .foregroundStyle(color ?? ink.t)
             .shadow(color: (shadow ?? ink.shadow) ? ink.shadowColor : .clear, radius: ink.darkText ? 1 : 1.5, y: 1)
     }
 
-    private func clock(_ date: Date) -> String? {
+    func clock(_ date: Date) -> String? {
         facts.zone.map { WaqarWidgetNumbers.time(date, zone: $0, clock: style.h24, digits: style.dig) }
     }
 
     /// The system's live countdown, in the chosen digits.
-    private func countdown(_ to: Date, _ size: CGFloat, _ color: Color? = nil, alignment: TextAlignment = .leading) -> some View {
+    func countdown(_ to: Date, _ size: CGFloat, _ color: Color? = nil, alignment: TextAlignment = .leading) -> some View {
         Text(to, style: .timer)
             .font(ink.body(size, bold: true))
             .monospacedDigit()
@@ -279,14 +324,14 @@ private struct WaqarStyledLayout: View {
                                                                                              appLocale: WaqarArabic.locale.identifier)))
     }
 
-    private var hijri: String? {
+    var hijri: String? {
         guard let zone = facts.zone else { return nil }
         let date = WidgetHijriDate(date: facts.entry.date, zone: zone, offset: facts.snapshot?.hijriDayOffset ?? 0)
         return date.day + " " + date.month
     }
 
     /// The title on the reading side; the Hijri date and the city across from it.
-    private func header(_ title: String) -> some View {
+    func header(_ title: String) -> some View {
         HStack(spacing: 6) {
             if on("title") {
                 text(title, ink.heading(11.5)).lineLimit(1).minimumScaleFactor(0.7).modifier(WaqarStyledPart(id: "title", label: label("title")))
@@ -306,7 +351,7 @@ private struct WaqarStyledLayout: View {
         }
     }
 
-    private var empty: some View {
+    var empty: some View {
         VStack(alignment: .leading, spacing: 2) {
             Spacer(minLength: 0)
             text(tr("المواقيت غير محدّثة"), ink.heading(13))
@@ -317,7 +362,7 @@ private struct WaqarStyledLayout: View {
     }
 
     /// Small rounded label: filled, outlined, or words only.
-    private func pill<V: View>(_ content: V) -> some View {
+    func pill<V: View>(_ content: V) -> some View {
         let shape = Capsule()
         return content
             .padding(.horizontal, style.parts == .none ? 0 : 8 * ink.k)
@@ -360,8 +405,11 @@ private struct WaqarStyledLayout: View {
             }
     }
 
+    /// A box of the other widgets (SPEC `.cell`): filled, outlined or bare, in «الزوايا».
+    func cell<V: View>(_ content: V) -> some View { box(content) }
+
     /// The time bar from the last prayer to the coming one, filling from the reading side.
-    private func bar(_ fraction: Double) -> some View {
+    func bar(_ fraction: Double) -> some View {
         let f = min(1, max(0, fraction))
         return Capsule()
             .fill(style.parts == .fill ? ink.ln : Color.clear)
@@ -378,7 +426,7 @@ private struct WaqarStyledLayout: View {
     }
 
     /// An accent button (SPEC `.go`).
-    private func go(_ title: String) -> some View {
+    func go(_ title: String) -> some View {
         let shape = Capsule()
         return text(title, ink.heading(10.5), style.parts == .fill ? ink.goT : ink.acc, shadow: style.parts == .fill ? false : nil)
             .padding(.horizontal, style.parts == .none ? 0 : 11 * ink.k)
@@ -388,11 +436,11 @@ private struct WaqarStyledLayout: View {
     }
 
     /// Opens `url` in a real widget; in the editor a tap hides the part instead.
-    @ViewBuilder private func linked<V: View>(_ url: URL, _ content: V) -> some View {
+    @ViewBuilder func linked<V: View>(_ url: URL, _ content: V) -> some View {
         if tap == nil { Link(destination: url) { content } } else { content }
     }
 
-    private var fraction: Double {
+    var fraction: Double {
         guard let next = facts.next, let previous = facts.previous, previous.time < next.time else { return 0 }
         return facts.entry.date.timeIntervalSince(previous.time) / next.time.timeIntervalSince(previous.time)
     }

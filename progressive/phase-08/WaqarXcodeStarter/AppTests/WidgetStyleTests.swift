@@ -167,14 +167,100 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(empty, R(), "a bad look reads as the defaults")
     }
 
-    func testOnlyThePrayerWidgetsAreStyledInPhaseOne() throws {
+    func testEveryWidgetIsStyledInPhaseTwo() throws {
+        XCTAssertTrue(WaqarWidgetCatalog.cards.allSatisfy(\.styled), "phase 2: all twenty-one follow a saved look")
         try withDefaults { defaults in
             let khatma = try card("khatma")
-            XCTAssertFalse(khatma.styled)
+            XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: khatma.kind, in: defaults), "nothing saved: today's drawing")
             var record = R.standard(for: khatma)
             record.style.font = .kufi
-            WaqarWidgetStyles.save(record, for: khatma, to: defaults)
-            XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: khatma.kind, in: defaults), "phase 2 keeps today's look")
+            XCTAssertTrue(WaqarWidgetStyles.save(record, for: khatma, to: defaults))
+            let found = try XCTUnwrap(WaqarWidgetStyles.styledRecord(kind: khatma.kind, in: defaults))
+            XCTAssertEqual(found.0.id, "khatma")
+            XCTAssertEqual(found.1.style.font, .kufi)
+        }
+    }
+
+    func testNothingSavedDrawsThePhaseTwoWidgetsAsTodayInEverySize() throws {
+        let ids = ["resume", "khatma", "verse", "wird", "adhkar", "acount", "acountm", "dua", "listen", "listens",
+                   "hijri", "qibla", "panel"]
+        try withDefaults { defaults in
+            for id in ids {
+                let card = try card(id)
+                for size: WaqarWidgetCard.Size? in [nil, .small, .medium, .large] {
+                    XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: card.kind, size: size, in: defaults), "\(id) \(String(describing: size))")
+                }
+            }
+            // A look saved for another widget leaves these as they are.
+            let times = try card("times")
+            XCTAssertTrue(WaqarWidgetStyles.save(R.standard(for: times), for: times, to: defaults))
+            for id in ids {
+                XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: try card(id).kind, size: try card(id).size, in: defaults), id)
+            }
+        }
+    }
+
+    func testEachSizeOfTheCounterAndTheListeningKeepsItsOwnLook() throws {
+        let acount = try card("acount"), acountm = try card("acountm")
+        let listen = try card("listen"), listens = try card("listens")
+        XCTAssertEqual(acount.storeKey, "waqar.widget.adhkarCounter|large")
+        XCTAssertEqual(acountm.storeKey, "waqar.widget.adhkarCounter|medium")
+        XCTAssertEqual(listen.storeKey, "waqar.widget.listening|large")
+        XCTAssertEqual(listens.storeKey, "waqar.widget.listening|small")
+        XCTAssertEqual(try card("khatma").storeKey, "waqar.widget.khatma", "one card: keyed by its kind, as phase 1 saved it")
+        XCTAssertEqual(Set(WaqarWidgetCatalog.cards.map(\.storeKey)).count, 21)
+
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .large)?.id, "acount")
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .medium)?.id, "acountm")
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: listen.kind, size: .large)?.id, "listen")
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: listen.kind, size: .small)?.id, "listens")
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: "waqar.widget.dailyDua", size: .medium)?.id, "dua",
+                       "a medium «دعاء اليوم» takes its card's look")
+        XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: "waqar.widget.fromWaqar", size: .medium)?.id, "panel")
+        XCTAssertNil(WaqarWidgetCatalog.styledCard(kind: "waqar.widget.lockPrayer", size: .small), "the Lock Screen is not on the page")
+
+        try withDefaults { defaults in
+            var medium = R.standard(for: acountm)
+            medium.style.font = .plex
+            medium.content["text"] = false
+            XCTAssertTrue(WaqarWidgetStyles.save(medium, for: acountm, to: defaults))
+            XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .large, in: defaults), "the large one stays as today")
+            let found = try XCTUnwrap(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .medium, in: defaults))
+            XCTAssertEqual(found.0.id, "acountm")
+            XCTAssertFalse(found.1.isOn("text", in: acountm))
+
+            var large = R.standard(for: acount)
+            large.style.font = .kufi
+            XCTAssertTrue(WaqarWidgetStyles.save(large, for: acount, to: defaults))
+            XCTAssertEqual(try XCTUnwrap(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .large, in: defaults)).1.style.font, .kufi)
+            XCTAssertEqual(try XCTUnwrap(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .medium, in: defaults)).1.style.font, .plex)
+
+            XCTAssertTrue(WaqarWidgetStyles.save(R.standard(for: listens), for: listens, to: defaults))
+            XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: listen.kind, size: .large, in: defaults))
+            XCTAssertNotNil(WaqarWidgetStyles.styledRecord(kind: listen.kind, size: .small, in: defaults))
+
+            XCTAssertTrue(WaqarWidgetStyles.remove(kind: acountm.storeKey, from: defaults))
+            XCTAssertNil(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .medium, in: defaults))
+            XCTAssertNotNil(WaqarWidgetStyles.styledRecord(kind: acount.kind, size: .large, in: defaults))
+        }
+    }
+
+    func testQiblaBearingIsKeptInWholeDegrees() throws {
+        try withDefaults { defaults in
+            XCTAssertNil(WaqarWidgetQibla.load(from: defaults))
+            XCTAssertTrue(WaqarWidgetQibla.save(244.6, to: defaults))
+            XCTAssertEqual(WaqarWidgetQibla.load(from: defaults), 245)
+            XCTAssertFalse(WaqarWidgetQibla.save(245.2, to: defaults), "the same degree does not redraw the widget")
+            XCTAssertTrue(WaqarWidgetQibla.save(359.7, to: defaults))
+            XCTAssertEqual(WaqarWidgetQibla.load(from: defaults), 0, "360 is north")
+            XCTAssertTrue(WaqarWidgetQibla.save(-90, to: defaults))
+            XCTAssertEqual(WaqarWidgetQibla.load(from: defaults), 270)
+            XCTAssertTrue(WaqarWidgetQibla.save(nil, to: defaults))
+            XCTAssertNil(WaqarWidgetQibla.load(from: defaults), "no place: no direction")
+            XCTAssertFalse(WaqarWidgetQibla.save(.nan, to: defaults))
+            defaults.set(400.0, forKey: WaqarWidgetQibla.key)
+            XCTAssertNil(WaqarWidgetQibla.load(from: defaults), "a bad value reads as none")
+            XCTAssertFalse(WaqarWidgetQibla.save(10, to: nil))
         }
     }
 
@@ -188,7 +274,7 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(counts, [8, 4, 4, 2, 3])
         XCTAssertEqual(WaqarWidgetCard.Category.allCases.map(\.heading),
                        ["الصلاة", "القرآن", "الأذكار والدعاء", "الاستماع", "التقويم والقبلة"])
-        XCTAssertEqual(cards.filter(\.styled).map(\.id), ["next", "ring", "approved", "times", "list", "tidy", "count", "summary"])
+        XCTAssertEqual(cards.filter(\.styled).count, 21)
         XCTAssertEqual(WaqarWidgetCatalog.kindsWithSizes, ["waqar.widget.adhkarCounter", "waqar.widget.listening"])
         for card in cards {
             XCTAssertEqual(Set(card.parts.map(\.id)).count, card.parts.count, "\(card.id): unique parts")
@@ -299,6 +385,122 @@ final class WidgetStyleTests: XCTestCase {
             for part in ["bar", "btn", "dhikr"] { record.content[part] = false }
         }
         XCTAssertFalse(bare.contains(.acc))
+    }
+
+    // MARK: Phase 2: the other thirteen (SPEC-ALL §4.8 as iOS draws them)
+
+    func testResumeWidget() throws {
+        XCTAssertEqual(try controls("resume"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertFalse(try controls("resume") { $0.content["page"] = false }.contains(.dig))
+        let bare = try controls("resume") { $0.content["bar"] = false; $0.content["btn"] = false }
+        XCTAssertFalse(bare.contains(.acc))
+        XCTAssertFalse(bare.contains(.parts))
+        XCTAssertFalse(try controls("resume").contains(.h24), "no clock time")
+    }
+
+    func testKhatmaWidget() throws {
+        XCTAssertEqual(try controls("khatma"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        let noJuz = try controls("khatma") { $0.content["juz"] = false }
+        XCTAssertFalse(noJuz.contains(.acc), "the juz dots are drawn in the accent")
+        XCTAssertFalse(noJuz.contains(.parts))
+        XCTAssertFalse(try controls("khatma") { $0.content["pct"] = false; $0.content["left"] = false }.contains(.dig))
+    }
+
+    func testVerseWidget() throws {
+        let card = try card("verse")
+        XCTAssertFalse(R.standard(for: card).isOn("share", in: card), "the share button is off by default")
+        XCTAssertEqual(try controls("verse"), [.bg, .op, .txt, .tsh, .font, .size, .dig])
+        let shared = try controls("verse") { $0.content["share"] = true }
+        XCTAssertTrue(shared.isSuperset(of: [.acc, .parts]))
+        XCTAssertFalse(try controls("verse") { $0.content["ref"] = false }.contains(.dig))
+    }
+
+    func testWirdWidget() throws {
+        XCTAssertEqual(try controls("wird"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts, .radius])
+        XCTAssertFalse(try controls("wird") { $0.style.parts = .none }.contains(.radius))
+        let noAdhkar = try controls("wird") { $0.content["adhkar"] = false }
+        XCTAssertFalse(noAdhkar.contains(.acc), "«ابدأ» lives in the adhkar box")
+        let card = try card("wird")
+        var record = R.standard(for: card)
+        record.content["adhkar"] = false
+        XCTAssertFalse(record.isOn("btn", in: card))
+        XCTAssertFalse(WaqarWidgetRelevance.tiles(card, record).contains { $0.id == "btn" })
+        let empty = try controls("wird") { $0.content["quran"] = false; $0.content["adhkar"] = false; $0.content["date"] = false }
+        XCTAssertFalse(empty.contains(.parts))
+        XCTAssertFalse(empty.contains(.radius))
+        XCTAssertFalse(empty.contains(.dig))
+    }
+
+    func testAdhkarWidget() throws {
+        XCTAssertEqual(try controls("adhkar"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        XCTAssertEqual(try controls("adhkar") { $0.content["btn"] = false }, [.bg, .op, .txt, .tsh, .font, .size])
+    }
+
+    func testAdhkarCounterWidgets() throws {
+        XCTAssertEqual(try controls("acount"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        let noCircle = try controls("acount") { $0.content["count"] = false }
+        XCTAssertFalse(noCircle.contains(.acc))
+        XCTAssertTrue(noCircle.contains(.parts), "the arrows still follow «الأشكال»")
+        XCTAssertFalse(try controls("acount") { $0.content["count"] = false; $0.content["arrows"] = false }.contains(.parts))
+        let card = try card("acount")
+        var record = R.standard(for: card)
+        record.content["count"] = false
+        XCTAssertFalse(record.isOn("goal", in: card), "the goal lives in the circle")
+
+        XCTAssertEqual(try controls("acountm"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        let medium = try controls("acountm") { $0.content["count"] = false; $0.content["step"] = false }
+        XCTAssertEqual(medium, [.bg, .op, .txt, .tsh, .font, .size])
+    }
+
+    func testDuaWidget() throws {
+        XCTAssertEqual(try controls("dua"), [.bg, .op, .txt, .tsh, .font, .size], "words only")
+    }
+
+    func testListeningWidgets() throws {
+        XCTAssertEqual(try controls("listen"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts, .radius])
+        XCTAssertFalse(try controls("listen") { $0.content["times"] = false }.contains(.dig))
+        XCTAssertFalse(try controls("listen") { $0.content["fav"] = false }.contains(.radius), "the favourites are the only boxes")
+        let quiet = try controls("listen") { for part in ["bar", "controls", "fav"] { $0.content[part] = false } }
+        XCTAssertFalse(quiet.contains(.acc))
+        XCTAssertFalse(quiet.contains(.parts))
+
+        XCTAssertEqual(try controls("listens"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        XCTAssertEqual(try controls("listens") { $0.content["play"] = false; $0.content["bar"] = false },
+                       [.bg, .op, .txt, .tsh, .font, .size])
+    }
+
+    func testHijriWidget() throws {
+        XCTAssertEqual(try controls("hijri"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        let noBand = try controls("hijri") { $0.content["band"] = false }
+        XCTAssertFalse(noBand.contains(.acc))
+        XCTAssertTrue(noBand.contains(.parts), "the occasion's pill")
+        XCTAssertTrue(noBand.contains(.dig))
+        let words = try controls("hijri") { for part in ["band", "day", "greg", "occ"] { $0.content[part] = false } }
+        XCTAssertEqual(words, [.bg, .op, .txt, .tsh, .font, .size])
+    }
+
+    func testQiblaWidget() throws {
+        XCTAssertEqual(try controls("qibla"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        XCTAssertEqual(try controls("qibla") { $0.content["compass"] = false }, [.bg, .op, .txt, .tsh, .font, .size])
+    }
+
+    func testPanelWidget() throws {
+        XCTAssertEqual(try controls("panel"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        let noButton = try controls("panel") { $0.content["btn"] = false }
+        XCTAssertTrue(noButton.contains(.acc), "the logo is in the accent")
+        XCTAssertFalse(noButton.contains(.parts))
+        XCTAssertFalse(try controls("panel") { $0.content["btn"] = false; $0.content["logo"] = false }.contains(.acc))
+    }
+
+    func testNoPhaseTwoWidgetShowsClockOrMarkerControls() {
+        for id in ["resume", "khatma", "verse", "wird", "adhkar", "acount", "acountm", "dua", "listen", "listens", "hijri", "qibla", "panel"] {
+            guard let card = WaqarWidgetCatalog.card(id) else { return XCTFail(id) }
+            let shown = WaqarWidgetRelevance.controls(card, .standard(for: card))
+            XCTAssertFalse(shown.contains(.h24), "\(id): no prayer time shown")
+            XCTAssertFalse(shown.contains(.mk), "\(id): no coming prayer to mark")
+            XCTAssertFalse(shown.contains(.mks), id)
+            XCTAssertFalse(shown.contains(.cg), "\(id): «تدرّج وقت كل صلاة» is for the prayer boxes")
+        }
     }
 
     func testGroundControlsFollowTheBackground() throws {
