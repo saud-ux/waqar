@@ -412,16 +412,11 @@ struct WaqarWidgetEditorScreen: View {
                    id: "radius") { record, value in record.style.radius = value }
                 .transition(cardTransition)
         }
-        if shown.contains(.border) {
-            WaqarEditorCard {
-                Toggle(isOn: Binding(get: { model.style.border }, set: { on in model.edit { $0.style.border = on } })) {
-                    Text(tr("إطار رفيع")).font(.system(size: 13.5))
-                }
-                .tint(T.forest)
-                .padding(.vertical, 3)
-                .accessibilityIdentifier("widgets.editor.border")
-            }
-            .transition(cardTransition)
+        if shown.contains(.bw) {
+            slider(tr("سمك الإطار"), .borderWidth, value: style.bw, range: S.borderWidthRange, standard: S.base.bw, percent: false,
+                   label: style.bw > 0 ? "\(style.bw)" : tr("بدون"),
+                   id: "bw") { record, value in record.style.bw = value }
+                .transition(cardTransition)
         }
     }
 
@@ -630,9 +625,10 @@ struct WaqarWidgetEditorScreen: View {
     }
 
     private func slider(_ title: String, _ icon: WaqarSliderIcon, value: Int, range: ClosedRange<Int>, standard: Int,
-                        percent: Bool, id: String, apply: @escaping (inout WaqarWidgetStyleRecord, Int) -> Void) -> some View {
+                        percent: Bool, label: String? = nil, id: String,
+                        apply: @escaping (inout WaqarWidgetStyleRecord, Int) -> Void) -> some View {
         WaqarEditorSlider(title: title, icon: icon, value: value, range: range, standard: standard,
-                          shown: percent ? "\(value)%" : "\(value)", identifier: "widgets.editor.\(id)",
+                          shown: label ?? (percent ? "\(value)%" : "\(value)"), identifier: "widgets.editor.\(id)",
                           onLive: { next in model.live { apply(&$0, next) } },
                           onEnd: { model.endLive() },
                           onReset: { withAnimation(ease) { model.edit { apply(&$0, standard) } } })

@@ -24,7 +24,8 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(s.op, 92)
         XCTAssertEqual(s.solid, "#234F40")
         XCTAssertEqual(s.radius, 24)
-        XCTAssertFalse(s.border)
+        XCTAssertEqual(s.bw, 0, "no line along the edge, as today")
+        XCTAssertFalse(s.drawsBorder)
         XCTAssertEqual(s.acc, "#D7C49E")
         XCTAssertEqual(s.txt, .auto)
         XCTAssertEqual(s.font, .waqar)
@@ -46,7 +47,7 @@ final class WidgetStyleTests: XCTestCase {
         s.op = 40
         s.solid = "#10161F"
         s.radius = 12
-        s.border = true
+        s.bw = 3
         s.acc = "#7FB8F0"
         s.txt = .d
         s.font = .kufi
@@ -63,6 +64,30 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(R.self, from: data), record)
         let text = String(decoding: try JSONEncoder().encode(S()), as: UTF8.self)
         XCTAssertTrue(text.contains("\"h24\":\"12\""), "the clock is stored as the design's \"12\" / \"24\"")
+        XCTAssertTrue(text.contains("\"bw\":0"), "«سمك الإطار» is stored as bw")
+        XCTAssertFalse(text.contains("\"border\""), "the old «إطار رفيع» key is no longer written")
+        var thick = S()
+        thick.bw = 5
+        let written = String(decoding: try JSONEncoder().encode(thick), as: UTF8.self)
+        XCTAssertTrue(written.contains("\"bw\":5"))
+        XCTAssertEqual(try JSONDecoder().decode(S.self, from: Data(written.utf8)).bw, 5)
+    }
+
+    func testOldThinBorderReadsAsOnePoint() throws {
+        func bw(_ json: String) throws -> Int { try JSONDecoder().decode(S.self, from: Data(json.utf8)).bw }
+        XCTAssertEqual(try bw(#"{"border":true}"#), 1, "an old look with «إطار رفيع» on draws a 1 pt line")
+        XCTAssertEqual(try bw(#"{"border":false}"#), 0)
+        XCTAssertEqual(try bw(#"{}"#), 0)
+        XCTAssertEqual(try bw(#"{"border":true,"bw":4}"#), 4, "bw wins when both are there")
+        XCTAssertEqual(try bw(#"{"border":true,"bw":0}"#), 0)
+        XCTAssertEqual(try bw(#"{"bw":9}"#), 6, "clamped")
+        XCTAssertEqual(try bw(#"{"bw":-2}"#), 0, "clamped")
+        XCTAssertEqual(try bw(#"{"bw":"wide"}"#), 0, "a bad value reads as none")
+        XCTAssertEqual(try bw(#"{"border":true,"bw":"wide"}"#), 1)
+        let upgraded = try JSONDecoder().decode(S.self, from: Data(#"{"border":true}"#.utf8))
+        let text = String(decoding: try JSONEncoder().encode(upgraded), as: UTF8.self)
+        XCTAssertTrue(text.contains("\"bw\":1"))
+        XCTAssertFalse(text.contains("\"border\""))
     }
 
     func testBadValuesReadAsTheirDefaults() throws {
@@ -72,7 +97,7 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(s.op, 100, "clamped")
         XCTAssertEqual(s.solid, "#234F40")
         XCTAssertEqual(s.radius, 6, "clamped")
-        XCTAssertFalse(s.border)
+        XCTAssertEqual(s.bw, 0, "the old «إطار رفيع» key with a bad value reads as none")
         XCTAssertEqual(s.acc, "#D7C49E")
         XCTAssertEqual(s.font, .waqar)
         XCTAssertEqual(s.size, 85, "clamped")
@@ -85,16 +110,16 @@ final class WidgetStyleTests: XCTestCase {
         var s = S()
         s.choose(background: .clear)
         XCTAssertEqual(s.parts, .none, "clear has text only")
-        XCTAssertTrue(s.borderAllowed)
         s.op = 5
         s.choose(background: .solid)
         XCTAssertEqual(s.parts, .fill)
         XCTAssertEqual(s.op, 60, "some ground comes back")
-        XCTAssertFalse(s.borderAllowed)
-        s.border = true
         XCTAssertFalse(s.drawsBorder)
-        s.op = 30
+        s.bw = 2
+        XCTAssertTrue(s.drawsBorder, "«سمك الإطار» draws on every ground")
+        s.choose(background: .sky)
         XCTAssertTrue(s.drawsBorder)
+        XCTAssertEqual(s.bw, 2, "changing the ground keeps the line")
     }
 
     func testTextColourFollowsTheGround() {
@@ -311,13 +336,17 @@ final class WidgetStyleTests: XCTestCase {
             let shown = WaqarWidgetRelevance.controls(card, .standard(for: card))
             XCTAssertTrue(shown.isSuperset(of: [.bg, .op, .txt, .tsh, .font, .size]), card.id)
             XCTAssertFalse(shown.contains(.solid), "\(card.id): «لون الخلفية» only with «لون»")
-            XCTAssertFalse(shown.contains(.border), "\(card.id): «إطار رفيع» only on a faint ground")
+            XCTAssertTrue(shown.contains(.bw), "\(card.id): «سمك الإطار» on every widget")
+            let lined = WaqarWidgetRelevance.controls(card, { var r = R.standard(for: card); r.style.bw = 1; return r }())
+            // On iOS the line follows the system's corners, so it does not bring «الزوايا» by itself.
+            XCTAssertEqual(lined.contains(.radius), shown.contains(.radius), "\(card.id): «الزوايا» is not about the line")
+            XCTAssertTrue(lined.contains(.bw))
         }
     }
 
     func testTimesWidget() throws {
         let shown = try controls("times")
-        XCTAssertEqual(shown, [.bg, .op, .txt, .tsh, .font, .size, .dig, .h24, .parts, .radius, .mk, .mks, .cg],
+        XCTAssertEqual(shown, [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .h24, .parts, .radius, .mk, .mks, .cg],
                        "the design's relevance for «مواقيت الصلاة»: no accent")
         XCTAssertFalse(try controls("times") { $0.style.parts = .line }.contains(.cg), "cell colour only when filled")
         let none = try controls("times") { $0.style.parts = .none }
@@ -390,7 +419,7 @@ final class WidgetStyleTests: XCTestCase {
     // MARK: Phase 2: the other thirteen (SPEC-ALL §4.8 as iOS draws them)
 
     func testResumeWidget() throws {
-        XCTAssertEqual(try controls("resume"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertEqual(try controls("resume"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts])
         XCTAssertFalse(try controls("resume") { $0.content["page"] = false }.contains(.dig))
         let bare = try controls("resume") { $0.content["bar"] = false; $0.content["btn"] = false }
         XCTAssertFalse(bare.contains(.acc))
@@ -399,7 +428,7 @@ final class WidgetStyleTests: XCTestCase {
     }
 
     func testKhatmaWidget() throws {
-        XCTAssertEqual(try controls("khatma"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertEqual(try controls("khatma"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts])
         let noJuz = try controls("khatma") { $0.content["juz"] = false }
         XCTAssertFalse(noJuz.contains(.acc), "the juz dots are drawn in the accent")
         XCTAssertFalse(noJuz.contains(.parts))
@@ -409,14 +438,14 @@ final class WidgetStyleTests: XCTestCase {
     func testVerseWidget() throws {
         let card = try card("verse")
         XCTAssertFalse(R.standard(for: card).isOn("share", in: card), "the share button is off by default")
-        XCTAssertEqual(try controls("verse"), [.bg, .op, .txt, .tsh, .font, .size, .dig])
+        XCTAssertEqual(try controls("verse"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig])
         let shared = try controls("verse") { $0.content["share"] = true }
         XCTAssertTrue(shared.isSuperset(of: [.acc, .parts]))
         XCTAssertFalse(try controls("verse") { $0.content["ref"] = false }.contains(.dig))
     }
 
     func testWirdWidget() throws {
-        XCTAssertEqual(try controls("wird"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts, .radius])
+        XCTAssertEqual(try controls("wird"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts, .radius])
         XCTAssertFalse(try controls("wird") { $0.style.parts = .none }.contains(.radius))
         let noAdhkar = try controls("wird") { $0.content["adhkar"] = false }
         XCTAssertFalse(noAdhkar.contains(.acc), "«ابدأ» lives in the adhkar box")
@@ -432,12 +461,12 @@ final class WidgetStyleTests: XCTestCase {
     }
 
     func testAdhkarWidget() throws {
-        XCTAssertEqual(try controls("adhkar"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
-        XCTAssertEqual(try controls("adhkar") { $0.content["btn"] = false }, [.bg, .op, .txt, .tsh, .font, .size])
+        XCTAssertEqual(try controls("adhkar"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .acc, .parts])
+        XCTAssertEqual(try controls("adhkar") { $0.content["btn"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testAdhkarCounterWidgets() throws {
-        XCTAssertEqual(try controls("acount"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertEqual(try controls("acount"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts])
         let noCircle = try controls("acount") { $0.content["count"] = false }
         XCTAssertFalse(noCircle.contains(.acc))
         XCTAssertTrue(noCircle.contains(.parts), "the arrows still follow «الأشكال»")
@@ -447,45 +476,45 @@ final class WidgetStyleTests: XCTestCase {
         record.content["count"] = false
         XCTAssertFalse(record.isOn("goal", in: card), "the goal lives in the circle")
 
-        XCTAssertEqual(try controls("acountm"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertEqual(try controls("acountm"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts])
         let medium = try controls("acountm") { $0.content["count"] = false; $0.content["step"] = false }
-        XCTAssertEqual(medium, [.bg, .op, .txt, .tsh, .font, .size])
+        XCTAssertEqual(medium, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testDuaWidget() throws {
-        XCTAssertEqual(try controls("dua"), [.bg, .op, .txt, .tsh, .font, .size], "words only")
+        XCTAssertEqual(try controls("dua"), [.bg, .op, .txt, .tsh, .font, .size, .bw], "words only")
     }
 
     func testListeningWidgets() throws {
-        XCTAssertEqual(try controls("listen"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts, .radius])
+        XCTAssertEqual(try controls("listen"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts, .radius])
         XCTAssertFalse(try controls("listen") { $0.content["times"] = false }.contains(.dig))
         XCTAssertFalse(try controls("listen") { $0.content["fav"] = false }.contains(.radius), "the favourites are the only boxes")
         let quiet = try controls("listen") { for part in ["bar", "controls", "fav"] { $0.content[part] = false } }
         XCTAssertFalse(quiet.contains(.acc))
         XCTAssertFalse(quiet.contains(.parts))
 
-        XCTAssertEqual(try controls("listens"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        XCTAssertEqual(try controls("listens"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .acc, .parts])
         XCTAssertEqual(try controls("listens") { $0.content["play"] = false; $0.content["bar"] = false },
-                       [.bg, .op, .txt, .tsh, .font, .size])
+                       [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testHijriWidget() throws {
-        XCTAssertEqual(try controls("hijri"), [.bg, .op, .txt, .tsh, .font, .size, .dig, .acc, .parts])
+        XCTAssertEqual(try controls("hijri"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig, .acc, .parts])
         let noBand = try controls("hijri") { $0.content["band"] = false }
         XCTAssertFalse(noBand.contains(.acc))
         XCTAssertTrue(noBand.contains(.parts), "the occasion's pill")
         XCTAssertTrue(noBand.contains(.dig))
         let words = try controls("hijri") { for part in ["band", "day", "greg", "occ"] { $0.content[part] = false } }
-        XCTAssertEqual(words, [.bg, .op, .txt, .tsh, .font, .size])
+        XCTAssertEqual(words, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testQiblaWidget() throws {
-        XCTAssertEqual(try controls("qibla"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
-        XCTAssertEqual(try controls("qibla") { $0.content["compass"] = false }, [.bg, .op, .txt, .tsh, .font, .size])
+        XCTAssertEqual(try controls("qibla"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .acc, .parts])
+        XCTAssertEqual(try controls("qibla") { $0.content["compass"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testPanelWidget() throws {
-        XCTAssertEqual(try controls("panel"), [.bg, .op, .txt, .tsh, .font, .size, .acc, .parts])
+        XCTAssertEqual(try controls("panel"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .acc, .parts])
         let noButton = try controls("panel") { $0.content["btn"] = false }
         XCTAssertTrue(noButton.contains(.acc), "the logo is in the accent")
         XCTAssertFalse(noButton.contains(.parts))
@@ -507,10 +536,15 @@ final class WidgetStyleTests: XCTestCase {
         let solid = try controls("times") { $0.style.choose(background: .solid) }
         XCTAssertTrue(solid.contains(.solid))
         let faint = try controls("times") { $0.style.op = 20 }
-        XCTAssertTrue(faint.contains(.border))
+        XCTAssertTrue(faint.contains(.bw))
         let clear = try controls("times") { $0.style.choose(background: .clear) }
         XCTAssertFalse(clear.contains(.op))
-        XCTAssertTrue(clear.contains(.border))
+        XCTAssertTrue(clear.contains(.bw), "«سمك الإطار» with every background")
+        XCTAssertTrue(solid.contains(.bw))
+        let words = try controls("dua")
+        XCTAssertFalse(words.contains(.radius))
+        XCTAssertFalse(try controls("dua") { $0.style.bw = 3 }.contains(.radius), "on iOS the line follows the system's corners")
+        XCTAssertFalse(try controls("dua") { $0.style.bw = 0 }.contains(.radius))
         XCTAssertEqual(WaqarWidgetRelevance.iOSBackgrounds, [.sky, .solid], "iOS: transparency comes from the phone")
     }
 

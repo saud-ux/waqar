@@ -154,7 +154,9 @@ struct WaqarStyledInk {
 
 /// The widget's ground: «سما الوقت» is the sky of the coming prayer (as «الصلاة القادمة» draws it), «لون» a colour,
 /// both at «قوة الخلفية»; «شفافة» draws nothing (iOS shows its own plate), «ظل خفيف» and «زجاج» a tint (iOS cannot blur
-/// the wallpaper). «إطار رفيع» is a thin line along the widget's own corners.
+/// the wallpaper). «سمك الإطار» (bw > 0) is a line of bw pt along the widget's edge, in the text colour at 70%: it
+/// follows the system's own corners (ContainerRelativeShape), sits inside the edge so nothing clips it, and is the
+/// top layer of the ground (the content sits inside the widget's margins, clear of it).
 struct WaqarStyledBackground: View {
     let style: WaqarWidgetStyle
     let facts: WaqarWidgetFacts
@@ -182,7 +184,7 @@ struct WaqarStyledBackground: View {
                 waqarStyledHex(style.solid).opacity(o)
             }
             if style.drawsBorder {
-                ContainerRelativeShape().strokeBorder(ink.ln, lineWidth: 1)
+                ContainerRelativeShape().strokeBorder(ink.t.opacity(0.7), lineWidth: CGFloat(style.bw))
             }
         }
         .accessibilityHidden(true)

@@ -228,7 +228,7 @@ struct WaqarIconOption<Chip: View>: View {
 
 /// The icon inside a drag bar, following the bar's position `v` (0 … 1, SPEC §5.5).
 enum WaqarSliderIcon {
-    case radius, opacity, size
+    case radius, opacity, size, borderWidth
 
     @ViewBuilder func view(_ v: Double) -> some View {
         switch self {
@@ -243,6 +243,9 @@ enum WaqarSliderIcon {
         case .size:
             Text("أ").font(WaqarBrandFont.numbers(size: 14 + v * 11, relativeTo: .body, weight: .bold, fallback: .system(size: 14 + v * 11, weight: .bold)))
                 .frame(width: 26, height: 26)
+        case .borderWidth:
+            // «سمك الإطار» (the design's `.ico.bw`): a rounded square whose line grows with the value.
+            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(lineWidth: 1 + v * 5).frame(width: 22, height: 22)
         }
     }
 }

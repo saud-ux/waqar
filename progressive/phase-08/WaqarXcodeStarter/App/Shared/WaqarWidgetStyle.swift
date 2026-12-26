@@ -24,7 +24,8 @@ struct WaqarWidgetStyle: Codable, Equatable {
     var op: Int = 92
     var solid: String = "#234F40"
     var radius: Int = 24
-    var border: Bool = false
+    /// «سمك الإطار»: the width in points of the line along the widget's edge, 0 (none) … 6.
+    var bw: Int = 0
     var acc: String = "#D7C49E"
     var txt: TextColor = .auto
     var font: Typeface = .waqar
@@ -45,6 +46,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
     static let opRange = 0...100
     static let radiusRange = 6...34
     static let sizeRange = 85...118
+    static let borderWidthRange = 0...6
 
     static let solidSwatches = ["#234F40", "#10161F", "#2B3F63", "#D7C49E", "#F8F6EF", "#6B3A3A"]
     static let accentSwatches = ["#D7C49E", "#8FD3A8", "#7FB8F0", "#F2A7B8", "#F5C451", "#FFFFFF", "#234F40"]
@@ -52,7 +54,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
 
     init() {}
 
-    private enum Key: String, CodingKey { case bg, op, solid, radius, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
+    private enum Key: String, CodingKey { case bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -73,7 +75,10 @@ struct WaqarWidgetStyle: Codable, Equatable {
         op = number(.op, Self.opRange, base.op)
         solid = colour(.solid, base.solid)
         radius = number(.radius, Self.radiusRange, base.radius)
-        border = (try? c.decodeIfPresent(Bool.self, forKey: .border)).flatMap { $0 } ?? base.border
+        // Before «سمك الإطار» (2026-12-26) the look saved `"border": true` for «إطار رفيع»: it reads as 1 pt. Only
+        // `bw` is written from now on.
+        let oldBorder = (try? c.decodeIfPresent(Bool.self, forKey: .border)).flatMap { $0 } ?? false
+        bw = number(.bw, Self.borderWidthRange, oldBorder ? 1 : base.bw)
         acc = colour(.acc, base.acc)
         txt = pick(.txt, base.txt)
         font = pick(.font, base.font)
@@ -120,9 +125,8 @@ struct WaqarWidgetStyle: Codable, Equatable {
         }
     }
 
-    /// «إطار رفيع» shows only on a clear or faint ground (SPEC `brdOK`).
-    var borderAllowed: Bool { bg == .clear || op < 35 }
-    var drawsBorder: Bool { border && borderAllowed }
+    /// «سمك الإطار»: true when a line is drawn along the widget's edge (on every ground).
+    var drawsBorder: Bool { bw > 0 }
 
     /// Dark text (SPEC `isDark`); `lightSurroundings` stands for the wallpaper, which iOS does not tell a widget:
     /// the system plate under a faint ground is light in the light appearance.
@@ -362,7 +366,7 @@ enum WaqarWidgetCatalog {
 // MARK: - Which controls change a widget (SPEC «relevance»)
 
 enum WaqarWidgetControl: String, CaseIterable {
-    case bg, parts, op, solid, radius, border, acc, cg, mk, mks, txt, tsh, font, size, dig, h24
+    case bg, parts, op, solid, radius, bw, acc, cg, mk, mks, txt, tsh, font, size, dig, h24
 }
 
 enum WaqarWidgetRelevance {
@@ -452,7 +456,9 @@ enum WaqarWidgetRelevance {
         if d.parts { shown.insert(.parts) }
         if s.bg != .clear { shown.insert(.op) }
         if s.bg == .solid { shown.insert(.solid) }
-        if s.borderAllowed { shown.insert(.border) }
+        // «سمك الإطار» changes every widget, so it is always shown. On iOS the line follows the system's own corners,
+        // so a line alone does not bring «الزوايا» (it shows only where it changes the inner boxes).
+        shown.insert(.bw)
         if d.cells && s.parts != .none { shown.insert(.radius) }
         if d.marker {
             shown.insert(.mk)
