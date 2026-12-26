@@ -37,10 +37,16 @@ struct WaqarHorizonCard: ViewModifier {
     var radius: CGFloat = 26
     var lifted = false
     func body(content: Content) -> some View {
+        // The shadows belong to the card's shape, not to everything on it: a shadow on the whole content makes
+        // SwiftUI draw the text and icons off screen to find their outline, on every frame of a scroll
+        // («المزيد» felt heavy, 2026-12-26). The card is opaque, so it looks the same.
         content
-            .background(WaqarHorizonPalette.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.07 : 0.05), radius: 1, y: 1)
-            .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.16 : 0.07), radius: lifted ? 20 : 12, y: lifted ? 10 : 6)
+            .background {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(WaqarHorizonPalette.card)
+                    .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.07 : 0.05), radius: 1, y: 1)
+                    .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.16 : 0.07), radius: lifted ? 20 : 12, y: lifted ? 10 : 6)
+            }
     }
 }
 

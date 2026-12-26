@@ -104,12 +104,14 @@ struct WaqarCalendarLeaf: View {
         .padding(.horizontal, 16)
         .padding(.top, 14)
         .padding(.bottom, 20)
-        .background(
-            LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom),
-            in: UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
-                                       topTrailingRadius: 22, style: .continuous))
+        // The shadow is drawn from the shape alone, not from the text on it (cheaper while «المزيد» scrolls).
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
+                                   topTrailingRadius: 22, style: .continuous)
+                .fill(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom))
+                .shadow(color: Self.deep.opacity(0.25), radius: 6, y: 3)
+        }
         .overlay(alignment: .bottom) { rings }
-        .shadow(color: Self.deep.opacity(0.25), radius: 6, y: 3)
         .zIndex(2)
     }
 
@@ -161,10 +163,13 @@ struct WaqarCalendarLeaf: View {
         .padding(.top, 22)
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity)
-        .background(Self.paper, in: UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 20,
-                                                           bottomTrailingRadius: 20, topTrailingRadius: 4,
-                                                           style: .continuous))
-        .shadow(color: Color(hex: 0x3C280A).opacity(0.10), radius: 8, y: 4)
+        // The shadow comes from the paper's shape, not from every line printed on it.
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 20, bottomTrailingRadius: 20,
+                                   topTrailingRadius: 4, style: .continuous)
+                .fill(Self.paper)
+                .shadow(color: Color(hex: 0x3C280A).opacity(0.10), radius: 8, y: 4)
+        }
         // D31: the leaf stays cream paper in dark mode, a little dimmer so it does not glare at night.
         .environment(\.colorScheme, .light)
         .brightness(scheme == .dark ? -0.08 : 0)
