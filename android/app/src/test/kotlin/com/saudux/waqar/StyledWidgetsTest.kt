@@ -131,6 +131,12 @@ class StyledWidgetsTest : Shots() {
             val before = draw(entry, look)
             for (control in WidgetControl.entries) if (entry.shows(control, look)) for (style in changes(control, start)) {
                 if (style == start) continue
+                // «تلقائي» already shadows the text on a clear ground, so there «دايم» is the same picture and «بدون»
+                // is the one that differs.
+                if (control == WidgetControl.TSH && same(before, draw(entry, look.copy(style = style)))) {
+                    if (same(before, draw(entry, look.copy(style = start.copy(tsh = "off"))))) dull += "${entry.id} $control on and off"
+                    continue
+                }
                 if (same(before, draw(entry, look.copy(style = style)))) dull += "${entry.id} $control $style"
             }
         }

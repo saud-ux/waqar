@@ -107,6 +107,7 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
     private val laid = HashMap<Int, Laid>()
 
     private fun laid(page: Int): Laid {
+        val print = print
         val face = print?.fonts?.face(page)
         laid[page]?.let { if (it.face === face) return it }
         if (laid.size > 12) laid.clear()

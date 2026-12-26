@@ -425,7 +425,10 @@ private fun Cards(
             ) { index ->
                 val template = current.getOrNull(index) ?: return@HorizontalPager
                 val far = Modifier.graphicsLayer {
-                    scaleX = 1f - 0.07f * pager.getOffsetDistanceInPages(index).absoluteValue.coerceAtMost(1f)
+                    // A card of the group just left can be measured once more after the list has become shorter;
+                    // the pager throws for a page it no longer has.
+                    val away = if (index < pager.pageCount) pager.getOffsetDistanceInPages(index).absoluteValue else 1f
+                    scaleX = 1f - 0.07f * away.coerceAtMost(1f)
                     scaleY = scaleX
                 }
                 if (template.id == card.template.id) ChosenCard(page, card, width, far, onStep)

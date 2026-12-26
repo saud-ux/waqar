@@ -237,10 +237,13 @@ class LanguageTest : Shots() {
     @Test fun listening() = english("listening", allowed = verse) { Box(Modifier.padding(16.dp)) { ListeningHome() } }
     @Test @Config(qualifiers = TALL) fun widgets() = english("widgets") { WidgetsScreen() }
     @Test fun widgetEditor() {
-        english("widget-editor") { WidgetEditorScreen("summary") }
+        // «أبج» on the «Text only» chip and «أ» on the text-size bar are pictures of letters, not words to read; the
+        // words beside them are in English.
+        val glyph = { text: String -> text == "أبج" || text == "أ" }
+        english("widget-editor", allowed = glyph) { WidgetEditorScreen("summary") }
         for (tab in listOf("Colours", "Font & digits", "Content")) {
             compose.onNodeWithText(tab).performClick(); again("en-widget-editor-${tab.substringBefore(' ').lowercase()}")
-            assertEquals(tab, emptyList<String>(), arabicLeft { false })
+            assertEquals(tab, emptyList<String>(), arabicLeft(glyph))
         }
     }
 

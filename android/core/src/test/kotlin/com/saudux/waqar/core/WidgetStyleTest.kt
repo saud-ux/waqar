@@ -23,7 +23,7 @@ class WidgetStyleTest {
         )
         assertEquals("#D7C49E", base.markColor)
         assertTrue(WidgetLook().isDefault(times))
-        assertFalse("the Hijri date starts off", WidgetLook().shows(times.part("hijri")!!))
+        assertFalse(WidgetLook().shows(times.part("hijri")!!), "the Hijri date starts off")
         assertTrue(WidgetLook().shows(times.part("cd")!!))
     }
 
@@ -117,7 +117,7 @@ class WidgetStyleTest {
         assertTrue(shows(WidgetControl.BORDER, WidgetStyle(op = 34))); assertFalse(shows(WidgetControl.BORDER, WidgetStyle(op = 35)))
         assertTrue(shows(WidgetControl.SOLID, WidgetStyle(bg = "solid")))
         assertFalse(shows(WidgetControl.CG, WidgetStyle(parts = "line")))
-        assertFalse("no mark, nothing to colour", shows(WidgetControl.MK, WidgetStyle(), mapOf("mark" to false)))
+        assertFalse(shows(WidgetControl.MK, WidgetStyle(), mapOf("mark" to false)), "no mark, nothing to colour")
         val count = WidgetCatalog.of("count")!!
         assertFalse(count.shows(WidgetControl.MK, WidgetLook(content = mapOf("table" to false))), "the mark sits in the table")
     }
