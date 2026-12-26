@@ -149,49 +149,50 @@ struct MoreScreen: View {
         switch item.id {
         case "prayer_times":
             // Today's times with the sunnah rawatib (owner, 2026-11-19, D71; replaces the «أُدّيت» screen).
-            NavigationLink { PrayerTimesSettingsView() } label: {
+            NavigationLink { WaqarLazyView { PrayerTimesSettingsView() } } label: {
                 row(title ?? tr("مواقيت الصلاة"), detail: detail ?? tr("أوقات اليوم والسنن الرواتب"), symbol: "clock.fill",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.prayerTimes")
         case "location":
-            NavigationLink { PrayerLocationSettingsView() } label: {
+            NavigationLink { WaqarLazyView { PrayerLocationSettingsView() } } label: {
                 row(title ?? tr("الموقع"), detail: detail ?? locationDetail, symbol: "mappin.and.ellipse",
                     top: 0x3F8A63, bottom: 0x1F4A35)
             }
             .accessibilityIdentifier("settings.location")
         case "notifications":
-            NavigationLink { NotificationSettingsView() } label: {
+            NavigationLink { WaqarLazyView { NotificationSettingsView() } } label: {
                 row(title ?? tr("التنبيهات"), detail: detail ?? notificationStatus, symbol: "bell.fill",
                     top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.notifications")
         case "adhan_sound":
-            NavigationLink { PrayerSoundInfoView() } label: {
+            NavigationLink { WaqarLazyView { PrayerSoundInfoView() } } label: {
                 row(title ?? tr("صوت الأذان"), detail: detail ?? session.adhanSound.title, symbol: "speaker.wave.2",
                     top: 0x58B0AC, bottom: 0x27727A)
             }
             .accessibilityIdentifier("settings.sound")
         case "ramadan":
-            NavigationLink { RamadanScreen() } label: {
+            NavigationLink { WaqarLazyView { RamadanScreen() } } label: {
                 row(title ?? tr("رمضان"), detail: detail ?? ramadanDetail, symbol: "moon.stars.fill",
                     top: 0x5B5FA3, bottom: 0x2D2F66)
             }
             .accessibilityIdentifier("more.ramadan")
         case "umrah":
-            NavigationLink { UmrahScreen() } label: {
+            NavigationLink { WaqarLazyView { UmrahScreen() } } label: {
                 row(title ?? tr("العمرة"), detail: detail ?? umrahDetail, symbol: "figure.walk",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.umrah")
         case "share_cards":
-            NavigationLink { WaqarShareScreen() } label: {
+            // The share page and its cards are made only once the row is tapped.
+            NavigationLink { WaqarLazyView { WaqarShareScreen() } } label: {
                 row(title ?? tr("بطاقات للمشاركة"), detail: detail ?? tr("آية أو دعاء أو ذكر بصورة للستوري"),
                     symbol: "square.and.arrow.up.fill", top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.shareCards")
         case "wallet_cards":
-            NavigationLink { WaqarWalletCardsScreen() } label: {
+            NavigationLink { WaqarLazyView { WaqarWalletCardsScreen() } } label: {
                 row(title ?? tr("بطاقات المحفظة"), detail: detail ?? tr("أذكار على بطاقات في Apple Wallet"),
                     symbol: "wallet.pass.fill", top: 0x2F7A66, bottom: 0x0A5D4D)
             }
@@ -199,13 +200,13 @@ struct MoreScreen: View {
         case "widgets":
             // D260 (owner, 2026-12-26): «الويدجت», the Lock Screen widgets' text size (D206, moved there) and every
             // Home Screen widget with its own look; the last row of «التطبيق», marked «جديد».
-            NavigationLink { WaqarWidgetsHubScreen() } label: {
+            NavigationLink { WaqarLazyView { WaqarWidgetsHubScreen() } } label: {
                 row(title ?? tr("الويدجت"), detail: detail ?? tr("شاشة القفل وكل ويدجتات وقار"), symbol: "square.grid.2x2.fill",
                     top: 0x3F8A63, bottom: 0x1F4A35, badge: tr("جديد"))
             }
             .accessibilityIdentifier("more.widgets")
         case "licenses":
-            NavigationLink { SourcesView() } label: {
+            NavigationLink { WaqarLazyView { SourcesView() } } label: {
                 row(title ?? tr("الحقوق والتراخيص"), detail: detail ?? tr("القرآن، التلاوات، الأذكار، المدن والخطوط"),
                     symbol: "doc.text.fill", top: 0x58B0AC, bottom: 0x27727A)
             }
