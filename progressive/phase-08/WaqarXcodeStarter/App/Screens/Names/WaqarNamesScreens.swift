@@ -14,8 +14,14 @@ private enum N {
     static let glass = Color(hex: 0xFFF9EC).opacity(0.09)
     static let edge = Color(hex: 0xFFF9EC).opacity(0.16)
 
-    /// A name in Aref Ruqaa.
-    static func name(_ size: CGFloat) -> Font { WaqarShareFont.arefRuqaa.font(size: size) }
+    /// A name in Aref Ruqaa, or in the face and at the size the owner chose on the panel (D267).
+    @MainActor static func name(_ size: CGFloat) -> Font { WaqarNameFace.current.font(size: size * WaqarNames.shared.panel.nameSize) }
+}
+
+/// The face of the names, on the pages and the card.
+@MainActor
+enum WaqarNameFace {
+    static var current: WaqarShareFont { WaqarNames.shared.panel.font.flatMap(WaqarShareFont.init(rawValue:)) ?? .arefRuqaa }
 }
 
 /// The whole photo at the page's width, never enlarged, under a light veil; its end melts into the page's colour,
@@ -41,7 +47,7 @@ struct WaqarNamePhoto: View {
         }
         .frame(width: width, height: height)
         .accessibilityHidden(true)
-        .task(id: name.id) { image = await WaqarNames.photo(name) }
+        .task(id: name) { image = await WaqarNames.photo(name) }
     }
 }
 
@@ -49,6 +55,7 @@ struct WaqarNamePhoto: View {
 struct WaqarNameTile: View {
     let name: WaqarNamesOfAllah.Name
     let open: () -> Void
+    @ObservedObject private var store = WaqarNames.shared
     @State private var image: UIImage?
 
     var body: some View {
@@ -59,7 +66,7 @@ struct WaqarNameTile: View {
                         .font(N.name(44))
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
-                    if let meaning = name.meaning {
+                    if let meaning = name.meaning, store.panel.shows(.meaning) {
                         Text(meaning)
                             .font(.system(size: 12, weight: .semibold))
                             .lineSpacing(3)
@@ -84,7 +91,7 @@ struct WaqarNameTile: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("home.name")
-        .task(id: name.id) { image = await WaqarNames.photo(name) }
+        .task(id: name) { image = await WaqarNames.photo(name) }
     }
 
     private var picture: some View {
@@ -111,12 +118,15 @@ struct WaqarNameScreen: View {
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
     @ObservedObject private var reminder = WaqarNameReminder.shared
+    @ObservedObject private var store = WaqarNames.shared
     @State private var picked: WaqarNamesOfAllah.Name?
     @State private var verseIndex = 0
     @State private var showAll = false
     @State private var showShare = false
 
     private var zone: TimeZone { session.currentTimeZone }
+    private var panel: WaqarPanelNames { store.panel }
+    private var showsStrip: Bool { only == nil && panel.shows(.strip) }
     private var name: WaqarNamesOfAllah.Name { picked ?? only ?? names.ofDay(session.clock, timeZone: zone) }
     private var verse: WaqarNamesOfAllah.Verse? {
         name.verses.indices.contains(verseIndex) ? name.verses[verseIndex] : name.verses.first
@@ -127,15 +137,15 @@ struct WaqarNameScreen: View {
             let top = geo.safeAreaInsets.top
             let width = geo.size.width
             // The verse starts where the photo ends.
-            let hero = max(190, width / WaqarNames.photoShape - 33 - top - (only == nil ? 94 : 34))
+            let hero = max(190, width / WaqarNames.photoShape - 33 - top - (showsStrip ? 94 : 34))
             ScrollView {
                 ZStack(alignment: .top) {
                     WaqarNamePhoto(name: name, width: width)
                         .id(name.id)
                         .transition(.opacity)
                     VStack(spacing: 0) {
-                        if only == nil { strip }
-                        dayLine
+                        if showsStrip { strip }
+                        if panel.shows(.date) { dayLine }
                         title(height: hero)
                         texts
                     }
@@ -156,11 +166,13 @@ struct WaqarNameScreen: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showShare = true } label: {
-                    Image(systemName: "square.and.arrow.up").foregroundStyle(N.cream)
+                if panel.shows(.share) {
+                    Button { showShare = true } label: {
+                        Image(systemName: "square.and.arrow.up").foregroundStyle(N.cream)
+                    }
+                    .accessibilityLabel(tr("مشاركة"))
+                    .accessibilityIdentifier("names.share")
                 }
-                .accessibilityLabel(tr("مشاركة"))
-                .accessibilityIdentifier("names.share")
             }
         }
         .navigationDestination(isPresented: $showAll) { WaqarAllNamesScreen(names: names) }
@@ -182,16 +194,7 @@ struct WaqarNameScreen: View {
         ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 8) {
-                    Button { showAll = true } label: {
-                        Label(tr("الكل"), systemImage: "square.grid.2x2.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(N.forest)
-                            .padding(.horizontal, 14)
-                            .frame(height: 44)
-                            .background(N.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("names.all")
+                    if panel.shows(.all) { allButton }
                     ForEach(names.fromToday(session.clock, timeZone: zone)) { entry in
                         let on = entry.id == name.id
                         Button { choose(entry) } label: {
@@ -221,12 +224,31 @@ struct WaqarNameScreen: View {
         }
     }
 
+    private var allButton: some View {
+        Button { showAll = true } label: {
+            Label(tr("الكل"), systemImage: "square.grid.2x2.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(N.forest)
+                .padding(.horizontal, 14)
+                .frame(height: 44)
+                .background(N.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("names.all")
+    }
+
+    /// The verse, its tafsir and the hadith at the owner's text size.
+    private func sized(_ size: CGFloat, relativeTo style: Font.TextStyle, name: String? = nil) -> Font {
+        let shown = size * panel.textSize
+        return name.map { .custom($0, size: shown, relativeTo: style) } ?? (panel.textSize == 1 ? .system(style) : .system(size: shown))
+    }
+
     private var dayLine: some View {
         Label(names.dayText(name, from: session.clock, timeZone: zone), systemImage: "calendar")
             .font(.system(size: 13, weight: .semibold))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
-            .padding(.top, only == nil ? 14 : 6)
+            .padding(.top, showsStrip ? 14 : 6)
     }
 
     private func title(height: CGFloat) -> some View {
@@ -237,9 +259,9 @@ struct WaqarNameScreen: View {
                 .minimumScaleFactor(0.55)
                 .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
-            if let meaning = name.meaning {
+            if let meaning = name.meaning, panel.shows(.meaning) {
                 Text(meaning)
-                    .font(.headline)
+                    .font(sized(17, relativeTo: .headline).weight(.semibold))
                     .lineSpacing(5)
                     .multilineTextAlignment(.center)
                     .arabicContent()
@@ -255,7 +277,7 @@ struct WaqarNameScreen: View {
     private func place(_ surah: Int, _ ayah: Int) -> String { tr("سورة {}، الآية {}", library.surahShortName(surah), ayah) }
 
     private var meaningSource: String {
-        guard let surah = name.meaningSurah, let ayah = name.meaningAyah else { return names.tafsirName }
+        guard let surah = name.meaningSurah, let ayah = name.meaningAyah else { return name.meaningSource ?? names.tafsirName }
         return names.tafsirName + tr("، ") + place(surah, ayah)
     }
 
@@ -263,9 +285,10 @@ struct WaqarNameScreen: View {
 
     private var texts: some View {
         VStack(spacing: 12) {
-            if name.verses.count > 1 { verses }
-            if let verse { verseCard(verse) } else { sunnahCard }
-            if only == nil { reminderCard }
+            if name.verses.count > 1, panel.shows(.verse) { verses }
+            if let verse, panel.shows(.verse) || showsTafsir(verse) { verseCard(verse) }
+            if name.hadith != nil || verse == nil { sunnahCard }
+            if only == nil, panel.shows(.reminder) { reminderCard }
         }
         .padding(.horizontal, 16)
     }
@@ -303,12 +326,17 @@ struct WaqarNameScreen: View {
         }
     }
 
+    private func showsTafsir(_ entry: WaqarNamesOfAllah.Verse) -> Bool {
+        panel.shows(.tafsir) && !entry.tafsir.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private func verseCard(_ entry: WaqarNamesOfAllah.Verse) -> some View {
         let words = library.verse(WaqarVerseKey(surah: entry.surah, ayah: entry.ayah))
+        let tafsir = showsTafsir(entry)
         return VStack(alignment: .leading, spacing: 0) {
-            if let words {
+            if let words, panel.shows(.verse) {
                 Text(WaqarQuranLibrary.displayText(words.uthmaniText)).arabicContent()
-                    .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
+                    .font(sized(22, relativeTo: .title3, name: WaqarQuranLibrary.fontName))
                     .lineSpacing(9)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -318,26 +346,30 @@ struct WaqarNameScreen: View {
                     .foregroundStyle(N.soft)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
-                Rectangle().fill(N.cream.opacity(0.18)).frame(height: 1).padding(.vertical, 14)
+                if tafsir { Rectangle().fill(N.cream.opacity(0.18)).frame(height: 1).padding(.vertical, 14) }
             }
-            Text(tr("الشرح"))
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(N.sand)
-                .accessibilityAddTraits(.isHeader)
-            Text(entry.tafsir)
-                .font(.subheadline)
-                .lineSpacing(7)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .arabicContent()
-                .padding(.top, 6)
+            if tafsir {
+                Text(tr("الشرح"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(N.sand)
+                    .accessibilityAddTraits(.isHeader)
+                Text(entry.tafsir)
+                    .font(sized(15, relativeTo: .subheadline))
+                    .lineSpacing(7)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .arabicContent()
+                    .padding(.top, 6)
+            }
             HStack {
-                Text(names.tafsirName)
-                    .font(.footnote)
-                    .foregroundStyle(N.soft)
+                if tafsir {
+                    Text(names.tafsirName)
+                        .font(.footnote)
+                        .foregroundStyle(N.soft)
+                }
                 Spacer(minLength: 8)
-                if let words {
+                if let words, panel.shows(.read) {
                     Button { router.openQuran(.reader(page: words.page, focus: words.key)) } label: {
                         Label(tr("اقرأ في المصحف"), systemImage: "book")
                             .font(.system(size: 13, weight: .semibold))
@@ -363,11 +395,34 @@ struct WaqarNameScreen: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(N.sand)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."))
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+            if let hadith = name.hadith {
+                Text(hadith)
+                    .font(sized(17, relativeTo: .body))
+                    .lineSpacing(8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .arabicContent()
+                if let source = name.hadithSource {
+                    Text(source)
+                        .font(.footnote)
+                        .foregroundStyle(N.soft)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .arabicContent()
+                        .padding(.top, 2)
+                }
+            } else {
+                Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .modifier(WaqarNameGlass())
+    }
+
+    /// «8:00 ص», as the app writes its times.
+    private var reminderTime: String {
+        let minute = panel.reminderMinute < 10 ? "0\(panel.reminderMinute)" : "\(panel.reminderMinute)"
+        return "\((panel.reminderHour + 11) % 12 + 1):\(minute) " + WaqarArabic.half(hour: panel.reminderHour)
     }
 
     private var reminderCard: some View {
@@ -376,7 +431,7 @@ struct WaqarNameScreen: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(tr("ذكّرني باسم اليوم"))
                     .font(.subheadline.weight(.semibold))
-                Text(on ? tr("كل يوم {}", "\(WaqarNameReminder.hour):00 " + WaqarArabic.half(hour: WaqarNameReminder.hour)) : tr("التذكير متوقف"))
+                Text(on ? tr("كل يوم {}", reminderTime) : tr("التذكير متوقف"))
                     .font(.footnote)
                     .foregroundStyle(N.soft)
             }
@@ -419,6 +474,7 @@ private struct WaqarNameGlass: ViewModifier {
 /// Every name, three in a row, over today's photo.
 struct WaqarAllNamesScreen: View {
     let names: WaqarNamesOfAllah
+    @ObservedObject private var store = WaqarNames.shared
     @EnvironmentObject private var session: WaqarSession
     @State private var query = ""
     @State private var opened: WaqarNamesOfAllah.Name?
@@ -432,7 +488,7 @@ struct WaqarAllNamesScreen: View {
                     WaqarNamePhoto(name: today, width: geo.size.width)
                     VStack(spacing: 10) {
                         VStack(spacing: 2) {
-                            Text(verbatim: "أسماء الله الحسنى")
+                            Text(verbatim: names.title)
                                 .font(N.name(38))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
@@ -442,7 +498,7 @@ struct WaqarAllNamesScreen: View {
                                 .multilineTextAlignment(.center)
                         }
                         .padding(.bottom, 6)
-                        search
+                        if store.panel.shows(.search) { search }
                         if found.isEmpty {
                             Text(tr("لا يوجد اسم بهذا البحث"))
                                 .font(.body)

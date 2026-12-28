@@ -9,6 +9,7 @@ import com.saudux.waqar.core.PanelCities
 import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.PanelCustomReminder
 import com.saudux.waqar.core.PanelCustomReminders
+import com.saudux.waqar.core.PanelNames
 import com.saudux.waqar.core.PanelPrayerOffsets
 import com.saudux.waqar.core.PanelReminder
 import com.saudux.waqar.core.PanelReminderTexts
@@ -72,7 +73,7 @@ object PanelSettings {
 
     private val keys = listOf(
         PanelReminderTexts.KEY, PanelCustomReminders.KEY, PanelPrayerOffsets.KEY, PanelUmrahPoints.KEY,
-        PanelCities.QUICK_KEY, PanelCities.EXTRA_KEY, PanelColors.KEY, PanelWidgets.KEY,
+        PanelCities.QUICK_KEY, PanelCities.EXTRA_KEY, PanelColors.KEY, PanelWidgets.KEY, PanelNames.KEY,
     )
     private var last: Map<String, JsonElement?>? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -94,7 +95,7 @@ object PanelSettings {
             if (changed(PanelCities.EXTRA_KEY)) session.panelCitiesChanged()
             when {
                 changed(PanelPrayerOffsets.KEY) -> session.panelChanged(times = true)
-                changed(PanelReminderTexts.KEY, PanelCustomReminders.KEY, PanelColors.KEY, PanelWidgets.KEY) -> session.panelChanged(times = false)
+                changed(PanelReminderTexts.KEY, PanelCustomReminders.KEY, PanelColors.KEY, PanelWidgets.KEY, PanelNames.KEY) -> session.panelChanged(times = false)
             }
             // The widget's picture is downloaded first (again when the phone cleared it), then the widgets are drawn with it.
             val image = widget?.image

@@ -112,6 +112,7 @@ import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
@@ -234,7 +235,7 @@ private fun DaySection(id: String, session: WaqarSession, hour: Int, day: DayOfW
                 else -> false
             }
             // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
-            val name = LocalContext.current.waqar.library.names?.ofDay(at, session.zone)
+            val name = LocalContext.current.waqar.library.names?.takeIf { NamesStore.panel.onHome }?.ofDay(at, session.zone)
             if (name != null && !hasLargeText) Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
                 NameTile(name, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {

@@ -71,11 +71,15 @@ data class AppConfig(
                 homeSections = values["home_sections"]?.let { runCatching { sections(it) }.getOrNull() } ?: HOME_SECTIONS,
                 announcement = values["announcement"]?.let { runCatching { announcement(it) }.getOrNull() },
                 features = values["features"]?.let { runCatching { features(it) }.getOrNull() }.orEmpty(),
-                strings = values["strings"]?.let { runCatching { strings(it) }.getOrNull() }.orEmpty(),
+                strings = withNames(values["strings"]?.let { runCatching { strings(it) }.getOrNull() }.orEmpty(), PanelNames.words(values[PanelNames.KEY])),
                 adhanSounds = values["adhan_sounds"]?.let { runCatching { adhanSounds(it) }.getOrNull() } ?: ADHAN_SOUNDS,
                 raw = values,
             )
         }
+
+        /** D267: the Arabic words of the names' pages, set on their own tab; a word in the row `strings` wins. */
+        private fun withNames(strings: Map<String, Map<String, String>>, names: Map<String, String>): Map<String, Map<String, String>> =
+            if (names.isEmpty()) strings else strings + ("ar" to names + strings["ar"].orEmpty())
 
         /** The listed cards first, in the listed order, then the others in the app's order; minus the hidden. */
         internal fun sections(value: JsonElement): List<String> {

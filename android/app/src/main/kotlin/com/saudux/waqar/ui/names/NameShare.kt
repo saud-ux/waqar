@@ -58,8 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.saudux.waqar.core.NameCardText
 import com.saudux.waqar.core.NameOfAllah
+import com.saudux.waqar.core.PanelNames
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
@@ -115,7 +117,7 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
                 add(Line(lines(card.source.orEmpty(), paint(plex, 2.8f, 217)), w(1.2f)))
             }
         }
-        val face = ShareFont.AREF_RUQAA.typeface(context)
+        val face = nameFace.typeface(context)
         var size = if (length == 0) 25f else if (length > 600) 16f else if (length > 250) 18f else 21f
         while (paint(face, size).measureText(card.name.name) > width) size -= 1f
         name = lines(card.name.name, paint(face, size))
@@ -199,20 +201,22 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
         /** The card of [name] with the verse at [at]. With a verse, the short meaning is used only when it is about that verse. */
         fun card(name: NameOfAllah, at: Int, choice: NameCardText, tafsirName: String, quran: QuranStore?, logo: Boolean, word: Boolean): NameCard {
             val verse = name.verses.getOrNull(at) ?: name.verses.firstOrNull()
-            val kind = if (verse == null) NameCardText.NONE else choice
+            if (verse == null) return NameCard(name, null, null, name.hadith?.takeIf { choice.hasTafsir }, name.hadithSource, logo, word)
+            val kind = choice
             // A card is Arabic whatever the app's language is.
             fun arabicName(surah: Int) = quran?.surah(surah)?.let { plainArabic(it.name) }.orEmpty()
             fun place(surah: Int, ayah: Int) = "${arabicName(surah)} $ayah"
-            val words = if (kind.hasAyah && verse != null) quran?.verse(verse.key) else null
-            val own = verse != null && name.meaningSurah == verse.surah && name.meaningAyah == verse.ayah
+            val words = if (kind.hasAyah) quran?.verse(verse.key) else null
+            val own = name.meaningSurah == verse.surah && name.meaningAyah == verse.ayah
             val short = name.meaning?.takeIf { own || !kind.hasAyah }
             return NameCard(
                 name, words?.let { QuranStore.displayText(it.uthmani) },
                 words?.let { "سورة ${arabicName(it.key.surah)}، الآية ${it.key.ayah}" },
-                if (kind.hasTafsir) short ?: verse?.tafsir else null,
+                if (kind.hasTafsir) short ?: verse.tafsir else null,
                 when {
-                    !kind.hasTafsir || verse == null -> null
+                    !kind.hasTafsir -> null
                     kind.hasAyah -> tafsirName
+                    short != null && name.meaningSurah == null -> name.meaningSource ?: tafsirName
                     short != null -> "$tafsirName، ${place(name.meaningSurah ?: verse.surah, name.meaningAyah ?: verse.ayah)}"
                     else -> "$tafsirName، ${place(verse.surah, verse.ayah)}"
                 },
@@ -230,10 +234,11 @@ fun NameShareScreen(id: Int, verse: Int) {
     val names = app.library.names ?: return
     val name = names.names.firstOrNull { it.id == id } ?: return
     val prefs = app.prefs
-    val choices = NameCardText.choices(name)
-    val choice = NameCardText.of(prefs.nameCardText.value).takeIf { it in choices } ?: choices.first()
+    val panel = NamesStore.panel
+    val choices = panel.cardTexts(name)
+    val choice = NameCardText.entries.firstOrNull { it.id == prefs.nameCardText.value && it in choices } ?: panel.firstCardText?.takeIf { it in choices } ?: choices.first()
     val card = NameCardArt.card(name, verse, choice, names.tafsirName, app.library.quran, prefs.shareLogo.value, prefs.shareName.value)
-    val art = remember(card) { NameCardArt(context, card) }
+    val art = remember(card, nameFace) { NameCardArt(context, card) }
     val photo = rememberNamePhoto(name)
     var notice by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(Horizon.page)) {
@@ -265,10 +270,10 @@ fun NameShareScreen(id: Int, verse: Int) {
                             Modifier.weight(if (option == NameCardText.BOTH) 1.5f else 1f).fillMaxHeight().heightIn(min = 44.dp).clip(CircleShape).background(if (on) Horizon.accent else Horizon.track)
                                 .selectable(on, role = Role.RadioButton) { prefs.nameCardText.value = option.id }.padding(horizontal = 4.dp),
                             Alignment.Center,
-                        ) { Text(option.title, style = Type.footnote.bold(), color = if (on) Horizon.onAccent else Horizon.muted, maxLines = 1) }
+                        ) { Text(option.titleFor(name), style = Type.footnote.bold(), color = if (on) Horizon.onAccent else Horizon.muted, maxLines = 1) }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                if (panel.shows(PanelNames.Part.BRAND)) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                     Choice(tr("شعار وقار"), prefs.shareLogo, Modifier.weight(1f).fillMaxHeight()) {
                         Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)))
                     }

@@ -76,6 +76,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -89,13 +90,15 @@ import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NameOfAllah
 import com.saudux.waqar.core.NameReminder
 import com.saudux.waqar.core.NamesOfAllah
+import com.saudux.waqar.core.PanelNames
+import com.saudux.waqar.core.PanelNames.Part
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.softShadow
@@ -103,9 +106,11 @@ import com.saudux.waqar.ui.home.text
 import com.saudux.waqar.ui.listening.plainName
 import com.saudux.waqar.ui.ramadan.LightStatusBar
 import com.saudux.waqar.ui.semibold
+import com.saudux.waqar.ui.share.ShareFont
 import com.saudux.waqar.waqar
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Locale
 
 // «أسماء الله الحسنى» (D266): always dark, over the name's own photo, whatever the app's look.
 
@@ -118,13 +123,31 @@ private val edge = cream.copy(alpha = 0.16f)
 private val card = RoundedCornerShape(22.dp)
 private val chip = RoundedCornerShape(16.dp)
 
-private val ruqaa by lazy { WaqarFonts.family("ShareFonts/ArefRuqaa-Bold.ttf" to FontWeight.Bold) }
+private val faces = mutableMapOf<ShareFont, FontFamily>()
 
-/** A name in Aref Ruqaa, tall enough for its long strokes. */
-internal fun nameStyle(size: Int) = TextStyle(
-    fontFamily = ruqaa, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = 1.55.em, textAlign = TextAlign.Center, textDirection = TextDirection.Rtl,
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
-)
+/** Aref Ruqaa, or the face the owner chose on the panel (D267). */
+internal val nameFace: ShareFont get() = NamesStore.panel.font?.let { id -> ShareFont.entries.firstOrNull { it.id == id } } ?: ShareFont.AREF_RUQAA
+
+/** A name at [size] times the owner's own size, tall enough for its long strokes. */
+@Composable
+internal fun nameStyle(size: Int): TextStyle {
+    val context = LocalContext.current
+    val face = nameFace
+    return TextStyle(
+        fontFamily = remember(face) { faces.getOrPut(face) { FontFamily(face.typeface(context)) } },
+        fontSize = size.sp * NamesStore.panel.nameSize, lineHeight = 1.55.em, textAlign = TextAlign.Center, textDirection = TextDirection.Rtl,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+}
+
+/** From a size that always fits up to the name's own. */
+@Composable
+private fun shrinking(size: Int) = (size.sp * NamesStore.panel.nameSize).let { TextAutoSize.StepBased(it * 0.5f, it, 1.sp) }
+
+/** The verse, its tafsir and the hadith follow the owner's text size. */
+private val TextStyle.sized: TextStyle get() = NamesStore.panel.textSize.let { if (it == 1f) this else copy(fontSize = fontSize * it, lineHeight = if (lineHeight.isSp) lineHeight * it else lineHeight) }
+
+private fun shows(part: PanelNames.Part) = NamesStore.panel.shows(part)
 
 /** Arabic words whatever the app's language is. */
 private fun TextStyle.arabic(align: TextAlign = TextAlign.Right) = copy(textDirection = TextDirection.Rtl, textAlign = align)
@@ -144,8 +167,8 @@ internal fun NameTile(name: NameOfAllah, modifier: Modifier) {
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(hex(0x081410).copy(alpha = 0.22f), hex(0x081410).copy(alpha = 0.64f)))))
         Text(tr("اسم اليوم"), Modifier.align(Alignment.TopStart).padding(14.dp), style = text(13.0, FontWeight.SemiBold), color = cream)
         Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp).padding(top = if (name.meaning == null) 0.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(name.name, style = nameStyle(44), color = cream, maxLines = 1, autoSize = TextAutoSize.StepBased(26.sp, 44.sp, 1.sp))
-            name.meaning?.let { Text(it, style = text(12.0, FontWeight.SemiBold).copy(lineHeight = 1.5.em, lineBreak = LineBreak.Heading).arabic(TextAlign.Center), color = cream) }
+            Text(name.name, style = nameStyle(44), color = cream, maxLines = 1, autoSize = shrinking(44))
+            name.meaning?.takeIf { shows(Part.MEANING) }?.let { Text(it, style = text(12.0, FontWeight.SemiBold).copy(lineHeight = 1.5.em, lineBreak = LineBreak.Heading).arabic(TextAlign.Center), color = cream) }
         }
     }
 }
@@ -173,24 +196,24 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     BoxWithConstraints(Modifier.fillMaxSize().background(hex(name.tintRgb))) {
         // The verse starts where the photo ends.
-        val hero = (maxWidth / NamePhotos.SHAPE - 33.dp - top - (if (only == null) 164.dp else 104.dp)).coerceAtLeast(190.dp)
+        val hero = (maxWidth / NamePhotos.SHAPE - 33.dp - top - (if (only == null && shows(Part.STRIP)) 164.dp else 104.dp)).coerceAtLeast(190.dp)
         Box(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Crossfade(name, animationSpec = tween(300), label = "name photo") { NamePhoto(it) }
             Column(Modifier.fillMaxWidth().padding(top = top)) {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), Arrangement.SpaceBetween) {
                     RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع")) { router.back() }
-                    RoundIcon(Icons.Rounded.Share, tr("مشاركة")) { router.push(Screen.NameShare(name.id, verse)) }
+                    if (shows(Part.SHARE)) RoundIcon(Icons.Rounded.Share, tr("مشاركة")) { router.push(Screen.NameShare(name.id, verse)) }
                 }
-                if (only == null) NameStrip(names.fromToday(today), name) { chosen = it.id; verse = 0 }
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                if (only == null && shows(Part.STRIP)) NameStrip(names.fromToday(today), name) { chosen = it.id; verse = 0 }
+                if (shows(Part.DATE)) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     Icon(Icons.Outlined.CalendarToday, null, Modifier.size(15.dp), tint = cream)
                     Text(names.dayText(name, today), style = text(13.0, FontWeight.SemiBold), color = cream, textAlign = TextAlign.Center)
                 }
                 Column(Modifier.fillMaxWidth().heightIn(min = hero).padding(horizontal = 24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Text(name.name, Modifier.padding(top = 20.dp).semantics { heading() }, style = nameStyle(72), color = cream, maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(40.sp, 72.sp, 1.sp))
-                    name.meaning?.let {
-                        Text(it, Modifier.padding(top = 4.dp), style = Type.headline.copy(lineHeight = 27.sp).arabic(TextAlign.Center), color = cream)
+                        autoSize = shrinking(72))
+                    name.meaning?.takeIf { shows(Part.MEANING) }?.let {
+                        Text(it, Modifier.padding(top = 4.dp), style = Type.headline.copy(lineHeight = 27.sp).sized.arabic(TextAlign.Center), color = cream)
                         Text(meaningSource(names, name), Modifier.padding(top = 6.dp), style = Type.footnote, color = cream, textAlign = TextAlign.Center)
                     }
                 }
@@ -203,7 +226,7 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
 @Composable
 private fun meaningSource(names: NamesOfAllah, name: NameOfAllah): String {
     val quran = LocalContext.current.waqar.library.quran
-    val surah = name.meaningSurah ?: return names.tafsirName
+    val surah = name.meaningSurah ?: return name.meaningSource ?: names.tafsirName
     return names.tafsirName + tr("، ") + placeText(VerseKey(surah, name.meaningAyah ?: 1), quran)
 }
 
@@ -216,10 +239,11 @@ private fun RoundIcon(icon: ImageVector, label: String, onTap: () -> Unit) = Box
 @Composable
 private fun NameStrip(list: List<NameOfAllah>, chosen: NameOfAllah, onPick: (NameOfAllah) -> Unit) {
     val router = LocalRouter.current
-    val at = list.indexOf(chosen) + 1
+    val before = if (shows(Part.ALL)) 1 else 0
+    val at = list.indexOf(chosen) + before
     val state = rememberLazyListState()
     LaunchedEffect(at) {
-        if (at == 1) { state.animateScrollToItem(0); return@LaunchedEffect }
+        if (at == before) { state.animateScrollToItem(0); return@LaunchedEffect }
         fun place() = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at }
         if (place() == null) state.scrollToItem(at)
         val item = place() ?: return@LaunchedEffect
@@ -228,7 +252,7 @@ private fun NameStrip(list: List<NameOfAllah>, chosen: NameOfAllah, onPick: (Nam
     }
     LazyRow(Modifier.fillMaxWidth().padding(top = 14.dp).selectableGroup().testTag("names.strip"), state, PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        item {
+        if (shows(Part.ALL)) item {
             Row(
                 Modifier.heightIn(min = 44.dp).clip(chip).background(cream).clickable(role = Role.Button) { router.push(Screen.AllNames) }.padding(horizontal = 14.dp),
                 Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
@@ -254,7 +278,7 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (
     val router = LocalRouter.current
     val verse = name.verses.getOrNull(at) ?: name.verses.firstOrNull()
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 28.dp), Arrangement.spacedBy(12.dp)) {
-        if (name.verses.size > 1) {
+        if (name.verses.size > 1 && shows(Part.VERSE)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(tr("في القرآن"), Modifier.semantics { heading() }, style = Type.headline.bold(), color = cream)
                 Text(tr("ورد في {}", if (name.verses.size == 2) tr("آيتين") else Arabic.ayahs(name.verses.size)), style = Type.footnote, color = cream)
@@ -270,18 +294,21 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (
                 }
             }
         }
-        if (verse != null) Glass {
+        val showsTafsir = shows(Part.TAFSIR) && verse?.tafsir?.isNotBlank() == true
+        if (verse != null && (shows(Part.VERSE) || showsTafsir)) Glass {
             val words = remember(verse) { quran?.verse(verse.key) }
-            words?.let {
-                Text(QuranStore.displayText(it.uthmani), Modifier.fillMaxWidth(), style = Type.mushaf(22).copy(lineHeight = 1.95.em, textAlign = TextAlign.Center), color = cream)
+            words?.takeIf { shows(Part.VERSE) }?.let {
+                Text(QuranStore.displayText(it.uthmani), Modifier.fillMaxWidth(), style = Type.mushaf(22).copy(lineHeight = 1.95.em, textAlign = TextAlign.Center).sized, color = cream)
                 Text(placeText(verse.key, quran), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.footnote, color = soft, textAlign = TextAlign.Center)
-                Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(cream.copy(alpha = 0.18f)))
+                if (showsTafsir) Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(cream.copy(alpha = 0.18f)))
             }
-            Text(tr("الشرح"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
-            Text(verse.tafsir, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).arabic(), color = cream)
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(names.tafsirName, style = Type.footnote, color = soft)
-                if (words != null) Row(
+            if (showsTafsir) {
+                Text(tr("الشرح"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
+                Text(verse.tafsir, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.arabic(), color = cream)
+            }
+            if (showsTafsir || shows(Part.READ)) Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(if (showsTafsir) names.tafsirName else "", style = Type.footnote, color = soft)
+                if (words != null && shows(Part.READ)) Row(
                     Modifier.heightIn(min = 44.dp).clip(CircleShape).background(cream).clickable(role = Role.Button) { router.openQuran(words.page, verse.key) }.padding(horizontal = 14.dp),
                     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
                 ) {
@@ -289,11 +316,17 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (
                     Text(tr("اقرأ في المصحف"), style = text(13.0, FontWeight.SemiBold), color = forest, maxLines = 1)
                 }
             }
-        } else Glass {
-            Text(tr("الدليل من السنة"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
-            Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."), Modifier.padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp), color = cream)
         }
-        if (showsReminder) ReminderCard()
+        if (name.hadith != null || verse == null) Glass {
+            Text(tr("الدليل من السنة"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
+            val hadith = name.hadith
+            if (hadith == null) Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."), Modifier.padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp), color = cream)
+            else {
+                Text(hadith, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.body.copy(lineHeight = 31.sp).sized.arabic(), color = cream)
+                name.hadithSource?.let { Text(it, Modifier.fillMaxWidth().padding(top = 8.dp), style = Type.footnote.arabic(), color = soft) }
+            }
+        }
+        if (showsReminder && shows(Part.REMINDER)) ReminderCard()
     }
 }
 
@@ -322,8 +355,8 @@ private fun ReminderCard() {
     ) {
         Column(Modifier.weight(1f)) {
             Text(tr("ذكّرني باسم اليوم"), style = Type.subheadline.semibold(), color = cream)
-            val hour = NameReminder.time.hour
-            Text(if (on) tr("كل يوم {}", "$hour:00 ${Arabic.half(hour)}") else tr("التذكير متوقف"), Modifier.padding(top = 3.dp), style = Type.footnote, color = soft)
+            val time = NameReminder.time(NamesStore.panel)
+            Text(if (on) tr("كل يوم {}", "${(time.hour + 11) % 12 + 1}:${"%02d".format(Locale.ROOT, time.minute)} ${Arabic.half(time.hour)}") else tr("التذكير متوقف"), Modifier.padding(top = 3.dp), style = Type.footnote, color = soft)
         }
         Switch(on, null, colors = SwitchDefaults.colors(
             checkedThumbColor = hex(0xFFFAF3), checkedTrackColor = hex(0x3F7D64), checkedBorderColor = Color.Transparent,
@@ -346,17 +379,17 @@ internal fun AllNames(names: NamesOfAllah, day: LocalDate) {
     val router = LocalRouter.current
     val today = names.ofDay(day)
     var query by rememberSaveable { mutableStateOf("") }
-    val found = remember(query) { names.search(query) }
+    val found = remember(query, names) { names.search(query) }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(Modifier.fillMaxSize().background(hex(today.tintRgb)).imePadding().verticalScroll(rememberScrollState())) {
         NamePhoto(today)
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = top + 12.dp, bottom = 28.dp), Arrangement.spacedBy(10.dp)) {
             RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع")) { router.back() }
             Column(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("أسماء الله الحسنى", Modifier.semantics { heading() }, style = nameStyle(38), color = cream, maxLines = 1, autoSize = TextAutoSize.StepBased(24.sp, 38.sp, 1.sp))
+                Text(names.title, Modifier.semantics { heading() }, style = nameStyle(38), color = cream, maxLines = 1, autoSize = shrinking(38))
                 Text(tr("اضغط على الاسم لقراءة آيته وشرحها"), style = Type.footnote.semibold(), color = cream, textAlign = TextAlign.Center)
             }
-            SearchField(query) { query = it }
+            if (shows(Part.SEARCH)) SearchField(query) { query = it }
             if (found.isEmpty()) Text(tr("لا يوجد اسم بهذا البحث"), Modifier.fillMaxWidth().padding(vertical = 40.dp), style = Type.body, color = cream, textAlign = TextAlign.Center)
             for (row in found.chunked(3)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (name in row) NameCell(name, name == today, Modifier.weight(1f)) { router.push(Screen.NameDay(name.id)) }
@@ -370,7 +403,7 @@ internal fun AllNames(names: NamesOfAllah, day: LocalDate) {
 private fun NameCell(name: NameOfAllah, isToday: Boolean, modifier: Modifier, onTap: () -> Unit) = Box(
     modifier.height(74.dp).clip(card).background(if (isToday) cream else glass).border(1.dp, edge, card).clickable(role = Role.Button, onClick = onTap).padding(horizontal = 6.dp),
     Alignment.Center,
-) { Text(name.name, style = nameStyle(24), color = if (isToday) forest else cream, maxLines = 1, autoSize = TextAutoSize.StepBased(15.sp, 24.sp, 1.sp)) }
+) { Text(name.name, style = nameStyle(24), color = if (isToday) forest else cream, maxLines = 1, autoSize = shrinking(24)) }
 
 @Composable
 private fun SearchField(query: String, onChange: (String) -> Unit) {

@@ -575,7 +575,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     fun plannedCustomNotices(): List<PlannedCustomNotice> =
         if (place?.zone == null) emptyList() else {
             // D266: the name's own daily reminder goes with them.
-            val name = NameReminder.reminder.takeIf { prefs.nameReminder.value && library.names != null }
+            val name = NameReminder.of(NamesStore.panel).takeIf { prefs.nameReminder.value && library.names != null }
             PanelCustomReminders.plan(PanelSettings.customReminders + listOfNotNull(name), customRemindersOff, zone, Instant.now())
         }
 

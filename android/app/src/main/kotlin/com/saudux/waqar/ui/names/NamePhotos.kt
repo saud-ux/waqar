@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import com.saudux.waqar.core.NameOfAllah
+import com.saudux.waqar.data.PanelFiles
 import com.saudux.waqar.ui.hex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,13 +35,18 @@ internal object NamePhotos {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount / 1024
     }
 
-    private fun key(name: NameOfAllah, small: Boolean) = name.photo + if (small) "|small" else ""
+    private fun key(name: NameOfAllah, small: Boolean) = (name.image ?: name.photo) + if (small) "|small" else ""
     fun cached(name: NameOfAllah, small: Boolean): Bitmap? = cache.get(key(name, small))
 
+    /** D267: the owner's photo when the name has one and it can be downloaded, else the app's own; null for neither. */
     suspend fun load(context: Context, name: NameOfAllah, small: Boolean): Bitmap? = cached(name, small) ?: withContext(Dispatchers.IO) {
         val options = BitmapFactory.Options().apply { inSampleSize = if (small) 2 else 1 }
-        runCatching { context.assets.open("Names/${name.photo}.webp").use { BitmapFactory.decodeStream(it, null, options) } }.getOrNull()
-            ?.also { cache.put(key(name, small), it) }
+        name.image?.let { PanelFiles.get(context, it) }?.let { BitmapFactory.decodeFile(it.path, options) }?.let { return@withContext it.also { photo -> cache.put(key(name, small), photo) } }
+        bundled(context, name, options)?.also { if (name.image == null) cache.put(key(name, small), it) }
+    }
+
+    private fun bundled(context: Context, name: NameOfAllah, options: BitmapFactory.Options): Bitmap? = name.photo.ifEmpty { null }?.let {
+        runCatching { context.assets.open("Names/$it.webp").use { file -> BitmapFactory.decodeStream(file, null, options) } }.getOrNull()
     }
 }
 

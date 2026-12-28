@@ -1,6 +1,8 @@
 package com.saudux.waqar
 
 import android.content.pm.ApplicationInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -15,6 +17,9 @@ import com.saudux.waqar.core.NameCardText
 import com.saudux.waqar.core.NameReminder
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.data.Library
+import com.saudux.waqar.data.NamesStore
+import com.saudux.waqar.data.PanelFiles
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.home.Home
@@ -119,6 +124,75 @@ class NamesTest : Shots() {
         val picture = await { NameCardArt.picture(app, card) }
         java.io.File("build/shots").mkdirs()
         java.io.File("build/shots/names-card-long.png").outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+    }
+
+    // D267: the panel's tab «الأسماء»
+
+    private fun publish(row: String, file: String? = null, image: ByteArray? = null) {
+        RemoteConfig.fetch = { _, _ -> """[{"key":"names_of_allah","value":$row}]""".toByteArray() }
+        NamesStore.fetch = { url, _ -> file?.takeIf { url.endsWith(".json") }?.toByteArray() }
+        PanelFiles.fetch = { _, _ -> image }
+        await { RemoteConfig.refresh(app, force = true) }
+    }
+
+    private fun asOnTheStore(check: () -> Unit) {
+        val info = app.applicationInfo
+        info.flags = info.flags and ApplicationInfo.FLAG_DEBUGGABLE.inv()
+        try { check() } finally { info.flags = info.flags or ApplicationInfo.FLAG_DEBUGGABLE }
+    }
+
+    private val ownersList get() = app.assets.open("Names/waqar_names.json").bufferedReader().readText()
+        .replaceFirst("\"name\": \"الباسط\",\n   \"verses\": [],", "\"name\": \"الباسط\",\n   \"verses\": [], \"hadith\": \"[نص تجريبي للاختبار]\", \"hadithSource\": \"[مصدر تجريبي]\", \"image\": \"names/own.png\",")
+
+    @Test fun theOwnerDecidesWhenTheStoreShowsThem() {
+        asOnTheStore { assertNull(app.library.names) }
+        publish("""{"visible":true}""")
+        asOnTheStore { assertEquals(99, app.library.names!!.names.size) }
+        publish("""{"visible":false}""")
+        asOnTheStore { assertNull(app.library.names) }
+        assertNotNull(app.library.names)
+    }
+
+    @Test fun theOwnersListTakesThePlaceOfTheBundledOne() {
+        val own = android.graphics.Bitmap.createBitmap(70, 110, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF335577.toInt()) }
+        val png = java.io.ByteArrayOutputStream().also { own.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        assertTrue("hadith" in ownersList)
+        publish("""{"file":"names/one.json","words":{"الدليل من السنة":"دليله"}}""", ownersList, png)
+        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
+        assertEquals(70, await { NamePhotos.load(app, name("الباسط"), false) }!!.width)
+        shot("names-panel-hadith", Look.OLIVE) { NamePage(names, monday, name("الباسط").id) }
+        compose.onNodeWithText("[نص تجريبي للاختبار]").assertIsDisplayed()
+        compose.onNodeWithText("دليله").assertIsDisplayed()
+        // A broken new list keeps the last good one, also after a restart; none on the panel is the app's own again.
+        publish("""{"file":"names/two.json"}""", "{ broken")
+        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
+        publish("""{"file":"names/one.json"}""")
+        NamesStore.load(app)
+        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
+        publish("null")
+        assertNull(name("الباسط").hadith)
+    }
+
+    @Test fun theOwnerTakesPartsAwayAndChangesTheLook() {
+        ready("اللطيف")
+        publish("""{"home":false,"show":{"strip":false,"date":false,"tafsir":false,"reminder":false,"share":false},"font":"amiri","name_size":0.8,"text_size":1.2,"card":{"texts":["ayah","none"],"first":"none"}}""")
+        var page by androidx.compose.runtime.mutableIntStateOf(0)
+        shot("names-panel-look", Look.OLIVE) { if (page == 0) NamePage(names, monday, null) else NameShareScreen(name("اللطيف").id, 0) }
+        compose.onNodeWithText("اقرأ في المصحف").performScrollTo().assertIsDisplayed()
+        again("names-panel-look")
+        for (gone in listOf("الشرح", "ذكّرني باسم اليوم", "الكل", "اسم اليوم · الاثنين 19 رجب")) compose.onAllNodesWithText(gone).assertCountEquals(0)
+        page = 1
+        again("names-panel-card")
+        compose.onAllNodesWithText("الآية والشرح").assertCountEquals(0)
+        compose.onNodeWithText("بدون").assertIsDisplayed()
+    }
+
+    @Test fun theOwnerChangesTheReminder() {
+        app.session.setNameReminder(true)
+        publish("""{"reminder":{"title":"عنوان","body":"نص","time":"21:30"}}""")
+        val next = app.session.plannedCustomNotices().first { it.reminderId == NameReminder.ID }
+        assertEquals("عنوان", next.title)
+        assertEquals(LocalTime.of(21, 30), next.date.atZone(app.session.zone).toLocalTime())
     }
 
     @Test fun theReminderIsPlannedOnlyWhenOn() {

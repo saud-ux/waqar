@@ -27,6 +27,7 @@ import com.saudux.waqar.data.AdhanSounds
 import com.saudux.waqar.data.FeedbackServer
 import com.saudux.waqar.data.LiveUpdates
 import com.saudux.waqar.data.RemoteBackgrounds
+import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
 import java.io.IOException
@@ -58,6 +59,8 @@ abstract class Shots {
         RemoteHomePhotos.fetch = { _, _ -> null }
         RemoteConfig.fetch = { _, _ -> null }
         RemoteConfig.reset()
+        NamesStore.fetch = { _, _ -> null }
+        NamesStore.reset(app)
         AdhanSounds.fetch = { _, _ -> null }
         AdhanSounds.reset()
         LiveUpdates.connects = false

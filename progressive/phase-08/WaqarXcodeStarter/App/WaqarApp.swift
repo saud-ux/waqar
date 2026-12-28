@@ -78,7 +78,11 @@ struct WaqarApp: App {
         .onChange(of: panel.config.raw.filter { WaqarPanelContent.keys.contains($0.key) }) { _, _ in panelContentChanged() }
         .onChange(of: panelLanguages.version) { _, _ in wordsChanged() }
         // D243: reminders, prayer offsets, Umrah points, cities, colours and the «من وقار» widget, live.
-        .onChange(of: panel.config.raw) { _, _ in session.applyPanel() }
+        .onChange(of: panel.config.raw) { _, _ in
+            session.applyPanel()
+            // D267: the owner's list of the names of Allah and its pages' choices.
+            WaqarNames.shared.follow(panel.config)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 session.refreshWhenOpened()

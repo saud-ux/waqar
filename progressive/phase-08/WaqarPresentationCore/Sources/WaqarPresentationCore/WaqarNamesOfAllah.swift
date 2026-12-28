@@ -21,13 +21,54 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         public let meaning: String?
         public let meaningSurah: Int?
         public let meaningAyah: Int?
+        /// Where the meaning is from when it is not a verse of the list, as the owner wrote it (D267).
+        public let meaningSource: String?
+        /// The app's own photo, `<photo>.webp`; empty for a name added on the panel.
         public let photo: String
+        /// D267: the owner's photo in the bucket `panel-files`, in place of `photo`.
+        public let image: String?
         /// The page's colour under the photo, taken from the photo itself: `#rrggbb`.
         public let tint: String
         /// How dark the veil over the photo is, so the name reads on it.
         public let veil: Double
+        /// The evidence of a name from the Sunnah, and where it is from; both come from the scholar (D267).
+        public let hadith: String?
+        public let hadithSource: String?
+        let hidden: Bool
 
-        public var tintRGB: UInt32 { UInt32(tint.dropFirst(), radix: 16) ?? 0x0D1A15 }
+        public var tintRGB: UInt32 {
+            let digits = tint.hasPrefix("#") ? tint.dropFirst() : Substring(tint)
+            return digits.count == 6 ? UInt32(digits, radix: 16) ?? 0x0D1A15 : 0x0D1A15
+        }
+
+        private enum Key: String, CodingKey {
+            case id, name, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hidden
+        }
+
+        /// Everything but the id and the name may be missing in a list from the panel.
+        public init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy: Key.self)
+            func text(_ key: Key) throws -> String? {
+                guard let text = try fields.decodeIfPresent(String.self, forKey: key),
+                      !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+                return text
+            }
+            id = try fields.decode(Int.self, forKey: .id)
+            name = try fields.decode(String.self, forKey: .name)
+            verses = (try fields.decodeIfPresent([Verse].self, forKey: .verses) ?? [])
+                .filter { (1...114).contains($0.surah) && (1...286).contains($0.ayah) }
+            meaning = try text(.meaning)
+            meaningSurah = try fields.decodeIfPresent(Int.self, forKey: .meaningSurah)
+            meaningAyah = try fields.decodeIfPresent(Int.self, forKey: .meaningAyah)
+            meaningSource = try text(.meaningSource)
+            photo = try fields.decodeIfPresent(String.self, forKey: .photo) ?? ""
+            image = try text(.image).flatMap { WaqarPanelNames.isPath($0) ? $0 : nil }
+            tint = try fields.decodeIfPresent(String.self, forKey: .tint) ?? "#0d1a15"
+            veil = min(max(try fields.decodeIfPresent(Double.self, forKey: .veil) ?? 0.3, 0), 0.9)
+            hadith = try text(.hadith)
+            hadithSource = try text(.hadithSource)
+            hidden = try fields.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
+        }
     }
 
     /// What a name's share card says under the name.
@@ -45,8 +86,13 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         public var hasAyah: Bool { self == .ayah || self == .both }
         public var hasTafsir: Bool { self == .tafsir || self == .both }
 
-        /// A name with no verse yet has only itself to show.
-        public static func choices(for name: Name) -> [CardText] { name.verses.isEmpty ? [.none] : allCases }
+        public func title(for name: Name) -> String { self == .tafsir && name.verses.isEmpty ? tr("الحديث") : title }
+
+        /// A name with no verse has its hadith to show, or only itself until it has one.
+        public static func choices(for name: Name) -> [CardText] {
+            guard name.verses.isEmpty else { return allCases }
+            return name.hadith == nil ? [.none] : [.tafsir, .none]
+        }
     }
 
     public let reviewed: Bool
@@ -54,14 +100,32 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
     public let firstDay: String
     public let firstName: Int
     public let names: [Name]
+    /// The list's own title, over «الكل».
+    public let title: String
 
-    public init(data: Data) throws {
-        self = try JSONDecoder().decode(WaqarNamesOfAllah.self, from: data)
-        guard Set(names.map(\.id)).count == names.count, names.contains(where: { $0.id == firstName }),
-              Self.dayNumber(firstDay) != nil else {
+    public static let maxBytes = 2 * 1024 * 1024
+
+    private enum Key: String, CodingKey { case reviewed, tafsirName, firstDay, firstName, names, title }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: Key.self)
+        reviewed = try fields.decode(Bool.self, forKey: .reviewed)
+        tafsirName = try fields.decode(String.self, forKey: .tafsirName)
+        firstDay = try fields.decode(String.self, forKey: .firstDay)
+        title = try fields.decodeIfPresent(String.self, forKey: .title) ?? "أسماء الله الحسنى"
+        let all = try fields.decode([Name].self, forKey: .names)
+        let shown = all.filter { !$0.hidden && !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        // The first name can be hidden on the panel; the turn then starts from the first one shown.
+        let first = try fields.decode(Int.self, forKey: .firstName)
+        guard Set(all.map(\.id)).count == all.count, shown.count >= 2, Self.dayNumber(firstDay) != nil else {
             throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "names"))
         }
+        names = shown
+        firstName = shown.contains { $0.id == first } ? first : shown[0].id
     }
+
+    /// The bundled file, or one from the panel: hidden and empty names are left out, and a bad file is refused whole.
+    public init(data: Data) throws { self = try JSONDecoder().decode(WaqarNamesOfAllah.self, from: data) }
 
     // MARK: - The name of the day
 

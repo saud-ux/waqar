@@ -60,6 +60,7 @@ object RemoteConfig {
         use(kept ?: AppConfig.DEFAULT)
         // D243: part C takes its values (the Umrah points); nothing is planned before the app starts.
         PanelSettings.applied(context, atStart = true)
+        NamesStore.load(context)
     }
 
     /** True when what the app shows has changed. Any failure keeps what it had. */
@@ -69,6 +70,8 @@ object RemoteConfig {
         fresh?.let { AdhanSounds.sync(context, it.adhanSounds) }
         // D243: part B downloads its language files and reciter photos, and draws the widgets again when its keys changed.
         fresh?.let { PanelContentSync.sync(context) }
+        // D267: the owner's list of the names, when it changed.
+        fresh?.let { NamesStore.sync(context) }
         // D243: reminders, prayer offsets, cities, colours and the widget follow the new answer.
         fresh?.let { PanelSettings.applied(context) }
         return changed

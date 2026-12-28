@@ -91,7 +91,7 @@ class Prefs(context: Context) {
     val shareTemplate = string("waqar.share.template", "")
     val recentShares = string("waqar.share.recent", "[]")
     /** What a name's share card says under the name (D266): a `NameCardText` id. */
-    val nameCardText = string("waqar.names.cardText", "ayah")
+    val nameCardText = string("waqar.names.cardText", "")
     val shareLogo = flag("waqar.share.brandLogo", false)
     val shareName = flag("waqar.share.brandName", false)
     /** The text's size on the card, 0.8 to 1.5 (D224). */

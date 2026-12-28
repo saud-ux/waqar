@@ -16,7 +16,11 @@ struct WaqarNameCardWords: Equatable {
     /// With a verse on the card, the short meaning is used only when it is about that verse.
     @MainActor
     init(name: WaqarNamesOfAllah.Name, verseIndex: Int, choice: WaqarNamesOfAllah.CardText, tafsirName: String, library: WaqarQuranLibrary) {
-        guard let entry = name.verses.indices.contains(verseIndex) ? name.verses[verseIndex] : name.verses.first else { return }
+        guard let entry = name.verses.indices.contains(verseIndex) ? name.verses[verseIndex] : name.verses.first else {
+            // A name from the Sunnah: its hadith, once the owner has added it (D267).
+            if choice.hasTafsir { (tafsir, source) = (name.hadith, name.hadithSource) }
+            return
+        }
         func surahName(_ number: Int) -> String { WaqarSurahNames.plain(library.surah(number)?.nameArabic ?? "") }
         if choice.hasAyah, let words = library.verse(WaqarVerseKey(surah: entry.surah, ayah: entry.ayah)) {
             ayah = WaqarQuranLibrary.displayText(words.uthmaniText)
@@ -26,7 +30,7 @@ struct WaqarNameCardWords: Equatable {
             let own = name.meaningSurah == entry.surah && name.meaningAyah == entry.ayah
             if let meaning = name.meaning, own || !choice.hasAyah {
                 tafsir = meaning
-                source = "\(tafsirName)، \(surahName(name.meaningSurah ?? entry.surah)) \(name.meaningAyah ?? entry.ayah)"
+                source = name.meaningSurah.map { "\(tafsirName)، \(surahName($0)) \(name.meaningAyah ?? 1)" } ?? name.meaningSource ?? tafsirName
             } else {
                 tafsir = entry.tafsir
                 source = "\(tafsirName)، \(surahName(entry.surah)) \(entry.ayah)"
@@ -61,7 +65,7 @@ struct WaqarNameCard: View {
             picture
             VStack(spacing: 0) {
                 Text(name.name)
-                    .font(WaqarShareFont.arefRuqaa.font(size: w(nameSize)))
+                    .font(WaqarNameFace.current.font(size: w(nameSize)))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxHeight: .infinity)
@@ -157,7 +161,9 @@ struct WaqarNameShareScreen: View {
     let name: WaqarNamesOfAllah.Name
     let verseIndex: Int
     @EnvironmentObject private var library: WaqarQuranLibrary
-    @AppStorage("waqar.names.cardText") private var choiceRaw = WaqarNamesOfAllah.CardText.ayah.rawValue
+    @ObservedObject private var store = WaqarNames.shared
+    /// Empty until the person chooses.
+    @AppStorage("waqar.names.cardText") private var choiceRaw = ""
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
     @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
     @State private var photo: UIImage?
@@ -166,10 +172,10 @@ struct WaqarNameShareScreen: View {
 
     private typealias P = WaqarHorizonPalette
 
-    private var choices: [WaqarNamesOfAllah.CardText] { WaqarNamesOfAllah.CardText.choices(for: name) }
+    private var choices: [WaqarNamesOfAllah.CardText] { store.panel.cardTexts(for: name) }
     private var choice: WaqarNamesOfAllah.CardText {
-        let stored = WaqarNamesOfAllah.CardText(rawValue: choiceRaw) ?? .ayah
-        return choices.contains(stored) ? stored : .none
+        let wanted = [WaqarNamesOfAllah.CardText(rawValue: choiceRaw), store.panel.firstCardText].compactMap { $0 }
+        return wanted.first(where: choices.contains) ?? choices[0]
     }
 
     private func card(width: CGFloat) -> WaqarNameCard {
@@ -191,21 +197,7 @@ struct WaqarNameShareScreen: View {
             }
             .padding(.vertical, 6)
             if choices.count > 1 { choiceSwitch }
-            HStack(spacing: 10) {
-                toggle($brandLogo, title: tr("شعار وقار"), id: "names.brand.logo") {
-                    Image("WaqarAppIconSmall")
-                        .resizable()
-                        .frame(width: 34, height: 34)
-                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                }
-                toggle($brandName, title: tr("اسم وقار"), id: "names.brand.name") {
-                    Text(verbatim: "وقار")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(P.accent)
-                        .frame(width: 34, height: 34)
-                        .background(P.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                }
-            }
+            if store.panel.shows(.brand) { brandChoices }
             dock
         }
         .padding(.horizontal, 16)
@@ -231,12 +223,30 @@ struct WaqarNameShareScreen: View {
         }
     }
 
+    private var brandChoices: some View {
+        HStack(spacing: 10) {
+            toggle($brandLogo, title: tr("شعار وقار"), id: "names.brand.logo") {
+                Image("WaqarAppIconSmall")
+                    .resizable()
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            }
+            toggle($brandName, title: tr("اسم وقار"), id: "names.brand.name") {
+                Text(verbatim: "وقار")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(P.accent)
+                    .frame(width: 34, height: 34)
+                    .background(P.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            }
+        }
+    }
+
     private var choiceSwitch: some View {
         HStack(spacing: 3) {
             ForEach(choices) { option in
                 let on = option == choice
                 Button { withAnimation(.easeInOut(duration: 0.2)) { choiceRaw = option.rawValue } } label: {
-                    Text(option.title)
+                    Text(option.title(for: name))
                         .font(.footnote.weight(.bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)

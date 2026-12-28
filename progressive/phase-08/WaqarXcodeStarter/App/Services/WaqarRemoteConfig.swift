@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import WaqarPresentationCore
 import WaqarWords
 
 /// D240: a small card the owner puts at the top of «يومك» from the control panel. The person closes it once per id.
@@ -71,6 +72,9 @@ enum WaqarRemoteConfig {
         if let value = values["announcement"] { config.announcement = announcement(value) }
         if let value = values["features"] { config.features = features(value) }
         if let value = values["strings"] { config.strings = strings(value) }
+        // D267: the Arabic words of the names' pages, set on their own tab; a word in `strings` wins.
+        let names = WaqarPanelNames(json: values[WaqarPanelNames.key]).words.filter { WaqarWords.accepts(key: $0.key, word: $0.value) }
+        if !names.isEmpty { config.strings["ar"] = names.merging(config.strings["ar"] ?? [:]) { $1 } }
         if let value = values["adhan_sounds"], let sounds = WaqarRemoteAdhanSounds.decode(value) { config.adhanSounds = sounds }
         return config
     }

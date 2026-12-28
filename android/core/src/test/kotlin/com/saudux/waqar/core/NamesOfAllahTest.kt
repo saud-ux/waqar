@@ -67,6 +67,48 @@ class NamesOfAllahTest {
         assertEquals(NameCardText.AYAH, NameCardText.of(""))
     }
 
+    @Test fun thePanelsRowIsReadFieldByField() {
+        fun row(text: String) = PanelNames.parse(kotlinx.serialization.json.Json.parseToJsonElement(text))
+        assertEquals(PanelNames(), PanelNames.parse(null))
+        assertEquals(PanelNames(), row("[1]"))
+        val full = row("""{"file":"names/a1.json","visible":true,"home":false,"reminder":{"title":"اسم","body":"نص","time":"21:30"}}""")
+        assertEquals(PanelNames("names/a1.json", true, false, "اسم", "نص", java.time.LocalTime.of(21, 30)), full)
+        assertEquals(PanelNames(visible = null), row("""{"file":"../x","visible":"yes","reminder":{"time":"25:00"}}"""))
+        assertEquals("اسم", NameReminder.of(full).title)
+        assertEquals(java.time.LocalTime.of(8, 0), NameReminder.time(PanelNames()))
+    }
+
+    @Test fun theOwnerChoosesThePartsTheFontAndTheCard() {
+        fun row(text: String) = PanelNames.parse(kotlinx.serialization.json.Json.parseToJsonElement(text))
+        val p = row("""{"show":{"strip":false,"date":true,"x":false},"font":"amiri","name_size":1.2,"text_size":9,"card":{"texts":["none","ayah","y"],"first":"none"}}""")
+        assertFalse(p.shows(PanelNames.Part.STRIP))
+        assertEquals(PanelNames.Part.entries.size - 1, PanelNames.Part.entries.count(p::shows))
+        assertEquals(listOf(1.2f, 1f), listOf(p.nameSize, p.textSize))
+        assertEquals(listOf(NameCardText.AYAH, NameCardText.NONE), p.cardTexts(name("الودود")))
+        assertEquals(NameCardText.NONE, p.firstCardText)
+        assertEquals(4, PanelNames().cardTexts(name("الودود")).size)
+        assertEquals(listOf(NameCardText.NONE), row("""{"card":{"texts":["ayah"]}}""").cardTexts(name("الباسط")))
+    }
+
+    @Test fun wordsOfTheNamesJoinThePanelsOwn() {
+        val config = AppConfig.parse("""[{"key":"names_of_allah","value":{"words":{"الشرح":"المعنى","في القرآن":"مواضعه","ورد في {}":"بلا خانة"}}},{"key":"strings","value":{"ar":{"الشرح":"التفسير"}}}]""")!!
+        assertEquals(mapOf("الشرح" to "التفسير", "في القرآن" to "مواضعه"), config.strings["ar"])
+    }
+
+    @Test fun aListFromThePanelIsCheckedBeforeItIsUsed() {
+        fun list(names: String, first: Int = 1) = """{"reviewed":true,"tafsirName":"ت","firstDay":"2026-12-28","firstName":$first,"names":[$names]}"""
+        val good = NamesOfAllah.parse(list("""{"id":1,"name":"أ","hidden":true},{"id":2,"name":"ب","image":"names/p.jpg","hadith":"نص","veil":7},{"id":3,"name":"ج","image":"../x","tint":"bad","verses":[{"surah":115,"ayah":1,"tafsir":""}]}"""))
+        assertEquals(listOf(2, 3), good.names.map { it.id })
+        assertEquals(2, good.firstName)
+        assertEquals("names/p.jpg", good.names[0].image)
+        assertEquals(0.9f, good.names[0].veil)
+        assertEquals(listOf(NameCardText.TAFSIR, NameCardText.NONE), NameCardText.choices(good.names[0]))
+        assertEquals(null, good.names[1].image)
+        assertTrue(good.names[1].verses.isEmpty())
+        assertEquals(0x0D1A15L, good.names[1].tintRgb)
+        for (bad in listOf("", "{}", list(""), list("""{"id":1,"name":"أ"},{"id":1,"name":"ب"}"""))) assertTrue(runCatching { NamesOfAllah.parse(bad) }.isFailure, bad)
+    }
+
     @Test fun theReminderHasAnIdTheAlarmsCanRead() =
         assertEquals(NameReminder.ID, PanelCustomReminders.reminderId("x" + PanelCustomReminders.NOTICE_PART + NameReminder.ID))
 }

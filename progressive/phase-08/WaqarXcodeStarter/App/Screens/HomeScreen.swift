@@ -39,6 +39,8 @@ struct HomeScreen: View {
     @ObservedObject private var panel = WaqarPanel.shared
     /// D242: a new Home photo published while the app is open shows at once.
     @ObservedObject private var live = WaqarLive.shared
+    /// D267: «أسماء الله الحسنى» as the owner has it now.
+    @ObservedObject private var names = WaqarNames.shared
     /// D237: «صارت المواقيت حسب …» for a moment after a city is chosen.
     @State private var cityToast: String?
 
@@ -133,12 +135,12 @@ struct HomeScreen: View {
                 PrayerTimesSettingsView()
             }
             .navigationDestination(isPresented: $showName) {
-                if let names = WaqarNames.shown { WaqarNameScreen(names: names, only: nil) }
+                if let list = names.shown { WaqarNameScreen(names: list, only: nil) }
             }
             .onChange(of: router.nameRequest, initial: true) { _, wanted in
                 guard wanted else { return }
                 router.nameRequest = false
-                showName = WaqarNames.shown != nil
+                showName = names.shown != nil
             }
             // D243: the screens and pages the owner's cards and announcement open.
             .waqarPanelDestinations()
@@ -1027,7 +1029,7 @@ struct HomeScreen: View {
 
     @ViewBuilder private var dailyProgress: some View {
         // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
-        let name = WaqarNames.shown?.ofDay(session.clock, timeZone: timeZone)
+        let name = names.panel.onHome ? names.shown?.ofDay(session.clock, timeZone: timeZone) : nil
         if let name, !typeSize.isAccessibilitySize {
             HStack(spacing: 12) {
                 WaqarNameTile(name: name) { showName = true }
@@ -1052,7 +1054,7 @@ struct HomeScreen: View {
     }
 
     /// Taller beside the square of «اسم اليوم», so the two fill its side (D266).
-    private var progressCardHeight: CGFloat { WaqarNames.shown == nil ? 72 : 90 }
+    private var progressCardHeight: CGFloat { names.panel.onHome && names.shown != nil ? 90 : 72 }
 
     private var showsEveningAdhkar: Bool {
         switch session.upcoming?.prayer {
