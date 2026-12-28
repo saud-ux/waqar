@@ -12,7 +12,7 @@
   var FL = [['بطاقة رمضان في الرئيسية', 'تطلع في رمضان بس، وصفحة رمضان في «المزيد» تبقى', 'ramadan_home_card'],
             ['زر «مشاركة» في آية اليوم', '«اقرأ في المصحف» يبقى', 'verse_share'],
             ['سطر «بطاقات للمشاركة» في المزيد', 'صفحة المشاركة تنفتح من الجمعة وآية اليوم', 'more_share_cards']];
-  var LINK = 'رابط برا التطبيق', NONE = 'ما يفتح شيء';
+  var LINK = 'رابط برا التطبيق', NONE = 'ما يفتح شيء', KEEP = 'مكان ثاني داخل التطبيق';
   var LINKED = { home: 1, inapp: 1, flag: 1, words: 1, adhan: 1 }, VIA_NOTES = { photos: 1, bg: 1 };
   var BUILT = [['first', 'الأذان الأول', '24 ثانية'], ['second', 'الأذان الثاني', '21 ثانية'], ['system', 'صوت تنبيه النظام', 'بدون أذان']];
   var FILES = {}, URLS = {}, player = null;
@@ -22,7 +22,7 @@
   var tries = 0; (function wait() {
     if (ready() && window.waqarKeys) return window.waqarKeys.load().then(function () { KEYS = window.waqarKeys.handlers; }, function () { KEYS = window.waqarKeys.handlers.filter(function (h) { return !h.data; }); }).then(start);
     if (++tries < 600) setTimeout(wait, 100); })();
-  var KEYS = [];
+  var KEYS = [], BASE = null, UIDS = {};
 
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function redraw() { try { if (OPEN) sheet(true); else pageR(); } catch (e) {} }
@@ -53,13 +53,25 @@
     var m = SEC.find(function (s) { return s.id === 'inapp'; });
     m.d = 'تطلع فوق «يومك» لين يقفلها الشخص، وكل رسالة جديدة تطلع للكل من جديد';
     m.f = [{ k: 'on', l: 'ظاهرة', ty: 'check' }, { k: 'h', l: 'العنوان، 80 حرف بالكثير', ty: 'text' }, { k: 't', l: 'الكلام، 400 حرف بالكثير', ty: 'text' },
-           { k: 'to', l: 'إذا ضغطها', ty: 'sel', opts: [NONE, 'القرآن', 'الأذكار', 'القبلة', 'مواقيت الصلاة', 'رمضان', 'العمرة', 'بطاقات للمشاركة', 'بطاقات المحفظة', 'التقويم الهجري', LINK] }, { k: 'url', l: 'الرابط، يبدأ بـ https://', ty: 'text' }];
+           { k: 'to', l: 'إذا ضغطها', ty: 'sel', opts: [NONE, 'القرآن', 'الأذكار', 'القبلة', 'مواقيت الصلاة', 'رمضان', 'العمرة', 'بطاقات للمشاركة', 'بطاقات المحفظة', 'التقويم الهجري', LINK, KEEP] }, { k: 'url', l: 'الرابط، يبدأ بـ https://', ty: 'text' }];
     var v = { on: 0, h: '', t: '', to: NONE, url: '' };
     st.inapp = { v: clone(v) }; PUB.inapp = { v: clone(v) };
     KEYS.forEach(function (k) { if (k.setup) try { k.setup(); } catch (e) { console.warn('waqar setup', e); } });
     KEYS.forEach(function (k) { k.ids.forEach(function (id) { var s = SEC.find(function (x) { return x.id === id; }); if (s && id !== 'home' && s.how !== 'lock') s.how = 'next'; }); });
+    // D267: what every linked section is before the server's answer, so a second answer starts clean and adds nothing twice.
+    BASE = {}; Object.keys(LINKED).forEach(function (id) { if (PUB[id]) BASE[id] = clone(PUB[id]); });
     redraw();
     load();
+  }
+
+  /* D267: the review compares items by their uid, which the lists made here did not have, so one change looked like a
+     removal and two additions. The same thing gets the same number in the draft and in the published copy. */
+  function stable(x) { return x.eid || x.sid || x.fk || x.oid || x.rid || x.lid || x.mid || x.cid || x.pid || x.wid || x.code || (x.ref && x.kind + x.ref) || x.k || (x.tj && 'tj') || (x.gid && 'g' + x.gid) || null; }
+  function tag(S) {
+    Object.keys(LINKED).forEach(function (id) {
+      if (!S[id] || !Array.isArray(S[id].items)) return;
+      S[id].items.forEach(function (x, i) { var s = stable(x), k = id + '|' + (s === null ? '#' + i + '|' + (x.t || '') + (x.s || '') : s); if (x.uid === undefined) x.uid = UIDS[k] || (UIDS[k] = uid++); else if (!UIDS[k]) UIDS[k] = x.uid; });
+    });
   }
 
   /* ---------- what the app has now ---------- */
@@ -73,7 +85,9 @@
         SERVER = {}; rows.forEach(function (x) { SERVER[x.key] = x.value; });
         // Sections with changes that are not published yet keep what the owner typed (a slow answer must not undo them).
         var keep = {}; LOG.forEach(function (l) { if (st[l.id]) keep[l.id] = st[l.id]; });
-        apply(st); apply(PUB);
+        Object.keys(BASE).forEach(function (id) { st[id] = clone(BASE[id]); PUB[id] = clone(BASE[id]); });
+        ANN_ID = ''; ANN_SIG = '';
+        apply(PUB); tag(PUB); apply(st); tag(st);
         Object.keys(keep).forEach(function (id) { st[id] = keep[id]; });
         redraw(); tell(true);
       }).catch(function () { SERVER = null; clearTimeout(again); again = setTimeout(load, 8000); tell(false); });
@@ -94,7 +108,7 @@
     if (a && typeof a === 'object') {
       ANN_ID = a.id || ''; ANN_SIG = sig(a.title, a.body, (a.link || '') + '|' + (a.opens || ''));
       var BACK = { quran: 'القرآن', adhkar: 'الأذكار', qibla: 'القبلة', prayer_times: 'مواقيت الصلاة', ramadan: 'رمضان', umrah: 'العمرة', share_cards: 'بطاقات للمشاركة', wallet_cards: 'بطاقات المحفظة', calendar: 'التقويم الهجري' };
-      S.inapp.v = { on: a.active === true ? 1 : 0, h: a.title || '', t: a.body || '', to: a.link ? LINK : BACK[a.opens] || NONE, url: a.link || '' };
+      S.inapp.v = { on: a.active === true ? 1 : 0, h: a.title || '', t: a.body || '', to: a.link ? LINK : BACK[a.opens] || (a.opens && a.opens !== 'none' ? KEEP : NONE), url: a.link || (BACK[a.opens] || a.opens === 'none' ? '' : a.opens) || '' };
     }
     var fe = SERVER.features;
     if (fe && typeof fe === 'object') S.flag.items.forEach(function (x) { if (x.fk) x.on = fe[x.fk] === false ? 0 : 1; });
@@ -133,11 +147,14 @@
     if (body.length > 400) throw 'كلام الرسالة أطول من 400 حرف';
     if (url && !/^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?([\/?#]\S*)?$/.test(url)) throw 'الرابط لازم يبدأ بـ https:// وبدون مسافات';
     if (v.to === LINK && !url) throw 'اكتب الرابط، أو اختر «ما يفتح شيء»';
-    var s = sig(title, body, url + '|' + ((ann0Go(v.to)) || ''));
+    var place = ann0Go(v.to) || (v.to === KEEP ? v.url : '');
+    var s = sig(title, body, url + '|' + (place || ''));
     if (!ANN_ID || s !== ANN_SIG) ANN_ID = 'm' + Date.now().toString(36);
-    var ann = { id: ANN_ID, active: !!v.on, title: title, body: body }; if (url) ann.link = url;
+    // The picture and the days are set by «المساعد»; the panel keeps them, unless the last day has passed: then this is another message.
+    var had = SERVER.announcement || {}, ann = { id: ANN_ID, active: !!v.on, title: title, body: body }; if (url) ann.link = url;
+    if (!(had.until && had.until < new Date().toISOString().slice(0, 10))) ['image', 'from', 'until'].forEach(function (k) { if (had[k] !== undefined) ann[k] = had[k]; });
     var GO = { 'القرآن': 'quran', 'الأذكار': 'adhkar', 'القبلة': 'qibla', 'مواقيت الصلاة': 'prayer_times', 'رمضان': 'ramadan', 'العمرة': 'umrah', 'بطاقات للمشاركة': 'share_cards', 'بطاقات المحفظة': 'wallet_cards', 'التقويم الهجري': 'calendar' };
-    if (GO[v.to]) ann.opens = GO[v.to];
+    if (GO[v.to] || place) ann.opens = GO[v.to] || place;
     var feat = {}; st.flag.items.forEach(function (x) { if (x.fk) feat[x.fk] = !!x.on; });
     var ar = {}, en = {}, bad = [];
     Object.keys(st.words.v).forEach(function (k) {
@@ -147,7 +164,11 @@
       if (e && e !== WORDS[k]) { if (slots(e) !== slots(k) || e.length > 300) bad.push(k); else en[k] = e; }
     });
     if (bad.length) throw '«' + bad[0] + '»: خل علامات {} مثل ما هي وبدون ما يطول عن 300 حرف';
-    return [{ key: 'home_sections', value: home }, { key: 'announcement', value: ann }, { key: 'features', value: feat }, { key: 'strings', value: { ar: ar, en: en } }];
+    // Words this panel does not list (newer ones, or the English of the owner's own texts) stay as they are.
+    var hw = SERVER.strings || {}; [[ar, hw.ar], [en, hw.en]].forEach(function (p) { Object.keys(p[1] || {}).forEach(function (k) { if (!(k in WORDS)) p[0][k] = p[1][k]; }); });
+    // D267: only what was changed here goes up. Before, all four went up each time, over what another page or device had published.
+    var of = { home_sections: 'home', announcement: 'inapp', features: 'flag', strings: 'words' }, touched = {}; LOG.forEach(function (l) { touched[l.id] = 1; });
+    return [{ key: 'home_sections', value: home }, { key: 'announcement', value: ann }, { key: 'features', value: feat }, { key: 'strings', value: { ar: ar, en: en } }].filter(function (r) { return touched[of[r.key]]; });
   }
 
   /* ---------- المؤذنين ---------- */
@@ -217,6 +238,8 @@
   }
 
   window.waqarLink = { toWav: toWav, server: null, reload: load, linked: function (id) { return !!LINKED[id]; },
+    // D267: the sections with changes not published yet, and the settings they belong to, for the pages in the other tabs.
+    drafts: function () { var own = { home: 'home_sections', inapp: 'announcement', flag: 'features', words: 'strings', adhan: 'adhan_sounds' }, out = {}; LOG.forEach(function (l) { if (own[l.id]) out[own[l.id]] = 1; KEYS.forEach(function (k) { if (k.key && k.ids.indexOf(l.id) >= 0) out[k.key] = 1; }); }); return Object.keys(out); },
     signedIn: function () { try { var x = JSON.parse(localStorage.getItem(STORE) || 'null'); return !!(x && x.refresh_token); } catch (e) { return false; } } };
 
   // ▶ plays the real recording when the panel has it.
@@ -249,9 +272,9 @@
   function send(list, withSounds) {
     return token().then(function (tk) {
       return (withSounds ? sounds(tk).then(function (v) { list.push({ key: 'adhan_sounds', value: v }); }) : Promise.resolve()).then(function () {
-        // A key goes up only when its section was changed here, or the app already has it: the panel's
-        // own defaults (colours, the widget) never reach the app by accident.
-        return Promise.all(KEYS.filter(function (k) { return k.key && k.build && (SERVER[k.key] !== undefined || LOG.some(function (l) { return k.ids.indexOf(l.id) >= 0; })); }).map(function (k) { return Promise.resolve().then(function () { return k.build(tk); }).then(function (v) { return [k.key, v]; }); }));
+        // A key goes up only when its section was changed here (D267): not the panel's own defaults, and not a row
+        // that «المساعد», the names page or another device may have changed since.
+        return Promise.all(KEYS.filter(function (k) { return k.key && k.build && LOG.some(function (l) { return k.ids.indexOf(l.id) >= 0; }); }).map(function (k) { return Promise.resolve().then(function () { return k.build(tk); }).then(function (v) { return [k.key, v]; }); }));
       }).then(function (built) {
         built.forEach(function (b) { if (b[1] === undefined) return; var i = list.findIndex(function (x) { return x.key === b[0]; }); if (i >= 0) list[i].value = b[1]; else list.push({ key: b[0], value: b[1] }); });
         return tk;
@@ -266,7 +289,7 @@
       return r.json();
     }).then(function (saved) {
       if (!Array.isArray(saved) || saved.length < list.length) throw 'owner';
-      SERVER = SERVER || {}; list.forEach(function (x) { SERVER[x.key] = x.value; }); ANN_SIG = sig(list[1].value.title, list[1].value.body, (list[1].value.link || '') + '|' + (list[1].value.opens || ''));
+      SERVER = SERVER || {}; list.forEach(function (x) { SERVER[x.key] = x.value; }); var an = list.find(function (x) { return x.key === 'announcement'; }); if (an) ANN_SIG = sig(an.value.title, an.value.body, (an.value.link || '') + '|' + (an.value.opens || ''));
     });
   }
 
@@ -283,7 +306,7 @@
     var list; try { list = rows(); } catch (m) { return say(String(m)); }
     busy = true; var old = b.innerHTML; b.disabled = true; b.textContent = 'لحظة، ينشر…';
     var done = function () { busy = false; b.disabled = false; b.innerHTML = old; };
-    var withSounds = !!ids.adhan || !!(SERVER && SERVER.adhan_sounds);
+    var withSounds = !!ids.adhan;
     send(list, withSounds).then(function () {
       done(); go(rest.length ? 'وصل للتطبيق، إلا اللي يحتاج تحديث' : ids.adhan ? 'وصل. المؤذنين يطلعون في النسخة الجاية من التطبيق، والباقي علطول' : 'وصل، ويتغير عند الناس علطول');
     }, function (m) {

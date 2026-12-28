@@ -5,16 +5,17 @@
 (function () {
   var SB = 'https://oirphxkoynjmqwaloexa.supabase.co', KEY = 'sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo';
   var FILE = SB + '/storage/v1/object/public/panel-files/';
-  var D = null, H = [];
+  // D267: parts of a published value that this panel has no field for; they go back with it.
+  var D = null, H = [], keep = {};
   var TOK = { 'ما يفتح شيء': 'none', 'القرآن': 'quran', 'الأذكار': 'adhkar', 'القبلة': 'qibla', 'بطاقات للمشاركة': 'share_cards', 'رمضان': 'ramadan', 'العمرة': 'umrah', 'مواقيت الصلاة': 'prayer_times', 'بطاقات المحفظة': 'wallet_cards', 'التقويم الهجري': 'calendar' };
-  var LINK = 'رابط برا التطبيق', OPTS = Object.keys(TOK).concat([LINK]);
+  var LINK = 'رابط برا التطبيق', KEEP = 'مكان ثاني داخل التطبيق', INSIDE = /^(page:[a-z0-9-]{1,40}|waqar:\/\/[a-z0-9\/]{1,80}|widgets|location|names|notifications|adhan_sound)$/i, OPTS = Object.keys(TOK).concat([LINK, KEEP]);
   var OK_URL = /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?([\/?#]\S*)?$/;
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function sec(id) { return SEC.find(function (s) { return s.id === id; }); }
   function gen(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function both(f) { f(st); f(PUB); }
-  function opens(to, url) { if (to === LINK) { url = (url || '').trim(); if (!OK_URL.test(url)) throw 'الرابط لازم يبدأ بـ https://'; return url; } return TOK[to] || 'none'; }
-  function backTo(o) { if (!o || o === 'none') return ['ما يفتح شيء', '']; if (/^https:/.test(o)) return [LINK, o]; for (var k in TOK) if (TOK[k] === o) return [k, '']; return ['ما يفتح شيء', '']; }
+  function opens(to, url) { if (to === LINK) { url = (url || '').trim(); if (!OK_URL.test(url)) throw 'الرابط لازم يبدأ بـ https://'; return url; } if (to === KEEP) { url = (url || '').trim(); if (!INSIDE.test(url)) throw 'هالمكان ما أعرفه. اختر من القائمة، أو قلها للمساعد'; return url; } return TOK[to] || 'none'; }
+  function backTo(o) { if (!o || o === 'none') return ['ما يفتح شيء', '']; if (/^https:/.test(o)) return [LINK, o]; for (var k in TOK) if (TOK[k] === o) return [k, '']; return INSIDE.test(o) ? [KEEP, o] : ['ما يفتح شيء', '']; }
   var urlField = { k: 'url', l: 'الرابط، إذا اخترت «رابط برا التطبيق»', ty: 'text' };
   function withUrl(f) { return (f || []).map(function (x) { return x.k === 'to' ? { k: 'to', l: x.l, ty: 'sel', opts: OPTS } : x; }).concat(f && f.some(function (x) { return x.k === 'to'; }) ? [urlField] : []); }
 
@@ -26,14 +27,17 @@
     if (UP[k]) return UP[k];
     var src = k.startsWith('data:') || k.startsWith('blob:') ? k : IMG[k];
     if (!src) return Promise.resolve(undefined);
-    return UP[k] = fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+    UP[k] = fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
       return b.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-1', buf); }).then(function (h) {
         var hex = [].map.call(new Uint8Array(h), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').slice(0, 16);
         var ext = /png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : 'jpg', path = 'img/' + hex + '.' + ext;
+        // A failed upload is not remembered, so the same picture can be tried again (D267).
         return fetch(SB + '/storage/v1/object/panel-files/' + path, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + tk, 'Content-Type': b.type || 'image/jpeg', 'x-upsert': 'true' }, body: b })
           .then(function (r) { if (r.status === 401 || r.status === 403) throw 'owner'; if (!r.ok) throw 'ما ارتفعت الصورة، جرّب مرة ثانية'; IMG[path] = FILE + path; return path; });
       });
     });
+    UP[k].catch(function () { delete UP[k]; });
+    return UP[k];
   }
   function seen(path) { if (path && !IMG[path]) IMG[path] = FILE + path; return path; }
 
@@ -49,7 +53,7 @@
       v.forEach(function (x) {
         if (!x || typeof x.id !== 'string') return;
         var k = HR[x.id];
-        if (k && byK[k] && !used[k]) { used[k] = 1; byK[k].on = x.hidden === true ? 0 : 1; out.push(byK[k]); }
+        if (k && byK[k] && !used[k]) { used[k] = 1; byK[k].on = x.hidden === true ? 0 : 1; if (x.items) byK[k].keep = x.items; out.push(byK[k]); }
         else if (/^card-/.test(x.id)) { var b = backTo(x.opens); out.push({ t: x.title || '', s: x.body || '', on: x.hidden === true ? 0 : 1, cid: x.id, img: seen(x.image), to: b[0], url: b[1] }); }
       });
       old.forEach(function (x) { if (x.k && !used[x.k]) out.push(x); });
@@ -57,7 +61,7 @@
     },
     build: function (tk) {
       return Promise.all(st.home.items.map(function (x) {
-        if (x.k) return Promise.resolve(HK[x.k] ? { id: HK[x.k], hidden: !x.on } : null);
+        if (x.k) { var own = HK[x.k] ? { id: HK[x.k], hidden: !x.on } : null; if (own && x.keep) own.items = x.keep; return Promise.resolve(own); }
         if (!(x.t || x.s)) throw 'البطاقة الجديدة تحتاج عنوان أو كلام';
         x.cid = x.cid || gen('card-');
         var o = opens(x.to, x.url);
@@ -125,8 +129,10 @@
     apply: function (S, v) {
       if (!Array.isArray(v)) return;
       S.pages.items = v.filter(function (p) { return p && p.id && Array.isArray(p.blocks); }).map(function (p) {
-        return { t: p.title || '', s: '', on: p.hidden === true ? 0 : 1, pid: p.id, bl: p.blocks.map(function (b) {
-          return b.h != null ? ['h', b.h] : b.p != null ? ['p', b.p] : b.image ? ['i', seen(b.image)] : b.button != null ? ['b', b.button] : null; }).filter(Boolean) };
+        var bl = p.blocks.map(function (b) {
+          return b.h != null ? ['h', b.h] : b.p != null ? ['p', b.p] : b.image ? ['i', seen(b.image)] : b.button != null ? ['b', b.button] : null; }).filter(Boolean);
+        // D267: verses, adhkar and where a button goes have no field here; they are kept beside, and go back when publishing.
+        return { t: p.title || '', s: '', on: p.hidden === true ? 0 : 1, pid: p.id, bl: bl, raw: p.blocks };
       });
     },
     build: function (tk) {
@@ -136,10 +142,10 @@
           var k = b[0], x = b[1];
           if (k === 'h') return { h: String(x || '').slice(0, 120) };
           if (k === 'p') return { p: String(x || '').slice(0, 1200) };
-          if (k === 'b') return { button: String(x || '').slice(0, 60), opens: 'none' };
+          if (k === 'b') { var was = (p.raw || []).find(function (r) { return r && r.button === x; }); return { button: String(x || '').slice(0, 60), opens: (was && was.opens) || 'none' }; }
           if (k === 'i') return picture(tk, x).then(function (path) { return path ? { image: path } : null; });
           return null;
-        })).then(function (bl) { var o = { id: p.pid, title: String(p.t || '').slice(0, 60), blocks: bl.filter(Boolean) }; if (!p.on) o.hidden = true; return o; });
+        })).then(function (bl) { var blocks = bl.filter(Boolean); (p.raw || []).forEach(function (r, i) { if (r && (r.verse || r.dhikr)) blocks.splice(Math.min(i, blocks.length), 0, r); }); var o = { id: p.pid, title: String(p.t || '').slice(0, 60), blocks: blocks.slice(0, 30) }; if (!p.on) o.hidden = true; return o; });
       }));
     } });
 
@@ -245,8 +251,8 @@
   function toRef(x) { var n = SUR.findIndex(function (s) { return 'سورة ' + s[0] === x.t || s[0] === x.t; }), a = parseInt(String(x.s || '').replace(/[^0-9]/g, ''), 10); return n >= 0 && a >= 1 && a <= SUR[n][1] ? (n + 1) + ':' + a : null; }
   H.push({ ids: ['daily'], key: 'daily', data: true,
     setup: function () { sec('daily').d = 'الآيات اللي تطلع في «آية اليوم» بالترتيب، والنص يجي من المصحف'; },
-    apply: function (S, v) { if (!v || !Array.isArray(v.verses) || !v.verses.length) return; S.daily.items = v.verses.map(function (r) { var p = r.split(':'), s = SUR[+p[0] - 1]; return { t: 'سورة ' + (s ? s[0] : p[0]), s: 'الآية ' + p[1], on: 1 }; }); },
-    build: function () { var verses = st.daily.items.filter(function (x) { return x.on; }).map(toRef).filter(Boolean); if (!verses.length) throw 'خل آية وحدة على الأقل في «آية اليوم»'; return { verses: verses }; } });
+    apply: function (S, v) { keep.daily = v; if (!v || !Array.isArray(v.verses) || !v.verses.length) return; S.daily.items = v.verses.map(function (r) { var p = r.split(':'), s = SUR[+p[0] - 1]; return { t: 'سورة ' + (s ? s[0] : p[0]), s: 'الآية ' + p[1], on: 1 }; }); },
+    build: function () { var verses = st.daily.items.filter(function (x) { return x.on; }).map(toRef).filter(Boolean); if (!verses.length) throw 'خل آية وحدة على الأقل في «آية اليوم»'; var day = { verses: verses }; if (keep.daily && keep.daily.duas) day.duas = keep.daily.duas; return day; } });
 
   /* ---------- B. occasions ---------- */
   var MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
@@ -325,12 +331,12 @@
       if (x.m != null && x.m !== o[2]) c.minutes = Math.max(0, Math.min(120, +x.m || 0)); if (x.at && x.at !== o[3]) c.time = x.at;
       if (Object.keys(c).length) v[x.kind] = c; }); return v; } });
   H.push({ ids: ['rem'], key: 'custom_reminders',
-    apply: function (S, v) { if (!Array.isArray(v)) return; v.forEach(function (x) { if (x && /^c-/.test(x.id)) S.rem.items.push({ t: x.title || '', s: x.body || '', on: x.active === false ? 0 : 1, cid: x.id, at: x.time || '20:00', dy: [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return x.days && x.days.length && x.days.indexOf(d) < 0; }) }); }); },
+    apply: function (S, v) { if (!Array.isArray(v)) return; v.forEach(function (x) { if (x && /^c-/.test(x.id)) S.rem.items.push({ t: x.title || '', s: x.body || '', on: x.active === false ? 0 : 1, cid: x.id, date: x.date, at: x.time || '20:00', dy: [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return x.days && x.days.length && x.days.indexOf(d) < 0; }) }); }); },
     build: function () { var out = st.rem.items.filter(function (x) { return !x.kind; }).map(function (x) {
       if (!x.t) throw 'التذكير الجديد يحتاج عنوان'; x.cid = x.cid || gen('c-'); var off = x.dy || [];
       var days = [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return off.indexOf(d) < 0; });
       if (!days.length) throw '«' + x.t + '»: اختر يوم واحد على الأقل';
-      return { id: x.cid, title: String(x.t).slice(0, 60), body: String(x.s || '').slice(0, 200), time: x.at || '20:00', days: days.length === 7 ? [] : days, active: !!x.on }; });
+      var one = { id: x.cid, title: String(x.t).slice(0, 60), body: String(x.s || '').slice(0, 200), time: x.at || '20:00', days: days.length === 7 ? [] : days, active: !!x.on }; if (x.date) one.date = x.date; return one; });
       if (out.length > 10) throw 'الحد 10 تذكيرات جديدة'; return out; } });
 
   /* ---------- C. prayer offsets (locked) ---------- */
@@ -375,16 +381,16 @@
   function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   H.push({ ids: ['color'], key: 'colors',
     setup: function () { sec('color').d = 'ألوان الوضع الفاتح. الداكن والزيتوني يبقون مثل ما هم'; },
-    apply: function (S, v) { var l = v && v.light; if (!l) return; ['acc:accent', 'gold:gold', 'page:page', 'ink:ink'].forEach(function (p) { p = p.split(':'); if (/^#[0-9A-Fa-f]{6}$/.test(l[p[1]] || '')) S.color.v[p[0]] = l[p[1]]; }); },
-    build: function () { var c = st.color.v; if (contrast(c.ink, c.page) < 4.5) throw 'لون الكتابة على الخلفية ما يبان زين، اختر ألوان أوضح'; return { light: { accent: c.acc, gold: c.gold, page: c.page, ink: c.ink } }; } });
+    apply: function (S, v) { keep.colors = v; var l = v && v.light; if (!l) return; ['acc:accent', 'gold:gold', 'page:page', 'ink:ink'].forEach(function (p) { p = p.split(':'); if (/^#[0-9A-Fa-f]{6}$/.test(l[p[1]] || '')) S.color.v[p[0]] = l[p[1]]; }); },
+    build: function () { var c = st.color.v; if (contrast(c.ink, c.page) < 4.5) throw 'لون الكتابة على الخلفية ما يبان زين، اختر ألوان أوضح'; var all = { light: { accent: c.acc, gold: c.gold, page: c.page, ink: c.ink } }; if (keep.colors && keep.colors.dark) all.dark = keep.colors.dark; return all; } });
 
   /* ---------- C. the panel's widget ---------- */
   var WS = { 'صورة وكلام': 'photo_text', 'كلام كبير': 'big_text', 'رقم وعنوان': 'number_title' };
   H.push({ ids: ['wid'], key: 'panel_widget',
     setup: function () { var s = sec('wid'); s.d = 'ويدجت «من وقار» الجديد يعرض اللي تكتبه هنا'; s.f = s.f.concat([{ k: 'n', l: 'الرقم (لشكل «رقم وعنوان»)', ty: 'text' }]); },
-    apply: function (S, v) { if (!v || !v.style) return; for (var k in WS) if (WS[k] === v.style) S.wid.v.sh = k; S.wid.v.t = v.title || ''; S.wid.v.s = v.body || ''; if (v.number != null) S.wid.v.n = String(v.number); if (v.image) S.wid.v.img = seen(v.image); },
+    apply: function (S, v) { keep.widget = v; if (!v || !v.style) return; for (var k in WS) if (WS[k] === v.style) S.wid.v.sh = k; S.wid.v.t = v.title || ''; S.wid.v.s = v.body || ''; if (v.number != null) S.wid.v.n = String(v.number); if (v.image) S.wid.v.img = seen(v.image); },
     build: function (tk) { var v = st.wid.v; if (!v.t && !v.s) throw 'الويدجت يحتاج عنوان أو كلام';
-      return picture(tk, v.sh === 'صورة وكلام' ? v.img : null).then(function (p) { var o = { style: WS[v.sh] || 'photo_text', title: String(v.t || '').slice(0, 40), body: String(v.s || '').slice(0, 120) }; if (v.n) o.number = String(v.n).slice(0, 8); if (p) o.image = p; return o; }); } });
+      return picture(tk, v.sh === 'صورة وكلام' ? v.img : null).then(function (p) { var o = { style: WS[v.sh] || 'photo_text', title: String(v.t || '').slice(0, 40), body: String(v.s || '').slice(0, 120) }; if (v.n) o.number = String(v.n).slice(0, 8); if (p) o.image = p; if (keep.widget && keep.widget.opens) o.opens = keep.widget.opens; return o; }); } });
 
   window.waqarKeys = {
     handlers: H,

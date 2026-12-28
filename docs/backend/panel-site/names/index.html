@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow">
+<title>أسماء الله الحسنى · لوحة وقار</title>
+<style>
+/* The «الأسماء» tab (D267): every name, its evidence, its photo and its day, and how its pages look. */
+@font-face { font-family: Plex; font-weight: 400; src: url(/a/ada0f2ce2625.woff) format('woff'); font-display: swap }
+@font-face { font-family: Plex; font-weight: 700; src: url(/a/af4824fa2254.woff) format('woff'); font-display: swap }
+:root {
+  --page: #F3F1E9; --card: #FFFDF8; --ink: #22392D; --muted: #66736A; --rule: #E1E2D6;
+  --forest: #1F4A3B; --forest-2: #163A2E; --on-forest: #F8F6EF; --sage: #4C6B57; --sage-soft: #E3ECE4;
+  --sand: #D7C49E; --sand-soft: #F2EAD7; --sand-ink: #7A5E28; --problem: #A44F30; --problem-soft: #F6E3D9; --shadow: rgba(34,57,45,.09);
+  --display: Plex, "Noto Kufi Arabic", "SF Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --text: Plex, "IBM Plex Sans Arabic", -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --page: #0F1613; --card: #17201C; --ink: #E8ECE4; --muted: #98A59C; --rule: #25312B;
+  --forest: #2B6B53; --forest-2: #1B4A39; --on-forest: #F3F1E8; --sage: #9DB5A4; --sage-soft: #20322A;
+  --sand: #D9C59C; --sand-soft: #2C281E; --sand-ink: #E3C995; --problem: #EFA07B; --problem-soft: #3A251E; --shadow: rgba(0,0,0,.38); color-scheme: dark } }
+@font-face { font-family: Hafs; src: url(/a/9fb984a0dfc0.woff) format('woff'); font-display: swap }
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--page); color: var(--ink); font-family: var(--text); line-height: 1.6; -webkit-tap-highlight-color: transparent; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+body.sheet { overflow: hidden }
+button, input, textarea, select { font: inherit; color: inherit }
+button { cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px }
+[hidden] { display: none !important }
+.wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)) }
+.today { display: flex; gap: 14px; align-items: center; margin: 18px 0 12px; border: 0; background: none; padding: 0; text-align: start; width: 100% }
+.today .ph { width: 92px; border-radius: 16px }
+.today small { color: var(--muted); font-size: 14px; display: block }
+.today b { font: 700 32px/1.35 arefRuqaa, var(--text); display: block }
+.ph { aspect-ratio: 7/11; background: #1b2a22 center/cover; flex: none }
+.group { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; overflow: hidden; margin: 0 0 16px }
+.row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 15px; border: 0; border-top: 1px solid var(--rule); background: none; width: 100%; text-align: start; font-size: 16px }
+.row:first-child { border-top: 0 }
+p.row { margin: 0 }
+.row > span:first-child { flex: 1; min-width: 0 }
+.row small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45 }
+.chev { width: 18px; height: 18px; color: var(--muted); flex: none }
+input[type=checkbox].sw { appearance: none; width: 50px; height: 30px; border-radius: 99px; background: var(--rule); position: relative; flex: none; margin: 0; cursor: pointer; transition: background .2s }
+input[type=checkbox].sw::after { content: ''; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; top: 3px; inset-inline-start: 3px; transition: transform .2s var(--ease); box-shadow: 0 1px 4px rgba(0,0,0,.25) }
+input[type=checkbox].sw:checked { background: var(--forest) }
+input[type=checkbox].sw:checked::after { transform: translateX(-20px) }
+.tools { position: sticky; top: 0; z-index: 3; background: var(--page); padding: 10px 0; display: grid; gap: 9px }
+.find { width: 100%; min-height: 48px; border-radius: 16px; border: 1px solid var(--rule); background: var(--card); padding: 0 16px; font-size: 16px }
+.chips { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none }
+.chip { border: 1px solid var(--rule); background: var(--card); border-radius: 99px; min-height: 40px; padding: 0 15px; font-size: 14.5px; white-space: nowrap }
+.chip[aria-pressed=true] { background: var(--forest); color: var(--on-forest); border-color: var(--forest) }
+.row.name > .ph { flex: none; width: 40px; border-radius: 9px }
+.row.name > span:nth-child(2) { flex: 1; min-width: 0 }
+.name b { font: 700 22px/1.4 arefRuqaa, var(--text) }
+.name.off { opacity: .55 }
+.tag { font-size: 13px; color: var(--sand-ink); background: var(--sand-soft); border-radius: 99px; padding: 2px 10px; white-space: nowrap }
+.btn { min-height: 48px; border-radius: 15px; border: 1px solid var(--rule); background: var(--card); font-weight: 700; font-size: 15.5px; padding: 0 16px; transition: transform .15s; display: inline-flex; align-items: center; justify-content: center; gap: 8px }
+.btn:active { transform: scale(.98) }
+.btn.main { background: var(--forest); border-color: var(--forest); color: var(--on-forest) }
+.btn.bad { color: var(--problem) }
+.btn:disabled { opacity: .5; cursor: default }
+.wide { width: 100% }
+#bar { position: fixed; inset: auto 0 0; z-index: 5; background: var(--card); border-top: 1px solid var(--rule); padding: 11px 0 calc(11px + env(safe-area-inset-bottom, 0px)) }
+#bar .wrap { display: flex; gap: 9px }
+#bar .main { flex: 1 }
+
+dialog { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; background: var(--page); color: var(--ink) }
+dialog::backdrop { background: rgba(10,20,15,.4) }
+@media (min-width: 780px) { dialog { margin: auto; width: 720px; height: min(92dvh, 900px); border-radius: 26px } }
+.dlg { display: flex; flex-direction: column; height: 100% }
+.dh { display: flex; align-items: center; gap: 8px; padding: 10px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--rule); background: var(--card) }
+.dh h2 { flex: 1; margin: 0; font-size: 18px; text-align: center; text-wrap: balance }
+.dh .btn { min-width: 74px; min-height: 44px; padding: 0 12px }
+.db { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 0 30px }
+.phone { width: min(230px, 62vw); margin: 0 auto 14px; border-radius: 22px; overflow: hidden; position: relative; color: #FFF9EC; box-shadow: 0 10px 30px var(--shadow) }
+.phone .ph { width: 100% }
+.phone .veil { position: absolute; inset: 0 }
+.phone .t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px; gap: 6px }
+.phone .t b { font-weight: 700; line-height: 1.35 }
+.phone .t span { font-size: 12px; line-height: 1.6 }
+h3 { font-size: 15px; margin: 22px 2px 9px; color: var(--muted) }
+label.f { display: block; margin: 0 0 13px; font-size: 14.5px; color: var(--muted) }
+label.f input, label.f textarea, label.f select { display: block; width: 100%; margin-top: 5px; border: 1px solid var(--rule); background: var(--card); border-radius: 14px; padding: 11px 14px; font-size: 16px; color: var(--ink); min-height: 48px }
+label.f textarea { min-height: 92px; resize: vertical; line-height: 1.75 }
+input[type=range] { width: 100%; accent-color: var(--forest); min-height: 40px; padding: 0 !important; border: 0 !important; background: none !important }
+.v { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 14px; margin-bottom: 12px }
+.v .pick { display: flex; gap: 8px; margin-bottom: 8px }
+.v select, .v input { border: 1px solid var(--rule); background: var(--page); border-radius: 12px; min-height: 46px; padding: 0 10px; font-size: 16px; min-width: 0 }
+.v select { flex: 1 } .v input { width: 78px; text-align: center }
+.ay { font: 22px/2 Hafs, var(--text); margin: 0 0 8px }
+.v label.f { margin-bottom: 4px } .v label.f textarea { background: var(--page) }
+.v .btn { min-height: 42px; border: 0; background: none; padding: 0 4px }
+.hint { color: var(--muted); font-size: 14px; margin: 0 2px 12px }
+.care { background: var(--sand-soft); color: var(--sand-ink); font-size: 14.5px; border-radius: 14px; padding: 10px 14px; margin: 0 0 12px }
+.wrong { background: var(--problem-soft); color: var(--problem); border-radius: 14px; padding: 10px 14px; font-size: 15px; margin: 0 0 12px }
+.wrong button { border: 0; background: none; font-weight: 700; text-decoration: underline; min-height: 40px; padding: 0 }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px }
+.lines { list-style: none; margin: 0; padding: 0 15px 12px; display: grid; gap: 11px }
+.lines span { unicode-bidi: isolate }
+.lines small { display: block; color: var(--muted); font-size: 13.5px }
+.lines .old { color: var(--muted); text-decoration: line-through } .lines .old.quiet { text-decoration: none }
+.lines .new { font-weight: 700 } .lines i { font-style: normal; color: var(--muted); margin: 0 6px }
+.gate { text-align: center; padding: 48px 0 } .gate h1 { font-size: 21px; margin: 0 0 6px; text-wrap: balance } .gate p { color: var(--muted); margin: 0 auto 18px; max-width: 34em }
+#toast { position: fixed; z-index: 20; inset: auto 16px calc(84px + env(safe-area-inset-bottom, 0px)); margin: auto; width: fit-content; max-width: calc(100% - 32px); background: #1B2A22; color: #fff; padding: 11px 18px; border-radius: 16px; font-size: 15px; opacity: 0; transform: translateY(14px); transition: .3s var(--ease); pointer-events: none }
+#toast.on { opacity: 1; transform: none }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<main class="wrap" id="main"></main>
+<div id="bar" hidden><div class="wrap"><button class="btn" id="undo" type="button">تراجع</button><button class="btn main" id="review" type="button">راجع وانشر</button></div></div>
+<dialog id="dlg"><div class="dlg"><div class="dh"><button class="btn" type="button" id="x">تم</button><h2 id="dt"></h2><span style="min-width:74px"></span></div><div class="db"><div class="wrap" id="body"></div></div></div></dialog>
+<div id="toast" role="status"></div>
+<script src="../assistant/rules.js"></script><script src="../assistant/panel.js"></script><script src="../assistant/words.js"></script><script src="names.js"></script>
+</body>
+</html>
