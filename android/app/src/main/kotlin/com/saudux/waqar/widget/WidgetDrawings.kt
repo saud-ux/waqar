@@ -685,42 +685,12 @@ internal class WidgetDrawing(
         p.say(title); p.say(body)
     }
 
-    /**
-     * D268 «الصورة كاملة» (owner, 2026-12-28): the name's photo fills the widget, and the name is at the bottom with its
-     * verse under it. A verse too long to be read here is left out, never cut; the name's page has it.
-     */
+    /** D268 «الصورة كاملة» (owner, 2026-12-28), as approved. */
     private fun nameOfDay() {
         val shown = name ?: return dailyVerse()
-        val large = !wide && p.h > 240
         p.canvas.drawRect(p.all, p.fill(shown.tint))
-        shown.photo?.let { p.picture(it, p.all, 0f, focus = 0.45f) }
-        val edge = 15f
-        val cream = rgb(0xFFF9EC)
-        var y = p.h - 12f
-        val verse = shown.verse?.takeIf { wide || large }?.let { p.verse(it, edge, p.w - edge, if (large) 21f else 18f, if (large) 15f else 13.5f, if (large) 118f else 50f) }
-        val size = (if (large) 46f else if (wide) 31f else 34f) * shown.size
-        val verseTop = verse?.let { y - 15f - it.height }
-        // In a language read from the left, how the name is said: under it, or beside it in the medium size, which has no line to spare.
-        val latin = shown.latin
-        val latinSize = if (large) 17f else if (wide) 15f else 13.5f
-        val under = if (latin != null && !wide) latinSize * 1.2f + 6f else 0f
-        val nameTop = (verseTop ?: (y + 4)) - under - size * 1.42f
-        // The dark starts above the words, however many lines they take.
-        val from = nameTop - 52f
-        p.canvas.drawRect(p.all, p.vertical(RectF(0f, from, p.w, p.h), intArrayOf(rgb(0, 0f), rgb(0, 0.46f), rgb(0, 0.68f)), floatArrayOf(0f, 0.45f, 1f)))
-        if (verse != null) {
-            shown.place?.let { p.line(it, edge, p.w - edge, y - 13f, 11.5f, cream.faded(0.85f), shadow = true) }
-            verse.draw(edge, verseTop!!, cream)
-        }
-        val drawn = p.line(shown.name, edge, p.w - edge, nameTop + size * 0.2f, size, cream, face = shown.face, min = 0.5f, glow = rgb(0, 0.5f))
-        if (latin != null) {
-            if (wide) p.line(latin, edge, drawn.left - 12f, nameTop + size * 0.62f, latinSize, cream, shadow = true)
-            else p.line(latin, edge, p.w - edge, nameTop + size * 1.42f + (if (verse == null) 3f else 0f), latinSize, cream, shadow = true)
-        }
-        p.line(tr("اسم اليوم"), edge, p.w - edge, nameTop - (if (large) 21f else 19f), 12f, cream, shadow = true)
-        badge(edge, 12f)
-        p.say(tr("اسم اليوم")); p.say(shown.name); p.say(latin)
-        if (verse != null) { p.say(shown.verse); p.say(shown.place) }
+        shown.draw(p, wide)
+        badge(15f, 12f)
     }
 
     // Large

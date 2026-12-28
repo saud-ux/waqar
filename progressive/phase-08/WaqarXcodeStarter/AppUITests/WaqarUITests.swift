@@ -83,7 +83,7 @@ final class WaqarUITests: XCTestCase {
         if title == "القرآن", quranHub {
             // The tab opens on the mushaf, whose bar may already have gone by itself (D212).
             if app.buttons["reader.hub"].waitForExistence(timeout: 5) || app.staticTexts["reader.pageLabel"].exists {
-                readerControl("reader.hub").tap()
+                leaveReader("reader.hub")
             }
         }
     }
@@ -771,7 +771,19 @@ final class WaqarUITests: XCTestCase {
 
     /// Leaves the mushaf by its own back button.
     private func back() {
-        readerControl("reader.back").tap()
+        leaveReader("reader.back")
+    }
+
+    /// The bar can fade by itself between finding a button and tapping it, so tap where the button was seen, and try
+    /// again while the page is still open.
+    private func leaveReader(_ identifier: String) {
+        let page = app.staticTexts["reader.pageLabel"]
+        for _ in 0..<3 {
+            let frame = readerControl(identifier).frame
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+            if page.waitForNonExistence(timeout: 4) { return }
+        }
+        XCTFail("the reader did not close with \(identifier)")
     }
 
     /// The adhkar sections live in one menu (D54): open it, pick the section, and wait for it to apply.
@@ -818,7 +830,10 @@ final class WaqarUITests: XCTestCase {
         // A tap on the left edge turns one page, the right edge turns it back, and a pull turns one too.
         app.buttons["reader.edge.next"].tap()
         XCTAssertTrue(waitForPage("3"), "next page shown: \(pageLabel())")
+        // The label changes before the turn has settled, and a tap during the turn is not taken: once more if so.
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
         app.buttons["reader.edge.previous"].tap()
+        if !waitForPage("2", timeout: 4) { app.buttons["reader.edge.previous"].tap() }
         XCTAssertTrue(waitForPage("2"), "previous page shown: \(pageLabel())")
         // D211: a pull turns the page only past a fifth of the screen width, so pull across the page
         // itself (a swipe over the small page label is too short to fill the ring).

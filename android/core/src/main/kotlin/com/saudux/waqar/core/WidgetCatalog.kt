@@ -28,8 +28,8 @@ enum class WidgetCategory(private val arabic: String) {
 enum class WidgetControl { BG, PARTS, OP, SOLID, RADIUS, BW, ACC, CG, MK, MKS, TXT, TSH, FONT, SIZE, DIG, H24 }
 
 /**
- * D260: one of the 21 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled]: its
- * saved look draws it; all 21 since phase 2. [optional] is the design's own table of the controls that change it,
+ * D260: one of the 22 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled]: its
+ * saved look draws it; all of them since phase 2. [optional] is the design's own table of the controls that change it,
  * worked out from its render (§4.8).
  */
 class WidgetEntry internal constructor(
@@ -52,6 +52,8 @@ class WidgetEntry internal constructor(
         fun table(c: WidgetControl) = c in optional
         val boxes = table(WidgetControl.PARTS)
         val marked = table(WidgetControl.MK) && (part("mark") == null || look.drawn(this, "mark"))
+        // The name's own photo is over the ground, so nothing of the ground can be seen.
+        if (id == WidgetCatalog.NAME && look.drawn(this, "photo") && control in setOf(WidgetControl.BG, WidgetControl.OP, WidgetControl.SOLID)) return false
         return when (control) {
             WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE -> true
             WidgetControl.OP -> s.bg != "clear"
@@ -70,6 +72,8 @@ class WidgetEntry internal constructor(
 }
 
 object WidgetCatalog {
+    /** «اسم اليوم»: listed only while the names of Allah are shown. */
+    const val NAME = "name"
     private fun p(id: String, arabic: String, on: Boolean = true, needs: String? = null, tappable: Boolean = true) = WidgetPart(id, arabic, on, needs, tappable)
     private val title = p("title", "عنوان الويدجت")
     private val city = p("city", "المدينة|ويدجت")
@@ -140,6 +144,9 @@ object WidgetCatalog {
             numbers, styled = true),
         WidgetEntry("dua", "DAILY_DUA", "دعاء اليوم", WidgetCategory.ADHKAR, WidgetSize.SMALL,
             listOf(title, p("text", "نص الدعاء"), p("src", "المصدر")), controls("op", "radius"), styled = true),
+        // D268: small, medium and large share this look; the page shows it medium, where the verse is.
+        WidgetEntry(NAME, "NAME_DAY", "اسم اليوم", WidgetCategory.ADHKAR, WidgetSize.MEDIUM,
+            listOf(title, p("photo", "صورة الاسم"), p("verse", "الآية"), p("place", "مكان الآية", needs = "verse")), controls("op", "radius"), styled = true),
         // «الاستماع»
         WidgetEntry("listen", "LISTENING", "الاستماع", WidgetCategory.LISTENING, WidgetSize.LARGE,
             listOf(title, p("status", "كلمة «يتلو الآن»"), p("photo", "صورة القارئ"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"),

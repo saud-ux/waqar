@@ -33,6 +33,15 @@ final class WaqarNames: ObservableObject {
         return !WaqarShareTemplates.isAppStoreBuild || (panel.visible ?? list.reviewed) ? list : nil
     }
 
+    /// «اسم اليوم» is on the page of widgets while the names are shown, in builds that have the widget (project.yml).
+    static var listsWidget: Bool {
+        #if WAQAR_NAMES_WIDGET
+        return shared.shown != nil
+        #else
+        return false
+        #endif
+    }
+
     /// The owner's list may have been made before the names had `latin`; the bundled one says it then.
     func latin(_ name: WaqarNamesOfAllah.Name) -> String? { name.latin ?? bundled?.names.first { $0.name == name.name }?.latin }
 

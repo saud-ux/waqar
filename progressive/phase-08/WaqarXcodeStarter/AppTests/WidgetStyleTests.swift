@@ -233,7 +233,7 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(listen.storeKey, "waqar.widget.listening|large")
         XCTAssertEqual(listens.storeKey, "waqar.widget.listening|small")
         XCTAssertEqual(try card("khatma").storeKey, "waqar.widget.khatma", "one card: keyed by its kind, as phase 1 saved it")
-        XCTAssertEqual(Set(WaqarWidgetCatalog.cards.map(\.storeKey)).count, 21)
+        XCTAssertEqual(Set(WaqarWidgetCatalog.cards.map(\.storeKey)).count, 22)
 
         XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .large)?.id, "acount")
         XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .medium)?.id, "acountm")
@@ -291,15 +291,15 @@ final class WidgetStyleTests: XCTestCase {
 
     // MARK: - The catalogue
 
-    func testCatalogueHasTwentyOneWidgetsInTheirCategories() {
+    func testCatalogueHasTwentyTwoWidgetsInTheirCategories() {
         let cards = WaqarWidgetCatalog.cards
-        XCTAssertEqual(cards.count, 21)
-        XCTAssertEqual(Set(cards.map(\.id)).count, 21)
+        XCTAssertEqual(cards.count, 22)
+        XCTAssertEqual(Set(cards.map(\.id)).count, 22)
         let counts = WaqarWidgetCard.Category.allCases.map { category in cards.filter { $0.category == category }.count }
-        XCTAssertEqual(counts, [8, 4, 4, 2, 3])
+        XCTAssertEqual(counts, [8, 4, 5, 2, 3])
         XCTAssertEqual(WaqarWidgetCard.Category.allCases.map(\.heading),
                        ["الصلاة", "القرآن", "الأذكار والدعاء", "الاستماع", "التقويم والقبلة"])
-        XCTAssertEqual(cards.filter(\.styled).count, 21)
+        XCTAssertEqual(cards.filter(\.styled).count, 22)
         XCTAssertEqual(WaqarWidgetCatalog.kindsWithSizes, ["waqar.widget.adhkarCounter", "waqar.widget.listening"])
         for card in cards {
             XCTAssertEqual(Set(card.parts.map(\.id)).count, card.parts.count, "\(card.id): unique parts")
@@ -519,6 +519,12 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertTrue(noButton.contains(.acc), "the logo is in the accent")
         XCTAssertFalse(noButton.contains(.parts))
         XCTAssertFalse(try controls("panel") { $0.content["btn"] = false; $0.content["logo"] = false }.contains(.acc))
+    }
+
+    /// D268: with its photo on, «اسم اليوم» has no ground to choose.
+    func testTheNameHasAGroundOnlyWithoutItsPhoto() throws {
+        XCTAssertEqual(try controls("name"), [.txt, .tsh, .font, .size, .bw])
+        XCTAssertEqual(try controls("name") { $0.content["photo"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
     func testNoPhaseTwoWidgetShowsClockOrMarkerControls() {

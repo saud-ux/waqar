@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- D268: «اسم اليوم», small, medium and large. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.saudux.waqar.widget.WidgetEditActivity"
     android:description="@string/widget_name_day_about"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
@@ -12,4 +13,5 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="21600000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

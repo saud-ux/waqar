@@ -73,6 +73,7 @@ fun WidgetsScreen() {
     val context = LocalContext.current
     val saved = WidgetLooks.saved(context)
     val placed = remember { Widgets.placedKinds(context) }
+    val names = context.waqar.library.names != null
     val now = rememberMinute()
     val second = rememberSecond()
     WaqarPage(tr("الويدجت"), background = Horizon.page) {
@@ -83,7 +84,7 @@ fun WidgetsScreen() {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle(tr("الشاشة الرئيسية"), tr("اضغط أي ويدجت وعدّلها"))
             for (category in WidgetCategory.entries) {
-                val entries = PanelLists.arranged(PanelLists.Order.WIDGETS, WidgetCatalog.ALL) { it.id }.filter { it.category == category }
+                val entries = PanelLists.arranged(PanelLists.Order.WIDGETS, WidgetCatalog.ALL) { it.id }.filter { it.category == category && (it.id != WidgetCatalog.NAME || names) }
                 SectionTitle(category.title, "${entries.size}", top = 8)
                 for (row in rows(entries)) {
                     val height = row.maxOf { previewHeight(it) }

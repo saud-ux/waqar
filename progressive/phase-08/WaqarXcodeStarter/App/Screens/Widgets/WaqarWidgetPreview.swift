@@ -68,8 +68,13 @@ struct WaqarWidgetPreview: View {
         .waqarWidgetLook()
     }
 
+    /// «اسم اليوم»: the coming days' names as the app wrote them for the widget.
+    private var name: WaqarNameWidgetContent? { card.id == WaqarWidgetCatalog.nameOfDay ? WaqarNameWidgetContent.load(from: WaqarWidgetPreviewData.group) : nil }
+
     @ViewBuilder private func background(_ facts: WaqarWidgetFacts) -> some View {
-        if let record {
+        if let today = name?.on(entry.date) {
+            WaqarNameGround(today: today, record: record, facts: facts)
+        } else if let record {
             WaqarStyledBackground(style: record.style, facts: facts)
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
             waqarDailyBackground(type, family: card.size.family, facts: facts)
@@ -80,7 +85,9 @@ struct WaqarWidgetPreview: View {
 
     @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         let group = WaqarWidgetPreviewData.group
-        if let record {
+        if let content = name, let today = content.on(entry.date) {
+            WaqarNameWords(today: today, record: record, size: CGFloat(content.size), family: card.size.family)
+        } else if let record {
             WaqarStyledWidget(card: card, record: record, facts: facts, extras: .stored(in: group))
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
             WaqarWidgetContentView(type: type, facts: facts)

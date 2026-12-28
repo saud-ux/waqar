@@ -95,12 +95,12 @@ class WidgetStyleTest {
 
     // The catalogue
 
-    @Test fun theCatalogueHasTheTwentyOneWidgets() {
-        assertEquals(21, WidgetCatalog.ALL.size)
-        assertEquals(21, WidgetCatalog.ALL.map { it.kind }.toSet().size)
+    @Test fun theCatalogueHasItsTwentyTwoWidgets() {
+        assertEquals(22, WidgetCatalog.ALL.size)
+        assertEquals(22, WidgetCatalog.ALL.map { it.kind }.toSet().size)
         // Phase 2: every one of them is styled; none says «قريبًا».
         assertEquals(WidgetCatalog.ALL, WidgetCatalog.ALL.filter { it.styled })
-        assertEquals(listOf(8, 4, 4, 2, 3), WidgetCategory.entries.map { c -> WidgetCatalog.ALL.count { it.category == c } })
+        assertEquals(listOf(8, 4, 5, 2, 3), WidgetCategory.entries.map { c -> WidgetCatalog.ALL.count { it.category == c } })
         for (entry in WidgetCatalog.ALL) for (part in entry.parts) part.needs?.let { assertTrue(entry.part(it) != null, "${entry.id}.${part.id}") }
         assertEquals("DAILY_SUMMARY", WidgetCatalog.of("summary")!!.kind); assertEquals("summary", WidgetCatalog.ofKind("DAILY_SUMMARY")!!.id)
     }
@@ -114,15 +114,24 @@ class WidgetStyleTest {
             "tidy" to "111111001", "count" to "110111110", "summary" to "111111110",
             "resume" to "101111000", "khatma" to "101111000", "wird" to "101111000", "acount" to "101111000", "acountm" to "101111000",
             "listen" to "101111000", "hijri" to "101111000", "verse" to "100011000",
-            "adhkar" to "001111000", "listens" to "001111000", "qibla" to "001111000", "panel" to "001111000", "dua" to "000011000",
+            "adhkar" to "001111000", "listens" to "001111000", "qibla" to "001111000", "panel" to "001111000", "dua" to "000011000", "name" to "000001000",
         )
         assertEquals(WidgetCatalog.ALL.map { it.id }.toSet(), table.keys)
         for (entry in WidgetCatalog.ALL) {
             val shown = optional.joinToString("") { if (entry.shows(it, WidgetLook())) "1" else "0" }
             assertEquals(table[entry.id], shown, entry.id)
-            for (always in listOf(WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE)) assertTrue(entry.shows(always, WidgetLook()))
+            assertEquals(entry.id != "name", entry.shows(WidgetControl.BG, WidgetLook()), "the name's photo is over the ground")
+            for (always in listOf(WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE)) assertTrue(entry.shows(always, WidgetLook()))
             assertFalse(entry.shows(WidgetControl.SOLID, WidgetLook())); assertTrue(entry.shows(WidgetControl.BW, WidgetLook()), "«سمك الإطار» always shows")
         }
+    }
+
+    /** D268: without its photo «اسم اليوم» has a ground to choose, and its verse takes its place with it. */
+    @Test fun theNameWithoutItsPhotoHasAGround() {
+        val name = WidgetCatalog.of(WidgetCatalog.NAME)!!
+        val plain = WidgetLook(WidgetStyle(bg = "solid"), mapOf("photo" to false))
+        for (control in listOf(WidgetControl.BG, WidgetControl.OP, WidgetControl.SOLID)) { assertTrue(name.shows(control, plain)); assertFalse(name.shows(control, plain.with("photo", true))) }
+        assertFalse(WidgetLook(content = mapOf("verse" to false)).drawn(name, "place"))
     }
 
     @Test fun controlsComeAndGoWithTheLook() {

@@ -34,40 +34,57 @@ struct WaqarNameProvider: TimelineProvider {
     }
 }
 
-struct WaqarNameWidgetView: View {
-    let entry: WaqarNameEntry
-    @Environment(\.widgetFamily) private var family
+/// The look saved on «الويدجت» (D260), or the approved widget with nothing saved.
+struct WaqarNameLook {
+    var record: WaqarWidgetStyleRecord?
+    var ink: WaqarStyledInk?
+    private let card = WaqarWidgetCatalog.card(WaqarWidgetCatalog.nameOfDay)
+
+    init(_ record: WaqarWidgetStyleRecord?, scheme: ColorScheme) {
+        self.record = record
+        ink = record.map { WaqarStyledInk(style: $0.style, scheme: scheme) }
+    }
+
+    func on(_ part: String) -> Bool { card.flatMap { card in record.map { $0.isOn(part, in: card) } } ?? true }
+    func part(_ id: String) -> WaqarStyledPart { WaqarStyledPart(id: id, label: card?.part(id)?.label ?? "") }
+    var k: CGFloat { ink?.k ?? 1 }
+    private var approved: Bool { record.map { on("photo") && $0.style.txt == .auto } ?? true }
+    /// «تلقائي» over a photo is the approved cream.
+    var words: Color { approved ? Color(red: 1, green: 0.976, blue: 0.925) : ink?.t ?? .white }
+    var shadow: Color {
+        guard let record, let ink else { return .black.opacity(0.5) }
+        if on("photo"), record.style.tsh == .auto { return ink.darkText && record.style.txt != .auto ? .white.opacity(0.5) : .black.opacity(0.5) }
+        return ink.shadow ? ink.shadowColor : .clear
+    }
+    /// The face around the name, which keeps its own.
+    func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        if let ink, let record, record.style.font != .waqar { return ink.body(size) }
+        return .system(size: size * k, weight: weight)
+    }
+}
+
+/// The ground: the whole photo, dark only under the words, or what «الخلفية» says once the photo is off.
+struct WaqarNameGround: View {
+    let today: WaqarNameWidgetContent.Day
+    let record: WaqarWidgetStyleRecord?
+    let facts: WaqarWidgetFacts
+    var large = false
     @Environment(\.colorScheme) private var scheme
 
-    private static let cream = Color(red: 1, green: 0.976, blue: 0.925)
-    private var large: Bool { family == .systemLarge }
-
     var body: some View {
-        Group {
-            if let today = entry.today {
-                switch family {
-                case .accessoryCircular: circle(today)
-                case .accessoryRectangular: card(today)
-                default: words(today)
+        let look = WaqarNameLook(record, scheme: scheme)
+        if let record, !look.on("photo") {
+            WaqarStyledBackground(style: record.style, facts: facts)
+        } else {
+            photo.overlay {
+                if let record, record.style.drawsBorder {
+                    ContainerRelativeShape().strokeBorder(look.words.opacity(0.7), lineWidth: CGFloat(record.style.bw))
                 }
-            } else {
-                dailyVerse
             }
-        }
-        .environment(\.layoutDirection, .waqar)
-        .environment(\.locale, WaqarArabic.locale)
-        .widgetURL((entry.today == nil ? WaqarDeepLink.tab(.home) : .nameOfDay).url)
-        .containerBackground(for: .widget) {
-            if family.isAccessory { Color.clear }
-            else if let today = entry.today { photo(today) }
-            else { D238Palette(scheme).paper }
         }
     }
 
-    private func face(_ size: CGFloat) -> Font { .custom("ArefRuqaa-Bold", fixedSize: size * (entry.content?.size ?? 1)) }
-
-    /// The whole photo, dark only under the words. A tinted Home Screen keeps it in its own colours where iOS allows it.
-    private func photo(_ today: WaqarNameWidgetContent.Day) -> some View {
+    private var photo: some View {
         Color(red: Double(today.tint >> 16 & 255) / 255, green: Double(today.tint >> 8 & 255) / 255, blue: Double(today.tint & 255) / 255)
             .overlay {
                 if let file = today.photo, let folder = WaqarNameWidgetContent.folder,
@@ -81,48 +98,105 @@ struct WaqarNameWidgetView: View {
                                        .init(color: .black.opacity(0.68), location: 1)], startPoint: .top, endPoint: .bottom)
             }
     }
+}
 
-    /// The largest verse that fits whole; one too long to be read here is left out, never cut.
-    private func words(_ today: WaqarNameWidgetContent.Day) -> some View {
+/// The label, the name, and in the medium and large sizes its verse; the page's previews draw it too.
+struct WaqarNameWords: View {
+    let today: WaqarNameWidgetContent.Day
+    let record: WaqarWidgetStyleRecord?
+    /// The names' size, as chosen on the panel (D267).
+    let size: CGFloat
+    let family: WidgetFamily
+    @Environment(\.colorScheme) private var scheme
+
+    private var large: Bool { family == .systemLarge }
+
+    var body: some View {
+        let look = WaqarNameLook(record, scheme: scheme)
+        // The largest verse that fits whole; one too long to be read here is left out, never cut.
         ViewThatFits(in: .vertical) {
-            if family != .systemSmall, today.verse != nil {
-                ForEach(large ? [21, 19, 17, 15] : [18, 16, 14.5, 13.5], id: \.self) { size in lines(today, verse: size) }
+            if family != .systemSmall, today.verse != nil, look.on("verse") {
+                ForEach((large ? [21, 19, 17, 15] : [18, 16, 14.5, 13.5]) as [CGFloat], id: \.self) { size in lines(look, verse: size * look.k) }
             }
-            lines(today, verse: nil)
+            lines(look, verse: nil)
         }
         .frame(maxWidth: .infinity, maxHeight: large ? 215 : .infinity, alignment: .bottomLeading)
         .frame(maxHeight: .infinity, alignment: .bottomLeading)
-        .foregroundStyle(Self.cream)
-        .shadow(color: .black.opacity(0.5), radius: 2.5, y: 1)
-        .accessibilityElement(children: .combine)
+        .foregroundStyle(look.words)
+        .shadow(color: look.shadow, radius: 2.5, y: 1)
     }
 
     /// Only where the app is read from the left.
-    private func latin(_ today: WaqarNameWidgetContent.Day) -> String? { LayoutDirection.waqar == .leftToRight ? today.latin : nil }
+    private var latin: String? { LayoutDirection.waqar == .leftToRight ? today.latin : nil }
 
-    private func lines(_ today: WaqarNameWidgetContent.Day, verse size: CGFloat?) -> some View {
+    private func lines(_ look: WaqarNameLook, verse size: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(tr("اسم اليوم")).font(.system(size: 12, weight: .semibold))
+            if look.on("title") { Text(tr("اسم اليوم")).font(look.font(12, .semibold)).modifier(look.part("title")) }
             Text(today.name)
-                .font(face(large ? 46 : family == .systemMedium ? 31 : 34))
+                .font(WaqarNameWidgetFace.font((large ? 46 : family == .systemMedium ? 31 : 34) * self.size * look.k))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)
-                .waqarSaid(latin(today), beside: family == .systemMedium, size: large ? 17 : family == .systemMedium ? 15 : 13.5)
-            if let size, let text = today.verse { verse(text, today.place, size) }
+                .waqarSaid(latin, beside: family == .systemMedium, font: look.font(large ? 17 : family == .systemMedium ? 15 : 13.5, .semibold))
+            if let size, let text = today.verse {
+                Text(text)
+                    .arabicContent()
+                    .font(.custom("kfgqpchafsv3", fixedSize: size))
+                    .lineSpacing(1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .modifier(look.part("verse"))
+                if look.on("place"), let place = today.place {
+                    Text(place).font(look.font(11.5)).opacity(0.85).padding(.top, 2).modifier(look.part("place"))
+                }
+            }
+        }
+    }
+}
+
+/// The names' own face.
+enum WaqarNameWidgetFace {
+    static func font(_ size: CGFloat) -> Font {
+        WaqarStyledFonts.ensure()
+        return .custom("ArefRuqaa-Bold", fixedSize: size)
+    }
+}
+
+struct WaqarNameWidgetView: View {
+    let entry: WaqarNameEntry
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+
+    private var record: WaqarWidgetStyleRecord? {
+        family.isAccessory ? nil : WaqarWidgetStyles.styledRecord(kind: WaqarNameWidgetContent.kind, in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))?.1
+    }
+
+    var body: some View {
+        Group {
+            if let today = entry.today {
+                switch family {
+                case .accessoryCircular: circle(today)
+                case .accessoryRectangular: card(today)
+                default:
+                    WaqarNameWords(today: today, record: record, size: CGFloat(entry.content?.size ?? 1), family: family)
+                        .accessibilityElement(children: .combine)
+                }
+            } else {
+                dailyVerse
+            }
+        }
+        .environment(\.layoutDirection, .waqar)
+        .environment(\.locale, WaqarArabic.locale)
+        .widgetURL((entry.today == nil ? WaqarDeepLink.tab(.home) : .nameOfDay).url)
+        .containerBackground(for: .widget) {
+            if family.isAccessory { Color.clear }
+            else if let today = entry.today {
+                WaqarNameGround(today: today, record: record, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot)),
+                                large: family == .systemLarge)
+            } else { D238Palette(scheme).paper }
         }
     }
 
-    private func verse(_ text: String, _ place: String?, _ size: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(text)
-                .arabicContent()
-                .font(.custom("kfgqpchafsv3", fixedSize: size))
-                .lineSpacing(1)
-                .fixedSize(horizontal: false, vertical: true)
-            if let place { Text(place).font(.system(size: 11.5)).opacity(0.85) }
-        }
-    }
+    private func face(_ size: CGFloat) -> Font { WaqarNameWidgetFace.font(size * CGFloat(entry.content?.size ?? 1)) }
 
     private func circle(_ today: WaqarNameWidgetContent.Day) -> some View {
         ZStack {
@@ -163,9 +237,9 @@ struct WaqarNameWidgetView: View {
 
 private extension View {
     /// How the name is said: under it, or beside it in the medium size, which has no line to spare.
-    @ViewBuilder func waqarSaid(_ latin: String?, beside: Bool, size: CGFloat) -> some View {
+    @ViewBuilder func waqarSaid(_ latin: String?, beside: Bool, font: Font) -> some View {
         if let latin {
-            let words = Text(latin).font(.system(size: size, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            let words = Text(latin).font(font).lineLimit(1).minimumScaleFactor(0.7)
             if beside { HStack(spacing: 12) { self; words } } else { VStack(alignment: .leading, spacing: 0) { self; words } }
         } else {
             self

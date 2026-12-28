@@ -19,6 +19,7 @@ import com.saudux.waqar.core.SkyClock
 import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.WidgetAdhkarCount
+import com.saudux.waqar.core.WidgetCatalog
 import com.saudux.waqar.core.WidgetDay
 import com.saudux.waqar.core.WidgetEntry
 import com.saudux.waqar.core.WidgetLook
@@ -40,7 +41,7 @@ import kotlin.math.roundToInt
 internal class StyledDrawing(
     private val entry: WidgetEntry, private val look: WidgetLook, private val snapshot: WidgetSnapshot?, private val now: Instant,
     private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter, private val fonts: WidgetFonts,
-    private val extras: WidgetExtras = WidgetExtras(),
+    private val extras: WidgetExtras = WidgetExtras(), private val name: NameOfDay? = null,
 ) {
     private val s = look.style
     private val next = snapshot?.next(now)
@@ -111,6 +112,7 @@ internal class StyledDrawing(
             "hijri" -> hijriDate()
             "qibla" -> qibla()
             "panel" -> panel()
+            WidgetCatalog.NAME -> nameOfDay()
         }
         edge()
         return p.finish()
@@ -960,6 +962,20 @@ internal class StyledDrawing(
             p.part("text", box)
         }
         p.say(daily.dua); p.say(daily.duaReference)
+    }
+
+    /** D268: the approved widget with the chosen size, colour and face around the name, which keeps its own. */
+    private fun nameOfDay() {
+        val shown = name ?: return dailyVerse()
+        val photo = on("photo")
+        if (photo) p.canvas.drawRect(p.all, p.fill(shown.tint))
+        // «تلقائي» over a photo is the approved cream with its shadow.
+        shown.draw(p, wide, NameOfDay.Style(
+            title = on("title"), photo = photo, verse = on("verse"), place = on("place"), k = k,
+            ink = if (photo && s.txt == "auto") rgb(0xFFF9EC) else ink,
+            glow = if (photo && s.tsh == "auto") rgb(if (s.txt == "d") 0xFFFFFF else 0, 0.5f) else glow,
+            face = when (s.font) { "waqar" -> null; else -> bodyFace },
+        ))
     }
 
     private val recitation = extras.listening ?: WidgetListening.EMPTY

@@ -104,8 +104,8 @@ final class RemoteConfigTests: XCTestCase {
         XCTAssertEqual(tr("الرئيسية"), "Home")
     }
 
-    func testAtMostFiveHundredWordsALanguage() {
-        let many = (1...600).map { "\"كلمة \($0)\":\"word \($0)\"" }.joined(separator: ",")
+    func testAtMostTwoThousandWordsALanguage() {
+        let many = (1...2100).map { "\"كلمة \($0)\":\"word \($0)\"" }.joined(separator: ",")
         XCTAssertEqual(rows("strings", "{\"en\":{\(many)}}").strings["en"]?.count, WaqarAppConfig.wordsPerLanguage)
     }
 

@@ -95,7 +95,7 @@ enum WaqarStyledFonts {
     static let kufi = "NotoKufiArabic-Bold"
 
     private static let registered: Bool = {
-        for (file, name) in [("IBMPlexSansArabic-Medium", plex), ("NotoKufiArabic-Bold", kufi)] where UIFont(name: name, size: 12) == nil {
+        for (file, name) in [("IBMPlexSansArabic-Medium", plex), ("NotoKufiArabic-Bold", kufi), ("ArefRuqaa-Bold", "ArefRuqaa-Bold")] where UIFont(name: name, size: 12) == nil {
             if let url = Bundle.main.url(forResource: file, withExtension: "ttf") {
                 CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
             }

@@ -154,9 +154,10 @@ internal fun drawWidget(
     }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
     val painter = WidgetPainter(faces, w, h, base, pixelsPerDp, radius)
-    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras).draw()
+    val name = if (kind == WidgetKind.NAME_DAY) NameOfDay.of(context, snapshot, now) else null
+    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
-    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive, if (kind == WidgetKind.NAME_DAY) NameOfDay.of(context, snapshot, now) else null).draw()
+    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive, name).draw()
 }
 
 /** D243: the panel widget's picture, read once per file and kept small. */

@@ -87,13 +87,14 @@ import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.widget.WidgetKind
 import com.saudux.waqar.widget.WidgetLooks
 import com.saudux.waqar.widget.WidgetPicture
+import com.saudux.waqar.widget.Widgets
 import kotlin.math.abs
 import kotlin.math.sign
 
 /**
  * D260: the approved editor («تصاميم الاختيار», approved-widget-editor SPEC): the widget pinned at the top in its
  * real drawing, «تراجع» under it, and four tabs. Every change is kept at once (no «حفظ»); a whole drag counts once.
- * A tap on a part of the picture hides it. Since phase 2 every one of the 21 is styled, so «قريبًا» is gone.
+ * A tap on a part of the picture hides it. Since phase 2 every one of them is styled, so «قريبًا» is gone.
  */
 @Composable
 fun WidgetEditorScreen(id: String) {
@@ -203,6 +204,12 @@ fun WidgetEditorScreen(id: String) {
                         }
                     }
                 }
+                if (Widgets.canAdd(context)) TextButton(
+                    { Widgets.add(context, kind) },
+                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().heightIn(min = 50.dp),
+                    shape = corners(14.dp),
+                    colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
+                ) { Text(tr("أضفها إلى الشاشة الرئيسية"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
                 if (saved) TextButton(
                     ::restoreOriginal,
                     Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp).fillMaxWidth().heightIn(min = 48.dp),
@@ -275,12 +282,14 @@ private class Editor(
         val ink = Horizon.accent
         val solid = hex(s.solid.removePrefix("#").toLong(16))
         Card(true) {
-            EditorCard(tr("الخلفية")) {
-                Segments(tr("الخلفية"), listOf(
-                    Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
-                    Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
-                    Choice("solid", tr("لون"), chip = Chips.solid(solid)),
-                ), s.bg, true) { style { withBackground(it) } }
+            Card(has(WidgetControl.BG)) {
+                EditorCard(tr("الخلفية")) {
+                    Segments(tr("الخلفية"), listOf(
+                        Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
+                        Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
+                        Choice("solid", tr("لون"), chip = Chips.solid(solid)),
+                    ), s.bg, true) { style { withBackground(it) } }
+                }
             }
         }
         Card(has(WidgetControl.PARTS)) {

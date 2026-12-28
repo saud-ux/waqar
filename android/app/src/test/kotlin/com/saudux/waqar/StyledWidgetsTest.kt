@@ -71,6 +71,9 @@ class StyledWidgetsTest : Shots() {
     /** After Dhuhr: Fajr and Dhuhr have gone (they fade), Asr is coming at 2:56 (12 and 24 hours differ). */
     private val afternoon = LocalDate.of(2026, 10, 23).atTime(13, 10).atZone(riyadh).toInstant()
 
+    /** The names' first day, اللطيف: October's name is one from the Sunnah, with no verse to show. */
+    private fun momentOf(entry: WidgetEntry) = if (entry.id == WidgetCatalog.NAME) LocalDate.of(2026, 12, 28).atTime(9, 0).atZone(riyadh).toInstant() else afternoon
+
     private val styled = WidgetCatalog.ALL.filter { it.styled }
     private fun kind(entry: WidgetEntry) = WidgetLooks.kind(entry)!!
     private fun size(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> small; WidgetSize.MEDIUM -> medium; WidgetSize.LARGE -> large }
@@ -85,7 +88,7 @@ class StyledWidgetsTest : Shots() {
     }
 
     private fun draw(
-        entry: WidgetEntry, look: WidgetLook?, dark: Boolean = false, now: Instant = afternoon, scale: Float = 1f, at: DpSize = size(entry),
+        entry: WidgetEntry, look: WidgetLook?, dark: Boolean = false, now: Instant = momentOf(entry), scale: Float = 1f, at: DpSize = size(entry),
         extras: WidgetExtras = extrasOf(kind(entry)),
     ): WidgetPicture = drawWidget(app, kind(entry), snapshot, now, at, dark, scale, extras = extras, look = look)
 
@@ -94,13 +97,32 @@ class StyledWidgetsTest : Shots() {
     private fun save(bitmap: Bitmap, path: String) =
         File(path).apply { parentFile!!.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
+    /** D268: «اسم اليوم» as «الويدجت» changes it. */
+    @Test fun theNameOfTheDayTakesItsLook() {
+        val entry = WidgetCatalog.of("name")!!
+        val looks = listOf(
+            "start" to WidgetLook(), "big-kufi" to WidgetLook(WidgetStyle(size = 118, font = "kufi", bw = 2)),
+            "no-verse" to WidgetLook(content = mapOf("verse" to false)), "no-place" to WidgetLook(content = mapOf("place" to false, "title" to false)),
+            "ivory" to WidgetLook(WidgetStyle(bg = "solid", solid = "#F8F6EF", op = 100), mapOf("photo" to false)),
+            "green" to WidgetLook(WidgetStyle(bg = "solid", solid = "#234F40", op = 100, size = 110), mapOf("photo" to false)),
+        )
+        for ((label, look) in looks) for ((name, at) in listOf("small" to DpSize(158.dp, 158.dp), "medium" to medium, "large" to DpSize(338.dp, 354.dp))) {
+            val drawn = draw(entry, look, at = at, scale = 2f)
+            save(drawn.bitmap, "build/shots/widgets/name-look-$label-$name.png")
+            val parts = drawn.parts.map { it.id }.toSet()
+            assertEquals("$label $name", look.drawn(entry, "photo"), "photo" in parts)
+            assertEquals("$label $name", look.drawn(entry, "title"), "title" in parts)
+            if (name != "small") assertEquals("$label $name", look.drawn(entry, "verse"), "verse" in parts)
+            assertTrue("$label $name", parts.all { entry.part(it) != null })
+        }
+    }
+
     // Nothing saved draws exactly what was drawn before
 
     @Test fun aKindWithNothingSavedIsDrawnAsBefore() {
         // Phase 2: all 21 are styled.
-        assertEquals(21, styled.size)
-        // «اسم اليوم» (D268) has the owner's one look, not the editor's.
-        assertEquals(WidgetKind.entries.size - 1, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
+        assertEquals(22, styled.size)
+        assertEquals(WidgetKind.entries.size, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
         // Another kind's look changes nothing for the others: every one of them, at every size it has, in both looks,
         // is the very picture drawn without the page.
         WidgetLooks.save(app, WidgetCatalog.of("times")!!, WidgetLook(WidgetStyle(bg = "solid")))
@@ -256,6 +278,31 @@ class StyledWidgetsTest : Shots() {
         assertEquals(Screen.WidgetEditor("times"), router.stack(WaqarTab.HOME).last())
         compose.onNodeWithText("عدّاد الأذكار — متوسط").performScrollTo()
         again("widgets-hub-bottom")
+    }
+
+    /** D268: «اسم اليوم» is on the page, its photo comes off with a tile and then its ground can be chosen. */
+    @Test fun theNameIsListedAndEdited() {
+        shot("widgets-hub-name") { WidgetsScreen() }
+        compose.onNodeWithText("اسم اليوم").performScrollTo()
+        Thread.sleep(1500)
+        again("widgets-hub-name")
+        compose.onNodeWithText("اسم اليوم").performClick()
+        assertEquals(Screen.WidgetEditor("name"), router.stack(WaqarTab.HOME).last())
+    }
+
+    @Test fun theNamesPhotoComesOff() {
+        shot("widget-editor-name") { WidgetEditorScreen("name") }
+        compose.waitUntil(20_000) { compose.onAllNodesWithContentDescription("إخفاء عنوان الويدجت").fetchSemanticsNodes().isNotEmpty() }
+        again("widget-editor-name")
+        compose.onNodeWithText("الخلفية").assertDoesNotExist()
+        compose.onNodeWithText("المحتوى").performClick()
+        compose.onNodeWithText("صورة الاسم").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(false, WidgetStyles.parse(app.prefs.widgetStyles.value)["name"]?.content?.get("photo"))
+        compose.onNodeWithText("الشكل").performClick()
+        compose.onNodeWithText("الخلفية").assertExists()
+        Thread.sleep(800)
+        again("widget-editor-name-plain")
     }
 
     @Test fun theEditorKeepsEveryChangeAndUndoesIt() {

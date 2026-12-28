@@ -25,6 +25,11 @@ settings:
     CURRENT_PROJECT_VERSION: '1'
     DEVELOPMENT_TEAM: ${WAQAR_DEVELOPMENT_TEAM}
     CODE_SIGN_STYLE: Automatic
+  configs:
+    # D268: «اسم اليوم» is in the phone's widget list, and on «الويدجت», in these builds only. After the scholar's review of the
+    # names, add under `Release:` SWIFT_ACTIVE_COMPILATION_CONDITIONS: WAQAR_NAMES_WIDGET.
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG WAQAR_NAMES_WIDGET
 packages:
   WaqarLocalStateCore:
     path: ../../phase-02
@@ -71,6 +76,7 @@ targets:
     - path: Widgets/WaqarLookWidgets.swift
     - path: Widgets/WaqarD238Widgets.swift
     - path: Widgets/WaqarPanelWidget.swift
+    - path: Widgets/WaqarNameWidget.swift
     - path: Widgets/WaqarLockTextScale.swift
     settings:
       base:
@@ -150,11 +156,6 @@ targets:
         GENERATE_INFOPLIST_FILE: 'NO'
         CODE_SIGN_ENTITLEMENTS: Widgets/WaqarWidgets.entitlements
         SKIP_INSTALL: 'YES'
-      configs:
-        # D268: «اسم اليوم» is in the widget list of these builds only. After the scholar's review of the names, add the
-        # same line under `Release:`.
-        Debug:
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG WAQAR_NAMES_WIDGET
     dependencies:
     - package: WaqarPresentationCore
     - package: WaqarWords

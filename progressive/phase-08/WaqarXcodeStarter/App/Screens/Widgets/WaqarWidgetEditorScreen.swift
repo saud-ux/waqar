@@ -375,14 +375,17 @@ struct WaqarWidgetEditorScreen: View {
 
     @ViewBuilder private var shapePane: some View {
         let style = model.style
-        WaqarEditorCard(title: tr("الخلفية"),
-                        note: tr("في الآيفون تأتي الشفافية من الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف». وعندما تختارها، تُطبَّق على خيار «الأجزاء التي داخلها».")) {
-            WaqarSlidingSegments(options: WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
-                                 identifier: { "widgets.editor.bg.\($0.rawValue)" },
-                                 onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
-                                 onScrubEnd: { model.endLive() }) { value, selected in
-                WaqarIconOption(title: backgroundTitle(value), selected: selected) { backgroundChip(value) }
+        if shown.contains(.bg) {
+            WaqarEditorCard(title: tr("الخلفية"),
+                            note: tr("في الآيفون تأتي الشفافية من الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف». وعندما تختارها، تُطبَّق على خيار «الأجزاء التي داخلها».")) {
+                WaqarSlidingSegments(options: WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
+                                     identifier: { "widgets.editor.bg.\($0.rawValue)" },
+                                     onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
+                                     onScrubEnd: { model.endLive() }) { value, selected in
+                    WaqarIconOption(title: backgroundTitle(value), selected: selected) { backgroundChip(value) }
+                }
             }
+            .transition(cardTransition)
         }
         if shown.contains(.parts) {
             WaqarEditorCard(title: tr("الأجزاء التي داخلها"), small: tr("المربعات والأزرار")) {

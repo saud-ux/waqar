@@ -98,6 +98,14 @@ object Widgets {
         if (shown) restyled(context, WidgetKind.NAME_DAY)
     }
 
+    /** Whether the phone's Home Screen takes a widget offered by the app. */
+    fun canAdd(context: Context): Boolean = AppWidgetManager.getInstance(context)?.isRequestPinAppWidgetSupported == true
+
+    /** Asks the phone to put [kind] on the Home Screen; the phone shows its own question. */
+    fun add(context: Context, kind: WidgetKind) {
+        runCatching { AppWidgetManager.getInstance(context)?.requestPinAppWidget(ComponentName(context, receivers.getValue(kind).java), null, null) }
+    }
+
     /** D260: the kinds on the Home Screen now, for «في جوالك». */
     fun placedKinds(context: Context): Set<WidgetKind> = runCatching { placed(context).map { it.first }.toSet() }.getOrDefault(emptySet())
 

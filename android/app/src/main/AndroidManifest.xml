@@ -212,8 +212,8 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_panel" />
         </receiver>
-        <!-- D268: off until the names are shown (Widgets.nameOfDay). -->
-        <receiver android:name=".widget.NameOfDayWidget" android:exported="false" android:enabled="false" android:label="@string/widget_name_day">
+        <!-- D268: in a store build off until the names are shown (Widgets.nameOfDay); a test build has it from the install. -->
+        <receiver android:name=".widget.NameOfDayWidget" android:exported="false" android:enabled="${nameWidget}" android:label="@string/widget_name_day">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_name_day" />
         </receiver>

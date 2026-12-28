@@ -99,7 +99,8 @@ internal val WidgetBackdrop = Brush.verticalGradient(
 )
 
 /** The iPhone's size of a widget kind, in points: the sheet its picture is drawn on. */
-internal val WidgetKind.sheet: Pair<Float, Float> get() = base
+/** «اسم اليوم» is shown medium: its verse is not in the small size. */
+internal val WidgetKind.sheet: Pair<Float, Float> get() = if (this == WidgetKind.NAME_DAY) wide!! else base
 
 /**
  * The widget's real picture (the very code the Home Screen draws), [scale] times its sheet, drawn away from the

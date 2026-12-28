@@ -32,7 +32,8 @@ android {
         }
     }
     buildTypes {
-        getByName("debug") { signingConfig = signingConfigs.getByName("debug") }
+        getByName("debug") { signingConfig = signingConfigs.getByName("debug"); manifestPlaceholders["nameWidget"] = "true" }
+        getByName("release") { manifestPlaceholders["nameWidget"] = "false" }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

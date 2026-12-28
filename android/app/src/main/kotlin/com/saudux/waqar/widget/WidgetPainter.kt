@@ -207,11 +207,11 @@ internal class WidgetPainter(
     }
 
     /** D268: a whole verse from the side the name starts on, in the largest size from [size] down to [least] that fits [height]; null when none does. */
-    fun verse(verse: String, left: Float, right: Float, size: Float, least: Float, height: Float): Verse? {
+    fun verse(verse: String, left: Float, right: Float, size: Float, least: Float, height: Float, glow: Int? = rgb(0, 0.5f)): Verse? {
         // The mark with the verse's number stays on the line of its last word.
         val text = verse.trim().let { v -> v.lastIndexOf(' ').takeIf { it > 0 }?.let { v.replaceRange(it, it + 1, "\u00A0") } ?: v }
         return generateSequence(size) { it - 0.5f }.takeWhile { it >= least }.map { at ->
-            layout(text, paint(at, 0, false, fonts.mushaf).apply { setShadowLayer(2.5f, 0f, 1f, rgb(0, 0.5f)) }, right - left, if (mirrored) Align.LEFT else Align.RIGHT, 1f)
+            layout(text, paint(at, 0, false, fonts.mushaf).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }, right - left, if (mirrored) Align.LEFT else Align.RIGHT, 1f)
         }.firstOrNull { it.height <= height }?.let(::Verse)
     }
 

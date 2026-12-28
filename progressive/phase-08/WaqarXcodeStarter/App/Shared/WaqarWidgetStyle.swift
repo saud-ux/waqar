@@ -194,7 +194,7 @@ struct WaqarWidgetStyleRecord: Codable, Equatable {
     func isDefault(for card: WaqarWidgetCard) -> Bool { normalized(for: card) == Self.standard(for: card) }
 }
 
-// MARK: - The page's 21 widgets
+// MARK: - The page's 22 widgets
 
 struct WaqarWidgetPart: Equatable, Identifiable {
     let id: String
@@ -258,6 +258,8 @@ extension WaqarWidgetCard.Size {
 }
 
 enum WaqarWidgetCatalog {
+    /// «اسم اليوم»: listed only while the names of Allah are shown.
+    static let nameOfDay = "name"
     private typealias P = WaqarWidgetPart
     private static let title = P(id: "title", label: "عنوان الويدجت")
     private static let city = P(id: "city", label: "المدينة")
@@ -329,6 +331,11 @@ enum WaqarWidgetCatalog {
               P(id: "goal", label: "العدد المطلوب", needs: "count")]),
         card("dua", "waqar.widget.dailyDua", .small, .adhkar, "دعاء اليوم",
              [title, P(id: "text", label: "نص الدعاء"), P(id: "src", label: "المصدر")]),
+        // D268: its three sizes share this look; the page shows it medium, where the verse is. The photo is the ground, so it
+        // comes off from «المحتوى» only.
+        card(nameOfDay, "waqar.widget.nameOfDay", .medium, .adhkar, "اسم اليوم",
+             [title, P(id: "photo", label: "صورة الاسم", tappable: false), P(id: "verse", label: "الآية"),
+              P(id: "place", label: "مكان الآية", needs: "verse")]),
         card("listen", "waqar.widget.listening", .large, .listening, "الاستماع",
              [title, P(id: "status", label: "كلمة «يُتلى الآن»"), P(id: "photo", label: "صورة القارئ"), P(id: "surah", label: "اسم السورة"),
               P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"), P(id: "times", label: "الدقائق"),
@@ -465,6 +472,8 @@ enum WaqarWidgetRelevance {
             if s.parts != .none { shown.insert(.mks) }
         }
         if d.columns && s.parts == .fill { shown.insert(.cg) }
+        // The name's own photo is over the ground, so nothing of the ground can be seen.
+        if card.id == WaqarWidgetCatalog.nameOfDay, record.isOn("photo", in: card) { shown.subtract([.bg, .op, .solid]) }
         return shown
     }
 
