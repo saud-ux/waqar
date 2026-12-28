@@ -112,4 +112,6 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
 - The tabs are a bar at the bottom on a phone and a rail at the side on a computer (1000 px and wider). «التعديل» and «الملاحظات» carry
   their counts. On a computer the editor opens with its tools showing, the names are in two columns, and «/» goes to the search.
 - «ملاحظات الناس» in the editor's list of pages showed two sample notes; it is hidden, and its address opens the real tab.
-- Files: `a/f77c33807e0d.js` (tabs and start page), `a/141e195162f3.css`. Publishing, drafts and the review did not change.
+- Files: `a/beaf3cb557fd.js` (tabs and start page), `a/9b3d85261cc0.css`. Publishing, drafts and the review did not change.
+- Transitions: the mark behind the tab travels, a page comes in from its tab's side, the start page's cards rise once, numbers pop when
+  they change. None of it with «تقليل الحركة».

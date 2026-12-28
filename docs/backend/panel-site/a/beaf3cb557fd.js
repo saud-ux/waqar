@@ -13,7 +13,7 @@
   document.body.classList.add('wq');
   var seg = document.createElement('div');
   seg.className = 'tabs'; seg.id = 'tabs'; seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'اللوحة');
-  seg.innerHTML = '<img src="/icon-192.png" alt="" width="40" height="40"><button type="button" data-v="h" role="tab" aria-selected="false">' + HOUSE + 'البداية</button>' +
+  seg.innerHTML = '<span class="k" aria-hidden="true"></span><img src="/icon-192.png" alt="" width="40" height="40"><button type="button" data-v="h" role="tab" aria-selected="false">' + HOUSE + 'البداية</button>' +
     '<button type="button" data-v="e" role="tab" aria-selected="false">' + PEN + 'التعديل<span class="dot" hidden></span></button>' +
     '<button type="button" data-v="a" role="tab" aria-selected="false">' + SPARK + 'المساعد</button>' +
     '<button type="button" data-v="s" role="tab" aria-selected="false">' + LEAF + 'الأسماء</button>' +
@@ -35,7 +35,8 @@
   addEventListener('resize', place); place();
   function set(v) {
     if (v !== 'e' && v !== 'h') load(v);
-    var first = now !== v; now = v;
+    var first = now !== v, from = ORDER.indexOf(now), to = ORDER.indexOf(v); now = v;
+    seg.style.setProperty('--i', to);
     document.body.classList.toggle('nts', v !== 'e');
     document.body.dataset.tab = v;
     box.setAttribute('aria-label', v === 'h' ? 'البداية' : v === 'e' ? '' : TABS[v][1]);
@@ -44,6 +45,12 @@
     requestAnimationFrame(place);
     if (v !== 'e' && v !== 'h') setTimeout(function () { try { frames[v].contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
     if (location.hash !== HASH[v]) history.replaceState(null, '', location.pathname + location.search + HASH[v]);
+    // The new page comes from the side its tab is on; the first one when the panel opens does not move.
+    if (first && from >= 0) {
+      var el = v === 'e' ? document.querySelector('.lay') : frames[v], c = v === 'e' ? 'in-e' : to > from ? 'in-l' : 'in-r';
+      el.classList.remove('in-e', 'in-l', 'in-r'); void el.offsetWidth; el.classList.add(c);
+      setTimeout(function () { el.classList.remove(c); }, 420);
+    }
     if (first) dispatchEvent(new CustomEvent('waqar:tab', { detail: v }));
   }
   /** For the start page: go to a tab; `then(window)` runs inside its frame once it is ready. */
@@ -65,7 +72,8 @@
   addEventListener('hashchange', function () { set(fromHash()); });
   set(fromHash());
   // It counts what is new for its tab.
-  setTimeout(function () { ['n'].forEach(function (v) { if (!frames[v]) { load(v); frames[v].hidden = true; } }); }, 2500);
+  // The others are made ready after it, so a tab does not open empty.
+  ['n', 'a', 's'].forEach(function (v, i) { setTimeout(function () { if (!frames[v]) { load(v); frames[v].hidden = now !== v; } }, 2500 + i * 900); });
 })();
 
 /* The start page: search, what waits, what is done most, then everything by what it is for. It only opens places of the
@@ -117,11 +125,13 @@
     var w = el('div', 'hin'); w.append(top, wait, body); home.append(w);
   }
   function waiting() {
-    wait.replaceChildren();
     var n = LOG.length, m = T.notes || 0;
+    if (wait.dataset.n === n + ':' + m) return;   // drawn again only when a number changed, so it comes in once
+    wait.dataset.n = n + ':' + m; wait.replaceChildren();
     if (n) wait.append(card('y', String(n), n === 1 ? 'تغيير ما انتشر' : n === 2 ? 'تغييرين ما انتشروا' : 'تغييرات ما انتشرت', 'راجع وانشر', function () { review(); }));
     if (m) wait.append(card('', String(m), m === 1 ? 'ملاحظة جديدة من الناس' : 'ملاحظات جديدة من الناس', 'اقرأ ورد', function () { T.set('n'); }));
   }
+  function pop(d) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
   function card(c, n, t, act, go) { var b = el('button', 'hn ' + c); b.type = 'button'; b.append(el('em', '', n), el('b', '', t), el('span', '', act)); b.onclick = go; return b; }
 
   function draw() {
@@ -143,7 +153,7 @@
   function waqarWhy(id) { return id === 'store' ? 'يحتاج مراجعة من أبل وقوقل' : id === 'look' || id === 'fine' ? 'اطلبها من «المساعد» وتوصل' : 'يحتاج نسخة جديدة في المتجر'; }
 
   function results() {
-    body.replaceChildren(); body.className = 'hb res';
+    var had = body.className.indexOf('res') >= 0; body.replaceChildren(); body.className = 'hb res' + (had ? ' on' : '');
     var n = norm(q), seen = {}, rows = [];
     var hit = SEC.filter(function (s) { return s.id !== 'notes' && s.id !== 'wish' && norm(s.n + ' ' + (s.kw || '')).indexOf(n) >= 0; });
     find(q).concat(hit).forEach(function (s) { if (seen[s.id] || s.id === 'notes' || s.id === 'wish') return; seen[s.id] = 1; rows.push(row(s.n, LATER.indexOf(s.id) >= 0 ? waqarWhy(s.id) : about(s), function () { open(s.id); }, icon(s.id))); });
@@ -158,7 +168,7 @@
     var said = q; body.append(group(body.children.length ? 'أو قلها للمساعد' : 'ما لقيت شيء بهالاسم، قلها للمساعد', [row('«' + said + '»', 'يجهّز لك التغيير وتراجعه قبل ما ينتشر', function () { ask(said); })]));
   }
 
-  function show() { if (!drawn) return; waiting(); var n = LOG.length, d = document.querySelector('#tabs [data-v="e"] .dot'); if (d) { d.hidden = !n; d.textContent = n; } }
+  function show() { if (!drawn) return; waiting(); var n = LOG.length, d = document.querySelector('#tabs [data-v="e"] .dot'); if (d) { if (n && d.textContent !== String(n)) pop(d); d.hidden = !n; d.textContent = n; } }
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
     if ((e.key === '/' || e.code === 'Slash') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); T.set('h'); inp.focus(); inp.select(); }
@@ -174,6 +184,8 @@
   var tries = 0; (function wait() {
     if (!ready()) { if (++tries < 600) setTimeout(wait, 50); return; }
     build(); draw(); drawn = true; show();
+    // The cards rise the first time only.
+    var seen = function () { if (T.now === 'h') setTimeout(function () { home.classList.add('seen'); }, 900); }; seen(); addEventListener('waqar:tab', seen);
     var core = window.bar; window.bar = function () { var r = core.apply(this, arguments); show(); return r; };
     addEventListener('waqar:server', show);
     if (T.now === 'e' && innerWidth >= 1000) { setM(1); pageR(); }

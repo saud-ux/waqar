@@ -78,3 +78,37 @@ body.wq #nav [data-page="notes"]{display:none}
 @media(min-width:1000px){body.wq #hm .ht{background:none}.tabs .dot{left:calc(50% - 30px)}}
 .ha .hg{padding-top:14px}body.wq #hm .ha .hg h2{margin-top:0}
 @media(min-width:1000px) and (max-width:1249px){body.wq .lay{grid-template-columns:186px minmax(320px,350px) minmax(0,1fr)}}
+
+/* ===== transitions (2026-12-28, owner: «أضف انتقالات»): short, and only of opacity and place, so they stay smooth on a phone ===== */
+.tabs .k{position:absolute;pointer-events:none;border-radius:99px;background:var(--soft);top:5px;right:6px;width:calc((100% - 12px)/5);height:31px;transform:translateX(calc(var(--i,0)*-100%))}
+.tabs .k{clip-path:inset(0 calc(50% - 30px) round 99px)}
+.tabs button{padding-top:1px}
+@media(min-width:1000px){.tabs .k{top:84px;right:9px;left:9px;width:auto;height:68px;border-radius:16px;clip-path:none;transform:translateY(calc(var(--i,0)*75px))}.tabs button.on{background:none}}
+@keyframes p-l{from{opacity:0;transform:translateX(-26px)}}
+@keyframes p-r{from{opacity:0;transform:translateX(26px)}}
+@keyframes p-f{from{opacity:0}}
+@keyframes p-up{from{opacity:0;transform:translateY(16px)}}
+@keyframes p-pop{from{transform:scale(.3)}60%{transform:scale(1.25)}}
+@keyframes p-tap{40%{transform:scale(.82)}75%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:no-preference){
+  .tabs .k{transition:transform .38s var(--ease)}
+  .tabs button{transition:color .2s}
+  .tabs button.on svg{animation:p-tap .36s var(--ease)}
+  .tabs .dot.pop{animation:p-pop .36s var(--ease)}
+  #nts>.in-l{animation:p-l .32s var(--ease)}
+  #nts>.in-r{animation:p-r .32s var(--ease)}
+  /* the editor holds fixed sheets, which a moving parent would drag along */
+  .lay.in-e{animation:p-f .3s ease-out}
+  .hn{animation:p-up .4s var(--ease) both}.hn:nth-child(2){animation-delay:.05s}
+  #hm:not(.seen) .hb:not(.res) .hm button{animation:p-up .42s var(--ease) both}
+  .hm button:nth-child(2){animation-delay:.03s}.hm button:nth-child(3){animation-delay:.06s}.hm button:nth-child(4){animation-delay:.09s}.hm button:nth-child(5){animation-delay:.12s}.hm button:nth-child(6){animation-delay:.15s}
+  #hm:not(.seen) .hb:not(.res) .ha{animation:p-up .5s .14s var(--ease) both}
+  .res:not(.on)>.hg{animation:p-up .3s var(--ease) both}.res:not(.on)>.hg:nth-child(2){animation-delay:.04s}.res:not(.on)>.hg:nth-child(3){animation-delay:.08s}
+  .hl[open] .hc{animation:p-up .32s var(--ease)}
+  .hs{transition:box-shadow .2s}
+  .hm button,.hn{transition:transform .16s var(--ease),box-shadow .2s,background-color .16s}
+  .hr{transition:background-color .16s}.ar{transition:transform .2s var(--ease)}
+  .hm button:active,.hn:active{transform:scale(.97)}
+  .hr:active .ar{transform:translateX(-4px)}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.hm button:hover{transform:translateY(-2px);box-shadow:0 1px 0 var(--rule),0 9px 22px var(--sh)}.hr:hover .ar{transform:translateX(-4px)}}
