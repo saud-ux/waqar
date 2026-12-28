@@ -231,14 +231,19 @@ jobs:
         run: |
           xcrun xcresulttool get test-results summary --path build/Waqar-Debug.xcresult --compact > build/logs/test-summary.json
           /usr/bin/python3 - <<'PY'
-          import json, os, sys
+          import json, os, re, sys
           d = json.load(open("build/logs/test-summary.json"))
           minimum = int(os.environ["IOS_TESTS_MIN"])
           print("result={result} total={totalTestCount} passed={passedTests} failed={failedTests} skipped={skippedTests}".format(**d))
           problems = []
           if d.get("result") != "Passed": problems.append("result is %s" % d.get("result"))
           if d.get("failedTests", 0) != 0: problems.append("%s failed" % d["failedTests"])
-          if d.get("skippedTests", 0) != 0: problems.append("%s skipped" % d["skippedTests"])
+          # One test needs the Madinah page fonts, which are hosted and never in the repository; no other may be skipped.
+          known = {"WaqarTests.Madinah1421Tests testPagesDrawnWithTheirOwnFonts"}
+          log = open("build/logs/xcodebuild-test-debug.log", encoding="utf-8", errors="replace").read()
+          skipped = set(re.findall(r"Test Case '-\[(.+?)\]' skipped", log))
+          print("skipped:", sorted(skipped))
+          if skipped - known or d.get("skippedTests", 0) != len(skipped): problems.append("%s skipped" % d.get("skippedTests", 0))
           if d.get("totalTestCount", 0) < minimum: problems.append("only %s tests, expected at least %s" % (d.get("totalTestCount"), minimum))
           if problems:
               print("::error::" + "; ".join(problems)); sys.exit(1)
