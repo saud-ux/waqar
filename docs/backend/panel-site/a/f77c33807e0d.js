@@ -1,0 +1,181 @@
+(function () {
+  var top = document.querySelector('header.top');
+  if (!top || document.getElementById('nts')) return;
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+  var INBOX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7.5h11L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1.2 2.2h4.6l1.2-2.2H20"/></svg>';
+  var SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
+  var LEAF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 14c1.5-4 6.5-4 8 0M12 8.5v0"/></svg>';
+  var HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.500h-5V20H5a1 1 0 0 1-1-1z"/></svg>';
+  // The start page and the bar of tabs (2026-12-28, owner: «حسّن لوحة الإدارة … سهلة لي»): `home` is a page of this document, not a frame.
+  // D267: four tabs («التجويد» was taken away on 2026-12-28 by the owner; its page is still at /tajweed-notes/). Each page but the editor is a frame, made when it is first opened.
+  var TABS = { a: ['/assistant/', 'المساعد', '#assistant'], s: ['/names/', 'أسماء الله الحسنى', '#names'], n: ['/notes/', 'الملاحظات وبطاقات المشاركة', '#notes'] };
+  var ORDER = ['h', 'e', 'a', 's', 'n'], HASH = { h: '', e: '#edit', a: '#assistant', s: '#names', n: '#notes' }, now = '';
+  document.body.classList.add('wq');
+  var seg = document.createElement('div');
+  seg.className = 'tabs'; seg.id = 'tabs'; seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'اللوحة');
+  seg.innerHTML = '<img src="/icon-192.png" alt="" width="40" height="40"><button type="button" data-v="h" role="tab" aria-selected="false">' + HOUSE + 'البداية</button>' +
+    '<button type="button" data-v="e" role="tab" aria-selected="false">' + PEN + 'التعديل<span class="dot" hidden></span></button>' +
+    '<button type="button" data-v="a" role="tab" aria-selected="false">' + SPARK + 'المساعد</button>' +
+    '<button type="button" data-v="s" role="tab" aria-selected="false">' + LEAF + 'الأسماء</button>' +
+    '<button type="button" data-v="n" role="tab" aria-selected="false">' + INBOX + 'الملاحظات<span class="dot" hidden></span></button>';
+  document.body.appendChild(seg);
+  var box = document.createElement('section');
+  box.id = 'nts'; box.setAttribute('aria-label', 'الملاحظات وبطاقات المشاركة');
+  document.body.appendChild(box);
+  var home = document.createElement('div'); home.id = 'hm'; box.appendChild(home);
+  var frames = { h: home };
+  function load(v) {
+    if (frames[v]) return;
+    var f = frames[v] = document.createElement('iframe');
+    f.src = TABS[v][0]; f.title = TABS[v][1];
+    box.appendChild(f);
+  }
+  function place() { document.documentElement.style.setProperty('--th', Math.round(top.getBoundingClientRect().bottom) + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(place).observe(top);
+  addEventListener('resize', place); place();
+  function set(v) {
+    if (v !== 'e' && v !== 'h') load(v);
+    var first = now !== v; now = v;
+    document.body.classList.toggle('nts', v !== 'e');
+    document.body.dataset.tab = v;
+    box.setAttribute('aria-label', v === 'h' ? 'البداية' : v === 'e' ? '' : TABS[v][1]);
+    Object.keys(frames).forEach(function (k) { frames[k].hidden = k !== v; });
+    seg.querySelectorAll('button').forEach(function (b) { var s = b.dataset.v === v; b.classList.toggle('on', s); b.setAttribute('aria-selected', String(s)); });
+    requestAnimationFrame(place);
+    if (v !== 'e' && v !== 'h') setTimeout(function () { try { frames[v].contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+    if (location.hash !== HASH[v]) history.replaceState(null, '', location.pathname + location.search + HASH[v]);
+    if (first) dispatchEvent(new CustomEvent('waqar:tab', { detail: v }));
+  }
+  /** For the start page: go to a tab; `then(window)` runs inside its frame once it is ready. */
+  window.waqarTabs = { set: set, home: home, get now() { return now; }, inside: function (v, then) {
+    set(v); var f = frames[v], n = 0;
+    (function wait() { var ok = false; try { ok = f.contentDocument.readyState === 'complete' && f.contentWindow.location.href !== 'about:blank' && then(f.contentWindow) !== false; } catch (e) { ok = false; } if (!ok && ++n < 60) setTimeout(wait, 100); })();
+  } };
+  seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) set(b.dataset.v); });
+  addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (typeof e.data.waqarGo === 'string' && ORDER.indexOf(e.data.waqarGo) >= 0) { set(e.data.waqarGo); return; }
+    var n = typeof e.data.waqarNotes === 'number' ? e.data.waqarNotes : null;
+    if (n === null) return;
+    var d = seg.querySelector('[data-v="n"] .dot');
+    d.hidden = !(n > 0); d.textContent = n > 99 ? '99+' : String(n);
+    window.waqarTabs.notes = n; dispatchEvent(new Event('waqar:notes'));
+  });
+  function fromHash() { return ORDER.find(function (v) { return HASH[v] === location.hash; }) || 'h'; }
+  addEventListener('hashchange', function () { set(fromHash()); });
+  set(fromHash());
+  // It counts what is new for its tab.
+  setTimeout(function () { ['n'].forEach(function (v) { if (!frames[v]) { load(v); frames[v].hidden = true; } }); }, 2500);
+})();
+
+/* The start page: search, what waits, what is done most, then everything by what it is for. It only opens places of the
+   editor and the other tabs; it changes nothing itself. */
+(function () {
+  var T = window.waqarTabs, home = T && T.home; if (!home) return;
+  var GROUPS = [
+    ['الشكل والرئيسية', ['home', 'photos', 'color', 'words', 'more', 'pages', 'flag']],
+    ['الرسائل والتنبيهات', ['inapp', 'rem']],
+    ['الصلاة والأذان', ['adhan', 'pray', 'city', 'occ']],
+    ['القرآن والأذكار', ['rec', 'adhk', 'adsec', 'daily']],
+    ['المشاركة والويدجت', ['bg', 'sht', 'wal', 'wid']],
+    ['اللغات والعمرة', ['lang', 'umr']]
+  ];
+  var MOST = [['inapp', 'رسالة للناس', 'تطلع فوق الرئيسية'], ['home', 'ترتيب الرئيسية', 'تقدّم وتأخّر وتخفي'], ['photos', 'صورة الرئيسية', 'النهارية والداكنة'],
+    ['words', 'كلام التطبيق', 'أي كلمة مكتوبة'], ['rem', 'التذكيرات', 'الكلام والوقت'], ['color', 'الألوان', 'الفاتح والداكن']];
+  // These cannot reach the apps from here: they need a new version, or a request.
+  var LATER = ['icon', 'name', 'perm', 'store', 'push', 'look', 'fine'];
+  var NOTES = { photos: 'hb', bg: 'bg' }, q = '', drawn = false;
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function sec(id) { return SEC.find(function (s) { return s.id === id; }); }
+  // The link adds which versions read it; the section's own page says that.
+  function about(s) { return s.d.split('. ')[0]; }
+  function icon(id) { var i = el('i'); i.innerHTML = A(sec(id).i, 22); return i; }
+  var ARROW = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
+  function ready() { try { return typeof SEC !== 'undefined' && typeof goP === 'function' && typeof A === 'function' && document.getElementById('page').children.length > 0; } catch (e) { return false; } }
+
+  function open(id) {
+    if (NOTES[id]) return T.inside('n', function (w) { var b = w.document.querySelector('.nt[data-t="' + NOTES[id] + '"]'); if (!b) return false; b.click(); });
+    T.set('e');
+    var b = el('button'); b.dataset.sec = id; b.hidden = true; document.body.appendChild(b); b.click(); b.remove();
+  }
+  function page(p) { T.set('e'); goP(p); if (innerWidth >= 1000) { setM(1); pageR(); } }
+  function ask(text) { T.inside('a', function (w) { var x = w.document.getElementById('text'); if (!x) return false; if (text) { x.value = text; x.dispatchEvent(new w.Event('input', { bubbles: true })); } x.focus(); }); }
+
+  function row(name, note, act, i) {
+    var b = el('button', 'hr'), t = el('span'); b.type = 'button'; if (i) b.append(i);
+    t.append(el('b', '', name)); if (note) t.append(el('small', '', note)); b.append(t); b.insertAdjacentHTML('beforeend', ARROW); b.onclick = act; return b;
+  }
+  function group(title, rows) { var g = el('section', 'hg'), c = el('div', 'hc'); g.append(el('h2', '', title)); rows.forEach(function (r) { c.append(r); }); g.append(c); return g; }
+
+  var top = el('div', 'ht'), wait = el('div', 'hw'), body = el('div', 'hb'), inp = el('input');
+  function build() {
+    var f = el('label', 'hs'); f.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>';
+    inp.type = 'search'; inp.id = 'hq'; inp.placeholder = 'مثلًا: المؤذن، لون، رسالة'; inp.setAttribute('aria-label', 'وش تبي تغيّر؟'); inp.autocomplete = 'off'; inp.enterKeyHint = 'search';
+    inp.oninput = function () { q = inp.value.trim(); draw(); };
+    inp.onkeydown = function (e) { if (e.key === 'Escape') { inp.value = q = ''; draw(); } if (e.key === 'Enter') { var b = body.querySelector('button'); if (q && b) b.click(); } };
+    f.append(inp, el('kbd', '', '/')); top.append(el('h1', '', 'وش تبي تغيّر؟'), f);
+    var w = el('div', 'hin'); w.append(top, wait, body); home.append(w);
+  }
+  function waiting() {
+    wait.replaceChildren();
+    var n = LOG.length, m = T.notes || 0;
+    if (n) wait.append(card('y', String(n), n === 1 ? 'تغيير ما انتشر' : n === 2 ? 'تغييرين ما انتشروا' : 'تغييرات ما انتشرت', 'راجع وانشر', function () { review(); }));
+    if (m) wait.append(card('', String(m), m === 1 ? 'ملاحظة جديدة من الناس' : 'ملاحظات جديدة من الناس', 'اقرأ ورد', function () { T.set('n'); }));
+  }
+  function card(c, n, t, act, go) { var b = el('button', 'hn ' + c); b.type = 'button'; b.append(el('em', '', n), el('b', '', t), el('span', '', act)); b.onclick = go; return b; }
+
+  function draw() {
+    if (q) return results();
+    body.replaceChildren(); body.className = 'hb';
+    var most = el('div', 'hm');
+    MOST.forEach(function (m) { var b = el('button'), t = el('span'); b.type = 'button'; t.append(el('b', '', m[1]), el('small', '', m[2])); b.append(icon(m[0]), t); b.onclick = function () { open(m[0]); }; most.append(b); });
+    var g = el('section', 'hg wide'); g.append(el('h2', '', 'الأكثر استخدامًا'), most); body.append(g);
+    var all = el('div', 'ha');
+    GROUPS.forEach(function (x) {
+      var rows = x[1].map(function (id) { var s = sec(id); return row(s.n, about(s), function () { open(id); }, icon(id)); });
+      if (x[1][0] === 'rec') { var i = el('i'); i.innerHTML = A('page', 22); rows.push(row('أسماء الله الحسنى', 'الأسماء وصورها وآياتها', function () { T.set('s'); }, i)); }
+      all.append(group(x[0], rows));
+    });
+    body.append(all);
+    var d = el('details', 'hl'); d.append(el('summary', '', 'أشياء ما تتغير من اللوحة مباشرة'));
+    var c = el('div', 'hc'); LATER.forEach(function (id) { var s = sec(id); c.append(row(s.n, waqarWhy(id), function () { open(id); }, icon(id))); }); d.append(c); body.append(d);
+  }
+  function waqarWhy(id) { return id === 'store' ? 'يحتاج مراجعة من أبل وقوقل' : id === 'look' || id === 'fine' ? 'اطلبها من «المساعد» وتوصل' : 'يحتاج نسخة جديدة في المتجر'; }
+
+  function results() {
+    body.replaceChildren(); body.className = 'hb res';
+    var n = norm(q), seen = {}, rows = [];
+    var hit = SEC.filter(function (s) { return s.id !== 'notes' && s.id !== 'wish' && norm(s.n + ' ' + (s.kw || '')).indexOf(n) >= 0; });
+    find(q).concat(hit).forEach(function (s) { if (seen[s.id] || s.id === 'notes' || s.id === 'wish') return; seen[s.id] = 1; rows.push(row(s.n, LATER.indexOf(s.id) >= 0 ? waqarWhy(s.id) : about(s), function () { open(s.id); }, icon(s.id))); });
+    if (norm('اسماء الله الحسنى اسم اليوم').indexOf(n) >= 0) rows.push(row('أسماء الله الحسنى', 'الأسماء وصورها وآياتها', function () { T.set('s'); }));
+    if (rows.length) body.append(group('التعديلات', rows.slice(0, 6)));
+    var pages = Object.keys(PN).filter(function (p) { return p !== 'notes' && p !== 'wish' && norm(PN[p]).indexOf(n) >= 0; }).slice(0, 5);
+    if (pages.length) body.append(group('صفحات التطبيق', pages.map(function (p) { return row(PN[p], 'شوفها وعدّل اللي فيها', function () { page(p); }); })));
+    if (n.length > 1) {
+      var words = KL.filter(function (k) { return norm(k).indexOf(n) >= 0; }).slice(0, 6);
+      if (words.length) body.append(group('كلام مكتوب في التطبيق', words.map(function (k) { return row(k.length > 70 ? k.slice(0, 70) + '…' : k, 'غيّر هالكلام', function () { T.set('e'); var b = el('button'); b.dataset.word = KL.indexOf(k); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); }); })));
+    }
+    var said = q; body.append(group(body.children.length ? 'أو قلها للمساعد' : 'ما لقيت شيء بهالاسم، قلها للمساعد', [row('«' + said + '»', 'يجهّز لك التغيير وتراجعه قبل ما ينتشر', function () { ask(said); })]));
+  }
+
+  function show() { if (!drawn) return; waiting(); var n = LOG.length, d = document.querySelector('#tabs [data-v="e"] .dot'); if (d) { d.hidden = !n; d.textContent = n; } }
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if ((e.key === '/' || e.code === 'Slash') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); T.set('h'); inp.focus(); inp.select(); }
+  });
+  // The editor's own list has an old page of sample notes; the real ones are in their tab.
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-page="notes"],[data-sec="notes"]'); if (b) { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById('nav').classList.remove('on'); document.getElementById('dim').classList.remove('on'); T.set('n'); } }, true);
+  addEventListener('waqar:notes', show);
+  addEventListener('waqar:tab', function (e) {
+    if (e.detail === 'h') { show(); return; }
+    // On a computer the tools are beside the phone, so they are open from the start.
+    if (e.detail === 'e' && drawn && innerWidth >= 1000 && !edm()) { setM(1); pageR(); }
+  });
+  var tries = 0; (function wait() {
+    if (!ready()) { if (++tries < 600) setTimeout(wait, 50); return; }
+    build(); draw(); drawn = true; show();
+    var core = window.bar; window.bar = function () { var r = core.apply(this, arguments); show(); return r; };
+    addEventListener('waqar:server', show);
+    if (T.now === 'e' && innerWidth >= 1000) { setM(1); pageR(); }
+  })();
+})();

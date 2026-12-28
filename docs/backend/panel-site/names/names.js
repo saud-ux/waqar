@@ -66,7 +66,7 @@
       link('شكل الصفحة والتذكير', 'الخط والأحجام، والأجزاء اللي تظهر، ووقت التذكير', look));
     m.append(set);
     if (S.row.visible === true && pub.row.visible !== true) set.before(el('p', 'care', 'بعد النشر تظهر لكل الناس. تأكد إن الشيخ راجع القائمة.'));
-    const tools = el('div', 'tools'), f = el('input', 'find'), chips = el('div', 'chips'), list = el('div', 'group'); f.type = 'search'; f.placeholder = 'ابحث عن اسم'; f.setAttribute('aria-label', 'ابحث عن اسم'); f.value = query; f.oninput = () => { query = f.value; fill(list); };
+    const tools = el('div', 'tools'), f = el('input', 'find'), chips = el('div', 'chips'), list = el('div', 'group names'); f.type = 'search'; f.placeholder = 'ابحث عن اسم'; f.setAttribute('aria-label', 'ابحث عن اسم'); f.value = query; f.oninput = () => { query = f.value; fill(list); };
     const lack = S.list.names.filter((n) => !n.hidden && lacks(n)).length, hid = S.list.names.filter((n) => n.hidden).length;
     [['all', 'بالترتيب'], ['lack', `ناقصة (${lack})`], ['hidden', `مخفية (${hid})`]].forEach(([k, t]) => { if (k === 'hidden' && !hid) return; const c = el('button', 'chip', t); c.type = 'button'; c.setAttribute('aria-pressed', filter === k); c.onclick = () => { filter = k; chips.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === c)); fill(list); }; chips.append(c); });
     tools.append(f, chips); m.append(tools, list); fill(list);

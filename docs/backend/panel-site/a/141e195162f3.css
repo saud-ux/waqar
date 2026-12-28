@@ -1,0 +1,80 @@
+/* The bar of tabs and the start page (2026-12-28): under the thumb on a phone, a rail beside the page on a computer. */
+:root{--tb:calc(60px + env(safe-area-inset-bottom,0px));--rail:0px}
+body.wq{padding:0 0 var(--tb)!important}
+.tabs{position:fixed;z-index:24;inset:auto 0 0;height:var(--tb);padding:5px 6px env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--rule)}
+.tabs img{display:none}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;border-radius:14px;color:var(--muted);font:600 12px/1.3 inherit;font-family:inherit;cursor:pointer}
+.tabs svg{width:23px;height:23px}
+.tabs button.on{color:var(--btn);font-weight:700}
+.tabs button.on svg{stroke-width:2.500}
+.tabs .dot{position:absolute;box-sizing:border-box;display:block;width:max-content;top:2px;left:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#A8492C;color:#fff;font-size:11.5px;line-height:18px;font-weight:700;text-align:center}
+.tabs .dot[hidden]{display:none}
+body.nts .top{padding:0}
+#nts iframe[hidden],#hm[hidden]{display:none}
+#hm{height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--page)}
+.hin{max-width:1180px;margin:0 auto;padding:0 16px 34px}
+.ht{padding:26px 16px 20px;margin:0 -16px;background:var(--forest);color:var(--onf)}
+.ht h1{margin:0 0 13px;font-size:27px;line-height:1.35;font-weight:700}
+.hs{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:17px;min-height:54px;padding:0 16px}
+.hs svg{width:22px;height:22px;flex:none;color:var(--muted)}
+.hs input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-size:16.5px;min-height:50px;outline:0;appearance:none}
+.hs:focus-within{box-shadow:0 0 0 3px var(--sand)}
+.hs kbd{display:none}
+.hw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.hw:empty{display:none}
+.hn{display:flex;align-items:center;gap:11px;min-height:58px;padding:9px 15px;border:0;border-radius:18px;background:var(--soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.hn.y{background:var(--sand);color:#22301f}
+.hn em{font-style:normal;font-weight:700;font-size:22px;min-width:22px}
+.hn b{flex:1;font-size:15.5px}.hn span{font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.hg h2{margin:22px 4px 9px;font-size:16.5px;line-height:1.5;font-weight:700}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm button{display:grid;gap:9px;align-content:start;text-align:start;padding:14px;border:0;border-radius:19px;background:var(--card);color:inherit;font:inherit;box-shadow:0 1px 0 var(--rule),0 4px 14px var(--sh);cursor:pointer}
+#hm i{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--btn);flex:none}
+@media(prefers-color-scheme:dark){#hm i,.tabs button.on{color:#9CCDB4}}
+#hm b{display:block;font-size:16px;line-height:1.45;font-weight:700}
+#hm small{display:block;font-size:13.5px;line-height:1.5;color:var(--muted);font-weight:400}
+.hc{background:var(--card);border-radius:19px;overflow:hidden;box-shadow:0 1px 0 var(--rule),0 4px 14px var(--sh)}
+.hr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 13px;border:0;border-top:1px solid var(--rule);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.hr:first-child{border-top:0}.hr>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ar{width:18px;height:18px;color:var(--muted);flex:none}
+.hl{margin-top:26px}.hl summary{padding:12px 4px;font-size:15px;color:var(--muted);cursor:pointer}
+#hm button:active{background:var(--soft)}
+@media(hover:hover){.hr:hover,.hm button:hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.tabs button:not(.on):hover{color:var(--ink)}}
+:is(.tabs,#hm) :focus-visible{outline:3px solid var(--sand);outline-offset:-3px}
+#nts{position:fixed;left:0;right:0;bottom:var(--tb);right:var(--rail);top:var(--th,60px);z-index:45;background:var(--page);transform:translateX(-100%);visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s}
+body.nts #nts{transform:none;visibility:visible;transition:transform .55s var(--ease),visibility 0s}
+#nts iframe{border:0;width:100%;height:100%;display:block;background:var(--page)}
+html{overflow-x:clip}
+body.nts :is(#ttlB,#barB,#srB){display:none!important}
+body.wq #bbr{padding-bottom:8px}
+body.wq #toast{bottom:calc(var(--tb) + 76px)}
+/* changing tabs is quick and still: nothing slides across the screen */
+#nts{transition:none!important;transform:none!important}
+@media(min-width:700px){.hm{grid-template-columns:repeat(3,1fr)}.hm button{grid-template-columns:auto 1fr;align-items:center}.ha{columns:2;column-gap:18px}.ha .hg{break-inside:avoid;padding-bottom:8px}.ha .hg h2{margin-top:14px}.ha{margin-top:10px}}
+@media(min-width:1000px){
+  :root{--tb:0px;--rail:96px}
+  body.wq{padding:0 var(--rail) 0 0!important}
+  .tabs{inset:0 0 0 auto;width:var(--rail);height:auto;padding:16px 9px;border:0;border-inline-end:1px solid var(--rule);display:flex;flex-direction:column;gap:7px}
+  .tabs img{display:block;margin:0 auto 12px;border-radius:11px}
+  .tabs button{height:68px;font-size:13.5px;gap:5px}
+  .tabs button.on{background:var(--soft)}
+  .tabs .dot{top:5px}
+  .ht{background:none;color:var(--ink);padding:38px 0 6px;margin:0}
+  .ht h1{font-size:34px}
+  .hs{min-height:60px;box-shadow:0 1px 0 var(--rule),0 6px 22px var(--sh)}.hs input{font-size:18px}
+  .hs kbd{display:block;border:1px solid var(--rule);border-radius:7px;padding:1px 9px;color:var(--muted);font:600 14px/1.6 inherit}
+  .hin{padding:0 34px 50px}
+  body.wq .lay{grid-template-columns:236px minmax(380px,440px) minmax(0,1fr)}
+  body.wq #toast{bottom:28px}
+}
+@media(min-width:1250px){.ha{columns:3}}
+body.nts #nav{visibility:hidden}
+body.wq #hm .ht{border-radius:0}
+body.wq #hm .hs input:focus-visible{outline:0}
+#hm .hs input::-webkit-search-cancel-button{display:none}
+#hm .hg h2{color:var(--ink)}
+/* the real notes have their own tab */
+body.wq #nav [data-page="notes"]{display:none}
+@media(min-width:1000px){body.wq #hm .ht{background:none}.tabs .dot{left:calc(50% - 30px)}}
+.ha .hg{padding-top:14px}body.wq #hm .ha .hg h2{margin-top:0}
+@media(min-width:1000px) and (max-width:1249px){body.wq .lay{grid-template-columns:186px minmax(320px,350px) minmax(0,1fr)}}

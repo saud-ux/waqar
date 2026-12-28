@@ -102,3 +102,14 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
 ## 2026-12-28: «التجويد» tab taken away (owner)
 
 Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the sheikh's page) still open by their addresses, and nothing was deleted.
+
+## 2026-12-28: the start page, and the tabs under the thumb (owner: «حسّن لوحة الإدارة … سهلة لي», «وبالبي سي بعد»)
+
+- The panel opens on «البداية»: a search over the sections, the app's pages and its words (and, last, the same words handed to
+  «المساعد», written in its box and not sent), what is not published yet, the new notes, what is changed most, and then every section
+  by what it is for. What cannot reach the apps from here is folded at the end, with why. `#edit` is the editor; an address with no
+  hash is the start page.
+- The tabs are a bar at the bottom on a phone and a rail at the side on a computer (1000 px and wider). «التعديل» and «الملاحظات» carry
+  their counts. On a computer the editor opens with its tools showing, the names are in two columns, and «/» goes to the search.
+- «ملاحظات الناس» in the editor's list of pages showed two sample notes; it is hidden, and its address opens the real tab.
+- Files: `a/f77c33807e0d.js` (tabs and start page), `a/141e195162f3.css`. Publishing, drafts and the review did not change.
