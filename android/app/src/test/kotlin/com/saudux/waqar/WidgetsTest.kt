@@ -140,7 +140,7 @@ class WidgetsTest : Shots() {
     @Test fun eachKindOpensTheIPhonesLink() {
         val expected = mapOf("home" to "NEXT_PRAYER DAILY_SUMMARY PRAYER_RING DAILY_VERSE HIJRI_DATE PANEL", "quran/resume" to "RESUME_QURAN KHATMA DAILY_WIRD",
             "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER PRAYER_LIST PRAYER_TIDY PRAYER_COUNT", "dua/2026-10-23" to "DAILY_DUA",
-            "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL")
+            "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL", "name" to "NAME_DAY")
         assertEquals(expected.mapValues { it.value.split(' ').toSet() },
             WidgetKind.entries.groupBy({ it.link(snapshot, at(9)).url.removePrefix("waqar://") }, { it.name }).mapValues { it.value.toSet() })
         for (kind in listOf(WidgetKind.DAILY_WIRD, WidgetKind.DAILY_SUMMARY)) {
