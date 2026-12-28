@@ -40,6 +40,8 @@ class Prefs(context: Context) {
     val widgetSnapshot = string("waqar.widget.snapshot", "")
     /** The counting adhkar widget's own count (D238): `WidgetAdhkarCount` as JSON. */
     val widgetAdhkarCount = string("waqar.widget.adhkarCount.v1", "")
+    /** D260: each widget kind's look from «الويدجت», `WidgetStyles` as JSON; a kind not in it is drawn as before. */
+    val widgetStyles = string("waqar.widget.styles.v1", "")
     /** The next prayer on the lock screen (D235); on until the user turns it off. */
     val lockNotice = flag("waqar.lockNotice.enabled", true)
     /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */
@@ -92,6 +94,8 @@ class Prefs(context: Context) {
     val shareTextSize = string("waqar.share.textSize", "1.15")
     /** The line about al-Kahf and salawat under a Friday text (D224). */
     val shareFridayNote = flag("waqar.share.fridayNote", true)
+    /** The Friday line's colour on «سماء المدينة» (2026-12-26): "black", as before, or "white"; see `NoteInk`. */
+    val shareFridayNoteInk = string("waqar.share.fridayNoteInk", "black")
     /** What goes in a shared dhikr's message (D230), as JSON: see `MessageChoices`. */
     val dhikrMessage = string("waqar.dhikr.message.v1", "")
     val feedbackNotes = string("waqar.feedback.sent.v1", "")

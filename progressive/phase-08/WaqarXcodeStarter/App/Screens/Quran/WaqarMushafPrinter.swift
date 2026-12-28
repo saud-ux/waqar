@@ -123,7 +123,7 @@ enum WaqarMushafPrinter {
     }
 
     /// In the middle of `width`, and smaller when it would be wider than `room`.
-    private static func centred(_ text: String, width: CGFloat, middle: CGFloat, size: CGFloat, room: CGFloat, color: UIColor, in context: CGContext) {
+    static func centred(_ text: String, width: CGFloat, middle: CGFloat, size: CGFloat, room: CGFloat, color: UIColor, in context: CGContext) {
         let natural = CGFloat(wide(text))
         guard natural > 0 else { return }
         let fitted = min(size, room / natural)
@@ -133,7 +133,7 @@ enum WaqarMushafPrinter {
     // MARK: - Marks
 
     /// One shape over a verse's lines: a corner is round only where the line above or below does not go on.
-    private static func marked(_ lines: [CGRect], radius: CGFloat) -> UIBezierPath {
+    static func marked(_ lines: [CGRect], radius: CGFloat) -> UIBezierPath {
         let path = UIBezierPath()
         for (index, line) in lines.enumerated() {
             func isRound(_ x: CGFloat, _ next: CGRect?) -> Bool { next.map { x < $0.minX - 1 || x > $0.maxX + 1 } ?? true }
@@ -150,7 +150,7 @@ enum WaqarMushafPrinter {
     }
 
     /// The surah's name between two ornaments, as on mushaf headings.
-    private static func surahPlaque(_ title: String, middle: CGFloat, width: CGFloat, height: CGFloat, text: CGFloat,
+    static func surahPlaque(_ title: String, middle: CGFloat, width: CGFloat, height: CGFloat, text: CGFloat,
                                     colours: WaqarReaderInk, in context: CGContext) {
         let plaque = colours.ui(\.plaque)
         let gold = colours.ui(\.gold)

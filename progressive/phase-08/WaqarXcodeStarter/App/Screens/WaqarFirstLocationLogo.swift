@@ -4,7 +4,7 @@ import WaqarWords
 /// D252 (replacing D237's map): the first time the app finds the user's place, Home's photo gives way to
 /// an ivory ground on which the Waqar logo draws itself, the outer arch and then the inner one. While the
 /// search goes on the finished arches breathe. When the place comes, the sand base line appears, the gold
-/// pin drops inside the inner arch, the words say «لقيناك» and then the place, and the whole ground fades
+/// pin drops inside the inner arch, the words say «وجدنا موقعك» and then the place, and the whole ground fades
 /// to show Home underneath. Shown once; travelling never shows it.
 struct WaqarFirstLocationLogo: View {
     let moment: WaqarFirstLocationMoment
@@ -85,18 +85,18 @@ struct WaqarFirstLocationLogo: View {
         .frame(width: width, height: WaqarLogoPart.box.height * k)
     }
 
-    /// «نحدد موقعك…», then «لقيناك», then the place: each new line rises into the place of the last.
+    /// «نحدد موقعك…», then «وجدنا موقعك», then the place: each new line rises into the place of the last.
     private func label(_ scene: WaqarFirstLocationScene) -> some View {
         let step = scene.labelStep
         return ZStack(alignment: .top) {
             VStack(spacing: 2) {
-                Text(step == 0 ? tr("نحدد موقعك…") : step == 1 ? tr("لقيناك") : scene.placeName)
+                Text(step == 0 ? tr("نحدد موقعك…") : step == 1 ? tr("وجدنا موقعك") : scene.placeName)
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(Self.forest)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if step == 2 {
-                    Text(tr("حسب موقعك الحين"))
+                    Text(tr("حسب موقعك الآن"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Self.muted)
                         .lineLimit(1)
@@ -168,7 +168,7 @@ struct WaqarFirstLocationScene {
     /// Still searching after that: the arches breathe between 0.75 and 1, once every this many seconds.
     static let breath = 3.2
     /// After the place is known (and the arches are whole): the arches come back to full in `steadyFor`,
-    /// the base line fades in, the pin drops, «لقيناك» gives way to the place, the ground fades, the end.
+    /// the base line fades in, the pin drops, «وجدنا موقعك» gives way to the place, the ground fades, the end.
     static let steadyFor = 0.4
     static let baseFor = 0.5
     static let dropAt = 0.3, dropFor = 0.6
@@ -239,7 +239,7 @@ struct WaqarFirstLocationScene {
         -Self.dropHeight * (1 - Self.drop.value(at: Self.clamp((afterFound - Self.dropAt) / Self.dropFor)))
     }
 
-    /// 0 «نحدد موقعك…», 1 «لقيناك», 2 the place.
+    /// 0 «نحدد موقعك…», 1 «وجدنا موقعك», 2 the place.
     var labelStep: Int {
         let after = afterFound
         return after < 0 ? 0 : after < Self.nameAt ? 1 : 2

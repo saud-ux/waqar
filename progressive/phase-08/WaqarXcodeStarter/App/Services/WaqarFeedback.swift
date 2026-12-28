@@ -30,7 +30,7 @@ enum WaqarFeedbackKind: String, CaseIterable, Identifiable {
     var placeholder: String {
         switch self {
         // D176 (owner, 2026-11-30, option «أ»): light Arabic any Arab reader understands.
-        case .suggestion: return tr("عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…")
+        case .suggestion: return tr("لديك فكرة تجعل وقار أفضل؟ اكتبها هنا…")
         case .problem: return tr("ماذا حدث؟ وفي أي صفحة؟")
         }
     }

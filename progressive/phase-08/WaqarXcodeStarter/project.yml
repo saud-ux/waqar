@@ -59,6 +59,19 @@ targets:
     # Privacy manifests are listed explicitly so they always land in Copy Bundle Resources.
     - path: App/PrivacyInfo.xcprivacy
       buildPhase: resources
+    # D260: «الويدجت» previews each Home Screen widget with its real drawing, so the app compiles the widgets'
+    # kinds and views too (the extension's @main bundle, providers and Live Activities stay in the extension only).
+    - path: Widgets/WaqarWidgetKinds.swift
+    - path: Widgets/WaqarStyledWidgets.swift
+    # D260 phase 2: the other thirteen widgets in a saved look.
+    - path: Widgets/WaqarStyledMoreWidgets.swift
+    - path: Widgets/WaqarWidgetViews.swift
+    - path: Widgets/WaqarDailyWidgetViews.swift
+    - path: Widgets/WaqarApprovedPrayerWidgetView.swift
+    - path: Widgets/WaqarLookWidgets.swift
+    - path: Widgets/WaqarD238Widgets.swift
+    - path: Widgets/WaqarPanelWidget.swift
+    - path: Widgets/WaqarLockTextScale.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.saudux.waqar
@@ -113,10 +126,17 @@ targets:
     # D243: the control panel's colours and the «من وقار» widget's content, written by the app, read by the widgets.
     - path: App/Shared/WaqarPanelColors.swift
     - path: App/Shared/WaqarPanelWidgetContent.swift
+    # D260: each widget kind's look saved on «الويدجت» (App Group "waqar.widget.styles.v1"), read by the widgets.
+    - path: App/Shared/WaqarWidgetStyle.swift
     - path: Widgets/PrivacyInfo.xcprivacy
       buildPhase: resources
     # «دعاء اليوم» and «آية اليوم» show ayat in the official mushaf font, as in the app.
     - path: App/Resources/Quran/kfgqpc_hafs_v30.ttf
+      buildPhase: resources
+    # D260: the fonts of a widget's «الخط» (Widgets/Info.plist UIAppFonts): «وقار» and «كوفي».
+    - path: App/Resources/ShareFonts/IBMPlexSansArabic-Medium.ttf
+      buildPhase: resources
+    - path: App/Resources/NotoKufiArabic/NotoKufiArabic-Bold.ttf
       buildPhase: resources
     settings:
       base:
@@ -200,6 +220,10 @@ targets:
     # D101: what the share cards say (approved content only, no harakat on Hisn al-Muslim texts).
     - path: App/Services/WaqarDailyContent.swift
     - path: App/Services/WaqarShareContent.swift
+    # 2026-12-26: the Friday line's black or white on «سماء المدينة» (Foundation only).
+    - path: App/Screens/Share/WaqarShareNoteInk.swift
+    # D260: «الويدجت»'s looks, the 21 widgets, which controls change which widget, the store and undo (no SwiftUI).
+    - path: App/Shared/WaqarWidgetStyle.swift
     # D230: the dhikr shared as words, and its link (no SwiftUI).
     - path: App/Services/WaqarDhikrMessage.swift
     # D180: when the adhkar counter becomes one bar (layout rule only, no SwiftUI).
@@ -219,6 +243,16 @@ targets:
     - path: App/Screens/Quran/WaqarReaderInk.swift
     # D253: the reader's two mushafs, the size each is laid out at and the first choice (Foundation only).
     - path: App/Screens/Quran/WaqarReaderMushaf.swift
+    # D261: «مصحف المدينة» as the 1421H print: its lines and words, their layout, the page fonts (fetched, checked
+    # and kept; none is in the repository) and the page drawn with them.
+    - path: App/Screens/Quran/WaqarMadinah1421.swift
+    - path: App/Screens/Quran/WaqarMadinahLayout.swift
+    - path: App/Screens/Quran/WaqarMadinahPrint.swift
+    - path: App/Services/WaqarPageFonts.swift
+    - path: App/Resources/Quran/waqar_madinah_1421.sqlite
+      buildPhase: resources
+    - path: App/Resources/Quran/waqar_madinah_1421_fonts.json
+      buildPhase: resources
     - path: App/Services/WaqarSurahNames.swift
     - path: App/Resources/Quran/kfgqpc_hafs_v30.ttf
       buildPhase: resources

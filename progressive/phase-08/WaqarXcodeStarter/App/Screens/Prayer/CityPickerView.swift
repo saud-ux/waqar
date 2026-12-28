@@ -96,7 +96,7 @@ struct CityPickerView: View {
                         Text(tr("موقعي الحالي"))
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(WaqarPalette.forest)
-                        Text(tr("تلقائي · يتغيّر لما تسافر"))
+                        Text(tr("تلقائي · يتغيّر عندما تسافر"))
                             .font(.caption2)
                             .foregroundStyle(P.muted)
                     }
@@ -108,7 +108,7 @@ struct CityPickerView: View {
                 .padding(.bottom, 12)
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(tr("{}، {}", tr("موقعي الحالي"), tr("تلقائي · يتغيّر لما تسافر")))
+                .accessibilityLabel(tr("{}، {}", tr("موقعي الحالي"), tr("تلقائي · يتغيّر عندما تسافر")))
                 .accessibilityAddTraits(marked ? [.isButton, .isSelected] : .isButton)
             }
             .buttonStyle(WaqarCityPressStyle())

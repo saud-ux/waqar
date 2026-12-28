@@ -21,6 +21,20 @@ object Arabic {
         }
     }
 
+    /**
+     * D260: [text] with Western digits as Arabic-Indic, the rest unchanged. Only for a styled widget whose owner chose
+     * «١٢٣» for its own times; the app everywhere else keeps Western digits.
+     */
+    fun indicDigits(text: String): String = buildString(text.length) {
+        for (c in text) append(if (c in '0'..'9') ARABIC_INDIC[c - '0'] else c)
+    }
+
+    /** D260: a 24-hour clock in the prayer location's zone: "15:27", "4:43". */
+    fun clock24(at: Instant, zone: ZoneId): String {
+        val local = at.atZone(zone)
+        return "${local.hour}:${two(local.minute.toLong())}"
+    }
+
     /** Whole-number percentage, clamped to 0…100: 0.28 → "28%". */
     fun percent(fraction: Double): String =
         "${if (fraction.isFinite()) (fraction.coerceIn(0.0, 1.0) * 100).roundToInt() else 0}%"

@@ -31,7 +31,7 @@ struct WaqarLanguageWelcome: View {
                 if WaqarLanguage.allCases.count > languages.count {
                     WaqarOtherLanguagesButton { showsAll = true }
                 }
-                Text(tr("تقدر تغيّرها لاحقًا من «المزيد»"))
+                Text(tr("يمكنك تغييرها لاحقًا من «المزيد»"))
                     .font(.footnote)
                     .foregroundStyle(WaqarPalette.muted)
                     .multilineTextAlignment(.center)

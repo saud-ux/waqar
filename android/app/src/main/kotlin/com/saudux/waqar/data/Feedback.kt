@@ -34,7 +34,7 @@ import kotlinx.serialization.json.contentOrNull
 internal const val PUBLISHABLE_KEY = "sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo"
 
 enum class FeedbackKind(val id: String, private val arabic: String, private val hint: String) {
-    SUGGESTION("suggestion", "اقتراح", "عندك فكرة تجعل وقار أفضل؟ اكتبها هنا…"),
+    SUGGESTION("suggestion", "اقتراح", "لديك فكرة تجعل وقار أفضل؟ اكتبها هنا…"),
     PROBLEM("problem", "مشكلة", "ماذا حدث؟ وفي أي صفحة؟");
 
     val title get() = tr(arabic)

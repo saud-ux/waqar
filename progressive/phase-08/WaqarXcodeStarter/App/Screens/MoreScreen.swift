@@ -17,9 +17,6 @@ struct MoreScreen: View {
     @EnvironmentObject private var router: WaqarRouter
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
     @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
-    /// D206: saved in the App Group, where the widget extension reads it.
-    @AppStorage(WaqarLockWidgetTextSize.storageKey, store: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
-    private var lockWidgetTextSize = WaqarLockWidgetTextSize.standard.rawValue
     /// D240: the control panel can hide the «بطاقات للمشاركة» row. D243: it orders, renames and hides the rows too.
     @ObservedObject private var panel = WaqarPanel.shared
     private typealias P = WaqarHorizonPalette
@@ -62,6 +59,8 @@ struct MoreScreen: View {
                 Color.clear.frame(height: 0).background(P.page).accessibilityHidden(true)
             }
             .toolbar(.hidden, for: .navigationBar)
+            // D260: the back button of the pages opened from here reads «المزيد» (the bar itself stays hidden here).
+            .navigationTitle(tr("المزيد"))
             .navigationDestination(isPresented: $router.showPrayerTimes) {
                 PrayerTimesSettingsView()
             }
@@ -132,9 +131,6 @@ struct MoreScreen: View {
             WaqarLanguageCard { icon("globe", top: 0x7C8FB5, bottom: 0x4A5C86) }
         case "appearance":
             appearanceCard
-        case "lock_widget_text":
-            // D206 (owner, 2026-12-08): the Lock Screen widgets' text size, right under «المظهر».
-            lockWidgetTextCard
         case "feedback":
             // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
             // between «المظهر» and «الحقوق والتراخيص».
@@ -200,6 +196,14 @@ struct MoreScreen: View {
                     symbol: "wallet.pass.fill", top: 0x2F7A66, bottom: 0x0A5D4D)
             }
             .accessibilityIdentifier("more.walletCards")
+        case "widgets":
+            // D260 (owner, 2026-12-26): «الويدجت», the Lock Screen widgets' text size (D206, moved there) and every
+            // Home Screen widget with its own look; the last row of «التطبيق», marked «جديد».
+            NavigationLink { WaqarWidgetsHubScreen() } label: {
+                row(title ?? tr("الويدجت"), detail: detail ?? tr("شاشة القفل وكل ويدجتات وقار"), symbol: "square.grid.2x2.fill",
+                    top: 0x3F8A63, bottom: 0x1F4A35, badge: tr("جديد"))
+            }
+            .accessibilityIdentifier("more.widgets")
         case "licenses":
             NavigationLink { SourcesView() } label: {
                 row(title ?? tr("الحقوق والتراخيص"), detail: detail ?? tr("القرآن، التلاوات، الأذكار، المدن والخطوط"),
@@ -247,41 +251,6 @@ struct MoreScreen: View {
         .waqarHorizonCard(radius: 22)
     }
 
-    /// D206 (owner, 2026-12-08, «اعتمد 1»): one text size for every Waqar widget on the Lock Screen,
-    /// «صغير · متوسط · كبير»; «كبير» is today's size (D199). A change redraws the widgets at once.
-    private var lockWidgetTextCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                icon("textformat.size", top: 0x7C8FB5, bottom: 0x4A5C86)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tr("خط ويدجت شاشة القفل"))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(P.ink)
-                    Text(tr("لكل ويدجتات وقار على شاشة القفل"))
-                        .font(.caption)
-                        .foregroundStyle(P.muted)
-                }
-            }
-            Picker(tr("خط ويدجت شاشة القفل"), selection: Binding(
-                get: { WaqarLockWidgetTextSize(rawValue: lockWidgetTextSize) ?? .standard },
-                set: { new in
-                    guard new.rawValue != lockWidgetTextSize else { return }
-                    lockWidgetTextSize = new.rawValue
-                    WidgetCenter.shared.reloadAllTimelines()
-                })) {
-                ForEach(WaqarLockWidgetTextSize.allCases) { size in
-                    Text(size.title).tag(size)
-                }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier("more.lockWidgetTextSize")
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .waqarHorizonCard(radius: 22)
-    }
-
     private var divider: some View { Divider().padding(.leading, 64) }
 
     private func icon(_ symbol: String, top: UInt32, bottom: UInt32) -> some View {
@@ -295,11 +264,23 @@ struct MoreScreen: View {
             .accessibilityHidden(true)
     }
 
-    private func row(_ title: String, detail: String, symbol: String, top: UInt32, bottom: UInt32) -> some View {
+    private func row(_ title: String, detail: String, symbol: String, top: UInt32, bottom: UInt32,
+                     badge: String? = nil) -> some View {
         HStack(spacing: 12) {
             icon(symbol, top: top, bottom: bottom)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold))
+                HStack(spacing: 6) {
+                    Text(title).font(.body.weight(.semibold))
+                    // D260: «جديد» after «الويدجت».
+                    if let badge {
+                        Text(badge)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 1)
+                            .background(WaqarWidgetsPalette.badgeNew, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                }
                 if !detail.isEmpty {
                     Text(detail)
                         .font(.caption)

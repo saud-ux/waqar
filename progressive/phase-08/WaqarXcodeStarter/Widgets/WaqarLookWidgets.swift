@@ -158,7 +158,7 @@ struct PrayerTidyLargeView: View {
             }
             bar(next, p)
             HStack {
-                Text(tr("باقي"))
+                Text(tr("بقي"))
                     .font(.system(size: 12.5))
                     .opacity(0.85)
                 Spacer(minLength: 6)
@@ -256,7 +256,7 @@ struct PrayerCountLargeView: View {
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 0) {
-                Text(tr("باقي"))
+                Text(tr("بقي"))
                     .font(.system(size: 12))
                     .opacity(0.8)
                 lookCountdown(facts, next, size: 30, width: 136)

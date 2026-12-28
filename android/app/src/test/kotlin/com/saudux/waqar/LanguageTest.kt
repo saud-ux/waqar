@@ -54,6 +54,8 @@ import com.saudux.waqar.ui.more.MyFeedbackScreen
 import com.saudux.waqar.ui.more.Source
 import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
+import com.saudux.waqar.ui.more.WidgetEditorScreen
+import com.saudux.waqar.ui.more.WidgetsScreen
 import com.saudux.waqar.ui.prayer.CityPickerScreen
 import com.saudux.waqar.ui.prayer.FocusGuideScreen
 import com.saudux.waqar.ui.prayer.IqamaSettingsScreen
@@ -233,6 +235,17 @@ class LanguageTest : Shots() {
     @Test fun recitations() = english("recitations") { RecitationsScreen(false) }
     @Test fun favorites() = english("favorites") { FavoriteRecitationsScreen() }
     @Test fun listening() = english("listening", allowed = verse) { Box(Modifier.padding(16.dp)) { ListeningHome() } }
+    @Test @Config(qualifiers = TALL) fun widgets() = english("widgets") { WidgetsScreen() }
+    @Test fun widgetEditor() {
+        // «أبج» on the «Text only» chip and «أ» on the text-size bar are pictures of letters, not words to read; the
+        // words beside them are in English.
+        val glyph = { text: String -> text == "أبج" || text == "أ" }
+        english("widget-editor", allowed = glyph) { WidgetEditorScreen("summary") }
+        for (tab in listOf("Colours", "Font & digits", "Content")) {
+            compose.onNodeWithText(tab).performClick(); again("en-widget-editor-${tab.substringBefore(' ').lowercase()}")
+            assertEquals(tab, emptyList<String>(), arabicLeft(glyph))
+        }
+    }
 
     /** The settings sheet of every reminder, and the day itself with all of them on. */
     @Test fun reminderSheets() {

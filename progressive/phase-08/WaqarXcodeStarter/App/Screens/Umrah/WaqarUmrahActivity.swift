@@ -34,9 +34,9 @@ final class WaqarUmrahActivity {
 
     private static func left(_ rounds: Int) -> String {
         switch rounds {
-        case 1: return tr("باقي شوط واحد")
-        case 2: return tr("باقي شوطين")
-        default: return tr("باقي {} أشواط", WaqarArabic.digits(rounds))
+        case 1: return tr("بقي شوط واحد")
+        case 2: return tr("بقي شوطان")
+        default: return tr("بقي {} أشواط", WaqarArabic.digits(rounds))
         }
     }
 
@@ -48,7 +48,7 @@ final class WaqarUmrahActivity {
         let saved = tawaf ? p.tawafRounds : p.saiRounds
         let counted = min(max(run.counter?.count ?? saved, 0), WaqarUmrahProgress.rounds)
         let mode = WaqarUmrahWords.modeTitle(p.mode)
-        let next = tawaf ? tr("بعدها ركعتان خلف المقام") : tr("باقي الحلق أو التقصير")
+        let next = tawaf ? tr("بعدها ركعتان خلف المقام") : tr("بقي الحلق أو التقصير")
         let walked = done ? 1 : min(max(run.counter?.progress ?? 0, 0), 1)
         let headline: String
         if done {
@@ -66,8 +66,8 @@ final class WaqarUmrahActivity {
             walked: (walked * 50).rounded() / 50, toMarwa: counted % 2 == 0,
             title: step.shortName, headline: headline,
             line: done ? next : (tawaf ? mode : tr("{} · {}", roundLine, mode)),
-            question: done ? "" : tr("خلصت الشوط {}؟", WaqarArabic.digits(counted + 1)),
-            questionHeader: p.mode == .confirm ? tr("أكّد الشوط") : tr("ما تأكدنا من هالشوط"),
+            question: done ? "" : tr("أنهيت الشوط {}؟", WaqarArabic.digits(counted + 1)),
+            questionHeader: p.mode == .confirm ? tr("أكّد الشوط") : tr("لم نتأكد من هذا الشوط"),
             left: left(WaqarUmrahProgress.rounds - counted))
     }
 

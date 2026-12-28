@@ -66,7 +66,7 @@ struct WaqarFeedbackCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tr("شاركنا رأيك")).font(.body.weight(.semibold))
-                    Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا نحسّنه"))
+                    Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"))
                         .font(.caption)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)

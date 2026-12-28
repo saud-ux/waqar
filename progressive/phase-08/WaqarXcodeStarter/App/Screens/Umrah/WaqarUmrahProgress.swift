@@ -176,7 +176,7 @@ struct WaqarUmrahProgress: Equatable, RawRepresentable {
     /// «امشِ إلى الصفا»
     mutating func walkToSafa() { if step == .prayer { toSafa = true } }
 
-    /// «إي، ابدأ» at Safa.
+    /// «نعم، ابدأ» at Safa.
     mutating func startSai() { step = .sai; saiRounds = 0; toSafa = false; finished = false }
 
     /// The seven are done: on to the two rak'ahs, or to the trimming.

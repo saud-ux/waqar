@@ -239,10 +239,10 @@ struct PrayerLocationSettingsView: View {
         if shownWay == .city {
             return shownPlace == nil ? tr("اختر مدينة لتبقى مواقيتك لها حتى أثناء السفر") : tr("مواقيتك محسوبة لـ")
         }
-        guard isAutomatic else { return tr("غير مستخدم الآن. شغّله من تحت.") }
+        guard isAutomatic else { return tr("غير مستخدم الآن. شغّله من الأسفل.") }
         switch session.placeStatus {
         case .notSet: return tr("اسمح بتحديد موقعك لعرض المواقيت")
-        case .locating: return tr("جاري تحديد المدينة…")
+        case .locating: return tr("جارٍ تحديد المدينة…")
         case .lastKnown: return tr("آخر موقع موثوق محفوظ")
         case .unavailable(let message): return message
         case .resolved: return tr("يُحدَّد من موقعك الآن")
@@ -352,7 +352,7 @@ struct PrayerLocationSettingsView: View {
         VStack(spacing: 10) {
             if isAutomatic, mayLocate {
                 TravelCard(on: session.travelUpdatesOn, night: night, title: tr("حدّث موقعي وأنا مسافر"),
-                           onDetail: tr("يتحدّث لحاله حتى والتطبيق مقفل"), offDetail: tr("يتحدّث لما تفتح وقار بس")) {
+                           onDetail: tr("يتحدّث تلقائيًا حتى والتطبيق مغلق"), offDetail: tr("يتحدّث فقط عندما تفتح وقار")) {
                     askedAlways = !session.travelUpdatesOn
                     session.chooseLocation(allowAlways: askedAlways)
                 }
@@ -971,7 +971,7 @@ struct PrayerSoundInfoView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tr("{}، {}", title, sound.title))
-        .accessibilityHint(tr("يعرض الإشعار بصوته. اسحب يمين أو يسار لتغيير الصوت"))
+        .accessibilityHint(tr("يعرض الإشعار بصوته. اسحب يمينًا أو يسارًا لتغيير الصوت"))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: stepSound(1)
@@ -1058,7 +1058,7 @@ struct PrayerSoundInfoView: View {
             }
             // D167: Fajr's dot is at the left in every device language, then Dhuhr … Isha.
             .environment(\.layoutDirection, .leftToRight)
-            Text(tr("اسحب يمين ويسار لتغيير الصلاة")).font(.caption).opacity(0.6).accessibilityHidden(true)
+            Text(tr("اسحب يمينًا ويسارًا لتغيير الصلاة")).font(.caption).opacity(0.6).accessibilityHidden(true)
         }
     }
 

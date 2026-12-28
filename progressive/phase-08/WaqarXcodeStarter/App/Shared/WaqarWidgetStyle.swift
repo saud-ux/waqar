@@ -1,0 +1,658 @@
+import Foundation
+import WaqarWords
+
+// D260 (owner, 2026-12-26): «الويدجت», the page under «المزيد» where each Home Screen widget gets its own look and
+// content. One saved look per widget KIND (both sizes of a kind, and the same widget placed twice, share it), all
+// kinds in one JSON map in the App Group under "waqar.widget.styles.v1". A kind with nothing saved is drawn exactly as
+// before. This file is free of SwiftUI: the look, the 21 widgets of the page, which controls change which widget,
+// the store and the undo history. Compiled in the app, the widget extension and the unit tests (project.yml).
+
+/// A widget's look: the 17 keys of the approved editor (SPEC «BASE»). Unknown or bad values read as the default.
+struct WaqarWidgetStyle: Codable, Equatable {
+    enum Background: String, Codable, CaseIterable { case sky, clear, tint, glass, solid }
+    enum Parts: String, Codable, CaseIterable { case fill, line, none }
+    enum TextColor: String, Codable, CaseIterable { case auto, w, d }
+    enum Typeface: String, Codable, CaseIterable { case waqar, plex, kufi }
+    enum Digits: String, Codable, CaseIterable { case en, ar }
+    enum Clock: String, Codable, CaseIterable { case h12 = "12", h24 = "24" }
+    enum Countdown: String, Codable, CaseIterable { case sec, min }
+    enum Marker: String, Codable, CaseIterable { case line, thick, fill }
+    enum CellColor: String, Codable, CaseIterable { case plain, sky }
+    enum Shadow: String, Codable, CaseIterable { case auto, on, off }
+
+    var bg: Background = .sky
+    var op: Int = 92
+    var solid: String = "#234F40"
+    var radius: Int = 24
+    /// «سمك الإطار»: the width in points of the line along the widget's edge, 0 (none) … 6.
+    var bw: Int = 0
+    var acc: String = "#D7C49E"
+    var txt: TextColor = .auto
+    var font: Typeface = .waqar
+    var size: Int = 100
+    var dig: Digits = .en
+    var h24: Clock = .h12
+    /// No control (owner): the live countdown stays as it is.
+    var cd: Countdown = .sec
+    /// "" = like «لون التمييز».
+    var mk: String = ""
+    var mks: Marker = .line
+    var cg: CellColor = .plain
+    var parts: Parts = .fill
+    var tsh: Shadow = .auto
+
+    static let base = WaqarWidgetStyle()
+
+    static let opRange = 0...100
+    static let radiusRange = 6...34
+    static let sizeRange = 85...118
+    static let borderWidthRange = 0...6
+
+    static let solidSwatches = ["#234F40", "#10161F", "#2B3F63", "#D7C49E", "#F8F6EF", "#6B3A3A"]
+    static let accentSwatches = ["#D7C49E", "#8FD3A8", "#7FB8F0", "#F2A7B8", "#F5C451", "#FFFFFF", "#234F40"]
+    static let markerSwatches = ["#D7C49E", "#F5C451", "#FFFFFF", "#8FD3A8", "#7FB8F0", "#F2A7B8"]
+
+    init() {}
+
+    private enum Key: String, CodingKey { case bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        func pick<T: RawRepresentable>(_ key: Key, _ fallback: T) -> T where T.RawValue == String {
+            (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0 }.flatMap(T.init(rawValue:)) ?? fallback
+        }
+        func number(_ key: Key, _ range: ClosedRange<Int>, _ fallback: Int) -> Int {
+            guard let value = (try? c.decodeIfPresent(Int.self, forKey: key)).flatMap({ $0 }) else { return fallback }
+            return min(range.upperBound, max(range.lowerBound, value))
+        }
+        func colour(_ key: Key, _ fallback: String, empty: Bool = false) -> String {
+            guard let value = (try? c.decodeIfPresent(String.self, forKey: key)).flatMap({ $0 }) else { return fallback }
+            if empty && value.isEmpty { return "" }
+            return Self.isHex(value) ? value.uppercased() : fallback
+        }
+        let base = WaqarWidgetStyle.base
+        bg = pick(.bg, base.bg)
+        op = number(.op, Self.opRange, base.op)
+        solid = colour(.solid, base.solid)
+        radius = number(.radius, Self.radiusRange, base.radius)
+        // Before «سمك الإطار» (2026-12-26) the look saved `"border": true` for «إطار رفيع»: it reads as 1 pt. Only
+        // `bw` is written from now on.
+        let oldBorder = (try? c.decodeIfPresent(Bool.self, forKey: .border)).flatMap { $0 } ?? false
+        bw = number(.bw, Self.borderWidthRange, oldBorder ? 1 : base.bw)
+        acc = colour(.acc, base.acc)
+        txt = pick(.txt, base.txt)
+        font = pick(.font, base.font)
+        size = number(.size, Self.sizeRange, base.size)
+        dig = pick(.dig, base.dig)
+        h24 = pick(.h24, base.h24)
+        cd = pick(.cd, base.cd)
+        mk = colour(.mk, base.mk, empty: true)
+        mks = pick(.mks, base.mks)
+        cg = pick(.cg, base.cg)
+        parts = pick(.parts, base.parts)
+        tsh = pick(.tsh, base.tsh)
+    }
+
+    /// "#RRGGBB".
+    static func isHex(_ text: String) -> Bool {
+        text.count == 7 && text.first == "#" && text.dropFirst().allSatisfy { $0.isHexDigit }
+    }
+
+    /// 0xRRGGBB of "#RRGGBB"; nil for anything else.
+    static func rgb(_ text: String) -> UInt32? {
+        guard isHex(text) else { return nil }
+        return UInt32(text.dropFirst(), radix: 16)
+    }
+
+    /// The prototype's brightness, `.3R + .59G + .11B`, 0 … 1.
+    static func luminance(_ text: String) -> Double {
+        guard let value = rgb(text) else { return 0 }
+        let r = Double((value >> 16) & 0xFF) / 255, g = Double((value >> 8) & 0xFF) / 255, b = Double(value & 0xFF) / 255
+        return 0.3 * r + 0.59 * g + 0.11 * b
+    }
+
+    /// The marker's colour: its own, or the accent's.
+    var markerColour: String { mk.isEmpty ? acc : mk }
+
+    /// SPEC `applyPick` for «الخلفية»: clear has text only; leaving clear brings the filled parts back and some ground.
+    mutating func choose(background: Background) {
+        bg = background
+        if background == .clear {
+            parts = .none
+        } else {
+            if parts == .none { parts = .fill }
+            if op < 10 { op = 60 }
+        }
+    }
+
+    /// «سمك الإطار»: true when a line is drawn along the widget's edge (on every ground).
+    var drawsBorder: Bool { bw > 0 }
+
+    /// Dark text (SPEC `isDark`); `lightSurroundings` stands for the wallpaper, which iOS does not tell a widget:
+    /// the system plate under a faint ground is light in the light appearance.
+    func darkText(lightSurroundings: Bool) -> Bool {
+        switch txt {
+        case .d: return true
+        case .w: return false
+        case .auto:
+            if bg == .solid && op > 50 { return Self.luminance(solid) > 0.55 }
+            if bg == .sky && op > 50 { return false }
+            return lightSurroundings
+        }
+    }
+
+    /// «ظل للنص»: always, never, or on a clear or faint ground.
+    var textShadow: Bool {
+        switch tsh {
+        case .on: return true
+        case .off: return false
+        case .auto: return bg == .clear || ((bg == .tint || bg == .glass) && op < 30) || op < 20
+        }
+    }
+}
+
+/// One saved widget: its look and which of its parts show (missing = the part's default).
+struct WaqarWidgetStyleRecord: Codable, Equatable {
+    var style = WaqarWidgetStyle()
+    var content: [String: Bool] = [:]
+
+    init(style: WaqarWidgetStyle = WaqarWidgetStyle(), content: [String: Bool] = [:]) {
+        self.style = style
+        self.content = content
+    }
+
+    private enum Key: String, CodingKey { case style, content }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        style = (try? c.decodeIfPresent(WaqarWidgetStyle.self, forKey: .style)).flatMap { $0 } ?? WaqarWidgetStyle()
+        content = (try? c.decodeIfPresent([String: Bool].self, forKey: .content)).flatMap { $0 } ?? [:]
+    }
+
+    /// The defaults of `card`: the approved look and each part's own default.
+    static func standard(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
+        WaqarWidgetStyleRecord(style: .base, content: Dictionary(uniqueKeysWithValues: card.parts.map { ($0.id, $0.standard) }))
+    }
+
+    /// Only the parts `card` has, every one of them written out.
+    func normalized(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
+        WaqarWidgetStyleRecord(style: style, content: Dictionary(uniqueKeysWithValues: card.parts.map { ($0.id, isOn($0.id, in: card)) }))
+    }
+
+    /// The part as chosen (its default when not chosen), before the parts it depends on.
+    func isChosen(_ part: String, in card: WaqarWidgetCard) -> Bool {
+        content[part] ?? card.part(part)?.standard ?? false
+    }
+
+    /// The part as drawn: chosen, and the part it lives in is shown too.
+    func isOn(_ part: String, in card: WaqarWidgetCard) -> Bool {
+        guard isChosen(part, in: card) else { return false }
+        guard let parent = card.part(part)?.needs else { return true }
+        return isOn(parent, in: card)
+    }
+
+    func isDefault(for card: WaqarWidgetCard) -> Bool { normalized(for: card) == Self.standard(for: card) }
+}
+
+// MARK: - The page's 21 widgets
+
+struct WaqarWidgetPart: Equatable, Identifiable {
+    let id: String
+    /// The Arabic key of tr().
+    let label: String
+    var standard = true
+    /// Shown only while this other part is (SPEC «deps»).
+    var needs: String? = nil
+    /// No element of its own in the widget: toggled from «المحتوى» only.
+    var tappable = true
+}
+
+struct WaqarWidgetCard: Equatable, Identifiable {
+    enum Size: String { case small, medium, large }
+    enum Category: String, CaseIterable { case prayer, quran, adhkar, listening, calendar }
+
+    /// The page's id («next», «times» …).
+    let id: String
+    /// The widget kind on iOS (`WaqarWidgetType.rawValue` and the D238/D243 kinds).
+    let kind: String
+    let size: Size
+    let category: Category
+    /// The Arabic key of tr().
+    let name: String
+    let parts: [WaqarWidgetPart]
+    /// Phase 2 (owner, 2026-12-26, «كمل صفحات الويدجت كلها»): every widget of the page is styled.
+    var styled: Bool { true }
+
+    /// Where this widget's look is saved: its kind, or for a kind with one card per size (one iOS kind, two widgets
+    /// of the page) the kind and the size, so each of those keeps its own look as the page lists them.
+    var storeKey: String {
+        WaqarWidgetCatalog.kindsWithSizes.contains(kind) ? kind + "|" + size.rawValue : kind
+    }
+
+    var title: String { tr(name) }
+    func part(_ id: String) -> WaqarWidgetPart? { parts.first { $0.id == id } }
+}
+
+extension WaqarWidgetCard.Category {
+    /// The Arabic key of tr().
+    var heading: String {
+        switch self {
+        case .prayer: return "الصلاة"
+        case .quran: return "القرآن"
+        case .adhkar: return "الأذكار والدعاء"
+        case .listening: return "الاستماع"
+        case .calendar: return "التقويم والقبلة"
+        }
+    }
+}
+
+extension WaqarWidgetCard.Size {
+    /// The size word under a card.
+    var word: String {
+        switch self {
+        case .small: return tr("صغير")
+        case .medium: return tr("متوسط")
+        case .large: return tr("كبير")
+        }
+    }
+}
+
+enum WaqarWidgetCatalog {
+    private typealias P = WaqarWidgetPart
+    private static let title = P(id: "title", label: "عنوان الويدجت")
+    private static let city = P(id: "city", label: "المدينة")
+    private static let hijri = P(id: "hijri", label: "التاريخ الهجري", standard: false)
+    private static let cd = P(id: "cd", label: "العد التنازلي")
+    private static let name = P(id: "name", label: "اسم الصلاة القادمة")
+    private static let time = P(id: "time", label: "وقتها")
+    private static let pnames = P(id: "pnames", label: "أسماء الصلوات")
+    private static let ptimes = P(id: "ptimes", label: "أوقات الصلوات")
+    private static let sun = P(id: "sun", label: "الشروق", tappable: false)
+    private static let mark = P(id: "mark", label: "تمييز الصلاة القادمة", tappable: false)
+    private static let fade = P(id: "fade", label: "الصلوات التي مضت باهتة", tappable: false)
+
+    private static func card(_ id: String, _ kind: String, _ size: WaqarWidgetCard.Size, _ category: WaqarWidgetCard.Category,
+                             _ name: String, _ parts: [WaqarWidgetPart]) -> WaqarWidgetCard {
+        WaqarWidgetCard(id: id, kind: kind, size: size, category: category, name: name, parts: parts)
+    }
+
+    /// The approved catalogue in its order (SPEC-ALL §3).
+    static let cards: [WaqarWidgetCard] = [
+        card("next", "waqar.widget.nextPrayer", .small, .prayer, "الصلاة القادمة",
+             [title, city, P(id: "icon", label: "الأيقونة"), name, time, cd,
+              P(id: "left", label: "كلمة «بقي»", needs: "cd", tappable: false)]),
+        card("ring", "waqar.widget.prayerRing", .small, .prayer, "حلقة الصلاة القادمة",
+             [P(id: "ring", label: "الحلقة"), P(id: "label", label: "كلمة «القادمة»"), name, cd]),
+        card("approved", "waqar.widget.approvedPrayer", .small, .prayer, "الصلاة القادمة — التصميم المعتمد",
+             [P(id: "title", label: "كلمة «القادمة»"), city, name, time, cd, P(id: "rest", label: "بقية الصلوات")]),
+        card("times", "waqar.widget.prayerTimes", .medium, .prayer, "مواقيت الصلاة",
+             [title, city, hijri, P(id: "icons", label: "الأيقونات"), pnames, ptimes, sun, cd, mark, fade]),
+        card("list", "waqar.widget.prayerList", .large, .prayer, "قائمة الصلوات",
+             [title, city, hijri, pnames, ptimes, sun, cd, mark, fade]),
+        card("tidy", "waqar.widget.prayerTidy", .large, .prayer, "مواقيت اليوم — مرتّبة",
+             [title, city, hijri, P(id: "box", label: "مربع الصلاة القادمة", tappable: false), P(id: "label", label: "كلمة «القادمة»"),
+              name, time, cd, P(id: "bar", label: "شريط الوقت"), P(id: "others", label: "بقية المواقيت"),
+              P(id: "icons", label: "الأيقونات", needs: "others"), P(id: "pnames", label: "أسماء الصلوات", needs: "others"),
+              P(id: "ptimes", label: "أوقات الصلوات", needs: "others"), P(id: "sun", label: "الشروق", needs: "others", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "others", tappable: false)]),
+        card("count", "waqar.widget.prayerCount", .large, .prayer, "العدّ للصلاة القادمة",
+             [title, city, hijri, P(id: "label", label: "كلمة «بقي على»"), name, cd, P(id: "table", label: "المواقيت الست"),
+              P(id: "pnames", label: "أسماء الصلوات", needs: "table"), P(id: "ptimes", label: "أوقات الصلوات", needs: "table"),
+              P(id: "sun", label: "الشروق", needs: "table", tappable: false),
+              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "table", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "table", tappable: false)]),
+        card("summary", "waqar.widget.dailySummary", .large, .prayer, "ملخص اليوم",
+             [title, city, hijri, P(id: "label", label: "كلمة «الصلاة القادمة»"), name, time, cd, P(id: "bar", label: "شريط الوقت"),
+              P(id: "mini", label: "الصلوات الصغيرة"), P(id: "sun", label: "الشروق", needs: "mini", tappable: false),
+              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "mini", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "mini", tappable: false),
+              P(id: "verse", label: "آخر آية وقفت عندها"), P(id: "dhikr", label: "الأذكار"),
+              P(id: "btn", label: "زر «ابدأ»", needs: "dhikr")]),
+        card("resume", "waqar.widget.resumeQuran", .small, .quran, "متابعة القرآن",
+             [title, P(id: "surah", label: "اسم السورة"), P(id: "page", label: "الصفحة والجزء"), P(id: "bar", label: "شريط الختمة"),
+              P(id: "btn", label: "زر «تابع»")]),
+        card("khatma", "waqar.widget.khatma", .small, .quran, "تقدّم الختمة",
+             [title, P(id: "pct", label: "النسبة"), P(id: "juz", label: "الأجزاء الثلاثون"), P(id: "left", label: "كم بقي")]),
+        card("verse", "waqar.widget.dailyVerse", .medium, .quran, "آية اليوم",
+             [title, P(id: "ref", label: "اسم السورة ورقم الآية"), P(id: "text", label: "نص الآية"),
+              P(id: "share", label: "زر المشاركة", standard: false)]),
+        card("wird", "waqar.widget.dailyWird", .medium, .quran, "ورد اليوم",
+             [title, P(id: "date", label: "التاريخ"), P(id: "quran", label: "ورد القرآن"), P(id: "adhkar", label: "ورد الأذكار"),
+              P(id: "check", label: "علامة «تم»", needs: "quran"), P(id: "btn", label: "زر «ابدأ»", needs: "adhkar")]),
+        card("adhkar", "waqar.widget.adhkar", .small, .adhkar, "أذكار اليوم",
+             [title, P(id: "name", label: "اسم الأذكار"), P(id: "time", label: "وقتها"), P(id: "btn", label: "زر «ابدأ»")]),
+        card("acount", "waqar.widget.adhkarCounter", .large, .adhkar, "عدّاد الأذكار",
+             [title, P(id: "step", label: "رقم الذكر"), P(id: "text", label: "نص الذكر"), P(id: "arrows", label: "الأسهم"),
+              P(id: "count", label: "دائرة العدّ"), P(id: "goal", label: "العدد المطلوب", needs: "count")]),
+        card("acountm", "waqar.widget.adhkarCounter", .medium, .adhkar, "عدّاد الأذكار — متوسط",
+             [title, P(id: "step", label: "رقم الذكر"), P(id: "text", label: "نص الذكر"), P(id: "count", label: "دائرة العدّ"),
+              P(id: "goal", label: "العدد المطلوب", needs: "count")]),
+        card("dua", "waqar.widget.dailyDua", .small, .adhkar, "دعاء اليوم",
+             [title, P(id: "text", label: "نص الدعاء"), P(id: "src", label: "المصدر")]),
+        card("listen", "waqar.widget.listening", .large, .listening, "الاستماع",
+             [title, P(id: "status", label: "كلمة «يُتلى الآن»"), P(id: "photo", label: "صورة القارئ"), P(id: "surah", label: "اسم السورة"),
+              P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"), P(id: "times", label: "الدقائق"),
+              P(id: "controls", label: "أزرار التشغيل"), P(id: "fav", label: "سورك المفضلة")]),
+        card("listens", "waqar.widget.listening", .small, .listening, "الاستماع — صغير",
+             [P(id: "photo", label: "صورة القارئ"), P(id: "play", label: "زر التشغيل"), P(id: "surah", label: "اسم السورة"),
+              P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة")]),
+        card("hijri", "waqar.widget.hijriDate", .small, .calendar, "التقويم الهجري",
+             [P(id: "band", label: "الشهر والسنة"), P(id: "day", label: "رقم اليوم"), P(id: "weekday", label: "اليوم"),
+              P(id: "greg", label: "التاريخ الميلادي"), P(id: "occ", label: "أقرب مناسبة")]),
+        card("qibla", "waqar.widget.qibla", .small, .calendar, "القبلة",
+             [title, city, P(id: "compass", label: "البوصلة"), P(id: "label", label: "كلمة «اتجاه مكة»")]),
+        card("panel", "waqar.widget.fromWaqar", .small, .calendar, "من وقار",
+             [title, P(id: "logo", label: "شعار وقار"), P(id: "text", label: "الرسالة"), P(id: "btn", label: "زر «افتح»")]),
+    ]
+
+    static func card(_ id: String) -> WaqarWidgetCard? { cards.first { $0.id == id } }
+
+    /// The card a widget of `kind` at `size` is drawn by: the one of that size for a kind with one card per size
+    /// («عدّاد الأذكار» large and medium, «الاستماع» large and small), else the kind's only card (a medium
+    /// «دعاء اليوم», «من وقار» or «التصميم المعتمد» takes its small card's look). Nil for a kind not on the page.
+    static func styledCard(kind: String, size: WaqarWidgetCard.Size? = nil) -> WaqarWidgetCard? {
+        let all = cards.filter { $0.kind == kind && $0.styled }
+        return all.first { $0.size == size } ?? all.first
+    }
+
+    /// Kinds that have more than one card (one per size): their «في جوالك» also checks the size.
+    static let kindsWithSizes: Set<String> = {
+        var seen = Set<String>(), twice = Set<String>()
+        for card in cards where !seen.insert(card.kind).inserted { twice.insert(card.kind) }
+        return twice
+    }()
+}
+
+// MARK: - Which controls change a widget (SPEC «relevance»)
+
+enum WaqarWidgetControl: String, CaseIterable {
+    case bg, parts, op, solid, radius, bw, acc, cg, mk, mks, txt, tsh, font, size, dig, h24
+}
+
+enum WaqarWidgetRelevance {
+    /// What the widget draws with `record`, as the prototype's render reads it.
+    struct Drawn: Equatable {
+        /// Numbers that follow «الأرقام»: prayer times and the countdown (owner: the countdown follows it too).
+        var digits = false
+        /// A clock time that follows «الساعة».
+        var clock = false
+        /// A part drawn in «لون التمييز» (ring, bar, button).
+        var accent = false
+        /// Boxes, pills, bars or buttons that «الأجزاء التي داخلها» changes.
+        var parts = false
+        /// Rounded boxes whose corners follow «الزوايا».
+        var cells = false
+        /// The coming prayer's marker.
+        var marker = false
+        /// The prayers' columns, which «لون المربعات» colours.
+        var columns = false
+    }
+
+    static func drawn(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> Drawn {
+        func on(_ part: String) -> Bool { record.isOn(part, in: card) }
+        switch card.id {
+        case "next":
+            return Drawn(digits: on("time") || on("cd"), clock: on("time"), parts: on("cd"))
+        case "ring":
+            return Drawn(digits: on("cd"), accent: on("ring"))
+        case "approved":
+            return Drawn(digits: on("time") || on("cd"), clock: on("time"), parts: on("rest"), cells: on("rest"))
+        case "times":
+            return Drawn(digits: on("ptimes") || on("cd"), clock: on("ptimes"), parts: true, cells: true,
+                         marker: on("mark"), columns: true)
+        case "list":
+            return Drawn(digits: on("ptimes") || on("cd"), clock: on("ptimes"), parts: on("mark"), cells: on("mark"), marker: on("mark"))
+        case "tidy":
+            return Drawn(digits: on("time") || on("cd") || on("ptimes"), clock: on("time") || on("ptimes"), accent: on("bar"),
+                         parts: on("box") || on("bar") || on("others"), cells: on("box") || on("others"), columns: on("others"))
+        case "count":
+            return Drawn(digits: on("cd") || on("ptimes"), clock: on("ptimes"), parts: on("table"), cells: on("table"), marker: on("mark"))
+        case "summary":
+            return Drawn(digits: on("time") || on("cd") || on("mini"), clock: on("time") || on("mini"),
+                         accent: on("bar") || on("btn"), parts: on("bar") || on("mini") || on("verse") || on("dhikr"),
+                         cells: on("mini") || on("verse") || on("dhikr"), marker: on("mark"))
+        // Phase 2: the other thirteen, as their drawing reads the look (Widgets/WaqarStyledMoreWidgets.swift).
+        case "resume":
+            return Drawn(digits: on("page"), accent: on("bar") || on("btn"), parts: on("bar") || on("btn"))
+        case "khatma":
+            return Drawn(digits: on("pct") || on("left"), accent: on("juz"), parts: on("juz"))
+        case "verse":
+            return Drawn(digits: on("ref"), accent: on("share"), parts: on("share"))
+        case "wird":
+            return Drawn(digits: on("date") || on("quran"), accent: on("btn"), parts: on("quran") || on("adhkar"),
+                         cells: on("quran") || on("adhkar"))
+        case "adhkar":
+            return Drawn(accent: on("btn"), parts: on("btn"))
+        case "acount":
+            return Drawn(digits: on("step") || on("count"), accent: on("count"), parts: on("count") || on("arrows"))
+        case "acountm":
+            return Drawn(digits: on("step") || on("count"), accent: on("count"), parts: on("count"))
+        case "listen":
+            return Drawn(digits: on("times"), accent: on("bar") || on("controls") || on("fav"),
+                         parts: on("bar") || on("controls") || on("fav"), cells: on("fav"))
+        case "listens":
+            return Drawn(accent: on("play") || on("bar"), parts: on("play") || on("bar"))
+        case "hijri":
+            return Drawn(digits: on("band") || on("day") || on("greg"), accent: on("band"), parts: on("band") || on("occ"))
+        case "qibla":
+            return Drawn(accent: on("compass"), parts: on("compass"))
+        case "panel":
+            return Drawn(accent: on("logo") || on("btn"), parts: on("btn"))
+        default:
+            // «دعاء اليوم»: words only, nothing that the accent, the parts or the numbers change.
+            return Drawn()
+        }
+    }
+
+    /// The controls the editor shows for `card` with `record`, on iOS: a control is hidden when it would not change
+    /// the widget. iOS widgets keep the system's own corners, so «الزوايا» shapes the boxes inside only.
+    static func controls(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> Set<WaqarWidgetControl> {
+        let s = record.style
+        let d = drawn(card, record)
+        var shown: Set<WaqarWidgetControl> = [.bg, .txt, .tsh, .font, .size]
+        if d.digits { shown.insert(.dig) }
+        if d.clock { shown.insert(.h24) }
+        if d.accent { shown.insert(.acc) }
+        if d.parts { shown.insert(.parts) }
+        if s.bg != .clear { shown.insert(.op) }
+        if s.bg == .solid { shown.insert(.solid) }
+        // «سمك الإطار» changes every widget, so it is always shown. On iOS the line follows the system's own corners,
+        // so a line alone does not bring «الزوايا» (it shows only where it changes the inner boxes).
+        shown.insert(.bw)
+        if d.cells && s.parts != .none { shown.insert(.radius) }
+        if d.marker {
+            shown.insert(.mk)
+            if s.parts != .none { shown.insert(.mks) }
+        }
+        if d.columns && s.parts == .fill { shown.insert(.cg) }
+        return shown
+    }
+
+    /// The content tiles: a part is listed while toggling it would change the widget (the part it lives in is on).
+    static func tiles(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> [WaqarWidgetPart] {
+        card.parts.filter { part in part.needs.map { record.isOn($0, in: card) } ?? true }
+    }
+
+    /// iOS offers «سماء الوقت» and «لون» only: transparency comes from the phone itself.
+    static let iOSBackgrounds: [WaqarWidgetStyle.Background] = [.sky, .solid]
+}
+
+// MARK: - Storage
+
+enum WaqarWidgetStyles {
+    static let storageKey = "waqar.widget.styles.v1"
+
+    /// Every saved kind; a missing key, bad JSON or a bad entry reads as nothing saved.
+    static func load(from defaults: UserDefaults?) -> [String: WaqarWidgetStyleRecord] {
+        guard let data = defaults?.data(forKey: storageKey) else { return [:] }
+        return decode(data)
+    }
+
+    static func decode(_ data: Data) -> [String: WaqarWidgetStyleRecord] {
+        guard let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        var out: [String: WaqarWidgetStyleRecord] = [:]
+        for (kind, value) in raw {
+            guard value is [String: Any], let one = try? JSONSerialization.data(withJSONObject: value),
+                  let record = try? JSONDecoder().decode(WaqarWidgetStyleRecord.self, from: one) else { continue }
+            out[kind] = record
+        }
+        return out
+    }
+
+    /// The saved look under `key` (a card's `storeKey`: its kind, or its kind and size).
+    static func record(for key: String, in defaults: UserDefaults?) -> WaqarWidgetStyleRecord? { load(from: defaults)[key] }
+
+    /// Saves `record` for `card` (the editor saves on its first change, so from then on the widget is drawn as the
+    /// editor shows it, defaults included). True when the stored value changed.
+    @discardableResult
+    static func save(_ record: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, to defaults: UserDefaults?) -> Bool {
+        set(record.normalized(for: card), for: card.storeKey, in: defaults)
+    }
+
+    /// Forgets the look under `kind` (a card's `storeKey`): its widgets are drawn as they were before the page. True
+    /// when something was saved.
+    @discardableResult
+    static func remove(kind: String, from defaults: UserDefaults?) -> Bool { set(nil, for: kind, in: defaults) }
+
+    private static func set(_ record: WaqarWidgetStyleRecord?, for kind: String, in defaults: UserDefaults?) -> Bool {
+        guard let defaults else { return false }
+        var all = load(from: defaults)
+        let before = all[kind]
+        all[kind] = record
+        guard all[kind] != before else { return false }
+        if all.isEmpty {
+            defaults.removeObject(forKey: storageKey)
+        } else if let data = try? JSONEncoder().encode(all) {
+            defaults.set(data, forKey: storageKey)
+        } else {
+            return false
+        }
+        return true
+    }
+
+    /// «استعد الشكل الأصلي»: forgets `card`'s saved look, so its widgets are drawn exactly as before the page, and keeps
+    /// `current` in `history` so «تراجع» saves it again. True when something was saved (nothing changes otherwise).
+    @discardableResult
+    static func restoreOriginal(_ current: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, in defaults: UserDefaults?,
+                                history: inout WaqarWidgetStyleHistory) -> Bool {
+        guard remove(kind: card.storeKey, from: defaults) else { return false }
+        history.restored(from: current)
+        return true
+    }
+
+    /// What a widget of `kind` at `size` draws with: its card's saved look, nil for «as it was».
+    static func styledRecord(kind: String, size: WaqarWidgetCard.Size? = nil,
+                             in defaults: UserDefaults?) -> (WaqarWidgetCard, WaqarWidgetStyleRecord)? {
+        guard let card = WaqarWidgetCatalog.styledCard(kind: kind, size: size),
+              let record = record(for: card.storeKey, in: defaults) else { return nil }
+        return (card, record)
+    }
+}
+
+// MARK: - The Qibla's direction for «القبلة»
+
+/// D260 phase 2: the Qibla's bearing from true north at the prayer location, written by the app next to the widget
+/// snapshot (which has no coordinates) and read by «القبلة» in a saved look. Missing: no direction is drawn.
+enum WaqarWidgetQibla {
+    static let key = "waqar.widget.qibla.v1"
+
+    static func load(from defaults: UserDefaults?) -> Double? {
+        guard let value = defaults?.object(forKey: key) as? Double, value.isFinite, (0..<360).contains(value) else { return nil }
+        return value
+    }
+
+    /// Keeps `bearing` (nil forgets it), whole degrees only so a small move does not redraw the widget. True when it changed.
+    @discardableResult
+    static func save(_ bearing: Double?, to defaults: UserDefaults?) -> Bool {
+        guard let defaults else { return false }
+        let rounded = bearing.flatMap { $0.isFinite ? (($0.rounded().truncatingRemainder(dividingBy: 360)) + 360)
+            .truncatingRemainder(dividingBy: 360) : nil }
+        guard load(from: defaults) != rounded else { return false }
+        if let rounded { defaults.set(rounded, forKey: key) } else { defaults.removeObject(forKey: key) }
+        return true
+    }
+}
+
+// MARK: - Undo «تراجع»
+
+/// 50 steps back, no redo; emptied whenever the editor opens (SPEC §7).
+struct WaqarWidgetStyleHistory {
+    /// A step back: the record, and whether it was saved then (false: nothing was saved, the widget drew as before).
+    struct Step: Equatable {
+        let record: WaqarWidgetStyleRecord
+        let saved: Bool
+    }
+
+    static let depth = 50
+    private(set) var steps: [WaqarWidgetStyleRecord] = []
+    /// One per step: whether that step's record was saved.
+    private var savedSteps: [Bool] = []
+
+    var canUndo: Bool { !steps.isEmpty }
+
+    /// `before` was the record until a change (`saved`: it was saved then); nothing is kept when nothing changed.
+    mutating func changed(from before: WaqarWidgetStyleRecord, to after: WaqarWidgetStyleRecord, saved: Bool = true) {
+        guard before != after else { return }
+        keep(before, saved: saved)
+    }
+
+    /// «استعد الشكل الأصلي» forgot the saved `before`: kept even when it was the defaults, so «تراجع» saves it again.
+    mutating func restored(from before: WaqarWidgetStyleRecord) { keep(before, saved: true) }
+
+    private mutating func keep(_ before: WaqarWidgetStyleRecord, saved: Bool) {
+        steps.append(before)
+        savedSteps.append(saved)
+        if steps.count > Self.depth {
+            steps.removeFirst(steps.count - Self.depth)
+            savedSteps.removeFirst(savedSteps.count - Self.depth)
+        }
+    }
+
+    mutating func undoStep() -> Step? {
+        guard let record = steps.popLast() else { return nil }
+        return Step(record: record, saved: savedSteps.popLast() ?? true)
+    }
+
+    mutating func undo() -> WaqarWidgetStyleRecord? { undoStep()?.record }
+}
+
+// MARK: - Numbers
+
+/// D260: «الأرقام» and «الساعة» of a styled widget's own times and countdown; the rest of the app keeps Western digits.
+enum WaqarWidgetNumbers {
+    private static let arabicIndic: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+
+    /// `text` with its Western digits written as Arabic-Indic ones when `digits` is «١٢٣».
+    static func shown(_ text: String, digits: WaqarWidgetStyle.Digits) -> String {
+        guard digits == .ar else { return text }
+        return String(text.map { character in
+            guard let value = character.wholeNumberValue, character.isASCII else { return character }
+            return arabicIndic[value]
+        })
+    }
+
+    /// A clock time in the prayer location's zone: «3:27 م» or «15:27» (English «3:27 PM»), in the chosen digits.
+    static func time(_ date: Date, zone: TimeZone, clock: WaqarWidgetStyle.Clock, digits: WaqarWidgetStyle.Digits) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        let hour = parts.hour ?? 0, minute = parts.minute ?? 0
+        let mm = minute < 10 ? "0\(minute)" : "\(minute)"
+        let text: String
+        switch clock {
+        case .h24:
+            text = "\(hour):\(mm)"
+        case .h12:
+            let h = hour % 12 == 0 ? 12 : hour % 12
+            text = WaqarWords.isArabic ? "\(h):\(mm) " + (hour < 12 ? "ص" : "م") : "\(h):\(mm) " + (hour < 12 ? "AM" : "PM")
+        }
+        return shown(text, digits: digits)
+    }
+
+    /// The locale a system countdown is drawn in: Arabic-Indic digits for «١٢٣», the app's own otherwise.
+    static func countdownLocaleIdentifier(_ digits: WaqarWidgetStyle.Digits, appLocale: String) -> String {
+        guard digits == .ar else { return appLocale }
+        let language = appLocale.split(separator: "@").first.map(String.init) ?? appLocale
+        return language + "@numbers=arab"
+    }
+}

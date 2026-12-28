@@ -47,7 +47,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 
-private val CHOOSE_CITY: String get() = tr("اختر مدينتك عشان تظهر المواقيت")
+private val CHOOSE_CITY: String get() = tr("اختر مدينتك لتظهر المواقيت")
 
 private fun Instant.plusMinutes(minutes: Int): Instant = plusSeconds(minutes * 60L)
 
@@ -92,7 +92,7 @@ internal fun AdhkarReminderSheet(morning: Boolean, close: () -> Unit) {
                 scope.launch { beads.goTo(it) }
             }
         }
-        ReminderSwitchRow(tr("يجيك التذكير"), reminder?.let { tr("{} الساعة {}", ReminderWords.day(it, session.zone), time) }, isOn) { session.toggleNotice(kind) }
+        ReminderSwitchRow(tr("يصلك التذكير"), reminder?.let { tr("{} الساعة {}", ReminderWords.day(it, session.zone), time) }, isOn) { session.toggleNotice(kind) }
         ReminderSaveButton(isOn, time) {
             session.saveReminderOptions(
                 if (morning) options.copy(morningAdhkarMinutesAfterFajr = minutes) else options.copy(eveningAdhkarMinutesAfterAsr = minutes),
@@ -367,7 +367,7 @@ internal fun LastThirdReminderSheet(close: () -> Unit) {
             }
         }
         val detail = reminder?.let { tr("{} الساعة {} · يبدأ الثلث {}", ReminderWords.day(it, session.zone, tonight = true), time, Arabic.time(night.start, session.zone)) }
-        ReminderSwitchRow(tr("يجيك التذكير"), detail, isOn) { session.toggleNotice(NoticeKind.LAST_THIRD) }
+        ReminderSwitchRow(tr("يصلك التذكير"), detail, isOn) { session.toggleNotice(NoticeKind.LAST_THIRD) }
         ReminderSaveButton(isOn, time) {
             if (session.reminderOptions.lastThirdMinutesAfterStart != minutes) session.saveReminderOptions(session.reminderOptions.copy(lastThirdMinutesAfterStart = minutes))
             close()

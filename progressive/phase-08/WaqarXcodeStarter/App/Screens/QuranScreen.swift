@@ -196,7 +196,7 @@ struct QuranScreen: View {
     @ViewBuilder private var undoNote: some View {
         if let removed {
             HStack(spacing: 4) {
-                Text(tr("انحذفت العلامة")).foregroundStyle(P.onHero)
+                Text(tr("حُذفت العلامة")).foregroundStyle(P.onHero)
                 Button {
                     Task { @MainActor in
                         await session.restoreBookmark(removed.bookmark, at: removed.index)

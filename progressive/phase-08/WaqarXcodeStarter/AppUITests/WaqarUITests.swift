@@ -481,6 +481,41 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.buttons["share.sheet"].waitForExistence(timeout: 5), "«تم» brings the share buttons back")
     }
 
+    /// D260: «المزيد» → «الويدجت» (with the Lock Screen text size, moved there) → a widget's editor.
+    func testWidgetsHubOpensFromMoreAndOpensAnEditor() {
+        launch()
+        XCTAssertTrue(navigationIsReady())
+        openTab("المزيد")
+        XCTAssertFalse(app.segmentedControls["more.lockWidgetTextSize"].exists, "the Lock Screen text size moved to «الويدجت»")
+        let row = app.buttons["more.widgets"]
+        reveal(row)
+        row.tap()
+        XCTAssertTrue(element("widgets.hub").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.segmentedControls["widgets.lockWidgetTextSize"].waitForExistence(timeout: 5), "«شاشة القفل» comes first")
+        XCTAssertTrue(element("widgets.lockPreview").exists)
+        snapshot("70-widgets-hub")
+        let times = element("widgets.card.times")
+        reveal(times)
+        times.tap()
+        XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("widgets.editor.preview").exists)
+        XCTAssertTrue(element("widgets.editor.tab.shape").exists)
+        snapshot("71-widgets-editor-times")
+        element("widgets.editor.tab.content").tap()
+        XCTAssertTrue(element("widgets.editor.tile.city").waitForExistence(timeout: 5), "the content tiles")
+        snapshot("72-widgets-editor-content")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(element("widgets.hub").waitForExistence(timeout: 5))
+        let khatma = element("widgets.card.khatma")
+        reveal(khatma)
+        khatma.tap()
+        // Phase 2: every widget of the page is changed in its editor, «تقدّم الختمة» too.
+        XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
+        element("widgets.editor.tab.content").tap()
+        XCTAssertTrue(element("widgets.editor.tile.juz").waitForExistence(timeout: 5), "its content tiles")
+        snapshot("73-widgets-editor-khatma")
+    }
+
     func testShareCardsShowEachKindWithShareActions() {
         launch()
         XCTAssertTrue(navigationIsReady())
@@ -933,23 +968,18 @@ final class WaqarUITests: XCTestCase {
         XCTAssertEqual(heart.label, before, "a second tap puts it back")
     }
 
-    /// D41: the Quran tab's listening side shows «متابعة الاستماع» and the four tiles; «قائمة القراء»
-    /// lists the five reciters with recordings, each with a play button, and «اختيار سورة للاستماع».
+    /// D41/D262: the Quran tab's listening side shows «متابعة الاستماع» and three tiles; the owner
+    /// removed «القراء» (reciters are chosen by swiping the shelf).
     /// The mode comes from a launch argument, so the saved choice is never changed by this test.
-    func testQuranListeningHomeLeadsToRecitersList() {
+    func testQuranListeningHomeShowsThreeTiles() {
         launch(extraArguments: ["-waqar.quran.mode", "listening"])
         openTab("القرآن")
         XCTAssertTrue(app.buttons["listen.resume"].waitForExistence(timeout: 10), "the reciter's main button")
-        for id in ["listen.index", "listen.reciters", "listen.favorites", "listen.downloads"] {
+        for id in ["listen.index", "listen.favorites", "listen.downloads"] {
             XCTAssertTrue(app.buttons[id].exists, "\(id) button")
         }
+        XCTAssertFalse(app.buttons["listen.reciters"].exists, "«القراء» is gone")
         snapshot("26-quran-listening")
-        app.buttons["listen.reciters"].tap()
-        for key in ["yasser_aldossary", "muhammad_alminshawi", "badr_alturki", "maher_almuaiqly", "abdullah_albuayjan", "ali_jaber"] {
-            XCTAssertTrue(app.buttons["reciters.play.\(key)"].waitForExistence(timeout: 10), "\(key) can be played")
-        }
-        XCTAssertTrue(app.buttons["reciters.chooseSurah"].exists, "«اختيار سورة للاستماع»")
-        snapshot("27-reciters-list")
     }
 
     /// The approved Home verse is one tappable surface; do not require a tiny nested button.
@@ -1076,8 +1106,8 @@ final class WaqarUITests: XCTestCase {
         let detail = element("home.timeDetail")
         XCTAssertTrue(detail.waitForExistence(timeout: 5), "tapped time shows its distance from now")
         let detailLabel = plain(detail.label)
-        // D131: the bubble reads «الظهر، بعد 34 د», «الظهر، قبل 3 ساعات» or «الظهر، الحين».
-        XCTAssertTrue(["الظهر، بعد", "الظهر، قبل", "الظهر، الحين"].contains { detailLabel.hasPrefix($0) }, detailLabel)
+        // D131: the bubble reads «الظهر، بعد 34 د», «الظهر، قبل 3 ساعات» or «الظهر، الآن».
+        XCTAssertTrue(["الظهر، بعد", "الظهر، قبل", "الظهر، الآن"].contains { detailLabel.hasPrefix($0) }, detailLabel)
         snapshot("18-home-time-detail")
         dhuhr.tap()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "second tap hides it")

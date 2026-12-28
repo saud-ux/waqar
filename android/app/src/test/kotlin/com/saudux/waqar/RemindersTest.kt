@@ -266,7 +266,7 @@ class RemindersTest : Shots() {
         turnOn()
         app.prefs.settingsNight.value = true
         compose.onNodeWithText("--:--").assertDoesNotExist()
-        compose.onNodeWithText("ما فيه تنبيهات قادمة").assertIsDisplayed()
+        compose.onNodeWithText("لا توجد تنبيهات قادمة").assertIsDisplayed()
         again("reminders-off")
     }
 
@@ -394,7 +394,7 @@ class RemindersTest : Shots() {
         // The next prayer is on the left, so the page is pulled to the right.
         compose.onNodeWithTag("iqama.clock").performTouchInput { swipeRight() }
         compose.waitForIdle()
-        compose.onNodeWithText("تذكير إقامة العصر مطفي").assertIsDisplayed()
+        compose.onNodeWithText("تذكير إقامة العصر متوقف").assertIsDisplayed()
         compose.onNodeWithTag("iqama.clock").performTouchInput { swipeLeft() }
         compose.onNodeWithTag("iqama.clock").performTouchInput { swipeLeft() }
         compose.waitForIdle()

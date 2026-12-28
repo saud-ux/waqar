@@ -137,7 +137,7 @@ class OccasionsTest : Shots() {
 
     @Test fun leafWords() {
         assertEquals(listOf(0, 1, 1, 2, 2), listOf(0, 1, 3, 4, 29).map(::edges))
-        assertEquals(listOf("آخر ورقة في رجب", "باقي ورقة واحدة في رجب", "باقي ورقتان في رجب", "باقي 3 أوراق في رجب", "باقي 11 ورقة في رجب"),
+        assertEquals(listOf("آخر ورقة في رجب", "بقيت ورقة واحدة في رجب", "بقيت ورقتان في رجب", "بقيت 3 أوراق في رجب", "بقيت 11 ورقة في رجب"),
             listOf(0, 1, 2, 3, 11).map { leavesLeft(it, "رجب") })
         assertEquals(listOf("أمس", "قبل يومين", "قبل 10 أيام", "قبل 11 يومًا", "اليوم", "غدًا"), listOf(-1, -2, -10, -11, 0, 1).map(::relativeDay))
         // Eight different adhkar in turn, each one of the source's own texts.
@@ -253,7 +253,7 @@ class OccasionsTest : Shots() {
     @Test @Config(qualifiers = TALL) fun beforeRamadanInTheDark() {
         assumeTrue("during Ramadan the page shows the month itself", Ramadan.day(Instant.now(), app.session.zone) == null)
         shot("ramadan-before-dark", Look.CHARCOAL) { RamadanScreen() }
-        compose.onNodeWithText("يعني تقريبًا 4 صفحات بعد كل صلاة. وإذا دخل الشهر يطلع لك ورد كل يوم هنا.").assertIsDisplayed()
+        compose.onNodeWithText("أي تقريبًا 4 صفحات بعد كل صلاة. وعند دخول الشهر يظهر لك ورد كل يوم هنا.").assertIsDisplayed()
     }
 
     @Test @Config(qualifiers = TALL) fun ramadanFastingInTheDark() {

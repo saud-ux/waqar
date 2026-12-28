@@ -72,7 +72,7 @@ object LockNotice {
             countdown = false,
         ) else LockNoticeContent(
             title = at,
-            text = place ?: tr("الصلاة الجاية"),
+            text = place ?: tr("الصلاة القادمة"),
             progress = progress, prayer = next,
             nextChange = minOf(next.time, now.plus(INEXACT_STEP)),
             countdown = true,
@@ -125,7 +125,7 @@ object LockNotice {
         NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_waqar_arch)
             .setColor(0xFF254D32.toInt())
-            .setSubText(tr("الصلاة الجاية"))
+            .setSubText(tr("الصلاة القادمة"))
             .setContentTitle(content.title)
             .setContentText(content.text)
             .setProgress(PROGRESS_MAX, content.progress, false)
@@ -143,7 +143,7 @@ object LockNotice {
             .build()
 
     private fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL, tr("الصلاة الجاية على شاشة القفل"), NotificationManager.IMPORTANCE_LOW).apply {
+        val channel = NotificationChannel(CHANNEL, tr("الصلاة القادمة على شاشة القفل"), NotificationManager.IMPORTANCE_LOW).apply {
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)

@@ -14,6 +14,26 @@ enum class TemplateGroup(private val arabic: String) {
 }
 
 /**
+ * The colour of the Friday line «اقرأ سورة الكهف، وأكثر من الصلاة على النبي ﷺ.» on «سماء المدينة» (owner, 2026-12-26):
+ * black, as D251 set it, or white with a soft dark shadow so it reads on the pale sky. Chosen on the share page beside
+ * the D224 line switch and remembered; every other template keeps its own colour.
+ */
+enum class NoteInk(val id: String, val rgb: Int) {
+    BLACK("black", 0x000000), WHITE("white", 0xFFFFFF);
+
+    val title get() = if (this == BLACK) tr("أسود") else tr("أبيض")
+
+    companion object {
+        /** The only template whose Friday line takes the user's colour. */
+        const val TEMPLATE = "11-madinah-sky"
+
+        /** Anything not stored, or not known, is black: the look before the choice existed. */
+        fun of(id: String) = entries.firstOrNull { it.id == id } ?: BLACK
+        fun offeredOn(template: ShareTemplate) = template.id == TEMPLATE
+    }
+}
+
+/**
  * One approved photo template (D96–D100). Sizes are percent of the card's width, so the text stays clear
  * of the story bar on top and the reply field at the bottom on Instagram, Snapchat and WhatsApp.
  */
@@ -93,7 +113,7 @@ object ShareTemplates {
             veil = veil(0x060606, 0.0 to 0.68, 0.8 to 0.76) + veil(0x050505, 1.0 to 0.92)),
         ShareTemplate("09-prophets-mosque-light", "الحرم النبوي والضوء", box(20, 118, 8, 8), 4.2, CREAM, GOLD,
             veil = veil(0x080A0A, 0.86 to 0.0, 0.72 to 0.3, 0.0 to 0.46)),
-        ShareTemplate("10-haram-aerial", "الحرم من فوق", box(20, 116, 9, 9), 5.4, CREAM, CREAM,
+        ShareTemplate("10-haram-aerial", "الحرم من الأعلى", box(20, 116, 9, 9), 5.4, CREAM, CREAM,
             veil = veil(0x0F141C, 0.4 to 0.0, 0.0 to 0.38)),
         ShareTemplate("11-madinah-sky", "سماء المدينة", box(20, 110, 36, 6), 4.8, 0x1B2A3A, CREAM, textShadow = false, brandShadow = true, noteInk = 0x000000),
         ShareTemplate("12-prophets-mosque-arcades", "أروقة الحرم النبوي", box(20, 118, 8, 8), 4.6, CREAM, GOLD,

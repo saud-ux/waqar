@@ -115,7 +115,7 @@ enum WaqarShareTemplates {
                            veil: [shade(0x080A0A, 0.86, 0), shade(0x080A0A, 0.72, 0.3), shade(0x080A0A, 0, 0.46)],
                            box: .init(top: 20, bottom: 118, start: 8, end: 8), base: 4.2,
                            ink: cream, brandInk: gold),
-        WaqarShareTemplate(id: "10-haram-aerial", name: "الحرم من فوق",
+        WaqarShareTemplate(id: "10-haram-aerial", name: "الحرم من الأعلى",
                            veil: [shade(0x0F141C, 0.4, 0), shade(0x0F141C, 0, 0.38)],
                            box: .init(top: 20, bottom: 116, start: 9, end: 9), base: 5.4,
                            ink: cream, brandInk: cream),

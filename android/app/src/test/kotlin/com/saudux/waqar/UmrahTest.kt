@@ -73,8 +73,8 @@ class UmrahTest : Shots() {
 
     @Test fun startCountByHandAndGoThroughTheSteps() {
         shot("umrah-start") { UmrahScreen() }
-        compose.onNodeWithText("اضغطه قبل ما توصل الحجر الأسود").assertIsDisplayed()
-        compose.onNodeWithText("يعدّ لحاله").assertIsDisplayed()
+        compose.onNodeWithText("اضغطه قبل أن تصل إلى الحجر الأسود").assertIsDisplayed()
+        compose.onNodeWithText("يعدّ تلقائيًا").assertIsDisplayed()
         compose.onNodeWithText("أعدّ بنفسي").performClick()
         compose.onNodeWithText("ابدأ العمرة").performClick()
         assertEquals("1,0,0,0,2,0", saved)
@@ -84,7 +84,7 @@ class UmrahTest : Shots() {
         assertEquals("1,3,0,0,2,0", saved)
         compose.onNodeWithText("تراجع").performClick()
         assertEquals(2, UmrahProgress.parse(saved)!!.tawafRounds)
-        says("زد شوط").performClick()
+        says("أضف شوطًا").performClick()
         for (round in 4..7) says("الطواف، الشوط $round من 7، حول الكعبة").performClick()
         says("اكتمل الطواف، 7 أشواط").assertIsDisplayed()
         again("umrah-tawaf-complete")
@@ -96,8 +96,8 @@ class UmrahTest : Shots() {
         compose.onNodeWithText("وصلت الصفا؟").assertIsDisplayed()
         again("umrah-to-safa")
         compose.onNodeWithText("لا").performClick()
-        compose.onNodeWithText("تمام، نسألك بعد شوي").assertIsDisplayed()
-        compose.onNodeWithText("إي، ابدأ").performClick()
+        compose.onNodeWithText("تمام، نسألك لاحقًا").assertIsDisplayed()
+        compose.onNodeWithText("نعم، ابدأ").performClick()
         assertEquals(UmrahStep.SAI, UmrahProgress.parse(saved)!!.step)
         says("السعي، الشوط 1 من 7، إلى المروة").assertIsDisplayed()
         again("umrah-sai")
@@ -130,7 +130,7 @@ class UmrahTest : Shots() {
         assertEquals(3, run.counter!!.count)
         assertEquals("1,3,0,0,0,0", saved)
         says("الطواف، الشوط 4 من 7، حول الكعبة").assertIsDisplayed()
-        says("يعدّ لحاله · الإشارة قوية").assertIsDisplayed()
+        says("يعدّ تلقائيًا · الإشارة قوية").assertIsDisplayed()
         again("umrah-seven-boxes")
         lockCard("umrah-lock-boxes")
     }
@@ -141,17 +141,17 @@ class UmrahTest : Shots() {
         compose.runOnIdle { UmrahLive.act(app) { start(CountMode.CONFIRM) } }
         // 60° to the line, a round, and the margin past it.
         walk(1.4, from = -60 * PI / 180)
-        compose.onNodeWithText("خلصت الشوط 1؟").assertIsDisplayed()
+        compose.onNodeWithText("أنهيت الشوط 1؟").assertIsDisplayed()
         compose.onNodeWithText("أكّد الشوط").assertIsDisplayed()
-        compose.onNodeWithText("يعني عدّيت خط الحجر الأسود").assertIsDisplayed()
+        compose.onNodeWithText("أي أنك تجاوزت خط الحجر الأسود").assertIsDisplayed()
         again("umrah-ask")
         lockCard("umrah-lock-ask")
         val notice = UmrahService.notification(app, run, 0)
-        assertEquals(listOf("إي، خلصته", "لا"), notice.actions.map { it.title.toString() })
-        compose.onNodeWithText("إي، خلصته").performClick()
+        assertEquals(listOf("نعم، أنهيته", "لا"), notice.actions.map { it.title.toString() })
+        compose.onNodeWithText("نعم، أنهيته").performClick()
         assertEquals(1, run.counter!!.count)
         walk(1.0)
-        compose.onNodeWithText("خلصت الشوط 2؟").assertIsDisplayed()
+        compose.onNodeWithText("أنهيت الشوط 2؟").assertIsDisplayed()
         compose.onNodeWithText("لا").performClick()
         assertEquals(1, run.counter!!.count); assertEquals(0, run.counter!!.pending)
         says("الطواف، الشوط 2 من 7، حول الكعبة").assertIsDisplayed()
@@ -163,7 +163,7 @@ class UmrahTest : Shots() {
         UmrahLive.signal = 2
         walk(1.4, from = -60 * PI / 180, accuracy = 30.0)
         assertEquals(0, run.counter!!.count)
-        compose.onNodeWithText("ما تأكدنا من هالشوط").assertIsDisplayed()
+        compose.onNodeWithText("لم نتأكد من هذا الشوط").assertIsDisplayed()
         again("umrah-ask-weak")
     }
 
@@ -208,7 +208,7 @@ class UmrahTest : Shots() {
         again("umrah-start-large-text")
     }
 
-    /** D238 «الزر الكبير»: in «أعدّ بنفسي» the lock screen counts with «خلّصت شوط», and says what is next after the seventh. */
+    /** D238 «الزر الكبير»: in «أعدّ بنفسي» the lock screen counts with «أنهيت شوطًا», and says what is next after the seventh. */
     @Test fun countingByHandFromTheLockScreen() {
         shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         app.prefs.umrah.value = UmrahProgress(mode = CountMode.MANUAL).stored()
@@ -216,9 +216,9 @@ class UmrahTest : Shots() {
         compose.runOnIdle { UmrahLive.act(app) { start(CountMode.MANUAL); repeat(3) { plus() } } }
         val notices = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
         val notice = notices.getNotification(UmrahManualNotice.NOTIFICATION_ID)!!
-        assertEquals(listOf("خلّصت شوط"), notice.actions.map { it.title.toString() })
+        assertEquals(listOf("أنهيت شوطًا"), notice.actions.map { it.title.toString() })
         assertEquals("3 من 7", notice.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString())
-        assertEquals("باقي 4 أشواط", UmrahManualNotice.left(4)); assertEquals("باقي شوطين", UmrahManualNotice.left(2)); assertEquals("باقي شوط واحد", UmrahManualNotice.left(1))
+        assertEquals("بقيت 4 أشواط", UmrahManualNotice.left(4)); assertEquals("بقي شوطان", UmrahManualNotice.left(2)); assertEquals("بقي شوط واحد", UmrahManualNotice.left(1))
         lockCard("umrah-lock-manual") { UmrahManualNotice.card(it, run) }
         compose.runOnIdle { UmrahManualReceiver().onReceive(app, android.content.Intent("com.saudux.waqar.umrah.MANUAL_PLUS")) }
         assertEquals(4, run.counter!!.count)

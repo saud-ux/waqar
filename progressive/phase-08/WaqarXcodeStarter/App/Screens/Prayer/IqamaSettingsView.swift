@@ -109,7 +109,7 @@ struct IqamaSettingsView: View {
 
     private var summary: String {
         switch rule {
-        case nil: return tr("تذكير إقامة {} مطفي", prayer.title)
+        case nil: return tr("تذكير إقامة {} متوقف", prayer.title)
         case .minutesAfterAdhan(let m)?: return tr("إقامة {} · بعد الأذان بـ {}", prayer.title, minutesText(m))
         case .fixedTime?:
             return tr("إقامة {} · وقت ثابت{}", prayer.title, (adhan(prayer).map { tr(" (الأذان {})", time($0)) } ?? ""))
@@ -128,7 +128,7 @@ struct IqamaSettingsView: View {
     /// Tapping it drops the same notification in from the top.
     @ViewBuilder private var notification: some View {
         if rule == nil {
-            Text(tr("ما بيوصلك إشعار لإقامة {}", prayer.title))
+            Text(tr("لن يصلك إشعار لإقامة {}", prayer.title))
                 .font(.footnote)
                 .opacity(0.7)
                 .frame(maxWidth: .infinity, minHeight: 62)
@@ -223,7 +223,7 @@ struct IqamaSettingsView: View {
                     .accessibilityIdentifier("iqama.prayer." + item.rawValue)
                 }
             }
-            Text(tr("اسحب يمين ويسار لتغيير الصلاة"))
+            Text(tr("اسحب يمينًا ويسارًا لتغيير الصلاة"))
                 .font(.caption)
                 .opacity(0.6)
                 .accessibilityHidden(true)

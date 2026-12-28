@@ -21,6 +21,8 @@ struct WaqarShareScreen: View {
     @AppStorage(WaqarShareBrand.logoKey) private var brandLogo = false
     @AppStorage(WaqarShareBrand.nameKey) private var brandName = false
     @AppStorage(WaqarShareLook.fridayNoteKey) private var fridayNote = true
+    /// The Friday line's black or white on «سماء المدينة» (2026-12-26).
+    @AppStorage(WaqarShareNoteInk.storageKey) private var noteInkRaw = WaqarShareNoteInk.black.rawValue
     @AppStorage(WaqarShareLook.sizeKey) private var textSize = WaqarShareLook.defaultSize
 
     @State private var kind: WaqarShareKind
@@ -66,6 +68,7 @@ struct WaqarShareScreen: View {
     private var shareFont: WaqarShareFont { WaqarShareFont(rawValue: fontChoice) ?? .system }
     private var brand: WaqarShareBrand { WaqarShareBrand(logo: brandLogo, name: brandName) }
     private var size: CGFloat { WaqarShareLook.size(textSize) }
+    private var noteInk: WaqarShareNoteInk { WaqarShareNoteInk(stored: noteInkRaw) }
     private var shownShift: CGFloat { WaqarShareCard.clampedShift(textShift + liveShift, brand: brand) }
     private var isDark: Bool { colorScheme == .dark }
 
@@ -118,7 +121,7 @@ struct WaqarShareScreen: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             } else {
-                Text(templates.isEmpty ? tr("القوالب تحت المراجعة، وبتتوفر قريبًا.") : tr("المحتوى غير متاح الآن."))
+                Text(templates.isEmpty ? tr("القوالب قيد المراجعة، وستتوفر قريبًا.") : tr("المحتوى غير متاح الآن."))
                     .font(.subheadline)
                     .foregroundStyle(P.muted)
                     .frame(maxWidth: .infinity)
@@ -321,7 +324,7 @@ struct WaqarShareScreen: View {
                         HStack(spacing: 10) {
                             WaqarShareCard(template: entry.template, item: entry.item, kind: entry.kind, width: 34,
                                            textFont: WaqarShareFont(rawValue: entry.share.font) ?? .system, brand: brand,
-                                           size: size, note: fridayNote)
+                                           size: size, note: fridayNote, noteInk: noteInk)
                                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                             WaqarShareTile(item: entry.item)
                         }
@@ -410,7 +413,7 @@ struct WaqarShareScreen: View {
     private func card(_ option: WaqarShareTemplate, item: WaqarShareItem, width: CGFloat, isChosen: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         let face = WaqarShareCard(template: option, item: item, kind: kind, width: width, textFont: shareFont, brand: brand,
-                                  textShift: isChosen ? shownShift : 0, size: size, note: fridayNote)
+                                  textShift: isChosen ? shownShift : 0, size: size, note: fridayNote, noteInk: noteInk)
             .clipShape(shape)
             .contentShape(shape)
             .shadow(color: P.shadow.opacity(0.28), radius: 12, y: 8)
@@ -593,7 +596,7 @@ struct WaqarShareScreen: View {
             }
             .padding(.horizontal, 20)
             if item.isQuran {
-                Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"))
+                Text(tr("الآيات دائمًا بخط المصحف، ويمكنك تكبيرها وتصغيرها"))
                     .font(.footnote)
                     .foregroundStyle(P.muted)
                     .multilineTextAlignment(.center)
@@ -623,6 +626,11 @@ struct WaqarShareScreen: View {
             if kind == .friday {
                 choice(isOn: $fridayNote, title: tr("سطر سورة الكهف"), id: "share.fridayNote") { EmptyView() }
                     .padding(.horizontal, 16)
+                // Only on «سماء المدينة», and only while the line is on (2026-12-26).
+                if fridayNote, let template, WaqarShareNoteInk.offers(templateID: template.id) {
+                    noteInkRow
+                        .padding(.horizontal, 16)
+                }
             }
         }
         .padding(.top, 12)
@@ -633,6 +641,41 @@ struct WaqarShareScreen: View {
                 .shadow(color: .black.opacity(0.12), radius: 12, y: -4)
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+
+    /// «لون السطر»: the Friday line black, as before, or white, as two round swatches (2026-12-26).
+    private var noteInkRow: some View {
+        HStack(spacing: 8) {
+            Text(tr("لون السطر"))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(P.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(WaqarShareNoteInk.allCases) { option in
+                let on = option == noteInk
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) { noteInkRaw = option.rawValue }
+                } label: {
+                    Circle()
+                        .fill(Color(hex: option.rgb))
+                        .frame(width: 28, height: 28)
+                        .overlay { Circle().strokeBorder(P.muted.opacity(0.45), lineWidth: 1) }
+                        .padding(4)
+                        .overlay { Circle().strokeBorder(on ? P.accent : Color.clear, lineWidth: 2.5) }
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option == .black ? tr("أسود") : tr("أبيض"))
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("share.fridayNoteInk." + option.rawValue)
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 6)
+        .frame(maxWidth: .infinity, minHeight: 54)
+        .background(P.track, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("share.fridayNoteInk")
     }
 
     /// D102: each name is written in its own face.
@@ -715,7 +758,8 @@ struct WaqarShareScreen: View {
     /// show only when they can be used.
     private func dock(template: WaqarShareTemplate, item: WaqarShareItem) -> some View {
         let card = WaqarShareCard(template: template, item: item, kind: kind, width: 360, textFont: shareFont, brand: brand,
-                                  textShift: WaqarShareCard.clampedShift(textShift, brand: brand), size: size, note: fridayNote)
+                                  textShift: WaqarShareCard.clampedShift(textShift, brand: brand), size: size, note: fridayNote,
+                                  noteInk: noteInk)
         return HStack(spacing: 10) {
             Button {
                 guard let image = card.storyImage() else { return }
@@ -739,7 +783,7 @@ struct WaqarShareScreen: View {
                             foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
                     guard let image = card.storyImage() else { return }
                     remember(item, template: template)
-                    if !WaqarSnapchatCreativeKit.share(image) { show(tr("ما قدرنا نفتح سناب شات")) }
+                    if !WaqarSnapchatCreativeKit.share(image) { show(tr("لم نتمكن من فتح سناب شات")) }
                 }
             }
             if WaqarInstagramStories.isAvailable {
@@ -758,9 +802,9 @@ struct WaqarShareScreen: View {
                 remember(item, template: template)
                 Task {
                     switch await WaqarPhotoSaver.save(image) {
-                    case .saved: show(tr("انحفظت في الصور"))
+                    case .saved: show(tr("حُفظت في الصور"))
                     case .denied: show(tr("اسمح بإضافة الصور من الإعدادات"))
-                    case .failed: show(tr("ما انحفظت، حاول مرة ثانية"))
+                    case .failed: show(tr("لم تُحفظ، حاول مرة أخرى"))
                     }
                 }
             }

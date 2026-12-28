@@ -13,6 +13,8 @@ import com.saudux.waqar.ui.more.MyFeedbackScreen
 import com.saudux.waqar.ui.more.PanelPageScreen
 import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
+import com.saudux.waqar.ui.more.WidgetEditorScreen
+import com.saudux.waqar.ui.more.WidgetsScreen
 import com.saudux.waqar.ui.prayer.CityPickerScreen
 import com.saudux.waqar.ui.prayer.FocusGuideScreen
 import com.saudux.waqar.ui.prayer.IqamaSettingsScreen
@@ -61,4 +63,6 @@ fun ScreenContent(screen: Screen) = when (screen) {
     Screen.Sources -> SourcesScreen()
     is Screen.SourceDetail -> SourceDetailScreen(screen.id)
     is Screen.PanelPage -> PanelPageScreen(screen.id)
+    Screen.Widgets -> WidgetsScreen()
+    is Screen.WidgetEditor -> WidgetEditorScreen(screen.id)
 }

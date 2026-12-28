@@ -209,7 +209,8 @@ class MushafSheet(val size: Float, val screens: List<MushafScreen>) {
 /**
  * D253: the reader's two mushafs. «مصحف المدينة» is always one size, so each of the 604 pages is one screen and every
  * screen ends where a verse ends; «مصحف بخط متغيّر» is the reader as it was, with its four sizes. [key] is what is
- * stored, under the iPhone's own names.
+ * stored, under the iPhone's own names. D261: the Madinah mushaf is drawn from the 1421H print ([PrintedLayout])
+ * wherever a page's font is on the phone, and as here otherwise.
  */
 enum class ReaderMushaf(val key: String) {
     MADINAH("madinah"), ADJUSTABLE("adjustable");

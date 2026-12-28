@@ -27,16 +27,16 @@ enum WaqarMoreBlock: Equatable, Identifiable {
 enum WaqarPanelMore {
     /// The app's own order.
     static let ids = ["calendar", "prayer_times", "location", "notifications", "adhan_sound", "ramadan", "umrah",
-                      "share_cards", "wallet_cards", "language", "appearance", "lock_widget_text", "feedback", "licenses"]
+                      "share_cards", "wallet_cards", "widgets", "language", "appearance", "feedback", "licenses"]
     static let alwaysShown: Set<String> = ["location", "notifications", "licenses"]
     /// These are cards of their own; the others are rows.
-    static let cards: Set<String> = ["calendar", "language", "appearance", "lock_widget_text", "feedback"]
+    static let cards: Set<String> = ["calendar", "language", "appearance", "feedback"]
     /// Each row's group heading (the Arabic key of tr()); the calendar has none.
     static let groups: [String: String] = [
         "prayer_times": "الصلاة", "location": "الصلاة", "notifications": "الصلاة", "adhan_sound": "الصلاة",
         "ramadan": "المواسم والأماكن", "umrah": "المواسم والأماكن",
         "share_cards": "التطبيق", "wallet_cards": "التطبيق", "language": "التطبيق", "appearance": "التطبيق",
-        "lock_widget_text": "التطبيق", "feedback": "التطبيق", "licenses": "التطبيق",
+        "widgets": "التطبيق", "feedback": "التطبيق", "licenses": "التطبيق",
     ]
 
     /// The listed rows first, then the others in the app's order, minus the hidden; a missing or bad key is the app's own.

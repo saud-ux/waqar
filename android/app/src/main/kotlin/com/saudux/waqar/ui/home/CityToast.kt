@@ -65,7 +65,7 @@ internal fun CityToast(session: WaqarSession, modifier: Modifier = Modifier) {
             Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Check, null, Modifier.size(15.dp), tint = Color.White)
-            Text(tr("صارت المواقيت حسب {}", name), style = text(12.5, FontWeight.Bold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("أصبحت المواقيت حسب {}", name), style = text(12.5, FontWeight.Bold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

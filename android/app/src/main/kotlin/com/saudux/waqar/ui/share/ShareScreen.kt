@@ -79,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -424,7 +425,10 @@ private fun Cards(
             ) { index ->
                 val template = current.getOrNull(index) ?: return@HorizontalPager
                 val far = Modifier.graphicsLayer {
-                    scaleX = 1f - 0.07f * pager.getOffsetDistanceInPages(index).absoluteValue.coerceAtMost(1f)
+                    // A card of the group just left can be measured once more after the list has become shorter;
+                    // the pager throws for a page it no longer has.
+                    val away = if (index < pager.pageCount) pager.getOffsetDistanceInPages(index).absoluteValue else 1f
+                    scaleX = 1f - 0.07f * away.coerceAtMost(1f)
                     scaleY = scaleX
                 }
                 if (template.id == card.template.id) ChosenCard(page, card, width, far, onStep)
@@ -502,7 +506,7 @@ private fun Dots(page: SharePage, count: Int, at: Int, modifier: Modifier) = Box
     val many = count > 24
     val dot = if (many) 4.dp else 6.dp
     if (abs(page.shift) > 0.005f) Text(
-        tr("إرجاعه للوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
+        tr("إعادته إلى الوسط"), Modifier.clip(CircleShape).clickable(role = Role.Button) { scope.launch { page.slide(0f) } }.padding(horizontal = 12.dp),
         style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1,
     ) else if (count > 1) Row(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(if (many) 3.dp else 5.dp), Alignment.CenterVertically) {
         repeat(count) { index ->
@@ -560,7 +564,7 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
             ) { Text(tr("تم"), style = Type.subheadline.bold(), color = Horizon.onAccent) }
         }
         if (card.item.isQuran) Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp), Alignment.Center) {
-            Text(tr("الآيات دايم بخط المصحف، وتقدر تكبّرها وتصغّرها"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+            Text(tr("الآيات دائمًا بخط المصحف، ويمكنك تكبيرها وتصغيرها"), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
         } else Fonts(card.font) { prefs.shareFont.value = it.id }
         TextSize(prefs)
         Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) {
@@ -574,7 +578,30 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
                 }
             }
         }
-        if (card.kind == ShareKind.FRIDAY) Choice(tr("سطر سورة الكهف"), prefs.shareFridayNote, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
+        if (card.kind == ShareKind.FRIDAY) {
+            Choice(tr("سطر سورة الكهف"), prefs.shareFridayNote, Modifier.padding(horizontal = 16.dp).fillMaxWidth())
+            // Only on «سماء المدينة», and only while the line is on (2026-12-26).
+            if (card.note && NoteInk.offeredOn(card.template)) NoteInks(prefs, card.noteInk)
+        }
+    }
+}
+
+/** «لون السطر»: the Friday line black, as before, or white, as two round swatches (2026-12-26). */
+@Composable
+private fun NoteInks(prefs: Prefs, chosen: NoteInk) = Row(
+    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.track)
+        .heightIn(min = 54.dp).padding(start = 12.dp, end = 6.dp).selectableGroup().testTag("share.fridayNoteInk"),
+    Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+) {
+    Text(tr("لون السطر"), Modifier.weight(1f), style = Type.subheadline.bold(), color = Horizon.ink)
+    NoteInk.entries.forEach { ink ->
+        val on = ink == chosen
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).selectable(on, role = Role.RadioButton) { prefs.shareFridayNoteInk.value = ink.id }
+                .semantics { contentDescription = ink.title }.padding(5.dp)
+                .border(2.5.dp, if (on) Horizon.accent else Color.Transparent, CircleShape).padding(4.dp)
+                .background(Color(ink.rgb or (0xFF shl 24)), CircleShape).border(1.dp, Horizon.muted.copy(alpha = 0.45f), CircleShape),
+        )
     }
 }
 

@@ -84,7 +84,7 @@ struct ReminderQuickChoices: View {
     }
 }
 
-/// «يجيك التذكير» with when it comes, and the notice's switch (applied at once).
+/// «يصلك التذكير» with when it comes, and the notice's switch (applied at once).
 struct ReminderSwitchRow: View {
     let title: String
     let detail: String?

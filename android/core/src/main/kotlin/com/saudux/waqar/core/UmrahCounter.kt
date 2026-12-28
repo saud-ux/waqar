@@ -13,7 +13,7 @@ import kotlin.math.sqrt
 
 /*
  * D228: the tawaf and the sa'i count their rounds by themselves, but only when the readings leave no
- * doubt; otherwise the phone asks «خلصت الشوط؟». This is the engine of the owner-approved mockup
+ * doubt; otherwise the phone asks «أنهيت الشوط؟». This is the engine of the owner-approved mockup
  * (app-designs/src/3-umrah-auto.html, between ENGINE-START and ENGINE-END), line for line, with three
  * additions: the rounds start at the real Black Stone line (not where «ابدأ العمرة» was pressed), a start
  * after that line is reported, and a phone without motion readings asks every round. The same engine is
@@ -122,7 +122,7 @@ data class UmrahFix(val x: Double, val y: Double, val accuracy: Double)
 data class UmrahReading(val step: Double, val turn: Double, val fix: UmrahFix? = null)
 
 enum class CountMode(val id: Int) {
-    /** «يعدّ لحاله»: counts a round when it is certain, asks when not. */
+    /** «يعدّ تلقائيًا»: counts a round when it is certain, asks when not. */
     AUTO(0),
 
     /** «أكّد كل شوط بضغطة»: never counts alone; asks after every round. */
@@ -171,7 +171,7 @@ sealed class RoundCounter {
     /** How far the round being walked is, 0…1, for the light box of the seven. */
     abstract val progress: Double
 
-    /** The round looks complete and the counter is making sure («يتأكد من الشوط…»). */
+    /** The round looks complete and the counter is making sure («جارٍ التأكد من الشوط…»). */
     abstract val checking: Boolean
 
     abstract fun update(dt: Double, reading: UmrahReading)
@@ -198,7 +198,7 @@ sealed class RoundCounter {
         }
     }
 
-    /** «إي، خلصته» */
+    /** «نعم، أنهيته» */
     fun yes() {
         if (pending == 0) return
         pending--; count++; refused = false; confirmed(); emit(RoundEvent.YES)

@@ -57,6 +57,22 @@ struct WaqarPanelWidgetView: View {
     private var small: Bool { family == .systemSmall }
 
     var body: some View {
+        // D260 phase 2: in the look saved on «الويدجت», both sizes, else as before.
+        if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarPanelWidgetContent.kind,
+                                                       in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+            let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
+            WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(panel: entry.content))
+                .environment(\.layoutDirection, .waqar)
+                .environment(\.locale, WaqarArabic.locale)
+                .widgetURL(entry.content?.url ?? WaqarDeepLink.tab(.home).url)
+                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetLook()
+        } else {
+            today
+        }
+    }
+
+    @ViewBuilder private var today: some View {
         let p = D238Palette(scheme)
         Group {
             if let content = entry.content {
@@ -172,7 +188,7 @@ struct PanelWidget: Widget {
             WaqarPanelWidgetView(entry: entry)
         }
         .configurationDisplayName(tr("من وقار"))
-        .description(tr("كلمة أو صورة أو رقم من وقار يتجدد من غير تحديث، وآية اليوم إذا ما فيه جديد."))
+        .description(tr("كلمة أو صورة أو رقم من وقار يتجدد دون تحديث، وآية اليوم إذا لم يكن هناك جديد."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -151,14 +151,14 @@ class WidgetsTest : Shots() {
 
     @Test fun theHijriLeafNamesTheNearestOccasion() {
         // 12 Jumada al-Ula: the white days start tomorrow.
-        assertTrue(words(WidgetKind.HIJRI_DATE, at(13)), words(WidgetKind.HIJRI_DATE, at(13)).endsWith("بكرة الأيام البيض"))
+        assertTrue(words(WidgetKind.HIJRI_DATE, at(13)), words(WidgetKind.HIJRI_DATE, at(13)).endsWith("غدًا الأيام البيض"))
         assertTrue(words(WidgetKind.HIJRI_DATE, at(13, day = 24)).endsWith("اليوم من الأيام البيض"))
         assertTrue(words(WidgetKind.HIJRI_DATE, at(13, day = 27)).endsWith("الأيام البيض بعد 27 يومًا"))
     }
 
     @Test fun theKhatmaShowsTheJuzAndWhatIsLeft() {
         val text = words(WidgetKind.KHATMA, at(13), snapshot.copy(quranPage = 238, quranSurah = "يوسف", khatmaPages = 237))
-        assertEquals("الختمة 39%، سورة يوسف، الجزء 12 · صفحة 238، باقي 367 صفحة", text)
+        assertEquals("الختمة 39%، سورة يوسف، الجزء 12 · صفحة 238، بقي 367 صفحة", text)
     }
 
     @Test fun thePrayerListHasTheSixTimes() {
@@ -212,7 +212,7 @@ class WidgetsTest : Shots() {
         assertTrue(count.done)
         assertEquals("another period starts again", counts, WidgetAdhkarCount.current(count.let { kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), it) }, "q", evening).left)
         val done = drawWidget(app, WidgetKind.ADHKAR_COUNT, snapshot, at(21), large, false, 1f, extras = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("evening/2026-10-23", listOf(0, 0, 0, 0, 0), 0))))
-        assertTrue(done.description, done.description.contains("خلّصت اللي هنا، وباقي ${evening.rest} في التطبيق"))
+        assertTrue(done.description, done.description.contains("أنهيت ما هنا، وبقي ${evening.rest} في التطبيق"))
         save(done.bitmap, "build/shots/widgets/d238-adhkar-done.png")
         val middle = WidgetExtras(kotlinx.serialization.json.Json.encodeToString(WidgetAdhkarCount.serializer(), WidgetAdhkarCount("evening/2026-10-23", listOf(0, 0, 2, 10, 100), 2)))
         for ((size, name) in listOf(large to "large", medium to "medium")) for (dark in listOf(false, true)) {

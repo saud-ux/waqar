@@ -63,7 +63,7 @@ struct AdhkarReminderSheet: View {
                 }
                 .opacity(isOn ? 1 : 0.35)
                 .allowsHitTesting(isOn)
-                ReminderSwitchRow(title: tr("يجيك التذكير"),
+                ReminderSwitchRow(title: tr("يصلك التذكير"),
                                   detail: reminder.map {
                                       tr("{} الساعة {}", ReminderWords.day($0, zone: zone), WaqarDates.time($0, timeZone: zone))
                                   },
@@ -215,7 +215,7 @@ private struct AdhkarSkyStrip: View {
     }
 
     private var accessibilityText: String {
-        guard let window else { return tr("اختر مدينتك عشان تظهر المواقيت") }
+        guard let window else { return tr("اختر مدينتك لتظهر المواقيت") }
         var text = tr("أذان {} {}", moment.adhan, WaqarDates.time(window.start, timeZone: zone))
         if let end = window.end { text += tr("، ") + moment.end + " " + WaqarDates.time(end, timeZone: zone) }
         return text + (leftText.map { tr("، ") + $0 } ?? "")

@@ -52,6 +52,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.WaqarRoot
 import com.saudux.waqar.ui.share.CardArt
 import com.saudux.waqar.ui.share.FridayHomeCard
+import com.saudux.waqar.ui.share.NoteInk
 import com.saudux.waqar.ui.share.ShareCard
 import com.saudux.waqar.ui.share.ShareFont
 import com.saudux.waqar.ui.share.SharePage
@@ -191,6 +192,27 @@ class ShareTest : Shots() {
         })
     }
 
+    /** 2026-12-26: on «سماء المدينة» the Friday line is black unless the user picks white; other templates ignore it. */
+    @Test fun theFridayLinesColourReachesThePictureOnlyOnTheMadinahSky() {
+        fun draw(card: ShareCard) = await { CardArt.picture(app, card) }
+        val sky = ShareTemplates.all.first { it.id == NoteInk.TEMPLATE }
+        val friday = ShareCard(sky, items(ShareKind.FRIDAY)[0], ShareKind.FRIDAY, size = 1.15f)
+        val black = draw(friday)
+        val white = draw(friday.copy(noteInk = NoteInk.WHITE))
+        assertFalse(black.sameAs(white))
+        // Black is the look before the choice, and without the line the colour changes nothing.
+        assertTrue(black.sameAs(draw(friday.copy(noteInk = NoteInk.BLACK))))
+        assertTrue(draw(friday.copy(note = false)).sameAs(draw(friday.copy(note = false, noteInk = NoteInk.WHITE))))
+        for (other in ShareTemplates.all.filter { it.id != NoteInk.TEMPLATE }.take(3)) {
+            val card = friday.copy(template = other)
+            assertTrue(other.id, draw(card).sameAs(draw(card.copy(noteInk = NoteInk.WHITE))))
+        }
+        assertEquals(NoteInk.BLACK, NoteInk.of(""))
+        assertEquals(NoteInk.WHITE, NoteInk.of("white"))
+        write("share-one-friday-madinah-sky-white", white)
+        sheet("share-friday-madinah-sky-inks", 2, listOf(friday to 0f, friday.copy(noteInk = NoteInk.WHITE, name = true) to 0f))
+    }
+
     @Test fun cardPictures() {
         sheet("share-ayah-longest", 7, ShareTemplates.all.map { ShareCard(it, longest(ShareKind.AYAH), ShareKind.AYAH, logo = true, name = true) to 0f })
         sheet("share-friday-longest", 7, ShareTemplates.all.map { ShareCard(it, longest(ShareKind.FRIDAY), ShareKind.FRIDAY, name = true) to 0f })
@@ -294,17 +316,49 @@ class ShareTest : Shots() {
         assertEquals("amiri", app.prefs.shareFont.value)
     }
 
+    /** 2026-12-26: «لون السطر» shows only on «سماء المدينة» with the Friday line on, and the choice is saved. */
+    @Test fun theLineColourIsOfferedOnlyOnTheMadinahSkyWithTheFridayLine() {
+        app.prefs.shareTemplate.value = NoteInk.TEMPLATE
+        assertEquals("black", app.prefs.shareFridayNoteInk.value)
+        page("share-page-line-colour", kind = ShareKind.FRIDAY)
+        tap("الخط والشعار")
+        compose.onNodeWithText("لون السطر").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("أبيض").performScrollTo().performClick(); compose.waitForIdle()
+        assertEquals("white", app.prefs.shareFridayNoteInk.value)
+        again("share-page-line-colour-white")
+        compose.onNodeWithContentDescription("أسود").performScrollTo().performClick(); compose.waitForIdle()
+        assertEquals("black", app.prefs.shareFridayNoteInk.value)
+        compose.onNodeWithContentDescription("أبيض").performScrollTo().performClick(); compose.waitForIdle()
+        // Without the line there is nothing to colour.
+        compose.onNodeWithText("سطر سورة الكهف").performScrollTo().performClick(); compose.waitForIdle()
+        assertFalse(app.prefs.shareFridayNote.value)
+        compose.onNodeWithText("لون السطر").assertDoesNotExist()
+        compose.onNodeWithText("سطر سورة الكهف").performScrollTo().performClick(); compose.waitForIdle()
+        compose.onNodeWithText("لون السطر").assertExists()
+        // Not on another kind of text.
+        tap("تم"); tap("ذكر"); tap("الخط والشعار")
+        compose.onNodeWithText("لون السطر").assertDoesNotExist()
+        // Not on another template, even with a Friday text.
+        tap("تم"); tap("الجمعة")
+        app.prefs.shareTemplate.value = ShareTemplates.all.first { it.id != NoteInk.TEMPLATE }.id; compose.waitForIdle()
+        tap("الخط والشعار")
+        compose.onNodeWithText("سطر سورة الكهف").assertExists()
+        compose.onNodeWithText("لون السطر").assertDoesNotExist()
+        // The choice is kept for the next time «سماء المدينة» is chosen.
+        assertEquals("white", app.prefs.shareFridayNoteInk.value)
+    }
+
     @Test fun draggingMovesTheTextAndSwipingChangesTheBackground() {
         val mine = handedOver.first { it !in items(ShareKind.DHIKR) && !it.isQuran }
         page("share-page-pinned", pinned = mine, kind = ShareKind.DHIKR)
         val card = compose.onNodeWithContentDescription(mine.text)
         card.performTouchInput { swipe(center, center - Offset(0f, height / 10f), 200) }
         compose.waitForIdle()
-        compose.onNodeWithText("إرجاعه للوسط").assertExists()
+        compose.onNodeWithText("إعادته إلى الوسط").assertExists()
         again("share-page-dragged")
-        compose.onNodeWithText("إرجاعه للوسط").performClick(); compose.waitForIdle()
-        compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
-        compose.onNodeWithText("اسحب النص لفوق أو لتحت").assertDoesNotExist()
+        compose.onNodeWithText("إعادته إلى الوسط").performClick(); compose.waitForIdle()
+        compose.onNodeWithText("إعادته إلى الوسط").assertDoesNotExist()
+        compose.onNodeWithText("اسحب النص إلى الأعلى أو إلى الأسفل").assertDoesNotExist()
 
         // In Arabic the next one comes from the left. The text stays, back in the middle.
         val waqar = ShareTemplates.all.filter { it.group == TemplateGroup.WAQAR }
@@ -313,7 +367,7 @@ class ShareTest : Shots() {
         compose.waitForIdle()
         assertEquals(waqar[1].id, app.prefs.shareTemplate.value)
         compose.onNodeWithContentDescription(mine.text).assertExists()
-        compose.onNodeWithText("إرجاعه للوسط").assertDoesNotExist()
+        compose.onNodeWithText("إعادته إلى الوسط").assertDoesNotExist()
         again("share-page-swiped")
         compose.onNodeWithContentDescription(waqar[2].name).performClick(); compose.waitForIdle()
         assertEquals(waqar[2].id, app.prefs.shareTemplate.value)
@@ -423,7 +477,7 @@ class ShareTest : Shots() {
         photos.registerOutputStream(Uri.withAppendedPath(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "1"), out)
         page("share-page-save")
         compose.onNodeWithContentDescription("حفظ الصورة").performClick()
-        until("saved") { compose.onAllNodesWithTextCount("انحفظت في الصور") == 1 }
+        until("saved") { compose.onAllNodesWithTextCount("حُفظت في الصور") == 1 }
         again("share-page-saved")
         val picture = BitmapFactory.decodeByteArray(out.toByteArray(), 0, out.size())
         assertEquals(1080 to 1920, picture.width to picture.height)

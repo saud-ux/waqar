@@ -233,7 +233,7 @@ private fun BeforeHero(zone: ZoneId) {
             })
             if (!still) ShootingStar(Modifier.matchParentSize())
             Column(Modifier.padding(top = 58.dp).widthIn(max = 260.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
-                Text(tr("باقي على رمضان"), style = Type.subheadline.copy(fontSize = (15 * fixed).sp, fontWeight = FontWeight.Medium), color = Night.soft,
+                Text(tr("بقي على رمضان"), style = Type.subheadline.copy(fontSize = (15 * fixed).sp, fontWeight = FontWeight.Medium), color = Night.soft,
                     textAlign = TextAlign.Center, maxLines = 1, autoSize = TextAutoSize.StepBased(9.sp, (15 * fixed).sp, 0.5.sp))
                 // The face's tall line box would push the words apart: the digits keep a 108 dp slot.
                 Text("$wholeDays", Modifier.layout { measurable, constraints ->
@@ -496,7 +496,7 @@ private fun Plan(day: Int?, year: Int) {
         }
         if (day == null) {
             val perPrayer = (pagesPerDay(plan) / 5).roundToInt()
-            Text(tr("يعني تقريبًا {} بعد كل صلاة. وإذا دخل الشهر يطلع لك ورد كل يوم هنا.", "$perPrayer ${countWord(perPrayer, "صفحة", "صفحتين", "صفحات", "صفحة")}"),
+            Text(tr("أي تقريبًا {} بعد كل صلاة. وعند دخول الشهر يظهر لك ورد كل يوم هنا.", "$perPrayer ${countWord(perPrayer, "صفحة", "صفحتين", "صفحات", "صفحة")}"),
                 style = Type.subheadline.copy(fontSize = 14.sp), color = Night.soft)
         } else {
             val log = RamadanLog.parse(prefs.ramadanLog.value)

@@ -21,20 +21,20 @@
     <string name="widget_hijri_date">التقويم الهجري</string>
     <string name="widget_hijri_date_about">ورقة التقويم الهجري حسب أم القرى، وأقرب مناسبة.</string>
     <string name="widget_khatma">تقدّم الختمة</string>
-    <string name="widget_khatma_about">نسبة الختمة والجزء والصفحة، وكم باقي.</string>
+    <string name="widget_khatma_about">نسبة الختمة والجزء والصفحة، وكم بقي.</string>
     <string name="widget_daily_verse">آية اليوم</string>
     <string name="widget_daily_verse_about">آية تتجدد كل يوم من المصحف الرسمي.</string>
     <string name="widget_approved_prayer">الصلاة القادمة — التصميم المعتمد</string>
     <string name="widget_approved_prayer_about">ويدجت الصلاة الإضافي بتصميمه العاجي والداكن.</string>
     <!-- D238 -->
     <string name="widget_prayer_list">قائمة الصلوات</string>
-    <string name="widget_prayer_list_about">الصلوات الست بالترتيب، والقادمة أكبر مع وقتها الباقي.</string>
+    <string name="widget_prayer_list_about">الصلوات الست بالترتيب، والقادمة أكبر مع وقتها المتبقي.</string>
     <string name="widget_adhkar_count">عدّاد الأذكار</string>
     <string name="widget_adhkar_count_about">خمسة من أذكار الصباح أو المساء تعدّها من الشاشة، ذكرًا ذكرًا.</string>
     <string name="widget_adhkar_count_medium">عدّاد الأذكار — متوسط</string>
-    <string name="widget_adhkar_count_medium_about">نفس عدّاد الأذكار بنص المساحة.</string>
+    <string name="widget_adhkar_count_medium_about">عدّاد الأذكار نفسه بنصف المساحة.</string>
     <string name="widget_listening">الاستماع</string>
-    <string name="widget_listening_about">ما يُتلى الحين، وغيّر القارئ أو اختر من سورك المفضلة.</string>
+    <string name="widget_listening_about">ما يُتلى الآن، مع تغيير القارئ أو الاختيار من سورك المفضلة.</string>
     <string name="widget_listening_small">الاستماع — صغير</string>
     <string name="widget_listening_small_about">القارئ وتقدّم السورة وزر التشغيل.</string>
     <!-- D243 -->
@@ -42,7 +42,7 @@
     <string name="widget_panel_about">ما يكتبه فريق وقار، وآية اليوم حين لا يوجد شيء.</string>
     <!-- Design 96 -->
     <string name="widget_prayer_tidy">مواقيت اليوم — مرتّبة</string>
-    <string name="widget_prayer_tidy_about">الصلاة القادمة وكم باقي عليها، وتحتها باقي المواقيت مرتّبة، بألوان مظهر وقار.</string>
+    <string name="widget_prayer_tidy_about">الصلاة القادمة وكم بقي عليها، وتحتها بقية المواقيت مرتّبة، بألوان مظهر وقار.</string>
     <string name="widget_prayer_count">العدّ للصلاة القادمة</string>
-    <string name="widget_prayer_count_about">كم باقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.</string>
+    <string name="widget_prayer_count_about">كم بقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.</string>
 </resources>

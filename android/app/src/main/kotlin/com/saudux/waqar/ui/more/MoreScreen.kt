@@ -174,6 +174,8 @@ private fun MoreRowView(row: MoreRow) {
         "ramadan" -> Destination(row.title ?: tr("رمضان"), row.subtitle ?: ramadanDetail(session.clock, session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
         "umrah" -> Destination(row.title ?: tr("العمرة"), row.subtitle ?: umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
         "share_cards" -> Destination(row.title ?: tr("بطاقات للمشاركة"), row.subtitle ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.Share, 0xE0858A, 0xB04E63, Screen.Share())
+        // D260: the Lock Screen and every widget, last of «التطبيق».
+        "widgets" -> Destination(row.title ?: tr("الويدجت"), row.subtitle ?: tr("شاشة القفل وكل ويدجتات وقار"), WidgetsGlyph, 0x3F8A63, 0x1F4A35, Screen.Widgets, badge = tr("جديد"))
         "licenses" -> Destination(row.title ?: tr("الحقوق والتراخيص"), row.subtitle ?: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
         else -> if (row.isLink) LinkRow(row)
     }
@@ -253,7 +255,7 @@ internal fun ChoiceCard(title: String, detail: String?, icon: ImageVector, top: 
     }
 
 @Composable
-private fun Destination(title: String, detail: String, icon: ImageVector, top: Long, bottom: Long, screen: Screen) {
+private fun Destination(title: String, detail: String, icon: ImageVector, top: Long, bottom: Long, screen: Screen, badge: String? = null) {
     val router = LocalRouter.current
     Row(
         Modifier.fillMaxWidth().clickable { router.push(screen) }.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -261,8 +263,12 @@ private fun Destination(title: String, detail: String, icon: ImageVector, top: L
     ) {
         RowIcon(icon, top, bottom)
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text(title, style = Type.body.semibold(), color = Horizon.ink)
-            Text(detail, style = Type.caption, color = Horizon.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (badge == null) Text(title, style = Type.body.semibold(), color = Horizon.ink)
+            else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = Type.body.semibold(), color = Horizon.ink)
+                NewBadge(badge)
+            }
+            Text(detail, style = Type.caption, color = Horizon.muted, maxLines = if (badge == null) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
         Chevron()
     }

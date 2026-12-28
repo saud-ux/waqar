@@ -2,6 +2,7 @@ package com.saudux.waqar.core
 
 import java.sql.DriverManager
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -121,5 +122,26 @@ class QuranAndWidgetsTest {
         val openers = DailyContent.adhkarOpeners(Bundled.adhkar, verifiedQuran = true)
         assertEquals(TimedAdhkar.entries.toSet(), openers.keys)
         openers.forEach { (section, text) -> println("$section: $text"); assertTrue(text.isNotBlank() && "((" !in text) }
+    }
+
+    /** D263: the «دعاء اليوم» sheet's seven days, by the widget's own rotation. */
+    @Test fun theDuaWeekEndsOnTheTappedDay() {
+        val today = LocalDate.of(2026, 10, 27)
+        val week = DailyContent.duaWeek(today, quran)
+        assertEquals((6L downTo 0L).map { today.minusDays(it) }, week.map { it.date })
+        val shown = DailyContent.widgetTexts(at("2026-10-26T21:30:00Z"), riyadh, quran).first()
+        assertEquals(today.toString(), shown.localDay)
+        assertEquals(shown.dua, week.last().dua!!.text); assertEquals(shown.duaReference, week.last().dua!!.reference)
+        // Each past day has what the widget showed on it: one step back in the list a day.
+        assertEquals(DailyContent.widgetTexts(at("2026-10-20T21:30:00Z"), riyadh, quran).map { it.dua }, week.map { it.dua!!.text })
+        val duas = DailyContent.duas(quran)
+        week.zipWithNext { a, b -> assertEquals((duas.indexOf(a.dua) + 1).mod(duas.size), duas.indexOf(b.dua)) }
+        week.forEach { day ->
+            val key = assertNotNull(day.dua!!.key)
+            assertEquals(QuranStore.displayText(quran.verse(key)!!.uthmani), day.dua!!.text)
+        }
+        assertEquals("سورة ${quran.surah(3)!!.shownName} · 53", DailyContent.sheetReference(VerseKey(3, 53), quran))
+        assertEquals(listOf(10, 11, 12, 13, 14, 15, 16), week.map { it.hijriDay }, "Umm al-Qura, 10–16 Jumada al-Ula 1448")
+        assertEquals(today, DailyContent.duaWeek(today, quran, days = 1).single().date)
     }
 }

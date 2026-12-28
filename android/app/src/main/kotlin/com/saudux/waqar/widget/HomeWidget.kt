@@ -42,6 +42,7 @@ import androidx.glance.semantics.semantics
 import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
 import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.WidgetLook
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Appearance
@@ -71,12 +72,16 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
     val snapshot = remember(stored) { WidgetSnapshot.parse(stored) }
     val extras = WidgetExtras.read(context, kind)
     val appearance = Appearance.of(context.waqar.prefs.appearance.value)
-    val looks = remember(snapshot, now, size, extras, appearance) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2, extras, appearance) }
+    // D260: the kind's look from «الويدجت»; without one it is drawn as before.
+    val style = WidgetLooks.of(context, kind)
+    val looks = remember(snapshot, now, size, extras, appearance, style) { drawLooks(context, kind, snapshot, now, size, sizes ?: 2, extras, appearance, style) }
     val picture = looks.first()
     // D243: the panel widget may open a web page.
     val web = snapshot?.panelWidget?.link?.takeIf { kind == WidgetKind.PANEL && it.startsWith("https://") && DeepLink.parse(it) == null }
     val tap = web?.let { actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: open(context, kind.link(snapshot, now))
-    Box(GlanceModifier.fillMaxSize().appWidgetBackground().clickable(tap)) {
+    // A styled widget keeps its own corners («الزوايا») and its clear ground, so the launcher does not round it again.
+    val root = GlanceModifier.fillMaxSize().let { if (style == null) it.appWidgetBackground() else it }
+    Box(root.clickable(tap)) {
         AndroidRemoteViews(pictureViews(context, looks), GlanceModifier.fillMaxSize())
         picture.times.forEachIndexed { i, time ->
             Box(GlanceModifier.fillMaxSize().within(time.box, size)) {
@@ -85,7 +90,8 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
         }
         picture.taps.forEach { tap ->
             Box(GlanceModifier.fillMaxSize().within(tap.box, size)) {
-                val action = tap.action?.let { actionRunCallback<WidgetAction>(actionParametersOf(WidgetAction.COMMAND to it)) } ?: open(context, tap.link)
+                val action = tap.share?.let { share(it) }
+                    ?: tap.action?.let { actionRunCallback<WidgetAction>(actionParametersOf(WidgetAction.COMMAND to it)) } ?: open(context, tap.link)
                 Box(GlanceModifier.fillMaxSize().clickable(action).semantics { contentDescription = tap.label }) {}
             }
         }
@@ -94,6 +100,11 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
 
 private fun GlanceModifier.within(box: RectF, size: DpSize) = absolutePadding(
     box.left.dp, box.top.dp, (size.width.value - box.right).coerceAtLeast(0f).dp, (size.height.value - box.bottom).coerceAtLeast(0f).dp,
+)
+
+/** D260: the phone's own share sheet with [text], as «شارك» on «آية اليوم». */
+private fun share(text: String) = actionStartActivity(
+    Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
 )
 
 private fun open(context: Context, link: DeepLink) =
@@ -107,6 +118,7 @@ private fun open(context: Context, link: DeepLink) =
  */
 private fun drawLooks(
     context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, sizes: Int, extras: WidgetExtras, appearance: Appearance,
+    style: WidgetLook?,
 ): List<WidgetPicture> {
     val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
     val looks = (if (Build.VERSION.SDK_INT >= 31) listOf(false, true) else listOf(night)).map { appearance.look(it) }
@@ -114,7 +126,7 @@ private fun drawLooks(
     val screen = context.resources.displayMetrics
     val room = 1.5f * screen.widthPixels * screen.heightPixels / (drawn.size * sizes.coerceAtLeast(1))
     val sharpness = minOf(screen.density, sqrt(room / (size.width.value * size.height.value)))
-    val pictures = drawn.associateWith { drawWidget(context, kind, snapshot, now, size, it.isDark, sharpness, extras = extras, olive = it == Look.OLIVE) }
+    val pictures = drawn.associateWith { drawWidget(context, kind, snapshot, now, size, it.isDark, sharpness, extras = extras, olive = it == Look.OLIVE, look = style) }
     return looks.map { pictures.getValue(it) }
 }
 
@@ -123,14 +135,23 @@ private var fonts: WidgetFonts? = null
 internal fun drawWidget(
     context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, dark: Boolean, pixelsPerDp: Float, sample: Boolean = false,
     extras: WidgetExtras = WidgetExtras.read(context, kind), olive: Boolean = false,
+    /** D260: the kind's saved look from «الويدجت»; null (nothing saved) draws it exactly as before. */
+    look: WidgetLook? = null,
 ): WidgetPicture {
     val w = size.width.value.coerceAtLeast(40f)
     val h = size.height.value.coerceAtLeast(40f)
     val wide = kind.isWide(w, h)
-    val radius = if (Build.VERSION.SDK_INT < 31) 22f
-        else context.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }
+    val base = kind.wide?.takeIf { wide } ?: kind.base
+    val styled = look?.let { WidgetLooks.entry(kind)?.takeIf { entry -> entry.styled }?.let { entry -> entry to it } }
+    val radius = when {
+        // «الزوايا» is in the iPhone's points, and the sheet is scaled as a whole.
+        styled != null -> styled.second.style.radius * minOf(w / base.first, h / base.second)
+        Build.VERSION.SDK_INT < 31 -> 22f
+        else -> context.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }
+    }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
-    val painter = WidgetPainter(faces, w, h, kind.wide?.takeIf { wide } ?: kind.base, pixelsPerDp, radius)
+    val painter = WidgetPainter(faces, w, h, base, pixelsPerDp, radius)
+    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
     return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive).draw()
 }

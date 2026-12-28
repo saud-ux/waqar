@@ -164,7 +164,7 @@ fun IqamaSettingsScreen() {
                     }, shrinkTo = 40)
                 Text(
                     when (rule) {
-                        null -> tr("تذكير إقامة {} مطفي", prayer.title)
+                        null -> tr("تذكير إقامة {} متوقف", prayer.title)
                         is IqamaRule.MinutesAfterAdhan -> tr("إقامة {} · بعد الأذان بـ {}", prayer.title, minutesText(rule.minutes))
                         is IqamaRule.FixedTime -> tr("إقامة {} · وقت ثابت{}", prayer.title, adhan?.let { tr(" (الأذان {})", time(it)) }.orEmpty())
                     },
@@ -188,7 +188,7 @@ fun IqamaSettingsScreen() {
                         Text(tr("التذكير"), Modifier.clearAndSetSemantics {}, style = Type.subheadline.semibold(), color = SettingsSky.ink(night))
                         Switch(rule != null, null, colors = reminderSwitchColors(SettingsSky.gold(night)))
                     }
-                    RoundButton(Icons.Rounded.Add, if (isFixed) tr("أأخر بدقيقة") else tr("أكثر بدقيقة"), rule != null, night) { bump(1) }
+                    RoundButton(Icons.Rounded.Add, if (isFixed) tr("أكثر تأخرًا بدقيقة") else tr("أكثر بدقيقة"), rule != null, night) { bump(1) }
                 }
             },
         )
@@ -222,7 +222,7 @@ private fun NoNotice(prayer: Prayer, ink: Color) = Box(
         drawRoundRect(ink.copy(alpha = 0.25f), cornerRadius = CornerRadius(22.dp.toPx()), style = Stroke(1.2.dp.toPx(), pathEffect = dash))
     }.padding(12.dp),
     Alignment.Center,
-) { Text(tr("ما بيوصلك إشعار لإقامة {}", prayer.title), style = Type.footnote, color = ink.copy(alpha = 0.7f), textAlign = TextAlign.Center) }
+) { Text(tr("لن يصلك إشعار لإقامة {}", prayer.title), style = Type.footnote, color = ink.copy(alpha = 0.7f), textAlign = TextAlign.Center) }
 
 /** The real iqama notification, word for word, with WAQAR's icon. It stays white on either background. */
 @Composable
@@ -262,7 +262,7 @@ private fun Pager(prayer: Prayer, ink: Color, withReminder: Set<Prayer>, choose:
                 ) { Box(Modifier.width(width).height(8.dp).background(color, CircleShape)) }
             }
         }
-        Text(tr("اسحب يمين ويسار لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
+        Text(tr("اسحب يمينًا ويسارًا لتغيير الصلاة"), Modifier.clearAndSetSemantics {}, style = Type.caption, color = ink.copy(alpha = 0.6f))
     }
 
 /** One minute a tap; holding it repeats. */

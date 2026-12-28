@@ -238,7 +238,7 @@ class MoreTest : Shots() {
         shot("more-top") { MoreScreen() }
         val rows = listOf("مواقيت الصلاة" to Screen.PrayerTimes, "الموقع" to Screen.PrayerLocation, "التنبيهات" to Screen.NotificationSettings,
             "صوت الأذان" to Screen.PrayerSound, "رمضان" to Screen.Ramadan, "العمرة" to Screen.Umrah, "بطاقات للمشاركة" to Screen.Share(),
-            "الحقوق والتراخيص" to Screen.Sources)
+            "الويدجت" to Screen.Widgets, "الحقوق والتراخيص" to Screen.Sources)
         rows.forEach { (title, _) -> compose.onNodeWithText(title).performScrollTo().performClick() }
         assertEquals(rows.map { it.second }, router.stack(WaqarTab.HOME).toList())
         again("more-bottom")

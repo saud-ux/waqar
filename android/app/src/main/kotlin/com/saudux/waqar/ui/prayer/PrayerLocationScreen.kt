@@ -168,7 +168,7 @@ private fun PlaceName(way: Way, place: ResolvedPlace?, night: Boolean) {
 
 private fun placeCaption(way: Way, hasPlace: Boolean, automatic: Boolean, status: PlaceStatus): String = when {
     way == Way.CITY -> if (hasPlace) tr("مواقيتك محسوبة لـ") else tr("اختر مدينة لتبقى مواقيتك لها حتى أثناء السفر")
-    !automatic -> tr("غير مستخدم الآن. شغّله من تحت.")
+    !automatic -> tr("غير مستخدم الآن. فعّله من الأسفل.")
     else -> when (status) {
         PlaceStatus.NotSet -> tr("اسمح بتحديد موقعك لعرض المواقيت")
         PlaceStatus.Locating -> tr("جاري تحديد المدينة…")
@@ -284,10 +284,10 @@ private fun AutomaticPlace(night: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TravelCard(inUse, night, tr("حدّث موقعي وأنا مسافر"), { on ->
             when {
-                on && step == BackgroundLocation.Step.READY -> tr("يتحدّث موقعك وأنت مسافر، حتى لو وقار مقفل")
-                on -> tr("يتحدّث موقعك لما تفتح وقار")
-                following -> tr("اضغط هنا، ويتحدّث موقعك وأنت مسافر")
-                else -> tr("اضغط هنا، ويتحدّث لما تفتح وقار")
+                on && step == BackgroundLocation.Step.READY -> tr("يُحدَّث موقعك وأنت مسافر، حتى لو كان وقار مغلقًا")
+                on -> tr("يُحدَّث موقعك عندما تفتح وقار")
+                following -> tr("اضغط هنا ليُحدَّث موقعك وأنت مسافر")
+                else -> tr("اضغط هنا ليُحدَّث عندما تفتح وقار")
             }
         }) {
             // Another tap offers the background again after «ليس الآن».

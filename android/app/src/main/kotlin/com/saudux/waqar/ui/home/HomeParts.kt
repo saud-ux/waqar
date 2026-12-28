@@ -138,7 +138,7 @@ internal fun dayTimes(day: PrayerDay?, next: Prayer?): List<DayTime> =
 internal fun shortRelative(from: Instant, to: Instant): String {
     val seconds = Duration.between(from, to).toMillis() / 1000.0
     val minutes = (abs(seconds) / 60).roundToInt()
-    if (minutes < 1) return tr("الحين")
+    if (minutes < 1) return tr("الآن|نسبي")
     fun at(span: String) = if (seconds >= 0) tr("بعد {}", span) else tr("قبل {}", span)
     if (minutes < 60) return at(tr("{} د", minutes))
     return at(Arabic.count((minutes / 60.0).roundToInt(), "ساعة", "ساعتين", "ساعات", one = "ساعة"))

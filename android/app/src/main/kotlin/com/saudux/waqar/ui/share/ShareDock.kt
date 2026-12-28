@@ -61,8 +61,8 @@ internal fun ShareDock(card: ShareCard, page: SharePage, modifier: Modifier, onN
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    val failed = tr("ما انحفظت، حاول مرة ثانية")
-    fun saved(done: Boolean) = onNotice(if (done) tr("انحفظت في الصور") else failed)
+    val failed = tr("لم تُحفظ، حاول مرة أخرى")
+    fun saved(done: Boolean) = onNotice(if (done) tr("حُفظت في الصور") else failed)
 
     /** Draws the picture away from the main thread, remembers the card, then hands the picture over. */
     fun use(then: suspend (ByteArray) -> Unit) {
@@ -98,7 +98,7 @@ internal fun ShareDock(card: ShareCard, page: SharePage, modifier: Modifier, onN
         }
         if (remember { ShareTargets.isInstalled(context, ShareTargets.SNAPCHAT) }) {
             RoundButton(Icons.Rounded.PhotoCamera, tr("سناب شات"), Color.Black, SolidColor(hex(0xFFFC00))) {
-                use { link(it)?.let { picture -> if (!ShareTargets.openSnapchat(context, picture)) onNotice(tr("ما قدرنا نفتح سناب شات")) } }
+                use { link(it)?.let { picture -> if (!ShareTargets.openSnapchat(context, picture)) onNotice(tr("لم نتمكن من فتح سناب شات")) } }
             }
         }
         if (remember { ShareTargets.isInstalled(context, ShareTargets.INSTAGRAM) }) {

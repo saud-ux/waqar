@@ -30,10 +30,19 @@ import kotlin.math.ceil
 /** Digits that Android keeps running over the picture, in the widget's own dp. */
 data class LiveTime(val at: Instant, val countsDown: Boolean, val box: RectF, val size: Float, val color: Int, val align: Align)
 
-/** A part of the widget that opens its own place, or does [action] in the app without opening it (D238). */
-data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null)
+/**
+ * A part of the widget that opens its own place, or does [action] in the app without opening it (D238). D260: [share]
+ * is text the phone's share sheet offers instead («شارك» on «آية اليوم»).
+ */
+data class WidgetTap(val link: DeepLink, val label: String, val box: RectF, val action: String? = null, val share: String? = null)
 
-class WidgetPicture(val bitmap: Bitmap, val times: List<LiveTime>, val taps: List<WidgetTap>, val description: String)
+/** D260: where a part of a styled widget is, in the widget's own dp, for «اضغط أي جزء» in the editor and its tiles. */
+data class WidgetPartBox(val id: String, val box: RectF, val tappable: Boolean)
+
+class WidgetPicture(
+    val bitmap: Bitmap, val times: List<LiveTime>, val taps: List<WidgetTap>, val description: String,
+    val parts: List<WidgetPartBox> = emptyList(),
+)
 
 internal fun rgb(value: Int, alpha: Float = 1f): Int = (Math.round(alpha * 255) shl 24) or value
 
@@ -50,6 +59,8 @@ enum class Align {
 internal class WidgetFonts(context: Context) {
     val plex: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
+    /** D260: «كوفي» and the headings of «وقار» on a styled widget; read only when one is drawn. */
+    val kufi: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
     private val app = context.applicationContext
     private val photos = mutableMapOf<String, Bitmap?>()
 
@@ -80,12 +91,15 @@ internal class WidgetPainter(
     private val times = mutableListOf<LiveTime>()
     private val taps = mutableListOf<WidgetTap>()
     private val words = mutableListOf<String>()
+    private val parts = mutableListOf<WidgetPartBox>()
 
     /** What TalkBack reads; the running digits read themselves. */
     fun say(text: String?) { if (!text.isNullOrBlank()) words += text }
-    fun tap(link: DeepLink, label: String, box: RectF, action: String? = null) { taps += WidgetTap(link, label, box.inDp(), action) }
+    fun tap(link: DeepLink, label: String, box: RectF, action: String? = null, share: String? = null) { taps += WidgetTap(link, label, box.inDp(), action, share) }
     fun photo(key: String): Bitmap? = fonts.photo(key)
-    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")))
+    /** D260: a styled widget's part, kept for the editor. */
+    fun part(id: String, box: RectF, tappable: Boolean = true) { parts += WidgetPartBox(id, box.inDp(), tappable) }
+    fun finish() = WidgetPicture(bitmap, times, taps, words.joinToString(tr("، ")), parts)
 
     private fun RectF.inDp() =
         if (mirrored) RectF((w - right) * scale, top * scale, (w - left) * scale, bottom * scale)
@@ -148,20 +162,21 @@ internal class WidgetPainter(
                 Align.RIGHT -> Layout.Alignment.ALIGN_NORMAL; Align.CENTER -> Layout.Alignment.ALIGN_CENTER; Align.LEFT -> Layout.Alignment.ALIGN_OPPOSITE
             }).build()
 
-    fun widthOf(text: String, size: Float, bold: Boolean = false) = Layout.getDesiredWidth(text, paint(size, 0, bold, fonts.plex))
+    fun widthOf(text: String, size: Float, bold: Boolean = false, face: Typeface? = null) = Layout.getDesiredWidth(text, paint(size, 0, bold, face ?: fonts.plex))
 
     /**
      * One line between [left] and [right], 1.2 × [size] tall as on the iPhone. It shrinks down to [min], then ends in «…».
-     * Returns the box the text takes.
+     * Returns the box the text takes. D260: a styled widget passes its own [face] and the colour of its [glow].
      */
     fun line(
         text: String, left: Float, right: Float, top: Float, size: Float, color: Int, bold: Boolean = false, align: Align = Align.RIGHT,
-        min: Float = 0.7f, mushaf: Boolean = false, shadow: Boolean = false,
+        min: Float = 0.7f, mushaf: Boolean = false, shadow: Boolean = false, face: Typeface? = null, glow: Int? = null,
     ): RectF {
         // The mushaf's face has Arabic letters only.
         val sacred = mushaf && (!mirrored || text.any { it in '\u0600'..'\u06FF' })
-        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else fonts.plex)
+        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else face ?: fonts.plex)
         if (shadow) paint.setShadowLayer(2f, 0f, 1f, rgb(0, 0.35f))
+        else if (glow != null) paint.setShadowLayer(2.5f, 0f, 1f, glow)
         val room = (right - left).coerceAtLeast(1f)
         val natural = Layout.getDesiredWidth(text, paint)
         if (natural > room) paint.textSize = size * (room / natural * 0.99f).coerceAtLeast(min)
@@ -183,20 +198,28 @@ internal class WidgetPainter(
         return if (bottom == null) y + built.height else y
     }
 
-    /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. */
-    fun sacred(text: String, box: RectF, size: Float, color: Int) {
-        var paint = paint(size, color, false, fonts.mushaf)
+    /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. D260: [glow] as in [line]. */
+    fun sacred(text: String, box: RectF, size: Float, color: Int, glow: Int? = null) {
+        fun of(at: Float) = paint(at, color, false, fonts.mushaf).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+        var paint = of(size)
         var built = layout(text, paint, box.width(), Align.CENTER, 4f)
         while (built.height > box.height() && paint.textSize > 5) {
-            paint = paint(paint.textSize * 0.96f, color, false, fonts.mushaf)
+            paint = of(paint.textSize * 0.96f)
             built = layout(text, paint, box.width(), Align.CENTER, 4f * paint.textSize / size)
         }
         upright(box.left, box.centerY() - built.height / 2f, built.width.toFloat()) { built.draw(canvas) }
     }
 
-    /** A whole dhikr in the app's face, centred and made smaller until all of it fits. It is never cut. */
-    fun fitted(text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f) {
-        fun built(at: Float) = layout(text, paint(at, color, bold, fonts.plex), box.width(), align, at * spacing - paint(at, color, bold, fonts.plex).fontSpacing)
+    /**
+     * A whole dhikr in the app's face, centred and made smaller until all of it fits. It is never cut. D260: a styled
+     * widget passes its own [face] and the colour of its [glow].
+     */
+    fun fitted(
+        text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f,
+        face: Typeface? = null, glow: Int? = null,
+    ) {
+        fun paintAt(at: Float) = paint(at, color, bold && face == null, face ?: fonts.plex).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+        fun built(at: Float) = layout(text, paintAt(at), box.width(), align, at * spacing - paintAt(at).fontSpacing)
         var at = size
         var shown = built(at)
         while (shown.height > box.height() && at > 6) { at *= 0.95f; shown = built(at) }

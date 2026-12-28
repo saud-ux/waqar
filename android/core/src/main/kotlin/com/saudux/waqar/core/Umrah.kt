@@ -195,7 +195,7 @@ class UmrahRun(saved: UmrahProgress, private val save: (UmrahProgress) -> Unit =
         }
     }
 
-    /** «إي، خلصته» */
+    /** «نعم، أنهيته» */
     fun yes() { counter?.yes() }
 
     /** «لا» */
@@ -232,7 +232,7 @@ class UmrahRun(saved: UmrahProgress, private val save: (UmrahProgress) -> Unit =
     /** «امشِ إلى الصفا» */
     fun walkToSafa() { atSafaSaid = false; set(progress.copy(toSafa = true)) }
 
-    /** «إي، ابدأ» at Safa. */
+    /** «نعم، ابدأ» at Safa. */
     fun startSai() {
         counter = null
         set(progress.copy(step = UmrahStep.SAI, saiRounds = 0, toSafa = false, finished = false))

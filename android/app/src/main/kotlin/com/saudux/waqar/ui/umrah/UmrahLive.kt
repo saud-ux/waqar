@@ -91,14 +91,14 @@ object UmrahLive {
     internal fun forget() { current = null; lastSaved = null; main.removeCallbacksAndMessages(null); UmrahManualNotice.forget() }
 
     val CountMode.title get() = when (this) {
-        CountMode.AUTO -> tr("يعدّ لحاله")
+        CountMode.AUTO -> tr("يعدّ تلقائيًا")
         CountMode.CONFIRM -> tr("أكّد كل شوط بضغطة")
         CountMode.MANUAL -> tr("أعدّ بنفسي")
     }
 
     val CountMode.detail get() = when (this) {
-        CountMode.AUTO -> tr("وإذا شك يسألك")
-        CountMode.CONFIRM -> tr("ينبهك وأنت تأكد، وهذا الأضمن")
-        CountMode.MANUAL -> tr("مثل الحين، بدون موقع")
+        CountMode.AUTO -> tr("وإذا شكّ سألك")
+        CountMode.CONFIRM -> tr("ينبّهك وأنت تؤكّد، وهذا الأضمن")
+        CountMode.MANUAL -> tr("كما هو الآن، بدون موقع")
     }
 }

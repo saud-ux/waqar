@@ -218,7 +218,7 @@ internal fun DhikrShareContent(
                     }
                 }
             }
-            Text(if (onCard) tr("بطاقة وقار") else tr("كلام"), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = Type.headline.bold(),
+            Text(if (onCard) tr("بطاقة وقار") else tr("نص"), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = Type.headline.bold(),
                 color = Horizon.ink, textAlign = TextAlign.Center)
             if (card != null) Row(Modifier.fillMaxWidth().height(8.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                 repeat(2) { Box(Modifier.size(if (pager.currentPage == it) 20.dp else 7.dp, 7.dp).background(if (pager.currentPage == it) Horizon.accent else ring, CircleShape)) }
@@ -227,7 +227,7 @@ internal fun DhikrShareContent(
                 Spacer(Modifier.height(12.dp))
                 // D243: "share_cards" off takes «خصّص البطاقة» away; the card itself can still be sent.
                 if (onCard) { if (RemoteConfig.config.allows(PanelFeatures.SHARE_CARDS)) CustomiseRow(Icons.Rounded.Brush, tr("خصّص البطاقة")) { share.card?.let(onCustomiseCard) } }
-                else CustomiseRow(Icons.Rounded.ChatBubbleOutline, tr("خصّص الكلام"), onCustomiseText)
+                else CustomiseRow(Icons.Rounded.ChatBubbleOutline, tr("خصّص النص"), onCustomiseText)
                 Spacer(Modifier.height(16.dp))
                 ShareBar(share, message, card.takeIf { onCard }) { notice = it }
             }
@@ -293,18 +293,18 @@ private fun RoundIcon(
     Icon(icon, label, Modifier.size(20.dp), tint = ink)
 }
 
-/** «شارك الكلام» with «انسخ الكلام», or «شارك البطاقة» with «احفظ البطاقة» when [card] is set. */
+/** «شارك النص» with «انسخ النص», or «شارك البطاقة» with «احفظ البطاقة» when [card] is set. */
 @Composable
 private fun ShareBar(share: DhikrToShare, message: DhikrMessageText, card: ShareCard?, onNotice: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var waiting by remember { mutableStateOf<ByteArray?>(null) }
-    val failed = tr("ما انحفظت، حاول مرة ثانية")
+    val failed = tr("لم تُحفظ، حاول مرة أخرى")
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/jpeg")) { place ->
         val jpeg = waiting
         waiting = null
-        if (place != null && jpeg != null) scope.launch { onNotice(if (ShareTargets.write(context, place, jpeg)) tr("انحفظت البطاقة") else failed) }
+        if (place != null && jpeg != null) scope.launch { onNotice(if (ShareTargets.write(context, place, jpeg)) tr("حُفظت البطاقة") else failed) }
     }
     fun picture(then: suspend (ByteArray) -> Unit) {
         val shown = card ?: return
@@ -326,21 +326,21 @@ private fun ShareBar(share: DhikrToShare, message: DhikrMessageText, card: Share
             Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Share, null, Modifier.size(22.dp), tint = Horizon.onAccent)
-            Text(if (card == null) tr("شارك الكلام") else tr("شارك البطاقة"), style = Type.headline.bold(), color = Horizon.onAccent, maxLines = 1)
+            Text(if (card == null) tr("شارك النص") else tr("شارك البطاقة"), style = Type.headline.bold(), color = Horizon.onAccent, maxLines = 1)
         }
         Box(
             Modifier.size(56.dp).clip(CircleShape).background(Horizon.card).border(1.dp, adaptive(0xDED4C2, 0x2B2722), CircleShape).clickable(role = Role.Button) {
                 if (card == null) {
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(tr("وقار"), message.text))
-                    onNotice(tr("انتسخ الكلام"))
+                    onNotice(tr("نُسخ النص"))
                 } else picture { jpeg ->
-                    if (Build.VERSION.SDK_INT >= 29) onNotice(if (ShareTargets.save(context, jpeg)) tr("انحفظت البطاقة") else failed)
+                    if (Build.VERSION.SDK_INT >= 29) onNotice(if (ShareTargets.save(context, jpeg)) tr("حُفظت البطاقة") else failed)
                     else { waiting = jpeg; picker.launch("waqar.jpg") }
                 }
             },
             Alignment.Center,
         ) {
-            Icon(if (card == null) Icons.Rounded.ContentCopy else Icons.Rounded.SaveAlt, if (card == null) tr("انسخ الكلام") else tr("احفظ البطاقة"),
+            Icon(if (card == null) Icons.Rounded.ContentCopy else Icons.Rounded.SaveAlt, if (card == null) tr("انسخ النص") else tr("احفظ البطاقة"),
                 Modifier.size(22.dp), tint = Horizon.ink)
         }
     }
@@ -367,7 +367,7 @@ private fun Notice(text: String?, modifier: Modifier, onGone: () -> Unit) {
     }
 }
 
-/** «خصّص الكلام» over the sheet, a whole page like the cards page; back returns to the sheet. */
+/** «خصّص النص» over the sheet, a whole page like the cards page; back returns to the sheet. */
 @Composable
 private fun DhikrTextDialog(share: DhikrToShare, onBack: () -> Unit) = Dialog(
     onBack, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -394,7 +394,7 @@ internal fun DhikrTextPage(share: DhikrToShare, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Box(Modifier.fillMaxWidth().height(46.dp).padding(horizontal = 16.dp)) {
                 RoundIcon(backChevron, tr("رجوع"), Horizon.card, Horizon.ink, 44.dp, onBack)
-                Text(tr("خصّص الكلام"), Modifier.align(Alignment.Center).semantics { heading() }, style = Type.headline.bold(), color = Horizon.ink)
+                Text(tr("خصّص النص"), Modifier.align(Alignment.Center).semantics { heading() }, style = Type.headline.bold(), color = Horizon.ink)
             }
             Box(
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp).fillMaxWidth().heightIn(min = 150.dp, max = 270.dp)
@@ -402,7 +402,7 @@ internal fun DhikrTextPage(share: DhikrToShare, onBack: () -> Unit) {
                 Alignment.BottomStart,
             ) { MessageBubble(message) }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 6.dp)) {
-                Heading(tr("وش يكون في الرسالة"))
+                Heading(tr("ماذا يكون في الرسالة"))
                 val toggles = listOf(
                     tr("التشكيل") to now.tashkeel, tr("عدد المرات") to now.count, tr("اسم الورد") to now.section,
                     tr("المصدر") to now.source, tr("الرابط والعدّاد") to now.link,
@@ -415,7 +415,7 @@ internal fun DhikrTextPage(share: DhikrToShare, onBack: () -> Unit) {
                         pair.forEachIndexed { column, (label, on) -> Toggle(label, on, Modifier.weight(1f)) { flip(row * 2 + column) } }
                     }
                 }
-                if (!now.link) Text(tr("بدون الرابط ما يوصله العدّاد، ولا يفتح الذكر"), Modifier.padding(horizontal = 2.dp), style = Type.footnote.copy(fontSize = 13.5.sp), color = warning)
+                if (!now.link) Text(tr("بدون الرابط لا يصل إليه العدّاد، ولا يُفتح الذكر"), Modifier.padding(horizontal = 2.dp), style = Type.footnote.copy(fontSize = 13.5.sp), color = warning)
                 Heading(tr("سطر منك"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     (listOf("") + DhikrMessage.notes).forEach { line ->

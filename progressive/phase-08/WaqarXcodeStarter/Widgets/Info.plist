@@ -28,6 +28,8 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>kfgqpc_hafs_v30.ttf</string>
+		<string>IBMPlexSansArabic-Medium.ttf</string>
+		<string>NotoKufiArabic-Bold.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

@@ -232,7 +232,7 @@ class HomeTest : Shots() {
         val now = Instant.parse("2026-12-19T09:00:00Z")
         fun words(minutes: Double) = shortRelative(now, now.plusMillis((minutes * 60_000).toLong()))
         assertEquals(
-            listOf("الحين", "بعد 1 د", "قبل 59 د", "بعد ساعة", "قبل ساعتين", "بعد 3 ساعات", "قبل 13 ساعة"),
+            listOf("الآن", "بعد 1 د", "قبل 59 د", "بعد ساعة", "قبل ساعتين", "بعد 3 ساعات", "قبل 13 ساعة"),
             listOf(0.4, 0.6, -59.0, 60.0, -100.0, 170.0, -780.0).map(::words),
         )
     }

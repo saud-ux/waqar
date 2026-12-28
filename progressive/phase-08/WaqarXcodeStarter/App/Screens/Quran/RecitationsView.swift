@@ -441,8 +441,8 @@ struct RecitationsView: View {
                         .onAppear { compactHero = false }
                         .onDisappear { compactHero = true }
                     if groups.isEmpty {
-                        Text(filter == .downloaded ? tr("ما نزّلت سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.")
-                                                   : tr("ما فيه سورة بهذا الاسم."))
+                        Text(filter == .downloaded ? tr("لم تنزّل سورًا لهذا القارئ بعد. اضغط ↓ بجانب أي سورة.")
+                                                   : tr("لا توجد سورة بهذا الاسم."))
                             .font(.subheadline).foregroundStyle(P.muted)
                             .frame(maxWidth: .infinity).padding(.vertical, 40)
                     }

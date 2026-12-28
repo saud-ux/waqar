@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,7 +87,6 @@ fun ListeningHome() = Column {
     Spacer(Modifier.height(24.dp))
     ShelfTools(
         ShelfTool(tr("السور"), Icons.AutoMirrored.Rounded.FormatListBulleted) { open(Screen.Recitations()) },
-        ShelfTool(tr("القراء"), Icons.Rounded.PersonOutline) { router.push(Screen.Reciters) },
         ShelfTool(tr("المفضلة"), Icons.Rounded.FavoriteBorder) { open(Screen.FavoriteRecitations) },
         ShelfTool(tr("التنزيلات"), Icons.Rounded.VerticalAlignBottom) { open(Screen.Recitations(downloaded = true)) },
     )

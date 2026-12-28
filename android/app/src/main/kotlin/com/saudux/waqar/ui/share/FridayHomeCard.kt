@@ -138,7 +138,7 @@ fun FridayHomeCard() {
                     Text(tr("غيّر"), style = Type.footnote.semibold(), color = ink)
                 }
             }
-            Text(tr("‹ اسحب لبطاقة ثانية ›"), Modifier.fillMaxWidth().clearAndSetSemantics {}, style = Type.caption2, color = muted, textAlign = TextAlign.Center)
+            Text(tr("‹ اسحب لبطاقة أخرى ›"), Modifier.fillMaxWidth().clearAndSetSemantics {}, style = Type.caption2, color = muted, textAlign = TextAlign.Center)
         }
     }
 }

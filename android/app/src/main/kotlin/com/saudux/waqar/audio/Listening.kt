@@ -79,6 +79,9 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
     private val scope = CoroutineScope(Dispatchers.Main)
     private var ticking: Job? = null
     private var sleeping: Job? = null
+    /** D263: one ayah for the «دعاء اليوم» sheet, kept out of «متابعة الاستماع» and the last surahs. */
+    var playsOneAyah by mutableStateOf(false); private set
+    private var ending: Job? = null
     private var lastSaved = 0L
 
     // Commands
@@ -94,9 +97,29 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
         library.audio.track(saved.trackID)?.let { start(it, emptyList(), from) }
     }
 
+    /**
+     * D263: only the ayah from [from] to [until] seconds of [track], then a pause. Whatever was playing stops first,
+     * its place kept.
+     */
+    fun playAyah(track: AudioTrack, from: Double, until: Double) {
+        if (library.audio.track(track.id) != track || until <= from) return
+        if (currentTrack != null) stop()
+        start(track, emptyList(), from, keep = false)
+        ending = scope.launch {
+            while (currentTrack == track && playsOneAyah) {
+                val player = player ?: break
+                if (player.currentPosition >= (until * 1000).toLong()) { player.pause(); break }
+                if (state == PlayState.FINISHED || state == PlayState.FAILED) break
+                delay(50)
+            }
+        }
+    }
+
     /** Pauses or continues what is loaded; a finished surah starts again and a failed one is tried again. */
     fun togglePause() {
         val track = currentTrack ?: return
+        // Going on past the ayah is listening like any other.
+        if (state == PlayState.PAUSED) endOneAyah()
         when (state) {
             PlayState.PLAYING, PlayState.LOADING -> player?.pause()
             PlayState.PAUSED -> goOn()
@@ -107,6 +130,7 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
 
     fun stop() {
         save()
+        endOneAyah()
         queue = emptyList()
         chooseSleep(SleepTimer.OFF)
         ticking?.cancel()
@@ -141,7 +165,12 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
 
     private fun neighbour(direction: Int) = currentTrack?.let { library.audio.neighbour(it, direction) }
 
-    private fun start(track: AudioTrack, next: List<AudioTrack>, from: Double) {
+    private fun endOneAyah() {
+        ending?.cancel()
+        playsOneAyah = false
+    }
+
+    private fun start(track: AudioTrack, next: List<AudioTrack>, from: Double, keep: Boolean = true) {
         // Only the verified list may play, whoever asks (D28).
         if (library.audio.track(track.id) != track) return
         queue = next
@@ -151,8 +180,9 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
             else -> Unit
         }
         save()
+        if (keep) endOneAyah() else playsOneAyah = true
         currentTrack = track; position = from; duration = 0.0; state = PlayState.LOADING
-        remember(track)
+        if (keep) remember(track)
         save()
         val player = player ?: open()
         player.setMediaItem(describe(track), (from * 1000).toLong())
@@ -283,6 +313,7 @@ class Listening(private val context: Context, private val prefs: Prefs, private 
 
     private fun save() {
         val track = currentTrack ?: return
+        if (playsOneAyah) return
         val saved = resume?.takeIf { it.trackID == track.id }
         if (position <= 0 && saved != null) return
         lastSaved = System.currentTimeMillis()
