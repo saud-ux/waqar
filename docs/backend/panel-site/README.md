@@ -98,3 +98,7 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
    choice is kept on the device, and the function refuses any model that is not in that list.
 3. Deploy `docs/backend/functions/panel-assistant` (it checks the caller itself with `is_waqar_owner()`).
 4. Upload this folder.
+
+## 2026-12-28: «التجويد» tab taken away (owner)
+
+Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the sheikh's page) still open by their addresses, and nothing was deleted.
