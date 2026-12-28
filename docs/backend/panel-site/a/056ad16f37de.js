@@ -9,7 +9,7 @@
   // The start page and the bar of tabs (2026-12-28, owner: «حسّن لوحة الإدارة … سهلة لي»): `home` is a page of this document, not a frame.
   // D267: four tabs («التجويد» was taken away on 2026-12-28 by the owner; its page is still at /tajweed-notes/). Each page but the editor is a frame, made when it is first opened.
   var TABS = { a: ['/assistant/', 'المساعد', '#assistant'], s: ['/names/', 'أسماء الله الحسنى', '#names'], n: ['/notes/', 'الملاحظات وبطاقات المشاركة', '#notes'] };
-  var ORDER = ['h', 'e', 'a', 's', 'n'], HASH = { h: '', e: '#edit', a: '#assistant', s: '#names', n: '#notes' }, now = '';
+  var ORDER = ['h', 'e', 'a', 's', 'n'], HASH = { h: '', e: '#edit', a: '#assistant', s: '#names', n: '#notes', v: '#app' }, now = '';
   document.body.classList.add('wq');
   var seg = document.createElement('div');
   seg.className = 'tabs'; seg.id = 'tabs'; seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'اللوحة');
@@ -23,7 +23,9 @@
   box.id = 'nts'; box.setAttribute('aria-label', 'الملاحظات وبطاقات المشاركة');
   document.body.appendChild(box);
   var home = document.createElement('div'); home.id = 'hm'; box.appendChild(home);
-  var frames = { h: home };
+  // «التطبيق الحين», a page behind «البداية» (now.js draws it).
+  var view = document.createElement('div'); view.id = 'now'; box.appendChild(view);
+  var frames = { h: home, v: view };
   function load(v) {
     if (frames[v]) return;
     var f = frames[v] = document.createElement('iframe');
@@ -34,16 +36,16 @@
   if (window.ResizeObserver) new ResizeObserver(place).observe(top);
   addEventListener('resize', place); place();
   function set(v) {
-    if (v !== 'e' && v !== 'h') load(v);
-    var first = now !== v, from = ORDER.indexOf(now), to = ORDER.indexOf(v); now = v;
-    seg.style.setProperty('--i', to);
+    if (v !== 'e' && !frames[v]) load(v);
+    var first = now !== v, from = now === 'v' ? .5 : ORDER.indexOf(now), to = v === 'v' ? .5 : ORDER.indexOf(v), mark = v === 'v' ? 'h' : v; now = v;
+    seg.style.setProperty('--i', ORDER.indexOf(mark));
     document.body.classList.toggle('nts', v !== 'e');
     document.body.dataset.tab = v;
-    box.setAttribute('aria-label', v === 'h' ? 'البداية' : v === 'e' ? '' : TABS[v][1]);
+    box.setAttribute('aria-label', v === 'h' ? 'البداية' : v === 'v' ? 'التطبيق الحين' : v === 'e' ? '' : TABS[v][1]);
     Object.keys(frames).forEach(function (k) { frames[k].hidden = k !== v; });
-    seg.querySelectorAll('button').forEach(function (b) { var s = b.dataset.v === v; b.classList.toggle('on', s); b.setAttribute('aria-selected', String(s)); });
+    seg.querySelectorAll('button').forEach(function (b) { var s = b.dataset.v === mark; b.classList.toggle('on', s); b.setAttribute('aria-selected', String(s)); });
     requestAnimationFrame(place);
-    if (v !== 'e' && v !== 'h') setTimeout(function () { try { frames[v].contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
+    if (TABS[v]) setTimeout(function () { try { frames[v].contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
     if (location.hash !== HASH[v]) history.replaceState(null, '', location.pathname + location.search + HASH[v]);
     // The new page comes from the side its tab is on; the first one when the panel opens does not move.
     if (first && from >= 0) {
@@ -54,7 +56,7 @@
     if (first) dispatchEvent(new CustomEvent('waqar:tab', { detail: v }));
   }
   /** For the start page: go to a tab; `then(window)` runs inside its frame once it is ready. */
-  window.waqarTabs = { set: set, home: home, get now() { return now; }, inside: function (v, then) {
+  window.waqarTabs = { set: set, home: home, view: view, get now() { return now; }, inside: function (v, then) {
     set(v); var f = frames[v], n = 0;
     (function wait() { var ok = false; try { ok = f.contentDocument.readyState === 'complete' && f.contentWindow.location.href !== 'about:blank' && then(f.contentWindow) !== false; } catch (e) { ok = false; } if (!ok && ++n < 60) setTimeout(wait, 100); })();
   } };
@@ -68,7 +70,7 @@
     d.hidden = !(n > 0); d.textContent = n > 99 ? '99+' : String(n);
     window.waqarTabs.notes = n; dispatchEvent(new Event('waqar:notes'));
   });
-  function fromHash() { return ORDER.find(function (v) { return HASH[v] === location.hash; }) || 'h'; }
+  function fromHash() { return Object.keys(HASH).find(function (v) { return HASH[v] === location.hash; }) || 'h'; }
   addEventListener('hashchange', function () { set(fromHash()); });
   set(fromHash());
   // It counts what is new for its tab.
@@ -137,6 +139,7 @@
   function draw() {
     if (q) return results();
     body.replaceChildren(); body.className = 'hb';
+    var app = el('button', 'ngo'), tw = el('span', 'two'), nm = el('span'); app.type = 'button'; tw.append(el('i'), el('i')); nm.append(el('b', '', 'التطبيق الحين'), el('small', '', 'وش عند الناس، ووش الجاي، بالآيفون والأندرويد')); app.append(tw, nm); app.insertAdjacentHTML('beforeend', ARROW); app.onclick = function () { T.set('v'); }; body.append(app);
     var most = el('div', 'hm');
     MOST.forEach(function (m) { var b = el('button'), t = el('span'); b.type = 'button'; t.append(el('b', '', m[1]), el('small', '', m[2])); b.append(icon(m[0]), t); b.onclick = function () { open(m[0]); }; most.append(b); });
     var g = el('section', 'hg wide'); g.append(el('h2', '', 'الأكثر استخدامًا'), most); body.append(g);

@@ -1,0 +1,34 @@
+.ngo{display:flex;align-items:center;gap:13px;width:100%;margin-top:14px;padding:13px 15px;border:0;border-radius:19px;background:var(--card);color:inherit;font:inherit;text-align:start;cursor:pointer;box-shadow:0 1px 0 var(--rule),0 4px 14px var(--sh)}
+.ngo>span{flex:1}.ngo .two{display:flex;gap:5px;flex:none}.ngo .two i{all:unset;width:22px;height:42px;border:2.500px solid var(--btn);border-radius:7px;background:var(--soft)}#hm .ngo .two i{display:block;width:17px;height:37px;border-radius:6px;background:var(--soft)}#hm .ngo .two i+i{border-radius:3px}
+#now{height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink)}#now[hidden]{display:none}
+.aw-nin{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.aw-nin h1{margin:2px 0 14px;font-size:27px;line-height:1.35}.aw-nin h2{margin:0;font-size:20px;line-height:1.45}.aw-nin h3{margin:18px 0 6px;font-size:16px}
+.aw-nback{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:none;color:var(--muted);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.aw-nback::before{content:"";width:8px;height:8px;margin-inline-end:9px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.aw-nbar{display:grid;gap:8px;position:sticky;top:0;z-index:3;background:var(--page);padding:6px 0 10px}
+.aw-nseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:16px;background:var(--rule)}
+.aw-nseg button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:600 15.5px/1.2 inherit;font-family:inherit;cursor:pointer}.aw-nseg button[aria-pressed=true]{background:var(--btn);color:#fff}
+.aw-ncard{background:var(--card);border-radius:24px;padding:18px 16px;box-shadow:0 1px 0 var(--rule),0 4px 14px var(--sh)}
+.aw-nh>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.aw-nh em{font-style:normal;font-size:13.5px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--sands);color:var(--ink)}.aw-nh em.aw-on{background:var(--soft);color:var(--btn)}.aw-nh p{margin:3px 0 0;color:var(--muted);font-size:14.5px}
+.aw-nq{color:var(--muted);font-size:14px;line-height:1.65;margin:10px 0}
+.aw-nph{margin:18px auto 0;width:min(100%,300px);scroll-margin-top:130px}
+.aw-nf{position:relative;aspect-ratio:402/874;padding:3.200%;background:#0c0d0c;border-radius:15%/7%;box-shadow:0 14px 34px var(--sh),0 0 0 1.500px #55534d}
+.aw-ns{position:relative;width:100%;height:100%;overflow:hidden auto;scrollbar-width:none;border-radius:12.500%/5.700%;background:#F5F0E8;--st:0px}.aw-ns::-webkit-scrollbar{display:none}.aw-ns img{display:block;width:100%}
+.aw-nph.aw-ip .aw-cam{position:absolute;top:2.300%;left:50%;width:30%;height:3.600%;border-radius:99px;background:#0c0d0c;transform:translateX(-50%)}
+.aw-nph.aw-an .aw-nf{border-radius:9%/4.200%;padding:2.400%;aspect-ratio:402/880;box-shadow:0 14px 34px var(--sh),0 0 0 1.500px #7d8583}.aw-nph.aw-an .aw-ns{border-radius:7%/3.200%}.aw-nph.aw-an .aw-cam{position:absolute;top:2%;left:50%;width:4.500%;aspect-ratio:1;border-radius:50%;background:#0c0d0c;transform:translateX(-50%)}
+.aw-nc{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:2px 16px}.aw-nc button{flex:none;min-height:42px;min-width:44px;padding:0 14px;border:1px solid var(--rule);border-radius:99px;background:none;color:inherit;font:inherit;font-size:14.5px;cursor:pointer}.aw-nc button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+.aw-nl,.aw-nd{list-style:none;margin:0;padding:0}.aw-nd li{padding:7px 0;font-size:15px;line-height:1.65}
+.aw-nr{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:9px 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;font:inherit;font-size:15.5px;line-height:1.6;text-align:start}.aw-nr>span{flex:1;min-width:0}.aw-nl li:last-child .aw-nr{border-bottom:0}button.aw-nr{cursor:pointer}
+.aw-nr em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--sands)}.aw-nr u{flex:none;font-size:14px;font-weight:700;color:var(--sage);text-underline-offset:4px}.aw-nr time{color:var(--muted);font-size:14px}
+.aw-ne{display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;min-height:220px;padding:20px}.aw-ne p{margin:0;max-width:30ch;font-size:16px;line-height:1.7}.aw-ne button{min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--btn);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.aw-nwarn{background:var(--sands);border-radius:15px;padding:12px 15px;line-height:1.7;margin:10px 0}
+.aw-np{margin-top:16px}
+@media(max-width:999px){.aw-npair[data-os=ios] [data-os=android],.aw-npair[data-os=android] [data-os=ios]{display:none}}
+@media(min-width:1000px){.aw-nin{padding:26px 34px 50px}.aw-nin h1{font-size:32px}.aw-nseg.aw-os{display:none}.aw-nbar{max-width:430px}.aw-npair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.aw-nph{margin:18px 0 0;width:100%}.aw-nb{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:24px}.aw-nc{flex-wrap:wrap;margin:12px 0 0;padding:0}.aw-nc button{min-height:36px;padding:0 12px}.aw-ncard{padding:22px}.aw-nl.aw-two{columns:3;column-gap:34px}.aw-nl.aw-two li{break-inside:avoid}}
+@media(min-width:1000px) and (max-width:1299px){.aw-nb{grid-template-columns:1fr}.aw-nph{max-width:260px;margin:18px auto 0}}
+@media(prefers-reduced-motion:no-preference){.aw-npair.aw-mv .aw-ncard{animation:p-up .34s var(--ease) both}.aw-npair.aw-mv .aw-ncard+.aw-ncard{animation-delay:.05s}.aw-ns>*{animation:p-f .25s ease-out}}
+:is(#now,.ngo) :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+#now .aw-nseg button{display:grid;place-content:center;text-align:center}#now h2,#now h3{color:var(--ink)}#now .aw-nr>span{font-weight:400}
+.aw-nph.aw-ip .aw-ns{--st:calc(56*var(--u,0px))}
+@media(min-width:1000px){.aw-nbar{position:static}}
+/* its pictures have no status bar, so a camera would sit on the page's own words */
+.aw-nph.aw-an .aw-cam{display:none}

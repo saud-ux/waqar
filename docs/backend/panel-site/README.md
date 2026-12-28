@@ -112,6 +112,15 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
 - The tabs are a bar at the bottom on a phone and a rail at the side on a computer (1000 px and wider). «التعديل» and «الملاحظات» carry
   their counts. On a computer the editor opens with its tools showing, the names are in two columns, and «/» goes to the search.
 - «ملاحظات الناس» in the editor's list of pages showed two sample notes; it is hidden, and its address opens the real tab.
-- Files: `a/beaf3cb557fd.js` (tabs and start page), `a/9b3d85261cc0.css`. Publishing, drafts and the review did not change.
+- Files: `a/056ad16f37de.js` (tabs and start page), `a/59f86692460f.css`. Publishing, drafts and the review did not change.
 - Transitions: the mark behind the tab travels, a page comes in from its tab's side, the start page's cards rise once, numbers pop when
   they change. None of it with «تقليل الحركة».
+
+## 2026-12-28: «التطبيق الحين»
+
+- `#app`, opened from the first card of «البداية»: an iPhone and an Android phone, each with what is in it, for what people have now and
+  for the version to come. The store's iPhone (version, date, words, pictures) is read from Apple's own lookup; the coming iPhone is the
+  editor's drawing with the drafts in it; Android's pages are pictures its tests drew (`now/*.webp`). Below: what was published from
+  the panel and whether it reaches anyone (App Store 1.0.4 does not read the panel; 1.0.5 is the first that does).
+- **Keep `now/now.json` right:** when a build is uploaded, a version is released, or Android is on Google Play (`store`).
+- Files: `a/2b24fe2980e7.js`, `a/90869921e233.css`; the tabs script is now `a/056ad16f37de.js`.
