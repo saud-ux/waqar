@@ -1,6 +1,6 @@
 // The assistant's instructions and tools. They are the same on every call, so they are read from the cache; anything that
 // changes (the settings now, what the owner said) comes in the conversation. The tools run in the panel page
-// (docs/backend/panel-site/assistant/assistant.js), and rules.js there checks every change; keep the three together.
+// (docs/backend/panel-site/assistant/brain.js), and rules.js there checks every change; keep the three together.
 import type Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 export const GUIDE = `You are the assistant inside the owner's control panel of «وقار», an Arabic app for Muslims (Quran, adhkar, prayer times, qibla, Umrah, names of Allah) on iPhone and Android. The owner is not a programmer. They write what they want changed, usually in Saudi dialect and on a phone, and you prepare the change in the app's settings.

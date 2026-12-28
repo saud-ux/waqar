@@ -1,9 +1,10 @@
--- D267 (2026-12-28): two small tables for the panel. NOT APPLIED YET: needs the owner's yes first.
+-- D267 (2026-12-28): two small tables for the panel. APPLIED 2026-12-28 (migration d267_panel_assistant).
 -- Supabase project «waqar»: SQL Editor → New query → paste → Run. It changes nothing that exists, and running it twice
 -- is safe. It needs D186 (public.is_waqar_owner) and D240 (public.app_config) run before it.
 --
--- 1. app_config_history: every setting as it was before each change, so «رجّع اللي قبل» works from any device, for
---    changes from the panel, the names page or the assistant. Only the owner reads it; nobody writes it by hand.
+-- 1. app_config_history: every setting as it was before each change, from the panel, the names page or the
+--    assistant, so an older value can be brought back. The pages do not read it yet: their «رجّع اللي قبل» is the last
+--    publishing only. Only the owner reads it; nobody writes it by hand.
 -- 2. assistant_days: how many turns the panel's assistant took each day and how many tokens they used. Only the edge
 --    function reads and writes it (service role). No words of any conversation are kept.
 

@@ -89,9 +89,9 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
   again whenever the app's words, adhkar, reciters, widgets, colours or names change. `names/f/` are the app's own share fonts (OFL) as woff2.
 - Checks: `node --test docs/backend/panel-tools/*.test.mjs`.
 
-### Turning the assistant on (the owner's yes first; none of this is done yet)
+### Turning the assistant on (1 and 3 done 2026-12-28 with the owner's yes; 2 is the owner's own step)
 
-1. Run `docs/backend/2026-12-28-panel-assistant-D267.sql` in the Supabase project «waqar».
+1. `docs/backend/2026-12-28-panel-assistant-D267.sql` in the Supabase project «waqar» (migration `d267_panel_assistant`).
 2. Claude Console: a new API key in a workspace with a monthly spend limit. Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY`
    and `ASSISTANT_MODEL` (the owner adds both; never in a chat or in this repository).
 3. Deploy `docs/backend/functions/panel-assistant` (it checks the caller itself with `is_waqar_owner()`).

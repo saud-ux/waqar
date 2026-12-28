@@ -14,8 +14,8 @@ Build it locally (never on GitHub, per the owner), try each item, then strike it
 | 91d9170 | D260 (phase 2) | All 21 widgets take the look saved in the editor; «قريبًا» is gone; the qibla widget |
 | 466e56e | D264 | «سمك الإطار» slider under «الزوايا» (0 to 6) replaces «إطار رفيع»; the line shows on every widget |
 | f7c7604 | D265 | Every app text in simple فصحى (149 strings); the English words file follows |
-| (not pushed) | D266 | «أسماء الله الحسنى»: the square on Home, the name page (strip, date, verse, reminder and its tap), all names with search, the share card with each choice, light/dark/olive, a small iPhone; the app grew by about 20 MB of photos |
-| (not pushed) | D267 | The panel's `look`, `defaults`, `numbers`, `lists` and `names_of_allah` on the iPhone: about 50 screens' files changed by one pattern (corners and text sizes through `WaqarLook`), small parts hidden, page text sizes (`waqarPage`), the announcement's picture and days, one-day reminders, new `opens`. Only the files with no screen in them were type-checked (Linux, stand-ins for Apple's modules); the screens were only parsed. Build first, then look at Home, «المزيد», the mushaf, a page at `text` 1.3 and `corners` 0 and 2, and `PanelD267Tests` |
+| `57a4d44` | D266 | «أسماء الله الحسنى»: the square on Home, the name page (strip, date, verse, reminder and its tap), all names with search, the share card with each choice, light/dark/olive, a small iPhone; the app grew by about 20 MB of photos |
+| `8e555b2` | D267 | The panel's `look`, `defaults`, `numbers`, `lists` and `names_of_allah` on the iPhone: about 50 screens' files changed by one pattern (corners and text sizes through `WaqarLook`), small parts hidden, page text sizes (`waqarPage`), the announcement's picture and days, one-day reminders, new `opens`. Only the files with no screen in them were type-checked (Linux, stand-ins for Apple's modules); the screens were only parsed. Build first, then look at Home, «المزيد», the mushaf, a page at `text` 1.3 and `corners` 0 and 2, and `PanelD267Tests` |
 
 Known limits to check rather than report as bugs:
 - The qibla widget points north-up.
