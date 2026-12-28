@@ -27,7 +27,9 @@ widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 # in their own file; the seventeen earlier kinds are untouched.
 # D238 (2026-12-22): three NEW kinds (prayer list, adhkar counter, listening); one more shared configuration.
 # D241 (2026-12-23): two NEW prayer kinds (tidy, countdown) with the shared configuration; D243: «من وقار» (own file).
-check(widgets.count('{ waqarWidgetConfiguration(.')==20 and widgets.count('Widget()\n')==25,'expected 20 widget configs plus the two Lock Screen adhkar widgets, the three D238 kinds and «من وقار»')
+check(widgets.count('{ waqarWidgetConfiguration(.')==20 and widgets.count('Widget()\n')==26,'expected 20 widget configs plus the two Lock Screen adhkar widgets, the three D238 kinds «من وقار» and «اسم اليوم»')
+# D268: «اسم اليوم» stays out of Release builds until the names are reviewed.
+check('#if WAQAR_NAMES_WIDGET\n        NameOfDayWidget()\n        #endif' in widgets,'the name of the day must stay behind WAQAR_NAMES_WIDGET')
 lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
 check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
 check('if #available(iOS 18.0, *) {\n            WaqarAdhkarControl()' in widgets,'the adhkar control must stay behind iOS 18 availability')

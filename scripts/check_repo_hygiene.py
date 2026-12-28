@@ -32,7 +32,8 @@ SECRET_PATTERNS = [re.compile(p) for p in (
     '-----BEGIN ' + r'(?:EC |RSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----',
     'gh' + r'[pousr]_[A-Za-z0-9]{30,}',
     'github' + r'_pat_[A-Za-z0-9_]{40,}',
-    'AK' + r'IA[0-9A-Z]{16}',
+    # Not in the middle of a long base64 run: a font embedded in a page has these letters by chance (2026-12-28).
+    r'(?<![A-Za-z0-9+/]{20})' + 'AK' + r'IA[0-9A-Z]{16}(?![0-9A-Z])',
     r'(?i)(?:p12|certificate|keychain)_?password\s*[:=]\s*["\'][^"\'\s]{6,}',
 )]
 PLACEHOLDERS = ('com.example', "DEVELOPMENT_TEAM: ''")
