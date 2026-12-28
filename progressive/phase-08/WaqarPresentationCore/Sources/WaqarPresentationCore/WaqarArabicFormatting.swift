@@ -91,6 +91,11 @@ public enum WaqarArabic {
     private static let hijriMonths = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
                                       "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"]
 
+    /// The Hijri month's name in the language on screen (1…12).
+    public static func hijriMonthName(_ month: Int) -> String {
+        hijriMonths.indices.contains(month - 1) ? tr(hijriMonths[month - 1]) : ""
+    }
+
     /// The Hijri month's name in another language; nil in Arabic, which keeps the system's own.
     public static func hijriMonth(_ month: Int) -> String? {
         guard !WaqarWords.isArabic, hijriMonths.indices.contains(month - 1) else { return nil }

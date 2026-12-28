@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.share
 
+import android.graphics.Bitmap
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,6 +60,15 @@ internal fun Prefs.remember(card: ShareCard, text: String? = null) {
 @Composable
 internal fun ShareDock(card: ShareCard, page: SharePage, modifier: Modifier, onNotice: (String) -> Unit) {
     val context = LocalContext.current
+    ShareDock(modifier, onNotice, { CardArt.picture(context, card, page.shift) }) {
+        context.waqar.prefs.remember(card, card.item.text.takeIf { card.item == page.extra })
+    }
+}
+
+/** The same buttons for another [picture] of 1080 x 1920 (D266); [onUsed] runs once it has been drawn. */
+@Composable
+internal fun ShareDock(modifier: Modifier, onNotice: (String) -> Unit, picture: suspend () -> Bitmap, onUsed: () -> Unit = {}) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     val failed = tr("لم تُحفظ، حاول مرة أخرى")
@@ -68,11 +78,10 @@ internal fun ShareDock(card: ShareCard, page: SharePage, modifier: Modifier, onN
     fun use(then: suspend (ByteArray) -> Unit) {
         if (busy) return
         busy = true
-        val text = card.item.text.takeIf { card.item == page.extra }
         scope.launch {
             try {
-                val jpeg = runCatching { ShareTargets.jpeg(CardArt.picture(context, card, page.shift)) }.getOrNull()
-                if (jpeg == null) onNotice(failed) else { context.waqar.prefs.remember(card, text); then(jpeg) }
+                val jpeg = runCatching { ShareTargets.jpeg(picture()) }.getOrNull()
+                if (jpeg == null) onNotice(failed) else { onUsed(); then(jpeg) }
             } finally { busy = false }
         }
     }

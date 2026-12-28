@@ -91,6 +91,8 @@ class MainActivity : ComponentActivity() {
             ACTION_EDIT_WIDGET -> intent.getStringExtra(WIDGET)?.takeIf { WidgetCatalog.of(it) != null }?.let {
                 router.open(WaqarTab.MORE, Screen.Widgets, Screen.WidgetEditor(it))
             }
+            // D266: the name's daily reminder.
+            ACTION_OPEN_NAME -> if (waqar.library.names != null) router.open(WaqarTab.HOME, Screen.NameDay()) else router.open(WaqarTab.HOME)
             else -> intent.dataString?.let(DeepLink::parse)?.let { router.open(it, waqar.session.readingPosition) }
         }
     }
@@ -100,6 +102,7 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SHARE_FRIDAY = "com.saudux.waqar.SHARE_FRIDAY"
         const val ACTION_OPEN_KAHF = "com.saudux.waqar.OPEN_KAHF"
         const val ACTION_MY_FEEDBACK = "com.saudux.waqar.MY_FEEDBACK"
+        const val ACTION_OPEN_NAME = "com.saudux.waqar.OPEN_NAME"
         const val ACTION_OPEN_HOME = "com.saudux.waqar.OPEN_HOME"
         const val ACTION_EDIT_WIDGET = "com.saudux.waqar.EDIT_WIDGET"
         /** The widget's id in «الويدجت» (`WidgetCatalog`). */

@@ -33,9 +33,10 @@ final class WaqarNotificationResponder: NSObject, UNUserNotificationCenterDelega
                                             didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
+        let isName = response.notification.request.identifier == WaqarNameReminder.identifier
         let replyNote = WaqarFeedbackPush.reference(in: response.notification.request.content.userInfo)
         Task { @MainActor in
-            self.handle(action, replyNote: replyNote)
+            if isName, action == UNNotificationDefaultActionIdentifier { self.router?.openName() } else { self.handle(action, replyNote: replyNote) }
             completionHandler()
         }
     }

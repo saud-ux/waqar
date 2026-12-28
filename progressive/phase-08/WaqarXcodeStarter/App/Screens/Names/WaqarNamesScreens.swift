@@ -1,0 +1,505 @@
+import SwiftUI
+import UIKit
+import WaqarPresentationCore
+import WaqarQuranCore
+import WaqarWords
+
+/// The colours of the names' pages (D266): always dark, over the name's own photo, whatever the app's look.
+private enum N {
+    static let cream = Color(hex: 0xFFF9EC)
+    static let soft = Color(hex: 0xDFE0D6)
+    static let sand = Color(hex: 0xE4D4BD)
+    static let forest = Color(hex: 0x183F29)
+    static let green = Color(hex: 0x3F7D64)
+    static let glass = Color(hex: 0xFFF9EC).opacity(0.09)
+    static let edge = Color(hex: 0xFFF9EC).opacity(0.16)
+
+    /// A name in Aref Ruqaa.
+    static func name(_ size: CGFloat) -> Font { WaqarShareFont.arefRuqaa.font(size: size) }
+}
+
+/// The whole photo at the page's width, never enlarged, under a light veil; its end melts into the page's colour,
+/// which is taken from it.
+struct WaqarNamePhoto: View {
+    let name: WaqarNamesOfAllah.Name
+    let width: CGFloat
+    @State private var image: UIImage?
+
+    var body: some View {
+        let page = Color(hex: name.tintRGB)
+        let height = width / WaqarNames.photoShape
+        ZStack {
+            page
+            if let shown = image ?? WaqarNames.cachedPhoto(name) {
+                Image(uiImage: shown)
+                    .resizable()
+                    .frame(width: width, height: height)
+            }
+            Color(hex: 0x08120E).opacity(name.veil)
+            LinearGradient(stops: [.init(color: page.opacity(0), location: 0.45), .init(color: page, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+        }
+        .frame(width: width, height: height)
+        .accessibilityHidden(true)
+        .task(id: name.id) { image = await WaqarNames.photo(name) }
+    }
+}
+
+/// «اسم اليوم» on Home: a square beside the adhkar and the khatma.
+struct WaqarNameTile: View {
+    let name: WaqarNamesOfAllah.Name
+    let open: () -> Void
+    @State private var image: UIImage?
+
+    var body: some View {
+        Button(action: open) {
+            ZStack {
+                VStack(spacing: 2) {
+                    Text(name.name)
+                        .font(N.name(44))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.55)
+                    if let meaning = name.meaning {
+                        Text(meaning)
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineSpacing(3)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, name.meaning == nil ? 0 : 14)
+                Text(tr("اسم اليوم"))
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(14)
+            }
+            .foregroundStyle(N.cream)
+            .frame(maxWidth: .infinity, minHeight: 192, maxHeight: .infinity)
+            .background { picture }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .shadow(color: WaqarHorizonPalette.shadow.opacity(0.10), radius: 8, y: 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.name")
+        .task(id: name.id) { image = await WaqarNames.photo(name) }
+    }
+
+    private var picture: some View {
+        Color(hex: name.tintRGB)
+            .overlay {
+                if let shown = image ?? WaqarNames.cachedPhoto(name) {
+                    Image(uiImage: shown).resizable().scaledToFill()
+                }
+            }
+            .overlay {
+                LinearGradient(colors: [Color(hex: 0x081410).opacity(0.22), Color(hex: 0x081410).opacity(0.64)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+    }
+}
+
+/// One name's page: its photo, the name, when it is the name of the day, its verse and its tafsir. With `only` it was
+/// opened from the list; without it, it starts at today's name with the strip of all of them on top.
+struct WaqarNameScreen: View {
+    let names: WaqarNamesOfAllah
+    let only: WaqarNamesOfAllah.Name?
+    @EnvironmentObject private var session: WaqarSession
+    @EnvironmentObject private var library: WaqarQuranLibrary
+    @EnvironmentObject private var router: WaqarRouter
+    @ObservedObject private var reminder = WaqarNameReminder.shared
+    @State private var picked: WaqarNamesOfAllah.Name?
+    @State private var verseIndex = 0
+    @State private var showAll = false
+    @State private var showShare = false
+
+    private var zone: TimeZone { session.currentTimeZone }
+    private var name: WaqarNamesOfAllah.Name { picked ?? only ?? names.ofDay(session.clock, timeZone: zone) }
+    private var verse: WaqarNamesOfAllah.Verse? {
+        name.verses.indices.contains(verseIndex) ? name.verses[verseIndex] : name.verses.first
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            let width = geo.size.width
+            // The verse starts where the photo ends.
+            let hero = max(190, width / WaqarNames.photoShape - 33 - top - (only == nil ? 94 : 34))
+            ScrollView {
+                ZStack(alignment: .top) {
+                    WaqarNamePhoto(name: name, width: width)
+                        .id(name.id)
+                        .transition(.opacity)
+                    VStack(spacing: 0) {
+                        if only == nil { strip }
+                        dayLine
+                        title(height: hero)
+                        texts
+                    }
+                    .padding(.top, top + 4)
+                    .padding(.bottom, geo.safeAreaInsets.bottom + 28)
+                }
+                .frame(width: width)
+            }
+            .ignoresSafeArea()
+        }
+        .foregroundStyle(N.cream)
+        .background(Color(hex: name.tintRGB).ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showShare = true } label: {
+                    Image(systemName: "square.and.arrow.up").foregroundStyle(N.cream)
+                }
+                .accessibilityLabel(tr("مشاركة"))
+                .accessibilityIdentifier("names.share")
+            }
+        }
+        .navigationDestination(isPresented: $showAll) { WaqarAllNamesScreen(names: names) }
+        .navigationDestination(isPresented: $showShare) {
+            WaqarNameShareScreen(names: names, name: name, verseIndex: verseIndex)
+        }
+        .accessibilityIdentifier("names.day")
+    }
+
+    private func choose(_ new: WaqarNamesOfAllah.Name) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            picked = new
+            verseIndex = 0
+        }
+    }
+
+    /// «الكل», then every name from today's on; the chosen one comes to the middle.
+    private var strip: some View {
+        ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 8) {
+                    Button { showAll = true } label: {
+                        Label(tr("الكل"), systemImage: "square.grid.2x2.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(N.forest)
+                            .padding(.horizontal, 14)
+                            .frame(height: 44)
+                            .background(N.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("names.all")
+                    ForEach(names.fromToday(session.clock, timeZone: zone)) { entry in
+                        let on = entry.id == name.id
+                        Button { choose(entry) } label: {
+                            Text(entry.name)
+                                .font(N.name(19))
+                                .lineLimit(1)
+                                .padding(.horizontal, 13)
+                                .frame(height: 44)
+                                .background(N.cream.opacity(on ? 0.22 : 0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .strokeBorder(on ? N.cream : N.cream.opacity(0.2), lineWidth: 1)
+                                }
+                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .id(entry.id)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .frame(height: 46)
+            .onChange(of: name.id) { _, id in
+                withAnimation(.easeInOut(duration: 0.25)) { reader.scrollTo(id, anchor: .center) }
+            }
+        }
+    }
+
+    private var dayLine: some View {
+        Label(names.dayText(name, from: session.clock, timeZone: zone), systemImage: "calendar")
+            .font(.system(size: 13, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.top, only == nil ? 14 : 6)
+    }
+
+    private func title(height: CGFloat) -> some View {
+        VStack(spacing: 4) {
+            Text(name.name)
+                .font(N.name(72))
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
+                .padding(.top, 20)
+                .accessibilityAddTraits(.isHeader)
+            if let meaning = name.meaning {
+                Text(meaning)
+                    .font(.headline)
+                    .lineSpacing(5)
+                    .multilineTextAlignment(.center)
+                    .arabicContent()
+                Text(meaningSource)
+                    .font(.footnote)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, minHeight: height)
+    }
+
+    private func place(_ surah: Int, _ ayah: Int) -> String { tr("سورة {}، الآية {}", library.surahShortName(surah), ayah) }
+
+    private var meaningSource: String {
+        guard let surah = name.meaningSurah, let ayah = name.meaningAyah else { return names.tafsirName }
+        return names.tafsirName + tr("، ") + place(surah, ayah)
+    }
+
+    // MARK: - The verse, its tafsir and the reminder
+
+    private var texts: some View {
+        VStack(spacing: 12) {
+            if name.verses.count > 1 { verses }
+            if let verse { verseCard(verse) } else { sunnahCard }
+            if only == nil { reminderCard }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var verses: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text(tr("في القرآن"))
+                    .font(.headline.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Text(tr("ورد في {}", name.verses.count == 2 ? tr("آيتين") : WaqarArabic.ayahs(name.verses.count)))
+                    .font(.footnote)
+            }
+            .padding(.horizontal, 4)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(name.verses.enumerated()), id: \.offset) { index, entry in
+                        let on = entry == verse
+                        Button { verseIndex = index } label: {
+                            Text(library.surahShortName(entry.surah))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(on ? N.forest : N.cream)
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 44)
+                                .background(on ? N.cream : N.glass, in: Capsule())
+                                .overlay { Capsule().strokeBorder(on ? N.cream : N.edge, lineWidth: 1) }
+                                .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
+        }
+    }
+
+    private func verseCard(_ entry: WaqarNamesOfAllah.Verse) -> some View {
+        let words = library.verse(WaqarVerseKey(surah: entry.surah, ayah: entry.ayah))
+        return VStack(alignment: .leading, spacing: 0) {
+            if let words {
+                Text(WaqarQuranLibrary.displayText(words.uthmaniText)).arabicContent()
+                    .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
+                    .lineSpacing(9)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(place(entry.surah, entry.ayah))
+                    .font(.footnote)
+                    .foregroundStyle(N.soft)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
+                Rectangle().fill(N.cream.opacity(0.18)).frame(height: 1).padding(.vertical, 14)
+            }
+            Text(tr("الشرح"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(N.sand)
+                .accessibilityAddTraits(.isHeader)
+            Text(entry.tafsir)
+                .font(.subheadline)
+                .lineSpacing(7)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .arabicContent()
+                .padding(.top, 6)
+            HStack {
+                Text(names.tafsirName)
+                    .font(.footnote)
+                    .foregroundStyle(N.soft)
+                Spacer(minLength: 8)
+                if let words {
+                    Button { router.openQuran(.reader(page: words.page, focus: words.key)) } label: {
+                        Label(tr("اقرأ في المصحف"), systemImage: "book")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(N.forest)
+                            .lineLimit(1)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(N.cream, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("names.read")
+                }
+            }
+            .padding(.top, 14)
+        }
+        .modifier(WaqarNameGlass())
+    }
+
+    private var sunnahCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(tr("الدليل من السنة"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(N.sand)
+                .accessibilityAddTraits(.isHeader)
+            Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."))
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .modifier(WaqarNameGlass())
+    }
+
+    private var reminderCard: some View {
+        let on = reminder.isOn && session.notificationAuthorization.allowsScheduling
+        return Toggle(isOn: Binding(get: { on }, set: { turnReminder($0) })) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tr("ذكّرني باسم اليوم"))
+                    .font(.subheadline.weight(.semibold))
+                Text(on ? tr("كل يوم {}", "\(WaqarNameReminder.hour):00 " + WaqarArabic.half(hour: WaqarNameReminder.hour)) : tr("التذكير متوقف"))
+                    .font(.footnote)
+                    .foregroundStyle(N.soft)
+            }
+        }
+        .tint(N.green)
+        .modifier(WaqarNameGlass())
+        .accessibilityIdentifier("names.reminder")
+    }
+
+    /// Asks for the phone's permission the first time; once it was refused, only the phone's Settings can give it.
+    private func turnReminder(_ on: Bool) {
+        Task {
+            if on {
+                await session.requestNotificationPermission()
+                guard session.notificationAuthorization.allowsScheduling else {
+                    openPhoneSettings()
+                    return
+                }
+            }
+            await reminder.set(on)
+        }
+    }
+
+    private func openPhoneSettings() {
+        guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
+        UIApplication.shared.open(url)
+    }
+}
+
+private struct WaqarNameGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(N.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+    }
+}
+
+/// Every name, three in a row, over today's photo.
+struct WaqarAllNamesScreen: View {
+    let names: WaqarNamesOfAllah
+    @EnvironmentObject private var session: WaqarSession
+    @State private var query = ""
+    @State private var opened: WaqarNamesOfAllah.Name?
+
+    var body: some View {
+        let today = names.ofDay(session.clock, timeZone: session.currentTimeZone)
+        let found = names.search(query)
+        GeometryReader { geo in
+            ScrollView {
+                ZStack(alignment: .top) {
+                    WaqarNamePhoto(name: today, width: geo.size.width)
+                    VStack(spacing: 10) {
+                        VStack(spacing: 2) {
+                            Text(verbatim: "أسماء الله الحسنى")
+                                .font(N.name(38))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .accessibilityAddTraits(.isHeader)
+                            Text(tr("اضغط على الاسم لقراءة آيته وشرحها"))
+                                .font(.footnote.weight(.semibold))
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(.bottom, 6)
+                        search
+                        if found.isEmpty {
+                            Text(tr("لا يوجد اسم بهذا البحث"))
+                                .font(.body)
+                                .padding(.vertical, 40)
+                        }
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                            ForEach(found) { entry in cell(entry, isToday: entry.id == today.id) }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, geo.safeAreaInsets.top + 4)
+                    .padding(.bottom, geo.safeAreaInsets.bottom + 28)
+                }
+                .frame(width: geo.size.width)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .ignoresSafeArea(.container)
+        }
+        .foregroundStyle(N.cream)
+        .background(Color(hex: today.tintRGB).ignoresSafeArea())
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar(.hidden, for: .tabBar)
+        .navigationDestination(item: $opened) { WaqarNameScreen(names: names, only: $0) }
+    }
+
+    private var search: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(N.soft).accessibilityHidden(true)
+            TextField("", text: $query, prompt: Text(tr("ابحث عن اسم")).foregroundStyle(N.soft))
+                .font(.callout)
+                .autocorrectionDisabled()
+                .accessibilityLabel(tr("ابحث عن اسم"))
+                .accessibilityIdentifier("names.search")
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .background(N.glass, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+    }
+
+    private func cell(_ entry: WaqarNamesOfAllah.Name, isToday: Bool) -> some View {
+        Button { opened = entry } label: {
+            Text(entry.name)
+                .font(N.name(24))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(isToday ? N.forest : N.cream)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 74)
+                .background(isToday ? N.cream : N.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+}

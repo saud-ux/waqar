@@ -34,6 +34,8 @@ class Prefs(context: Context) {
     val adhanSound = string("waqar.adhan.sound", "first")
     /** D243: the panel's reminders switched off on this phone, their ids with a comma between. */
     val customRemindersOff = string("waqar.reminders.customOff", "")
+    /** D266: «ذكّرني باسم اليوم», off until the user turns it on. */
+    val nameReminder = flag("waqar.names.reminder", false)
     /** The alarms set now, so they can all be cancelled. */
     val scheduledIds = string("waqar.notices.scheduled", "")
     val askedForNotifications = flag("waqar.notifications.asked", false)
@@ -88,6 +90,8 @@ class Prefs(context: Context) {
     val shareFont = string("waqar.share.font", "")
     val shareTemplate = string("waqar.share.template", "")
     val recentShares = string("waqar.share.recent", "[]")
+    /** What a name's share card says under the name (D266): a `NameCardText` id. */
+    val nameCardText = string("waqar.names.cardText", "ayah")
     val shareLogo = flag("waqar.share.brandLogo", false)
     val shareName = flag("waqar.share.brandName", false)
     /** The text's size on the card, 0.8 to 1.5 (D224). */

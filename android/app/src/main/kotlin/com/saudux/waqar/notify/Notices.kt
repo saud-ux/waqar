@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
+import com.saudux.waqar.core.NameReminder
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.NoticePlanner
 import com.saudux.waqar.core.PanelCustomReminders
@@ -237,7 +238,7 @@ class NoticeReceiver : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_notice)
             .setContentTitle(intent.getStringExtra(TITLE)).setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setContentIntent(open(context, id, null)).setAutoCancel(true)
+            .setContentIntent(open(context, id, if (custom && PanelCustomReminders.reminderId(id) == NameReminder.ID) MainActivity.ACTION_OPEN_NAME else null)).setAutoCancel(true)
             .setWhen(intent.getLongExtra(TIME, 0)).setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -258,6 +259,7 @@ class NoticeReceiver : BroadcastReceiver() {
     /** D243: removed or turned off on the panel, or switched off on this phone, while Android held the alarm. */
     private fun customStillOn(context: Context, id: String): Boolean {
         val reminder = PanelCustomReminders.reminderId(id) ?: return false
+        if (reminder == NameReminder.ID) return context.waqar.prefs.nameReminder.value && context.waqar.library.names != null
         if (reminder in context.waqar.prefs.customRemindersOff.value.split(',')) return false
         return PanelSettings.customReminders.any { it.id == reminder && it.active }
     }

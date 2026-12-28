@@ -4,6 +4,16 @@
   "rule": "Each gate is independent. A passing importer or compiled build never implies rights, human review or release readiness. No license or review is recorded here unless evidence exists.",
   "sources": [
     {
+      "id": "names_of_allah_d266",
+      "content_type": "names_tafsir_photos",
+      "provider": "Names: list prepared for review after the method of Sheikh Ibn Uthaymeen's «القواعد المثلى», not yet compared with the book. Tafsir: التفسير الميسر. Photos: Pexels and the app's own river background.",
+      "source_url": "https://api.alquran.cloud/v1/ayah/{surah}:{ayah}/ar.muyassar",
+      "license_evidence": "Photos: Pexels license, photo numbers in waqar_names.json. Tafsir: no written permission found.",
+      "rights_decision": "Hidden in store builds until the scholar's review and the tafsir's rights are settled (D266).",
+      "gates": {"source_verified": "tafsir_only", "content_integrity_verified": "verses_matched_to_bundled_mushaf", "rights_verified": false, "human_review_approved": false, "ready_for_release": false},
+      "evidence": ["docs/DECISIONS.md"]
+    },
+    {
       "id": "quran_text_hafs_kfgqpc_v15",
       "content_type": "quran_text",
       "provider": "King Fahd Glorious Quran Printing Complex (مجمع الملك فهد لطباعة المصحف الشريف)",

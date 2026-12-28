@@ -121,7 +121,7 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
                 // The Umrah page and the share cards (D224) have the whole screen, as on the iPhone.
                 when (router.stack(router.tab).lastOrNull()) {
                     Screen.Umrah -> Spacer(Modifier.navigationBarsPadding())
-                    is Screen.Share -> {}
+                    is Screen.Share, is Screen.NameDay, Screen.AllNames, is Screen.NameShare -> {}
                     else -> BottomBar(router)
                 }
             },

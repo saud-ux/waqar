@@ -63,6 +63,8 @@ internal object HomeColors {
     val muted @Composable @ReadOnlyComposable get() = adaptive(0x766E63, 0xC2B8A8)
     val forest @Composable @ReadOnlyComposable get() = panelToken(PanelColors.ACCENT, 0x254D32, 0x9FC2A3, lightOnly = true)
     val forestDeep = hex(0x183F29)
+    /** The top of «آية اليوم»: green in the dark looks too, so its cream words stay readable (D266). */
+    val verseTop @Composable @ReadOnlyComposable get() = if (LocalLook.current.isDark) hex(0x2B5A3C) else forest
     val gold = hex(0xCEAA62)
     val verseIvory = hex(0xF8F0DF)
     /** D190: cream over the photo by day, evening blue (or olive) with cream text in the dark looks. */

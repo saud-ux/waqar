@@ -24,6 +24,8 @@ struct HomeScreen: View {
     @State private var showCityPicker = false
     @State private var showNotifications = false
     @State private var showPrayerTimes = false
+    /// D266: «اسم اليوم», from its square or its reminder.
+    @State private var showName = false
     @State private var selectedTimeID: String?
     /// True once the page has scrolled under the status bar; only then does the status bar get
     /// its own page-coloured backing. At rest the hero's sky runs up behind the clock.
@@ -129,6 +131,14 @@ struct HomeScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
                 PrayerTimesSettingsView()
+            }
+            .navigationDestination(isPresented: $showName) {
+                if let names = WaqarNames.shown { WaqarNameScreen(names: names, only: nil) }
+            }
+            .onChange(of: router.nameRequest, initial: true) { _, wanted in
+                guard wanted else { return }
+                router.nameRequest = false
+                showName = WaqarNames.shown != nil
             }
             // D243: the screens and pages the owner's cards and announcement open.
             .waqarPanelDestinations()
@@ -1016,8 +1026,20 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder private var dailyProgress: some View {
-        if typeSize.isAccessibilitySize {
+        // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
+        let name = WaqarNames.shown?.ofDay(session.clock, timeZone: timeZone)
+        if let name, !typeSize.isAccessibilitySize {
+            HStack(spacing: 12) {
+                WaqarNameTile(name: name) { showName = true }
+                VStack(spacing: 12) {
+                    adhkarProgressCard
+                    khatmaProgressCard
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else if typeSize.isAccessibilitySize {
             VStack(spacing: 12) {
+                if let name { WaqarNameTile(name: name) { showName = true } }
                 adhkarProgressCard
                 khatmaProgressCard
             }
@@ -1028,6 +1050,9 @@ struct HomeScreen: View {
             }
         }
     }
+
+    /// Taller beside the square of «اسم اليوم», so the two fill its side (D266).
+    private var progressCardHeight: CGFloat { WaqarNames.shown == nil ? 72 : 90 }
 
     private var showsEveningAdhkar: Bool {
         switch session.upcoming?.prayer {
@@ -1074,7 +1099,7 @@ struct HomeScreen: View {
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 72)
+            .frame(maxWidth: .infinity, minHeight: progressCardHeight)
             .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
@@ -1107,7 +1132,7 @@ struct HomeScreen: View {
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 72)
+            .frame(maxWidth: .infinity, minHeight: progressCardHeight)
             .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
@@ -1185,7 +1210,7 @@ struct HomeScreen: View {
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
         .background {
             RoundedRectangle(cornerRadius: 22)
-                .fill(LinearGradient(colors: [C.forest, C.forestDeep],
+                .fill(LinearGradient(colors: [C.verseTop, C.forestDeep],
                                      startPoint: .top, endPoint: .bottom))
                 .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: 22)))
         }
@@ -1293,6 +1318,8 @@ enum WaqarApprovedHomeColors {
     static let muted = Color(light: 0x766E63, dark: 0xC2B8A8)
     static let forest = Color(light: 0x254D32, dark: 0x9FC2A3)
     static let forestDeep = Color(hex: 0x183F29)
+    /// The top of «آية اليوم»: green in the dark looks too, so its cream words stay readable (D266).
+    static let verseTop = Color(light: 0x254D32, dark: 0x2B5A3C)
     static let sageSoft = Color(light: 0xE1E5D5, dark: 0x39463B)
     static let peach = Color(light: 0xEAD2B9, dark: 0x4D3D34)
     static let mist = Color(light: 0xB8D0CB, dark: 0x344945)

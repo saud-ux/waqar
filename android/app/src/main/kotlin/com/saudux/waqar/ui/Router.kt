@@ -46,6 +46,11 @@ sealed interface Screen {
     data object Umrah : Screen
     data object HijriCalendar : Screen
     data class Share(val kind: ShareKind = ShareKind.AYAH, val pinned: ShareItem? = null) : Screen
+    /** D266: today's name with the strip of all of them, or [id] alone when it was opened from the list. */
+    data class NameDay(val id: Int? = null) : Screen
+    data object AllNames : Screen
+    /** D266: the share card of a name with the verse that was on screen. */
+    data class NameShare(val id: Int, val verse: Int = 0) : Screen
     data object MyFeedback : Screen
     data object Sources : Screen
     data class SourceDetail(val id: String) : Screen

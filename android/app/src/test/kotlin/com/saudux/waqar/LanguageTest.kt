@@ -184,6 +184,9 @@ class LanguageTest : Shots() {
             listOfNotNull(c.getOrElseNullable(SemanticsProperties.StateDescription) { null })
     } + node.children.flatMap(::words)
 
+    /** D266: the names stay in their own letters, whatever the language. */
+    private fun isNameOfAllah(text: String) = app.library.names!!.names.any { it.name == text }
+
     /** Verses and adhkar: with their vowel marks, or long and wholly Arabic as a screen reader gets them. */
     private val verse = { text: String ->
         text.count { it in '\u064B'..'\u0652' } * 5 > text.count { it in '\u0621'..'\u064A' } || text.length > 25 && text.none { it in 'a'..'z' } ||
@@ -194,9 +197,9 @@ class LanguageTest : Shots() {
     private fun days() = (0L..2L).map { app.session.prayerDay(date.plusDays(it))!! }
     private fun after(prayer: Prayer, minutes: Long) = days().first().time(prayer).plusSeconds(minutes * 60)
 
-    @Test @Config(qualifiers = TALL) fun home() = english("home", allowed = { it == "وقار" || verse(it) }) { Home(app.session, days()) { after(Prayer.ASR, -40) } }
+    @Test @Config(qualifiers = TALL) fun home() = english("home", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) }) { Home(app.session, days()) { after(Prayer.ASR, -40) } }
     @Test @Config(qualifiers = TALL) fun times() = english("times") { PrayerTimes(app.session, days()) { after(Prayer.ASR, -40) } }
-    @Test fun root() = english("root", allowed = { it == "وقار" || verse(it) }) { WaqarRoot(router) }
+    @Test fun root() = english("root", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) }) { WaqarRoot(router) }
     @Test @Config(qualifiers = TALL) fun more() = english("more", allowed = { "اللغة" in it || it == "العربية" || verse(it) }) { MoreScreen() }
     @Test @Config(qualifiers = TALL) fun moreOlive() = english("more-olive", Look.OLIVE, { "اللغة" in it || it == "العربية" || verse(it) }) { MoreScreen() }
     @Test fun adhkar() = english("adhkar", allowed = verse) { AdhkarScreen() }

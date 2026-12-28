@@ -271,7 +271,7 @@ private fun ColumnScope.Part(visible: Boolean, content: @Composable ColumnScope.
 ) { Column(content = content) }
 
 @Composable
-private fun Notice(message: String?, modifier: Modifier, onEnd: () -> Unit) {
+internal fun Notice(message: String?, modifier: Modifier, onEnd: () -> Unit) {
     LaunchedEffect(message) { if (message != null) { delay(2_200); onEnd() } }
     // The words stay while the capsule fades away.
     var last by remember { mutableStateOf("") }
@@ -640,7 +640,7 @@ private fun TextSize(prefs: Prefs) = Row(Modifier.fillMaxWidth().padding(horizon
 
 /** One thing the card has or not (D120). */
 @Composable
-private fun Choice(title: String, choice: Prefs.Stored<Boolean>, modifier: Modifier, icon: (@Composable () -> Unit)? = null) {
+internal fun Choice(title: String, choice: Prefs.Stored<Boolean>, modifier: Modifier, icon: (@Composable () -> Unit)? = null) {
     val on = choice.value
     Row(
         modifier.clip(RoundedCornerShape(18.dp)).background(Horizon.track).toggleable(on, role = Role.Checkbox) { choice.value = it }

@@ -15,10 +15,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,11 +40,11 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.NorthWest
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,8 +114,8 @@ import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
-import com.saudux.waqar.data.rememberPanelImage
 import com.saudux.waqar.data.WaqarSession
+import com.saudux.waqar.data.rememberPanelImage
 import com.saudux.waqar.ui.FlyingIcon
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
@@ -123,11 +125,12 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
-import com.saudux.waqar.ui.rememberPanelOpener
+import com.saudux.waqar.ui.names.NameTile
 import com.saudux.waqar.ui.quran.MushafInk
 import com.saudux.waqar.ui.quran.MushafLeaf
 import com.saudux.waqar.ui.quran.smallPages
 import com.saudux.waqar.ui.ramadan.RamadanHomeCard
+import com.saudux.waqar.ui.rememberPanelOpener
 import com.saudux.waqar.ui.share.FridayHomeCard
 import com.saudux.waqar.waqar
 import java.time.DayOfWeek
@@ -230,7 +233,16 @@ private fun DaySection(id: String, session: WaqarSession, hour: Int, day: DayOfW
                 Prayer.FAJR -> hour >= 12
                 else -> false
             }
-            if (hasLargeText) {
+            // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
+            val name = LocalContext.current.waqar.library.names?.ofDay(at, session.zone)
+            if (name != null && !hasLargeText) Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
+                NameTile(name, Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
+                    AdhkarCard(session, evening, Modifier.fillMaxWidth().heightIn(min = 90.dp))
+                    KhatmaCard(session, Modifier.fillMaxWidth().heightIn(min = 90.dp))
+                }
+            } else if (hasLargeText) {
+                if (name != null) NameTile(name, Modifier.fillMaxWidth())
                 AdhkarCard(session, evening, Modifier.fillMaxWidth())
                 KhatmaCard(session, Modifier.fillMaxWidth())
             } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -456,7 +468,7 @@ private fun VerseCard(session: WaqarSession, at: Instant, sharing: Boolean = tru
     val ivory = HomeColors.verseIvory
     fun open() { verse?.let { router.openQuran(it.page, it.key) } }
     Box(Modifier.fillMaxWidth().softShadow(card, Horizon.shadow.copy(alpha = 0.12f), 9.dp, 5.dp).clip(card)
-        .background(Brush.verticalGradient(listOf(HomeColors.forest, HomeColors.forestDeep)))) {
+        .background(Brush.verticalGradient(listOf(HomeColors.verseTop, HomeColors.forestDeep)))) {
         Dunes(Modifier.matchParentSize())
         Column(Modifier.heightIn(min = 124.dp).fillMaxWidth().padding(17.dp), Arrangement.spacedBy(9.dp)) {
             Column(

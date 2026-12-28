@@ -1,6 +1,7 @@
 package com.saudux.waqar.data
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.saudux.waqar.core.AdhkarCatalog
@@ -8,6 +9,7 @@ import com.saudux.waqar.core.AudioCatalog
 import com.saudux.waqar.core.AyahTimings
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Meaning
+import com.saudux.waqar.core.NamesOfAllah
 import com.saudux.waqar.core.PrintFontManifest
 import com.saudux.waqar.core.PrintedMushaf
 import com.saudux.waqar.core.QuranDatabase
@@ -29,6 +31,15 @@ class Library(private val context: Context) {
     val adhkar: AdhkarCatalog by lazy { AdhkarCatalog.parse(text("waqar_adhkar_candidates_ar.json")) }
     val audio: AudioCatalog by lazy { AudioCatalog.parse(text("Audio/mp3quran_verified_tracks.json")) }
     val timings: AyahTimings by lazy { AyahTimings.parse(text("Audio/mp3quran_ayah_timings.json")) }
+
+    /**
+     * D266: «أسماء الله الحسنى», or null while it must stay hidden: a build from the store shows it only after the
+     * scholar's review (`reviewed` in the file); test builds show it before, so the owner can try it.
+     */
+    val names: NamesOfAllah? by lazy {
+        val test = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        runCatching { NamesOfAllah.parse(text(NamesOfAllah.ASSET)) }.getOrNull()?.takeIf { it.reviewed || test }
+    }
 
     private val meaningsByLanguage = mutableMapOf<Language, QuranMeanings?>()
 

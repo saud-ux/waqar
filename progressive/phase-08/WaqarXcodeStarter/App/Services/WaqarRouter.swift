@@ -36,6 +36,8 @@ final class WaqarRouter: ObservableObject {
     }
     /// A full prayer timetable in the More navigation stack (not the Home tab).
     @Published var showPrayerTimes = false
+    /// D266: «اسم اليوم», asked for by its daily reminder; Home opens it once and clears it.
+    @Published var nameRequest = false
     /// D184: «ملاحظاتي» in More, opened by a reply notification.
     @Published var showMyFeedback = false
     /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page
@@ -101,6 +103,12 @@ final class WaqarRouter: ObservableObject {
         showPrayerTimes = false
         shareRequest = nil
         showMyFeedback = true
+    }
+
+    /// D266: opens «اسم اليوم» over Home.
+    func openName() {
+        tab = .home
+        nameRequest = true
     }
 
     /// Opens the mushaf at `route` in the Quran tab.

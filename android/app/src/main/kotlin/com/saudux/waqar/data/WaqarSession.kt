@@ -25,6 +25,7 @@ import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.NoticePlanner
 import com.saudux.waqar.core.PlaceResolution
 import com.saudux.waqar.core.PlaceSource
+import com.saudux.waqar.core.NameReminder
 import com.saudux.waqar.core.PanelCustomReminders
 import com.saudux.waqar.core.PlannedCustomNotice
 import com.saudux.waqar.core.PlannedNotice
@@ -521,6 +522,12 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         replan()
     }
 
+    /** D266: «ذكّرني باسم اليوم». */
+    fun setNameReminder(on: Boolean) {
+        prefs.nameReminder.value = on
+        replan()
+    }
+
     /** D242: the panel changed the sounds: the waiting adhan notices take the right sound and channel. */
     fun adhanSoundsChanged() {
         // Before the first load the days are not known yet; opening the app or the next alarm plans with the new list.
@@ -566,7 +573,11 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
 
     /** D243: the panel's own reminders that are on, in the place's zone. */
     fun plannedCustomNotices(): List<PlannedCustomNotice> =
-        if (place?.zone == null) emptyList() else PanelCustomReminders.plan(PanelSettings.customReminders, customRemindersOff, zone, Instant.now())
+        if (place?.zone == null) emptyList() else {
+            // D266: the name's own daily reminder goes with them.
+            val name = NameReminder.reminder.takeIf { prefs.nameReminder.value && library.names != null }
+            PanelCustomReminders.plan(PanelSettings.customReminders + listOfNotNull(name), customRemindersOff, zone, Instant.now())
+        }
 
     /** D128: what the settings will send, soonest first, whether or not Android allows it yet. */
     fun plannedNotices(): List<PlannedNotice> = NoticePlanner.plan(days, reminderPreferences(), notificationsAuthorized = true, now = Instant.now())
