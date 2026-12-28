@@ -82,6 +82,7 @@ FORBIDDEN_STEPS = re.compile(r'xcodebuild\s+archive|-exportArchive|\baltool\b|iT
 UPLOAD_STEPS = re.compile(r'\baltool\b|iTMSTransporter|notarytool|upload-app|upload-testflight|fastlane|\bpilot\b|'
                           r'apple-actions/', re.I)
 SIGNING_WORKFLOW = '.github/workflows/testflight.yml'
+OWNER_IPHONE_WORKFLOW = '.github/workflows/owner-iphone.yml'
 DIAGNOSTIC_WORKFLOW = '.github/workflows/signing-diagnostic.yml'
 UPLOAD_WORKFLOW = '.github/workflows/first-testflight-upload.yml'
 QIBLA_UPLOAD_WORKFLOW = '.github/workflows/qibla-testflight-upload.yml'
@@ -501,6 +502,14 @@ def check_workflows() -> None:
         text = '\n'.join(lines)
         if rel == SIGNING_WORKFLOW:
             check_signing_workflow(rel, text)
+            continue
+        if rel == OWNER_IPHONE_WORKFLOW:
+            check(re.search(r'^on:\s*\n\s+workflow_dispatch:\s*\n\s*\npermissions:\s*\n\s+contents:\s*read\s*$', text, re.M) is not None, f'{rel}: manual dispatch only, read-only token')
+            check(text.count("if: github.ref == 'refs/heads/main'") == 1 and 'environment: testflight' in text, f'{rel}: main only, protected environment')
+            check(set(re.findall(r'secrets\.(\w+)', text)) == {'APPLE_DISTRIBUTION_P12_BASE64', 'APPLE_DISTRIBUTION_P12_PASSWORD', 'OWNER_IPHONE_UDID',
+                  'ASC_KEY_ID', 'ASC_ISSUER_ID', 'ASC_PRIVATE_KEY'}, f'{rel}: only the certificate, the API key and the iPhone')
+            check('DISTRIBUTION: ad-hoc' in text and not UPLOAD_STEPS.search(text), f'{rel}: Ad Hoc, and never uploads to Apple')
+            check('if: always()' in text and 'security delete-keychain' in text and 'rm -rf "$SIGNING_DIR"' in text, f'{rel}: always removes keychain and signing files')
             continue
         if rel == DIAGNOSTIC_WORKFLOW:
             check('workflow_dispatch:' in text and 'pull_request:' not in text and 'push:' not in text,

@@ -13,6 +13,9 @@
 Reads no secret: the .p12 is imported by the workflow before this runs and never touched here.
 Profiles are not secret (they hold no private key). Prints only non-secret fields.
 
+With DISTRIBUTION=ad-hoc (owner-iphone.yml) the profiles and the .ipa are for the owner's own registered iPhone, not the
+App Store: the profiles must list a device, and the build has «اسم اليوم» in its widget list.
+
 Environment: KEYCHAIN, BUILD_NUMBER, TEAM_ID; GITHUB_ENV and GITHUB_STEP_SUMMARY when present.
 """
 from __future__ import annotations
@@ -35,6 +38,8 @@ BUNDLE_IDS = {'app': 'com.saudux.waqar', 'widget': 'com.saudux.waqar.widgets'}
 MARKETING_VERSION = '1.0.5'
 PROFILE_DIRS = (Path.home() / 'Library/MobileDevice/Provisioning Profiles',
                 Path.home() / 'Library/Developer/Xcode/UserData/Provisioning Profiles')
+
+AD_HOC = os.environ.get('DISTRIBUTION') == 'ad-hoc'
 
 failures: list[str] = []
 
@@ -88,7 +93,7 @@ def profiles(signing_dir: Path) -> int:
     uuids = {}
     for kind, bundle_id in BUNDLE_IDS.items():
         path = signing_dir / f'{kind}.mobileprovision'
-        inspected = subprocess.run([sys.executable, str(ROOT / 'scripts/inspect_provisioning_profile.py'), kind, str(path)])
+        inspected = subprocess.run([sys.executable, str(ROOT / 'scripts/inspect_provisioning_profile.py'), kind, str(path)] + (['--ad-hoc'] if AD_HOC else []))
         check(inspected.returncode == 0, f'{kind} profile passes inspect_provisioning_profile.py')
         profile = decode_profile(path)
         uuids[kind] = profile['UUID']
@@ -110,18 +115,18 @@ def profiles(signing_dir: Path) -> int:
         # Each target picks its own profile by bundle ID; Swift package targets resolve to empty.
         'PROVISIONING_PROFILE_SPECIFIER = $(WAQAR_PROFILE_$(PRODUCT_BUNDLE_IDENTIFIER:c99extidentifier))',
         f'CURRENT_PROJECT_VERSION = {build}',
+        *(['SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) WAQAR_NAMES_WIDGET'] if AD_HOC else []),
         '',
     ]), encoding='utf-8')
     with open(signing_dir / 'ExportOptions.plist', 'wb') as out:
         plistlib.dump({
-            'method': 'app-store-connect',
+            'method': 'release-testing' if AD_HOC else 'app-store-connect',
             'destination': 'export',
             'signingStyle': 'manual',
             'teamID': team,
             'signingCertificate': 'Apple Distribution',
             'provisioningProfiles': {BUNDLE_IDS[k]: uuids[k] for k in BUNDLE_IDS},
-            'manageAppVersionAndBuildNumber': False,
-            'uploadSymbols': True,
+            **({} if AD_HOC else {'manageAppVersionAndBuildNumber': False, 'uploadSymbols': True}),
         }, out)
     export_env('APP_PROFILE_UUID', uuids['app'])
     export_env('WIDGET_PROFILE_UUID', uuids['widget'])
@@ -148,7 +153,7 @@ def verify_bundle(kind: str, bundle: Path, build: str) -> dict:
     check(ent.get('application-identifier') == f'{TEAM_ID}.{bundle_id}', f'{kind}: application-identifier {TEAM_ID}.{bundle_id}')
     check(ent.get('com.apple.security.application-groups') == [APP_GROUP], f'{kind}: App Group {APP_GROUP}')
     check(ent.get('get-task-allow') is False, f'{kind}: get-task-allow false (distribution)')
-    check(ent.get('beta-reports-active') is True, f'{kind}: beta-reports-active (App Store / TestFlight)')
+    check((ent.get('beta-reports-active') is True) != AD_HOC, f'{kind}: beta-reports-active only for the App Store and TestFlight')
     if kind == 'app':
         check(ent.get('aps-environment') == 'production', f'{kind}: production Push Notifications (D184)')
         check(ent.get('com.apple.developer.associated-domains') == ['applinks:waqarapp.com'],
@@ -160,6 +165,7 @@ def verify_bundle(kind: str, bundle: Path, build: str) -> dict:
     profile = decode_profile(embedded) if embedded.is_file() else {}
     check(bool(expected_uuid) and profile.get('UUID') == expected_uuid, f'{kind}: embedded profile is {expected_uuid or "(unknown)"}')
     sha1 = os.environ.get('SIGNING_IDENTITY_SHA1', '')
+    check(bool(profile.get('ProvisionedDevices')) == AD_HOC, f'{kind}: a device list only for the owner\'s iPhone')
     check(bool(sha1) and sha1 in cert_sha1s(profile), f'{kind}: embedded profile trusts the signing identity')
     info = plistlib.loads((bundle / 'Info.plist').read_bytes())
     check(info.get('CFBundleIdentifier') == bundle_id, f'{kind}: CFBundleIdentifier {bundle_id}')

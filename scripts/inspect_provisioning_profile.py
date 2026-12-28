@@ -11,7 +11,7 @@ with the App Group; the app's profile carries production Push Notifications for 
 notification (D184), the widget's carries none. Compare the fingerprint with your certificate:
     openssl x509 -inform DER -in distribution.cer -noout -fingerprint -sha1
 
-Usage:  python -X utf8 scripts/inspect_provisioning_profile.py app|widget PATH_TO.mobileprovision
+Usage:  python -X utf8 scripts/inspect_provisioning_profile.py app|widget PATH_TO.mobileprovision [--ad-hoc]
 """
 from __future__ import annotations
 
@@ -43,6 +43,9 @@ def embedded_plist(data: bytes) -> dict:
 
 
 def main() -> int:
+    ad_hoc = '--ad-hoc' in sys.argv
+    if ad_hoc:
+        sys.argv.remove('--ad-hoc')
     if len(sys.argv) != 3 or sys.argv[1] not in EXPECTED:
         print(__doc__)
         return 2
@@ -70,8 +73,11 @@ def main() -> int:
     else:
         check('aps-environment' not in entitlements, 'no Push Notifications entitlement')
     check(entitlements.get('get-task-allow') is False, 'distribution profile (debugging not allowed)')
-    check('ProvisionedDevices' not in profile and not profile.get('ProvisionsAllDevices'),
-          'App Store profile (no device list, not enterprise)')
+    if ad_hoc:
+        check(len(profile.get('ProvisionedDevices', [])) >= 1 and not profile.get('ProvisionsAllDevices'), 'Ad Hoc profile (lists devices, not enterprise)')
+    else:
+        check('ProvisionedDevices' not in profile and not profile.get('ProvisionsAllDevices'),
+              'App Store profile (no device list, not enterprise)')
     check(bool(expires) and expires > now, 'not expired')
     check(len(profile.get('DeveloperCertificates', [])) >= 1, 'trusts at least one certificate')
     print(f'RESULT: {"OK" if not failures else f"{len(failures)} problem(s)"}')
