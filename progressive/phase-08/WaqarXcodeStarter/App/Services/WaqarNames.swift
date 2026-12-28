@@ -16,6 +16,8 @@ final class WaqarNames: ObservableObject {
     @Published private var owners: WaqarNamesOfAllah?
     private var ownersPath: String?
     private var working: String?
+    /// D268: a list arrived after the app opened; the app hands it to the widget.
+    var changed: (() -> Void)?
     private let bundled: WaqarNamesOfAllah?
 
     private init() {
@@ -78,6 +80,8 @@ final class WaqarNames: ObservableObject {
     private func use(_ list: WaqarNamesOfAllah, _ path: String) {
         owners = list
         ownersPath = path
+        // D268: the «اسم اليوم» widget takes the new list.
+        changed?()
         let kept = Self.file(path).lastPathComponent
         for old in (try? FileManager.default.contentsOfDirectory(at: Self.folder, includingPropertiesForKeys: nil)) ?? []
         where old.lastPathComponent != kept {

@@ -99,7 +99,8 @@ class StyledWidgetsTest : Shots() {
     @Test fun aKindWithNothingSavedIsDrawnAsBefore() {
         // Phase 2: all 21 are styled.
         assertEquals(21, styled.size)
-        assertEquals(WidgetKind.entries.size, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
+        // «اسم اليوم» (D268) has the owner's one look, not the editor's.
+        assertEquals(WidgetKind.entries.size - 1, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
         // Another kind's look changes nothing for the others: every one of them, at every size it has, in both looks,
         // is the very picture drawn without the page.
         WidgetLooks.save(app, WidgetCatalog.of("times")!!, WidgetLook(WidgetStyle(bg = "solid")))

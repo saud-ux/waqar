@@ -126,6 +126,10 @@ targets:
     # D243: the control panel's colours and the «من وقار» widget's content, written by the app, read by the widgets.
     - path: App/Shared/WaqarPanelColors.swift
     - path: App/Shared/WaqarPanelWidgetContent.swift
+    # D268: the coming days' names for «اسم اليوم», and the names' own face.
+    - path: App/Shared/WaqarNameWidgetContent.swift
+    - path: App/Resources/ShareFonts/ArefRuqaa-Bold.ttf
+      buildPhase: resources
     # D260: each widget kind's look saved on «الويدجت» (App Group "waqar.widget.styles.v1"), read by the widgets.
     - path: App/Shared/WaqarWidgetStyle.swift
     - path: Widgets/PrivacyInfo.xcprivacy
@@ -146,6 +150,11 @@ targets:
         GENERATE_INFOPLIST_FILE: 'NO'
         CODE_SIGN_ENTITLEMENTS: Widgets/WaqarWidgets.entitlements
         SKIP_INSTALL: 'YES'
+      configs:
+        # D268: «اسم اليوم» is in the widget list of these builds only. After the scholar's review of the names, add the
+        # same line under `Release:`.
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG WAQAR_NAMES_WIDGET
     dependencies:
     - package: WaqarPresentationCore
     - package: WaqarWords

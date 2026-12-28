@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ object Widgets {
         WidgetKind.ADHKAR_COUNT_MEDIUM to AdhkarCountMediumWidget::class, WidgetKind.LISTENING to ListeningWidget::class,
         WidgetKind.LISTENING_SMALL to ListeningSmallWidget::class, WidgetKind.PANEL to FromWaqarWidget::class,
         WidgetKind.PRAYER_TIDY to PrayerTidyWidget::class, WidgetKind.PRAYER_COUNT to PrayerCountWidget::class,
+        WidgetKind.NAME_DAY to NameOfDayWidget::class,
     )
 
     /** A widget that is being removed still has its id for a moment, but nothing else. */
@@ -79,6 +81,21 @@ object Widgets {
     fun restyled(context: Context, kind: WidgetKind) {
         val app = context.applicationContext
         scope.launch { refreshKinds(app, setOf(kind)) }
+    }
+
+    /**
+     * D268: «اسم اليوم» is in the phone's list of widgets only while the names are shown (their review, or the panel).
+     * [mayHide] is for a fresh answer from the panel: taking a widget out of the list also takes it off the Home Screen.
+     */
+    fun nameOfDay(context: Context, mayHide: Boolean) {
+        val shown = context.waqar.library.names != null
+        if (!shown && !mayHide) return
+        val part = ComponentName(context, NameOfDayWidget::class.java)
+        val wanted = if (shown) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        runCatching {
+            if (context.packageManager.getComponentEnabledSetting(part) != wanted) context.packageManager.setComponentEnabledSetting(part, wanted, PackageManager.DONT_KILL_APP)
+        }
+        if (shown) restyled(context, WidgetKind.NAME_DAY)
     }
 
     /** D260: the kinds on the Home Screen now, for «في جوالك». */
@@ -224,3 +241,5 @@ class ListeningSmallWidget : WaqarWidget(WidgetKind.LISTENING_SMALL)
 class FromWaqarWidget : WaqarWidget(WidgetKind.PANEL)
 class PrayerTidyWidget : WaqarWidget(WidgetKind.PRAYER_TIDY)
 class PrayerCountWidget : WaqarWidget(WidgetKind.PRAYER_COUNT)
+/** D268: «اسم اليوم»; off in the manifest, see [Widgets.nameOfDay]. */
+class NameOfDayWidget : WaqarWidget(WidgetKind.NAME_DAY)

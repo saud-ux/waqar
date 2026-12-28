@@ -198,6 +198,23 @@ internal class WidgetPainter(
         return if (bottom == null) y + built.height else y
     }
 
+    inner class Verse(private val built: StaticLayout) {
+        val height get() = built.height.toFloat()
+        fun draw(left: Float, top: Float, color: Int) {
+            built.paint.color = color
+            upright(left, top, built.width.toFloat()) { built.draw(canvas) }
+        }
+    }
+
+    /** D268: a whole verse from the right, in the largest size from [size] down to [least] that fits [height]; null when none does. */
+    fun verse(verse: String, left: Float, right: Float, size: Float, least: Float, height: Float): Verse? {
+        // The mark with the verse's number stays on the line of its last word.
+        val text = verse.trim().let { v -> v.lastIndexOf(' ').takeIf { it > 0 }?.let { v.replaceRange(it, it + 1, "\u00A0") } ?: v }
+        return generateSequence(size) { it - 0.5f }.takeWhile { it >= least }.map { at ->
+            layout(text, paint(at, 0, false, fonts.mushaf).apply { setShadowLayer(2.5f, 0f, 1f, rgb(0, 0.5f)) }, right - left, Align.RIGHT, 1f)
+        }.firstOrNull { it.height <= height }?.let(::Verse)
+    }
+
     /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. D260: [glow] as in [line]. */
     fun sacred(text: String, box: RectF, size: Float, color: Int, glow: Int? = null) {
         fun of(at: Float) = paint(at, color, false, fonts.mushaf).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
@@ -226,12 +243,12 @@ internal class WidgetPainter(
         upright(box.left, box.centerY() - shown.height / 2f, shown.width.toFloat()) { shown.draw(canvas) }
     }
 
-    /** A picture filling [box] from its middle, with round corners. Never mirrored. */
-    fun picture(bitmap: Bitmap, box: RectF, radius: Float) {
+    /** A picture filling [box] from its middle ([focus] is how far down it), with round corners. Never mirrored. */
+    fun picture(bitmap: Bitmap, box: RectF, radius: Float, focus: Float = 0.5f) {
         val side = minOf(bitmap.width / box.width(), bitmap.height / box.height())
         val w = box.width() * side
         val h = box.height() * side
-        val from = android.graphics.Rect(((bitmap.width - w) / 2).toInt(), ((bitmap.height - h) / 2).toInt(), ((bitmap.width + w) / 2).toInt(), ((bitmap.height + h) / 2).toInt())
+        val from = android.graphics.Rect(((bitmap.width - w) / 2).toInt(), ((bitmap.height - h) * focus).toInt(), ((bitmap.width + w) / 2).toInt(), ((bitmap.height - h) * focus + h).toInt())
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(box, radius, radius, Path.Direction.CW) })
         upright(box.left, box.top, box.width()) {

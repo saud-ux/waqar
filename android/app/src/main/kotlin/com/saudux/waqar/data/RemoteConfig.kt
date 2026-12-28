@@ -10,6 +10,7 @@ import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.PanelReader
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.widget.Widgets
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -72,7 +73,7 @@ object RemoteConfig {
         // D243: part B downloads its language files and reciter photos, and draws the widgets again when its keys changed.
         fresh?.let { PanelContentSync.sync(context) }
         // D267: the owner's list of the names, when it changed.
-        fresh?.let { NamesStore.sync(context) }
+        fresh?.let { NamesStore.sync(context); Widgets.nameOfDay(context, mayHide = true) }
         // D243: reminders, prayer offsets, cities, colours and the widget follow the new answer.
         fresh?.let { PanelSettings.applied(context) }
         return changed

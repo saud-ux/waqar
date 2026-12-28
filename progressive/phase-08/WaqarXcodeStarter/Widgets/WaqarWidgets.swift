@@ -112,6 +112,11 @@ struct WaqarWidgetBundle: WidgetBundle {
         WaqarRamadanLiveActivity()
         // D243: one NEW kind, «من وقار» (WaqarPanelWidget.swift), drawn from the control panel.
         PanelWidget()
+        // D268: «اسم اليوم» (WaqarNameWidget.swift). iOS cannot take a kind out of its list while the app runs, so builds have
+        // it only with WAQAR_NAMES_WIDGET (project.yml): set for Release once the scholar has reviewed the names.
+        #if WAQAR_NAMES_WIDGET
+        NameOfDayWidget()
+        #endif
         if #available(iOS 18.0, *) {
             WaqarAdhkarControl()
         }

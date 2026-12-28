@@ -44,6 +44,9 @@ data class NameOfAllah(
     val hadithSource: String? = null,
     val hidden: Boolean = false,
 ) {
+    /** The shortest of its verses, given [length] of each: what a small place such as a widget has room for. */
+    fun shortestVerse(length: (NameVerse) -> Int?): NameVerse? = verses.filter { length(it) != null }.minByOrNull { length(it)!! }
+
     val tintRgb: Long get() = tint.removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16) ?: 0x0D1A15
 }
 

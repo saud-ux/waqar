@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
+import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.TimedAdhkar
 import com.saudux.waqar.core.WidgetAdhkarCount
@@ -326,6 +327,7 @@ class WidgetsTest : Shots() {
         WidgetKind.PRAYER_TIMES, WidgetKind.DAILY_WIRD, WidgetKind.DAILY_VERSE -> listOf(medium)
         WidgetKind.DAILY_SUMMARY, WidgetKind.PRAYER_LIST, WidgetKind.ADHKAR_COUNT, WidgetKind.LISTENING, WidgetKind.PRAYER_TIDY, WidgetKind.PRAYER_COUNT -> listOf(large)
         WidgetKind.ADHKAR_COUNT_MEDIUM -> listOf(medium)
+        WidgetKind.NAME_DAY -> listOf(small, medium, large)
         WidgetKind.DAILY_DUA, WidgetKind.APPROVED_PRAYER, WidgetKind.PANEL -> listOf(small, medium)
         else -> listOf(small)
     }
@@ -348,6 +350,50 @@ class WidgetsTest : Shots() {
             for (kind in listOf(WidgetKind.PRAYER_TIMES, WidgetKind.APPROVED_PRAYER, WidgetKind.DAILY_WIRD)) shoot("$name-${kind.name.lowercase()}-medium", kind, now, medium, dark = true)
             shoot("$name-summary", WidgetKind.DAILY_SUMMARY, now, large)
         }
+    }
+
+    private val monday = LocalDate.of(2026, 12, 28)
+    private fun nameOn(day: LocalDate, size: DpSize, scale: Float = 1f) = drawWidget(app, WidgetKind.NAME_DAY, snapshot, day.atTime(9, 0).atZone(riyadh).toInstant(), size, false, scale)
+
+    /** D268: today's name, tomorrow's after midnight, its shortest verse whole where it can be read, and the page it opens. */
+    @Test fun theNameOfTheDay() {
+        assertEquals("اسم اليوم، اللطيف", nameOn(monday, small).description)
+        val verse = app.library.quran!!.verse(VerseKey(67, 14))!!.uthmani
+        for (size in listOf(medium, large)) assertEquals("اسم اليوم، اللطيف، $verse، الملك 14", nameOn(monday, size).description)
+        assertEquals("اسم اليوم، ${app.library.names!!.ofDay(monday.plusDays(1)).name}", nameOn(monday.plusDays(1), small).description)
+        assertEquals(DeepLink.NameOfDay, WidgetKind.NAME_DAY.link(snapshot, at(9)))
+        for ((name, size) in listOf("small" to small, "medium" to medium, "large" to large)) save(nameOn(monday, size, 3f).bitmap, "build/shots/widgets/name-$name.png")
+    }
+
+    /** Every name in every size, to be looked at together. */
+    @Test fun everyNameOnItsPhoto() {
+        var without = 0
+        for ((label, size, across) in listOf(Triple("small", small, 11), Triple("medium", medium, 6), Triple("large", large, 11))) {
+            val (w, h) = size.width.value.toInt() to size.height.value.toInt()
+            val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((98 + across) / across), android.graphics.Bitmap.Config.ARGB_8888)
+            for (i in 0 until 99) {
+                val picture = nameOn(monday.plusDays(i.toLong()), size)
+                Canvas(sheet).drawBitmap(picture.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)
+                val name = app.library.names!!.ofDay(monday.plusDays(i.toLong()))
+                if (size == medium && name.verses.isNotEmpty() && picture.description.count { it == '،' } < 2) without++
+            }
+            save(sheet, "build/shots/widgets/names-$label.png")
+        }
+        println("NAMES without a verse in the medium size: $without")
+    }
+
+    /** A build from the store has it only once the names are shown, and a cold start never takes it away. */
+    @Test fun theNameWidgetIsListedOnlyWithTheNames() {
+        val part = ComponentName(app, com.saudux.waqar.widget.NameOfDayWidget::class.java)
+        fun listed() = app.packageManager.getComponentEnabledSetting(part) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        Widgets.nameOfDay(app, mayHide = true); assertTrue(listed())
+        val info = app.applicationInfo
+        info.flags = info.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE.inv()
+        try {
+            Widgets.nameOfDay(app, mayHide = false); assertTrue("a start keeps it", listed())
+            Widgets.nameOfDay(app, mayHide = true); assertFalse(listed())
+            assertFalse("and one already placed says no name", "اللطيف" in nameOn(monday, small).description)
+        } finally { info.flags = info.flags or android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE }
     }
 
     /** Launcher grids are rarely the iPhone's sizes. */

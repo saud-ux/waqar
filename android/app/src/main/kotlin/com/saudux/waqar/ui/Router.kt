@@ -139,6 +139,8 @@ class Router {
             is DeepLink.QuranResume -> reading?.let { openQuran(it.page, VerseKey(it.surah, it.ayah)) } ?: open(WaqarTab.QURAN)
             is DeepLink.PrayerTimes -> open(WaqarTab.MORE, Screen.PrayerTimes)
             is DeepLink.DailyDua -> { open(WaqarTab.HOME); dailyDuaDay = link.day }
+            // MainActivity asks for it only while the names are shown.
+            is DeepLink.NameOfDay -> open(WaqarTab.HOME, Screen.NameDay())
             is DeepLink.Adhkar -> { open(WaqarTab.ADHKAR); adhkarSection = link.section }
             is DeepLink.Dhikr -> { open(WaqarTab.ADHKAR); showsDhikrShare = false; adhkarDhikr = link.id }
             is DeepLink.Tab -> open(link.tab)

@@ -42,6 +42,7 @@ import androidx.glance.semantics.semantics
 import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
 import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.WidgetLook
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.data.PanelSettings
@@ -78,7 +79,9 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
     val picture = looks.first()
     // D243: the panel widget may open a web page.
     val web = snapshot?.panelWidget?.link?.takeIf { kind == WidgetKind.PANEL && it.startsWith("https://") && DeepLink.parse(it) == null }
-    val tap = web?.let { actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: open(context, kind.link(snapshot, now))
+    // D268: the names may have been hidden since; Home then.
+    val link = kind.link(snapshot, now).let { if (it == DeepLink.NameOfDay && context.waqar.library.names == null) DeepLink.Tab(WaqarTab.HOME) else it }
+    val tap = web?.let { actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: open(context, link)
     // A styled widget keeps its own corners («الزوايا») and its clear ground, so the launcher does not round it again.
     val root = GlanceModifier.fillMaxSize().let { if (style == null) it.appWidgetBackground() else it }
     Box(root.clickable(tap)) {
@@ -141,7 +144,7 @@ internal fun drawWidget(
     val w = size.width.value.coerceAtLeast(40f)
     val h = size.height.value.coerceAtLeast(40f)
     val wide = kind.isWide(w, h)
-    val base = kind.wide?.takeIf { wide } ?: kind.base
+    val base = kind.wide?.takeIf { wide } ?: kind.large?.takeIf { kind.isLarge(w, h) } ?: kind.base
     val styled = look?.let { WidgetLooks.entry(kind)?.takeIf { entry -> entry.styled }?.let { entry -> entry to it } }
     val radius = when {
         // «الزوايا» is in the iPhone's points, and the sheet is scaled as a whole.
@@ -153,7 +156,7 @@ internal fun drawWidget(
     val painter = WidgetPainter(faces, w, h, base, pixelsPerDp, radius)
     if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
-    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive).draw()
+    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive, if (kind == WidgetKind.NAME_DAY) NameOfDay.of(context, snapshot, now) else null).draw()
 }
 
 /** D243: the panel widget's picture, read once per file and kept small. */

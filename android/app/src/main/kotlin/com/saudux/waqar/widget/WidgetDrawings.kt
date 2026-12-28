@@ -56,7 +56,7 @@ internal fun nearestOccasion(date: java.time.LocalDate): String {
 }
 
 /** The iPhone's Home Screen widgets. [base] is the iPhone's size in points; [wide] is the medium size of a kind that has two. */
-enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: Pair<Float, Float>? = null) {
+enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: Pair<Float, Float>? = null, internal val large: Pair<Float, Float>? = null) {
     NEXT_PRAYER(SMALL), RESUME_QURAN(SMALL), ADHKAR(SMALL), QIBLA(SMALL), PRAYER_TIMES(MEDIUM), DAILY_WIRD(MEDIUM), DAILY_SUMMARY(LARGE),
     DAILY_DUA(SMALL, MEDIUM), PRAYER_RING(SMALL), HIJRI_DATE(SMALL), KHATMA(SMALL), DAILY_VERSE(MEDIUM), APPROVED_PRAYER(SMALL, MEDIUM),
     // D238
@@ -64,9 +64,13 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
     // D243: «من وقار», what the owner writes on the panel
     PANEL(SMALL, MEDIUM),
     // Design 96 «١» and «٤» (owner, 2026-12-23), in the app's own look
-    PRAYER_TIDY(LARGE), PRAYER_COUNT(LARGE);
+    PRAYER_TIDY(LARGE), PRAYER_COUNT(LARGE),
+    // D268: «اسم اليوم», the name of the day over its whole photo, in all three sizes
+    NAME_DAY(SMALL, MEDIUM, LARGE);
 
     internal fun isWide(width: Float, height: Float) = wide != null && width >= height * 1.5f
+
+    internal fun isLarge(width: Float, height: Float) = large != null && !isWide(width, height) && minOf(width, height) >= 240f
 
     /** Where a tap opens. The dua widget points to the very text it shows. */
     fun link(snapshot: WidgetSnapshot?, now: Instant): DeepLink = when (this) {
@@ -78,6 +82,7 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
         LISTENING, LISTENING_SMALL -> DeepLink.Tab(WaqarTab.QURAN)
         DAILY_DUA -> snapshot?.dailyText(now)?.let { DeepLink.DailyDua(it.localDay) } ?: DeepLink.Tab(WaqarTab.HOME)
         NEXT_PRAYER, DAILY_SUMMARY, PRAYER_RING, DAILY_VERSE, HIJRI_DATE -> DeepLink.Tab(WaqarTab.HOME)
+        NAME_DAY -> DeepLink.NameOfDay
         // An https page is opened by the widget itself (HomeWidget); here it is Home.
         PANEL -> snapshot?.panelWidget?.let { DeepLink.parse(it.link) } ?: DeepLink.Tab(WaqarTab.HOME)
     }
@@ -92,6 +97,7 @@ internal class WidgetDrawing(
     private val panelImage: Bitmap? = null,
     /** «زيتوني» in the app: the olive night instead of warm charcoal, where a widget has it. */
     private val olive: Boolean = false,
+    private val name: NameOfDay? = null,
 ) {
     private val next = snapshot?.next(now)
     private val previous = snapshot?.previous(now)
@@ -136,6 +142,7 @@ internal class WidgetDrawing(
             WidgetKind.PANEL -> panel()
             WidgetKind.PRAYER_TIDY -> prayerTidy()
             WidgetKind.PRAYER_COUNT -> prayerCount()
+            WidgetKind.NAME_DAY -> nameOfDay()
         }
         return p.finish()
     }
@@ -676,6 +683,36 @@ internal class WidgetDrawing(
             }
         }
         p.say(title); p.say(body)
+    }
+
+    /**
+     * D268 «الصورة كاملة» (owner, 2026-12-28): the name's photo fills the widget, and the name is at the bottom with its
+     * verse under it. A verse too long to be read here is left out, never cut; the name's page has it.
+     */
+    private fun nameOfDay() {
+        val shown = name ?: return dailyVerse()
+        val large = !wide && p.h > 240
+        p.canvas.drawRect(p.all, p.fill(shown.tint))
+        shown.photo?.let { p.picture(it, p.all, 0f, focus = 0.45f) }
+        val edge = 15f
+        val cream = rgb(0xFFF9EC)
+        var y = p.h - 12f
+        val verse = shown.verse?.takeIf { wide || large }?.let { p.verse(it, edge, p.w - edge, if (large) 21f else 18f, if (large) 15f else 13.5f, if (large) 118f else 50f) }
+        val size = (if (large) 46f else if (wide) 31f else 34f) * shown.size
+        val verseTop = verse?.let { y - 15f - it.height }
+        val nameTop = (verseTop ?: (y + 4)) - size * 1.42f
+        // The dark starts above the words, however many lines they take.
+        val from = nameTop - 52f
+        p.canvas.drawRect(p.all, p.vertical(RectF(0f, from, p.w, p.h), intArrayOf(rgb(0, 0f), rgb(0, 0.46f), rgb(0, 0.68f)), floatArrayOf(0f, 0.45f, 1f)))
+        if (verse != null) {
+            shown.place?.let { p.line(it, edge, p.w - edge, y - 13f, 11.5f, cream.faded(0.85f), shadow = true) }
+            verse.draw(edge, verseTop!!, cream)
+        }
+        p.line(shown.name, edge, p.w - edge, nameTop + size * 0.2f, size, cream, face = shown.face, min = 0.5f, glow = rgb(0, 0.5f))
+        p.line(tr("اسم اليوم"), edge, p.w - edge, nameTop - (if (large) 21f else 19f), 12f, cream, shadow = true)
+        badge(edge, 12f)
+        p.say(tr("اسم اليوم")); p.say(shown.name)
+        if (verse != null) { p.say(shown.verse); p.say(shown.place) }
     }
 
     // Large

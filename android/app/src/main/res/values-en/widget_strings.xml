@@ -45,4 +45,6 @@
     <string name="widget_prayer_tidy_about">The next prayer and how long is left, then the other times in a tidy list, in Waqar\'s look.</string>
     <string name="widget_prayer_count">Countdown to the next prayer</string>
     <string name="widget_prayer_count_about">How long until the next prayer in large digits, and the six times in two columns, in Waqar\'s look.</string>
+    <string name="widget_name_day">Name of the day</string>
+    <string name="widget_name_day_about">One of the names of Allah each day over its photo, with its verse.</string>
 </resources>

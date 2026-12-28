@@ -57,6 +57,7 @@ struct WaqarApp: App {
                 .task {
                     // The daily-Quran reminder names the resume point with the official surah name.
                     let library = quran
+                    WaqarNames.shared.changed = { Task { await WaqarNameWidgetPublisher.publish(library) } }
                     session.surahName = { number in WaqarWords.surah(number) ?? library.surah(number)?.nameArabic }
                     // The Lock Screen names the surah being recited.
                     listening.surahName = { number in WaqarWords.surah(number) ?? library.surah(number)?.nameArabic }
@@ -92,10 +93,13 @@ struct WaqarApp: App {
             }
             // D267: the owner's list of the names of Allah and its pages' choices.
             WaqarNames.shared.follow(panel.config)
+            Task { await WaqarNameWidgetPublisher.publish(quran) }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 session.refreshWhenOpened()
+                // D268: the coming days' names for «اسم اليوم».
+                Task { await WaqarNameWidgetPublisher.publish(quran) }
                 // D240: at most every 15 seconds (D242).
                 Task { await panel.refresh() }
                 live.start()

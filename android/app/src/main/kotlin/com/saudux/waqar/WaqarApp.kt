@@ -12,6 +12,7 @@ import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.notify.NoticeChannel
+import com.saudux.waqar.widget.Widgets
 import com.saudux.waqar.ui.Router
 import com.saudux.waqar.ui.WaqarFonts
 
@@ -38,6 +39,8 @@ class WaqarApp : Application() {
         // D242: the panel's adhan sounds already on the phone, before their channels are made.
         AdhanSounds.load(this)
         NoticeChannel.createAll(this)
+        // D268: «اسم اليوم» in the phone's list of widgets, while the names are shown.
+        Widgets.nameOfDay(this, mayHide = false)
     }
 
     fun choose(language: Language) {

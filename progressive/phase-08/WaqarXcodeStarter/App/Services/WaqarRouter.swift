@@ -138,6 +138,8 @@ final class WaqarRouter: ObservableObject {
             showPrayerTimes = true
         case .dailyDua(let day):
             dailyDuaSelection = WaqarDuaSelection(day: day)
+        case .nameOfDay:
+            nameRequest = true
         case .adhkarSection(let section):
             adhkarSectionRequest = section
         case .dhikr(let id):
