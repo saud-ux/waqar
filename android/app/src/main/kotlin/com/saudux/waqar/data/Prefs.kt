@@ -45,6 +45,8 @@ class Prefs(context: Context) {
     val widgetAdhkarCount = string("waqar.widget.adhkarCount.v1", "")
     /** D260: each widget kind's look from «الويدجت», `WidgetStyles` as JSON; a kind not in it is drawn as before. */
     val widgetStyles = string("waqar.widget.styles.v1", "")
+    /** D269: the last look the person made of each widget, kept while another is shown («شكلي»). */
+    val widgetMine = string("waqar.widget.styles.mine.v1", "")
     /** The next prayer on the lock screen (D235); on until the user turns it off. */
     val lockNotice = flag("waqar.lockNotice.enabled", true, PanelDefaults.Choice.LOCK_NOTICE)
     /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */

@@ -528,6 +528,25 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(try controls("name") { $0.content["photo"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
+    /// D269: a ready look never takes the place of one's own, and each is known again.
+    func testReadyLooksKeepOnesOwn() throws {
+        for card in WaqarWidgetCatalog.cards {
+            for ready in WaqarWidgetReady.allCases { XCTAssertEqual(WaqarWidgetReady.of(ready.record(for: card), in: card), ready, card.id) }
+            XCTAssertNil(WaqarWidgetReady.of(.standard(for: card), in: card), card.id)
+        }
+        try withDefaults { defaults in
+            let times = try card("times")
+            var own = R.standard(for: times)
+            own.style.font = .kufi
+            XCTAssertNil(WaqarWidgetStyles.mine(for: times, in: defaults))
+            XCTAssertTrue(WaqarWidgetStyles.save(own, for: times, to: defaults))
+            XCTAssertTrue(WaqarWidgetStyles.save(WaqarWidgetReady.ivory.record(for: times), for: times, to: defaults))
+            XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times))
+            WaqarWidgetStyles.remove(kind: times.storeKey, from: defaults)
+            XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times), "«شكل وقار» keeps it too")
+        }
+    }
+
     func testNoPhaseTwoWidgetShowsClockOrMarkerControls() {
         for id in ["resume", "khatma", "verse", "wird", "adhkar", "acount", "acountm", "dua", "listen", "listens", "hijri", "qibla", "panel"] {
             guard let card = WaqarWidgetCatalog.card(id) else { return XCTFail(id) }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.saudux.waqar.core.WidgetCatalog
 import com.saudux.waqar.core.WidgetEntry
 import com.saudux.waqar.core.WidgetLook
+import com.saudux.waqar.core.WidgetReady
 import com.saudux.waqar.core.WidgetStyles
 import com.saudux.waqar.waqar
 
@@ -31,10 +32,14 @@ internal object WidgetLooks {
         return saved(context)[entry.id]
     }
 
+    /** D269 «شكلي»: the last look the person made of [entry], also while a ready one is shown. */
+    fun mine(context: Context, entry: WidgetEntry): WidgetLook? = WidgetStyles.parse(context.waqar.prefs.widgetMine.value)[entry.id]
+
     /** Saves at once (the editor has no «حفظ») and draws only that kind's widgets again. */
     fun save(context: Context, entry: WidgetEntry, look: WidgetLook) {
         val prefs = context.waqar.prefs
         prefs.widgetStyles.value = WidgetStyles.with(prefs.widgetStyles.value, entry.id, look)
+        if (WidgetReady.of(entry, look) == null) prefs.widgetMine.value = WidgetStyles.with(prefs.widgetMine.value, entry.id, look)
         kind(entry)?.let { Widgets.restyled(context, it) }
     }
 

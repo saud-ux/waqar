@@ -488,12 +488,65 @@ enum WaqarWidgetRelevance {
 
 // MARK: - Storage
 
+/// D269: the ready looks of the editor, after «شكل وقار» (nothing saved, the widget as WAQAR draws it). The same list and
+/// ids as Android's `WidgetReady`.
+enum WaqarWidgetReady: String, CaseIterable, Identifiable {
+    case sky, green, ivory, night, sand
+
+    var id: String { rawValue }
+    /// The Arabic key of tr().
+    var label: String {
+        switch self {
+        case .sky: return "سماء الوقت"
+        case .green: return "أخضر"
+        case .ivory: return "عاجي"
+        case .night: return "ليلي"
+        case .sand: return "رملي"
+        }
+    }
+
+    private var style: WaqarWidgetStyle {
+        var style = WaqarWidgetStyle.base
+        style.op = 100
+        let ground: String?
+        switch self {
+        case .sky: ground = nil
+        case .green: ground = "#234F40"
+        case .ivory: ground = "#F8F6EF"
+        case .night: ground = "#10161F"
+        case .sand: ground = "#D7C49E"
+        }
+        if let ground {
+            style.bg = .solid
+            style.solid = ground
+        }
+        if self == .ivory || self == .sand { style.acc = "#234F40" }
+        return style
+    }
+
+    /// On `card`, with every part as it starts; «اسم اليوم» without its photo, which would cover the ground.
+    func record(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
+        var record = WaqarWidgetStyleRecord.standard(for: card)
+        record.style = style
+        if card.id == WaqarWidgetCatalog.nameOfDay { record.content["photo"] = false }
+        return record
+    }
+
+    /// The ready look `record` is, or nil when the person made it.
+    static func of(_ record: WaqarWidgetStyleRecord, in card: WaqarWidgetCard) -> WaqarWidgetReady? {
+        let record = record.normalized(for: card)
+        return allCases.first { $0.record(for: card) == record }
+    }
+}
+
 enum WaqarWidgetStyles {
     static let storageKey = "waqar.widget.styles.v1"
+    /// D269: the last look the person made of each widget, kept while another is shown («شكلي»).
+    static let mineKey = "waqar.widget.styles.mine.v1"
 
     /// Every saved kind; a missing key, bad JSON or a bad entry reads as nothing saved.
-    static func load(from defaults: UserDefaults?) -> [String: WaqarWidgetStyleRecord] {
-        guard let data = defaults?.data(forKey: storageKey) else { return [:] }
+    static func load(from defaults: UserDefaults?, key: String = storageKey) -> [String: WaqarWidgetStyleRecord] {
+        guard let data = defaults?.data(forKey: key) else { return [:] }
         return decode(data)
     }
 
@@ -515,7 +568,14 @@ enum WaqarWidgetStyles {
     /// editor shows it, defaults included). True when the stored value changed.
     @discardableResult
     static func save(_ record: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, to defaults: UserDefaults?) -> Bool {
-        set(record.normalized(for: card), for: card.storeKey, in: defaults)
+        if WaqarWidgetReady.of(record, in: card) == nil { _ = set(record.normalized(for: card), for: card.storeKey, in: defaults, key: mineKey) }
+        return set(record.normalized(for: card), for: card.storeKey, in: defaults)
+    }
+
+    /// «شكلي»: the last look the person made of `card`; one saved before D269 is theirs too.
+    static func mine(for card: WaqarWidgetCard, in defaults: UserDefaults?) -> WaqarWidgetStyleRecord? {
+        load(from: defaults, key: mineKey)[card.storeKey]
+            ?? record(for: card.storeKey, in: defaults).flatMap { WaqarWidgetReady.of($0, in: card) == nil ? $0.normalized(for: card) : nil }
     }
 
     /// Forgets the look under `kind` (a card's `storeKey`): its widgets are drawn as they were before the page. True
@@ -523,23 +583,23 @@ enum WaqarWidgetStyles {
     @discardableResult
     static func remove(kind: String, from defaults: UserDefaults?) -> Bool { set(nil, for: kind, in: defaults) }
 
-    private static func set(_ record: WaqarWidgetStyleRecord?, for kind: String, in defaults: UserDefaults?) -> Bool {
+    private static func set(_ record: WaqarWidgetStyleRecord?, for kind: String, in defaults: UserDefaults?, key: String = storageKey) -> Bool {
         guard let defaults else { return false }
-        var all = load(from: defaults)
+        var all = load(from: defaults, key: key)
         let before = all[kind]
         all[kind] = record
         guard all[kind] != before else { return false }
         if all.isEmpty {
-            defaults.removeObject(forKey: storageKey)
+            defaults.removeObject(forKey: key)
         } else if let data = try? JSONEncoder().encode(all) {
-            defaults.set(data, forKey: storageKey)
+            defaults.set(data, forKey: key)
         } else {
             return false
         }
         return true
     }
 
-    /// «استعد الشكل الأصلي»: forgets `card`'s saved look, so its widgets are drawn exactly as before the page, and keeps
+    /// «شكل وقار»: forgets `card`'s saved look, so its widgets are drawn exactly as before the page, and keeps
     /// `current` in `history` so «تراجع» saves it again. True when something was saved (nothing changes otherwise).
     @discardableResult
     static func restoreOriginal(_ current: WaqarWidgetStyleRecord, for card: WaqarWidgetCard, in defaults: UserDefaults?,
@@ -605,8 +665,11 @@ struct WaqarWidgetStyleHistory {
         keep(before, saved: saved)
     }
 
-    /// «استعد الشكل الأصلي» forgot the saved `before`: kept even when it was the defaults, so «تراجع» saves it again.
+    /// «شكل وقار» forgot the saved `before`: kept even when it was the defaults, so «تراجع» saves it again.
     mutating func restored(from before: WaqarWidgetStyleRecord) { keep(before, saved: true) }
+
+    /// A look chosen from the list over `before`.
+    mutating func chosen(over before: WaqarWidgetStyleRecord, saved: Bool) { keep(before, saved: saved) }
 
     private mutating func keep(_ before: WaqarWidgetStyleRecord, saved: Bool) {
         steps.append(before)

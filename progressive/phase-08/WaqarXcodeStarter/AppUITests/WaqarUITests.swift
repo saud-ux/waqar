@@ -499,7 +499,14 @@ final class WaqarUITests: XCTestCase {
         times.tap()
         XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
         XCTAssertTrue(element("widgets.editor.preview").exists)
-        XCTAssertTrue(element("widgets.editor.tab.shape").exists)
+        XCTAssertTrue(element("widgets.editor.look.waqar").isSelected, "an untouched widget is «شكل وقار»")
+        XCTAssertFalse(element("widgets.editor.tab.shape").exists, "the controls wait for «عدّلها بنفسك»")
+        snapshot("71-widgets-editor-looks")
+        element("widgets.editor.look.ivory").tap()
+        XCTAssertTrue(element("widgets.editor.look.ivory").isSelected)
+        element("widgets.editor.look.waqar").tap()
+        XCTAssertTrue(element("widgets.editor.look.waqar").isSelected, "back to WAQAR's own with one tap")
+        customizeWidget()
         snapshot("71-widgets-editor-times")
         element("widgets.editor.tab.content").tap()
         XCTAssertTrue(element("widgets.editor.tile.city").waitForExistence(timeout: 5), "the content tiles")
@@ -511,9 +518,19 @@ final class WaqarUITests: XCTestCase {
         khatma.tap()
         // Phase 2: every widget of the page is changed in its editor, «تقدّم الختمة» too.
         XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
+        customizeWidget()
         element("widgets.editor.tab.content").tap()
         XCTAssertTrue(element("widgets.editor.tile.juz").waitForExistence(timeout: 5), "its content tiles")
         snapshot("73-widgets-editor-khatma")
+    }
+
+    private func customizeWidget() {
+        let button = app.buttons["widgets.editor.customize"]
+        if button.waitForExistence(timeout: 2) {
+            reveal(button)
+            button.tap()
+        }
+        XCTAssertTrue(element("widgets.editor.tab.shape").waitForExistence(timeout: 5))
     }
 
     func testShareCardsShowEachKindWithShareActions() {

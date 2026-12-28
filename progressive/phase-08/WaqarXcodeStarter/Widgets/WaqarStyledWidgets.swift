@@ -166,6 +166,9 @@ struct WaqarStyledBackground: View {
         let ink = WaqarStyledInk(style: style, scheme: scheme)
         let o = Double(style.op) / 100
         ZStack {
+            // iOS puts its own plate, light or dark as the PHONE is, under a ground that can be seen through; the words
+            // follow the app's look. A plate of the same look under every ground keeps them readable, here and in the page.
+            (scheme == .dark ? styledRGB(0x1C1A17) : styledRGB(0xFFFAF3)).opacity(style.bg == .clear ? 0 : 1)
             switch style.bg {
             case .clear:
                 Color.clear

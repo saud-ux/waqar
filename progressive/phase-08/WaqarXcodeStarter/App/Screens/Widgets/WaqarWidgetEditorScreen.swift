@@ -17,6 +17,10 @@ final class WaqarWidgetEditorModel: ObservableObject {
     @Published private(set) var toast: WaqarWidgetToast?
     /// This kind has a saved look (it is drawn styled); false: it is drawn exactly as before the page.
     @Published private(set) var saved = false
+    /// «شكلي»: the last look the person made of this widget (D269).
+    @Published private(set) var mine: WaqarWidgetStyleRecord?
+    /// «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
+    @Published var showsControls = false
     /// A drag or a scrub is going on: the preview follows it without cross-fading, and one step is kept at its end.
     @Published private(set) var isLive = false
     /// When the last drag or scrub ended (a pane swipe right after one is ignored).
@@ -34,6 +38,25 @@ final class WaqarWidgetEditorModel: ObservableObject {
         let stored = WaqarWidgetStyles.record(for: card.storeKey, in: defaults)
         record = stored?.normalized(for: card) ?? .standard(for: card)
         saved = stored != nil
+        mine = WaqarWidgetStyles.mine(for: card, in: defaults)
+        showsControls = stored.map { WaqarWidgetReady.of($0, in: card) == nil } ?? false
+    }
+
+    /// What the phone draws: nil is «شكل وقار», the widget as it was before the page.
+    var drawn: WaqarWidgetStyleRecord? { saved || liveStart != nil ? record : nil }
+    var ready: WaqarWidgetReady? { saved ? WaqarWidgetReady.of(record, in: card) : nil }
+
+    /// A look of the page's list; it is kept even when it equals the controls' starting point.
+    func choose(_ look: WaqarWidgetStyleRecord) {
+        guard liveStart == nil, !saved || look != record else { return }
+        history.chosen(over: record, saved: saved)
+        record = look
+        persist()
+    }
+
+    func customize() {
+        showsControls = true
+        if !saved { choose(mine ?? .standard(for: card)) }
     }
 
     var controls: Set<WaqarWidgetControl> { WaqarWidgetRelevance.controls(card, record) }
@@ -79,10 +102,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         show(tr("تراجعت عن آخر تغيير"))
     }
 
-    /// «استعد الشكل الأصلي» is offered while this widget is drawn with a saved look.
-    var canRestoreOriginal: Bool { saved }
-
-    /// «استعد الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the
+    /// «شكل وقار»: forgets the saved look (the phone draws the widget as before the page), shows the
     /// defaults, and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     func restoreOriginal() {
         guard liveStart == nil else { return }
@@ -117,6 +137,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
     private func persist() {
         if WaqarWidgetStyles.save(record, for: card, to: defaults) { reload(card.kind) }
         saved = WaqarWidgetStyles.record(for: card.storeKey, in: defaults) != nil
+        mine = WaqarWidgetStyles.mine(for: card, in: defaults)
     }
 
     /// Back to a step where nothing was saved: the widget is drawn as before the page again.
@@ -174,12 +195,16 @@ struct WaqarWidgetEditorScreen: View {
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Section {
-                    tabs
-                        .padding(.horizontal, 12)
-                        .padding(.top, 8)
-                        .padding(.bottom, 4)
-                    panes
-                    restoreOriginalButton
+                    looks
+                    if model.showsControls && model.saved {
+                        tabs
+                            .padding(.horizontal, 12)
+                            .padding(.top, 12)
+                            .padding(.bottom, 4)
+                        panes
+                    } else {
+                        customizeButton
+                    }
                 } header: {
                     header
                 }
@@ -190,6 +215,8 @@ struct WaqarWidgetEditorScreen: View {
         .navigationTitle(card.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        // The tab bar would cover the controls.
+        .toolbar(.hidden, for: .tabBar)
         .overlay(alignment: .bottom) {
             toastView.animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.toast)
         }
@@ -209,7 +236,7 @@ struct WaqarWidgetEditorScreen: View {
     private var header: some View {
         VStack(spacing: 4) {
             TimelineView(.everyMinute) { context in
-                WaqarWidgetPreview(card: card, record: model.record,
+                WaqarWidgetPreview(card: card, record: model.drawn,
                                    entry: WaqarWidgetPreviewData.entry(at: context.date), scale: previewScale)
                     .environment(\.waqarStyledTap, tapToHide)
                     .animation(model.isLive || reduceMotion ? nil : .easeInOut(duration: 0.44), value: model.record)
@@ -222,7 +249,7 @@ struct WaqarWidgetEditorScreen: View {
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
             HStack(spacing: 8) {
-                Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
+                Text(model.saved ? tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") : tr("هذا شكل وقار الأصلي.")).font(.caption).foregroundStyle(T.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 undoButton
@@ -344,27 +371,94 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.bottom, 36)
     }
 
-    /// «استعد الشكل الأصلي», under every tab's pane while this widget has a saved look.
-    @ViewBuilder private var restoreOriginalButton: some View {
-        if model.canRestoreOriginal {
-            Button {
-                WaqarWidgetsHaptics.tick()
-                withAnimation(ease) { model.restoreOriginal() }
-            } label: {
-                Text(tr("استعد الشكل الأصلي"))
-                    .font(.system(size: WaqarLook.text(14, .widgets), weight: .semibold))
-                    .foregroundStyle(T.forest)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(WaqarPressStyle(scale: 0.98))
-            .padding(.horizontal, 12)
-            .padding(.bottom, 28)
-            .accessibilityLabel(tr("استعد الشكل الأصلي"))
-            .accessibilityIdentifier("widgets.editor.restoreOriginal")
-            .transition(.opacity)
+    // MARK: - «اختر شكلًا»
+
+    private var lookScale: CGFloat {
+        switch card.size {
+        case .small: return 0.6
+        case .medium: return 0.42
+        case .large: return 0.27
         }
+    }
+
+    /// D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «شكل وقار» first, then the person's own
+    /// and the ready ones, each this widget's real drawing. Every one at once while the controls are closed; over the
+    /// controls, one row to swipe.
+    private var looks: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(tr("اختر شكلًا"))
+                .font(.subheadline.weight(.bold))
+                .padding(.horizontal, 18)
+                .accessibilityAddTraits(.isHeader)
+            if model.showsControls && model.saved {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) { choices }.padding(.horizontal, 12)
+                }
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: card.size.points.width * lookScale + 26), spacing: 8)], spacing: 8) { choices }
+                    .padding(.horizontal, 12)
+            }
+        }
+        .padding(.top, 6)
+    }
+
+    @ViewBuilder private var choices: some View {
+        choice(tr("شكل وقار"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
+        if let mine = model.mine {
+            choice(tr("شكلي"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) {
+                model.choose(mine)
+                model.showsControls = true
+            }
+        }
+        ForEach(WaqarWidgetReady.allCases) { ready in
+            let record = ready.record(for: card)
+            choice(tr(ready.label), id: ready.rawValue, record: record, chosen: model.ready == ready) { model.choose(record) }
+        }
+    }
+
+    private func choice(_ title: String, id: String, record: WaqarWidgetStyleRecord?, chosen: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            WaqarWidgetsHaptics.tick()
+            withAnimation(ease) { action() }
+        } label: {
+            VStack(spacing: 6) {
+                WaqarWidgetPreview(card: card, record: record, entry: WaqarWidgetPreviewData.entry(at: Date()), scale: lookScale)
+                    .allowsHitTesting(false)
+                    .padding(7)
+                    .background(WaqarWidgetBackdrop())
+                    .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
+                Text(title)
+                    .font(.system(size: WaqarLook.text(13, .widgets), weight: .bold))
+                    .foregroundStyle(chosen ? T.onForest : T.ink)
+                    .lineLimit(1)
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity)
+            .background(chosen ? T.forest : T.tile, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+        }
+        .buttonStyle(WaqarPressStyle(scale: 0.98))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : [.isButton])
+        .accessibilityIdentifier("widgets.editor.look.\(id)")
+    }
+
+    private var customizeButton: some View {
+        Button {
+            WaqarWidgetsHaptics.tick()
+            withAnimation(ease) { model.customize() }
+        } label: {
+            Text(tr("عدّلها بنفسك"))
+                .font(.system(size: WaqarLook.text(15, .widgets), weight: .semibold))
+                .foregroundStyle(T.forest)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(T.undo, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
+        }
+        .buttonStyle(WaqarPressStyle(scale: 0.98))
+        .padding(.horizontal, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 28)
+        .accessibilityIdentifier("widgets.editor.customize")
     }
 
     private var cardTransition: AnyTransition {
@@ -377,7 +471,7 @@ struct WaqarWidgetEditorScreen: View {
         let style = model.style
         if shown.contains(.bg) {
             WaqarEditorCard(title: tr("الخلفية"),
-                            note: tr("في الآيفون تأتي الشفافية من الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف». وعندما تختارها، تُطبَّق على خيار «الأجزاء التي داخلها».")) {
+                            note: tr("الشفافية من إعداد الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف».")) {
                 WaqarSlidingSegments(options: WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
                                      identifier: { "widgets.editor.bg.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },

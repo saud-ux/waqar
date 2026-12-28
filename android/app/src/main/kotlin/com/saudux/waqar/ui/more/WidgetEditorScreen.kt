@@ -14,12 +14,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -71,6 +74,7 @@ import com.saudux.waqar.core.WidgetEntry
 import com.saudux.waqar.core.WidgetLook
 import com.saudux.waqar.core.WidgetPart
 import com.saudux.waqar.core.WidgetSize
+import com.saudux.waqar.core.WidgetReady
 import com.saudux.waqar.core.WidgetStyle
 import com.saudux.waqar.core.UndoHistory
 import com.saudux.waqar.core.tr
@@ -115,12 +119,17 @@ fun WidgetEditorScreen(id: String) {
     var canUndo by remember(id) { mutableStateOf(false) }
     var tab by remember(id) { mutableIntStateOf(0) }
     val toast = remember { EditorToast() }
+    // «شكلي»: a look saved before D269 is the person's own too.
+    var mine by remember(id) { mutableStateOf(WidgetLooks.mine(context, entry) ?: opened?.takeIf { WidgetReady.of(entry, it) == null }) }
+    // «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
+    var controls by remember(id) { mutableStateOf(opened != null && WidgetReady.of(entry, opened) == null) }
 
     fun keep(next: WidgetLook) {
         dragging = null
-        if (next == look) return
+        if (next == look && saved) return
         look = next
         WidgetLooks.save(context, entry, next)
+        if (WidgetReady.of(entry, next) == null) mine = next
         saved = true
         history.record(KeptLook(next, true))
         canUndo = history.canUndo
@@ -153,13 +162,14 @@ fun WidgetEditorScreen(id: String) {
     Box(Modifier.fillMaxSize().background(Horizon.page)) {
         Column(Modifier.fillMaxSize()) {
             WaqarTopBar(entry.name, tint = Horizon.ink)
-            Preview(entry, kind, shown) { part ->
+            // With nothing saved the phone draws WAQAR's own, so the picture does too.
+            Preview(entry, kind, if (saved || dragging != null) shown else null) { part ->
                 keep(look.with(part.id, false))
                 view.tick()
                 toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp).padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى»."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
+                Text(if (saved) tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") else tr("هذا شكل وقار الأصلي."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
                 AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
                     Row(
                         Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(corners(13.dp)).background(WidgetEditorColors.undo)
@@ -185,8 +195,18 @@ fun WidgetEditorScreen(id: String) {
                         }
                     }, onEnd = { swiped[0] = false }),
             ) {
-                EditorTabs(titles, tab) { tab = it }
-                AnimatedContent(
+                Looks(entry, kind, if (!saved) null else look, mine, all = !controls || !saved) { choice ->
+                    view.tick()
+                    if (choice == null) restoreOriginal() else { keep(choice); if (WidgetReady.of(entry, choice) == null) controls = true }
+                }
+                if (!controls || !saved) TextButton(
+                    { controls = true; if (!saved) keep(mine ?: WidgetLook()) },
+                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().heightIn(min = 50.dp),
+                    shape = corners(14.dp),
+                    colors = ButtonDefaults.textButtonColors(containerColor = WidgetEditorColors.undo, contentColor = Horizon.accent),
+                ) { Text(tr("عدّلها بنفسك"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
+                else EditorTabs(titles, tab) { tab = it }
+                if (controls && saved) AnimatedContent(
                     tab, label = "pane",
                     transitionSpec = {
                         val side = if (targetState > initialState) -1 else 1
@@ -210,16 +230,43 @@ fun WidgetEditorScreen(id: String) {
                     shape = corners(14.dp),
                     colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
                 ) { Text(tr("أضفها إلى الشاشة الرئيسية"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
-                if (saved) TextButton(
-                    ::restoreOriginal,
-                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp).fillMaxWidth().heightIn(min = 48.dp),
-                    shape = corners(14.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = Horizon.accent),
-                ) { Text(tr("أعِد الشكل الأصلي"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
             }
         }
         EditorToastHost(toast)
     }
+}
+
+/**
+ * D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «شكل وقار» first, then the person's own
+ * and the ready ones, each this widget's real picture. [current] null is «شكل وقار».
+ * [all]: every one at once while the controls are closed; over the controls, one row to swipe.
+ */
+@Composable
+private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mine: WidgetLook?, all: Boolean, onChoose: (WidgetLook?) -> Unit) {
+    val scale = when (entry.size) { WidgetSize.SMALL -> 0.62f; WidgetSize.MEDIUM -> 0.42f; WidgetSize.LARGE -> 0.27f }
+    val minute = rememberMinute()
+    Text(tr("اختر شكلًا"), Modifier.padding(horizontal = 18.dp).padding(top = 6.dp, bottom = 6.dp), style = Type.subheadline.bold(), color = Horizon.ink)
+    val scroll = rememberScrollState()
+    @Composable
+    fun choices() {
+        val ready = current?.let { WidgetReady.of(entry, it) }
+        @Composable
+        fun choice(label: String, look: WidgetLook?, chosen: Boolean) = Column(
+            Modifier.clip(corners(18.dp)).background(if (chosen) Horizon.accent else WidgetEditorColors.tile)
+                .selectable(chosen, role = Role.RadioButton) { onChoose(look) }.padding(6.dp),
+            Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.clip(corners(13.dp)).background(WidgetBackdrop).padding(7.dp), Alignment.Center) {
+                WidgetImage(rememberWidgetPicture(kind, look, scale, minute), kind.sheet, scale, now = minute)
+            }
+            Text(label, style = Type.footnote.bold(), color = if (chosen) Horizon.onAccent else Horizon.ink, maxLines = 1)
+        }
+        choice(tr("شكل وقار"), null, current == null)
+        if (mine != null) choice(tr("شكلي"), mine, current != null && ready == null)
+        for (one in WidgetReady.entries) choice(tr(one.label), one.look(entry), ready == one)
+    }
+    if (all) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp)) { choices() }
+    else Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp)) { choices() }
 }
 
 /** A step of «تراجع»: the look, and whether it was saved then (false: the widget was drawn as before the page). */

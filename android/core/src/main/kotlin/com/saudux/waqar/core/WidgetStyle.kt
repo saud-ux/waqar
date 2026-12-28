@@ -135,6 +135,27 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
     fun isDefault(entry: WidgetEntry): Boolean = style == WidgetStyle() && entry.parts.all { shows(it) == it.on }
 }
 
+/**
+ * D269: the ready looks of the editor, after «شكل وقار» (nothing saved, the widget as WAQAR draws it). The same list and
+ * ids as the iPhone's `WaqarWidgetReady`.
+ */
+enum class WidgetReady(val id: String, val label: String, private val style: WidgetStyle) {
+    SKY("sky", "سماء الوقت", WidgetStyle(op = 100)),
+    GREEN("green", "أخضر", WidgetStyle(bg = "solid", solid = "#234F40", op = 100)),
+    IVORY("ivory", "عاجي", WidgetStyle(bg = "solid", solid = "#F8F6EF", op = 100, acc = "#234F40")),
+    NIGHT("night", "ليلي", WidgetStyle(bg = "solid", solid = "#10161F", op = 100)),
+    SAND("sand", "رملي", WidgetStyle(bg = "solid", solid = "#D7C49E", op = 100, acc = "#234F40"));
+
+    /** On [entry], with every part as it starts; «اسم اليوم» without its photo, which would cover the ground. */
+    fun look(entry: WidgetEntry): WidgetLook = WidgetLook(style, if (entry.id == WidgetCatalog.NAME) mapOf("photo" to false) else emptyMap())
+
+    companion object {
+        /** The ready look [look] is, or null when the person made it. */
+        fun of(entry: WidgetEntry, look: WidgetLook): WidgetReady? =
+            entries.firstOrNull { ready -> ready.look(entry).let { it.style == look.style && entry.parts.all { p -> it.shows(p) == look.shows(p) } } }
+    }
+}
+
 /** D260: every kind's look in one JSON map, `{kindId: {style, content}}`, Prefs "waqar.widget.styles.v1". */
 object WidgetStyles {
     const val KEY = "waqar.widget.styles.v1"

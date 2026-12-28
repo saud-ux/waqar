@@ -209,6 +209,7 @@ struct WaqarNameWidgetView: View {
                                 shape: .init(family) ?? .medium)
             } else { D238Palette(scheme).paper }
         }
+        .waqarWidgetLook(accessory: family.isAccessory)
     }
 
     private func face(_ size: CGFloat) -> Font { WaqarNameWidgetFace.font(size * CGFloat(entry.content?.size ?? 1)) }
