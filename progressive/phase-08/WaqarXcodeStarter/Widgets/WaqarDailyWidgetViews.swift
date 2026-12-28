@@ -447,7 +447,10 @@ struct OrnateHeader: View {
 
 struct DailyDuaView: View {
     let facts: WaqarWidgetFacts
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.waqarLockTextScale) private var k
 
     var body: some View {
@@ -546,7 +549,10 @@ struct DailyDuaView: View {
 
 struct PrayerRingView: View {
     let facts: WaqarWidgetFacts
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.waqarLockTextScale) private var k
 
     var body: some View {
@@ -779,7 +785,10 @@ struct HijriLeafBackground: View {
 
 struct HijriDateView: View {
     let facts: WaqarWidgetFacts
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.waqarLockTextScale) private var k
 
     private var hijri: WidgetHijriDate {
@@ -875,7 +884,10 @@ struct HijriDateView: View {
 
 struct KhatmaView: View {
     let facts: WaqarWidgetFacts
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.colorScheme) private var scheme
     @Environment(\.waqarLockTextScale) private var k
     private var pages: Int { facts.snapshot?.khatmaPagesConfirmed ?? 0 }

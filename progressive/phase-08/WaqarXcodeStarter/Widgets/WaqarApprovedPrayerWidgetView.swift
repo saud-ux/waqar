@@ -9,7 +9,10 @@ import WaqarWords
 /// follow docs/design-proposals/2026-11-06-approved-prayer-widget/references/.
 struct WaqarApprovedPrayerWidgetView: View {
     let facts: WaqarWidgetFacts
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.colorScheme) private var scheme
 
     private var dark: Bool { scheme == .dark }

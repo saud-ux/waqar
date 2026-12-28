@@ -221,12 +221,13 @@ struct WaqarNameWidgetView: View {
         if family.isAccessory {
             Text(tr("وقار")).font(.system(size: 17, weight: .bold))
         } else {
+            // Before the app has been opened once there is neither a name nor a verse: say what this widget is.
             VStack(spacing: 4) {
-                Text(tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).gold)
+                Text(text?.verse == nil ? tr("اسم اليوم") : tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).gold)
                 if let verse = text?.verse {
                     DuaText(text: verse, isQuran: true, size: family == .systemSmall ? 16 : 19).foregroundStyle(D238Palette(scheme).ink)
                 } else {
-                    Text(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."))
+                    Text(tr("افتح وقار ليظهر اسم اليوم."))
                         .font(.system(size: 12)).foregroundStyle(D238Palette(scheme).muted).multilineTextAlignment(.center)
                         .frame(maxHeight: .infinity)
                 }

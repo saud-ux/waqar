@@ -51,7 +51,10 @@ struct WaqarPanelWidgetProvider: TimelineProvider {
 
 struct WaqarPanelWidgetView: View {
     let entry: WaqarPanelWidgetEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var widgetFamily
+    /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
+    @Environment(\.waqarShownFamily) private var shownFamily
+    private var family: WidgetFamily { shownFamily ?? widgetFamily }
     @Environment(\.colorScheme) private var scheme
 
     private var small: Bool { family == .systemSmall }

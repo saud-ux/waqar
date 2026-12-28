@@ -162,7 +162,6 @@ struct PrayerListLargeView: View {
             if coming { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(D238Palette.deepForest) }
         }
         .opacity(past ? 0.55 : 1)
-        .layoutPriority(coming ? 1 : 0)
     }
 }
 
