@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NorthEast
@@ -46,6 +45,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.rememberPanelOpener
 import com.saudux.waqar.ui.semibold
@@ -64,7 +64,7 @@ fun PanelPageScreen(id: String) {
         }
         return
     }
-    WaqarPage(page.title, background = Horizon.page) {
+    WaqarPage(tr(page.title), background = Horizon.page) {
         for (block in page.blocks) Block(block)
     }
 }
@@ -72,13 +72,13 @@ fun PanelPageScreen(id: String) {
 @Composable
 private fun Block(block: PageBlock) {
     when (block) {
-        is PageBlock.Heading -> Text(block.text, Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() },
+        is PageBlock.Heading -> Text(tr(block.text), Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() },
             style = Type.title3.bold(), color = Horizon.ink)
-        is PageBlock.Paragraph -> Text(block.text, Modifier.fillMaxWidth().padding(horizontal = 4.dp), style = Type.body, color = Horizon.ink)
+        is PageBlock.Paragraph -> Text(tr(block.text), Modifier.fillMaxWidth().padding(horizontal = 4.dp), style = Type.body, color = Horizon.ink)
         is PageBlock.Image -> rememberPanelImage(block.path)?.let { picture ->
             Image(
                 picture, null,
-                Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height.coerceAtLeast(1)).clip(RoundedCornerShape(18.dp)),
+                Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat() / picture.height.coerceAtLeast(1)).clip(corners(18.dp)),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -92,14 +92,14 @@ private fun Block(block: PageBlock) {
 private fun PageButton(label: String, opens: PanelOpens) {
     val open = rememberPanelOpener()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp)).background(Horizon.accent)
+        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(corners(14.dp)).background(Horizon.accent)
             .clickable(role = Role.Button) { open(opens) }.padding(horizontal = 16.dp, vertical = 10.dp),
         Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {
         if (opens is PanelOpens.Link) {
             Icon(if (Words.language.isRtl) Icons.Rounded.NorthWest else Icons.Rounded.NorthEast, null, Modifier.size(16.dp), tint = Horizon.onAccent)
         }
-        Text(label, style = Type.headline.semibold(), color = Horizon.onAccent, textAlign = TextAlign.Center)
+        Text(tr(label), style = Type.headline.semibold(), color = Horizon.onAccent, textAlign = TextAlign.Center)
     }
 }
 

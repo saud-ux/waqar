@@ -95,6 +95,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.MushafSheet
+import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelLook
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.PrintedMushaf
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.ReaderMushaf
@@ -102,15 +105,17 @@ import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.WaqarTab
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.MushafFonts
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarPage
-import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.ownHex
 import com.saudux.waqar.ui.more.motionAllowed
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -119,9 +124,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val deep = hex(0x1F4A35)
-private val cream = hex(0xFFF8EA)
-private val shade = hex(0x4B3620).copy(alpha = 0.45f)
+private val deep = ownHex(0x1F4A35)
+private val cream = ownHex(0xFFF8EA)
+private val shade = ownHex(0x4B3620).copy(alpha = 0.45f)
 /** D253: the two mushafs, in the menu's order. */
 private val mushafs get() = listOf(ReaderMushaf.MADINAH to tr("مصحف المدينة"), ReaderMushaf.ADJUSTABLE to tr("مصحف بخط متغيّر"))
 private val sizes get() = listOf(tr("صغير") to 0.88f, tr("متوسط") to 1f, tr("كبير") to 1.15f, tr("أكبر") to 1.3f)
@@ -300,7 +305,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     LaunchedEffect(Unit) {
         save(verses.firstOrNull { it.key == state.focus } ?: quran.verse(pages.screen(state.at).firstVerse)!!)
         // Seen once when the mushaf opens, then the page is alone.
-        delay(2500)
+        delay((PanelNumbers.of(PanelNumbers.Number.CONTROLS_SECONDS) * 1000).toLong())
         if (!showsScrubber && !showsMenu && tajweedProgress == null) hideControls()
     }
     LaunchedEffect(tajweedToasts) {
@@ -448,15 +453,17 @@ private fun Capsule(
 ) {
     val colours = ReaderInk.current
     val forest = colours.accent
+    // «التلاوات» off on the panel takes the listening buttons of the mushaf with it (D267).
+    val listens = RemoteConfig.config.allows(PanelFeatures.RECITATIONS) && PanelSettings.shows(PanelLook.Part.READER_LISTEN)
     Row(
         Modifier.shadow(10.dp, CircleShape, ambientColor = shade, spotColor = shade)
             .background(colours.card, CircleShape).border(1.dp, colours.edge, CircleShape).padding(2.dp),
         Arrangement.spacedBy(2.dp), Alignment.CenterVertically,
     ) {
-        IconButton(onListen) { Icon(Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), tint = forest) }
+        if (listens) IconButton(onListen) { Icon(Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), tint = forest) }
         IconButton(onConfirm, Modifier.semantics { if (isConfirmed) stateDescription = tr("اضغط للتراجع عن التأكيد") }) {
             val mark = Modifier.size(28.dp)
-            Box(if (isConfirmed) mark.background(Brush.linearGradient(listOf(hex(0x3F8A63), deep)), CircleShape) else mark.border(1.8.dp, forest, CircleShape), Alignment.Center) {
+            Box(if (isConfirmed) mark.background(Brush.linearGradient(listOf(ownHex(0x3F8A63), deep)), CircleShape) else mark.border(1.8.dp, forest, CircleShape), Alignment.Center) {
                 Icon(Icons.Rounded.Check, if (isConfirmed) tr("الصفحة مؤكدة في الختمة") else tr("تأكيد إتمام قراءة هذه الصفحة"), Modifier.size(18.dp), tint = if (isConfirmed) Color.White else forest)
             }
         }
@@ -465,8 +472,10 @@ private fun Capsule(
                 Box(Modifier.size(40.dp).background(colours.track, CircleShape), Alignment.Center) { Icon(Icons.Rounded.MoreHoriz, tr("أدوات أخرى"), tint = forest) }
             }
             DropdownMenu(isOpen, { onMenu(false) }, containerColor = colours.card) {
-                DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = colours.title) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
-                HorizontalDivider(color = colours.edge)
+                if (PanelSettings.shows(PanelLook.Part.READER_SEARCH)) {
+                    DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = colours.title) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
+                    HorizontalDivider(color = colours.edge)
+                }
                 Text(tr("المصحف"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = colours.muted)
                 for ((choice, title) in mushafs) DropdownMenuItem({ Text(title, style = Type.body, color = colours.title) }, { onMenu(false); onMushaf(choice) },
                     Modifier.testTag("reader-mushaf-${choice.key}").semantics { if (choice == mushaf) stateDescription = tr("محدد") },

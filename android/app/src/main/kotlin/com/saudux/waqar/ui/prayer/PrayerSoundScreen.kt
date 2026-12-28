@@ -120,6 +120,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.rememberAssetImage
 import com.saudux.waqar.ui.semibold
@@ -274,7 +275,7 @@ private fun NoticeCard(
 ) {
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
-    val shape = RoundedCornerShape(22.dp)
+    val shape = corners(22.dp)
     Box(
         modifier.fillMaxWidth().graphicsLayer { translationX = offset.value }
             .sideSwipe(
@@ -403,7 +404,7 @@ private fun Controls(prayer: Prayer, sound: AdhanOption, preview: AdhanPreview, 
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(tr("صوت الإشعار يتبع مستوى صوت الإشعارات ووضع «عدم الإزعاج» في جوالك."), style = Type.caption2, color = ink.copy(alpha = 0.8f), textAlign = TextAlign.Center)
             Box(
-                Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { openChannel(context, prayer, sound) }.heightIn(min = 40.dp).padding(horizontal = 6.dp),
+                Modifier.clip(corners(10.dp)).clickable(role = Role.Button) { openChannel(context, prayer, sound) }.heightIn(min = 40.dp).padding(horizontal = 6.dp),
                 Alignment.Center,
             ) { Text(tr("غيّره من إعدادات الجوال"), style = Type.caption.semibold().copy(textDecoration = TextDecoration.Underline), textAlign = TextAlign.Center) }
         }
@@ -444,7 +445,7 @@ private fun MenuRow(text: String, icon: ImageVector, onClick: () -> Unit) =
 /** How the notice arrives: it drops in from the top. Inside the app only; nothing is sent. */
 @Composable
 private fun Banner(title: String, onDismiss: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = corners(22.dp)
     Row(
         Modifier.fillMaxWidth().shadow(12.dp, shape).background(hex(0xF7F7F7), shape).clip(shape).clickable(onClick = onDismiss)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.padding(12.dp),

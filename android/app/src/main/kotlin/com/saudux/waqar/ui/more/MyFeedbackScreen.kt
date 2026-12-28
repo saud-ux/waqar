@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +49,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.semibold
 import java.time.Instant
@@ -89,7 +89,7 @@ fun MyFeedbackScreen() {
 
 @Composable
 private fun NoteCard(note: SentNote, isNew: Boolean) {
-    val outline = if (isNew) Modifier.border(2.dp, adaptive(0xD94B3D, 0xF07A6E).copy(alpha = 0.45f), RoundedCornerShape(22.dp)) else Modifier
+    val outline = if (isNew) Modifier.border(2.dp, adaptive(0xD94B3D, 0xF07A6E).copy(alpha = 0.45f), corners(22.dp)) else Modifier
     Column(
         Modifier.fillMaxWidth().horizonCard(22.dp).then(outline).padding(16.dp)
             .semantics(mergeDescendants = true) { stateDescription = tr("الحالة: {}", note.status.title) },
@@ -103,7 +103,7 @@ private fun NoteCard(note: SentNote, isNew: Boolean) {
         Text(note.message, Modifier.fillMaxWidth(), style = Type.body.copy(lineHeight = 28.sp), color = Horizon.ink)
         val step = note.status.step
         if (step != null) Progress(step)
-        else Text(tr("اطّلعنا عليها، شكرًا لك."), Modifier.fillMaxWidth().background(Horizon.chip, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+        else Text(tr("اطّلعنا عليها، شكرًا لك."), Modifier.fillMaxWidth().background(Horizon.chip, corners(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
             style = Type.footnote, color = Horizon.muted)
         note.reply?.let { Reply(it, note.repliedAt) }
     }
@@ -111,7 +111,7 @@ private fun NoteCard(note: SentNote, isNew: Boolean) {
 
 @Composable
 private fun Reply(text: String, at: Long?) = Column(
-    Modifier.fillMaxWidth().background(adaptive(0xE5EEE6, 0x22302A), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 6.dp, bottomStart = 18.dp))
+    Modifier.fillMaxWidth().background(adaptive(0xE5EEE6, 0x22302A), corners(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 6.dp, bottomStart = 18.dp))
         .padding(horizontal = 14.dp, vertical = 10.dp),
     Arrangement.spacedBy(4.dp),
 ) {

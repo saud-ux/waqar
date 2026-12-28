@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material3.Icon
@@ -49,6 +48,7 @@ import com.saudux.waqar.core.Words
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 
 /** Pieces every sky strip draws the same way. */
@@ -86,7 +86,7 @@ internal object ReminderSky {
             LocalDensity provides Density(LocalDensity.current.density, LocalDensity.current.fontScale.coerceAtMost(1.6f)),
         ) {
             BoxWithConstraints(
-                Modifier.fillMaxWidth().height(124.dp + 36.dp * (LocalDensity.current.fontScale - 1).coerceAtLeast(0f)).clip(RoundedCornerShape(24.dp)).clearAndSetSemantics { contentDescription = spoken },
+                Modifier.fillMaxWidth().height(124.dp + 36.dp * (LocalDensity.current.fontScale - 1).coerceAtLeast(0f)).clip(corners(24.dp)).clearAndSetSemantics { contentDescription = spoken },
                 content = content,
             )
         }

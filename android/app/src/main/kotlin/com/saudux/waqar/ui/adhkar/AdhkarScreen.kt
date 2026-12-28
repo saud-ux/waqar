@@ -41,6 +41,7 @@ import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrPresentation
 import com.saudux.waqar.core.DhikrMessage
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.tr
@@ -154,7 +155,7 @@ private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState
             state, item, bar = longItems[item.id] == true, modifier = Modifier.align(Alignment.BottomCenter),
             onPrevious = if (index > 0) ({ go(index - 1) }) else null, onNext = { go(index + 1) },
             // A short beat for the gold ring, then the next dhikr, unless the user already moved.
-            onCompleted = { scope.launch { delay(650); if (pager.targetPage == index) go(index + 1) } },
+            onCompleted = { scope.launch { delay((PanelNumbers.of(PanelNumbers.Number.ADHKAR_NEXT_SECONDS) * 1000).toLong()); if (pager.targetPage == index) go(index + 1) } },
         )
     }
 }

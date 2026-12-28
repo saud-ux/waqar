@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import kotlin.math.PI
@@ -56,7 +56,7 @@ internal fun <T> iosSpring(response: Double, damping: Double): FiniteAnimationSp
 /** A white symbol on a small coloured square. */
 @Composable
 internal fun RowIcon(icon: ImageVector, top: Long, bottom: Long) = Box(
-    Modifier.size(38.dp).background(Brush.linearGradient(listOf(hex(top), hex(bottom))), RoundedCornerShape(12.dp)), Alignment.Center,
+    Modifier.size(38.dp).background(Brush.linearGradient(listOf(hex(top), hex(bottom))), corners(12.dp)), Alignment.Center,
 ) { Icon(icon, null, Modifier.size(20.dp), tint = Color.White) }
 
 /** Points to the page that opens. */
@@ -86,7 +86,7 @@ internal fun <T> SegmentedChoice(label: String, options: List<Pair<T, String>>, 
         options.forEach { (value, title) ->
             val chosen = value == selected
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(9.dp))
+                Modifier.weight(1f).clip(corners(9.dp))
                     .selectable(chosen, role = Role.RadioButton) { if (!chosen) onSelect(value) }
                     .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp),
                 Alignment.Center,

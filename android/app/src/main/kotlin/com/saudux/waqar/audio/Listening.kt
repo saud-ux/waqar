@@ -21,7 +21,9 @@ import androidx.media3.session.MediaSession
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.saudux.waqar.MainActivity
+import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.AudioTrack
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.Library
@@ -39,10 +41,12 @@ import kotlinx.serialization.Serializable
 
 enum class PlayState { IDLE, LOADING, PLAYING, PAUSED, FINISHED, FAILED }
 
-enum class SleepTimer(private val arabic: String, val minutes: Int? = null) {
-    OFF("مؤقت الإيقاف"), FIFTEEN("15 دقيقة", 15), THIRTY("30 دقيقة", 30), END_OF_SURAH("نهاية السورة");
+enum class SleepTimer(private val arabic: String, private val length: PanelNumbers.Number? = null) {
+    OFF("مؤقت الإيقاف"), FIFTEEN("15 دقيقة", PanelNumbers.Number.SLEEP_SHORT), THIRTY("30 دقيقة", PanelNumbers.Number.SLEEP_LONG), END_OF_SURAH("نهاية السورة");
 
-    val label get() = tr(arabic)
+    /** The panel can change both lengths (D267). */
+    val minutes: Int? get() = length?.let { PanelNumbers.of(it).toInt() }
+    val label get() = minutes?.takeIf { it != length?.own?.toInt() }?.let { Arabic.count(it, "دقيقة", "دقيقتين", "دقائق") } ?: tr(arabic)
     val next get() = entries[(ordinal + 1) % entries.size]
 }
 

@@ -106,8 +106,8 @@ class AppConfigTest {
         assertEquals("يومي", tr("يومك"))
     }
 
-    @Test fun atMostFiveHundredWordsALanguage() {
-        val many = (1..600).joinToString(",", "{", "}") { "\"كلمة $it\":\"word $it\"" }
+    @Test fun atMostTwoThousandWordsALanguage() {
+        val many = (1..2100).joinToString(",", "{", "}") { "\"كلمة $it\":\"word $it\"" }
         assertEquals(AppConfig.WORDS_PER_LANGUAGE, AppConfig.parse(rows("strings" to """{"en":$many}"""))!!.strings["en"]!!.size)
     }
 

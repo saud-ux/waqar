@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bed
@@ -70,6 +69,7 @@ import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.semibold
@@ -111,14 +111,14 @@ internal fun SectionPicker(section: AdhkarSection, onSelect: (AdhkarSection) -> 
             .heightIn(min = 44.dp).padding(start = 8.dp, end = 12.dp),
         Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(26.dp).background(Brush.linearGradient(section.colors), RoundedCornerShape(9.dp)), Alignment.Center) {
+        Box(Modifier.size(26.dp).background(Brush.linearGradient(section.colors), corners(9.dp)), Alignment.Center) {
             Icon(section.symbol, null, Modifier.size(16.dp), tint = Color.White)
         }
         Text(section.title, Modifier.weight(1f, fill = false).clearAndSetSemantics {}, style = Type.subheadline.bold(), color = Horizon.ink,
             maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 15.sp, 0.5.sp))
         Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(16.dp), tint = Horizon.muted)
     }
-    DropdownMenu(open, { open = false }, containerColor = Horizon.card, shape = RoundedCornerShape(20.dp)) {
+    DropdownMenu(open, { open = false }, containerColor = Horizon.card, shape = corners(20.dp)) {
         // D243: in the panel's order, without the sections it hides.
         AdhkarSection.shown.forEach { entry ->
             DropdownMenuItem(

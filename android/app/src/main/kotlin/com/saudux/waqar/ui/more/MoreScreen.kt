@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -62,6 +61,7 @@ import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.MoreBlock
 import com.saudux.waqar.core.MoreRow
 import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.PanelMore
 import com.saudux.waqar.core.PanelOpens
 import com.saudux.waqar.core.Ramadan
@@ -69,6 +69,7 @@ import com.saudux.waqar.core.UmrahProgress
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.data.appVersion
@@ -79,6 +80,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.calendar.CalendarLeaf
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.rememberPanelOpener
 import com.saudux.waqar.ui.semibold
@@ -121,7 +123,7 @@ fun MoreScreen() {
         }
         val context = LocalContext.current
         val version = remember { Arabic.westernDigits(appVersion(context)) }
-        Text(tr("الإصدار {}", version), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
+        if (PanelSettings.shows(PanelLook.Part.MORE_VERSION)) Text(tr("الإصدار {}", version), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.footnote, color = Horizon.muted, textAlign = TextAlign.Center)
     }
 }
 
@@ -131,7 +133,7 @@ private fun GroupTitle(title: String) =
 
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().horizonCard(22.dp).clip(RoundedCornerShape(22.dp)), content = content)
+    Column(Modifier.fillMaxWidth().horizonCard(22.dp).clip(corners(22.dp)), content = content)
 
 @Composable
 private fun GroupDivider() = HorizontalDivider(Modifier.padding(start = 64.dp), color = Horizon.track)
@@ -158,8 +160,8 @@ private fun MoreRowView(row: MoreRow) {
     val app = LocalContext.current.waqar
     val session = app.session
     when (row.id) {
-        "prayer_times" -> Destination(row.title ?: tr("مواقيت الصلاة"), row.subtitle ?: tr("أوقات اليوم والسنن الرواتب"), Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
-        "location" -> Destination(row.title ?: tr("الموقع"), row.subtitle ?: locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
+        "prayer_times" -> Destination(row.title?.let(::tr) ?: tr("مواقيت الصلاة"), row.subtitle?.let(::tr) ?: tr("أوقات اليوم والسنن الرواتب"), Icons.Rounded.WatchLater, 0xD6A954, 0xA5742C, Screen.PrayerTimes)
+        "location" -> Destination(row.title?.let(::tr) ?: tr("الموقع"), row.subtitle?.let(::tr) ?: locationDetail(session), Icons.Rounded.LocationOn, 0x3F8A63, 0x1F4A35, Screen.PrayerLocation)
         "notifications" -> {
             val scheduled = app.prefs.scheduledIds.value.split(',').count { it.isNotEmpty() }
             val status = when {
@@ -167,16 +169,16 @@ private fun MoreRowView(row: MoreRow) {
                 app.prefs.askedForNotifications.value -> tr("متوقفة من إعدادات أندرويد")
                 else -> tr("لم يُطلب الإذن بعد")
             }
-            Destination(row.title ?: tr("التنبيهات"), row.subtitle ?: status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
+            Destination(row.title?.let(::tr) ?: tr("التنبيهات"), row.subtitle?.let(::tr) ?: status, Icons.Rounded.Notifications, 0xE0858A, 0xB04E63, Screen.NotificationSettings)
         }
-        "adhan_sound" -> Destination(row.title ?: tr("صوت الأذان"), row.subtitle ?: session.adhanSound.title, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
+        "adhan_sound" -> Destination(row.title?.let(::tr) ?: tr("صوت الأذان"), row.subtitle?.let(::tr) ?: session.adhanSound.title, Icons.AutoMirrored.Rounded.VolumeUp, 0x58B0AC, 0x27727A, Screen.PrayerSound)
         // D30: all year, a countdown before the month and the board during it.
-        "ramadan" -> Destination(row.title ?: tr("رمضان"), row.subtitle ?: ramadanDetail(session.clock, session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
-        "umrah" -> Destination(row.title ?: tr("العمرة"), row.subtitle ?: umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
-        "share_cards" -> Destination(row.title ?: tr("بطاقات للمشاركة"), row.subtitle ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.Share, 0xE0858A, 0xB04E63, Screen.Share())
+        "ramadan" -> Destination(row.title?.let(::tr) ?: tr("رمضان"), row.subtitle?.let(::tr) ?: ramadanDetail(session.clock, session.zone), Icons.Rounded.NightsStay, 0x5B5FA3, 0x2D2F66, Screen.Ramadan)
+        "umrah" -> Destination(row.title?.let(::tr) ?: tr("العمرة"), row.subtitle?.let(::tr) ?: umrahDetail(app.prefs.umrah.value), Icons.AutoMirrored.Rounded.DirectionsWalk, 0xD6A954, 0xA5742C, Screen.Umrah)
+        "share_cards" -> Destination(row.title?.let(::tr) ?: tr("بطاقات للمشاركة"), row.subtitle?.let(::tr) ?: tr("آية أو دعاء أو ذكر بصورة للستوري"), Icons.Rounded.Share, 0xE0858A, 0xB04E63, Screen.Share())
         // D260: the Lock Screen and every widget, last of «التطبيق».
-        "widgets" -> Destination(row.title ?: tr("الويدجت"), row.subtitle ?: tr("شاشة القفل وكل ويدجتات وقار"), WidgetsGlyph, 0x3F8A63, 0x1F4A35, Screen.Widgets, badge = tr("جديد"))
-        "licenses" -> Destination(row.title ?: tr("الحقوق والتراخيص"), row.subtitle ?: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
+        "widgets" -> Destination(row.title?.let(::tr) ?: tr("الويدجت"), row.subtitle?.let(::tr) ?: tr("شاشة القفل وكل ويدجتات وقار"), WidgetsGlyph, 0x3F8A63, 0x1F4A35, Screen.Widgets, badge = tr("جديد").takeIf { PanelSettings.look.isNew("widgets", own = true) })
+        "licenses" -> Destination(row.title?.let(::tr) ?: tr("الحقوق والتراخيص"), row.subtitle?.let(::tr) ?: tr("القرآن، التلاوات، الأذكار، المدن والخطوط"), Icons.Rounded.Description, 0x58B0AC, 0x27727A, Screen.Sources)
         else -> if (row.isLink) LinkRow(row)
     }
 }
@@ -186,10 +188,10 @@ private fun MoreRowView(row: MoreRow) {
 private fun MoreCard(row: MoreRow) {
     when (row.id) {
         "calendar" -> CalendarLeaf()
-        "language" -> LanguageCard()
-        "appearance" -> AppearanceCard(row.title, row.subtitle)
+        "language" -> LanguageCard(row.title?.let(::tr))
+        "appearance" -> AppearanceCard(row.title?.let(::tr), row.subtitle?.let(::tr))
         "lock_widget_text" -> LockWidgetTextCard(row.title, row.subtitle)
-        "feedback" -> FeedbackCard()
+        "feedback" -> FeedbackCard(row.title?.let(::tr), row.subtitle?.let(::tr))
     }
 }
 
@@ -205,8 +207,8 @@ private fun LinkRow(row: MoreRow) {
     ) {
         RowIcon(if (opens is PanelOpens.Link) Icons.Rounded.Language else Icons.Rounded.AutoAwesome, 0x7C8FB5, 0x4A5C86)
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text(row.title.orEmpty(), style = Type.body.semibold(), color = Horizon.ink)
-            row.subtitle?.let { Text(it, style = Type.caption, color = Horizon.muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            Text(tr(row.title.orEmpty()), style = Type.body.semibold(), color = Horizon.ink)
+            row.subtitle?.let { Text(tr(it), style = Type.caption, color = Horizon.muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         if (canOpen) Chevron()
     }

@@ -17,6 +17,10 @@ enum class PanelPlace(val id: String) {
     NOTIFICATIONS("notifications"),
     ADHAN_SOUND("adhan_sound"),
     CALENDAR("calendar"),
+    // D267
+    WIDGETS("widgets"),
+    LOCATION("location"),
+    NAMES("names"),
 }
 
 /** D243: where a tap on a Home card, a More link row, a page button or the announcement goes. Unknown → [None]. */
@@ -25,6 +29,8 @@ sealed interface PanelOpens {
     data class Place(val place: PanelPlace) : PanelOpens
     /** `page:<id>`, one of the owner's pages. */
     data class Page(val id: String) : PanelOpens
+    /** D267: one of the app's own links, such as `waqar://quran/page/293` or `waqar://adhkar/evening`. */
+    data class App(val link: DeepLink) : PanelOpens
     /** An `https://` address, checked as D240's announcement link. */
     data class Link(val url: String) : PanelOpens
 
@@ -36,6 +42,7 @@ sealed interface PanelOpens {
             val text = value?.trim() ?: return None
             PanelPlace.entries.firstOrNull { it.id == text }?.let { return Place(it) }
             if (text.startsWith("page:")) return text.removePrefix("page:").takeIf { pageId.matches(it) }?.let(::Page) ?: None
+            if (text.startsWith("waqar://")) return DeepLink.parse(text)?.let(::App) ?: None
             if (text.length <= 500 && safeLink.matches(text)) return Link(text)
             return None
         }
@@ -48,7 +55,7 @@ sealed interface PanelOpens {
 /** D243: false when a tap would open nothing now, so the item shows no button or arrow. */
 fun AppConfig.canOpen(opens: PanelOpens?): Boolean = when (opens) {
     null, PanelOpens.None -> false
-    is PanelOpens.Link -> true
+    is PanelOpens.Link, is PanelOpens.App -> true
     is PanelOpens.Page -> PanelPages.find(raw, opens.id) != null
     is PanelOpens.Place -> when (opens.place) {
         PanelPlace.RAMADAN -> allows(PanelFeatures.RAMADAN)

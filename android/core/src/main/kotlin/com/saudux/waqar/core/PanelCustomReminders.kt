@@ -17,11 +17,13 @@ import kotlinx.serialization.json.intOrNull
  */
 data class PanelCustomReminder(
     val id: String, val title: String, val body: String, val time: LocalTime, val days: Set<Int> = emptySet(), val active: Boolean = true,
+    /** D267: this day only, in place of [days]. */
+    val date: LocalDate? = null,
 ) {
-    fun isOn(date: LocalDate): Boolean = days.isEmpty() || date.dayOfWeek.value % 7 in days
+    fun isOn(date: LocalDate): Boolean = if (this.date != null) date == this.date else days.isEmpty() || date.dayOfWeek.value % 7 in days
 
     /** «كل يوم», or the days in the week's order. */
-    val daysText: String get() = if (days.isEmpty() || days.size == 7) tr("كل يوم")
+    val daysText: String get() = if (date != null) "${date.dayOfMonth}/${date.monthValue}/${date.year}" else if (days.isEmpty() || days.size == 7) tr("كل يوم")
         else days.sorted().joinToString(tr("، ")) { tr(HijriCalendar.weekdays[it]) }
 }
 
@@ -56,7 +58,9 @@ object PanelCustomReminders {
             }
             val active = (f["active"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: true
             if (!seen.add(id)) return@mapNotNull null
-            PanelCustomReminder(id, title, body, time, days, active)
+            // A day that cannot be read is a mistake, not «every day».
+            val date = f.text("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() ?: return@mapNotNull null }
+            PanelCustomReminder(id, title, body, time, days, active, date)
         }.take(MAX).toList()
     }
 

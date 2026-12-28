@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -78,9 +77,12 @@ import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.NoticeKind
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.PlannedNotice
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.PanelSettings
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.notify.RamadanNotice
 import com.saudux.waqar.ui.Horizon
@@ -94,6 +96,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -168,7 +171,7 @@ fun NotificationSettingsScreen() {
         }
         CustomReminderRows(night)
         LockNoticeRow(night)
-        RamadanNoticeRow(night)
+        if (RemoteConfig.config.allows(PanelFeatures.RAMADAN)) RamadanNoticeRow(night)
     })
     editing?.let { kind -> KindSheet(kind) { editing = null } }
 }
@@ -236,7 +239,7 @@ internal fun BackgroundLine(close: () -> Unit) {
 /** The next notice as it will arrive, with the app's icon (D86). */
 @Composable
 private fun NextNotice(notice: PlannedNotice, night: Boolean, zone: ZoneId) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     Row(
         Modifier.padding(top = 14.dp).fillMaxWidth().semantics(mergeDescendants = true) {}.testTag("notifications.nextNotice")
             .shadow(if (night) 10.dp else 4.dp, shape).background(if (night) hex(0xE9EAE9) else Color.White, shape).padding(12.dp),
@@ -255,7 +258,7 @@ private fun NextNotice(notice: PlannedNotice, night: Boolean, zone: ZoneId) {
 
 @Composable
 private fun Tile(kind: NoticeKind, on: Boolean, night: Boolean, modifier: Modifier, toggle: () -> Unit, settings: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     val view = LocalView.current
     val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
     val shown by animateColorAsState(if (on) fill else fill.copy(alpha = 0f), label = "tile")
@@ -285,7 +288,7 @@ private fun Tile(kind: NoticeKind, on: Boolean, night: Boolean, modifier: Modifi
 @Composable
 private fun CustomReminderRows(night: Boolean) {
     val session = LocalContext.current.waqar.session
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
     for (reminder in PanelSettings.customReminders.filter { it.active }) {
         val on = reminder.id !in session.customRemindersOff
@@ -327,7 +330,7 @@ private fun LockNoticeRow(night: Boolean) {
         app.prefs.askedForNotifications.value = true
         app.session.refreshWhenOpened()
     }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
     Row(
         Modifier.padding(top = 12.dp).fillMaxWidth().then(if (night) Modifier else Modifier.shadow(3.dp, shape)).clip(shape).background(fill)
@@ -378,7 +381,7 @@ private fun RamadanNoticeRow(night: Boolean) {
         app.prefs.askedForNotifications.value = true
         app.session.refreshWhenOpened()
     }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     val fill = if (night) hex(0xF1EBDD).copy(alpha = 0.14f) else hex(0xFFFDF8)
     Row(
         Modifier.padding(top = 8.dp).fillMaxWidth().then(if (night) Modifier else Modifier.shadow(3.dp, shape)).clip(shape).background(fill)
@@ -418,7 +421,7 @@ private fun RamadanNoticeRow(night: Boolean) {
 /** A light card on either background, so its colours are the light look's. */
 @Composable
 private fun AskCard(text: String, button: @Composable () -> Unit) = CompositionLocalProvider(LocalLook provides Look.LIGHT) {
-    Column(Modifier.fillMaxWidth().background(hex(0xF4F2EC), RoundedCornerShape(18.dp)).padding(14.dp), Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().background(hex(0xF4F2EC), corners(18.dp)).padding(14.dp), Arrangement.spacedBy(10.dp)) {
         Text(text, style = Type.subheadline.semibold(), color = WaqarPalette.ink)
         button()
     }

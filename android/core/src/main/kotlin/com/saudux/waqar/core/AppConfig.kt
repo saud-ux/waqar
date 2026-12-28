@@ -1,5 +1,6 @@
 package com.saudux.waqar.core
 
+import java.time.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -9,7 +10,13 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** A small card the owner puts at the top of «يومك» (D240). The person closes it once per [id]. */
-data class Announcement(val id: String, val title: String, val body: String, val link: String?)
+data class Announcement(
+    val id: String, val title: String, val body: String, val link: String?,
+    /** D267: a picture in `panel-files`, and the first and last day it shows, on the phone's own calendar. */
+    val image: String? = null, val from: LocalDate? = null, val until: LocalDate? = null,
+) {
+    fun isOn(day: LocalDate): Boolean = (from == null || day >= from) && (until == null || day <= until)
+}
 
 /**
  * One adhan sound in the person's list (D242): one of the app's own when [file] is null, or a muezzin the
@@ -46,7 +53,7 @@ data class AppConfig(
         const val VERSE_SHARE = "verse_share"
         const val MORE_SHARE_CARDS = "more_share_cards"
         val FEATURES = setOf(RAMADAN_HOME_CARD, VERSE_SHARE, MORE_SHARE_CARDS)
-        const val WORDS_PER_LANGUAGE = 500
+        const val WORDS_PER_LANGUAGE = 2000
         /** D242: the app's own adhan sounds in its own order: the two clips and the system sound. */
         val OWN_ADHAN_SOUNDS = listOf("first", "second", "system")
         val ADHAN_SOUNDS = OWN_ADHAN_SOUNDS.map { PanelAdhanSound(it) }
@@ -103,7 +110,8 @@ data class AppConfig(
             val body = fields.text("body")?.trim().orEmpty()
             if (title.length > 80 || body.length > 400 || (title.isEmpty() && body.isEmpty())) return null
             val link = fields.text("link")?.trim()?.takeIf { it.length <= 500 && safeLink.matches(it) }
-            return Announcement(id, title, body, link)
+            fun day(name: String) = fields.text(name)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            return Announcement(id, title, body, link, fields.text("image")?.takeIf(PanelFile::isPath), day("from"), day("until"))
         }
 
         internal fun features(value: JsonElement): Map<String, Boolean> {

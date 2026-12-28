@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -71,6 +70,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -125,7 +125,7 @@ internal fun ReminderForm(kind: NoticeKind) {
 
 @Composable
 private fun FormCard(content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Horizon.card), content = content)
+    Column(Modifier.fillMaxWidth().clip(corners(20.dp)).background(Horizon.card), content = content)
 
 @Composable
 private fun Section(footer: String, content: @Composable ColumnScope.() -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -153,7 +153,7 @@ private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     val text = Arabic.time(time.atDate(Instant.now().atZone(zone).toLocalDate()).atZone(zone).toInstant(), zone)
     Line(tr("الوقت"), Modifier.clickable { choosing = true }.testTag("notice.time.friday")) {
-        Text(text, Modifier.background(Horizon.chip, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.body, color = Horizon.ink)
+        Text(text, Modifier.background(Horizon.chip, corners(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.body, color = Horizon.ink)
     }
     if (!choosing) return
     val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = false)
@@ -185,8 +185,8 @@ private fun BeforePrayerCard(prayer: Prayer, minutes: Int, next: Instant?, zone:
             progressBarRangeInfo = ProgressBarRangeInfo(minutes.toFloat(), 1f..60f, 58)
             setProgress { save(it.roundToInt().coerceIn(1, 60)); true }
         }
-            .shadow(6.dp, RoundedCornerShape(24.dp), ambientColor = hex(0x142A20), spotColor = hex(0x142A20).copy(alpha = 0.5f))
-            .background(Brush.linearGradient(SettingsSky.prayerSky(prayer, night = true), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY)), RoundedCornerShape(24.dp))
+            .shadow(6.dp, corners(24.dp), ambientColor = hex(0x142A20), spotColor = hex(0x142A20).copy(alpha = 0.5f))
+            .background(Brush.linearGradient(SettingsSky.prayerSky(prayer, night = true), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY)), corners(24.dp))
             .heightIn(min = 112.dp).padding(horizontal = 16.dp, vertical = 14.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {

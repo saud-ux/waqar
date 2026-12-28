@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.PanelReader
 import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.tr
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -29,7 +30,7 @@ object RemoteConfig {
     private const val BASE = "https://oirphxkoynjmqwaloexa.supabase.co"
     internal const val URL = "$BASE/rest/v1/app_config?select=key,value"
     /** A mistake on the panel cannot fill the phone. */
-    private const val MAX_BYTES = 256 * 1024
+    private const val MAX_BYTES = 1024 * 1024
     /** Home opens often; the settings are asked for at most this often. D242: was ten minutes, now each return to the app. */
     private const val PAUSE_MS = 15 * 1000L
 

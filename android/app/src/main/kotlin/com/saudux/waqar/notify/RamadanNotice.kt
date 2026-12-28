@@ -18,13 +18,17 @@ import com.saudux.waqar.MainActivity
 import com.saudux.waqar.R
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
+import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerTimeline
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.dayKey
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.waqar
 import java.time.Duration
 import java.time.Instant
@@ -72,7 +76,7 @@ object RamadanNotice {
     const val PROGRESS_MAX = 1000
 
     /** How long «حان وقت الإفطار» stays after the Maghrib adhan. */
-    val IFTAR_MOMENT: Duration = Duration.ofMinutes(20)
+    val IFTAR_MOMENT: Duration get() = Duration.ofMinutes(PanelNumbers.of(PanelNumbers.Number.IFTAR_MINUTES).toLong())
 
     /** The line moves this often while the phone is awake. */
     private val STEP: Duration = Duration.ofMinutes(5)
@@ -134,7 +138,7 @@ object RamadanNotice {
         val manager = NotificationManagerCompat.from(app)
         val alarms = app.getSystemService(AlarmManager::class.java)
         val tick = broadcast(app, RamadanNoticeClock.ACTION_TICK, null)
-        if (!prefs.ramadanNotice.value || !LockNotice.isAllowed(app)) {
+        if (!prefs.ramadanNotice.value || !RemoteConfig.config.allows(PanelFeatures.RAMADAN) || !LockNotice.isAllowed(app)) {
             manager.cancel(TAG, ID)
             alarms.cancel(tick)
             return

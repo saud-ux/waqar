@@ -2,6 +2,7 @@ package com.saudux.waqar.ui.share
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import com.saudux.waqar.core.PanelLists
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.RemoteBackground
 import com.saudux.waqar.data.RemoteBackgrounds
@@ -132,7 +133,7 @@ object ShareTemplates {
     /** The app's own, then the owner's (D186). A photo whose rights are not confirmed shows in debug builds only. */
     fun available(context: Context): List<ShareTemplate> {
         val debug = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        return all + RemoteBackgrounds.cached(context).filter { it.rightsConfirmed || debug }.map(::template)
+        return PanelLists.arranged(PanelLists.Order.SHARE_TEMPLATES, all + RemoteBackgrounds.cached(context).filter { it.rightsConfirmed || debug }.map(::template)) { it.id }
     }
 
     /** The owner only adds the photo: light text in the middle, on a soft dark veil that keeps it readable. */

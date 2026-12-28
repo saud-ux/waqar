@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.rounded.Share
@@ -62,6 +61,7 @@ import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.panelToken
@@ -112,7 +112,7 @@ fun FridayHomeCard() {
             Text(tr("جمعة مباركة"), style = Type.title3.bold(), color = ink)
             Text(tr("بطاقة الجمعة جاهزة لأهلك وأصحابك"), style = Type.caption, color = muted)
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(corners(14.dp))
                     .background(Brush.linearGradient(listOf(hex(0x3F8A63), hex(0x1F4A35)))).clickable(role = Role.Button) { send(toInstagram = false) },
                 Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
             ) {
@@ -164,7 +164,7 @@ private fun Deck(cards: List<ShareCard>, turn: Int, onTurn: (Int) -> Unit) = Cro
 ) { top ->
     Box(Modifier.fillMaxWidth(), Alignment.BottomCenter) {
         for (depth in 2 downTo 0) {
-            val shape = RoundedCornerShape(10.dp)
+            val shape = corners(10.dp)
             ShareCardView(
                 cards[(top + depth).mod(cards.size)], 96.dp,
                 Modifier.graphicsLayer {

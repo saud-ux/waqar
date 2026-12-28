@@ -65,6 +65,7 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.corner
 import com.saudux.waqar.ui.home.hasLargeText
@@ -172,7 +173,7 @@ private fun TimeRow(prayer: Prayer?, name: String, time: Instant?, zone: ZoneId,
     val detailed = isCurrent || isSelected
     val ink by animateColorAsState(if (isCurrent) Color.White else if (prayer == null) WaqarPalette.muted else WaqarPalette.ink, tween(250), label = "ink")
     val height by animateDpAsState(if (isCurrent) 82.dp else if (isSelected) 70.dp else 56.dp, tween(250), label = "height")
-    val shape = RoundedCornerShape(if (detailed) 22.dp else 18.dp)
+    val shape = corners(if (detailed) 22.dp else 18.dp)
     val (light, deep) = prayer?.colors ?: (0L to 0L)
     val spoken = listOfNotNull(time?.let { Arabic.time(it, zone) } ?: tr("الوقت غير متاح"), tr("وقتها الآن").takeIf { isCurrent }) + prayer?.sunnah?.spoken.orEmpty()
     Box(
@@ -228,7 +229,7 @@ private fun shrinking(size: Int) = TextAutoSize.StepBased((size * 0.7).sp, size.
 private fun SunnahMarks(sunnah: Sunnah, isCurrent: Boolean, detailed: Boolean, ink: Color) =
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Sides({ Dots(sunnah.before, isCurrent) }, {
-            Spacer(Modifier.size(11.dp).rotate(45f).background(if (isCurrent) Color.White else WaqarPalette.forest, RoundedCornerShape(3.dp)))
+            Spacer(Modifier.size(11.dp).rotate(45f).background(if (isCurrent) Color.White else WaqarPalette.forest, corners(3.dp)))
         }, { Dots(sunnah.after, isCurrent) })
         if (detailed) {
             if (sunnah.before == 0 && sunnah.after == 0) Count(NO_SUNNAH, ink)

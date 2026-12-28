@@ -122,14 +122,14 @@ internal fun DrawScope.fromReadingSide(draw: DrawScope.() -> Unit) = scale(if (l
 /** `WaqarSurface`: the bordered card of settings-style pages. */
 @Composable
 fun WaqarSurface(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(16.dp), content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     Column(modifier.fillMaxWidth().background(WaqarPalette.cream, shape).border(1.dp, WaqarPalette.sage.copy(alpha = 0.12f), shape).padding(padding), content = content)
 }
 
 /** `waqarHorizonCard`: the Home card, with a soft shadow instead of a border. Apply it before any inner padding. */
 @Composable
 fun Modifier.horizonCard(radius: Dp = 26.dp, lifted: Boolean = false): Modifier {
-    val shape = RoundedCornerShape(radius)
+    val shape = corners(radius)
     val tint = hex(0x142A20)
     return shadow(if (lifted) 12.dp else 5.dp, shape, ambientColor = tint.copy(alpha = 0.35f), spotColor = tint.copy(alpha = if (lifted) 0.45f else 0.3f))
         .background(Horizon.card, shape)
@@ -172,12 +172,12 @@ fun ProgressRing(
 
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) =
-    Button(onClick, modifier.heightIn(min = 48.dp), enabled, shape = RoundedCornerShape(16.dp),
+    Button(onClick, modifier.heightIn(min = 48.dp), enabled, shape = corners(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent)) { ButtonLabel(text, icon) }
 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) =
-    OutlinedButton(onClick, modifier.heightIn(min = 48.dp), enabled, shape = RoundedCornerShape(16.dp),
+    OutlinedButton(onClick, modifier.heightIn(min = 48.dp), enabled, shape = corners(16.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Horizon.accent)) { ButtonLabel(text, icon) }
 
 @Composable

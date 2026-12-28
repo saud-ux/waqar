@@ -79,12 +79,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
+import com.saudux.waqar.core.PanelLook
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.PrayerTimeline
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.FirstLocationMoment
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
@@ -105,8 +108,8 @@ internal val HERO_HEIGHT = 348.dp
 private val PHOTO_LIFT = 34.dp
 /** The scene is at least this much taller than the hero, so it runs behind any status bar. */
 private val BLEED = 70.dp
-/** An entered prayer is named this long before the next one takes its place (D71). */
-private val ENTERED_FOR = Duration.ofMinutes(30)
+/** An entered prayer is named this long before the next one takes its place (D71); the panel can change it (D267). */
+private val ENTERED_FOR get() = Duration.ofMinutes(PanelNumbers.of(PanelNumbers.Number.ENTERED_MINUTES).toLong())
 
 /** City and date in the corner, the logo, the next prayer and its countdown, all on the photo's sky. */
 @Composable
@@ -115,7 +118,7 @@ internal fun Hero(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
         HeroScene(SkyPhase.of(PrayerTimeline.next(days, at), at), statusBar)
         // D252: the first place ever is found while the logo draws itself on ivory, over the photo. With the
         // animations off, Home itself at once: no logo moment and no fade.
-        val reduced = rememberReducedMotion()
+        val reduced = rememberReducedMotion() || !PanelSettings.shows(PanelLook.Part.HOME_FIRST_LOGO)
         val moment = session.firstLocationMoment
         LaunchedEffect(reduced, moment) { if (reduced && moment is FirstLocationMoment.Found) session.finishFirstLocationMoment() }
         val showsLogo = moment != null && !reduced
@@ -238,16 +241,17 @@ private fun HeroHeader(session: WaqarSession, at: Instant) {
                 }
                 val today = HijriCalendar.today(at, session.zone)
                 // Month names are long in Latin letters, so the weekday gives way.
-                if (Words.isArabic) Text(today.fullText, style = text(10.5), color = ink, maxLines = 2)
-                else Text("${today.day} ${today.monthYear}", style = text(10.5), color = ink, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 10.5.sp, 0.25.sp))
+                val dated = PanelSettings.shows(PanelLook.Part.HOME_HIJRI)
+                if (dated && Words.isArabic) Text(today.fullText, style = text(10.5), color = ink, maxLines = 2)
+                else if (dated) Text("${today.day} ${today.monthYear}", style = text(10.5), color = ink, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, 10.5.sp, 0.25.sp))
             }
         }
-        Column(Modifier.clearAndSetSemantics { contentDescription = "وقار" }, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (PanelSettings.shows(PanelLook.Part.HOME_BRAND)) Column(Modifier.clearAndSetSemantics { contentDescription = "وقار" }, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("وقار", style = text(24.0, FontWeight.Bold), color = forest)
             Text("W A Q A R", color = forest, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr))
         }
         Box(Modifier.weight(1f), Alignment.TopEnd) {
-            Box(
+            if (PanelSettings.shows(PanelLook.Part.HOME_BELL)) Box(
                 Modifier.size(44.dp).clip(CircleShape).background(HomeColors.bellGlass).border(1.dp, HomeColors.bellEdge, CircleShape)
                     .clickable(role = Role.Button) { router.push(Screen.NotificationSettings) }
                     .semantics { contentDescription = tr("إعدادات الإشعارات") },

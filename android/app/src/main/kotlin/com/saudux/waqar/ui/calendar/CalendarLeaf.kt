@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Autorenew
@@ -93,6 +92,7 @@ import com.saudux.waqar.core.AdhkarCatalog
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.HijriDay
+import com.saudux.waqar.core.PanelLists
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
@@ -105,6 +105,7 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.backChevron
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.rightwards
@@ -236,9 +237,9 @@ fun CalendarLeaf() {
 
 // Parts
 
-internal val headerShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-internal val leafShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-private val edgeShape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp)
+internal val headerShape get() = corners(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+internal val leafShape get() = corners(topStart = 4.dp, topEnd = 4.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
+private val edgeShape get() = corners(bottomStart = 18.dp, bottomEnd = 18.dp)
 
 @Composable
 private fun Header(day: HijriDay, modifier: Modifier, openCalendar: () -> Unit) = Box(
@@ -315,7 +316,7 @@ internal fun Thickness(left: Int) = Box(Modifier.fillMaxWidth(), Alignment.Botto
 private fun Front(day: HijriDay, tag: Tag, forward: Boolean, modifier: Modifier) = Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     Row(Modifier.fillMaxWidth()) {
         Fading(day.weekday, Modifier.weight(1f), Alignment.TopStart) { Text(it, style = Type.title3.bold(), color = Horizon.gold) }
-        val box = RoundedCornerShape(12.dp)
+        val box = corners(12.dp)
         Fading(day, Modifier.padding(start = 8.dp).background(hex(0xFFFBF0), box).border(1.5.dp, hex(0xD9CBB0), box).padding(horizontal = 10.dp, vertical = 3.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("${it.date.dayOfMonth}", style = brandNumbers(22, FontWeight.Bold), color = hex(0x43574F))
@@ -398,7 +399,7 @@ private fun Times(day: HijriDay) {
 
 @Composable
 private fun TimeCell(name: String, time: Instant?, zone: ZoneId, isNext: Boolean, modifier: Modifier) = Column(
-    modifier.heightIn(min = 40.dp).background(if (isNext) Horizon.accent else Color.Transparent, RoundedCornerShape(10.dp)),
+    modifier.heightIn(min = 40.dp).background(if (isNext) Horizon.accent else Color.Transparent, corners(10.dp)),
     Arrangement.spacedBy(1.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
 ) {
     val color = if (isNext) Horizon.onAccent else hex(0x2A3B34)
@@ -474,7 +475,7 @@ private const val APPLE_REFERENCE_DATE = 978_307_200L
 
 /** «ذكر اليوم»: one a day in turn, exactly as published, and the same one the iPhone shows that day. */
 internal fun dailyDhikr(day: HijriDay, zone: ZoneId, adhkar: AdhkarCatalog): String? {
-    val items = dhikrIds.mapNotNull { id -> adhkar.entries.firstOrNull { it.id == id && it.mayPublish(verifiedQuran = false) } }
+    val items = PanelLists.of(PanelLists.Adhkar.CALENDAR, dhikrIds).mapNotNull { id -> adhkar.entries.firstOrNull { it.id == id && it.mayPublish(verifiedQuran = false) } }
     if (items.isEmpty()) return null
     val dayNumber = Math.floorDiv(day.date.atStartOfDay(zone).toEpochSecond() - APPLE_REFERENCE_DATE, 86_400L)
     val item = items[dayNumber.mod(items.size)]

@@ -47,7 +47,7 @@ import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.ownHex
 import com.saudux.waqar.ui.more.motionAllowed
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.delay
@@ -108,9 +108,9 @@ private object NoTajweedColours : TajweedColours {
 @Composable
 internal fun TajweedLayer(leaf: Leaf) = Unit
 
-private val dots = listOf(hex(0xD7262C), hex(0x14964A), hex(0x1B9AD8), hex(0xEB7A12))
-private val green = hex(0x2F8F5B)
-private val onFill = hex(0xE2EEE5)
+private val dots = listOf(ownHex(0xD7262C), ownHex(0x14964A), ownHex(0x1B9AD8), ownHex(0xEB7A12))
+private val green = ownHex(0x2F8F5B)
+private val onFill = ownHex(0xE2EEE5)
 
 /** The 38 dp circle of four dots, green-filled while the colours are on, with the ring round it while they are made ready. */
 @Composable
@@ -165,7 +165,7 @@ internal fun TajweedToast(text: String, modifier: Modifier = Modifier) {
     val colours = ReaderInk.current
     Text(
         text,
-        modifier.shadow(10.dp, CircleShape, ambientColor = hex(0x4B3620).copy(alpha = 0.2f), spotColor = hex(0x4B3620).copy(alpha = 0.2f))
+        modifier.shadow(10.dp, CircleShape, ambientColor = ownHex(0x4B3620).copy(alpha = 0.2f), spotColor = ownHex(0x4B3620).copy(alpha = 0.2f))
             .background(colours.toast, CircleShape).padding(horizontal = 16.dp, vertical = 9.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         style = Type.footnote.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),

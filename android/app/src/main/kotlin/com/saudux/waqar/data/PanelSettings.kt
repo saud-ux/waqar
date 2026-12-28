@@ -9,6 +9,7 @@ import com.saudux.waqar.core.PanelCities
 import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.PanelCustomReminder
 import com.saudux.waqar.core.PanelCustomReminders
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.PanelNames
 import com.saudux.waqar.core.PanelPrayerOffsets
 import com.saudux.waqar.core.PanelReminder
@@ -51,13 +52,17 @@ object PanelSettings {
     private val custom = Memo(PanelCustomReminders.KEY, PanelCustomReminders::parse)
     private val offsets = Memo(PanelPrayerOffsets.KEY, PanelPrayerOffsets::parse)
     private val umrah = Memo(PanelUmrahPoints.KEY, PanelUmrahPoints::parse)
-    private val look = Memo(PanelColors.KEY, PanelColors::parse)
+    private val palette = Memo(PanelColors.KEY, PanelColors::parse)
+    private val wholeLook = Memo(PanelLook.KEY, PanelLook::parse)
     private val panelWidget = Memo(PanelWidgets.KEY, PanelWidgets::parse)
 
     val reminders: Map<NoticeKind, PanelReminder> get() = reminderTexts.now()
     val customReminders: List<PanelCustomReminder> get() = custom.now()
     val prayerOffsets: PanelPrayerOffsets get() = offsets.now()
-    val colors: PanelColors get() = look.now()
+    val colors: PanelColors get() = palette.now()
+    /** D267: colours, corners, sizes and the small parts taken away. */
+    val look: PanelLook get() = wholeLook.now()
+    fun shows(part: PanelLook.Part): Boolean = look.shows(part)
     val widget: PanelWidget? get() = panelWidget.now()
 
     /** The panel's default minutes for [kind], for people who never changed them. */

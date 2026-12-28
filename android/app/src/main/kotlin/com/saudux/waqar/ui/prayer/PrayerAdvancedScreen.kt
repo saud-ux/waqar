@@ -77,6 +77,7 @@ import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.WaqarSurface
 import com.saudux.waqar.ui.WaqarTopBar
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
@@ -203,7 +204,7 @@ private fun Heading(title: String) = Text(title, Modifier.semantics { heading() 
 
 @Composable
 private fun Card(radius: Dp, content: @Composable () -> Unit) =
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(WaqarPalette.cream)) { content() }
+    Column(Modifier.fillMaxWidth().clip(corners(radius)).background(WaqarPalette.cream)) { content() }
 
 @Composable
 private fun ChoiceRow(icon: ImageVector, title: String, value: String, onClick: () -> Unit) = Row(
@@ -218,13 +219,13 @@ private fun ChoiceRow(icon: ImageVector, title: String, value: String, onClick: 
 /** `PrayerSettingsRouteRow` */
 @Composable
 private fun RouteRow(title: String, detail: String, icon: ImageVector, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(17.dp)
+    val shape = corners(17.dp)
     Row(
         Modifier.fillMaxWidth().clip(shape).background(WaqarPalette.cream).border(0.8.dp, WaqarPalette.sand.copy(alpha = 0.3f), shape)
             .clickable(role = Role.Button, onClick = onClick).padding(12.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).background(WaqarPalette.sageSoft, RoundedCornerShape(12.dp)), Alignment.Center) {
+        Box(Modifier.size(40.dp).background(WaqarPalette.sageSoft, corners(12.dp)), Alignment.Center) {
             Icon(icon, null, Modifier.size(22.dp), tint = WaqarPalette.forest)
         }
         Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
@@ -238,7 +239,7 @@ private fun RouteRow(title: String, detail: String, icon: ImageVector, onClick: 
 /** `PrayerSettingsInfoPanel` */
 @Composable
 private fun InfoPanel(title: String, body: String, icon: ImageVector = Icons.Rounded.Info) = Row(
-    Modifier.fillMaxWidth().background(WaqarPalette.sageSoft.copy(alpha = 0.6f), RoundedCornerShape(18.dp)).padding(16.dp), Arrangement.spacedBy(10.dp),
+    Modifier.fillMaxWidth().background(WaqarPalette.sageSoft.copy(alpha = 0.6f), corners(18.dp)).padding(16.dp), Arrangement.spacedBy(10.dp),
 ) {
     Icon(icon, null, Modifier.size(22.dp), tint = WaqarPalette.forest)
     Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {

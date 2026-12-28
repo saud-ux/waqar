@@ -85,9 +85,9 @@ fun ListeningHome() = Column {
     val playing = current != null && listening.isPlaying
     ShelfButton(when { playing -> tr("إيقاف مؤقت"); current != null || stopped != null -> tr("تابع الاستماع"); else -> tr("استمع") }, playIcon(playing), ::listen)
     Spacer(Modifier.height(24.dp))
-    ShelfTools(
+    ShelfTools(listOf(
         ShelfTool(tr("السور"), Icons.AutoMirrored.Rounded.FormatListBulleted) { open(Screen.Recitations()) },
         ShelfTool(tr("المفضلة"), Icons.Rounded.FavoriteBorder) { open(Screen.FavoriteRecitations) },
         ShelfTool(tr("التنزيلات"), Icons.Rounded.VerticalAlignBottom) { open(Screen.Recitations(downloaded = true)) },
-    )
+    ))
 }

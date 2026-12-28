@@ -34,8 +34,27 @@ import com.saudux.waqar.ui.ramadan.RamadanScreen
 import com.saudux.waqar.ui.share.ShareScreen
 import com.saudux.waqar.ui.umrah.UmrahScreen
 
+/** The page's name in the panel's `look` (D267); null for the mushaf being read, which the panel never sizes. */
+internal fun sizedPage(screen: Screen): String? = when (screen) {
+    is Screen.Reader -> null
+    Screen.PrayerTimes, Screen.PrayerLocation, Screen.CityPicker -> "prayer"
+    Screen.PrayerAdvanced, Screen.PrayerSound, Screen.NotificationSettings, Screen.IqamaSettings, Screen.FocusGuide -> "settings"
+    Screen.QuranSearch -> "quran"
+    is Screen.Recitations, Screen.Reciters, Screen.FavoriteRecitations -> "listening"
+    Screen.Ramadan -> "ramadan"
+    Screen.Umrah -> "umrah"
+    Screen.HijriCalendar -> "calendar"
+    is Screen.Share, is Screen.NameShare -> "share"
+    is Screen.NameDay, Screen.AllNames -> "names"
+    Screen.Widgets, is Screen.WidgetEditor -> "widgets"
+    Screen.MyFeedback, Screen.Sources, is Screen.SourceDetail, is Screen.PanelPage -> "more"
+}
+
 @Composable
-fun TabContent(tab: WaqarTab) = when (tab) {
+fun TabContent(tab: WaqarTab) = PanelSized(tab.id) { Tab(tab) }
+
+@Composable
+private fun Tab(tab: WaqarTab) = when (tab) {
     WaqarTab.HOME -> HomeScreen()
     WaqarTab.QURAN -> QuranScreen()
     WaqarTab.ADHKAR -> AdhkarScreen()
@@ -44,7 +63,10 @@ fun TabContent(tab: WaqarTab) = when (tab) {
 }
 
 @Composable
-fun ScreenContent(screen: Screen) = when (screen) {
+fun ScreenContent(screen: Screen) = PanelSized(sizedPage(screen)) { Page(screen) }
+
+@Composable
+private fun Page(screen: Screen) = when (screen) {
     Screen.PrayerTimes -> PrayerTimesScreen()
     Screen.PrayerLocation -> PrayerLocationScreen()
     Screen.PrayerAdvanced -> PrayerAdvancedScreen()

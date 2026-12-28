@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material3.Icon
@@ -34,6 +33,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.calendar.brandNumbers
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
@@ -50,7 +50,7 @@ fun RamadanHomeCard(previewDay: Int? = null) {
     val now by rememberNow()
     val day = previewDay ?: Ramadan.day(now, session.zone)?.day ?: return
     val phase = Ramadan.phase(now, session.days)
-    val shape = RoundedCornerShape(26.dp)
+    val shape = corners(26.dp)
     val gold = hex(0xE3C995)
     Row(
         Modifier.fillMaxWidth().softShadow(shape, hex(0x0E2621).copy(alpha = 0.22f), 14.dp, 8.dp).clip(shape)

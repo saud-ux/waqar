@@ -37,7 +37,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -100,6 +99,7 @@ import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.home.text
@@ -120,8 +120,8 @@ private val sand = hex(0xE4D4BD)
 private val forest = hex(0x183F29)
 private val glass = cream.copy(alpha = 0.09f)
 private val edge = cream.copy(alpha = 0.16f)
-private val card = RoundedCornerShape(22.dp)
-private val chip = RoundedCornerShape(16.dp)
+private val card get() = corners(22.dp)
+private val chip get() = corners(16.dp)
 
 private val faces = mutableMapOf<ShareFont, FontFamily>()
 

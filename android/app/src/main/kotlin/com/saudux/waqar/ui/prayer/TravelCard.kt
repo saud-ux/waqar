@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +57,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 
 /**
@@ -91,7 +91,7 @@ internal fun TravelCard(on: Boolean, night: Boolean, title: String, detail: (Boo
     val pressed by animateFloatAsState(if (held) 0.985f else 1f, tween(180), label = "pressed")
     val mirrored = LocalLayoutDirection.current == LayoutDirection.Ltr
     Column(
-        Modifier.fillMaxWidth().graphicsLayer { scaleX = pressed; scaleY = pressed }.clip(RoundedCornerShape(20.dp)).drawBehind {
+        Modifier.fillMaxWidth().graphicsLayer { scaleX = pressed; scaleY = pressed }.clip(corners(20.dp)).drawBehind {
             // The scene is drawn with the words on its right; in English they are on the left.
             scale(if (mirrored) -1f else 1f, 1f) {
                 drawRect(Brush.verticalGradient(if (night) listOf(hex(0x4A4F46), hex(0x3A3F37)) else listOf(hex(0xEFE0C2), hex(0xE6D2AA))))

@@ -38,13 +38,13 @@ import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.ownHex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val shade = hex(0x3C2A12)
+private val shade = ownHex(0x3C2A12)
 
 /** The meanings in the language on screen, read once off the main thread; null in Arabic or until read. */
 @Composable

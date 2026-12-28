@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowCircleDown
@@ -88,6 +87,7 @@ import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.SurahInfo
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
@@ -95,6 +95,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.launch
@@ -108,7 +109,8 @@ private enum class SurahFilter(private val arabic: String) {
 private class JuzGroup(val juz: Int, val surahs: List<SurahInfo>)
 
 /** Added recently, so they carry «جديد» for now (D175, D207). */
-private val newReciters = setOf(Reciter.ALI_JABER, Reciter.BADR)
+private val ownNewReciters = setOf(Reciter.ALI_JABER, Reciter.BADR)
+private fun isNew(reciter: Reciter) = PanelSettings.look.isNew(reciter.key, reciter in ownNewReciters)
 
 /**
  * «فهرس المصحف المسموع» (D35, D175): the chosen reciter leads in a large card that becomes a small player
@@ -214,16 +216,16 @@ private fun ReciterTile(reciter: Reciter, photo: Modifier, modifier: Modifier) {
     val spoken = reciter.title + tr("، ") + if (listed) tr("رواية حفص عن عاصم · {} متاحة", surahs(count))
         else tr("غير متوفر في المصدر — لم نعثر على تسجيلات موثّقة لهذا القارئ")
     Column(
-        modifier.alpha(if (listed) 1f else 0.5f).clip(RoundedCornerShape(14.dp)).clickable(listed, role = Role.Button) { app.prefs.reciter.value = reciter.key }
+        modifier.alpha(if (listed) 1f else 0.5f).clip(corners(14.dp)).clickable(listed, role = Role.Button) { app.prefs.reciter.value = reciter.key }
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally,
     ) {
-        val shape = RoundedCornerShape(14.dp)
+        val shape = corners(14.dp)
         ReciterPhoto(reciter.key, 48.dp, photo.border(1.dp, Horizon.track, shape), shape)
         Column(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) {
             Text(shortName(reciter.title), style = Type.caption2.semibold(), color = Horizon.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (listed) surahs(count) else tr("غير متاح"), style = Type.caption2.copy(fontSize = 9.5.sp), color = Horizon.muted, maxLines = 1)
-            if (reciter in newReciters) NewBadge()
+            if (isNew(reciter)) NewBadge()
         }
     }
 }
@@ -248,15 +250,15 @@ private fun ReciterCard(reciter: Reciter, photo: Modifier) {
     val last = app.listening.lastSurah(reciter)
     val first = app.library.firstSurah(reciter)
     fun play(surah: Int) { app.library.audio.track(reciter, surah)?.let { app.listening.play(it) } }
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
+    Box(Modifier.fillMaxWidth().clip(corners(20.dp))) {
         BlurredPhoto(reciter.key, 24.dp, brightness = -0.3f, saturation = 1.15f, shade = 0.12f, Modifier.matchParentSize())
         Row(Modifier.fillMaxWidth().padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = corners(22.dp)
             ReciterPhoto(reciter.key, 84.dp, photo.shadow(8.dp, shape).border(2.dp, Color.White.copy(alpha = 0.6f), shape), shape)
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(reciter.title, Modifier.weight(1f, fill = false), style = Type.title3.bold(), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (reciter in newReciters) NewBadge()
+                    if (isNew(reciter)) NewBadge()
                 }
                 Text(tr("رواية حفص عن عاصم · {}", surahs(app.library.audio.surahs(reciter).size)), style = Type.caption, color = Horizon.onHero.copy(alpha = 0.8f))
                 Row(
@@ -289,9 +291,9 @@ private fun CompactCard(reciter: Reciter) {
     val duration = if (current != null) listening.duration else saved?.duration ?: 0.0
     val playing = current != null && listening.isPlaying
     val known = duration > 0 && position > 0
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Horizon.heroTop, Horizon.heroBottom)))) {
+    Column(Modifier.fillMaxWidth().clip(corners(20.dp)).background(Brush.linearGradient(listOf(Horizon.heroTop, Horizon.heroBottom)))) {
         Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            ReciterPhoto(reciter.key, 46.dp, shape = RoundedCornerShape(12.dp))
+            ReciterPhoto(reciter.key, 46.dp, shape = corners(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(app.library.surahTitle(surah), style = Type.surahName(18), color = Horizon.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(reciter.title + if (known) tr(" · بقي {}", clock((duration - position).coerceAtLeast(0.0))) else "",
@@ -318,7 +320,7 @@ private fun SearchField(query: String, onChange: (String) -> Unit) = BasicTextFi
     query, onChange, Modifier.fillMaxWidth(), singleLine = true, textStyle = Type.subheadline.copy(color = Horizon.ink), cursorBrush = SolidColor(Horizon.accent),
     decorationBox = { field ->
         Row(
-            Modifier.background(Horizon.card, RoundedCornerShape(12.dp)).heightIn(min = 38.dp).padding(horizontal = 10.dp, vertical = 7.dp),
+            Modifier.background(Horizon.card, corners(12.dp)).heightIn(min = 38.dp).padding(horizontal = 10.dp, vertical = 7.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Search, null, Modifier.size(19.dp), tint = Horizon.muted)
@@ -354,7 +356,7 @@ private fun JuzSection(group: JuzGroup, reciter: Reciter) {
     Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (Words.isArabic) "الجزء " + juzOrdinals[group.juz - 1] else tr("الجزء {}", group.juz),
-                Modifier.background(Horizon.goldSoft, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 3.dp).semantics { heading() },
+                Modifier.background(Horizon.goldSoft, corners(8.dp)).padding(horizontal = 10.dp, vertical = 3.dp).semantics { heading() },
                 style = Type.caption.bold(), color = Horizon.goldInk)
             Text("$count ${Arabic.unit(count, "سورة", "سور")}" + if (saved > 0) tr(" · {} منزّلة", saved) else "",
                 Modifier.weight(1f), style = Type.caption2, color = Horizon.muted)
@@ -368,7 +370,7 @@ private fun JuzSection(group: JuzGroup, reciter: Reciter) {
                 Text(tr("شغّل الجزء"), style = Type.caption2.bold(), color = Horizon.accent)
             }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.card)) {
+        Column(Modifier.fillMaxWidth().clip(corners(18.dp)).background(Horizon.card)) {
             group.surahs.forEachIndexed { index, surah ->
                 if (index > 0) HorizontalDivider(Modifier.padding(start = 12.dp), color = Horizon.track)
                 SurahRow(surah, tracks[index])

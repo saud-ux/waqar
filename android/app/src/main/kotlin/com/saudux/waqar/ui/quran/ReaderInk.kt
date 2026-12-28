@@ -5,7 +5,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Look
-import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.ownHex
 
 /**
  * D256: the colours of the mushaf being read, which follows the app's look (it replaces D31's cream paper for the
@@ -44,22 +44,22 @@ data class ReaderInk(
 ) {
     companion object {
         val Paper = ReaderInk(
-            page = hex(0xFBF6E9), ink = hex(0x1C2924), mark = hex(0x9A6F26), plaque = hex(0xF3EAD0), plaqueInk = hex(0x254D32),
-            gold = hex(0xB5873F), accent = hex(0x254D32), title = hex(0x25372B), muted = hex(0x6B6459), pillInk = hex(0x4E4637),
-            card = hex(0xFFFAF3), track = hex(0xEFE6D3), edge = hex(0xE3D2A6), highlight = hex(0xC4923A).copy(alpha = 0.27f),
-            onGold = Color.White, toast = hex(0x1C2924), onToast = hex(0xFAF6EC),
+            page = ownHex(0xFBF6E9), ink = ownHex(0x1C2924), mark = ownHex(0x9A6F26), plaque = ownHex(0xF3EAD0), plaqueInk = ownHex(0x254D32),
+            gold = ownHex(0xB5873F), accent = ownHex(0x254D32), title = ownHex(0x25372B), muted = ownHex(0x6B6459), pillInk = ownHex(0x4E4637),
+            card = ownHex(0xFFFAF3), track = ownHex(0xEFE6D3), edge = ownHex(0xE3D2A6), highlight = ownHex(0xC4923A).copy(alpha = 0.27f),
+            onGold = Color.White, toast = ownHex(0x1C2924), onToast = ownHex(0xFAF6EC),
         )
         val Charcoal = ReaderInk(
-            page = hex(0x121110), ink = hex(0xEEE8DF), mark = hex(0xD9B56E), plaque = hex(0x24211D), plaqueInk = hex(0xE3C995),
-            gold = hex(0xD9B56E), accent = hex(0xD9B56E), title = hex(0xEEE8DF), muted = hex(0xABA294), pillInk = hex(0xEEE8DF),
-            card = hex(0x1C1A17), track = hex(0x2B2722), edge = hex(0x494237), highlight = hex(0xD9B56E).copy(alpha = 0.2f),
-            onGold = hex(0x1A1407), toast = hex(0x2B2722), onToast = hex(0xEEE8DF),
+            page = ownHex(0x121110), ink = ownHex(0xEEE8DF), mark = ownHex(0xD9B56E), plaque = ownHex(0x24211D), plaqueInk = ownHex(0xE3C995),
+            gold = ownHex(0xD9B56E), accent = ownHex(0xD9B56E), title = ownHex(0xEEE8DF), muted = ownHex(0xABA294), pillInk = ownHex(0xEEE8DF),
+            card = ownHex(0x1C1A17), track = ownHex(0x2B2722), edge = ownHex(0x494237), highlight = ownHex(0xD9B56E).copy(alpha = 0.2f),
+            onGold = ownHex(0x1A1407), toast = ownHex(0x2B2722), onToast = ownHex(0xEEE8DF),
         )
         val Olive = ReaderInk(
-            page = hex(0x1C2620), ink = hex(0xF1EBDD), mark = hex(0xD9B56E), plaque = hex(0x29332B), plaqueInk = hex(0xE3C995),
-            gold = hex(0xD9B56E), accent = hex(0xD9B56E), title = hex(0xF1EBDD), muted = hex(0xB3AE9C), pillInk = hex(0xF1EBDD),
-            card = hex(0x252F28), track = hex(0x2E382F), edge = hex(0x3F4A3A), highlight = hex(0xD9B56E).copy(alpha = 0.2f),
-            onGold = hex(0x1C2620), toast = hex(0x2E382F), onToast = hex(0xF1EBDD),
+            page = ownHex(0x1C2620), ink = ownHex(0xF1EBDD), mark = ownHex(0xD9B56E), plaque = ownHex(0x29332B), plaqueInk = ownHex(0xE3C995),
+            gold = ownHex(0xD9B56E), accent = ownHex(0xD9B56E), title = ownHex(0xF1EBDD), muted = ownHex(0xB3AE9C), pillInk = ownHex(0xF1EBDD),
+            card = ownHex(0x252F28), track = ownHex(0x2E382F), edge = ownHex(0x3F4A3A), highlight = ownHex(0xD9B56E).copy(alpha = 0.2f),
+            onGold = ownHex(0x1C2620), toast = ownHex(0x2E382F), onToast = ownHex(0xF1EBDD),
         )
 
         fun of(look: Look): ReaderInk = when (look) {

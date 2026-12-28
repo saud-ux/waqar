@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -89,6 +88,7 @@ import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.backChevron
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.rightwards
@@ -241,7 +241,7 @@ private fun Sheet(month: HijriMonth, today: HijriDay, offset: Int, selected: Loc
 
 /** The corner folded up where the next page is, with a glimpse of the sheet under it. */
 @Composable
-private fun Corner(modifier: Modifier) = Spacer(modifier.size(48.dp).clip(RoundedCornerShape(bottomEnd = 20.dp)).drawBehind {
+private fun Corner(modifier: Modifier) = Spacer(modifier.size(48.dp).clip(corners(bottomEnd = 20.dp)).drawBehind {
     val s = size.width
     // Drawn for a corner at the left and mirrored for a language read from left to right.
     scale(if (layoutDirection == LayoutDirection.Rtl) 1f else -1f, 1f) {
@@ -269,7 +269,7 @@ private fun Grid(month: HijriMonth, today: LocalDate, selected: LocalDate?, onTa
 
 @Composable
 private fun DayCell(day: HijriDay, isToday: Boolean, isSelected: Boolean, modifier: Modifier, onTap: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = corners(12.dp)
     val fill = if (isToday) Horizon.accent else if (day.isWhiteDay) Horizon.goldSoft else Color.Transparent
     Column(
         modifier.heightIn(min = 50.dp).clip(shape).background(fill).then(if (isSelected) Modifier.border(2.dp, Horizon.accent, shape) else Modifier)
@@ -308,7 +308,7 @@ private fun Upcoming(today: HijriDay, onOpen: (HijriDay) -> Unit) = Column(verti
     val width = (112 * LocalDensity.current.fontScale.coerceIn(1f, 1.7f)).dp
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 12.dp).height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
         for ((day, away) in items) {
-            val shape = RoundedCornerShape(14.dp)
+            val shape = corners(14.dp)
             Column(
                 Modifier.width(width).fillMaxHeight().softShadow(shape, warmShade.copy(alpha = 0.16f), 5.dp, 3.dp).clip(shape).background(paper)
                     .clickable(role = Role.Button) { onOpen(day) }.clearAndSetSemantics {

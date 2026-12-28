@@ -49,7 +49,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -112,6 +111,7 @@ import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.AdhkarPanel
 import com.saudux.waqar.core.DailyContent
 import com.saudux.waqar.core.DailyPanel
+import com.saudux.waqar.core.PanelLists
 import com.saudux.waqar.core.RecentShares
 import com.saudux.waqar.core.ShareContent
 import com.saudux.waqar.core.ShareItem
@@ -128,6 +128,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.rememberAssetImage
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -339,7 +340,7 @@ private fun Strip(content: @Composable (height: Dp) -> Unit) {
     CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { content(74.dp * scale.coerceAtLeast(1f)) }
 }
 
-private val tile = RoundedCornerShape(16.dp)
+private val tile get() = corners(16.dp)
 private val stripEdges = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
 
 /** Every text of the kind, on two lines each. */
@@ -384,7 +385,7 @@ private fun RecentStrip(cards: List<ShareCard>, onRestore: (ShareCard) -> Unit) 
                 Modifier.height(height).clip(tile).background(Horizon.card).clickable(role = Role.Button) { onRestore(old) }.padding(start = 8.dp, end = 14.dp),
                 Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
             ) {
-                ShareCardView(old, (height - 14.dp) * 9 / 16, Modifier.clip(RoundedCornerShape(6.dp)))
+                ShareCardView(old, (height - 14.dp) * 9 / 16, Modifier.clip(corners(6.dp)))
                 TileWords(old.item)
             }
         }
@@ -445,7 +446,7 @@ private fun Cards(
 
 @Composable
 private fun Modifier.framed(): Modifier {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = corners(24.dp)
     return shadow(12.dp, shape, ambientColor = Horizon.shadow.copy(alpha = 0.35f), spotColor = Horizon.shadow.copy(alpha = 0.45f)).clip(shape)
 }
 
@@ -550,7 +551,7 @@ private fun ToolsButton(onClick: () -> Unit) = Row(
 
 @Composable
 private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () -> Unit) {
-    val shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    val shape = corners(topStart = 30.dp, topEnd = 30.dp)
     Column(
         Modifier.fillMaxWidth().shadow(14.dp, shape).background(Horizon.card, shape).then(modifier)
             .verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 12.dp, bottom = 16.dp),
@@ -569,10 +570,10 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
         TextSize(prefs)
         Row(Modifier.height(IntrinsicSize.Min).padding(horizontal = 16.dp), Arrangement.spacedBy(10.dp)) {
             Choice(tr("شعار وقار"), prefs.shareLogo, Modifier.weight(1f).fillMaxHeight()) {
-                Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)))
+                Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(corners(9.dp)))
             }
             Choice(tr("اسم وقار"), prefs.shareName, Modifier.weight(1f).fillMaxHeight()) {
-                Box(Modifier.size(34.dp).background(Horizon.card, RoundedCornerShape(9.dp)), Alignment.Center) {
+                Box(Modifier.size(34.dp).background(Horizon.card, corners(9.dp)), Alignment.Center) {
                     val size = with(LocalDensity.current) { 12.dp.toSp() }
                     Text("وقار", Modifier.clearAndSetSemantics {}, style = Type.caption.bold().copy(fontSize = size), color = Horizon.accent, maxLines = 1)
                 }
@@ -589,7 +590,7 @@ private fun Tools(prefs: Prefs, card: ShareCard, modifier: Modifier, onDone: () 
 /** «لون السطر»: the Friday line black, as before, or white, as two round swatches (2026-12-26). */
 @Composable
 private fun NoteInks(prefs: Prefs, chosen: NoteInk) = Row(
-    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.track)
+    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(corners(18.dp)).background(Horizon.track)
         .heightIn(min = 54.dp).padding(start = 12.dp, end = 6.dp).selectableGroup().testTag("share.fridayNoteInk"),
     Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
 ) {
@@ -610,7 +611,7 @@ private fun NoteInks(prefs: Prefs, chosen: NoteInk) = Row(
 private fun Fonts(chosen: ShareFont, onChoose: (ShareFont) -> Unit) {
     val context = LocalContext.current
     Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        ShareFont.entries.forEach { option ->
+        PanelLists.arranged(PanelLists.Order.SHARE_FONTS, ShareFont.entries) { it.id }.forEach { option ->
             val on = option == chosen
             val family = remember(option) { FontFamily(option.typeface(context)) }
             Box(
@@ -643,7 +644,7 @@ private fun TextSize(prefs: Prefs) = Row(Modifier.fillMaxWidth().padding(horizon
 internal fun Choice(title: String, choice: Prefs.Stored<Boolean>, modifier: Modifier, icon: (@Composable () -> Unit)? = null) {
     val on = choice.value
     Row(
-        modifier.clip(RoundedCornerShape(18.dp)).background(Horizon.track).toggleable(on, role = Role.Checkbox) { choice.value = it }
+        modifier.clip(corners(18.dp)).background(Horizon.track).toggleable(on, role = Role.Checkbox) { choice.value = it }
             .semantics { stateDescription = if (on) tr("مضاف") else tr("غير مضاف") }
             .heightIn(min = 54.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically,

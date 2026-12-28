@@ -37,9 +37,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelLook
+import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
+import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.Type
-import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.ownHex
 import com.saudux.waqar.ui.more.motionAllowed
 import com.saudux.waqar.ui.semibold
 import kotlin.math.PI
@@ -57,8 +62,8 @@ object VerseRing {
     private const val KEEP = CIRCLE / 2 + 4
 
     /** The middles of the circles, from left to right. */
-    fun places(finger: Offset, width: Float, height: Float): List<Offset> {
-        val arc = List(VerseTool.entries.size) { (-153 + it * 42) * PI / 180 }.map { Offset((REACH * cos(it)).toFloat(), (REACH * sin(it)).toFloat()) }
+    fun places(finger: Offset, width: Float, height: Float, count: Int = VerseTool.entries.size): List<Offset> {
+        val arc = List(count) { (-90 - 21 * (count - 1) + it * 42) * PI / 180 }.map { Offset((REACH * cos(it)).toFloat(), (REACH * sin(it)).toFloat()) }
         val rise = -arc.minOf { it.y }
         val isAbove = finger.y - rise >= KEEP
         val x = between(finger.x, KEEP - arc.first().x, width - KEEP - arc.last().x)
@@ -70,7 +75,7 @@ object VerseRing {
     private fun between(value: Float, least: Float, most: Float) = value.coerceAtMost(most).coerceAtLeast(least)
 }
 
-private val shade = hex(0x3C2A12)
+private val shade = ownHex(0x3C2A12)
 
 /**
  * A verse's tools in four circles that come out from under the finger (owner, 2026-12-19, choice «ز»).
@@ -78,8 +83,16 @@ private val shade = hex(0x3C2A12)
  */
 @Composable
 fun VerseRing(finger: Offset, width: Float, height: Float, isBookmarked: Boolean, done: VerseTool?, onTool: (VerseTool) -> Unit) = Box(Modifier.fillMaxSize()) {
-    val places = remember(finger, width, height) { VerseRing.places(finger, width, height) }
-    for ((index, tool) in VerseTool.entries.withIndex()) {
+    // D267: the owner can take «استماع» and «نسخ» away; the others close up around the finger.
+    val tools = VerseTool.entries.filter {
+        when (it) {
+            VerseTool.LISTEN -> RemoteConfig.config.allows(PanelFeatures.RECITATIONS) && PanelSettings.shows(PanelLook.Part.VERSE_LISTEN)
+            VerseTool.COPY -> PanelSettings.shows(PanelLook.Part.VERSE_COPY)
+            else -> true
+        }
+    }
+    val places = remember(finger, width, height, tools.size) { VerseRing.places(finger, width, height, tools.size) }
+    for ((index, tool) in tools.withIndex()) {
         val isDone = tool == done
         val bookmark = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder
         // What is read aloud, and the shorter word in the circle.

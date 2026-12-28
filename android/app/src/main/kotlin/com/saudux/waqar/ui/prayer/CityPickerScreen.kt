@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -68,6 +67,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.City
 import com.saudux.waqar.core.CityCatalog
+import com.saudux.waqar.core.PanelNumbers
 import com.saudux.waqar.core.SearchNormalizer
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
@@ -76,6 +76,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.home.RadarGlyph
 import com.saudux.waqar.ui.home.rememberReducedMotion
 import com.saudux.waqar.ui.readingSide
@@ -185,8 +186,8 @@ private fun SearchField(text: String, onChange: (String) -> Unit) {
     val style = Type.body.copy(color = Horizon.ink, textAlign = readingSide)
     val hint = tr("ابحث عن مدينة")
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(Horizon.card)
-            .border(1.dp, Horizon.track, RoundedCornerShape(14.dp)).heightIn(min = 48.dp).padding(start = 12.dp, end = 4.dp),
+        Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(corners(14.dp)).background(Horizon.card)
+            .border(1.dp, Horizon.track, corners(14.dp)).heightIn(min = 48.dp).padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, Modifier.size(19.dp), tint = Horizon.muted)
@@ -242,7 +243,7 @@ private fun CityRow(
     val gold = Horizon.gold
     Row(
         Modifier.fillMaxWidth().graphicsLayer { alpha = shown; translationY = (1 - shown) * 12.dp.toPx() }
-            .clip(RoundedCornerShape(12.dp)).background(if (selected) Horizon.goldSoft else Color.Transparent)
+            .clip(corners(12.dp)).background(if (selected) Horizon.goldSoft else Color.Transparent)
             .pressable(touches).selectable(selected, touches, null, role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 9.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
@@ -261,7 +262,7 @@ private fun Modifier.pressable(touches: MutableInteractionSource): Modifier {
     val pressed by touches.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(170), label = "press")
     val tint = Horizon.chip
-    return graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(12.dp)).background(if (pressed) tint else Color.Transparent)
+    return graphicsLayer { scaleX = scale; scaleY = scale }.clip(corners(12.dp)).background(if (pressed) tint else Color.Transparent)
 }
 
 /** The green check, which pops in on the chosen row. */
@@ -314,6 +315,6 @@ private fun key(city: City) = "${city.displayName}|${city.regionDisplayName}|${c
 
 /** Before typing: the chosen city, then the largest cities. The list has been Saudi only since D67. */
 private fun suggestions(catalog: CityCatalog, current: City?): List<City> {
-    val largest = catalog.cities.sortedByDescending { it.population }.take(12)
+    val largest = catalog.cities.sortedByDescending { it.population }.take(PanelNumbers.of(PanelNumbers.Number.CITY_SUGGESTIONS).toInt())
     return if (current == null || largest.any { it.id == current.id }) largest else listOf(current) + largest
 }

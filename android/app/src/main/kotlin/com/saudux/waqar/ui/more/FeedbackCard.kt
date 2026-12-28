@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Forum
@@ -74,6 +73,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.readingSide
 import com.saudux.waqar.ui.semibold
@@ -114,7 +114,7 @@ private const val SIGN_SCALE = 0.112f
  * With the phone's animations off, the thanks comes at once.
  */
 @Composable
-fun FeedbackCard() {
+fun FeedbackCard(title: String? = null, subtitle: String? = null) {
     val context = LocalContext.current
     val store = remember { FeedbackStore.of(context) }
     LaunchedEffect(Unit) { store.refresh() }
@@ -122,8 +122,8 @@ fun FeedbackCard() {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             RowIcon(Icons.Rounded.Forum, 0x3F8A63, 0x1F4A35)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tr("شاركنا رأيك"), style = Type.body.semibold(), color = Horizon.ink)
-                Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"), style = Type.caption, color = Horizon.muted)
+                Text(title ?: tr("شاركنا رأيك"), style = Type.body.semibold(), color = Horizon.ink)
+                Text(subtitle ?: tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"), style = Type.caption, color = Horizon.muted)
             }
         }
         SendArea(store)
@@ -262,7 +262,7 @@ private fun Form(store: FeedbackStore, modifier: Modifier, idle: Boolean, shake:
         SegmentedChoice(tr("نوع الملاحظة"), FeedbackKind.entries.map { it to it.title }, store.kind) { store.kind = it }
         BasicTextField(
             store.message, store::write,
-            Modifier.fillMaxWidth().background(Horizon.chip, RoundedCornerShape(14.dp)).heightIn(min = 120.dp, max = 180.dp).padding(horizontal = 8.dp, vertical = 10.dp)
+            Modifier.fillMaxWidth().background(Horizon.chip, corners(14.dp)).heightIn(min = 120.dp, max = 180.dp).padding(horizontal = 8.dp, vertical = 10.dp)
                 .semantics { contentDescription = store.kind.placeholder },
             // Always on the reading side, whatever the keyboard's language.
             textStyle = Type.body.copy(color = Horizon.ink, textAlign = readingSide),
@@ -284,7 +284,7 @@ private fun Form(store: FeedbackStore, modifier: Modifier, idle: Boolean, shake:
             Modifier.onGloballyPositioned(button)
                 // While it is drawn as the ground line, the real button is not there.
                 .graphicsLayer { alpha = if (idle) 1f else 0f; translationX = shake() * density }
-                .fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Horizon.accent.copy(alpha = if (store.canSend) 1f else 0.4f))
+                .fillMaxWidth().clip(corners(14.dp)).background(Horizon.accent.copy(alpha = if (store.canSend) 1f else 0.4f))
                 .clickable(store.canSend && idle, role = Role.Button) {
                     // The keyboard closes so the result is visible.
                     focus.clearFocus()

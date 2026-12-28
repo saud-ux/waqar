@@ -118,6 +118,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.rememberAssetImage
 import com.saudux.waqar.ui.semibold
@@ -281,7 +282,7 @@ internal fun ReminderQuickChoices(options: List<ReminderChoice>, selected: Int, 
 @Composable
 internal fun ReminderSwitchRow(title: String, detail: String?, isOn: Boolean, toggle: () -> Unit) =
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(WaqarPalette.ivory)
+        Modifier.fillMaxWidth().clip(corners(18.dp)).background(WaqarPalette.ivory)
             .toggleable(isOn, role = Role.Switch) { toggle() }.testTag("notice.sheet.toggle")
             .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
@@ -302,7 +303,7 @@ internal fun reminderSwitchColors(track: Color, thumb: Color = Color.White) = Sw
 @Composable
 internal fun ReminderSaveButton(isOn: Boolean, time: String?, save: () -> Unit) =
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Horizon.accent)
+        Modifier.fillMaxWidth().clip(corners(18.dp)).background(Horizon.accent)
             .clickable(role = Role.Button, onClick = save).testTag("notice.save").heightIn(min = 54.dp).padding(horizontal = 12.dp),
         Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {

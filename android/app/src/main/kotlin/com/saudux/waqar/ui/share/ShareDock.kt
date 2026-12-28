@@ -39,9 +39,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.RecentShare
 import com.saudux.waqar.core.RecentShares
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.Prefs
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
@@ -105,12 +107,12 @@ internal fun ShareDock(modifier: Modifier, onNotice: (String) -> Unit, picture: 
             Icon(Icons.Rounded.Share, null, Modifier.size(22.dp), tint = Horizon.onAccent)
             Text(tr("مشاركة"), style = Type.headline.bold(), color = Horizon.onAccent, maxLines = 1)
         }
-        if (remember { ShareTargets.isInstalled(context, ShareTargets.SNAPCHAT) }) {
+        if (remember { ShareTargets.isInstalled(context, ShareTargets.SNAPCHAT) } && PanelSettings.shows(PanelLook.Part.SHARE_SNAPCHAT)) {
             RoundButton(Icons.Rounded.PhotoCamera, tr("سناب شات"), Color.Black, SolidColor(hex(0xFFFC00))) {
                 use { link(it)?.let { picture -> if (!ShareTargets.openSnapchat(context, picture)) onNotice(tr("لم نتمكن من فتح سناب شات")) } }
             }
         }
-        if (remember { ShareTargets.isInstalled(context, ShareTargets.INSTAGRAM) }) {
+        if (remember { ShareTargets.isInstalled(context, ShareTargets.INSTAGRAM) } && PanelSettings.shows(PanelLook.Part.SHARE_INSTAGRAM)) {
             RoundButton(Icons.Outlined.PhotoCamera, tr("ستوري إنستقرام"), Color.White, instagramColours) {
                 use {
                     val picture = link(it) ?: return@use

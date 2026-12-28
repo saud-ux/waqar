@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,12 +55,14 @@ import androidx.compose.ui.unit.sp
 import com.saudux.waqar.R
 import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrPresentation
+import com.saudux.waqar.core.PanelLists
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Appearance
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTheme
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -89,9 +90,12 @@ private const val TASBIH_ID = "MORNING_H91"
 
 /** The words and their count, or none when the entry is not released. */
 internal fun tasbihWords(context: android.content.Context): Pair<String, Int>? {
-    val item = context.waqar.library.adhkar.released(AdhkarSection.MORNING, verifiedQuran = false).firstOrNull { it.id == TASBIH_ID } ?: return null
+    val adhkar = context.waqar.library.adhkar
+    val (item, section) = PanelLists.of(PanelLists.Adhkar.TASBIH, listOf(TASBIH_ID)).firstNotNullOfOrNull { id ->
+        AdhkarSection.entries.firstNotNullOfOrNull { section -> adhkar.released(section, verifiedQuran = false).firstOrNull { it.id == id }?.let { it to section } }
+    } ?: return null
     val words = item.segments?.mapNotNull { it.text }?.joinToString(" ") ?: item.bodyAr ?: return null
-    return DhikrPresentation.recitation(words, item.id, AdhkarSection.MORNING).ifEmpty { null }?.let { it to item.repeatCount }
+    return DhikrPresentation.recitation(words, item.id, section).ifEmpty { null }?.let { it to item.repeatCount }
 }
 
 /** As in the design (58-lock-android, option 3): the title, the words, the counting circle and «رجوع». */
@@ -110,7 +114,7 @@ fun TasbihScreen(onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.semantics(mergeDescendants = true) { heading() }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).background(Brush.linearGradient(listOf(hex(0xE9C25E), hex(0xC6952B))), RoundedCornerShape(9.dp)), Alignment.Center) {
+            Box(Modifier.size(28.dp).background(Brush.linearGradient(listOf(hex(0xE9C25E), hex(0xC6952B))), corners(9.dp)), Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_waqar_arch), null, Modifier.size(18.dp), tint = hex(0xFFFFFF))
             }
             Text(tr("التسبيح"), style = Type.headline.bold(), color = Horizon.ink)

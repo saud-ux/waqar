@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -49,6 +48,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
@@ -63,7 +63,7 @@ fun RecitersScreen() {
             Text(tr("التلاوات"), Modifier.semantics { heading() }, style = Type.title.bold(), color = Horizon.ink)
         }
         Text(tr("استمع إلى القرآن بأصوات قراء معتمدين"), Modifier.padding(start = 4.dp, top = 6.dp), style = Type.subheadline, color = Horizon.muted)
-        val shape = RoundedCornerShape(20.dp)
+        val shape = corners(20.dp)
         Column(Modifier.padding(top = 20.dp).fillMaxWidth().background(Horizon.card, shape).border(1.dp, Horizon.track, shape).padding(6.dp)) {
             Reciter.entries.filter { app.library.audio.surahs(it).isNotEmpty() }.forEachIndexed { index, reciter ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 10.dp), color = Horizon.track)
@@ -90,7 +90,7 @@ private fun ReciterRow(reciter: Reciter) {
     val playing = loaded == reciter.key && listening.isPlaying
     val highlighted = reciter.key == (loaded ?: app.prefs.reciter.value)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (highlighted) Horizon.soft else Color.Transparent)
+        Modifier.fillMaxWidth().clip(corners(14.dp)).background(if (highlighted) Horizon.soft else Color.Transparent)
             .clickable(onClickLabel = tr("يفتح السور لاختيار ما تسمعه بصوته"), role = Role.Button) {
                 app.prefs.reciter.value = reciter.key
                 router.push(Screen.Recitations())
@@ -127,7 +127,7 @@ fun FavoriteRecitationsScreen() = WaqarPage(tr("المفضلة"), Horizon.page) 
             Text(tr("لا توجد سور في المفضلة بعد"), style = Type.headline, color = Horizon.ink)
             Text(tr("اضغط ♡ بجانب أي سورة في «فهرس السور» لتظهر هنا."), style = Type.subheadline, color = Horizon.muted, textAlign = TextAlign.Center)
         }
-        else Column(Modifier.fillMaxWidth().background(Horizon.card, RoundedCornerShape(18.dp))) {
+        else Column(Modifier.fillMaxWidth().background(Horizon.card, corners(18.dp))) {
             favorites.forEachIndexed { index, surah ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 10.dp), color = Horizon.track)
                 FavoriteRow(surah, reciter)

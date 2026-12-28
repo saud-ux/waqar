@@ -39,7 +39,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -120,6 +119,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.calendar.brandNumbers
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.fromReadingSide
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.rememberReducedMotion
@@ -264,7 +264,7 @@ private fun BeforeHero(zone: ZoneId) {
 /** A tile of the count: two rolling digits over the word for them. */
 @Composable
 private fun ClockTile(value: Int, word: String, fixed: Float, still: Boolean) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = corners(16.dp)
     Column(
         Modifier.width(96.dp).background(Color.White.copy(alpha = 0.07f), shape).border(1.dp, Night.gold.copy(alpha = 0.22f), shape)
             .padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 8.dp),
@@ -407,7 +407,7 @@ private fun PrayerRow(session: WaqarSession) {
         for (prayer in Prayer.entries) {
             val isNext = prayer == next
             val tag = when (prayer) { Prayer.FAJR -> tr("السحور"); Prayer.MAGHRIB -> tr("الإفطار"); else -> "" }
-            val shape = RoundedCornerShape(14.dp)
+            val shape = corners(14.dp)
             val ink = if (isNext) Night.navy2 else Night.cream
             Column(
                 Modifier.weight(1f).fillMaxHeight().background(if (isNext) Night.gold else Night.card, shape).border(1.dp, if (isNext) Night.gold else Night.edge, shape)
@@ -446,7 +446,7 @@ private fun DayTiles(day: Int, year: Int, session: WaqarSession) {
 private fun RowScope.DayTile(title: String, icon: ImageVector, isOn: Boolean, onChange: (Boolean) -> Unit) {
     val view = LocalView.current
     Column(
-        Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).clip(RoundedCornerShape(18.dp)).background(if (isOn) Night.gold else Night.well)
+        Modifier.weight(1f).fillMaxHeight().heightIn(min = 96.dp).clip(corners(18.dp)).background(if (isOn) Night.gold else Night.well)
             .toggleable(isOn, role = Role.Checkbox) {
                 ViewCompat.performHapticFeedback(view, HapticFeedbackConstantsCompat.SEGMENT_TICK)
                 onChange(it)
@@ -484,11 +484,11 @@ private fun Plan(day: Int?, year: Int) {
             Text(tr("خطة الختمة"), Modifier.weight(1f).semantics { heading() }, style = Type.headline.bold(), color = Night.gold)
             Text(tr("{} صفحة يوميًا", pagesPerDay(plan).roundToInt()), style = Type.subheadline.copy(fontSize = 14.sp), color = Night.soft)
         }
-        Row(Modifier.fillMaxWidth().background(Night.well, RoundedCornerShape(14.dp)).padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().background(Night.well, corners(14.dp)).padding(4.dp).selectableGroup(), Arrangement.spacedBy(4.dp)) {
             listOf(tr("ختمة"), tr("ختمتان"), tr("ثلاث")).forEachIndexed { index, name ->
                 val isOn = plan == index + 1
                 Box(
-                    Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(11.dp)).background(if (isOn) Night.gold else Color.Transparent)
+                    Modifier.weight(1f).heightIn(min = 40.dp).clip(corners(11.dp)).background(if (isOn) Night.gold else Color.Transparent)
                         .selectable(isOn, role = Role.RadioButton) { prefs.ramadanPlan.value = "${index + 1}" },
                     Alignment.Center,
                 ) { Text(name, style = Type.subheadline.bold().copy(fontSize = 14.5.sp), color = if (isOn) Night.navy2 else Night.cream) }
@@ -547,7 +547,7 @@ private fun DuaCard(text: String) = Column(
 // Drawing
 
 private fun Modifier.nightCard(): Modifier {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = corners(22.dp)
     return fillMaxWidth().background(Night.card, shape).border(1.dp, Night.edge, shape).padding(16.dp)
 }
 

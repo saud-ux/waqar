@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
@@ -80,6 +79,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import kotlin.math.abs
@@ -91,7 +91,7 @@ import kotlin.math.roundToInt
 /** A card of the editor, with its label and the label's small second part. */
 @Composable
 internal fun EditorCard(label: String?, small: String? = null, note: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxWidth().background(Horizon.card, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().background(Horizon.card, corners(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (label != null) Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(label, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi), color = Horizon.ink)
             if (small != null) Text(small, style = Type.caption.copy(fontSize = 11.5.sp), color = Horizon.muted)
@@ -137,7 +137,7 @@ internal fun <T> Segments(label: String, choices: List<Choice<T>>, selected: T, 
             )
             val ink = if (chosen) Horizon.onAccent else Horizon.muted
             Column(
-                Modifier.weight(1f).heightIn(min = if (tall) 72.dp else 48.dp).clip(RoundedCornerShape(15.dp)).background(ground)
+                Modifier.weight(1f).heightIn(min = if (tall) 72.dp else 48.dp).clip(corners(15.dp)).background(ground)
                     .selectable(chosen, enabled = enabled, role = Role.RadioButton) { if (!chosen) onSelect(choice.value) }
                     .padding(top = if (tall) 9.dp else 6.dp, bottom = if (tall) 7.dp else 6.dp, start = 2.dp, end = 2.dp),
                 Arrangement.spacedBy(5.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
@@ -217,11 +217,11 @@ internal fun WideBar(
     val width = remember { FloatArray(1) { 1f } }
     val snapPx = with(LocalDensity.current) { 5.dp.toPx() }
     Row(
-        Modifier.fillMaxWidth().background(Horizon.card, RoundedCornerShape(20.dp)).padding(8.dp),
+        Modifier.fillMaxWidth().background(Horizon.card, corners(20.dp)).padding(8.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
     ) {
         BoxWithConstraints(
-            Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.track)
+            Modifier.weight(1f).height(56.dp).clip(corners(14.dp)).background(WidgetEditorColors.track)
                 .onSizeChanged { width[0] = it.width.toFloat().coerceAtLeast(1f) }
                 .clearAndSetSemantics {
                     contentDescription = label
@@ -242,7 +242,7 @@ internal fun WideBar(
                 }, onTap = { x -> done(valueAt(x, width[0], snapPx, rtl, range, default)) })),
         ) {
             val full = maxWidth
-            Box(Modifier.fillMaxHeight().width(full * fraction).align(Alignment.CenterStart).background(Horizon.accent, RoundedCornerShape(14.dp)))
+            Box(Modifier.fillMaxHeight().width(full * fraction).align(Alignment.CenterStart).background(Horizon.accent, corners(14.dp)))
             BarLabel(glyph, label, shown, fraction, Horizon.ink)
             BarLabel(glyph, label, shown, fraction, Horizon.onAccent, Modifier.drawWithContent {
                 val edge = size.width * fraction
@@ -251,12 +251,12 @@ internal fun WideBar(
             val home = (default - range.first).toFloat() / span
             if (value < default) Box(Modifier.align(Alignment.TopStart).offset(full * home - 2.5.dp, 47.dp).size(5.dp).background(Horizon.accent.copy(alpha = 0.55f), CircleShape))
             Box(Modifier.align(Alignment.TopStart).offset(full * fraction - 2.dp, if (dragged != null) 10.dp else 16.dp)
-                .size(4.dp, if (dragged != null) 36.dp else 24.dp).background(Color.White, RoundedCornerShape(2.dp)))
+                .size(4.dp, if (dragged != null) 36.dp else 24.dp).background(Color.White, corners(2.dp)))
         }
         AnimatedVisibility(value != default && enabled, enter = if (motionAllowed) fadeIn() + expandHorizontally() else androidx.compose.animation.EnterTransition.None,
             exit = if (motionAllowed) fadeOut() + shrinkHorizontally() else androidx.compose.animation.ExitTransition.None) {
             Box(
-                Modifier.size(48.dp, 56.dp).clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.track)
+                Modifier.size(48.dp, 56.dp).clip(corners(14.dp)).background(WidgetEditorColors.track)
                     .clickable(role = Role.Button, onClickLabel = tr("أعِد {} إلى الأصل", label)) { done(default) },
                 Alignment.Center,
             ) { Icon(Icons.Rounded.Refresh, tr("أعِد {} إلى الأصل", label), Modifier.size(22.dp), tint = Horizon.accent) }
@@ -371,7 +371,7 @@ private fun OwnColorDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
 /** «مثل التمييز»: the coming prayer's mark in the accent. */
 @Composable
 internal fun SamePill(chosen: Boolean, enabled: Boolean, onSelect: () -> Unit) = Box(
-    Modifier.height(34.dp).swatchRingPill(chosen).clip(RoundedCornerShape(17.dp)).background(Horizon.track)
+    Modifier.height(34.dp).swatchRingPill(chosen).clip(corners(17.dp)).background(Horizon.track)
         .selectable(chosen, enabled = enabled, role = Role.RadioButton, onClick = onSelect).padding(horizontal = 11.dp),
     Alignment.Center,
 ) { Text(tr("مثل التمييز"), style = Type.caption.semibold().copy(fontSize = 12.5.sp), color = Horizon.ink) }
@@ -400,7 +400,7 @@ internal fun EditorTabs(titles: List<String>, selected: Int, onSelect: (Int) -> 
     val thumb = Horizon.accent
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp, bottom = 4.dp)
-            .background(WidgetEditorColors.tabs, RoundedCornerShape(16.dp)).padding(4.dp)
+            .background(WidgetEditorColors.tabs, corners(16.dp)).padding(4.dp)
             .onSizeChanged { width[0] = it.width.toFloat().coerceAtLeast(1f) }
             .drawBehind {
                 val cell = size.width / titles.size
@@ -417,7 +417,7 @@ internal fun EditorTabs(titles: List<String>, selected: Int, onSelect: (Int) -> 
         titles.forEachIndexed { i, title ->
             val chosen = i == selected
             Box(
-                Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(12.dp))
+                Modifier.weight(1f).heightIn(min = 42.dp).clip(corners(12.dp))
                     .selectable(chosen, role = Role.Tab) { onSelect(i) }.padding(horizontal = 6.dp),
                 Alignment.Center,
             ) {

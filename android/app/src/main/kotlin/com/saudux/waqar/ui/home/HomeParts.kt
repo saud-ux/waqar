@@ -35,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.PanelColors
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerMoment
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Look
@@ -134,7 +136,7 @@ internal data class DayTime(val id: String, val name: String, val time: Instant?
 
 internal fun dayTimes(day: PrayerDay?, next: Prayer?): List<DayTime> =
     Prayer.entries.map { DayTime(it.id, it.title, day?.time(it), it == next) }.toMutableList()
-        .apply { add(1, DayTime("sunrise", tr("الشروق"), day?.sunrise, false)) }
+        .apply { if (PanelSettings.shows(PanelLook.Part.HOME_SUNRISE)) add(1, DayTime("sunrise", tr("الشروق"), day?.sunrise, false)) }
 
 /** «قبل 13 ساعة»، «بعد 34 د»: rounded hours beyond an hour, minutes under it (D131). */
 internal fun shortRelative(from: Instant, to: Instant): String {

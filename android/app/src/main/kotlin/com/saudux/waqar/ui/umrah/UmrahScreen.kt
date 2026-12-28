@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -66,14 +65,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.CountMode
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.UmrahProgress
 import com.saudux.waqar.core.UmrahRun
 import com.saudux.waqar.core.UmrahStep
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.ConfirmDialog
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.ramadan.LightStatusBar
 import com.saudux.waqar.ui.rememberAssetImage
@@ -220,7 +222,7 @@ private fun SevenBoxes(run: UmrahRun) {
 
 // The large card
 
-private val cardShape = RoundedCornerShape(36.dp)
+private val cardShape get() = corners(36.dp)
 
 @Composable
 private fun BigCard(
@@ -236,7 +238,7 @@ private fun BigCard(
 
 @Composable
 private fun Pill(text: String, dot: Boolean = false, pulse: Boolean = false) = Row(
-    Modifier.padding(top = 10.dp).background(Night.line, RoundedCornerShape(15.dp)).heightIn(min = 42.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+    Modifier.padding(top = 10.dp).background(Night.line, corners(15.dp)).heightIn(min = 42.dp).padding(horizontal = 16.dp, vertical = 8.dp),
     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {
     if (dot) {
@@ -248,7 +250,7 @@ private fun Pill(text: String, dot: Boolean = false, pulse: Boolean = false) = R
 
 @Composable
 private fun GoButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Box(
-    modifier.fillMaxWidth().heightIn(min = 66.dp).clip(RoundedCornerShape(22.dp)).background(Night.gold).clickable(role = Role.Button, onClick = onClick),
+    modifier.fillMaxWidth().heightIn(min = 66.dp).clip(corners(22.dp)).background(Night.gold).clickable(role = Role.Button, onClick = onClick),
     Alignment.Center,
 ) { Text(text, style = Type.title3.bold().copy(fontSize = 21.sp), color = Night.onGold) }
 
@@ -260,7 +262,7 @@ private fun Answers(yes: String, onYes: () -> Unit, onNo: () -> Unit) = Row(Modi
 
 @Composable
 private fun RowScope.Answer(text: String, background: Color, ink: Color, weight: Float, onClick: () -> Unit) = Box(
-    Modifier.weight(weight).heightIn(min = 60.dp).clip(RoundedCornerShape(19.dp)).background(background).clickable(role = Role.Button, onClick = onClick),
+    Modifier.weight(weight).heightIn(min = 60.dp).clip(corners(19.dp)).background(background).clickable(role = Role.Button, onClick = onClick),
     Alignment.Center,
 ) { Text(text, style = Type.title3.bold().copy(fontSize = 19.sp), color = ink, maxLines = 1) }
 
@@ -269,7 +271,7 @@ private fun RowScope.Answer(text: String, background: Color, ink: Color, weight:
 private fun Modes(selected: CountMode, onPick: (CountMode) -> Unit) = Column(Modifier.fillMaxWidth().selectableGroup().padding(bottom = 12.dp), Arrangement.spacedBy(8.dp)) {
     for (mode in CountMode.entries) {
         val on = mode == selected
-        val shape = RoundedCornerShape(18.dp)
+        val shape = corners(18.dp)
         Row(
             Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape).background(Night.page).then(if (on) Modifier.border(2.dp, Night.gold, shape) else Modifier)
                 .selectable(on, role = Role.RadioButton) { onPick(mode) }.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -340,9 +342,9 @@ private fun CountCard(modifier: Modifier, run: UmrahRun, act: (UmrahRun.() -> Un
 @Composable
 private fun PrayerCard(modifier: Modifier, onWalk: () -> Unit) = BigCard(modifier) {
     // D152: the owner's picture of the Kaaba and Maqam Ibrahim, on the two-rak'ah step only.
-    Image(
+    if (!PanelSettings.shows(PanelLook.Part.UMRAH_PHOTO)) Spacer(Modifier.weight(1f)) else Image(
         rememberAssetImage("UmrahMaqamIbrahim.imageset/umrah_maqam_ibrahim.jpg"), null,
-        Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Crop,
+        Modifier.weight(1f).fillMaxWidth().padding(bottom = 8.dp).clip(corners(24.dp)), contentScale = ContentScale.Crop,
     )
     Text(tr("الخطوة {}", 3), style = Type.title3.copy(fontSize = 18.sp), color = Night.sub)
     Text(tr("ركعتان خلف المقام"), style = Type.title.bold(), color = Night.text, textAlign = TextAlign.Center, maxLines = 2,
@@ -383,7 +385,7 @@ private fun Footer(run: UmrahRun, act: (UmrahRun.() -> Unit) -> Unit, onModes: (
 
 @Composable
 private fun FootButton(modifier: Modifier, enabled: Boolean, onClick: () -> Unit, label: String? = null, content: @Composable RowScope.() -> Unit) = Row(
-    modifier.alpha(if (enabled) 1f else .45f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(Night.surface)
+    modifier.alpha(if (enabled) 1f else .45f).heightIn(min = 54.dp).clip(corners(16.dp)).background(Night.surface)
         .clickable(enabled, role = Role.Button, onClick = onClick)
         .then(if (label != null) Modifier.clearAndSetSemantics { contentDescription = label } else Modifier).padding(horizontal = 8.dp),
     Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically, content,

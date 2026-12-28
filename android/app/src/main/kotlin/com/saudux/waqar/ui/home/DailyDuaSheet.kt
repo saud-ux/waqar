@@ -28,7 +28,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -71,17 +70,20 @@ import com.saudux.waqar.WaqarApp
 import com.saudux.waqar.core.AudioTrack
 import com.saudux.waqar.core.DailyContent
 import com.saudux.waqar.core.HijriDay
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -134,7 +136,7 @@ internal fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
     val rule = Horizon.ink.copy(alpha = 0.12f)
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss, sheetState = sheet, shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        onDismissRequest = onDismiss, sheetState = sheet, shape = corners(topStart = 30.dp, topEnd = 30.dp),
         containerColor = WaqarPalette.ivory, dragHandle = null,
     ) {
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
@@ -156,14 +158,14 @@ internal fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
                     style = Type.caption, color = WaqarPalette.muted, textAlign = TextAlign.Center,
                 )
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 30.dp), Arrangement.spacedBy(8.dp)) {
-                    if (recording != null || dua == null) SheetButton(
+                    if ((recording != null || dua == null) && PanelSettings.shows(PanelLook.Part.DUA_LISTEN)) SheetButton(
                         if (playing) tr("إيقاف") else tr("استمع"), if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, rule,
                         Modifier.weight(1f).testTag("dua.sheet.play"), enabled = recording != null, on = playing,
                     ) {
                         if (playing) stopListening()
                         else recording?.let { playingPage = pager.currentPage; listening.playAyah(it.track, it.from, it.until) }
                     }
-                    SheetButton(
+                    if (PanelSettings.shows(PanelLook.Part.DUA_COPY)) SheetButton(
                         tr("انسخ"), if (copies > 0) Icons.Rounded.Check else Icons.Rounded.ContentCopy, rule,
                         Modifier.weight(1f).testTag("dua.sheet.copy"), enabled = dua != null,
                     ) {
@@ -172,7 +174,7 @@ internal fun DailyDuaSheet(day: String, onDismiss: () -> Unit) {
                         copies++
                         notice = tr("نُسخ الدعاء")
                     }
-                    SheetButton(tr("شارك"), Icons.Rounded.Share, rule, Modifier.weight(1f).testTag("dua.sheet.share"), enabled = dua != null) {
+                    if (PanelSettings.shows(PanelLook.Part.DUA_SHARE)) SheetButton(tr("شارك"), Icons.Rounded.Share, rule, Modifier.weight(1f).testTag("dua.sheet.share"), enabled = dua != null) {
                         dua?.let { sendText(context, shareText(it.text, reference)) }
                     }
                 }
@@ -214,7 +216,7 @@ private fun DayChips(week: List<DailyContent.DuaDay>, today: LocalDate, current:
             val hijri = HijriDay(item.date)
             val on = index == current
             val isToday = item.date == today
-            val shape = RoundedCornerShape(16.dp)
+            val shape = corners(16.dp)
             Column(
                 Modifier.weight(1f).height(62.dp).clip(shape).background(if (on) forest else adaptive(0xEFE7D7, 0x28251F))
                     .then(if (isToday && !on) Modifier.border(1.5.dp, forest, shape) else Modifier)
@@ -268,7 +270,7 @@ private fun SheetButton(
     label: String, icon: ImageVector, rule: Color, modifier: Modifier, enabled: Boolean = true, on: Boolean = false, onClick: () -> Unit,
 ) {
     val forest = WaqarPalette.forest
-    val shape = RoundedCornerShape(16.dp)
+    val shape = corners(16.dp)
     val ink = if (on) Color.White else WaqarPalette.ink
     Row(
         modifier.height(48.dp).alpha(if (enabled) 1f else 0.4f).clip(shape).background(if (on) forest else Horizon.card)
@@ -285,7 +287,7 @@ private fun SheetButton(
 private fun Notice(text: String?, modifier: Modifier, onGone: () -> Unit) {
     LaunchedEffect(text) { if (text != null) { delay(2_000); onGone() } }
     AnimatedVisibility(text != null, modifier, enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }) {
-        Text(text.orEmpty(), Modifier.background(hex(0x1B2A20), RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
+        Text(text.orEmpty(), Modifier.background(hex(0x1B2A20), corners(18.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
             style = Type.subheadline.bold(), color = hex(0xFFF9EC), textAlign = TextAlign.Center)
     }
 }

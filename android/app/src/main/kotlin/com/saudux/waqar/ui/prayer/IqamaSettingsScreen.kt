@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
@@ -85,6 +84,7 @@ import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.rightwards
 import com.saudux.waqar.ui.semibold
@@ -227,7 +227,7 @@ private fun NoNotice(prayer: Prayer, ink: Color) = Box(
 /** The real iqama notification, word for word, with WAQAR's icon. It stays white on either background. */
 @Composable
 private fun NotificationCard(prayer: Prayer, time: String, night: Boolean, modifier: Modifier, clickLabel: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = corners(22.dp)
     Row(
         modifier.fillMaxWidth().shadow(if (night) 10.dp else 5.dp, shape).background(hex(0xF6F6F5), shape).clip(shape)
             .clickable(onClickLabel = clickLabel, onClick = onClick).padding(12.dp),

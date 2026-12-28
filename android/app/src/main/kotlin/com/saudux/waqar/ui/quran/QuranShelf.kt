@@ -51,6 +51,7 @@ import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import kotlin.math.abs
@@ -109,9 +110,9 @@ internal class ShelfTool(val title: String, val icon: ImageVector, val badge: In
 
 /** The round buttons at the foot of the page. */
 @Composable
-internal fun ShelfTools(vararg tools: ShelfTool) = Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceEvenly) {
+internal fun ShelfTools(tools: List<ShelfTool>) = Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.SpaceEvenly) {
     for (tool in tools) Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = tool.onClick).padding(vertical = 6.dp),
+        Modifier.weight(1f).clip(corners(20.dp)).clickable(role = Role.Button, onClick = tool.onClick).padding(vertical = 6.dp),
         Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
     ) {
         Box {
@@ -151,7 +152,7 @@ private const val SMALL_HEIGHT = 587f
 
 /** A whole page of the mushaf, [width] wide, with [focus] marked. Its paper stays cream in every look. */
 @Composable
-internal fun MushafLeaf(pages: MushafPages, page: Int, width: Dp, modifier: Modifier = Modifier, focus: VerseKey? = null, shape: Shape = RoundedCornerShape(9.dp)) {
+internal fun MushafLeaf(pages: MushafPages, page: Int, width: Dp, modifier: Modifier = Modifier, focus: VerseKey? = null, shape: Shape = corners(9.dp)) {
     val small = width.value / SMALL_WIDTH
     Box(modifier.size(width, width * (SMALL_HEIGHT / SMALL_WIDTH)).clip(shape).background(paper).clearAndSetSemantics {}) {
         Box(Modifier.fillMaxSize().padding((9.5f * small).dp).border(0.8.dp, paperEdge, RoundedCornerShape((12 * small).dp)))

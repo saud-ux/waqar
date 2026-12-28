@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
+import com.saudux.waqar.core.PanelDefaults
 import com.saudux.waqar.core.ReaderMushaf
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -17,7 +18,7 @@ import kotlinx.serialization.json.Json
 class Prefs(context: Context) {
     private val store: SharedPreferences = context.getSharedPreferences("waqar", Context.MODE_PRIVATE)
 
-    val appearance = string("waqar.appearance", "system")
+    val appearance = string("waqar.appearance", "system", PanelDefaults.Choice.APPEARANCE)
     /** A language code; empty until one is chosen. */
     val language = string("waqar.language", "")
     val otherLanguage = string("waqar.language.other", "")
@@ -31,7 +32,7 @@ class Prefs(context: Context) {
     val iqama = string("waqar.iqama.rules", "")
     val reminderOptions = string("waqar.reminders.options", "")
     val fastingDays = string("waqar.fasting.days", "")
-    val adhanSound = string("waqar.adhan.sound", "first")
+    val adhanSound = string("waqar.adhan.sound", "first", PanelDefaults.Choice.ADHAN_SOUND)
     /** D243: the panel's reminders switched off on this phone, their ids with a comma between. */
     val customRemindersOff = string("waqar.reminders.customOff", "")
     /** D266: «ذكّرني باسم اليوم», off until the user turns it on. */
@@ -45,11 +46,11 @@ class Prefs(context: Context) {
     /** D260: each widget kind's look from «الويدجت», `WidgetStyles` as JSON; a kind not in it is drawn as before. */
     val widgetStyles = string("waqar.widget.styles.v1", "")
     /** The next prayer on the lock screen (D235); on until the user turns it off. */
-    val lockNotice = flag("waqar.lockNotice.enabled", true)
+    val lockNotice = flag("waqar.lockNotice.enabled", true, PanelDefaults.Choice.LOCK_NOTICE)
     /** Swiped away: it comes back at this moment, the next adhan (epoch milliseconds, or empty). */
     val lockNoticeHiddenUntil = string("waqar.lockNotice.hiddenUntil", "")
     /** Design 107: «عدّاد الإفطار على شاشة القفل» in Ramadan; on until the user turns it off. */
-    val ramadanNotice = flag("waqar.ramadanNotice.enabled", true)
+    val ramadanNotice = flag("waqar.ramadanNotice.enabled", true, PanelDefaults.Choice.RAMADAN_NOTICE)
     /** Swiped away: it comes back at this moment, the end of the stretch it was counting (epoch milliseconds, or empty). */
     val ramadanNoticeHiddenUntil = string("waqar.ramadanNotice.hiddenUntil", "")
     /** «ليس الآن» under the travel card (D233); a tap on the card asks again. */
@@ -59,7 +60,7 @@ class Prefs(context: Context) {
 
     // Quran and recitations
     val quranMode = string("waqar.quran.mode", "reading")
-    val readerFontScale = string("waqar.reader.fontScale", "1.0")
+    val readerFontScale = string("waqar.reader.fontScale", "1.0", PanelDefaults.Choice.READER_TEXT)
     /**
      * D253: «مصحف المدينة» or «مصحف بخط متغيّر», a [ReaderMushaf]'s key. Nothing stored means none was chosen yet: the
      * first one is decided here, once, and kept, so a later change of the text size cannot move anyone to the other.
@@ -69,35 +70,35 @@ class Prefs(context: Context) {
     val readerTajweed = flag("waqar.reader.tajweed", false)
     /** Only for the stand-in colours of [com.saudux.waqar.ui.quran.Tajweed]: the pretend download was seen. */
     val tajweedPlaceholderReady = flag("waqar.reader.tajweed.placeholderReady", false)
-    val reciter = string("waqar.recitations.reciter", "yasser_aldossary")
+    val reciter = string("waqar.recitations.reciter", "yasser_aldossary", PanelDefaults.Choice.RECITER)
     val lastPlayed = string("waqar.recitations.last", "")
     val favoriteRecitations = string("waqar.recitations.favorites", "")
     val recitationPosition = string("waqar.recitations.resume", "")
 
     // Adhkar
     val oneWhenTired = string("waqar.adhkar.h92.oneWhenTired.v1", "")
-    val adhkarTextSize = string("waqar.adhkar.textSize.v1", "")
+    val adhkarTextSize = string("waqar.adhkar.textSize.v1", "", PanelDefaults.Choice.ADHKAR_TEXT)
 
     // Settings pages
     /** The night sky of the prayer settings pages (D126). */
-    val settingsNight = flag("waqar.settingsPages.night", true)
+    val settingsNight = flag("waqar.settingsPages.night", true, PanelDefaults.Choice.SETTINGS_NIGHT)
     val lockWidgetTextSize = string("waqar.lockWidget.textSize.v1", "")
 
     // More
     val umrah = string("waqar.umrah.progress.v1", "")
     val ramadanLog = string("waqar.ramadan.log", "")
     val ramadanPlan = string("waqar.ramadan.plan", "")
-    val shareFont = string("waqar.share.font", "")
+    val shareFont = string("waqar.share.font", "", PanelDefaults.Choice.SHARE_FONT)
     val shareTemplate = string("waqar.share.template", "")
     val recentShares = string("waqar.share.recent", "[]")
     /** What a name's share card says under the name (D266): a `NameCardText` id. */
     val nameCardText = string("waqar.names.cardText", "")
-    val shareLogo = flag("waqar.share.brandLogo", false)
-    val shareName = flag("waqar.share.brandName", false)
+    val shareLogo = flag("waqar.share.brandLogo", false, PanelDefaults.Choice.SHARE_LOGO)
+    val shareName = flag("waqar.share.brandName", false, PanelDefaults.Choice.SHARE_NAME)
     /** The text's size on the card, 0.8 to 1.5 (D224). */
-    val shareTextSize = string("waqar.share.textSize", "1.15")
+    val shareTextSize = string("waqar.share.textSize", "1.15", PanelDefaults.Choice.SHARE_TEXT)
     /** The line about al-Kahf and salawat under a Friday text (D224). */
-    val shareFridayNote = flag("waqar.share.fridayNote", true)
+    val shareFridayNote = flag("waqar.share.fridayNote", true, PanelDefaults.Choice.SHARE_FRIDAY_NOTE)
     /** The Friday line's colour on «سماء المدينة» (2026-12-26): "black", as before, or "white"; see `NoteInk`. */
     val shareFridayNoteInk = string("waqar.share.fridayNoteInk", "black")
     /** What goes in a shared dhikr's message (D230), as JSON: see `MessageChoices`. */
@@ -106,13 +107,18 @@ class Prefs(context: Context) {
     /** The control panel's announcements closed on this phone (D240): their ids, newest last, comma between. */
     val dismissedAnnouncements = string("waqar.panel.dismissedAnnouncements", "")
 
-    private fun string(key: String, default: String) = Stored(store.getString(key, default) ?: default) { v -> store.edit { putString(key, v) } }
-    private fun flag(key: String, default: Boolean) = Stored(store.getBoolean(key, default)) { v -> store.edit { putBoolean(key, v) } }
+    private fun string(key: String, default: String, choice: PanelDefaults.Choice? = null) =
+        Stored(store.getString(key, null), { choice?.let { ownersFirst(it) } ?: default }) { v -> store.edit { putString(key, v) } }
+    private fun flag(key: String, default: Boolean, choice: PanelDefaults.Choice? = null) =
+        Stored(if (store.contains(key)) store.getBoolean(key, default) else null, { choice?.let { ownersFirst(it) }?.toBoolean() ?: default }) { v -> store.edit { putBoolean(key, v) } }
 
-    class Stored<T>(initial: T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
+    private fun ownersFirst(choice: PanelDefaults.Choice) = PanelDefaults.of(choice)
+
+    /** What the person chose, or, until they choose, the panel's default (D267) or the app's own. */
+    class Stored<T : Any>(initial: T?, private val default: () -> T, private val save: (T) -> Unit) : ReadWriteProperty<Any?, T> {
         private val state = mutableStateOf(initial)
         var value: T
-            get() = state.value
+            get() = state.value ?: default()
             set(new) { if (new != state.value) { state.value = new; save(new) } }
 
         /** `var mode by prefs.quranMode` */

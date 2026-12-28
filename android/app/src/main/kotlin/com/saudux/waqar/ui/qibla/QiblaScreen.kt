@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -54,14 +53,17 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
 import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adhkar.success
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.semibold
@@ -121,7 +123,7 @@ fun QiblaScreen() {
             if (aligned) Icon(Icons.Rounded.CheckCircle, null, Modifier.size(22.dp), tint = Horizon.accent)
             Text(title, style = Type.title3.bold(), color = Horizon.ink, textAlign = TextAlign.Center)
         }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+        if (PanelSettings.shows(PanelLook.Part.QIBLA_FACTS)) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
             val degrees = bearing?.roundToInt()
             Fact(tr("اتجاه القبلة"), if (degrees == null) "—°" else "\u2066$degrees°\u2069", hex(0x3F8A63), hex(0x1F4A35), Modifier.weight(1f),
                 spoken = degrees?.let { tr("زاوية اتجاه القبلة، {} درجة من الشمال الحقيقي", it) })
@@ -147,7 +149,8 @@ internal fun distance(km: Double): String = tr("{} كم", if (km >= 100) (km / 1
 private fun Header(city: String?, turn: Double?) = Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
         Text(tr("القبلة"), Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Without a place the line stays: it says why there is no direction.
+        if (city == null || PanelSettings.shows(PanelLook.Part.QIBLA_CITY)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.NearMe, null, Modifier.size(16.dp), tint = Horizon.muted)
             Text(city ?: tr("الموقع غير محدد"), style = Type.subheadline, color = Horizon.muted)
         }
@@ -164,7 +167,7 @@ private fun Header(city: String?, turn: Double?) = Row(Modifier.fillMaxWidth().p
 /** A coloured fact tile, in the gradients of Home's shortcut tiles (D45). */
 @Composable
 private fun Fact(title: String, value: String, top: Color, bottom: Color, modifier: Modifier, spoken: String? = null) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     Box(
         modifier.fillMaxHeight().shadow(6.dp, shape, ambientColor = bottom, spotColor = bottom).background(Brush.linearGradient(listOf(top, bottom)), shape).clip(shape)
             .then(if (spoken == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.clearAndSetSemantics { contentDescription = spoken }),
@@ -179,7 +182,7 @@ private fun Fact(title: String, value: String, top: Color, bottom: Color, modifi
 
 @Composable
 private fun Guidance(text: String) = Row(Modifier.fillMaxWidth().horizonCard(20.dp).padding(12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-    Box(Modifier.size(38.dp).background(Horizon.soft, RoundedCornerShape(12.dp)), Alignment.Center) {
+    Box(Modifier.size(38.dp).background(Horizon.soft, corners(12.dp)), Alignment.Center) {
         Icon(Icons.Rounded.Smartphone, null, Modifier.size(20.dp), tint = Horizon.accent)
     }
     Text(text, Modifier.weight(1f), style = Type.footnote, color = Horizon.muted)

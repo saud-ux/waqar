@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -186,7 +185,7 @@ private fun CitySheet(router: Router) {
         enter = slideInVertically(tween(550, easing = ease)) { it },
         exit = slideOutVertically(tween(450, easing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f))) { it },
     ) {
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(Horizon.page)
+        Box(Modifier.fillMaxSize().clip(corners(topStart = 24.dp, topEnd = 24.dp)).background(Horizon.page)
             .pointerInput(Unit) { detectTapGestures { } }) { CityPickerScreen() }
     }
 }
@@ -238,7 +237,7 @@ private fun FlyingShortcut(flight: FlyingIcon, onEnd: () -> Unit) {
             Modifier.offset { IntOffset((center.x - flight.frame.width / 2).roundToInt(), (center.y - flight.frame.height / 2).roundToInt()) }
                 .size(with(density) { flight.frame.width.toDp() }, with(density) { flight.frame.height.toDp() })
                 .graphicsLayer { alpha = fade.value; scaleX = 1 + 0.25f * move.value; scaleY = scaleX }
-                .background(Horizon.soft, RoundedCornerShape(18.dp)),
+                .background(Horizon.soft, corners(18.dp)),
             Alignment.Center,
         ) { Icon(flight.icon, null, tint = Horizon.accent) }
     }

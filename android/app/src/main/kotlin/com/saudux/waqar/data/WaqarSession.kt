@@ -23,6 +23,7 @@ import com.saudux.waqar.core.MethodPolicy
 import com.saudux.waqar.core.MethodResolution
 import com.saudux.waqar.core.NoticeKind
 import com.saudux.waqar.core.NoticePlanner
+import com.saudux.waqar.core.PanelDefaults
 import com.saudux.waqar.core.PlaceResolution
 import com.saudux.waqar.core.PlaceSource
 import com.saudux.waqar.core.NameReminder
@@ -221,7 +222,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         exactAlarmsAllowed = scheduler.canBeExact
         notificationsAllowed = scheduler.isAllowed
         // D26: the first grant turns on the adhan, the reminder before it and the iqama.
-        if (notificationsAllowed && savedKinds() == null) saveKinds(NoticeKind.afterFirstGrant)
+        if (notificationsAllowed && savedKinds() == null) saveKinds(PanelDefaults.firstNotices() ?: NoticeKind.afterFirstGrant)
         backgroundLocationAllowed = driver.isAllowedInBackground
         followTravel()
         // D235: a permission given or taken back shows or removes the lock screen's notice.

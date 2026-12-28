@@ -86,13 +86,16 @@ import com.saudux.waqar.audio.Listening
 import com.saudux.waqar.audio.PlayState
 import com.saudux.waqar.audio.SleepTimer
 import com.saudux.waqar.core.AyahTimings
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.SurahInfo
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -145,7 +148,7 @@ internal fun FullPlayer(modifier: Modifier = Modifier) {
                     if (repeat) tr("إيقاف تكرار السورة") else tr("تكرار السورة")) { listening.repeatOne = !repeat }
                 val sleep = listening.sleep
                 val on = sleep != SleepTimer.OFF
-                Pill(if (on) tr("يتوقف بعد {}", sleep.label) else tr("مؤقت"), if (on) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime, on,
+                if (PanelSettings.shows(PanelLook.Part.SLEEP_TIMER)) Pill(if (on) tr("يتوقف بعد {}", sleep.label) else tr("مؤقت"), if (on) Icons.Rounded.Bedtime else Icons.Outlined.Bedtime, on,
                     tr("مؤقت الإيقاف"), if (on) sleep.label else tr("متوقف")) { listening.chooseSleep(sleep.next) }
             }
         }
@@ -256,7 +259,7 @@ private fun Pill(title: String, icon: ImageVector, on: Boolean, name: String, va
 /** The surah's name in its frame, and the Basmala where the mushaf has one before the surah. */
 @Composable
 private fun SurahHeading(surah: SurahInfo, titleSize: Int, basmalaSize: Int) {
-    Text(surah.title, Modifier.fillMaxWidth().border(1.5.dp, hex(0xD9C9AA), RoundedCornerShape(8.dp)).padding(vertical = 2.dp),
+    Text(surah.title, Modifier.fillMaxWidth().border(1.5.dp, hex(0xD9C9AA), corners(8.dp)).padding(vertical = 2.dp),
         style = Type.mushaf(titleSize), color = hex(0x6E5530), textAlign = TextAlign.Center)
     val quran = LocalContext.current.waqar.library.quran ?: return
     if (quran.showsBasmalaBefore(surah.number)) Text(quran.basmala, style = Type.mushaf(basmalaSize), color = pageInk, textAlign = TextAlign.Center)
@@ -279,7 +282,7 @@ private fun LiveVerses(surah: SurahInfo, timing: AyahTimings.Surah, modifier: Mo
         if (settled) scroll.animateScrollTo(scroll.maxValue, tween(500)) else scroll.scrollTo(scroll.maxValue)
         settled = true
     }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = corners(20.dp)
     Column(
         modifier.fillMaxWidth().clip(shape).background(hex(0xFFFDF6)).border(1.5.dp, hex(0xE7D7B2), shape).verticalScroll(scroll).padding(14.dp),
         Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
@@ -313,7 +316,7 @@ private fun LiveVerses(surah: SurahInfo, timing: AyahTimings.Surah, modifier: Mo
 private fun OpeningCard(surah: SurahInfo, modifier: Modifier) {
     val first = LocalContext.current.waqar.library.quran?.verse(VerseKey(surah.number, 1))
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(hex(0xFFFDF6)).verticalScroll(rememberScrollState()).padding(12.dp),
+        modifier.fillMaxWidth().clip(corners(14.dp)).background(hex(0xFFFDF6)).verticalScroll(rememberScrollState()).padding(12.dp),
         Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
     ) {
         SurahHeading(surah, titleSize = 15, basmalaSize = 17)

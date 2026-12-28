@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,6 +65,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.listening.plainArabic
 import com.saudux.waqar.ui.rememberAssetImage
 import com.saudux.waqar.ui.share.CardArt
@@ -249,7 +249,7 @@ fun NameShareScreen(id: Int, verse: Int) {
                     val width = min(maxWidth * 0.76f, maxHeight * 9 / 16)
                     val spoken = listOfNotNull(name.name, card.ayah, card.tafsir).joinToString("، ")
                     androidx.compose.foundation.Canvas(
-                        Modifier.size(width, width * 16 / 9).clip(RoundedCornerShape(20.dp)).semantics { contentDescription = spoken }.testTag("names.card"),
+                        Modifier.size(width, width * 16 / 9).clip(corners(20.dp)).semantics { contentDescription = spoken }.testTag("names.card"),
                     ) {
                         drawIntoCanvas {
                             val canvas = it.nativeCanvas
@@ -275,10 +275,10 @@ fun NameShareScreen(id: Int, verse: Int) {
                 }
                 if (panel.shows(PanelNames.Part.BRAND)) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                     Choice(tr("شعار وقار"), prefs.shareLogo, Modifier.weight(1f).fillMaxHeight()) {
-                        Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)))
+                        Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(corners(9.dp)))
                     }
                     Choice(tr("اسم وقار"), prefs.shareName, Modifier.weight(1f).fillMaxHeight()) {
-                        Box(Modifier.size(34.dp).background(Horizon.card, RoundedCornerShape(9.dp)), Alignment.Center) {
+                        Box(Modifier.size(34.dp).background(Horizon.card, corners(9.dp)), Alignment.Center) {
                             val size = with(LocalDensity.current) { 12.dp.toSp() }
                             Text("وقار", Modifier.clearAndSetSemantics {}, style = Type.caption.bold().copy(fontSize = size), color = Horizon.accent, maxLines = 1)
                         }

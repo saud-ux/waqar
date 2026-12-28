@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -100,6 +99,7 @@ import com.saudux.waqar.core.HomeOwnerCard
 import com.saudux.waqar.core.HomePart
 import com.saudux.waqar.core.PanelAnnouncement
 import com.saudux.waqar.core.PanelHome
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.PanelOpens
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
@@ -113,6 +113,7 @@ import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.NamesStore
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
@@ -124,6 +125,7 @@ import com.saudux.waqar.ui.ProgressRing
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.aheadChevron
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
 import com.saudux.waqar.ui.names.NameTile
@@ -172,7 +174,7 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
                 val panel = RemoteConfig.config
                 val prefs = LocalContext.current.waqar.prefs
                 val closed = prefs.dismissedAnnouncements.value.split(',')
-                val notice = panel.announcement?.takeIf { it.id !in closed }
+                val notice = panel.announcement?.takeIf { it.id !in closed && it.isOn(local.toLocalDate()) }
                 val closeNotice = { shown: Announcement ->
                     prefs.dismissedAnnouncements.value = (closed.filter { it.isNotEmpty() && it != shown.id } + shown.id).takeLast(20).joinToString(",")
                 }
@@ -213,7 +215,7 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
     }
 }
 
-private val card = RoundedCornerShape(22.dp)
+private val card get() = corners(22.dp)
 
 /** «يومك». */
 @Composable
@@ -299,7 +301,7 @@ private fun TimesStrip(times: List<DayTime>, zone: ZoneId, at: Instant) {
 
 @Composable
 private fun TimeCell(entry: DayTime, zone: ZoneId, at: Instant, isSelected: Boolean, modifier: Modifier, onTap: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = corners(14.dp)
     val color = when {
         entry.isNext -> HomeColors.ivory
         entry.time != null && entry.time < at -> HomeColors.muted
@@ -332,7 +334,7 @@ private fun TimeBubble(name: String, time: Instant, at: Instant) {
             val x = size.width / 2
             val tip = 5.dp.toPx()
             drawPath(Path().apply { moveTo(x, -tip); lineTo(x + tip, 0.5f); lineTo(x - tip, 0.5f); close() }, fill)
-        }.background(fill, RoundedCornerShape(9.dp)).padding(horizontal = 9.dp),
+        }.background(fill, corners(9.dp)).padding(horizontal = 9.dp),
         Alignment.Center,
     ) {
         Text(words, Modifier.clearAndSetSemantics {}, style = text(11.0, FontWeight.SemiBold), color = if (upcoming) Color.White else Horizon.card,
@@ -394,10 +396,10 @@ private fun ReadingCard(session: WaqarSession) {
             .padding(start = 16.dp, top = 18.dp, end = 30.dp, bottom = 18.dp),
         Arrangement.spacedBy(if (hasLargeText) 12.dp else 18.dp), Alignment.CenterVertically,
     ) {
-        if (quran != null) {
+        if (quran != null && PanelSettings.shows(PanelLook.Part.HOME_LEAF)) {
             val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
             val pages = remember(quran) { smallPages(quran, ink) }
-            val paper = RoundedCornerShape(5.dp)
+            val paper = corners(5.dp)
             MushafLeaf(pages, position?.page ?: 1, if (hasLargeText) 84.dp else 108.dp,
                 Modifier.rotate(-3f).softShadow(paper, Horizon.shadow.copy(alpha = 0.22f), 7.dp, 5.dp), shape = paper)
         }
@@ -427,7 +429,7 @@ private fun AdhkarCard(session: WaqarSession, evening: Boolean, modifier: Modifi
     val items = remember(section, AdhkarPanel.now()) { library.adhkar.released(section, verifiedQuran = library.quran != null) }
     val done = items.count { session.adhkarCount(it.id, period) >= it.repeatCount }
     ProgressCard(section.title, if (items.isEmpty()) tr("بانتظار اعتماد الأذكار") else tr("{} من {}", done, items.size), modifier, { router.select(WaqarTab.ADHKAR) }) {
-        Box(Modifier.size(44.dp).background(HomeColors.amber, RoundedCornerShape(14.dp)), Alignment.Center) {
+        Box(Modifier.size(44.dp).background(HomeColors.amber, corners(14.dp)), Alignment.Center) {
             Icon(if (evening) Icons.Rounded.Bedtime else Icons.Rounded.LightMode, null, Modifier.size(24.dp), tint = Color.White)
         }
     }
@@ -523,12 +525,16 @@ private fun AnnouncementCard(notice: Announcement, onClose: () -> Unit) {
         Modifier.fillMaxWidth().homeCard().padding(start = 14.dp, top = 14.dp, end = 4.dp, bottom = 14.dp),
         Arrangement.spacedBy(12.dp), Alignment.Top,
     ) {
-        Box(Modifier.size(40.dp).background(HomeColors.amber, RoundedCornerShape(13.dp)), Alignment.Center) {
+        Box(Modifier.size(40.dp).background(HomeColors.amber, corners(13.dp)), Alignment.Center) {
             Icon(Icons.Rounded.Campaign, null, Modifier.size(22.dp), tint = Color.White)
         }
         Column(Modifier.weight(1f).padding(top = 1.dp), Arrangement.spacedBy(4.dp)) {
-            if (notice.title.isNotEmpty()) Text(notice.title, style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
-            if (notice.body.isNotEmpty()) Text(notice.body, style = text(12.5), color = HomeColors.muted)
+            rememberPanelImage(notice.image)?.let {
+                Image(it, null, Modifier.fillMaxWidth().padding(bottom = 4.dp).aspectRatio((it.width.toFloat() / it.height.coerceAtLeast(1)).coerceAtLeast(1f)).clip(corners(12.dp)),
+                    contentScale = ContentScale.Crop)
+            }
+            if (notice.title.isNotEmpty()) Text(tr(notice.title), style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
+            if (notice.body.isNotEmpty()) Text(tr(notice.body), style = text(12.5), color = HomeColors.muted)
             if (opens != null) {
                 if (RemoteConfig.config.canOpen(opens)) OpenPill(opens is PanelOpens.Link) { open(opens) }
             } else notice.link?.let { link ->
@@ -586,8 +592,8 @@ private fun OwnerCard(owner: HomeOwnerCard) {
         }
         Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
-                if (owner.title.isNotEmpty()) Text(owner.title, style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
-                if (owner.body.isNotEmpty()) Text(owner.body, style = text(12.5), color = HomeColors.muted)
+                if (owner.title.isNotEmpty()) Text(tr(owner.title), style = text(15.0, FontWeight.Bold), color = HomeColors.ink)
+                if (owner.body.isNotEmpty()) Text(tr(owner.body), style = text(12.5), color = HomeColors.muted)
             }
             if (opens) Icon(aheadChevron, null, Modifier.size(20.dp), tint = HomeColors.muted)
         }

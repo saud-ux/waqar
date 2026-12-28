@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.Switch
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.core.PanelLists
 import com.saudux.waqar.core.WidgetCatalog
 import com.saudux.waqar.core.WidgetCategory
 import com.saudux.waqar.core.WidgetEntry
@@ -54,6 +54,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.prayer.openSettings
@@ -82,7 +83,7 @@ fun WidgetsScreen() {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle(tr("الشاشة الرئيسية"), tr("اضغط أي ويدجت وعدّلها"))
             for (category in WidgetCategory.entries) {
-                val entries = WidgetCatalog.ALL.filter { it.category == category }
+                val entries = PanelLists.arranged(PanelLists.Order.WIDGETS, WidgetCatalog.ALL) { it.id }.filter { it.category == category }
                 SectionTitle(category.title, "${entries.size}", top = 8)
                 for (row in rows(entries)) {
                     val height = row.maxOf { previewHeight(it) }
@@ -134,7 +135,7 @@ private fun WidgetCard(entry: WidgetEntry, look: WidgetLook?, placed: Boolean, h
     val picture = rememberWidgetPicture(kind, look, scale, now)
     val changed = look != null && !look.isDefault(entry)
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(Horizon.card)
+        modifier.clip(corners(18.dp)).background(Horizon.card)
             .clickable(role = Role.Button, onClickLabel = tr("عدّل")) { router.push(Screen.WidgetEditor(entry.id)) }
             .semantics(mergeDescendants = true) {},
     ) {
@@ -158,7 +159,7 @@ private fun CardBadge(text: String, filled: Boolean, modifier: Modifier) {
         filled -> Horizon.accent to Horizon.onAccent
         else -> Color.White.copy(alpha = 0.92f) to Horizon.accent
     }
-    Text(text, modifier.padding(7.dp).background(ground, RoundedCornerShape(9.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
+    Text(text, modifier.padding(7.dp).background(ground, corners(9.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
         style = Type.caption2.bold().copy(fontSize = 10.5.sp), color = ink, maxLines = 1)
 }
 
@@ -180,7 +181,7 @@ private fun LockScreenCard(now: Instant) {
     }
     Column(Modifier.fillMaxWidth().horizonCard(22.dp).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).toggleable(on, role = Role.Switch) { want ->
+            Modifier.fillMaxWidth().clip(corners(12.dp)).toggleable(on, role = Role.Switch) { want ->
                 when {
                     !want -> LockNotice.turnOff(context)
                     allowed -> LockNotice.turnOn(context)
@@ -210,8 +211,8 @@ private fun LockScreenCard(now: Instant) {
             val stored = app.prefs.widgetSnapshot.value
             val content = remember(stored, now) { LockNotice.content(WidgetSnapshot.parse(stored), now) }
             if (content != null) {
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(hex(0x22406F), hex(0x6C86AE)))).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.88f), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 9.dp)) {
+                Box(Modifier.fillMaxWidth().clip(corners(18.dp)).background(Brush.verticalGradient(listOf(hex(0x22406F), hex(0x6C86AE)))).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.88f), corners(16.dp)).padding(horizontal = 12.dp, vertical = 9.dp)) {
                         Text(content.title, style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 13.5.sp), color = hex(0x25372B), maxLines = 1)
                         Text(content.text, style = Type.caption.copy(fontSize = 12.5.sp), color = hex(0x25372B).copy(alpha = 0.75f), maxLines = 1)
                     }

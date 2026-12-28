@@ -29,7 +29,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -79,6 +78,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -129,12 +129,12 @@ fun PrayerLocationScreen() {
 
 @Composable
 private fun WaySwitch(way: Way, night: Boolean, ink: Color, onChoose: (Way) -> Unit) = Row(
-    Modifier.fillMaxWidth().background(LocationSky.track(night), RoundedCornerShape(15.dp)).padding(4.dp),
+    Modifier.fillMaxWidth().background(LocationSky.track(night), corners(15.dp)).padding(4.dp),
     Arrangement.spacedBy(4.dp),
 ) {
     listOf(Way.AUTOMATIC to tr("موقعي تلقائيًا"), Way.CITY to tr("مدينة أختارها")).forEach { (target, title) ->
         val selected = way == target
-        val shape = RoundedCornerShape(12.dp)
+        val shape = corners(12.dp)
         val fill by animateColorAsState(hex(0xFFF9EC).copy(alpha = if (selected) 1f else 0f), tween(250), label = "way")
         Box(
             Modifier.weight(1f).shadow(if (selected) 2.dp else 0.dp, shape).background(fill, shape)
@@ -188,14 +188,14 @@ private fun TimesStrip(night: Boolean) {
         val room = ((maxWidth - 20.dp) / 5 / 52.dp).coerceAtLeast(0.7f)
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, min(LocalDensity.current.fontScale, room))) {
             Row(
-                Modifier.fillMaxWidth().background(LocationSky.soft(night), RoundedCornerShape(20.dp)).padding(6.dp).height(IntrinsicSize.Min)
+                Modifier.fillMaxWidth().background(LocationSky.soft(night), corners(20.dp)).padding(6.dp).height(IntrinsicSize.Min)
                     .semantics(mergeDescendants = true) {},
                 Arrangement.spacedBy(2.dp),
             ) {
                 Prayer.entries.forEach { prayer ->
                     val gold by animateColorAsState(LocationSky.gold(night).copy(alpha = if (prayer == next) 1f else 0f), tween(400), label = "next")
                     Column(
-                        Modifier.weight(1f).fillMaxHeight().background(gold, RoundedCornerShape(14.dp)).heightIn(min = 58.dp).padding(vertical = 7.dp),
+                        Modifier.weight(1f).fillMaxHeight().background(gold, corners(14.dp)).heightIn(min = 58.dp).padding(vertical = 7.dp),
                         Arrangement.Center, Alignment.CenterHorizontally,
                     ) {
                         Text(prayer.title, style = Type.caption, color = if (prayer == next) SettingsSky.onGold else LocationSky.muted(night), maxLines = 1)
@@ -244,7 +244,7 @@ private fun CityChoice(night: Boolean, onAll: () -> Unit) {
             ) { Text(city.displayName, style = Type.subheadline.bold(), color = if (selected) SettingsSky.onGold else LocalContentColor.current, maxLines = 1) }
         }
     }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = corners(16.dp)
     Row(
         Modifier.fillMaxWidth().background(LocationSky.gold(night), shape).clip(shape).clickable(role = Role.Button, onClick = onAll).heightIn(min = 52.dp).padding(8.dp),
         Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
@@ -296,7 +296,7 @@ private fun AutomaticPlace(night: Boolean) {
         }
         if (step == BackgroundLocation.Step.EXPLAIN) BackgroundAsk(night) { declined.value = true }
         if (refusedForGood) {
-            val button = RoundedCornerShape(16.dp)
+            val button = corners(16.dp)
             Row(
                 Modifier.fillMaxWidth().background(LocationSky.soft(night), button).clip(button).clickable(role = Role.Button) {
                     context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
@@ -321,11 +321,11 @@ private fun BackgroundAsk(night: Boolean, notNow: () -> Unit) {
         if (!granted) refused = true
     }
     val ask = BackgroundLocation.ask(Build.VERSION.SDK_INT, refused)
-    val card = RoundedCornerShape(16.dp)
+    val card = corners(16.dp)
     Column(Modifier.fillMaxWidth().background(LocationSky.soft(night), card).padding(14.dp).testTag("location.background"), Arrangement.spacedBy(10.dp)) {
         Text(BackgroundLocation.line(ask), style = Type.subheadline, color = LocationSky.ink(night))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val pill = RoundedCornerShape(14.dp)
+            val pill = corners(14.dp)
             Box(
                 Modifier.weight(1f).background(LocationSky.gold(night), pill).clip(pill).clickable(role = Role.Button) {
                     if (ask == BackgroundLocation.Ask.APP_SETTINGS) context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.saudux.waqar.audio.SleepTimer
 import com.saudux.waqar.core.AppConfig
 import com.saudux.waqar.core.Prayer
 import com.saudux.waqar.core.PrayerDay
@@ -132,5 +133,30 @@ class PanelTest : Shots() {
         compose.onNodeWithText("بطاقات للمشاركة").assertDoesNotExist()
         compose.onNodeWithText("العمرة").assertExists()
         compose.onNodeWithText("بطاقات المحفظة").assertDoesNotExist()
+    }
+
+    /** D267 `look`, `defaults`, `numbers`: sizes, colours, corners and small parts; the choices of someone who made none. */
+    @Test fun theLookTheFirstChoicesAndTheNumbers() {
+        serve("""[{"key":"look","value":{"colors":{"light":{"card":"#FFFFFF","hero_top":"#203A5C"}},"corners":0.4,"text":{"home":1.15},
+            "hide":["home.bell","home.brand","home.sunrise","home.leaf","home.nothing"]}},
+            {"key":"defaults","value":{"appearance":"olive","reciter":"badr","share_logo":true}},{"key":"numbers","value":{"sleep_short":20,"sleep_long":999}}]""")
+        assertTrue(refresh())
+        assertEquals("olive", app.prefs.appearance.value)
+        assertTrue(app.prefs.shareLogo.value)
+        assertEquals(20, SleepTimer.FIFTEEN.minutes)
+        assertEquals("20 دقيقة", SleepTimer.FIFTEEN.label)
+        assertEquals("30 دقيقة", SleepTimer.THIRTY.label)
+        app.prefs.appearance.value = "light"
+        home("panel-look-home")
+        compose.onNodeWithContentDescription("إعدادات الإشعارات").assertDoesNotExist()
+        compose.onNodeWithContentDescription("وقار").assertDoesNotExist()
+        compose.onNodeWithText("الشروق").assertDoesNotExist()
+        serve("[]")
+        assertTrue(refresh())
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("إعدادات الإشعارات").assertExists()
+        assertEquals("a choice that was made stays", "light", app.prefs.appearance.value)
+        assertFalse(app.prefs.shareLogo.value)
+        assertEquals("15 دقيقة", SleepTimer.FIFTEEN.label)
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +64,7 @@ import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.home.ticking
 import com.saudux.waqar.waqar
@@ -180,7 +180,7 @@ private fun BoxScope.LiveDigits(time: LiveTime, scale: Float, now: Instant) {
 /** «جديد» beside a new row's name. */
 @Composable
 internal fun NewBadge(text: String) = Text(
-    text, Modifier.background(hex(0xD94B3D), RoundedCornerShape(9.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
+    text, Modifier.background(hex(0xD94B3D), corners(9.dp)).padding(horizontal = 7.dp, vertical = 1.dp),
     style = Type.caption2.bold().copy(fontSize = 10.5.sp), color = Color.White, maxLines = 1,
 )
 
@@ -222,7 +222,7 @@ internal fun BoxScope.EditorToastHost(toast: EditorToast) {
         enter = if (motionAllowed) fadeIn(tween(250)) + slideInVertically(tween(250)) { it / 2 } else EnterTransition.None,
         exit = if (motionAllowed) fadeOut(tween(250)) else ExitTransition.None,
     ) {
-        Text(words ?: last[0], Modifier.background(Horizon.accent, RoundedCornerShape(14.dp)).padding(horizontal = 15.dp, vertical = 8.dp),
+        Text(words ?: last[0], Modifier.background(Horizon.accent, corners(14.dp)).padding(horizontal = 15.dp, vertical = 8.dp),
             style = Type.footnote, color = Horizon.onAccent, maxLines = 1)
     }
 }

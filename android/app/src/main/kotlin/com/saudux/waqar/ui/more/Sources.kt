@@ -65,6 +65,7 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.WaqarPalette
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.readingSide
 import com.saudux.waqar.ui.semibold
@@ -198,7 +199,7 @@ fun SourcesScreen() = WaqarPage(tr("الحقوق والتراخيص")) {
     Source.sections.forEach { (title, sources) ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, Modifier.padding(horizontal = 16.dp).semantics { heading() }, style = Type.footnote, color = WaqarPalette.muted)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(WaqarPalette.cream)) {
+            Column(Modifier.fillMaxWidth().clip(corners(20.dp)).background(WaqarPalette.cream)) {
                 sources.forEachIndexed { index, source ->
                     if (index > 0) HorizontalDivider(Modifier.padding(start = 62.dp), color = WaqarPalette.sage.copy(alpha = 0.25f))
                     Row(
@@ -241,7 +242,7 @@ fun SourceDetailScreen(id: String) {
 
 @Composable
 private fun Panel(arrangement: Arrangement.Vertical, alignment: Alignment.Horizontal, content: @Composable () -> Unit) =
-    Column(Modifier.fillMaxWidth().background(WaqarPalette.cream, RoundedCornerShape(20.dp)).padding(16.dp), arrangement, alignment) { content() }
+    Column(Modifier.fillMaxWidth().background(WaqarPalette.cream, corners(20.dp)).padding(16.dp), arrangement, alignment) { content() }
 
 @Composable
 private fun SourceIcon(source: Source, size: Dp) =
@@ -267,7 +268,7 @@ private fun Link(title: String, url: String) {
 private fun FoldedLicense(name: String, file: String) {
     var open by rememberSaveable { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(WaqarPalette.cream)) {
+    Column(Modifier.fillMaxWidth().clip(corners(16.dp)).background(WaqarPalette.cream)) {
         Row(
             Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.semantics { stateDescription = if (open) tr("مفتوح") else tr("مطوي") }
                 .heightIn(min = 48.dp).padding(14.dp),
@@ -287,7 +288,7 @@ private fun LicenseText(file: String) {
     val text = remember(file) { library.text(file) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         SelectionContainer {
-            Text(text, Modifier.fillMaxWidth().background(WaqarPalette.sageSoft.copy(alpha = 0.55f), RoundedCornerShape(14.dp)).padding(12.dp),
+            Text(text, Modifier.fillMaxWidth().background(WaqarPalette.sageSoft.copy(alpha = 0.55f), corners(14.dp)).padding(12.dp),
                 style = Type.caption2.copy(fontFamily = FontFamily.Monospace, textDirection = TextDirection.Content, textAlign = TextAlign.Left),
                 color = WaqarPalette.ink.copy(alpha = 0.85f))
         }

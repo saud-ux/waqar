@@ -107,7 +107,8 @@ object DailyContent {
     )
 
     fun widgetAdhkar(adhkar: AdhkarCatalog?, verifiedQuran: Boolean): Map<TimedAdhkar, WidgetAdhkarList> = buildMap {
-        for ((timed, ids) in widgetAdhkarIds) {
+        for ((timed, own) in widgetAdhkarIds) {
+            val ids = PanelLists.of(if (timed == TimedAdhkar.MORNING) PanelLists.Adhkar.WIDGET_MORNING else PanelLists.Adhkar.WIDGET_EVENING, own)
             val released = adhkar?.released(timed.section, verifiedQuran).orEmpty()
             val items = ids.mapNotNull { id -> released.firstOrNull { it.id == id } }.mapNotNull { item ->
                 val words = item.segments.orEmpty().map { it.text ?: return@mapNotNull null }

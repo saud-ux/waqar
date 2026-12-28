@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -81,6 +80,7 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarPage
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.rightwards
 import com.saudux.waqar.ui.semibold
@@ -161,7 +161,7 @@ fun WidgetEditorScreen(id: String) {
                 Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى»."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
                 AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
                     Row(
-                        Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(RoundedCornerShape(13.dp)).background(WidgetEditorColors.undo)
+                        Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(corners(13.dp)).background(WidgetEditorColors.undo)
                             .clickable(role = Role.Button) { undo() }.padding(horizontal = 12.dp),
                         Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
                     ) {
@@ -206,7 +206,7 @@ fun WidgetEditorScreen(id: String) {
                 if (saved) TextButton(
                     ::restoreOriginal,
                     Modifier.padding(start = 12.dp, end = 12.dp, bottom = 28.dp).fillMaxWidth().heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = corners(14.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = Horizon.accent),
                 ) { Text(tr("أعِد الشكل الأصلي"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
             }
@@ -227,7 +227,7 @@ private fun Preview(entry: WidgetEntry, kind: WidgetKind, look: WidgetLook?, onH
     val scale = previewScale(entry)
     val picture = rememberWidgetPicture(kind, look, scale, rememberMinute())
     Box(
-        Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(WidgetBackdrop)
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp).fillMaxWidth().clip(corners(22.dp)).background(WidgetBackdrop)
             .heightIn(min = 150.dp).padding(horizontal = 8.dp, vertical = 12.dp),
         Alignment.Center,
     ) {
@@ -392,7 +392,7 @@ private class Editor(
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                     if (entry.parts.any { !look.shows(it) }) Box(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(WidgetEditorColors.restore)
+                        Modifier.fillMaxWidth().clip(corners(14.dp)).background(WidgetEditorColors.restore)
                             .clickable(role = Role.Button) { keep(look.allParts(entry)); say(tr("عادت كل الأجزاء")) }.padding(10.dp),
                         Alignment.Center,
                     ) { Text(tr("أعِد كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = Horizon.accent) }
@@ -409,12 +409,12 @@ private class Editor(
         val picture = rememberWidgetPicture(kind, look.with(part.id, true), scale, rememberMinute())
         val forest = Horizon.accent
         Column(
-            modifier.clip(RoundedCornerShape(15.dp)).background(WidgetEditorColors.tile)
+            modifier.clip(corners(15.dp)).background(WidgetEditorColors.tile)
                 .then(if (on) Modifier.outlined(forest) else Modifier)
                 .toggleable(on, role = Role.Checkbox) { keep(look.with(part.id, it)) }.padding(6.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 74.dp).clip(RoundedCornerShape(11.dp)).background(TileBackdrop), Alignment.Center) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 74.dp).clip(corners(11.dp)).background(TileBackdrop), Alignment.Center) {
                 WidgetImage(picture, kind.sheet, scale, Modifier.padding(vertical = 6.dp).alpha(if (on) 1f else 0.35f), grey = !on) {
                     val boxes = picture?.parts?.filter { it.id == part.id }.orEmpty()
                     if (boxes.isNotEmpty()) Canvas(Modifier.fillMaxSize()) {

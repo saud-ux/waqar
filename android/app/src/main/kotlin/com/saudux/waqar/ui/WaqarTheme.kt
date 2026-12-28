@@ -3,6 +3,7 @@ package com.saudux.waqar.ui
 import android.content.res.AssetManager
 import android.graphics.Typeface
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -14,15 +15,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.PanelColors
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.core.tr
@@ -49,18 +55,38 @@ enum class Look(val isDark: Boolean) { LIGHT(false), CHARCOAL(true), OLIVE(true)
 
 val LocalLook = staticCompositionLocalOf { Look.LIGHT }
 
-fun hex(rgb: Long): Color = Color(0xFF000000 or rgb)
+/** One of the app's own colours, or the owner's in its place in every look (D267). */
+fun hex(rgb: Long): Color = ownHex(PanelSettings.look.color(rgb, null))
+
+/** A colour the panel never changes: the mushaf being read. */
+fun ownHex(rgb: Long): Color = Color(0xFF000000 or rgb)
+
+/** D267: a rounded corner, a little more or less when the owner says so. */
+fun corners(all: Dp): RoundedCornerShape = RoundedCornerShape(all * PanelSettings.look.corners)
+fun corners(topStart: Dp = 0.dp, topEnd: Dp = 0.dp, bottomEnd: Dp = 0.dp, bottomStart: Dp = 0.dp): RoundedCornerShape =
+    PanelSettings.look.corners.let { RoundedCornerShape(topStart * it, topEnd * it, bottomEnd * it, bottomStart * it) }
+
+/** D267: [page] at the owner's sizes, everything on it together and its text alone. */
+@Composable
+fun PanelSized(page: String?, content: @Composable () -> Unit) {
+    val look = PanelSettings.look
+    val size = page?.let(look::size) ?: 1f
+    val text = page?.let(look::text) ?: 1f
+    val own = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides if (size == 1f && text == 1f) own else Density(own.density * size, own.fontScale * text), content = content)
+}
 
 /** The iPhone's `Color(light:dark:)`: each charcoal tone has its olive counterpart (D129). */
 @Composable
 @ReadOnlyComposable
-fun adaptive(light: Long, dark: Long): Color = hex(
-    when (LocalLook.current) {
-        Look.LIGHT -> light
-        Look.CHARCOAL -> dark
-        Look.OLIVE -> oliveNight(dark)
-    },
-)
+fun adaptive(light: Long, dark: Long): Color {
+    val look = PanelSettings.look
+    return ownHex(when (LocalLook.current) {
+        Look.LIGHT -> look.color(light, PanelLook.LIGHT)
+        Look.CHARCOAL -> look.color(dark, PanelLook.DARK)
+        Look.OLIVE -> look.color(oliveNight(dark), PanelLook.OLIVE)
+    })
+}
 
 /**
  * D243: a central token, the panel's colour in the light or charcoal look when it has one; the olive look is
@@ -70,7 +96,7 @@ fun adaptive(light: Long, dark: Long): Color = hex(
 @ReadOnlyComposable
 fun panelToken(token: String, light: Long, dark: Long, lightOnly: Boolean = false): Color {
     val look = LocalLook.current
-    if (look != Look.OLIVE && !(lightOnly && look.isDark)) PanelSettings.colors.of(look.isDark)[token]?.let { return hex(it) }
+    if (look != Look.OLIVE && !(lightOnly && look.isDark)) PanelSettings.colors.of(look.isDark)[token]?.let { return ownHex(it) }
     return adaptive(light, dark)
 }
 

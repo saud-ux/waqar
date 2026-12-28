@@ -132,8 +132,8 @@ object Ramadan {
     }
 
     /** The iftar dua in the approved source's own words; null if it was not released. */
-    fun iftarDua(adhkar: AdhkarCatalog): String? = adhkar.entries.firstOrNull { it.id == "IFTAR_H176" && it.mayPublish(verifiedQuran = false) }
-        ?.segments.orEmpty().mapNotNull { it.text }.joinToString("").trim().ifEmpty { null }
+    fun iftarDua(adhkar: AdhkarCatalog): String? = PanelLists.of(PanelLists.Adhkar.IFTAR, listOf("IFTAR_H176"))
+        .firstNotNullOfOrNull { id -> adhkar.entries.firstOrNull { it.id == id && it.mayPublish(verifiedQuran = false) } }?.segments.orEmpty().mapNotNull { it.text }.joinToString("").trim().ifEmpty { null }
 }
 
 /** Tarawih and finished wird days for each Hijri year, and the khatma plan. Kept on the phone only. */

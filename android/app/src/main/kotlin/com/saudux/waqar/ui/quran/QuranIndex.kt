@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -74,6 +73,7 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.listening.plainName
 import com.saudux.waqar.ui.listening.searchable
 import com.saudux.waqar.ui.semibold
@@ -162,7 +162,7 @@ private fun SurahInfo.matches(text: String): Boolean {
 @Composable
 private fun Field(query: String, modifier: Modifier, onDone: () -> Unit, onChange: (String) -> Unit) {
     val none = Color.Transparent
-    val shape = RoundedCornerShape(17.dp)
+    val shape = corners(17.dp)
     val shade = Horizon.shadow.copy(alpha = 0.25f)
     // The font's low dots need more than its own line height, or the field cuts them.
     val style = Type.body.copy(lineHeight = 1.8.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))

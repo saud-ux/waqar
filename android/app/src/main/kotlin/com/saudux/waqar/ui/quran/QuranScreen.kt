@@ -21,7 +21,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
@@ -63,10 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Bookmark
 import com.saudux.waqar.core.PanelFeatures
+import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.VerseKey
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.ui.EmptyState
@@ -76,6 +77,7 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.listening.ListeningHome
 import com.saudux.waqar.ui.listening.plainName
@@ -158,7 +160,7 @@ private fun ReadingShelf(quran: QuranStore, session: WaqarSession, onSheet: (Qur
         val page = at?.page ?: 1
         val name = quran.surah(at?.surah ?: 1)?.plainName.orEmpty()
         Box(Modifier.height(343.dp)) {
-            val paperShape = RoundedCornerShape(9.dp)
+            val paperShape = corners(9.dp)
             MushafLeaf(pages, page, 206.dp, Modifier.shadow(10.dp, paperShape, ambientColor = Horizon.shadow.copy(alpha = 0.5f), spotColor = Horizon.shadow.copy(alpha = 0.6f)), at?.let { VerseKey(it.surah, it.ayah) }, paperShape)
             Box(Modifier.matchParentSize().padding(bottom = 40.dp).clip(paperShape).clickable(role = Role.Button) {
                 // A page at the side comes forward first.
@@ -184,11 +186,11 @@ private fun ReadingShelf(quran: QuranStore, session: WaqarSession, onSheet: (Qur
     ShelfDots(marks.size + 1, at)
     ShelfButton(when { shown == null -> tr("ابدأ القراءة"); at == 0 -> tr("تابع القراءة"); else -> tr("افتح العلامة") }) { open(at) }
     Spacer(Modifier.height(24.dp))
-    ShelfTools(
+    ShelfTools(listOfNotNull(
         ShelfTool(tr("الفهرس"), Icons.AutoMirrored.Rounded.FormatListBulleted) { onSheet(QuranSheet.INDEX) },
-        ShelfTool(tr("العلامات"), Icons.Rounded.BookmarkBorder, marks.size) { onSheet(QuranSheet.MARKS) },
-        ShelfTool(tr("الختمة"), Icons.Rounded.CheckCircleOutline) { onSheet(QuranSheet.KHATMA) },
-    )
+        ShelfTool(tr("العلامات"), Icons.Rounded.BookmarkBorder, marks.size) { onSheet(QuranSheet.MARKS) }.takeIf { PanelSettings.shows(PanelLook.Part.QURAN_MARKS) },
+        ShelfTool(tr("الختمة"), Icons.Rounded.CheckCircleOutline) { onSheet(QuranSheet.KHATMA) }.takeIf { PanelSettings.shows(PanelLook.Part.QURAN_KHATMA) },
+    ))
 }
 
 private val ribbon = GenericShape { size, _ ->

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -51,6 +50,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -76,6 +76,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -141,12 +142,12 @@ internal fun KhatmaBook(quran: QuranStore, session: WaqarSession) {
 private fun Book(pages: MushafPages, right: Int, read: Float, turned: Float?, onTap: (Int) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 18.dp), Alignment.Center) {
     val width = minOf(162.dp, (maxWidth - 26.dp) / 2)
     val height = width * (587f / 400f)
-    val cover = RoundedCornerShape(13.dp)
+    val cover = corners(13.dp)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(Modifier.shadow(12.dp, cover, clip = false, ambientColor = Horizon.shadow.copy(alpha = 0.5f), spotColor = Horizon.shadow.copy(alpha = 0.6f)).background(hex(0x2B5A3C), cover).padding(start = 6.dp, end = 6.dp, top = 5.dp, bottom = 8.dp)) {
             Box(Modifier.size(width * 2 + 14.dp, height)) {
-                Edges((4 + 9 * (1 - read)).roundToInt().dp, Modifier.align(Alignment.CenterStart), RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp))
-                Edges((4 + 9 * read).roundToInt().dp, Modifier.align(Alignment.CenterEnd), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
+                Edges((4 + 9 * (1 - read)).roundToInt().dp, Modifier.align(Alignment.CenterStart), corners(topStart = 8.dp, bottomStart = 8.dp))
+                Edges((4 + 9 * read).roundToInt().dp, Modifier.align(Alignment.CenterEnd), corners(topEnd = 8.dp, bottomEnd = 8.dp))
                 val under = if (turned != null && right + 3 <= 604) right + 3 else right + 1
                 Side(pages, under, width, isRight = false, Modifier.offset(x = 7.dp).quietTap { onTap(right + 1) })
                 Side(pages, right, width, isRight = true, Modifier.offset(x = 7.dp + width).quietTap { onTap(right) })
@@ -177,12 +178,12 @@ private fun Side(pages: MushafPages, page: Int, width: Dp, isRight: Boolean, mod
         if (isRight) drawRect(Brush.horizontalGradient(listOf(shade, Color.Transparent), 0f, deep), size = size.copy(width = deep))
         else drawRect(Brush.horizontalGradient(listOf(Color.Transparent, shade), size.width - deep, size.width), Offset(size.width - deep, 0f), size.copy(width = deep))
     },
-    shape = if (isRight) RoundedCornerShape(topEnd = 7.dp, bottomEnd = 7.dp) else RoundedCornerShape(topStart = 7.dp, bottomStart = 7.dp),
+    shape = if (isRight) corners(topEnd = 7.dp, bottomEnd = 7.dp) else corners(topStart = 7.dp, bottomStart = 7.dp),
 )
 
 /** The other pages under the open two: thicker on the side that has more of them. */
 @Composable
-private fun Edges(width: Dp, modifier: Modifier, shape: RoundedCornerShape) = Box(modifier.width(width).fillMaxHeight().clip(shape).background(paper).drawBehind {
+private fun Edges(width: Dp, modifier: Modifier, shape: Shape) = Box(modifier.width(width).fillMaxHeight().clip(shape).background(paper).drawBehind {
     val step = 2.4.dp.toPx()
     var x = 0f
     while (x < size.width) { drawRect(hex(0xDCCDA6), Offset(x, 0f), size.copy(width = 1.dp.toPx())); x += step }

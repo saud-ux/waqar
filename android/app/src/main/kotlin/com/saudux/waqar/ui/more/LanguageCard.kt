@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -39,18 +38,19 @@ import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
 /** D215: the current language and the last one used before it, then the list of them all. */
 @Composable
-internal fun LanguageCard() {
+internal fun LanguageCard(ownersTitle: String? = null) {
     val app = LocalContext.current.waqar
     val current = app.languages.current
     var showsAll by remember { mutableStateOf(false) }
     // In two languages, so whoever cannot read the first finds the way back.
     val title = tr("اللغة") + " · " + if (current == Language.ENGLISH) "اللغة" else "Language"
-    ChoiceCard(title, null, Icons.Rounded.Language, 0x7C8FB5, 0x4A5C86) {
+    ChoiceCard(ownersTitle ?: title, null, Icons.Rounded.Language, 0x7C8FB5, 0x4A5C86) {
         SegmentedChoice(tr("اللغة"), app.languages.pair.map { it to it.ownName }, current, app::choose)
         OtherLanguagesButton(Modifier.fillMaxWidth()) { showsAll = true }
     }
@@ -71,7 +71,7 @@ internal fun LanguageSheet(onDismiss: () -> Unit, onChoose: (Language) -> Unit) 
     ModalBottomSheet(onDismiss, containerColor = Horizon.page) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 32.dp), Arrangement.spacedBy(12.dp)) {
             Text(tr("اللغة"), Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Type.title2.bold(), color = Horizon.ink)
-            Surface(shape = RoundedCornerShape(18.dp), color = Horizon.card) {
+            Surface(shape = corners(18.dp), color = Horizon.card) {
                 Column(Modifier.selectableGroup()) {
                     Language.entries.forEachIndexed { index, language ->
                         if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Horizon.track)

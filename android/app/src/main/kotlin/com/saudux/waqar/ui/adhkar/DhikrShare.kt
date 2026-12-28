@@ -46,7 +46,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -117,6 +116,7 @@ import com.saudux.waqar.ui.adaptive
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.backChevron
 import com.saudux.waqar.ui.bold
+import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.share.CardArt
 import com.saudux.waqar.ui.share.ShareCard
 import com.saudux.waqar.ui.share.ShareCardView
@@ -168,7 +168,7 @@ internal fun DhikrShareSheet(share: DhikrToShare, onDismiss: () -> Unit, onCusto
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var words by remember { mutableStateOf(false) }
     ModalBottomSheet(
-        onDismissRequest = onDismiss, sheetState = sheet, shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        onDismissRequest = onDismiss, sheetState = sheet, shape = corners(topStart = 32.dp, topEnd = 32.dp),
         containerColor = Horizon.page,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 8.dp).size(38.dp, 5.dp).background(handle, CircleShape)) },
     ) {
@@ -206,7 +206,7 @@ internal fun DhikrShareContent(
                     verticalAlignment = Alignment.Top,
                 ) { page ->
                     val away = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
-                    val shape = RoundedCornerShape(24.dp)
+                    val shape = corners(24.dp)
                     Box(
                         Modifier.padding(top = 4.dp).size(width, height).graphicsLayer { scaleX = lerp(1f, 0.94f, away); scaleY = scaleX }
                             .shadow(12.dp, shape, ambientColor = hexShadow, spotColor = hexShadow).clip(shape)
@@ -256,8 +256,8 @@ internal fun MessageBubble(message: DhikrMessageText, small: Boolean = false, mo
     val base = if (small) 13.5f else 14.5f
     val words = when { small && long -> 14.5f; small -> 16.5f; long -> 15.5f; else -> 17.5f }
     Column(
-        modifier.widthIn(max = 300.dp).shadow(1.dp, RoundedCornerShape(18.dp, 18.dp, 5.dp, 18.dp))
-            .background(bubble, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 5.dp, bottomStart = 18.dp))
+        modifier.widthIn(max = 300.dp).shadow(1.dp, corners(18.dp, 18.dp, 5.dp, 18.dp))
+            .background(bubble, corners(topStart = 18.dp, topEnd = 18.dp, bottomEnd = 5.dp, bottomStart = 18.dp))
             .padding(horizontal = 15.dp, vertical = 13.dp),
         Arrangement.spacedBy(6.dp),
     ) {
@@ -277,11 +277,11 @@ internal fun MessageBubble(message: DhikrMessageText, small: Boolean = false, mo
 
 @Composable
 private fun CustomiseRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(20.dp)).background(Horizon.card).clickable(role = Role.Button, onClick = onClick)
+    Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(corners(20.dp)).background(Horizon.card).clickable(role = Role.Button, onClick = onClick)
         .padding(horizontal = 14.dp, vertical = 8.dp),
     Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Box(Modifier.size(38.dp).background(chipOff, RoundedCornerShape(12.dp)), Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), tint = Horizon.accent) }
+    Box(Modifier.size(38.dp).background(chipOff, corners(12.dp)), Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), tint = Horizon.accent) }
     Text(label, Modifier.weight(1f), style = Type.callout.bold(), color = Horizon.ink)
     Icon(aheadChevron, null, Modifier.size(20.dp), tint = Horizon.ink)
 }
@@ -362,7 +362,7 @@ private fun sendCard(context: Context, picture: Uri, text: String) {
 private fun Notice(text: String?, modifier: Modifier, onGone: () -> Unit) {
     LaunchedEffect(text) { if (text != null) { delay(2_200); onGone() } }
     AnimatedVisibility(text != null, modifier.padding(top = 6.dp), enter = fadeIn() + slideInVertically { -it / 2 }, exit = fadeOut() + slideOutVertically { -it / 2 }) {
-        Text(text.orEmpty(), Modifier.background(Color(0xFF1B2A20), RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
+        Text(text.orEmpty(), Modifier.background(Color(0xFF1B2A20), corners(18.dp)).padding(horizontal = 18.dp, vertical = 10.dp),
             style = Type.subheadline.bold(), color = Color(0xFFFFF9EC), textAlign = TextAlign.Center)
     }
 }
@@ -398,7 +398,7 @@ internal fun DhikrTextPage(share: DhikrToShare, onBack: () -> Unit) {
             }
             Box(
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp).fillMaxWidth().heightIn(min = 150.dp, max = 270.dp)
-                    .background(preview, RoundedCornerShape(20.dp)).verticalScroll(rememberScrollState()).padding(14.dp),
+                    .background(preview, corners(20.dp)).verticalScroll(rememberScrollState()).padding(14.dp),
                 Alignment.BottomStart,
             ) { MessageBubble(message) }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 6.dp)) {
@@ -428,7 +428,7 @@ internal fun DhikrTextPage(share: DhikrToShare, onBack: () -> Unit) {
                     BasicTextField(
                         typed, { value -> typed = value.replace('\n', ' ').take(DhikrMessage.NOTE_LIMIT); choices.change { copy(note = typed) } },
                         Modifier.padding(top = 9.dp).fillMaxWidth().height(46.dp).focusRequester(focus)
-                            .background(adaptive(0xFFFFFF, 0x1C1A17), RoundedCornerShape(15.dp)).border(1.5.dp, adaptive(0xCFC4B0, 0x494237), RoundedCornerShape(15.dp))
+                            .background(adaptive(0xFFFFFF, 0x1C1A17), corners(15.dp)).border(1.5.dp, adaptive(0xCFC4B0, 0x494237), corners(15.dp))
                             .padding(horizontal = 16.dp).semantics { contentDescription = tr("اكتب سطرك") },
                         textStyle = Type.subheadline.copy(color = Horizon.ink, textDirection = TextDirection.ContentOrRtl),
                         singleLine = true, cursorBrush = SolidColor(Horizon.accent),
@@ -460,7 +460,7 @@ private fun Heading(text: String) =
 
 @Composable
 private fun Toggle(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) = Row(
-    modifier.height(50.dp).clip(RoundedCornerShape(16.dp)).background(Horizon.card)
+    modifier.height(50.dp).clip(corners(16.dp)).background(Horizon.card)
         .clickable(role = Role.Switch, onClick = onClick).semantics { stateDescription = if (on) tr("مفعّل") else tr("متوقف") }
         .padding(horizontal = 13.dp),
     Arrangement.SpaceBetween, Alignment.CenterVertically,
