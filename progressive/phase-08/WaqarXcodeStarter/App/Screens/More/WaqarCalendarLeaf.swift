@@ -68,7 +68,7 @@ struct WaqarCalendarLeaf: View {
             controls
                 .padding(.top, 12)
         }
-        .navigationDestination(isPresented: $openCalendar) { WaqarHijriCalendarView() }
+        .navigationDestination(isPresented: $openCalendar) { WaqarHijriCalendarView().waqarPage(.calendar) }
         .sensoryFeedback(.selection, trigger: offset)
         .sensoryFeedback(.impact(flexibility: .rigid, intensity: 0.9), trigger: ripTick)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: ripStep)
@@ -106,8 +106,8 @@ struct WaqarCalendarLeaf: View {
         .padding(.bottom, 20)
         // The shadow is drawn from the shape alone, not from the text on it (cheaper while «المزيد» scrolls).
         .background {
-            UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
-                                   topTrailingRadius: 22, style: .continuous)
+            UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(22), bottomLeadingRadius: WaqarLook.corner(6), bottomTrailingRadius: WaqarLook.corner(6),
+                                   topTrailingRadius: WaqarLook.corner(22), style: .continuous)
                 .fill(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Self.deep.opacity(0.25), radius: 6, y: 3)
         }
@@ -165,8 +165,8 @@ struct WaqarCalendarLeaf: View {
         .frame(maxWidth: .infinity)
         // The shadow comes from the paper's shape, not from every line printed on it.
         .background {
-            UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 20, bottomTrailingRadius: 20,
-                                   topTrailingRadius: 4, style: .continuous)
+            UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(4), bottomLeadingRadius: WaqarLook.corner(20), bottomTrailingRadius: WaqarLook.corner(20),
+                                   topTrailingRadius: WaqarLook.corner(4), style: .continuous)
                 .fill(Self.paper)
                 .shadow(color: Color(hex: 0x3C280A).opacity(0.10), radius: 8, y: 4)
         }
@@ -200,12 +200,12 @@ struct WaqarCalendarLeaf: View {
                 .foregroundStyle(Color(hex: 0x43574F))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(Color(hex: 0xFFFBF0), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color(hex: 0xD9CBB0), lineWidth: 1.5))
+                .background(Color(hex: 0xFFFBF0), in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous).stroke(Color(hex: 0xD9CBB0), lineWidth: 1.5))
             }
             Text(WaqarArabic.digits(day.day))
                 .font(WaqarBrandFont.numbers(size: 96, relativeTo: .largeTitle, weight: .bold,
-                                             fallback: .system(size: 96, weight: .heavy, design: .rounded)))
+                                             fallback: .system(size: WaqarLook.text(96, .calendar), weight: .heavy, design: .rounded)))
                 // Rolls only the changed digits: up going forward, down going back (D138).
                 .contentTransition(.numericText(countsDown: !forward))
                 .foregroundStyle(day.occasion == nil ? Self.deep : Self.goldInk)
@@ -275,7 +275,7 @@ struct WaqarCalendarLeaf: View {
                         .foregroundStyle(entry.isNext ? P.onAccent : Color(hex: 0x2A3B34))
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(entry.isNext ? P.accent : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: WaqarLook.corner(10), style: .continuous))
                     }
                 }
             } else {
@@ -314,14 +314,14 @@ struct WaqarCalendarLeaf: View {
     private func thickness(_ left: Int) -> some View {
         ZStack(alignment: .bottom) {
             if Self.edges(left) == 2 {
-                UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous)
+                UnevenRoundedRectangle(bottomLeadingRadius: WaqarLook.corner(18), bottomTrailingRadius: WaqarLook.corner(18), style: .continuous)
                     .fill(Self.paperEdge2)
                     .frame(height: 40)
                     .padding(.horizontal, 12)
                     .shadow(color: Color(hex: 0x3C280A).opacity(0.12), radius: 8, y: 6)
             }
             if Self.edges(left) > 0 {
-                UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous)
+                UnevenRoundedRectangle(bottomLeadingRadius: WaqarLook.corner(18), bottomTrailingRadius: WaqarLook.corner(18), style: .continuous)
                     .fill(Self.paperEdge)
                     .frame(height: 40)
                     .padding(.horizontal, 6)
@@ -665,7 +665,7 @@ enum WaqarDailyDhikr {
 
     static func text(for day: WaqarHijriCalendar.Day, in catalog: AdhkarCatalog?) -> String? {
         guard let catalog else { return nil }
-        let items = ids.compactMap { id in catalog.entries.first { $0.id == id && $0.mayPublish(verifiedQuranCorpus: false) } }
+        let items = WaqarLook.ids(.calendar, own: ids).compactMap { id in catalog.entries.first { $0.id == id && $0.mayPublish(verifiedQuranCorpus: false) } }
         guard !items.isEmpty else { return nil }
         let dayNumber = Int((day.date.timeIntervalSinceReferenceDate / 86_400).rounded(.down))
         let item = items[((dayNumber % items.count) + items.count) % items.count]

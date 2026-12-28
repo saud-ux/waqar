@@ -123,7 +123,7 @@ struct WaqarShelfTool: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: 21, weight: .medium))
+                    .font(.system(size: WaqarLook.text(21, .quran), weight: .medium))
                     .foregroundStyle(WaqarHorizonPalette.accent)
                     .frame(width: 56, height: 56)
                     .background(WaqarHorizonPalette.card, in: Circle())

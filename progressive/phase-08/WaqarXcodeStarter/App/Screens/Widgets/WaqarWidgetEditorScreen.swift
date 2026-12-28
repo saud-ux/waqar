@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarPresentationCore
 import WidgetKit
 import WaqarWords
 
@@ -216,7 +217,7 @@ struct WaqarWidgetEditorScreen: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(WaqarWidgetBackdrop())
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
@@ -245,13 +246,13 @@ struct WaqarWidgetEditorScreen: View {
         let can = model.history.canUndo
         return Button { model.undo() } label: {
             HStack(spacing: 6) {
-                Image(systemName: rtl ? "arrow.uturn.right" : "arrow.uturn.left").font(.system(size: 14, weight: .bold))
-                Text(tr("تراجع")).font(.system(size: 13, weight: .bold))
+                Image(systemName: rtl ? "arrow.uturn.right" : "arrow.uturn.left").font(.system(size: WaqarLook.text(14, .widgets), weight: .bold))
+                Text(tr("تراجع")).font(.system(size: WaqarLook.text(13, .widgets), weight: .bold))
             }
             .foregroundStyle(T.forest)
             .padding(.horizontal, 12)
             .frame(minHeight: 38)
-            .background(T.undo, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .background(T.undo, in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
             .padding(4)
             .contentShape(Rectangle())
         }
@@ -351,7 +352,7 @@ struct WaqarWidgetEditorScreen: View {
                 withAnimation(ease) { model.restoreOriginal() }
             } label: {
                 Text(tr("استعد الشكل الأصلي"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(14, .widgets), weight: .semibold))
                     .foregroundStyle(T.forest)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -539,7 +540,7 @@ struct WaqarWidgetEditorScreen: View {
                             .font(WaqarBrandFont.numbers(size: 14, relativeTo: .body, weight: .bold, fallback: .body.weight(.bold)))
                             .foregroundStyle(T.forest)
                             .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(T.restore, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .background(T.restore, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                     }
                     .buttonStyle(WaqarPressStyle(scale: 0.98))
                     .accessibilityIdentifier("widgets.editor.restore")
@@ -573,11 +574,11 @@ struct WaqarWidgetEditorScreen: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 74)
                 .frame(height: max(74, card.size.points.height * tileScale + 12))
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(11), style: .continuous))
                 .opacity(on ? 1 : 0.35)
                 .grayscale(on ? 0 : 1)
                 Text(tr(part.label))
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(12.5, .widgets), weight: .semibold))
                     .strikethrough(!on)
                     .foregroundStyle(on ? T.ink : T.muted)
                     .multilineTextAlignment(.center)
@@ -585,13 +586,13 @@ struct WaqarWidgetEditorScreen: View {
                     .frame(maxWidth: .infinity)
             }
             .padding(6)
-            .background(T.tile, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .background(T.tile, in: RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous))
             .overlay {
-                if on { RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(T.forest, lineWidth: 2) }
+                if on { RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous).strokeBorder(T.forest, lineWidth: 2) }
             }
             .overlay(alignment: .topLeading) {
                 Text(on ? "✓" : "+")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: WaqarLook.text(12, .widgets), weight: .bold))
                     .foregroundStyle(on ? T.onForest : .white)
                     .frame(width: 22, height: 22)
                     .background(on ? T.forest : Color(red: 40 / 255, green: 36 / 255, blue: 30 / 255).opacity(0.55), in: Circle())
@@ -662,7 +663,7 @@ struct WaqarWidgetEditorScreen: View {
 
     // The picture chips of the icon segments (SPEC §5.2).
 
-    private var chip: RoundedRectangle { RoundedRectangle(cornerRadius: 9, style: .continuous) }
+    private var chip: RoundedRectangle { RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous) }
 
     @ViewBuilder private func backgroundChip(_ value: S.Background) -> some View {
         switch value {
@@ -716,11 +717,11 @@ struct WaqarWidgetEditorScreen: View {
     @ViewBuilder private var toastView: some View {
         if let toast = model.toast {
             Text(toast.text)
-                .font(.system(size: 13))
+                .font(.system(size: WaqarLook.text(13, .widgets)))
                 .foregroundStyle(T.onForest)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 15).padding(.vertical, 8)
-                .background(T.forest, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(T.forest, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                 .padding(.horizontal, 16)
                 .padding(.bottom, 30)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 10)))

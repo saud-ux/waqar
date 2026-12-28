@@ -263,7 +263,7 @@ struct WaqarWalletCardsScreen: View {
     private func mark(_ card: WaqarWalletCard) -> some View {
         if inWallet.contains(card.id) {
             Image(systemName: "checkmark")
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: WaqarLook.text(14, .more), weight: .bold))
                 .foregroundStyle(Color(hex: 0x0A5D4D))
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(Color.white))
@@ -274,7 +274,7 @@ struct WaqarWalletCardsScreen: View {
                         ProgressView().tint(.white).controlSize(.small)
                     } else {
                         Circle().strokeBorder(Color.white.opacity(0.7), lineWidth: 1.6)
-                        Image(systemName: "plus").font(.system(size: 14, weight: .bold))
+                        Image(systemName: "plus").font(.system(size: WaqarLook.text(14, .more), weight: .bold))
                     }
                 }
                 .frame(width: 32, height: 32)
@@ -309,7 +309,7 @@ struct WaqarWalletCardsScreen: View {
         if inWallet.contains(card.id) {
             Button { openInWallet(card) } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold))
+                    Image(systemName: "checkmark").font(.system(size: WaqarLook.text(14, .more), weight: .bold))
                     Text(tr("في محفظتك"))
                 }
                 .font(.subheadline.weight(.bold))
@@ -339,7 +339,7 @@ struct WaqarWalletCardsScreen: View {
         Button { toggleSpread() } label: {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.down")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: WaqarLook.text(13, .more), weight: .bold))
                     .rotationEffect(.degrees(spread ? 180 : 0))
                 Text(spread ? tr("رصّها") : tr("اعرضها كلها"))
             }

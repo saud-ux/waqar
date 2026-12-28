@@ -93,9 +93,10 @@ enum WaqarRamadan {
 
     /// The iftar supplication from the approved Hisn al-Muslim data (D16), verbatim; nil if not released.
     static var iftarDua: String? {
-        guard let item = WaqarContentCatalogs.sharedAdhkar?.entries.first(where: {
-            $0.id == "IFTAR_H176" && $0.mayPublish(verifiedQuranCorpus: false)
-        }) else { return nil }
+        let entries = WaqarContentCatalogs.sharedAdhkar?.entries ?? []
+        guard let item = WaqarLook.ids(.iftar, own: ["IFTAR_H176"]).lazy.compactMap({ id in
+            entries.first { $0.id == id && $0.mayPublish(verifiedQuranCorpus: false) }
+        }).first else { return nil }
         let text = (item.segments?.compactMap(\.text).joined() ?? item.bodyAr ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : text
     }

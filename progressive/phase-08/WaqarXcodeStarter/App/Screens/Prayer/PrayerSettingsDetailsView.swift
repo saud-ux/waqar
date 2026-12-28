@@ -17,7 +17,7 @@ private struct PrayerSettingsRouteRow: View {
                 .font(.title3)
                 .foregroundStyle(WaqarPalette.forest)
                 .frame(width: 40, height: 40)
-                .background(WaqarPalette.sageSoft, in: RoundedRectangle(cornerRadius: 12))
+                .background(WaqarPalette.sageSoft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12)))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -36,10 +36,10 @@ private struct PrayerSettingsRouteRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 17))
-        .overlay(RoundedRectangle(cornerRadius: 17)
+        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(17)))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(17))
             .stroke(WaqarPalette.sand.opacity(0.3), lineWidth: 0.8))
-        .contentShape(RoundedRectangle(cornerRadius: 17))
+        .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(17)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -66,7 +66,7 @@ private struct PrayerSettingsInfoPanel: View {
         .foregroundStyle(WaqarPalette.ink)
         .padding(16)
         .background(WaqarPalette.sageSoft.opacity(0.6),
-                    in: RoundedRectangle(cornerRadius: 18))
+                    in: RoundedRectangle(cornerRadius: WaqarLook.corner(18)))
     }
 }
 
@@ -191,7 +191,7 @@ struct PrayerLocationSettingsView: View {
         }
         .padding(4)
         .background(WaqarLocationSky.track(night: night),
-                    in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous))
     }
 
     private func wayButton(_ target: Way, title: String, id: String) -> some View {
@@ -204,7 +204,7 @@ struct PrayerLocationSettingsView: View {
                 .foregroundStyle(selected && night ? Color(hex: 0x16302A) : ink)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? Color(hex: 0xFFF9EC) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                 .shadow(color: .black.opacity(selected ? 0.12 : 0), radius: 3, y: 2)
                 .contentShape(Rectangle())
         }
@@ -222,7 +222,7 @@ struct PrayerLocationSettingsView: View {
                 .foregroundStyle(muted)
                 .multilineTextAlignment(.center)
             Text(shownPlace.flatMap { _ in session.city } ?? (shownWay == .city ? tr("لم تختر مدينة") : tr("موقعي تلقائيًا")))
-                .font(.system(size: 38, weight: .bold))
+                .font(.system(size: WaqarLook.text(38, .settings), weight: .bold))
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -261,19 +261,19 @@ struct PrayerLocationSettingsView: View {
                         .foregroundStyle(isNext ? WaqarLocationSky.onGold : muted)
                     Text(clock(session.today?.times[prayer]))
                         .font(WaqarBrandFont.time(size: 17, relativeTo: .subheadline, weight: .medium,
-                                                  fallback: .system(size: 16, weight: .semibold).monospacedDigit()))
+                                                  fallback: .system(size: WaqarLook.text(16, .settings), weight: .semibold).monospacedDigit()))
                         .foregroundStyle(isNext ? WaqarLocationSky.onGold : ink)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, minHeight: 58)
-                .background(gold.opacity(isNext ? 1 : 0), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(gold.opacity(isNext ? 1 : 0), in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                 .animation(.easeInOut(duration: 0.4), value: isNext)
             }
         }
         .padding(6)
-        .background(soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(soft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
         .environment(\.layoutDirection, .waqar)
         .accessibilityElement(children: .combine)
     }
@@ -319,7 +319,7 @@ struct PrayerLocationSettingsView: View {
                     .font(.callout.weight(.bold))
                     .foregroundStyle(WaqarLocationSky.onGold)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(gold, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(gold, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.chooseCity")
@@ -365,7 +365,7 @@ struct PrayerLocationSettingsView: View {
                         .font(.callout.weight(.bold))
                         .foregroundStyle(WaqarLocationSky.onGold)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(gold, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(gold, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.locationWhenInUse")
@@ -379,7 +379,7 @@ struct PrayerLocationSettingsView: View {
                     Label(tr("فتح إعدادات الموقع في iOS"), systemImage: "gearshape")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(soft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settings.openSystemSettings")
@@ -461,7 +461,7 @@ struct PrayerTimesSettingsView: View {
                                     explanation: WaqarPrayerEmptyMessage.text(for: session))
                     // The only ways in once «أُدّيت» and «إعدادات متقدمة» left «المزيد» (D69, D71).
                     if session.place == nil {
-                        NavigationLink(tr("حدّد موقعك أو مدينتك")) { PrayerLocationSettingsView() }
+                        NavigationLink(tr("حدّد موقعك أو مدينتك")) { PrayerLocationSettingsView().waqarPage(.prayer) }
                             .buttonStyle(.borderedProminent)
                             .tint(WaqarPalette.forest)
                             .accessibilityIdentifier("times.setLocation")
@@ -509,7 +509,7 @@ struct PrayerTimesSettingsView: View {
                         HStack(spacing: 0) {
                             dots(sunnah.before, isCurrent: isCurrent)
                                 .frame(width: Self.sideWidth, alignment: .trailing)
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            RoundedRectangle(cornerRadius: WaqarLook.corner(3), style: .continuous)
                                 .fill(isCurrent ? Color.white : WaqarPalette.forest)
                                 .frame(width: 11, height: 11)
                                 .rotationEffect(.degrees(45))
@@ -531,7 +531,7 @@ struct PrayerTimesSettingsView: View {
                                     }
                                 }
                             }
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .font(.system(size: WaqarLook.text(10.5, .settings), weight: .semibold))
                             .lineLimit(1)
                             .fixedSize()
                         }
@@ -548,7 +548,7 @@ struct PrayerTimesSettingsView: View {
                         .font(WaqarBrandFont.time(size: isCurrent ? 24 : 19, relativeTo: .title3, weight: .medium,
                                                   fallback: .system(size: isCurrent ? 24 : 19, weight: .medium).monospacedDigit()))
                     Text(Self.period(time, timeZone: session.currentTimeZone))
-                        .font(.system(size: 12))
+                        .font(.system(size: WaqarLook.text(12, .settings)))
                         .opacity(0.8)
                 } else {
                     Text("—")
@@ -679,7 +679,7 @@ struct PrayerAdvancedSettingsView: View {
                 .tint(WaqarPalette.forest)
                 .foregroundStyle(WaqarPalette.ink)
                 .padding(16)
-                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20))
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20)))
 
                 Text(methodExplanation)
                     .font(.caption)
@@ -715,7 +715,7 @@ struct PrayerAdvancedSettingsView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(WaqarPalette.cream,
-                            in: RoundedRectangle(cornerRadius: 19))
+                            in: RoundedRectangle(cornerRadius: WaqarLook.corner(19)))
 
                 if session.highLatitudeApproximation {
                     PrayerSettingsInfoPanel(
@@ -732,7 +732,7 @@ struct PrayerAdvancedSettingsView: View {
                     .font(.headline)
                     .foregroundStyle(WaqarPalette.ink)
                 NavigationLink {
-                    IqamaSettingsView()
+                    IqamaSettingsView().waqarPage(.settings)
                 } label: {
                     PrayerSettingsRouteRow(
                         title: tr("مواعيد الإقامة"),
@@ -901,7 +901,7 @@ struct PrayerSoundInfoView: View {
         .navigationTitle(tr("صوت الأذان"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
-        .navigationDestination(isPresented: $showNotificationSettings) { NotificationSettingsView() }
+        .navigationDestination(isPresented: $showNotificationSettings) { NotificationSettingsView().waqarPage(.settings) }
         .onAppear { prayer = nextPrayer() }
         .onDisappear {
             preview.stop()
@@ -919,7 +919,7 @@ struct PrayerSoundInfoView: View {
                 .padding(.top, 8)
             Text(clock(for: prayer))
                 .font(WaqarBrandFont.time(size: 84, relativeTo: .largeTitle, weight: .bold,
-                                          fallback: .system(size: 84, weight: .semibold)))
+                                          fallback: .system(size: WaqarLook.text(84, .settings), weight: .semibold)))
                 .monospacedDigit()
                 // D173: the digits roll to the next prayer's time, like the Lock Screen clock.
                 .contentTransition(.numericText(countsDown: stepDirection < 0))
@@ -965,7 +965,7 @@ struct PrayerSoundInfoView: View {
             }
             .foregroundStyle(Color(hex: 0x111111))
             .padding(12)
-            .background(Color.white.opacity(night ? 0.9 : 0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(Color.white.opacity(night ? 0.9 : 0.94), in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: .black.opacity(night ? 0.3 : 0.10), radius: 16, y: 8)
             .environment(\.colorScheme, .light)
         }
@@ -1071,7 +1071,7 @@ struct PrayerSoundInfoView: View {
             } label: {
                 TimelineView(.animation(minimumInterval: 0.1, paused: preview.playing == nil)) { _ in
                     Image(systemName: preview.playing == sound ? "pause.fill" : "play.fill")
-                        .font(.system(size: 22, weight: .semibold))
+                        .font(.system(size: WaqarLook.text(22, .settings), weight: .semibold))
                         .frame(width: 62, height: 62)
                         .background(soft, in: Circle())
                         .overlay(Circle().strokeBorder(ink.opacity(0.12), lineWidth: 1))
@@ -1090,7 +1090,7 @@ struct PrayerSoundInfoView: View {
             Spacer()
             Button(action: tryNow) {
                 Image(systemName: "bell")
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(22, .settings), weight: .semibold))
                     .frame(width: 62, height: 62)
                     .background(soft, in: Circle())
                     .overlay(Circle().strokeBorder(ink.opacity(0.12), lineWidth: 1))
@@ -1135,7 +1135,7 @@ struct PrayerSoundInfoView: View {
         }
         .foregroundStyle(Color(hex: 0x111111))
         .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
         .environment(\.colorScheme, .light)
         .onTapGesture { showBanner = false }

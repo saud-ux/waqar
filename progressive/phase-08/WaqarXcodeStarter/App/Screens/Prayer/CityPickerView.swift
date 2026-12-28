@@ -53,7 +53,7 @@ struct CityPickerView: View {
             Spacer(minLength: 8)
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: WaqarLook.text(12, .prayer), weight: .bold))
                     .foregroundStyle(P.muted)
                     .frame(width: 28, height: 28)
                     .background(P.chip, in: Circle())
@@ -71,15 +71,15 @@ struct CityPickerView: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: WaqarLook.text(15, .prayer), weight: .semibold))
                 .foregroundStyle(P.muted)
                 .accessibilityHidden(true)
             WaqarRTLTextField(placeholder: tr("ابحث عن مدينة"), text: $query, identifier: "city.search")
                 .frame(minHeight: 44)
         }
         .padding(.horizontal, 12)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(P.track, lineWidth: 1))
+        .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous).strokeBorder(P.track, lineWidth: 1))
         .padding(.bottom, 10)
     }
 
@@ -183,7 +183,7 @@ struct CityPickerView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-            .background(marked ? P.goldSoft : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(marked ? P.goldSoft : Color.clear, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             // Plain String concatenation: no bidi-isolation marks in the spoken label.
@@ -202,7 +202,7 @@ struct CityPickerView: View {
     /// The green check, which pops in on the chosen row.
     private func check(_ shown: Bool) -> some View {
         Image(systemName: "checkmark")
-            .font(.system(size: 11, weight: .heavy))
+            .font(.system(size: WaqarLook.text(11, .prayer), weight: .heavy))
             .foregroundStyle(Color.white)
             .frame(width: 22, height: 22)
             .background(WaqarPalette.forest, in: Circle())
@@ -305,7 +305,7 @@ struct CityPickerView: View {
 
     /// Before typing: the chosen city, the largest Saudi cities, then the largest city of each GCC country.
     private func suggestions(_ catalog: WaqarCityCatalog) -> [WaqarCity] {
-        let saudi = catalog.cities.filter { $0.countryCode == "SA" }.sorted { $0.population > $1.population }.prefix(12)
+        let saudi = catalog.cities.filter { $0.countryCode == "SA" }.sorted { $0.population > $1.population }.prefix(Int(WaqarLook.number(.citySuggestions)))
         let gulf = ["AE", "KW", "QA", "BH", "OM"].compactMap { code in
             catalog.cities.filter { $0.countryCode == code }.max { $0.population < $1.population }
         }
@@ -320,7 +320,7 @@ private struct WaqarCityPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(configuration.isPressed ? WaqarHorizonPalette.chip : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.17), value: configuration.isPressed)
     }

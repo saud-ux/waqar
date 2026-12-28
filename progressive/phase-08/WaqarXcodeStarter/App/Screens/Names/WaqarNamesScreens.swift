@@ -68,7 +68,7 @@ struct WaqarNameTile: View {
                         .minimumScaleFactor(0.55)
                     if let meaning = name.meaning, store.panel.shows(.meaning) {
                         Text(meaning)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: WaqarLook.text(12, .names), weight: .semibold))
                             .lineSpacing(3)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.8)
@@ -77,15 +77,15 @@ struct WaqarNameTile: View {
                 .padding(.horizontal, 12)
                 .padding(.top, name.meaning == nil ? 0 : 14)
                 Text(tr("اسم اليوم"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(14)
             }
             .foregroundStyle(N.cream)
             .frame(maxWidth: .infinity, minHeight: 192, maxHeight: .infinity)
             .background { picture }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: WaqarHorizonPalette.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
@@ -175,9 +175,9 @@ struct WaqarNameScreen: View {
                 }
             }
         }
-        .navigationDestination(isPresented: $showAll) { WaqarAllNamesScreen(names: names) }
+        .navigationDestination(isPresented: $showAll) { WaqarAllNamesScreen(names: names).waqarPage(.names) }
         .navigationDestination(isPresented: $showShare) {
-            WaqarNameShareScreen(names: names, name: name, verseIndex: verseIndex)
+            WaqarNameShareScreen(names: names, name: name, verseIndex: verseIndex).waqarPage(.share)
         }
         .accessibilityIdentifier("names.day")
     }
@@ -203,12 +203,12 @@ struct WaqarNameScreen: View {
                                 .lineLimit(1)
                                 .padding(.horizontal, 13)
                                 .frame(height: 44)
-                                .background(N.cream.opacity(on ? 0.22 : 0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(N.cream.opacity(on ? 0.22 : 0.10), in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
                                         .strokeBorder(on ? N.cream : N.cream.opacity(0.2), lineWidth: 1)
                                 }
-                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .id(entry.id)
@@ -227,11 +227,11 @@ struct WaqarNameScreen: View {
     private var allButton: some View {
         Button { showAll = true } label: {
             Label(tr("الكل"), systemImage: "square.grid.2x2.fill")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: WaqarLook.text(14, .names), weight: .semibold))
                 .foregroundStyle(N.forest)
                 .padding(.horizontal, 14)
                 .frame(height: 44)
-                .background(N.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(N.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("names.all")
@@ -245,7 +245,7 @@ struct WaqarNameScreen: View {
 
     private var dayLine: some View {
         Label(names.dayText(name, from: session.clock, timeZone: zone), systemImage: "calendar")
-            .font(.system(size: 13, weight: .semibold))
+            .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.top, showsStrip ? 14 : 6)
@@ -310,7 +310,7 @@ struct WaqarNameScreen: View {
                         let on = entry == verse
                         Button { verseIndex = index } label: {
                             Text(library.surahShortName(entry.surah))
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
                                 .foregroundStyle(on ? N.forest : N.cream)
                                 .padding(.horizontal, 16)
                                 .frame(minHeight: 44)
@@ -372,7 +372,7 @@ struct WaqarNameScreen: View {
                 if let words, panel.shows(.read) {
                     Button { router.openQuran(.reader(page: words.page, focus: words.key)) } label: {
                         Label(tr("اقرأ في المصحف"), systemImage: "book")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
                             .foregroundStyle(N.forest)
                             .lineLimit(1)
                             .padding(.horizontal, 14)
@@ -466,8 +466,8 @@ private struct WaqarNameGlass: ViewModifier {
         content
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(N.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+            .background(N.glass, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
     }
 }
 
@@ -525,7 +525,7 @@ struct WaqarAllNamesScreen: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .navigationDestination(item: $opened) { WaqarNameScreen(names: names, only: $0) }
+        .navigationDestination(item: $opened) { WaqarNameScreen(names: names, only: $0).waqarPage(.names) }
     }
 
     private var search: some View {
@@ -539,8 +539,8 @@ struct WaqarAllNamesScreen: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 48)
-        .background(N.glass, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+        .background(N.glass, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
     }
 
     private func cell(_ entry: WaqarNamesOfAllah.Name, isToday: Bool) -> some View {
@@ -552,9 +552,9 @@ struct WaqarAllNamesScreen: View {
                 .foregroundStyle(isToday ? N.forest : N.cream)
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: 74)
-                .background(isToday ? N.cream : N.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
-                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(isToday ? N.cream : N.glass, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous).strokeBorder(N.edge, lineWidth: 1) }
+                .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         }
         .buttonStyle(.plain)
     }

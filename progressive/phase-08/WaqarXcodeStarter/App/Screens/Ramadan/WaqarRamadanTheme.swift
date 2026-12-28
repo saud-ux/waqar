@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 
 /// The «رمضان» page theme approved on 2026-11-19 (D75): cream paper with small flowers, blue and gold
 /// ornamental bands, and a blue mihrab arch in a floral frame with a crescent, stars and two hanging
@@ -113,8 +114,8 @@ struct WaqarRamadanArch<Content: View>: View {
     @State private var swing = false
     @State private var twinkle = false
 
-    private let archShape = UnevenRoundedRectangle(topLeadingRadius: 150, bottomLeadingRadius: 8,
-                                                   bottomTrailingRadius: 8, topTrailingRadius: 150, style: .continuous)
+    private let archShape = UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(150), bottomLeadingRadius: WaqarLook.corner(8),
+                                                   bottomTrailingRadius: WaqarLook.corner(8), topTrailingRadius: WaqarLook.corner(150), style: .continuous)
 
     var body: some View {
         VStack(spacing: 8) {
@@ -130,7 +131,7 @@ struct WaqarRamadanArch<Content: View>: View {
                     Capsule().fill(R.gold).frame(width: 46, height: 10).offset(y: -4)
                     VStack(spacing: 6) {
                         Text(title)
-                            .font(.system(size: 44, weight: .bold, design: .serif))
+                            .font(.system(size: WaqarLook.text(44, .ramadan), weight: .bold, design: .serif))
                             .foregroundStyle(R.cream)
                             .minimumScaleFactor(0.7)
                             .lineLimit(1)
@@ -160,8 +161,8 @@ struct WaqarRamadanArch<Content: View>: View {
                 .padding(.bottom, 12)
         }
         .background { frame }
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(R.blue, lineWidth: 2))
-        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(R.gold, lineWidth: 1).padding(5))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(6)).strokeBorder(R.blue, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(4)).strokeBorder(R.gold, lineWidth: 1).padding(5))
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { swing = true }
@@ -196,7 +197,7 @@ struct WaqarRamadanArch<Content: View>: View {
                 flower.fill(Path(ellipseIn: CGRect(x: 12, y: 6, width: 8, height: 4)), with: .color(R.leaf))
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(6)))
         .accessibilityHidden(true)
     }
 
@@ -242,8 +243,8 @@ extension View {
     func waqarRamadanCard() -> some View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(R.cream, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(R.blue, lineWidth: 1.5))
-            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(R.gold.opacity(0.7), lineWidth: 1).padding(4))
+            .background(R.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous).strokeBorder(R.blue, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous).strokeBorder(R.gold.opacity(0.7), lineWidth: 1).padding(4))
     }
 }

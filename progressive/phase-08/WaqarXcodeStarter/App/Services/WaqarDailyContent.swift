@@ -154,7 +154,8 @@ enum WaqarDailyContent {
     static func widgetAdhkar(adhkar: AdhkarCatalog?, verifiedQuranCorpus: Bool) -> [String: WaqarWidgetAdhkarList] {
         guard let adhkar else { return [:] }
         var lists: [String: WaqarWidgetAdhkarList] = [:]
-        for (widget, section, ids) in widgetAdhkarIDs {
+        for (widget, section, own) in widgetAdhkarIDs {
+            let ids = WaqarLook.ids(widget == .morning ? .widgetMorning : .widgetEvening, own: own)
             let released = adhkar.releasedItems(in: section, verifiedQuranCorpus: verifiedQuranCorpus)
             let items = ids.compactMap { id -> WaqarWidgetDhikr? in
                 guard let item = released.first(where: { $0.id == id }), item.quranRef == nil else { return nil }

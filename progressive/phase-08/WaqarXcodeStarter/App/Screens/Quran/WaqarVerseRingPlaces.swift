@@ -15,9 +15,9 @@ enum WaqarVerseRingPlaces {
     private static let keep: CGFloat = 64 / 2 + 4
 
     /// The middles of the circles, from left to right.
-    static func places(finger: CGPoint, width: CGFloat, height: CGFloat) -> [CGPoint] {
-        let arc: [CGPoint] = (0..<WaqarVerseTool.allCases.count).map { index in
-            let angle = Double(-153 + index * 42) * Double.pi / 180
+    static func places(finger: CGPoint, width: CGFloat, height: CGFloat, count: Int = WaqarVerseTool.allCases.count) -> [CGPoint] {
+        let arc: [CGPoint] = (0..<count).map { index in
+            let angle = Double(-90 - 21 * (count - 1) + index * 42) * Double.pi / 180
             return CGPoint(x: reach * CGFloat(cos(angle)), y: reach * CGFloat(sin(angle)))
         }
         let rise = -(arc.map(\.y).min() ?? 0)

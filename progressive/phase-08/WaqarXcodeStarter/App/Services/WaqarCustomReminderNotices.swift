@@ -37,7 +37,7 @@ final class WaqarCustomReminderNotices: ObservableObject {
     /// Plans the notices again when what should wait differs from what waits; with no permission, none wait.
     func replace(allowed: Bool) async {
         let triggers = allowed ? WaqarCustomReminders.triggers(reminders, off: off) : []
-        let wanted = triggers.map { "\($0.identifier)|\($0.reminder.time.hour):\($0.reminder.time.minute)|\($0.reminder.title)|\($0.reminder.body)" }
+        let wanted = triggers.map { "\($0.identifier)|\($0.reminder.time.hour):\($0.reminder.time.minute)|\($0.reminder.date ?? "")|\($0.reminder.title)|\($0.reminder.body)" }
         guard wanted != scheduled else { return }
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
@@ -50,8 +50,13 @@ final class WaqarCustomReminderNotices: ObservableObject {
             content.threadIdentifier = "waqar.custom"
             var when = DateComponents(hour: trigger.reminder.time.hour, minute: trigger.reminder.time.minute)
             when.weekday = trigger.weekday
+            // D267: one day only; iOS drops a notice whose day has passed.
+            if let day = trigger.reminder.date.flatMap(WaqarCustomReminders.parts) {
+                when.calendar = Calendar(identifier: .gregorian)
+                (when.year, when.month, when.day) = (day.year, day.month, day.day)
+            }
             let request = UNNotificationRequest(identifier: trigger.identifier, content: content,
-                                                trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: true))
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: trigger.reminder.date == nil))
             try? await center.add(request)
         }
         scheduled = wanted

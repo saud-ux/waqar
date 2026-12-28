@@ -152,7 +152,7 @@ struct WaqarDhikrShareSheet: View {
                     ForEach(slides, id: \.self) { item in
                         slideView(item)
                             .frame(width: Self.slideWidth, height: Self.slideHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
                             .shadow(color: P.shadow.opacity(0.22), radius: 13, y: 10)
                             .scaleEffect(item == shown ? 1 : 0.94)
                             .animation(.easeOut(duration: 0.3), value: shown)
@@ -273,7 +273,7 @@ struct WaqarDhikrTextPage: View {
             }
             .frame(minHeight: 150, maxHeight: 270)
             .fixedSize(horizontal: false, vertical: true)
-            .background(DhikrShareColors.preview, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(DhikrShareColors.preview, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
             .padding(.horizontal, 16)
             .padding(.top, 4)
             .animation(.easeOut(duration: 0.2), value: message)
@@ -348,7 +348,7 @@ struct WaqarDhikrTextPage: View {
             }
             .padding(.horizontal, 13)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -391,9 +391,9 @@ struct WaqarDhikrTextPage: View {
                     .foregroundStyle(P.ink)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 46)
-                    .background(P.card, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(DhikrShareColors.check, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous).strokeBorder(DhikrShareColors.check, lineWidth: 1.5)
                     }
                     .accessibilityLabel(tr("سطر منك"))
             }
@@ -462,7 +462,7 @@ struct WaqarMessageBubble: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 15)
         .padding(.vertical, 13)
-        .background(DhikrShareColors.bubble, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(DhikrShareColors.bubble, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         .shadow(color: P.shadow.opacity(0.18), radius: 1, y: 1)
         .accessibilityElement(children: .combine)
     }
@@ -483,7 +483,7 @@ private struct WaqarDhikrShareRow: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(WaqarHorizonPalette.accent)
                     .frame(width: 38, height: 38)
-                    .background(DhikrShareColors.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(DhikrShareColors.soft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                 Text(title)
                     .font(.callout.weight(.bold))
                     .foregroundStyle(WaqarHorizonPalette.ink)
@@ -495,7 +495,7 @@ private struct WaqarDhikrShareRow: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 58)
-            .background(WaqarHorizonPalette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(WaqarHorizonPalette.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -549,7 +549,7 @@ private struct WaqarDhikrShareBar: View {
                 }
             } label: {
                 Image(systemName: isCard ? "square.and.arrow.down" : "doc.on.doc")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(20, .adhkar), weight: .semibold))
                     .foregroundStyle(P.ink)
                     .frame(width: 56, height: 56)
                     .background(P.card, in: Circle())
@@ -576,7 +576,7 @@ private struct WaqarDhikrCheck: View {
             if on {
                 Circle().fill(WaqarHorizonPalette.accent)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.system(size: WaqarLook.text(11, .adhkar), weight: .bold))
                     .foregroundStyle(WaqarHorizonPalette.onAccent)
             } else {
                 Circle().strokeBorder(DhikrShareColors.check, lineWidth: 2)
@@ -598,7 +598,7 @@ private struct WaqarDhikrShareNotice: View {
                 .foregroundStyle(Color(hex: 0xFFF9EC))
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
-                .background(DhikrShareColors.toast, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(DhikrShareColors.toast, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
                 .padding(.top, 60)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .accessibilityAddTraits(.isStaticText)

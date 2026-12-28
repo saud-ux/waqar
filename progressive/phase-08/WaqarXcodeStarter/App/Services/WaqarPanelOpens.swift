@@ -1,24 +1,34 @@
 import Foundation
+import WaqarPresentationCore
 
 /// D243: where a tap on something the owner placed goes (`opens` in docs/backend/app-config/D243-apps.md). Home
 /// cards, More link rows, page buttons and the announcement all read it here. Unknown or bad → `.none`.
 enum WaqarOpens: Hashable {
     case none, quran, adhkar, qibla, prayerTimes, ramadan, umrah, shareCards, walletCards, notifications, adhanSound, calendar
+    // D267
+    case widgets, location, names
+    /// One of the app's own links, such as `waqar://quran/page/293`.
+    case app(URL)
     case page(String)
     case link(URL)
 
-    static let names: [String: WaqarOpens] = [
+    static let places: [String: WaqarOpens] = [
         "none": .none, "quran": .quran, "adhkar": .adhkar, "qibla": .qibla, "prayer_times": .prayerTimes,
         "ramadan": .ramadan, "umrah": .umrah, "share_cards": .shareCards, "wallet_cards": .walletCards,
         "notifications": .notifications, "adhan_sound": .adhanSound, "calendar": .calendar,
+        "widgets": .widgets, "location": .location, "names": .names,
     ]
 
     static func parse(_ value: Any?) -> WaqarOpens {
         guard let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) else { return .none }
-        if let known = names[text] { return known }
+        if let known = places[text] { return known }
         if text.hasPrefix("page:") {
             let id = String(text.dropFirst(5))
             return WaqarPanelPages.isID(id) ? .page(id) : .none
+        }
+        if text.hasPrefix("waqar://") {
+            guard let url = URL(string: text), WaqarDeepLink.parse(url) != nil else { return .none }
+            return .app(url)
         }
         // The same check as D240's announcement link.
         if let url = WaqarRemoteConfig.safeLink(text) { return .link(url) }

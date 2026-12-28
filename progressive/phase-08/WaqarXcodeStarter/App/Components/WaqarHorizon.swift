@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WaqarPrayerCore
+import WaqarPresentationCore
 
 /// The app-wide design tokens. Since 2026-11-10 (D48) the light values are the warm ivory and
 /// forest green of the approved Home (D42/D45), as shown in the Qibla and prayer-times designs the
@@ -42,7 +43,7 @@ struct WaqarHorizonCard: ViewModifier {
         // («المزيد» felt heavy, 2026-12-26). The card is opaque, so it looks the same.
         content
             .background {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                RoundedRectangle(cornerRadius: WaqarLook.corner(radius), style: .continuous)
                     .fill(WaqarHorizonPalette.card)
                     .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.07 : 0.05), radius: 1, y: 1)
                     .shadow(color: Color(hex: 0x142A20).opacity(lifted ? 0.16 : 0.07), radius: lifted ? 20 : 12, y: lifted ? 10 : 6)

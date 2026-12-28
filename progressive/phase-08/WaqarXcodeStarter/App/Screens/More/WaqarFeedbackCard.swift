@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarPresentationCore
 import WaqarWords
 
 /// «شاركنا رأيك» in «المزيد» (owner, 2026-11-25, D92): during the beta, people write a suggestion
@@ -12,6 +13,9 @@ import WaqarWords
 /// runs back into the button, the text stays and the error line shows. With Reduce Motion the thanks
 /// comes at once.
 struct WaqarFeedbackCard: View {
+    /// The owner's words from the panel, or the app's own.
+    var title: String?
+    var subtitle: String?
     private enum Phase: Equatable { case editing, sending, sent, failed }
 
     // D227 timing, in seconds.
@@ -62,11 +66,11 @@ struct WaqarFeedbackCard: View {
                     .frame(width: 38, height: 38)
                     .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr("شاركنا رأيك")).font(.body.weight(.semibold))
-                    Text(tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"))
+                    Text(title ?? tr("شاركنا رأيك")).font(.body.weight(.semibold))
+                    Text(subtitle ?? tr("وقار في نسخته التجريبية، ورأيك يساعدنا على تحسينه"))
                         .font(.caption)
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -152,7 +156,7 @@ struct WaqarFeedbackCard: View {
                                  transform: WaqarFeedback.clamp)
             }
             .frame(minHeight: 120, maxHeight: 180)
-            .background(P.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(P.chip, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
             .onChange(of: message) { _, _ in
                 if phase == .failed { phase = .editing }
             }
@@ -172,7 +176,7 @@ struct WaqarFeedbackCard: View {
                     .foregroundStyle(P.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 46)
                     .background(P.accent.opacity(canSend ? 1 : 0.4),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)

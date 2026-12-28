@@ -87,7 +87,7 @@ struct IqamaSettingsView: View {
     private var clock: some View {
         Text(rule == nil ? "--:--" : time(iqama(prayer)))
             .font(WaqarBrandFont.time(size: 84, relativeTo: .largeTitle, weight: .bold,
-                                      fallback: .system(size: 84, weight: .semibold)))
+                                      fallback: .system(size: WaqarLook.text(84, .settings), weight: .semibold)))
             .monospacedDigit()
             .minimumScaleFactor(0.6)
             .lineLimit(1)
@@ -132,7 +132,7 @@ struct IqamaSettingsView: View {
                 .font(.footnote)
                 .opacity(0.7)
                 .frame(maxWidth: .infinity, minHeight: 62)
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous)
                     .strokeBorder(ink.opacity(0.25), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
                 .accessibilityIdentifier("iqama.notification")
         } else {
@@ -160,7 +160,7 @@ struct IqamaSettingsView: View {
         }
         .foregroundStyle(Color(hex: 0x111111))
         .padding(12)
-        .background(Color.white.opacity(0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Color.white.opacity(0.94), in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         .shadow(color: .black.opacity(night ? 0.28 : 0.10), radius: 16, y: 8)
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
@@ -261,7 +261,7 @@ struct IqamaSettingsView: View {
     private func roundButton(_ symbol: String, _ label: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 22, weight: .semibold))
+                .font(.system(size: WaqarLook.text(22, .settings), weight: .semibold))
                 .frame(width: 62, height: 62)
                 .background(soft, in: Circle())
                 .overlay(Circle().strokeBorder(ink.opacity(0.12), lineWidth: 1))

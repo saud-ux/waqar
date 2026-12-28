@@ -132,10 +132,10 @@ struct HomeScreen: View {
             // D122: Home uses the same native tab bar as every other tab (no custom floating bar).
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showPrayerTimes) {
-                PrayerTimesSettingsView()
+                PrayerTimesSettingsView().waqarPage(.prayer)
             }
             .navigationDestination(isPresented: $showName) {
-                if let list = names.shown { WaqarNameScreen(names: list, only: nil) }
+                if let list = names.shown { WaqarNameScreen(names: list, only: nil).waqarPage(.names) }
             }
             .onChange(of: router.nameRequest, initial: true) { _, wanted in
                 guard wanted else { return }
@@ -153,7 +153,7 @@ struct HomeScreen: View {
                     .presentationBackground(WaqarHorizonPalette.page)
             }
             .sheet(isPresented: $showNotifications) {
-                NavigationStack { NotificationSettingsView() }
+                NavigationStack { NotificationSettingsView().waqarPage(.settings) }
                     .environment(\.layoutDirection, .waqar)
             }
         }
@@ -237,7 +237,7 @@ struct HomeScreen: View {
     private var heroArt: WaqarHomeHeroArt { WaqarHomeHeroArt.current(dark: colorScheme == .dark) }
 
     /// D237: Reduce Motion shows the end state, Home itself, with no logo and no fade.
-    private var showsFirstLocationLogo: Bool { session.firstLocationMoment != nil && !reduceMotion }
+    private var showsFirstLocationLogo: Bool { session.firstLocationMoment != nil && !reduceMotion && WaqarLook.shows(.homeFirstLogo) }
 
     /// The header's inks. The first-location ground is ivory in light and dark alike (D252), so over it
     /// the header keeps its light-mode inks; dark mode's cream ones would not show.
@@ -264,10 +264,10 @@ struct HomeScreen: View {
     private func cityToastView(_ name: String) -> some View {
         HStack(spacing: 7) {
             Image(systemName: "checkmark")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: WaqarLook.text(12, .home), weight: .bold))
                 .accessibilityHidden(true)
             Text(tr("أصبحت المواقيت حسب {}", name))
-                .font(.system(size: 12.5, weight: .bold))
+                .font(.system(size: WaqarLook.text(12.5, .home), weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -370,6 +370,40 @@ struct HomeScreen: View {
         }
     }
 
+    private var bellButton: some View {
+        Button { showNotifications = true } label: {
+            // D219: clear glass, so the sky shows through it.
+            WaqarBellGlyph(ink: headerForest, gold: headerBellGold)
+                .frame(width: 25, height: 25)
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(colorScheme == .dark ? 0.1 : 0.2), in: Circle())
+                .overlay(Circle().strokeBorder(Color.white.opacity(colorScheme == .dark ? 0.2 : 0.42), lineWidth: 1))
+                .contentShape(Circle())
+                .overlay(alignment: .topTrailing) {
+                    // Only while the phone does not let the app notify, which is worth a tap.
+                    if !notificationsAllowed {
+                        Circle().fill(C.alert)
+                            .frame(width: 8, height: 8)
+                            .offset(x: -9, y: 9)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tr("إعدادات الإشعارات"))
+    }
+
+    private var brand: some View {
+        VStack(spacing: 0) {
+            Text("وقار")
+                .font(.system(size: WaqarLook.text(24, .home), weight: .bold))
+            Text("W A Q A R")
+                .font(.system(size: WaqarLook.text(7.5, .home), weight: .bold, design: .serif))
+        }
+        .foregroundStyle(headerForest)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tr("وقار"))
+    }
+
     private var heroHeader: some View {
         ZStack(alignment: .top) {
             HStack(alignment: .top, spacing: 8) {
@@ -383,7 +417,7 @@ struct HomeScreen: View {
                                         .transition(.scale(scale: 0.5).combined(with: .opacity))
                                 } else {
                                     Image(systemName: "location.fill")
-                                        .font(.system(size: 10, weight: .semibold))
+                                        .font(.system(size: WaqarLook.text(10, .home), weight: .semibold))
                                         .transition(.scale(scale: 0.4).combined(with: .opacity))
                                 }
                             }
@@ -391,17 +425,19 @@ struct HomeScreen: View {
                             .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.6).delay(showsRadarIcon ? 0 : 0.5),
                                        value: showsRadarIcon)
                             Text(session.city ?? tr("حدّد مدينتك"))
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.system(size: WaqarLook.text(14, .home), weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                             Image(systemName: "chevron.down")
-                                .font(.system(size: 9, weight: .bold))
+                                .font(.system(size: WaqarLook.text(9, .home), weight: .bold))
                         }
-                        Text(Self.western(WaqarDates.hijriToday(timeZone: timeZone)))
-                            .font(.system(size: 10.5, weight: .medium))
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if WaqarLook.shows(.homeHijri) {
+                            Text(Self.western(WaqarDates.hijriToday(timeZone: timeZone)))
+                                .font(.system(size: WaqarLook.text(10.5, .home), weight: .medium))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .foregroundStyle(headerInk)
                     .frame(maxWidth: 132, minHeight: 44, alignment: .topLeading)
@@ -412,43 +448,17 @@ struct HomeScreen: View {
 
                 Spacer(minLength: 0)
 
-                Button { showNotifications = true } label: {
-                    // D219: clear glass, so the sky shows through it.
-                    WaqarBellGlyph(ink: headerForest, gold: headerBellGold)
-                        .frame(width: 25, height: 25)
-                        .frame(width: 44, height: 44)
-                        .background(Color.white.opacity(colorScheme == .dark ? 0.1 : 0.2), in: Circle())
-                        .overlay(Circle().strokeBorder(Color.white.opacity(colorScheme == .dark ? 0.2 : 0.42), lineWidth: 1))
-                        .contentShape(Circle())
-                        .overlay(alignment: .topTrailing) {
-                            // Only while the phone does not let the app notify, which is worth a tap.
-                            if !notificationsAllowed {
-                                Circle().fill(C.alert)
-                                    .frame(width: 8, height: 8)
-                                    .offset(x: -9, y: 9)
-                            }
-                        }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tr("إعدادات الإشعارات"))
+                if WaqarLook.shows(.homeBell) { bellButton }
             }
 
-            VStack(spacing: 0) {
-                Text("وقار")
-                    .font(.system(size: 24, weight: .bold))
-                Text("W A Q A R")
-                    .font(.system(size: 7.5, weight: .bold, design: .serif))
-            }
-            .foregroundStyle(headerForest)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(tr("وقار"))
+            if WaqarLook.shows(.homeBrand) { brand }
         }
         .padding(.horizontal, 16)
     }
 
     // MARK: - Next prayer on the sky (real values + proper performed-state logic)
 
-    private static let enteredPrayerWindow: TimeInterval = 30 * 60
+    private static var enteredPrayerWindow: TimeInterval { WaqarLook.number(.enteredMinutes) * 60 }
 
     private var nextPrayer: some View {
         TimelineView(.periodic(from: .now, by: 15)) { timeline in
@@ -464,10 +474,10 @@ struct HomeScreen: View {
                     HStack(alignment: .bottom, spacing: 14) {
                         VStack(spacing: 0) {
                             Text(tr("دخل وقت"))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: WaqarLook.text(13, .home), weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
                             Text(recent.prayer.title)
-                                .font(.system(size: 38, weight: .bold))
+                                .font(.system(size: WaqarLook.text(38, .home), weight: .bold))
                                 .foregroundStyle(C.heroForest)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.65)
@@ -480,7 +490,7 @@ struct HomeScreen: View {
                             .accessibilityHidden(true)
                         VStack(spacing: 0) {
                             Text(tr("منذ"))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: WaqarLook.text(13, .home), weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
                                 .accessibilityHidden(true)
                             WaqarElapsedText(since: recent.time)
@@ -496,10 +506,10 @@ struct HomeScreen: View {
                     HStack(alignment: .center, spacing: 18) {
                         VStack(spacing: 0) {
                             Text(tr("الصلاة القادمة"))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: WaqarLook.text(13, .home), weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
                             Text(session.upcoming?.prayer.title ?? "—")
-                                .font(.system(size: 38, weight: .bold))
+                                .font(.system(size: WaqarLook.text(38, .home), weight: .bold))
                                 .foregroundStyle(C.heroForest)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.65)
@@ -511,13 +521,13 @@ struct HomeScreen: View {
                             .accessibilityHidden(true)
                         VStack(spacing: 2) {
                             Text(tr("متبقٍّ"))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: WaqarLook.text(13, .home), weight: .medium))
                                 .foregroundStyle(C.heroInk.opacity(0.82))
                                 .accessibilityHidden(true)
                             if let next = session.upcoming {
                                 WaqarNextPrayerCountdown(target: next.time, from: entered?.time)
                             } else {
-                                Text("—").font(.system(size: 38, weight: .bold)).foregroundStyle(C.heroForest)
+                                Text("—").font(.system(size: WaqarLook.text(38, .home), weight: .bold)).foregroundStyle(C.heroForest)
                             }
                         }
                         .layoutPriority(1)
@@ -552,20 +562,20 @@ struct HomeScreen: View {
                     } label: {
                         VStack(spacing: 2) {
                             Text(entry.name)
-                                .font(.system(size: 11, weight: entry.isNext ? .bold : .medium))
+                                .font(.system(size: WaqarLook.text(11, .home), weight: entry.isNext ? .bold : .medium))
                             Text(entry.time.map(stripTime) ?? "—")
                                 .font(WaqarBrandFont.time(size: 13.5, relativeTo: .subheadline, weight: .medium,
-                                                          fallback: .system(size: 13, weight: .semibold).monospacedDigit()))
+                                                          fallback: .system(size: WaqarLook.text(13, .home), weight: .semibold).monospacedDigit()))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.68)
                         }
                         .foregroundStyle(entry.isNext ? C.ivory : (passed ? C.muted : C.ink))
                         .frame(maxWidth: .infinity, minHeight: 60)
                         .background(entry.isNext ? C.forest : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                         .overlay {
                             if selectedTimeID == entry.id {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
                                     .strokeBorder(C.gold, lineWidth: entry.isNext ? 2 : 1.5)
                             }
                         }
@@ -599,7 +609,7 @@ struct HomeScreen: View {
             }
         }
         .padding(8)
-        .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         .shadow(color: C.shadow.opacity(0.12), radius: 10, y: 5)
     }
 
@@ -611,13 +621,13 @@ struct HomeScreen: View {
             let seconds = time.timeIntervalSince(context.date)
             let upcoming = seconds >= 0
             Text(Self.shortRelative(seconds))
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
                 .lineLimit(1)
                 .fixedSize()
                 .foregroundStyle(upcoming ? Color.white : C.card)
                 .padding(.horizontal, 9)
                 .frame(height: Self.bubbleHeight)
-                .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(upcoming ? C.gold : C.ink, in: RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
                 .overlay(alignment: .top) {
                     Triangle().fill(upcoming ? C.gold : C.ink)
                         .frame(width: 10, height: 5)
@@ -704,7 +714,7 @@ struct HomeScreen: View {
     private var quranQuickTile: some View {
         quickTile(tr("القرآن"), top: 0x3F8A63, bottom: 0x1F4A35) {
             Image(systemName: "book.fill")
-                .font(.system(size: 29))
+                .font(.system(size: WaqarLook.text(29, .home)))
         } action: {
             open(.quran, shortcut: tr("القرآن"), symbol: "book.closed.fill")
         }
@@ -723,7 +733,7 @@ struct HomeScreen: View {
             ZStack {
                 Circle().stroke(Color.white.opacity(0.6), lineWidth: 2.5)
                 Image(systemName: "cube.fill")
-                    .font(.system(size: 16))
+                    .font(.system(size: WaqarLook.text(16, .home)))
             }
         } action: {
             open(.qibla, shortcut: tr("القبلة"), symbol: "location.north.circle")
@@ -735,7 +745,7 @@ struct HomeScreen: View {
     private func quickTile<Glyph: View>(_ name: String, top: UInt32, bottom: UInt32,
                                         @ViewBuilder glyph: () -> Glyph,
                                         action: @escaping () -> Void) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous)
         let icon = glyph()
         return Button(action: action) {
             VStack(spacing: 7) {
@@ -745,7 +755,7 @@ struct HomeScreen: View {
                     .waqarTrackFrame(name, in: revealFrames)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: WaqarLook.text(13, .home), weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .shadow(color: .black.opacity(0.18), radius: 1, y: 1)
@@ -835,7 +845,7 @@ struct HomeScreen: View {
 
     private var yourDayTitle: some View {
         Text(tr("يومك"))
-            .font(.system(size: 17, weight: .bold))
+            .font(.system(size: WaqarLook.text(17, .home), weight: .bold))
             .foregroundStyle(C.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 6)
@@ -854,14 +864,14 @@ struct HomeScreen: View {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         if !card.title.isEmpty {
-                            Text(verbatim: card.title)
-                                .font(.system(size: 15, weight: .bold))
+                            Text(verbatim: tr(card.title))
+                                .font(.system(size: WaqarLook.text(15, .home), weight: .bold))
                                 .foregroundStyle(C.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if !card.body.isEmpty {
-                            Text(verbatim: card.body)
-                                .font(.system(size: 12.5))
+                            Text(verbatim: tr(card.body))
+                                .font(.system(size: WaqarLook.text(12.5, .home)))
                                 .foregroundStyle(C.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -869,7 +879,7 @@ struct HomeScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if open {
                         Image(systemName: "chevron.forward")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: WaqarLook.text(13, .home), weight: .semibold))
                             .foregroundStyle(C.muted)
                             .accessibilityHidden(true)
                     }
@@ -877,9 +887,9 @@ struct HomeScreen: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("home.card.\(card.id)")
@@ -890,23 +900,26 @@ struct HomeScreen: View {
     private func announcementCard(_ notice: WaqarAnnouncement) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "megaphone.fill")
-                .font(.system(size: 18))
+                .font(.system(size: WaqarLook.text(18, .home)))
                 .foregroundStyle(Color.white)
                 .frame(width: 40, height: 40)
                 .background(LinearGradient(colors: [Color(hex: 0xD6A954), Color(hex: 0xA5742C)],
                                            startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
+                if let image = notice.image {
+                    WaqarPanelPicture(path: image, radius: WaqarLook.corner(12)).padding(.bottom, 4)
+                }
                 if !notice.title.isEmpty {
-                    Text(verbatim: notice.title)
-                        .font(.system(size: 15, weight: .bold))
+                    Text(verbatim: tr(notice.title))
+                        .font(.system(size: WaqarLook.text(15, .home), weight: .bold))
                         .foregroundStyle(C.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !notice.body.isEmpty {
-                    Text(verbatim: notice.body)
-                        .font(.system(size: 12.5))
+                    Text(verbatim: tr(notice.body))
+                        .font(.system(size: WaqarLook.text(12.5, .home)))
                         .foregroundStyle(C.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -916,7 +929,7 @@ struct HomeScreen: View {
                         if open {
                             Label(opens.isLink ? tr("افتح الرابط") : tr("افتح"),
                                   systemImage: opens.isLink ? "arrow.up.forward" : "chevron.forward")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
                                 .foregroundStyle(C.forest)
                                 .lineLimit(1)
                                 .padding(.horizontal, 12)
@@ -929,7 +942,7 @@ struct HomeScreen: View {
                 } else if let link = notice.link {
                     Link(destination: link) {
                         Label(tr("افتح الرابط"), systemImage: "arrow.up.forward")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
                             .foregroundStyle(C.forest)
                             .lineLimit(1)
                             .padding(.horizontal, 12)
@@ -946,7 +959,7 @@ struct HomeScreen: View {
                 withAnimation(.easeInOut(duration: 0.2)) { panel.dismiss(notice) }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: WaqarLook.text(14, .home), weight: .semibold))
                     .foregroundStyle(C.muted)
                     .frame(width: 40, height: 40)
                     .contentShape(Rectangle())
@@ -959,7 +972,7 @@ struct HomeScreen: View {
         .padding(.trailing, 4)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
-        .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.announcement")
@@ -970,8 +983,8 @@ struct HomeScreen: View {
         // button opposite it.
         Button { open(.quran) } label: {
             HStack(spacing: typeSize.isAccessibilitySize ? 12 : 18) {
-                if library.isAvailable {
-                    let paper = RoundedRectangle(cornerRadius: 5, style: .continuous)
+                if library.isAvailable, WaqarLook.shows(.homeLeaf) {
+                    let paper = RoundedRectangle(cornerRadius: WaqarLook.corner(5), style: .continuous)
                     WaqarMushafLeaf(page: session.readingPosition?.pageNumber ?? 1, width: typeSize.isAccessibilitySize ? 84 : 108)
                         .clipShape(paper)
                         .shadow(color: C.shadow.opacity(0.22), radius: 7, y: 5)
@@ -980,33 +993,33 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 3) {
                     if let position = session.readingPosition {
                         Text(tr("وقفت هنا"))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: WaqarLook.text(12, .home), weight: .medium))
                             .foregroundStyle(C.muted)
                         Text(library.surahTitle(position.surahNumber))
-                            .font(.system(size: 21, weight: .bold))
+                            .font(.system(size: WaqarLook.text(21, .home), weight: .bold))
                             .foregroundStyle(C.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.55)
                         Text(verbatim: tr("الصفحة {} من 604", position.pageNumber))
-                            .font(.system(size: 12))
+                            .font(.system(size: WaqarLook.text(12, .home)))
                             .foregroundStyle(C.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     } else {
                         Text(tr("ابدأ قراءة القرآن"))
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: WaqarLook.text(17, .home), weight: .bold))
                             .foregroundStyle(C.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         Text(library.isAvailable ? tr("من سورة الفاتحة") : tr("بانتظار استيراد المصحف"))
-                            .font(.system(size: 12))
+                            .font(.system(size: WaqarLook.text(12, .home)))
                             .foregroundStyle(C.muted)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Image(systemName: "play.fill")
-                    .font(.system(size: 20))
+                    .font(.system(size: WaqarLook.text(20, .home)))
                     .foregroundStyle(Color.white)
                     .frame(width: 56, height: 56)
                     .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
@@ -1019,7 +1032,7 @@ struct HomeScreen: View {
             .padding(.trailing, 30)
             .padding(.vertical, 18)
             .frame(maxWidth: .infinity)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
         }
         .buttonStyle(.plain)
@@ -1078,22 +1091,22 @@ struct HomeScreen: View {
         return Button { open(.adhkar) } label: {
             HStack(spacing: 10) {
                 Image(systemName: showsEveningAdhkar ? "moon.stars.fill" : "sun.max.fill")
-                    .font(.system(size: 20))
+                    .font(.system(size: WaqarLook.text(20, .home)))
                     .foregroundStyle(Color.white)
                     .frame(width: 44, height: 44)
                     .background(LinearGradient(colors: [Color(hex: 0xD6A954), Color(hex: 0xA5742C)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(showsEveningAdhkar ? tr("أذكار المساء") : tr("أذكار الصباح"))
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: WaqarLook.text(14, .home), weight: .bold))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                     Text(verbatim: state.total > 0
                          ? tr("{} من {}", state.done, state.total)
                          : tr("بانتظار اعتماد الأذكار"))
-                        .font(.system(size: 11))
+                        .font(.system(size: WaqarLook.text(11, .home)))
                         .foregroundStyle(C.muted)
                         .lineLimit(2)
                 }
@@ -1102,7 +1115,7 @@ struct HomeScreen: View {
             .foregroundStyle(C.ink)
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: progressCardHeight)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
@@ -1114,7 +1127,7 @@ struct HomeScreen: View {
             HStack(spacing: 10) {
                 WaqarHorizonRing(fraction: session.khatmaFraction) {
                     Text(Self.western(WaqarArabic.progressPercent(session.khatmaFraction)))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: WaqarLook.text(11, .home), weight: .bold))
                         .foregroundStyle(C.forest)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
@@ -1124,9 +1137,9 @@ struct HomeScreen: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr("الختمة"))
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: WaqarLook.text(14, .home), weight: .bold))
                     Text(verbatim: tr("{} من 604", session.confirmedPages))
-                        .font(.system(size: 11))
+                        .font(.system(size: WaqarLook.text(11, .home)))
                         .foregroundStyle(C.muted)
                         .lineLimit(2)
                 }
@@ -1135,7 +1148,7 @@ struct HomeScreen: View {
             .foregroundStyle(C.ink)
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: progressCardHeight)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
@@ -1160,7 +1173,7 @@ struct HomeScreen: View {
             Button(action: openDailyVerse) {
                 VStack(alignment: .leading, spacing: 9) {
                     Text(tr("آية اليوم"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
                         .foregroundStyle(C.verseIvory.opacity(0.85))
 
                     if let verse = dailyVerse {
@@ -1189,7 +1202,7 @@ struct HomeScreen: View {
             if let verse = dailyVerse {
                 HStack(spacing: 8) {
                     Text(verbatim: tr("{} • الآية {}", library.surahTitle(verse.surah), verse.ayah))
-                        .font(.system(size: 11))
+                        .font(.system(size: WaqarLook.text(11, .home)))
                     Spacer(minLength: 4)
                     // D240: the control panel can hide «مشاركة»; «اقرأ في المصحف» stays.
                     if panel.config.isOn(WaqarAppConfig.verseShare), panel.config.allows(WaqarPanelSwitches.shareCards) {
@@ -1211,10 +1224,10 @@ struct HomeScreen: View {
         .padding(17)
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 22)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(22))
                 .fill(LinearGradient(colors: [C.verseTop, C.forestDeep],
                                      startPoint: .top, endPoint: .bottom))
-                .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: 22)))
+                .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22))))
         }
         .shadow(color: C.shadow.opacity(0.12), radius: 9, y: 5)
     }
@@ -1223,7 +1236,7 @@ struct HomeScreen: View {
         // One line at its full width, so the icon and the words stay level and centred: a long surah
         // name beside it wraps instead (as on Android).
         Label(title, systemImage: symbol)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 12)
@@ -1277,7 +1290,7 @@ private struct WaqarElapsedText: View {
                 }
             }
             .font(WaqarBrandFont.time(size: 38, relativeTo: .largeTitle, weight: .medium,
-                                      fallback: .system(size: 38, weight: .medium).monospacedDigit()))
+                                      fallback: .system(size: WaqarLook.text(38, .home), weight: .medium).monospacedDigit()))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             // Clock digits read left to right even in the RTL layout.
@@ -1465,7 +1478,7 @@ private struct WaqarNextPrayerCountdown: View {
     private var colon: some View {
         Text(":")
             .font(WaqarBrandFont.time(size: 34, relativeTo: .largeTitle, weight: .medium,
-                                      fallback: .system(size: 34, weight: .medium)))
+                                      fallback: .system(size: WaqarLook.text(34, .home), weight: .medium)))
             .foregroundStyle(C.heroForest.opacity(0.45))
             .accessibilityHidden(true)
     }
@@ -1474,13 +1487,13 @@ private struct WaqarNextPrayerCountdown: View {
         VStack(spacing: 0) {
             Text(value < 10 ? "0\(value)" : "\(value)")
                 .font(WaqarBrandFont.time(size: 38, relativeTo: .largeTitle, weight: .medium,
-                                          fallback: .system(size: 38, weight: .medium).monospacedDigit()))
+                                          fallback: .system(size: WaqarLook.text(38, .home), weight: .medium).monospacedDigit()))
                 .monospacedDigit()
                 .foregroundStyle(strong ? C.heroForest : C.heroForest.opacity(0.6))
                 .contentTransition(.numericText(countsDown: true))
                 .lineLimit(1)
             Text(word)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
                 .foregroundStyle(C.heroInk.opacity(strong ? 0.75 : 0.55))
         }
         .frame(minWidth: 46)

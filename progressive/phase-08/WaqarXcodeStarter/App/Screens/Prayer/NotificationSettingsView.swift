@@ -42,7 +42,7 @@ struct NotificationSettingsView: View {
                 WaqarNotificationPermissionRow()
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
                     .environment(\.colorScheme, .light)
             }
             Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
@@ -51,7 +51,7 @@ struct NotificationSettingsView: View {
                 .padding(.top, 8)
             Text(next.map { WaqarDates.time($0.date, timeZone: zone) } ?? "--:--")
                 .font(WaqarBrandFont.time(size: 80, relativeTo: .largeTitle, weight: .bold,
-                                          fallback: .system(size: 80, weight: .semibold)))
+                                          fallback: .system(size: WaqarLook.text(80, .settings), weight: .semibold)))
                 .monospacedDigit()
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
@@ -94,8 +94,8 @@ struct NotificationSettingsView: View {
                 .presentationDetents(NoticeKindSettings.usesRuler(edited.kind) ? [.height(640), .large] : [.medium])
                 .environment(\.layoutDirection, .waqar)
         }
-        .navigationDestination(isPresented: $openIqama) { IqamaSettingsView() }
-        .navigationDestination(isPresented: $openSound) { PrayerSoundInfoView() }
+        .navigationDestination(isPresented: $openIqama) { IqamaSettingsView().waqarPage(.settings) }
+        .navigationDestination(isPresented: $openSound) { PrayerSoundInfoView().waqarPage(.settings) }
     }
 
     /// Closes the settings sheet, then pushes the page once the sheet is gone.
@@ -121,7 +121,7 @@ struct NotificationSettingsView: View {
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(Color(hex: 0x111111))
         .padding(12)
-        .background(Color.white.opacity(night ? 0.9 : 0.94), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.white.opacity(night ? 0.9 : 0.94), in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
         .shadow(color: .black.opacity(night ? 0.28 : 0.08), radius: 14, y: 6)
         .environment(\.colorScheme, .light)
         .accessibilityElement(children: .combine)
@@ -148,7 +148,7 @@ struct NotificationSettingsView: View {
         let on = custom.isOn(reminder)
         return HStack(spacing: 10) {
             Image(systemName: "bell.badge")
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: WaqarLook.text(16, .settings), weight: .medium))
                 .foregroundStyle(on ? gold : ink.opacity(0.5))
             VStack(alignment: .leading, spacing: 1) {
                 Text(reminder.title).font(.subheadline.weight(.semibold)).lineLimit(1)
@@ -163,11 +163,11 @@ struct NotificationSettingsView: View {
         .padding(.horizontal, 12)
         .frame(minHeight: 52)
         .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
                 .fill(on ? (night ? Color(hex: 0xF1EBDD).opacity(0.14) : Color(hex: 0xFFFDF8)) : Color.clear)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
                 .strokeBorder(on ? Color.clear : ink.opacity(0.22), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
@@ -178,7 +178,7 @@ struct NotificationSettingsView: View {
     static func when(_ reminder: WaqarCustomReminder) -> String {
         let clock = String(format: "%02d:%02d", reminder.time.hour, reminder.time.minute)
         let names = [tr("الأحد"), tr("الاثنين"), tr("الثلاثاء"), tr("الأربعاء"), tr("الخميس"), tr("الجمعة"), tr("السبت")]
-        let days = reminder.days.isEmpty ? tr("كل يوم") : reminder.days.map { names[$0] }.joined(separator: WaqarWords.isArabic ? "، " : ", ")
+        let days = reminder.date.flatMap(WaqarCustomReminders.parts).map { "\($0.day ?? 1)/\($0.month ?? 1)/\($0.year ?? 0)" } ?? (reminder.days.isEmpty ? tr("كل يوم") : reminder.days.map { names[$0] }.joined(separator: WaqarWords.isArabic ? "، " : ", "))
         return clock + " · " + days
     }
 
@@ -186,7 +186,7 @@ struct NotificationSettingsView: View {
         let on = session.enabledNoticeKinds.contains(kind)
         return VStack(spacing: 6) {
             Image(systemName: WaqarNoticeKind.symbol(kind))
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: WaqarLook.text(19, .settings), weight: .medium))
                 .foregroundStyle(on ? gold : ink.opacity(0.5))
             Text(WaqarNoticeKind.shortLabel(kind))
                 .font(.caption.weight(.semibold))
@@ -196,15 +196,15 @@ struct NotificationSettingsView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 74)
         .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous)
                 .fill(on ? (night ? Color(hex: 0xF1EBDD).opacity(0.14) : Color(hex: 0xFFFDF8)) : Color.clear)
                 .shadow(color: .black.opacity(on && !night ? 0.07 : 0), radius: 8, y: 2)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous)
                 .strokeBorder(on ? Color.clear : ink.opacity(0.22), lineWidth: 1)
         }
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
         // A tap toggles; a long press opens the settings instead (never both).
         .onTapGesture { toggle(kind) }
         .onLongPressGesture(minimumDuration: 0.45) { openSettings(kind) }
@@ -489,7 +489,7 @@ private struct BeforePrayerCard: View {
                 step("plus", by: 1)
                 VStack(spacing: 0) {
                     Text(minutes, format: .number)
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.system(size: WaqarLook.text(40, .settings), weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     Text(unit).font(.caption).foregroundStyle(Self.cream.opacity(0.85))
@@ -504,7 +504,7 @@ private struct BeforePrayerCard: View {
         .background(
             LinearGradient(colors: WaqarSettingsSky.prayerSky(prayer, night: true),
                            startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            in: RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
         .shadow(color: Color(hex: 0x142A20).opacity(0.16), radius: 10, y: 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(prayer.title)

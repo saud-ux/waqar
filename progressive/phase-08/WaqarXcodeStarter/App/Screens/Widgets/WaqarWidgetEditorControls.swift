@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarPresentationCore
 import WaqarWords
 
 // D260: the controls of the approved widget editor (approved-widget-editor SPEC §5, look «k5»): segments with a
@@ -191,10 +192,10 @@ struct WaqarTextOption: View {
     var body: some View {
         VStack(spacing: 1) {
             HStack(spacing: 5) {
-                if selected && small == nil { Text("✓").font(.system(size: 12, weight: .bold)) }
-                Text(title).font(.system(size: 13.5, weight: selected ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                if selected && small == nil { Text("✓").font(.system(size: WaqarLook.text(12, .widgets), weight: .bold)) }
+                Text(title).font(.system(size: WaqarLook.text(13.5, .widgets), weight: selected ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            if let small { Text(small).font(.system(size: 11.5)).lineLimit(1).minimumScaleFactor(0.7).opacity(0.85) }
+            if let small { Text(small).font(.system(size: WaqarLook.text(11.5, .widgets))).lineLimit(1).minimumScaleFactor(0.7).opacity(0.85) }
         }
         .foregroundStyle(selected ? T.onForest : T.muted)
         .padding(.horizontal, 4)
@@ -214,10 +215,10 @@ struct WaqarIconOption<Chip: View>: View {
                 .frame(width: 34, height: 26)
                 .overlay {
                     if selected {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Color.white.opacity(0.75), lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous).stroke(Color.white.opacity(0.75), lineWidth: 1.5)
                     }
                 }
-            Text(title).font(.system(size: 12.5, weight: selected ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).font(.system(size: WaqarLook.text(12.5, .widgets), weight: selected ? .bold : .medium)).lineLimit(1).minimumScaleFactor(0.6)
         }
         .foregroundStyle(selected ? T.onForest : T.forest)
         .padding(.horizontal, 3)
@@ -245,7 +246,7 @@ enum WaqarSliderIcon {
                 .frame(width: 26, height: 26)
         case .borderWidth:
             // «سمك الإطار» (the design's `.ico.bw`): a rounded square whose line grows with the value.
-            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(lineWidth: 1 + v * 5).frame(width: 22, height: 22)
+            RoundedRectangle(cornerRadius: WaqarLook.corner(7), style: .continuous).strokeBorder(lineWidth: 1 + v * 5).frame(width: 22, height: 22)
         }
     }
 }
@@ -281,10 +282,10 @@ struct WaqarEditorSlider: View {
             if value != standard {
                 Button(action: onReset) {
                     Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.system(size: WaqarLook.text(17, .widgets), weight: .bold))
                         .foregroundStyle(T.forest)
                         .frame(width: 48, height: 56)
-                        .background(T.slider, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(T.slider, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                 }
                 .buttonStyle(WaqarPressStyle())
                 .accessibilityLabel(tr("أعِد {} إلى الأصل", title))
@@ -304,8 +305,8 @@ struct WaqarEditorSlider: View {
             let fill = w * p
             let fillAlignment: Alignment = waqarIsRTL ? .trailing : .leading
             ZStack(alignment: fillAlignment) {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(T.slider)
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(T.forest).frame(width: fill)
+                RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous).fill(T.slider)
+                RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous).fill(T.forest).frame(width: fill)
                 inside.foregroundStyle(T.ink).frame(width: w)
                 inside.foregroundStyle(T.onForest).frame(width: w)
                     .mask(alignment: fillAlignment) { Rectangle().frame(width: fill) }
@@ -318,10 +319,10 @@ struct WaqarEditorSlider: View {
                     .frame(width: 4, height: dragging ? 36 : 24)
                     .position(x: xPosition(p, w), y: 28)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
             .overlay {
                 if dragging {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
                         .stroke(Color(red: 37 / 255, green: 77 / 255, blue: 50 / 255).opacity(0.22), lineWidth: 3)
                 }
             }
@@ -351,7 +352,7 @@ struct WaqarEditorSlider: View {
             Text(title).font(WaqarBrandFont.numbers(size: 14.5, relativeTo: .body, weight: .bold, fallback: .body.weight(.bold)))
                 .lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 6)
-            Text(shown).font(.system(size: 19, weight: .bold).monospacedDigit())
+            Text(shown).font(.system(size: WaqarLook.text(19, .widgets), weight: .bold).monospacedDigit())
                 .contentTransition(.numericText())
         }
         .padding(.horizontal, 14)
@@ -405,7 +406,7 @@ struct WaqarEditorSwatches: View {
         VStack(alignment: .leading, spacing: 9) {
             if let pill {
                 Button { onPick("") } label: {
-                    Text(pill).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(selected.isEmpty ? T.onForest : T.ink)
+                    Text(pill).font(.system(size: WaqarLook.text(12.5, .widgets), weight: .semibold)).foregroundStyle(selected.isEmpty ? T.onForest : T.ink)
                         .lineLimit(1).fixedSize()
                         .padding(.horizontal, 11)
                         .frame(height: 34)
@@ -450,7 +451,7 @@ struct WaqarEditorSwatches: View {
                                                    Color(hex: 0x7FB8F0), Color(hex: 0xB9A4F0), Color(hex: 0xF25C5C)], center: .center))
                     .frame(width: 34, height: 34)
             }
-            Text(isCustom ? "✎" : "+").font(.system(size: 15, weight: .bold)).foregroundStyle(.white).allowsHitTesting(false)
+            Text(isCustom ? "✎" : "+").font(.system(size: WaqarLook.text(15, .widgets), weight: .bold)).foregroundStyle(.white).allowsHitTesting(false)
             // The system picker, invisible over the circle so a tap opens it.
             ColorPicker(tr("لون من اختيارك"), selection: colour, supportsOpacity: false)
                 .labelsHidden()

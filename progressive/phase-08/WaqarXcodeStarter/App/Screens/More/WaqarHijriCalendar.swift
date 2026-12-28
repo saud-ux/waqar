@@ -168,8 +168,8 @@ struct WaqarHijriCalendarView: View {
     private static let paper = Color(hex: 0xFFFDF6)
     private static let rule = Color(hex: 0xE2D6BD)
     private static let warmShade = Color(hex: 0x3C280A)
-    private static let sheetShape = UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 20,
-                                                           bottomTrailingRadius: 20, topTrailingRadius: 4, style: .continuous)
+    private static let sheetShape = UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(4), bottomLeadingRadius: WaqarLook.corner(20),
+                                                           bottomTrailingRadius: WaqarLook.corner(20), topTrailingRadius: WaqarLook.corner(4), style: .continuous)
 
     var body: some View {
         let model = WaqarHijriCalendar(timeZone: session.currentTimeZone)
@@ -292,8 +292,8 @@ struct WaqarHijriCalendarView: View {
         .padding(.bottom, 22)
         .background(
             LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom),
-            in: UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 6, bottomTrailingRadius: 6,
-                                       topTrailingRadius: 22, style: .continuous))
+            in: UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(22), bottomLeadingRadius: WaqarLook.corner(6), bottomTrailingRadius: WaqarLook.corner(6),
+                                       topTrailingRadius: WaqarLook.corner(22), style: .continuous))
         .overlay(alignment: .bottom) { wire }
         .shadow(color: Color(hex: 0x173B32).opacity(0.25), radius: 6, y: 3)
         .zIndex(2)
@@ -330,7 +330,7 @@ struct WaqarHijriCalendarView: View {
 
     /// The sheets still under this one.
     private var thickness: some View {
-        let edge = UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous)
+        let edge = UnevenRoundedRectangle(bottomLeadingRadius: WaqarLook.corner(18), bottomTrailingRadius: WaqarLook.corner(18), style: .continuous)
         return ZStack(alignment: .bottom) {
             edge.fill(Color(hex: 0xE9E0CB)).frame(height: 40).padding(.horizontal, 12)
                 .shadow(color: Self.warmShade.opacity(0.12), radius: 8, y: 6)
@@ -359,7 +359,7 @@ struct WaqarHijriCalendarView: View {
         .overlay(alignment: .bottomTrailing) {
             WaqarFoldedCorner()
                 .frame(width: 48, height: 48)
-                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: 20, style: .continuous))
+                .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: WaqarLook.corner(20), style: .continuous))
                 .contentShape(Rectangle())
                 .onTapGesture { move(1) }
                 // The arrow above says the same, so the corner is silent.
@@ -399,7 +399,7 @@ struct WaqarHijriCalendarView: View {
         Button { selected = day } label: {
             VStack(spacing: 1) {
                 Text(WaqarArabic.digits(day.day)).font(.subheadline.weight(.bold))
-                Text(WaqarArabic.digits(day.gregorianDay)).font(.system(size: 10))
+                Text(WaqarArabic.digits(day.gregorianDay)).font(.system(size: WaqarLook.text(10, .calendar)))
                     .foregroundStyle(isToday ? P.onAccent.opacity(0.85) : P.muted)
                 Circle()
                     .fill(isToday ? Color(hex: 0xE3C995) : P.gold)
@@ -409,8 +409,8 @@ struct WaqarHijriCalendarView: View {
             .foregroundStyle(isToday ? P.onAccent : P.ink)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(isToday ? P.accent : (day.isWhiteDay ? P.goldSoft : Color.clear),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous)
                 .strokeBorder(P.accent, lineWidth: isPicked ? 2 : 0))
             .contentShape(Rectangle())
         }
@@ -480,7 +480,7 @@ struct WaqarHijriCalendarView: View {
                 .frame(maxWidth: .infinity)
                 .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .top, endPoint: .bottom))
             Text(WaqarArabic.digits(day.day))
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: WaqarLook.text(34, .calendar), weight: .bold))
                 .padding(.top, 4)
             Text(shortOccasion(model, day))
                 .font(.footnote.weight(.bold))
@@ -498,7 +498,7 @@ struct WaqarHijriCalendarView: View {
         .frame(width: min(cardWidth, 190))
         .frame(maxHeight: .infinity)
         .background(Self.paper)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
         .shadow(color: Self.warmShade.opacity(0.16), radius: 5, y: 3)
         .contentShape(Rectangle())
         .environment(\.colorScheme, .light)

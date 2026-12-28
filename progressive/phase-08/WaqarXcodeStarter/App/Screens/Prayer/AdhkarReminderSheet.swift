@@ -1,6 +1,7 @@
 import SwiftUI
 import AudioToolbox
 import WaqarPrayerCore
+import WaqarPresentationCore
 import WaqarWords
 
 /// D203 (owner, 2026-12-07): the «أذكار الصباح» and «أذكار المساء» settings sheet, design «المسطرة»
@@ -180,7 +181,7 @@ private struct AdhkarSkyStrip: View {
             .animation(.snappy(duration: 0.2), value: minutes)
         }
         .frame(height: 124)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

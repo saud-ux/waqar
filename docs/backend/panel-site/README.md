@@ -70,3 +70,29 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
 - The tabs script: `a/d794615813a2.js` (was `a/52572c0b8e98.js`).
 - Each review has «نسخ الآيات» and the list has «نسخ الكل» (the reviews not marked done, or all of them when every
   one is done): surah name, ayah, word, the word, its key `s:a:w`, and the note, one ayah per line.
+
+## 2026-12-28: «المساعد» and «الأسماء» (D267)
+
+- Two new tabs, each a page of its own like «التجويد»: `/assistant/` (`#assistant`) and `/names/` (`#names`). Both use the sign-in of
+  «الملاحظات» and share `assistant/panel.js` (sign-in, reading, uploading, publishing), `assistant/rules.js` (what the apps accept) and
+  `assistant/words.js` (a change said in words, before and after). Both keep their drafts on the device.
+- «المساعد»: the owner writes a change; Claude prepares it through the edge function `panel-assistant`, whose tools run in this page
+  (`assistant/brain.js`) on drafts; the owner reviews and presses «انشر». Religious text is taken only from the owner's own words, letter
+  for letter, and this is checked in code. A setting changed elsewhere since the draft was made is not overwritten.
+- «الأسماء»: every name with its meaning, verses (chosen from the mushaf), tafsir, hadith, photo, day and order, and how its pages
+  look. A published list is a new file in `panel-files`, so the one before stays.
+- The editor publishes only the sections changed in it (before, every row already on the server went up again, over what another page
+  or device had published), and keeps the parts of a row it has no field for. A second answer from the server no longer adds rows twice,
+  and the review shows one change as one change.
+- «لون وشكل القوائم» and «التفاصيل الصغيرة» still only draw on this page; they now say to ask «المساعد».
+- `assistant/app.json`, `names/names.json`, `names/verses.json` and `names/t/` are made from the app: `python3 docs/backend/panel-tools/build_data.py`,
+  again whenever the app's words, adhkar, reciters, widgets, colours or names change. `names/f/` are the app's own share fonts (OFL) as woff2.
+- Checks: `node --test docs/backend/panel-tools/*.test.mjs`.
+
+### Turning the assistant on (the owner's yes first; none of this is done yet)
+
+1. Run `docs/backend/2026-12-28-panel-assistant-D267.sql` in the Supabase project «waqar».
+2. Claude Console: a new API key in a workspace with a monthly spend limit. Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY`
+   and `ASSISTANT_MODEL` (the owner adds both; never in a chat or in this repository).
+3. Deploy `docs/backend/functions/panel-assistant` (it checks the caller itself with `is_waqar_owner()`).
+4. Upload this folder.

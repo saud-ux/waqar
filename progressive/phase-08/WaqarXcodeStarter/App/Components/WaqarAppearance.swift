@@ -1,6 +1,7 @@
 import os
 import SwiftUI
 import UIKit
+import WaqarPresentationCore
 import WaqarWords
 
 /// The user's appearance choice (D31): follow the iPhone, or always light, or always dark; and
@@ -95,18 +96,23 @@ extension Color {
             let isDark = traits.userInterfaceStyle == .dark
             let olive = isDark && WaqarAppearance.oliveIsChosen
             // D243: a token's own value draws the control panel's colour (never in «زيتوني»).
-            let hex = olive ? WaqarOlive.night(for: dark)
-                : isDark ? WaqarPanelColors.shown.darkValue(dark, light: light) : WaqarPanelColors.shown.lightValue(light)
+            let own = olive ? WaqarOlive.night(for: dark) : isDark ? dark : light
+            let token = olive ? own : isDark ? WaqarPanelColors.shown.darkValue(dark, light: light) : WaqarPanelColors.shown.lightValue(light)
+            // D267: any other colour of the app, in this look or in all of them; the four of `colors` come first.
+            let hex = token != own ? token : WaqarLook.shown.color(own, in: olive ? .olive : isDark ? .dark : .light)
             return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                            blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         })
     }
 
     /// 0xRRGGBB in sRGB. D243: a token's own value follows the control panel's colour (never in «زيتوني»).
-    init(hex: UInt32) {
-        if WaqarPanelColors.isToken(hex) {
+    /// D267: any other colour the panel changed in every look, from the opening after the change. The mushaf's paper asks
+    /// for none (`takesLook`).
+    init(hex: UInt32, takesLook: Bool = true) {
+        if WaqarPanelColors.isToken(hex) || (takesLook && WaqarLook.shown.color(hex, in: nil) != hex) {
             self.init(uiColor: UIColor { _ in
-                let shown = WaqarAppearance.oliveIsChosen ? hex : WaqarPanelColors.shown.fixedValue(hex)
+                let token = WaqarAppearance.oliveIsChosen ? hex : WaqarPanelColors.shown.fixedValue(hex)
+                let shown = token != hex || !takesLook ? token : WaqarLook.shown.color(hex, in: nil)
                 return UIColor(red: CGFloat((shown >> 16) & 0xFF) / 255, green: CGFloat((shown >> 8) & 0xFF) / 255,
                                blue: CGFloat(shown & 0xFF) / 255, alpha: 1)
             })

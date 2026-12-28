@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 import WaqarWords
 
 /// One approved photo template (owner, 2026-11-21, D96–D100). Sizes are a share of the card width,
@@ -153,7 +154,7 @@ enum WaqarShareTemplates {
 
     /// What this build may show (D96): the app's own, then the owner's D186 backgrounds.
     static var available: [WaqarShareTemplate] {
-        let list = all + remote
+        let list = WaqarLook.arranged(.shareTemplates, all + remote) { $0.id }
         return isAppStoreBuild ? list.filter(\.rightsConfirmed) : list
     }
 

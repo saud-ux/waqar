@@ -40,7 +40,7 @@ struct ReminderSheetHeader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: WaqarLook.text(14, .settings), weight: .bold))
                     .frame(width: 36, height: 36)
                     .background(AdhkarSheetColors.chip, in: Circle())
             }
@@ -107,7 +107,7 @@ struct ReminderSwitchRow: View {
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(minHeight: 56)
-        .background(WaqarPalette.ivory, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(WaqarPalette.ivory, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
     }
 }
 
@@ -128,7 +128,7 @@ struct ReminderSaveButton: View {
             .font(.body)
             .frame(maxWidth: .infinity, minHeight: 54)
             .foregroundStyle(AdhkarSheetColors.onAccent)
-            .background(AdhkarSheetColors.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(AdhkarSheetColors.accent, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
@@ -150,7 +150,7 @@ struct ReminderBigFigure: View {
                 if let figure {
                     Text(figure)
                         .font(WaqarBrandFont.time(size: 56, relativeTo: .largeTitle, weight: .bold,
-                                                  fallback: .system(size: 56, weight: .bold)))
+                                                  fallback: .system(size: WaqarLook.text(56, .settings), weight: .bold)))
                         .monospacedDigit()
                         .foregroundStyle(AdhkarSheetColors.accent)
                         .contentTransition(reduceMotion ? .identity : .numericText(value: Double(value)))
@@ -438,7 +438,7 @@ enum ReminderSky {
     static func chip(_ time: String) -> some View {
         HStack(spacing: 5) {
             Text(time).fontWeight(.bold)
-            Image(systemName: "bell").font(.system(size: 10, weight: .semibold))
+            Image(systemName: "bell").font(.system(size: WaqarLook.text(10, .settings), weight: .semibold))
         }
         .font(.footnote)
         .padding(.horizontal, 10).padding(.vertical, 3)

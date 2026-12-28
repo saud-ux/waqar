@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 
 /// The card that is a sky (D222). Off, the plane waits on its runway in the sand; on, it takes off and
 /// stays up among the clouds. Off again, it flies out of the card and comes in to land behind the words.
@@ -37,8 +38,8 @@ struct TravelCard: View {
             .padding(.trailing, 118)   // the plane's own side stays free of words
             .padding(.vertical, 14)
             .background { scene }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: on)
         }
         .buttonStyle(.plain)

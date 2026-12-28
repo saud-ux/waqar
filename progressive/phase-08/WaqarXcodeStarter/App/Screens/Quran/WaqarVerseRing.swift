@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 import WaqarWords
 
 /// A verse's tools in four circles that come out from under the finger (owner, 2026-12-19, choice «ز», D214), in place
@@ -20,8 +21,8 @@ struct WaqarVerseRing: View {
     }
 
     var body: some View {
-        let places = WaqarVerseRingPlaces.places(finger: finger, width: width, height: height)
-        let tools = WaqarVerseTool.allCases
+        let tools = Self.tools
+        let places = WaqarVerseRingPlaces.places(finger: finger, width: width, height: height, count: tools.count)
         ZStack(alignment: .topLeading) {
             ForEach(tools.indices, id: \.self) { index in
                 WaqarVerseCircle(look: look(tools[index]), isDone: tools[index] == done, index: index,
@@ -33,6 +34,17 @@ struct WaqarVerseRing: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("reader.verseActions")
+    }
+
+    /// D267: the owner can take «استماع» and «نسخ» away; the others close up around the finger.
+    @MainActor private static var tools: [WaqarVerseTool] {
+        WaqarVerseTool.allCases.filter { tool in
+            switch tool {
+            case .listen: return WaqarPanel.shared.config.allows(WaqarPanelSwitches.recitations) && WaqarLook.shows(.verseListen)
+            case .copy: return WaqarLook.shows(.verseCopy)
+            default: return true
+            }
+        }
     }
 
     private func look(_ tool: WaqarVerseTool) -> Look {

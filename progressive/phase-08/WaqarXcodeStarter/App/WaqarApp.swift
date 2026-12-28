@@ -27,6 +27,11 @@ struct WaqarApp: App {
     /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
     @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
 
+    init() {
+        // D267: before anything reads a setting, the panel's first choices for people who made none.
+        WaqarLook.registerDefaults()
+    }
+
     var body: some Scene {
         WindowGroup {
             WaqarRootView()
@@ -80,6 +85,11 @@ struct WaqarApp: App {
         // D243: reminders, prayer offsets, Umrah points, cities, colours and the «من وقار» widget, live.
         .onChange(of: panel.config.raw) { _, _ in
             session.applyPanel()
+            // D267: colours, corners, sizes, small parts, numbers and lists: the open pages draw again where they are.
+            if WaqarLook.follow(panel.config) {
+                session.panelLook += 1
+                wordsChanged()
+            }
             // D267: the owner's list of the names of Allah and its pages' choices.
             WaqarNames.shared.follow(panel.config)
         }
@@ -147,16 +157,16 @@ struct WaqarRootView: View {
     var body: some View {
         // Tab-bar changes fade (D205); Home shortcuts fly their icon (D20).
         TabView(selection: WaqarReveal.tabSelection(router)) {
-            HomeScreen(tab: WaqarReveal.tabSelection(router))
+            HomeScreen(tab: WaqarReveal.tabSelection(router)).waqarPage(.home)
                 .tabItem { Label(tr("الرئيسية"), systemImage: "house.fill") }.tag(WaqarTab.home)
-            QuranScreen()
+            QuranScreen().waqarPage(.quran)
                 .tabItem { Label(tr("القرآن"), systemImage: "book.closed.fill") }.tag(WaqarTab.quran)
-            AdhkarScreen()
+            AdhkarScreen().waqarPage(.adhkar)
                 .tabItem { Label(tr("الأذكار"), systemImage: "hands.sparkles.fill") }.tag(WaqarTab.adhkar)
             // D23: Qibla took the Prayer tab's place; the prayer screen opens from Home («المواقيت»).
-            NavigationStack { QiblaScreen(showsBack: false) }
+            NavigationStack { QiblaScreen(showsBack: false) }.waqarPage(.qibla)
                 .tabItem { Label(tr("القبلة"), systemImage: "location.north.circle.fill") }.tag(WaqarTab.qibla)
-            MoreScreen()
+            MoreScreen().waqarPage(.more)
                 .tabItem { Label(tr("المزيد"), systemImage: "square.grid.2x2.fill") }.tag(WaqarTab.more)
         }
         .background(WaqarPalette.ivory)

@@ -99,20 +99,22 @@ struct QiblaScreen: View {
                         .accessibilityIdentifier("qibla.status")
                 }
 
-                HStack(spacing: 10) {
-                    fact(title: tr("اتجاه القبلة"), top: 0x3F8A63, bottom: 0x1F4A35) {
-                        if let bearing {
-                            Text(verbatim: "\u{2066}\(Int(bearing.rounded()))°\u{2069}")
-                                .accessibilityIdentifier("qibla.bearing")
-                                .accessibilityLabel(tr("زاوية اتجاه القبلة"))
-                                .accessibilityValue(tr("{} درجة من الشمال الحقيقي", Int(bearing.rounded())))
-                        } else {
-                            Text(verbatim: "—°")
-                                .accessibilityIdentifier("qibla.bearingUnavailable")
+                if WaqarLook.shows(.qiblaFacts) {
+                    HStack(spacing: 10) {
+                        fact(title: tr("اتجاه القبلة"), top: 0x3F8A63, bottom: 0x1F4A35) {
+                            if let bearing {
+                                Text(verbatim: "\u{2066}\(Int(bearing.rounded()))°\u{2069}")
+                                    .accessibilityIdentifier("qibla.bearing")
+                                    .accessibilityLabel(tr("زاوية اتجاه القبلة"))
+                                    .accessibilityValue(tr("{} درجة من الشمال الحقيقي", Int(bearing.rounded())))
+                            } else {
+                                Text(verbatim: "—°")
+                                    .accessibilityIdentifier("qibla.bearingUnavailable")
+                            }
                         }
-                    }
-                    fact(title: tr("المسافة إلى مكة"), top: 0xD6A954, bottom: 0xA5742C) {
-                        Text(distanceText ?? "—")
+                        fact(title: tr("المسافة إلى مكة"), top: 0xD6A954, bottom: 0xA5742C) {
+                            Text(distanceText ?? "—")
+                        }
                     }
                 }
 
@@ -122,7 +124,7 @@ struct QiblaScreen: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(P.accent)
                         .frame(width: 38, height: 38)
-                        .background(P.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(P.soft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                         .accessibilityHidden(true)
                     Text(statusExplanation)
                         .font(.footnote)
@@ -132,7 +134,7 @@ struct QiblaScreen: View {
                         .accessibilityIdentifier("qibla.guidance")
                 }
                 .padding(12)
-                .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
                 .shadow(color: WaqarHorizonPalette.shadow.opacity(0.07), radius: 8, y: 4)
                 }
 
@@ -172,7 +174,7 @@ struct QiblaScreen: View {
     /// A coloured fact tile, in the same gradients as Home's shortcut tiles (D45).
     private func fact<Value: View>(title: String, top: UInt32, bottom: UInt32,
                                    @ViewBuilder value: () -> Value) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous)
         return VStack(alignment: .leading, spacing: 2) {
             value()
                 .font(WaqarBrandFont.time(size: 26, relativeTo: .title2, weight: .medium,
@@ -219,10 +221,13 @@ struct QiblaScreen: View {
                     .foregroundStyle(P.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("qibla.title")
-                Label(session.city ?? tr("الموقع غير محدد"), systemImage: "location.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(P.muted)
-                    .accessibilityIdentifier("qibla.city")
+                // Without a place the line stays: it says why there is no direction.
+                if session.city == nil || WaqarLook.shows(.qiblaCity) {
+                    Label(session.city ?? tr("الموقع غير محدد"), systemImage: "location.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(P.muted)
+                        .accessibilityIdentifier("qibla.city")
+                }
             }
             Spacer(minLength: 8)
             if let turnText {

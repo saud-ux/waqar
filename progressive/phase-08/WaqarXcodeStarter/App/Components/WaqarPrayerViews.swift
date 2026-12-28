@@ -20,10 +20,9 @@ struct WaqarDayTimeEntry: Identifiable {
                               time: day?.times[prayer], prayer: prayer,
                               isNext: prayer == next, isPerformed: performed(prayer))
         }
-        return [
-            entry(.fajr, "sun.horizon.fill"),
-            WaqarDayTimeEntry(id: "sunrise", name: tr("الشروق"), symbol: "sunrise.fill", time: day?.sunrise,
-                              prayer: nil, isNext: false, isPerformed: false),
+        let sunrise = WaqarDayTimeEntry(id: "sunrise", name: tr("الشروق"), symbol: "sunrise.fill", time: day?.sunrise,
+                                        prayer: nil, isNext: false, isPerformed: false)
+        return [entry(.fajr, "sun.horizon.fill")] + (WaqarLook.shows(.homeSunrise) ? [sunrise] : []) + [
             entry(.dhuhr, "sun.max.fill"),
             entry(.asr, "sun.min.fill"),
             entry(.maghrib, "sunset.fill"),
@@ -104,7 +103,7 @@ struct WaqarDayTimesStrip: View {
             .foregroundStyle(WaqarPalette.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(entry.isNext ? WaqarPalette.sageSoft : .clear, in: RoundedRectangle(cornerRadius: 14))
+            .background(entry.isNext ? WaqarPalette.sageSoft : .clear, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(entry.name)
             .accessibilityValue(accessibilityValue(entry))

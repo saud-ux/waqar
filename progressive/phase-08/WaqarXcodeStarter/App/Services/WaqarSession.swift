@@ -84,7 +84,7 @@ final class WaqarSession: ObservableObject {
     /// D237: bumped each time the user picks a city, for Home's «صارت المواقيت حسب …».
     @Published private(set) var cityChoiceCount = 0
     /// D243: bumped when the control panel's colours change, so the open pages draw them (WaqarPanelLookTrait).
-    @Published private(set) var panelLook = 0
+    @Published var panelLook = 0
 
     private(set) var cityCatalog: WaqarCityCatalog?
     /// D243: the bundled list alone; `cityCatalog` is it with the control panel's extra places.
@@ -729,8 +729,11 @@ final class WaqarSession: ObservableObject {
     func refreshNotificationAuthorization() async {
         let status = await notifications.currentAuthorization()
         notificationAuthorization = status
-        if let kinds = WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: savedKinds(), authorization: status) {
-            saveKinds(kinds)
+        let saved = savedKinds()
+        if let kinds = WaqarReminderDefaults.kindsAfterAuthorizationCheck(saved: saved, authorization: status) {
+            // D267: the panel's own first kinds, for someone who has chosen none yet.
+            let first = saved == nil ? WaqarPanelDefaults.firstNotices(WaqarPanel.shared.config.value(WaqarPanelDefaults.key)) : nil
+            saveKinds(first.map { Set($0.compactMap(WaqarNoticeKind.init(rawValue:))) } ?? kinds)
         }
         scheduleReschedule()
     }

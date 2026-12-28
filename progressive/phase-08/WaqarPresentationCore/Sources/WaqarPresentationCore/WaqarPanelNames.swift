@@ -54,8 +54,8 @@ public struct WaqarPanelNames: Equatable, Sendable {
             return text
         }
         file = words(fields["file"], 120).flatMap { Self.isPath($0) ? $0 : nil }
-        visible = Self.flag(fields["visible"])
-        onHome = Self.flag(fields["home"]) ?? true
+        visible = WaqarPanelJSON.flag(fields["visible"])
+        onHome = WaqarPanelJSON.flag(fields["home"]) ?? true
         if let reminder = fields["reminder"] as? [String: Any] {
             reminderTitle = words(reminder["title"], 60)
             reminderBody = words(reminder["body"], 400)
@@ -65,7 +65,7 @@ public struct WaqarPanelNames: Equatable, Sendable {
             }
         }
         for (key, word) in fields["words"] as? [String: Any] ?? [:] { self.words[key] = words(word, 300) }
-        for (part, on) in fields["show"] as? [String: Any] ?? [:] where Self.flag(on) == false { off.insert(part) }
+        for (part, on) in fields["show"] as? [String: Any] ?? [:] where WaqarPanelJSON.flag(on) == false { off.insert(part) }
         font = words(fields["font"], 20)
         nameSize = Self.size(fields["name_size"])
         textSize = Self.size(fields["text_size"])
@@ -75,16 +75,7 @@ public struct WaqarPanelNames: Equatable, Sendable {
         }
     }
 
-    /// A JSON true or false only: JSONSerialization also reads 1 and 0 as Bool.
-    private static func isBool(_ number: NSNumber) -> Bool { String(cString: number.objCType) == "c" }
-
-    private static func flag(_ value: Any?) -> Bool? {
-        guard let number = value as? NSNumber, isBool(number) else { return nil }
-        return number.boolValue
-    }
-
     private static func size(_ value: Any?) -> Double {
-        guard let number = value as? NSNumber, !isBool(number), (0.6...1.5).contains(number.doubleValue) else { return 1 }
-        return number.doubleValue
+        WaqarPanelJSON.number(value).flatMap { (0.6...1.5).contains($0) ? $0 : nil } ?? 1
     }
 }

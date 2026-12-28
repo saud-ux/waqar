@@ -40,10 +40,10 @@ struct QuranListeningHome: View {
         }
         .navigationDestination(item: $place) { place in
             switch place {
-            case .surahs: RecitationsView()
+            case .surahs: RecitationsView().waqarPage(.listening)
             case .reciters: RecitersListView()
             case .favorites: RecitationFavoritesView()
-            case .downloads: RecitationsView(filter: .downloaded)
+            case .downloads: RecitationsView(filter: .downloaded).waqarPage(.listening)
             }
         }
     }
@@ -142,7 +142,7 @@ struct RecitersListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 list.padding(.top, 20)
-                NavigationLink { RecitationsView() } label: {
+                NavigationLink { RecitationsView().waqarPage(.listening) } label: {
                     HStack {
                         Text(tr("اختيار سورة للاستماع"))
                         Spacer(minLength: 8)
@@ -165,8 +165,8 @@ struct RecitersListView: View {
         .background(P.page.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .bottom, spacing: 0) { WaqarListeningBar { openPlayer = true } }
-        .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
-        .navigationDestination(isPresented: $openSurahs) { RecitationsView() }
+        .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true).waqarPage(.listening) }
+        .navigationDestination(isPresented: $openSurahs) { RecitationsView().waqarPage(.listening) }
     }
 
     private var header: some View {
@@ -200,8 +200,8 @@ struct RecitersListView: View {
             }
         }
         .padding(6)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(P.track))
+        .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous).stroke(P.track))
     }
 
     private func row(_ reciter: ResolvedReciter) -> some View {
@@ -228,7 +228,7 @@ struct RecitersListView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 9)
-        .background(highlighted ? P.soft : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(highlighted ? P.soft : Color.clear, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
         .contentShape(Rectangle())
         // D136: the row opens the surah list with this reciter chosen; ▶ still plays straight away.
         .onTapGesture {
@@ -300,7 +300,7 @@ struct RecitationFavoritesView: View {
                             row(surah)
                         }
                     }
-                    .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
                 }
             }
             .foregroundStyle(P.ink)
@@ -310,7 +310,7 @@ struct RecitationFavoritesView: View {
         .navigationTitle(tr("المفضلة"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) { WaqarListeningBar { openPlayer = true } }
-        .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
+        .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true).waqarPage(.listening) }
     }
 
     private func row(_ surah: Int) -> some View {
@@ -320,7 +320,7 @@ struct RecitationFavoritesView: View {
             && listening.isPlaying
         return HStack(spacing: 10) {
             Text(WaqarArabic.digits(surah))
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: WaqarLook.text(11, .listening), weight: .bold))
                 .foregroundStyle(P.goldInk)
                 .frame(width: 30, height: 30)
                 .background(P.goldSoft, in: WaqarOctagon())
@@ -372,7 +372,7 @@ struct WaqarListeningBar: View {
                 Button(action: onOpen) {
                     HStack(spacing: 12) {
                         WaqarReciterPhoto(key: track.reciterKey, size: 44)
-                            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(P.onAccent.opacity(0.5), lineWidth: 1.5))
+                            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(11), style: .continuous).stroke(P.onAccent.opacity(0.5), lineWidth: 1.5))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(surahName(track.surahNumber))
                                 .font(.subheadline.weight(.bold))
@@ -403,7 +403,7 @@ struct WaqarListeningBar: View {
             .foregroundStyle(P.onAccent)
             .padding(.horizontal, 12)
             .frame(height: 64)
-            .background(P.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(P.accent, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
             .shadow(color: Color(hex: 0x24584A).opacity(0.3), radius: 10, y: 6)
             .padding(.horizontal, 10)
             .padding(.bottom, 8)

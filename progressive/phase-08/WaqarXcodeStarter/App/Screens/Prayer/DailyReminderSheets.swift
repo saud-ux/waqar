@@ -268,7 +268,7 @@ private struct WirdSkyStrip: View {
                             .frame(width: 10, height: 10)
                             .position(x: ex, y: railY)
                         Text(event.name)
-                            .font(.system(size: 10.5, weight: now ? .bold : .regular))
+                            .font(.system(size: WaqarLook.text(10.5, .settings), weight: now ? .bold : .regular))
                             .foregroundStyle(ReminderSky.cream.opacity(now ? 1 : 0.8))
                             .fixedSize()
                             .position(x: ex, y: h - 13)
@@ -287,7 +287,7 @@ private struct WirdSkyStrip: View {
             .animation(.snappy(duration: 0.25), value: clock)
         }
         .frame(height: 124)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(marks?.relation(clock) ?? tr("اختر مدينتك لتظهر المواقيت"))
@@ -438,7 +438,7 @@ private struct LastThirdSkyStrip: View {
                     let at = 0.2 + 0.3 * Double(index)
                     let last = index == 2
                     Text(name)
-                        .font(.system(size: 11, weight: last ? .bold : .regular))
+                        .font(.system(size: WaqarLook.text(11, .settings), weight: last ? .bold : .regular))
                         .foregroundStyle(last ? Color(hex: 0xFFF1CF) : ReminderSky.cream.opacity(0.6))
                         .fixedSize()
                         .position(x: x(at), y: h - 54)
@@ -465,7 +465,7 @@ private struct LastThirdSkyStrip: View {
             .animation(.snappy(duration: 0.2), value: minutes)
         }
         .frame(height: 124)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

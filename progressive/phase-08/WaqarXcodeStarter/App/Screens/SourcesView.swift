@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 import WaqarWords
 
 /// Attribution and license notices for bundled or referenced content (config/WAQAR_CONTENT_SOURCES.json).
@@ -200,7 +201,7 @@ struct SourceDetailView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(16)
-                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
 
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(source.notes, id: \.self) { note in
@@ -222,7 +223,7 @@ struct SourceDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
 
                 ForEach(Array(source.licenses.enumerated()), id: \.offset) { _, license in
                     if source.licenses.count == 1 {
@@ -239,7 +240,7 @@ struct SourceDetailView: View {
                         }
                         .tint(WaqarPalette.forest)
                         .padding(14)
-                        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(WaqarPalette.cream, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                     }
                 }
             }
@@ -269,7 +270,7 @@ private struct LicenseText: View {
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(WaqarPalette.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(WaqarPalette.sageSoft.opacity(0.55), in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
             .environment(\.layoutDirection, .leftToRight)
     }
 }

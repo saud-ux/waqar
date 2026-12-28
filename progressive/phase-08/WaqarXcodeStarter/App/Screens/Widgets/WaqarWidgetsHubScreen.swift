@@ -75,12 +75,12 @@ struct WaqarWidgetsHubScreen: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text("Aa")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: WaqarLook.text(16, .widgets), weight: .bold))
                     .foregroundStyle(Color.white)
                     .frame(width: 38, height: 38)
                     .background(LinearGradient(colors: [Color(hex: 0x7C8FB5), Color(hex: 0x4A5C86)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                     .environment(\.layoutDirection, .leftToRight)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -107,7 +107,7 @@ struct WaqarWidgetsHubScreen: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(T.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(T.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
     }
 
     /// The Lock Screen with two of Waqar's Lock Screen widgets, drawn by their own code at the chosen size.
@@ -117,8 +117,8 @@ struct WaqarWidgetsHubScreen: View {
         let day = WaqarArabic.westernDigits(entry.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)))
         let clock = WaqarArabic.westernDigits(entry.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(locale)))
         return VStack(spacing: 6) {
-            Text(day).font(.system(size: 13, weight: .semibold)).opacity(0.92)
-            Text(clock).font(.system(size: 60, weight: .semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(day).font(.system(size: WaqarLook.text(13, .widgets), weight: .semibold)).opacity(0.92)
+            Text(clock).font(.system(size: WaqarLook.text(60, .widgets), weight: .semibold).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
                 .environment(\.layoutDirection, .leftToRight)
             HStack(spacing: 10) {
                 LockQuranCircularView(facts: facts)
@@ -127,7 +127,7 @@ struct WaqarWidgetsHubScreen: View {
                 LockPrayerRectangularView(facts: facts)
                     .padding(.horizontal, 11).padding(.vertical, 7)
                     .frame(width: 168, height: 66)
-                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
             }
             .environment(\.waqarLockTextScale, lockSize.scale)
             .environment(\.layoutDirection, .waqar)
@@ -136,7 +136,7 @@ struct WaqarWidgetsHubScreen: View {
         .foregroundStyle(Color.white)
         .frame(maxWidth: .infinity, minHeight: 196)
         .background(WaqarWidgetBackdrop())
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tr("معاينة شاشة القفل"))
@@ -146,7 +146,7 @@ struct WaqarWidgetsHubScreen: View {
     // MARK: - «الشاشة الرئيسية»
 
     @ViewBuilder private func categorySection(_ category: WaqarWidgetCard.Category, entry: WaqarWidgetEntry) -> some View {
-        let cards = WaqarWidgetCatalog.cards.filter { $0.category == category }
+        let cards = WaqarLook.arranged(.widgets, WaqarWidgetCatalog.cards) { $0.id }.filter { $0.category == category }
         section(tr(category.heading), small: "\(cards.count)")
         VStack(spacing: 10) {
             ForEach(Array(rows(cards).enumerated()), id: \.offset) { _, row in
@@ -227,12 +227,12 @@ struct WaqarWidgetsHubScreen: View {
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.title)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: WaqarLook.text(13, .widgets), weight: .semibold))
                         .foregroundStyle(T.ink)
                         .lineSpacing(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(card.size.word).font(.system(size: 11.5)).foregroundStyle(T.muted)
+                    Text(card.size.word).font(.system(size: WaqarLook.text(11.5, .widgets))).foregroundStyle(T.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
@@ -240,8 +240,8 @@ struct WaqarWidgetsHubScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(T.card)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         }
         .buttonStyle(WaqarPressStyle(scale: 0.98))
         .accessibilityElement(children: .ignore)
@@ -253,11 +253,11 @@ struct WaqarWidgetsHubScreen: View {
 
     private func badge(_ text: String, filled: Bool) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .bold))
+            .font(.system(size: WaqarLook.text(10.5, .widgets), weight: .bold))
             .foregroundStyle(filled ? T.onForest : Color(hex: 0x254D32))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
-            .background(filled ? T.forest : Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(filled ? T.forest : Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
             .padding(7)
     }
 
@@ -289,11 +289,11 @@ struct WaqarWidgetsHubScreen: View {
     @ViewBuilder private var toastView: some View {
         if let shown = toast {
             Text(shown.text)
-                .font(.system(size: 13))
+                .font(.system(size: WaqarLook.text(13, .widgets)))
                 .foregroundStyle(T.onForest)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 15).padding(.vertical, 8)
-                .background(T.forest, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(T.forest, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                 .padding(.bottom, 30)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 10)))
                 .id(shown.id)

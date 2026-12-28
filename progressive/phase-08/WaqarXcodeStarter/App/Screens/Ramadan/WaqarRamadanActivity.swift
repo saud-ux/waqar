@@ -27,7 +27,7 @@ final class WaqarRamadanActivity {
     static var isOn: Bool { UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true }
 
     /// How long «حان وقت الإفطار» stays after the Maghrib adhan.
-    static let iftarMoment: TimeInterval = 20 * 60
+    static var iftarMoment: TimeInterval { WaqarLook.number(.iftarMinutes) * 60 }
     /// The system ends a Live Activity after eight hours; one older than this is started again when the app opens.
     private static let restartAfter: TimeInterval = 2 * 3600
     private static let systemLimit: TimeInterval = 8 * 3600
@@ -127,7 +127,8 @@ final class WaqarRamadanActivity {
     /// Called when the app comes to the front (`opened`), and whenever the day's times are published again
     /// (each prayer time while the app runs). Starts, updates, restarts or ends the activity.
     func follow(_ session: WaqarSession, opened: Bool = false) {
-        guard Self.isOn, ActivityAuthorizationInfo().areActivitiesEnabled else { return end() }
+        // «رمضان» off on the panel takes the countdown with it (D267).
+        guard Self.isOn, WaqarPanel.shared.config.allows(WaqarPanelSwitches.ramadan), ActivityAuthorizationInfo().areActivitiesEnabled else { return end() }
         // Still loading at launch: nothing is known yet, so nothing is ended either.
         guard !session.days.isEmpty else { return }
         let now = Date()

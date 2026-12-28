@@ -194,6 +194,8 @@ targets:
     - path: App/Services/WaqarWalletPasses.swift
     # D243: Home, More, pages, switches, the Wallet list, `opens` and panel-files paths, as the app reads them (no SwiftUI).
     - path: App/Services/WaqarPanelOpens.swift
+    # D267: the panel's look, numbers and lists as the app reads them (the colours and the widget adhkar ask it).
+    - path: App/Services/WaqarLook.swift
     - path: App/Services/WaqarPanelSwitches.swift
     - path: App/Services/WaqarPanelFiles.swift
     - path: App/Services/WaqarPanelHome.swift

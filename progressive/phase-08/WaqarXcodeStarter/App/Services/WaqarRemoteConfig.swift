@@ -9,6 +9,17 @@ struct WaqarAnnouncement: Equatable {
     let title: String
     let body: String
     let link: URL?
+    /// D267: a picture in `panel-files`, and the first and last day it shows, as `yyyy-MM-dd` on the phone's calendar.
+    var image: String?
+    var from: String?
+    var until: String?
+
+    func isOn(_ date: Date = Date()) -> Bool {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+        let day = String(format: "%04d-%02d-%02d", locale: Locale(identifier: "en_US_POSIX"), parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        // Days written this way sort as they come.
+        return (from.map { $0 <= day } ?? true) && (until.map { day <= $0 } ?? true)
+    }
 }
 
 /// The settings the control panel changes without an update (D240, docs/backend/app-config/app_config.sql).
@@ -22,7 +33,7 @@ struct WaqarAppConfig: Equatable {
     static let verseShare = "verse_share"
     static let moreShareCards = "more_share_cards"
     static let featureNames = [ramadanHomeCard, verseShare, moreShareCards]
-    static let wordsPerLanguage = 500
+    static let wordsPerLanguage = 2000
 
     /// The «يومك» cards to show, in order.
     var homeSections: [String] = WaqarAppConfig.homeSectionIDs
@@ -47,7 +58,7 @@ struct WaqarAppConfig: Equatable {
 enum WaqarRemoteConfig {
     static let url = URL(string: WaqarRemoteBackgrounds.base + "/rest/v1/app_config?select=key,value")!
     /// A mistake on the panel cannot fill the phone.
-    static let maxBytes = 256 * 1024
+    static let maxBytes = 1024 * 1024
 
     /// Not the caches folder: the owner's choices must not vanish when the phone frees space.
     static var file: URL {
@@ -103,7 +114,12 @@ enum WaqarRemoteConfig {
         let body = ((fields["body"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard title.count <= 80, body.count <= 400, !(title.isEmpty && body.isEmpty) else { return nil }
         let link = (fields["link"] as? String).flatMap { safeLink($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
-        return WaqarAnnouncement(id: id, title: title, body: body, link: link)
+        func day(_ name: String) -> String? {
+            (fields[name] as? String).flatMap { $0.range(of: "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", options: .regularExpression) != nil ? $0 : nil }
+        }
+        return WaqarAnnouncement(id: id, title: title, body: body, link: link,
+                                 image: (fields["image"] as? String).flatMap { WaqarPanelFiles.url($0) != nil ? $0 : nil },
+                                 from: day("from"), until: day("until"))
     }
 
     /// Only an ordinary https address; anything else shows no link.
@@ -200,7 +216,7 @@ final class WaqarPanel: ObservableObject {
 
     /// The announcement to show: active, and not closed on this phone.
     var announcement: WaqarAnnouncement? {
-        guard let shown = config.announcement, !dismissed.contains(shown.id) else { return nil }
+        guard let shown = config.announcement, !dismissed.contains(shown.id), shown.isOn() else { return nil }
         return shown
     }
 

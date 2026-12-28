@@ -43,7 +43,7 @@ struct QuranScreen: View {
                 VStack(spacing: 0) {
                     header.padding(.bottom, 20)
                     if listeningShown {
-                        QuranListeningHome()
+                        QuranListeningHome().waqarPage(.listening)
                     } else if library.isAvailable {
                         QuranReadingShelf(onIndex: { sheet = .index }, onMarks: { sheet = .marks }, onKhatma: { sheet = .khatma }, onRemove: remove)
                     } else {
@@ -67,7 +67,7 @@ struct QuranScreen: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true) }
+            .navigationDestination(isPresented: $openPlayer) { RecitationsView(openPlayer: true).waqarPage(.listening) }
             .onChange(of: router.playerRequest) { _, _ in openPlayer = true }
             // Widget deep links, Home shortcuts and the tab's own mushaf set the path (router.quranRoute).
             .navigationDestination(for: QuranRoute.self) { route in destination(route) }
@@ -105,7 +105,7 @@ struct QuranScreen: View {
             withAnimation(.easeInOut(duration: 0.2)) { mode = value.rawValue }
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: WaqarLook.text(19, .quran), weight: .medium))
                 .foregroundStyle(on ? P.onAccent : P.muted)
                 .frame(width: 52, height: 46)
                 .background(on ? P.accent : Color.clear, in: Capsule())
@@ -119,10 +119,10 @@ struct QuranScreen: View {
 
     @ViewBuilder private func destination(_ route: QuranRoute) -> some View {
         switch route {
-        case .reader(let page, let focus): QuranReaderView(page: page, focus: focus)
+        case .reader(let page, let focus): QuranReaderView(page: page, focus: focus).waqarPage(nil)
         case .mushaf(let page, let focus): QuranReaderView(page: page, focus: focus, isTabHome: true)
         case .search: QuranSearchView()
-        case .recitations: RecitationsView()
+        case .recitations: RecitationsView().waqarPage(.listening)
         }
     }
 
@@ -278,8 +278,8 @@ private struct QuranReadingShelf: View {
             .accessibilityIdentifier("quran.resume")
             HStack(spacing: 0) {
                 WaqarShelfTool(title: tr("الفهرس"), symbol: "list.bullet", identifier: "quran.index", action: onIndex)
-                WaqarShelfTool(title: tr("العلامات"), symbol: "bookmark", identifier: "quran.bookmarksAction", badge: session.bookmarks.count, action: onMarks)
-                WaqarShelfTool(title: tr("الختمة"), symbol: "checkmark.circle", identifier: "quran.khatmaAction", action: onKhatma)
+                if WaqarLook.shows(.quranMarks) { WaqarShelfTool(title: tr("العلامات"), symbol: "bookmark", identifier: "quran.bookmarksAction", badge: session.bookmarks.count, action: onMarks) }
+                if WaqarLook.shows(.quranKhatma) { WaqarShelfTool(title: tr("الختمة"), symbol: "checkmark.circle", identifier: "quran.khatmaAction", action: onKhatma) }
             }
             .padding(.horizontal, 12)
             .padding(.top, 24)
@@ -294,7 +294,7 @@ private struct QuranReadingShelf: View {
     private func leaf(_ place: Place, isMiddle: Bool) -> some View {
         let position = self.position(place)
         let page = position?.pageNumber ?? 1
-        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous)
         return Button {
             // A page at the side comes forward first.
             if isMiddle { router.quranPath.append(route(place)) } else { withAnimation(.snappy) { middle = place } }

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WaqarPresentationCore
 import WaqarWords
 
 /// «جمعة مباركة» in Home's «يومك» on Fridays (owner, 2026-11-21, D113, design «ب٢»): a ready
@@ -56,20 +57,20 @@ struct WaqarFridayHomeCard: View {
                 deck
                 VStack(alignment: .leading, spacing: 10) {
                     Text(tr("جمعة مباركة"))
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: WaqarLook.text(20, .home), weight: .bold))
                         .foregroundStyle(C.ink)
                     Text(tr("بطاقة الجمعة جاهزة لأهلك وأصحابك"))
-                        .font(.system(size: 12))
+                        .font(.system(size: WaqarLook.text(12, .home)))
                         .foregroundStyle(C.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Button { send(current) } label: {
                         Label(tr("أرسلها"), systemImage: "square.and.arrow.up")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.system(size: WaqarLook.text(15, .home), weight: .bold))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(Color.white)
                             .background(LinearGradient(colors: [Color(hex: 0x3F8A63), Color(hex: 0x1F4A35)],
                                                        startPoint: .topLeading, endPoint: .bottomTrailing),
-                                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("home.friday.send")
@@ -88,7 +89,7 @@ struct WaqarFridayHomeCard: View {
                                 router.openShare(.friday, pinned: current.item)
                             } label: {
                                 Label(tr("غيّر"), systemImage: "slider.horizontal.3")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: WaqarLook.text(13, .home), weight: .semibold))
                                     .foregroundStyle(C.ink)
                                     .padding(.horizontal, 12)
                                     .frame(minHeight: 36)
@@ -100,7 +101,7 @@ struct WaqarFridayHomeCard: View {
                         Spacer(minLength: 0)
                     }
                     Text(tr("‹ اسحب لبطاقة أخرى ›"))
-                        .font(.system(size: 11))
+                        .font(.system(size: WaqarLook.text(11, .home)))
                         .foregroundStyle(C.muted)
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
@@ -108,7 +109,7 @@ struct WaqarFridayHomeCard: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity)
-            .background(C.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 10, y: 4)
             .sheet(item: $sheetImage) { WaqarActivitySheet(image: $0.image).ignoresSafeArea() }
             .accessibilityElement(children: .contain)
@@ -123,7 +124,7 @@ struct WaqarFridayHomeCard: View {
                 if let entry = choice(depth) {
                     WaqarShareCard(template: entry.template, item: entry.item, kind: .friday, width: 96, textFont: font, brand: brand,
                                    size: WaqarShareLook.size(textSize), note: fridayNote, noteInk: noteInk)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(10), style: .continuous))
                         .shadow(color: .black.opacity(0.18), radius: 6, y: 3)
                         .scaleEffect(1 - CGFloat(depth) * 0.05, anchor: .bottom)
                         .rotationEffect(.degrees(Double(depth) * 4), anchor: .bottom)
@@ -146,7 +147,7 @@ struct WaqarFridayHomeCard: View {
     private func smallButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: WaqarLook.text(14, .home), weight: .semibold))
                 .foregroundStyle(C.ink)
                 .frame(width: 36, height: 36)
                 .background(C.page, in: Circle())

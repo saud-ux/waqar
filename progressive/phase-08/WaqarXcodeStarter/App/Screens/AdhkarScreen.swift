@@ -75,7 +75,7 @@ struct AdhkarScreen: View {
             content
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(item: $cardRequest) { request in
-                    WaqarShareScreen(initialKind: request.kind, pinned: request.pinned)
+                    WaqarShareScreen(initialKind: request.kind, pinned: request.pinned).waqarPage(.share)
                 }
         }
         .sheet(item: $sharing, onDismiss: {
@@ -479,7 +479,7 @@ struct AdhkarScreen: View {
                     .frame(width: 26, height: 26)
                     .background(LinearGradient(colors: sectionColors(selected),
                                                startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
                 Text(selected.shownTitle)
                     .font(.subheadline.weight(.bold))
                     .lineLimit(1)
@@ -781,7 +781,7 @@ struct AdhkarScreen: View {
             // Pinned header — always visible regardless of inner scroll position
             VStack(spacing: 16) {
                 Image(systemName: allDone ? "checkmark.seal.fill" : "flag.checkered")
-                    .font(.system(size: 38))
+                    .font(.system(size: WaqarLook.text(38, .adhkar)))
                     .foregroundStyle(P.accent)
                     .accessibilityHidden(true)
                 Text(allDone ? tr("أتممت {}، تقبّل الله منك.", selected.shownTitle) : tr("وصلت إلى آخر {}.", selected.shownTitle))
@@ -994,7 +994,7 @@ struct AdhkarScreen: View {
                             .monospacedDigit()
                             .contentTransition(.numericText(value: Double(count)))
                         Text(verbatim: tr("من {}", WaqarArabic.digits(targetCount(for: item))))
-                            .font(k < 1 ? .system(size: 10, weight: .semibold) : .caption.weight(.semibold))
+                            .font(k < 1 ? .system(size: WaqarLook.text(10, .adhkar), weight: .semibold) : .caption.weight(.semibold))
                             .foregroundStyle(Color(hex: 0xE3C995))
                     }
                 }
@@ -1093,7 +1093,7 @@ struct AdhkarScreen: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { publishShareItem() }
         guard before + 1 >= targetCount(for: item) else { return }
         celebration += 1
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + WaqarLook.number(.adhkarNextSeconds)) {
             if (currentID ?? items.first?.id) == item.id {
                 advance(from: item, items: items, scrollTo: scrollTo)
             }

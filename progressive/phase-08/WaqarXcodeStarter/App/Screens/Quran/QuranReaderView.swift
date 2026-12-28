@@ -138,7 +138,7 @@ struct QuranReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         // The reader's own bar comes and goes over the page, so the page never moves for it (D212).
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $opensRecitations) { RecitationsView() }
+        .navigationDestination(isPresented: $opensRecitations) { RecitationsView().waqarPage(.listening) }
         .onChange(of: isDragging) { _, isDragging in
             // The system took the touch away without a last word: the page goes back.
             if !isDragging { release(turns: false) }
@@ -146,7 +146,7 @@ struct QuranReaderView: View {
         .onAppear { opened() }
         .task {
             // Seen once when the mushaf opens, then the page is alone.
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await Task.sleep(for: .seconds(WaqarLook.number(.controlsSeconds)))
             guard !Task.isCancelled, !touchedControls, !showScrubber, !confirming, !undoing else { return }
             hideControls()
         }
@@ -663,12 +663,15 @@ struct QuranReaderView: View {
     private var capsule: some View {
         let confirmed = session.isKhatmaConfirmed(page: leaf.page)
         return HStack(spacing: 2) {
-            Button {
-                touchedControls = true
-                listen()
-            } label: { capsuleIcon("headphones") }
-                .accessibilityLabel(tr("استماع لسورة هذه الصفحة"))
-                .accessibilityIdentifier("reader.tool.listen")
+            // «التلاوات» off on the panel takes the mushaf's listening buttons with it (D267).
+            if WaqarPanel.shared.config.allows(WaqarPanelSwitches.recitations), WaqarLook.shows(.readerListen) {
+                Button {
+                    touchedControls = true
+                    listen()
+                } label: { capsuleIcon("headphones") }
+                    .accessibilityLabel(tr("استماع لسورة هذه الصفحة"))
+                    .accessibilityIdentifier("reader.tool.listen")
+            }
             Button {
                 touchedControls = true
                 if confirmed { undoing = true } else { confirming = true }
@@ -692,10 +695,12 @@ struct QuranReaderView: View {
             .accessibilityHint(confirmed ? tr("اضغط للتراجع عن التأكيد") : "")
             .accessibilityIdentifier("reader.confirmPage")
             Menu {
-                Button { router.quranPath.append(.search) } label: {
-                    Label(tr("بحث"), systemImage: "magnifyingglass")
+                if WaqarLook.shows(.readerSearch) {
+                    Button { router.quranPath.append(.search) } label: {
+                        Label(tr("بحث"), systemImage: "magnifyingglass")
+                    }
+                    .accessibilityIdentifier("reader.tool.search")
                 }
-                .accessibilityIdentifier("reader.tool.search")
                 // D253: the two mushafs, each with its tick. The leaf stays, so the same words stay on the screen.
                 Picker(tr("المصحف"), selection: $mushafKind) {
                     ForEach(WaqarReaderMushaf.allCases, id: \.self) { kind in

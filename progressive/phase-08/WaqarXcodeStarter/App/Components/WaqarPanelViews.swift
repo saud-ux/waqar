@@ -5,7 +5,7 @@ import WaqarWords
 
 /// D243: a screen an `opens` pushes onto the stack it is tapped in (Home or More).
 enum WaqarPanelRoute: Hashable {
-    case prayerTimes, ramadan, umrah, shareCards, walletCards, notifications, adhanSound, calendar
+    case prayerTimes, ramadan, umrah, shareCards, walletCards, notifications, adhanSound, calendar, widgets, location, names
     case page(String)
 }
 
@@ -20,14 +20,19 @@ extension WaqarOpens {
         case .notifications: return .notifications
         case .adhanSound: return .adhanSound
         case .calendar: return .calendar
+        case .widgets: return .widgets
+        case .location: return .location
+        case .names: return .names
         case .page(let id): return .page(id)
-        case .none, .quran, .adhkar, .qibla, .link: return nil
+        case .none, .quran, .adhkar, .qibla, .link, .app: return nil
         }
     }
 
     /// Like `opens(in:)`, and Wallet only where this phone can add passes.
     @MainActor func isOpen(in config: WaqarAppConfig) -> Bool {
         guard opens(in: config) else { return false }
+        // «أسماء الله الحسنى» can still be hidden in a build of the App Store.
+        if self == .names { return WaqarNames.shared.shown != nil }
         return self != .walletCards || PKAddPassesViewController.canAddPasses()
     }
 }
@@ -40,6 +45,7 @@ struct WaqarOpensButton<Label: View>: View {
     let label: (Bool) -> Label
 
     @EnvironmentObject private var router: WaqarRouter
+    @EnvironmentObject private var session: WaqarSession
     @ObservedObject private var panel = WaqarPanel.shared
     @Environment(\.openURL) private var openURL
 
@@ -65,6 +71,7 @@ struct WaqarOpensButton<Label: View>: View {
         let tab = WaqarReveal.tabSelection(router)
         switch opens {
         case .link(let url): openURL(url)
+        case .app(let url): router.open(url, readingPosition: session.readingPosition)
         case .quran: tab.wrappedValue = .quran
         case .adhkar: tab.wrappedValue = .adhkar
         case .qibla: tab.wrappedValue = .qibla
@@ -85,15 +92,18 @@ private struct WaqarPanelDestination: View {
 
     var body: some View {
         switch route {
-        case .prayerTimes: PrayerTimesSettingsView()
-        case .ramadan: RamadanScreen()
-        case .umrah: UmrahScreen()
-        case .shareCards: WaqarShareScreen()
-        case .walletCards: WaqarWalletCardsScreen()
-        case .notifications: NotificationSettingsView()
-        case .adhanSound: PrayerSoundInfoView()
-        case .calendar: WaqarHijriCalendarView()
-        case .page(let id): WaqarPanelPageScreen(id: id)
+        case .prayerTimes: PrayerTimesSettingsView().waqarPage(.prayer)
+        case .ramadan: RamadanScreen().waqarPage(.ramadan)
+        case .umrah: UmrahScreen().waqarPage(.umrah)
+        case .shareCards: WaqarShareScreen().waqarPage(.share)
+        case .walletCards: WaqarWalletCardsScreen().waqarPage(.more)
+        case .notifications: NotificationSettingsView().waqarPage(.settings)
+        case .adhanSound: PrayerSoundInfoView().waqarPage(.settings)
+        case .calendar: WaqarHijriCalendarView().waqarPage(.calendar)
+        case .widgets: WaqarWidgetsHubScreen().waqarPage(.widgets)
+        case .location: PrayerLocationSettingsView().waqarPage(.prayer)
+        case .names: if let names = WaqarNames.shared.shown { WaqarNameScreen(names: names, only: nil).waqarPage(.names) }
+        case .page(let id): WaqarPanelPageScreen(id: id).waqarPage(.more)
         }
     }
 }

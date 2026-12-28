@@ -4,19 +4,23 @@ import WaqarWords
 /// D215: the current language and the last one used before it, then the list of them all.
 struct WaqarLanguageCard<Icon: View>: View {
     private let icon: Icon
+    private let title: String?
     @EnvironmentObject private var languages: WaqarLanguages
     @State private var showsAll = false
     @State private var picked: WaqarLanguage?
     private typealias P = WaqarHorizonPalette
 
-    init(@ViewBuilder icon: () -> Icon) { self.icon = icon() }
+    init(title: String? = nil, @ViewBuilder icon: () -> Icon) {
+        self.title = title
+        self.icon = icon()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 icon
                 // In two languages, so whoever cannot read the first finds the way back.
-                Text(verbatim: tr("اللغة") + " · " + (languages.current == .english ? "اللغة" : "Language"))
+                Text(verbatim: title ?? tr("اللغة") + " · " + (languages.current == .english ? "اللغة" : "Language"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.ink)
             }

@@ -86,7 +86,7 @@ struct WaqarKhatmaBook: View {
                 Spacer(minLength: 0)
                 edges(4 + 9 * read, height: height)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(8)))
             HStack(spacing: 0) {
                 side(under, width: width, isRight: false).onTapGesture { toggle(right + 1) }
                 side(right, width: width, isRight: true).onTapGesture { toggle(right) }
@@ -103,7 +103,7 @@ struct WaqarKhatmaBook: View {
         }
         .frame(width: width * 2 + 14, height: height)
         .padding(EdgeInsets(top: 5, leading: 6, bottom: 8, trailing: 6))
-        .background(Color(hex: 0x2B5A3C), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .background(Color(hex: 0x2B5A3C), in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
         .shadow(color: P.shadow.opacity(0.24), radius: 14, y: 8)
     }
 
@@ -140,7 +140,7 @@ struct WaqarKhatmaBook: View {
                 ZStack {
                     if isDone {
                         Circle().fill(Color(hex: 0xB5873F))
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: "checkmark").font(.system(size: WaqarLook.text(13, .quran), weight: .bold)).foregroundStyle(.white)
                     } else {
                         Circle().strokeBorder(P.muted.opacity(0.45), lineWidth: 2)
                     }
@@ -193,7 +193,7 @@ struct WaqarKhatmaBook: View {
     private func arrow(_ symbol: String, label: String, isEnabled: Bool, step: @escaping () -> Void) -> some View {
         Button { if !isTurning { step() } } label: {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: WaqarLook.text(18, .quran), weight: .semibold))
                 .foregroundStyle(isEnabled ? P.accent : P.muted.opacity(0.4))
                 .frame(width: 50, height: 50)
                 .background(P.card, in: Circle())

@@ -117,18 +117,18 @@ struct RamadanScreen: View {
                         let days = Self.secondsLeft(until: until.start.date, model: model, now: context.date) / 86_400
                         VStack(spacing: 2) {
                             Text(tr("بقي على رمضان"))
-                                .font(.system(size: 15, weight: .medium))
+                                .font(.system(size: WaqarLook.text(15, .ramadan), weight: .medium))
                                 .foregroundStyle(N.soft)
                             // The face's tall line box is centred on the digits; the slot keeps the words close.
                             Text(WaqarArabic.digits(days))
                                 .font(WaqarBrandFont.numbers(size: 104, relativeTo: .largeTitle, weight: .bold,
-                                                             fallback: .system(size: 104, weight: .bold)))
+                                                             fallback: .system(size: WaqarLook.text(104, .ramadan), weight: .bold)))
                                 .foregroundStyle(N.gold)
                                 .shadow(color: N.gold.opacity(0.35), radius: 17)
                                 .fixedSize()
                                 .frame(height: 108)
                             Text(Self.count(days, one: "يوم", two: "يومان", few: "أيام", many: "يومًا", other: "يوم"))
-                                .font(.system(size: 22, weight: .bold))
+                                .font(.system(size: WaqarLook.text(22, .ramadan), weight: .bold))
                         }
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -158,7 +158,7 @@ struct RamadanScreen: View {
                 }
                 .padding(.top, -4)
                 Text(tr("رمضان {} هـ · يبدأ {}", WaqarArabic.digits(until.start.year), model.gregorianText(until.start.date)))
-                    .font(.system(size: 14))
+                    .font(.system(size: WaqarLook.text(14, .ramadan)))
                     .foregroundStyle(N.soft)
                     .multilineTextAlignment(.center)
                     .padding(.top, 12)
@@ -178,7 +178,7 @@ struct RamadanScreen: View {
         VStack(spacing: 4) {
             WaqarRollingDigits(value: value, places: 2, size: 34)
             Text(word)
-                .font(.system(size: 13))
+                .font(.system(size: WaqarLook.text(13, .ramadan)))
                 .foregroundStyle(N.soft)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -187,8 +187,8 @@ struct RamadanScreen: View {
         .padding(.bottom, 8)
         .padding(.horizontal, 4)
         .frame(width: 96)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(N.gold.opacity(0.22), lineWidth: 1))
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous).strokeBorder(N.gold.opacity(0.22), lineWidth: 1))
     }
 
     /// The word after an Arabic count: 1 «يوم», 2 «يومان», 3–10 «أيام», 11–99 «يومًا», else «يوم».
@@ -219,12 +219,12 @@ struct RamadanScreen: View {
             VStack(spacing: 2) {
                 if let phase {
                     Text(phase.countdownLabel)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.system(size: WaqarLook.text(15, .ramadan), weight: .bold))
                         .foregroundStyle(N.gold)
                         .lineLimit(2)
                     Text(WaqarRamadan.countdown(to: phase.target, now: now))
                         .font(WaqarBrandFont.numbers(size: 42, relativeTo: .largeTitle, weight: .bold,
-                                                     fallback: .system(size: 42, weight: .bold)))
+                                                     fallback: .system(size: WaqarLook.text(42, .ramadan), weight: .bold)))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .environment(\.layoutDirection, .leftToRight)
@@ -235,7 +235,7 @@ struct RamadanScreen: View {
                         .foregroundStyle(N.soft)
                 }
                 Text(tr("اليوم {} من رمضان", WaqarArabic.digits(day)))
-                    .font(.system(size: 14))
+                    .font(.system(size: WaqarLook.text(14, .ramadan)))
                     .foregroundStyle(N.soft)
             }
             .multilineTextAlignment(.center)
@@ -257,12 +257,12 @@ struct RamadanScreen: View {
                     let tag: String? = prayer == .fajr ? tr("السحور") : prayer == .maghrib ? tr("الإفطار") : nil
                     VStack(spacing: 1) {
                         Text(tag ?? " ")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: WaqarLook.text(11, .ramadan), weight: .bold))
                             .foregroundStyle(isNext ? N.navy2 : N.gold)
                             .frame(minHeight: 16)
                             .accessibilityHidden(tag == nil)
                         Text(prayer.title)
-                            .font(.system(size: 12.5))
+                            .font(.system(size: WaqarLook.text(12.5, .ramadan)))
                             .foregroundStyle(isNext ? N.navy2 : N.soft)
                         Text(shortClock(times[prayer]))
                             .font(WaqarBrandFont.time(size: 15.5, relativeTo: .subheadline, weight: .bold, fallback: .subheadline.weight(.bold)))
@@ -274,8 +274,8 @@ struct RamadanScreen: View {
                     .padding(.top, 8)
                     .padding(.bottom, 7)
                     .padding(.horizontal, 2)
-                    .background(isNext ? N.gold : N.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .background(isNext ? N.gold : N.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
                         .strokeBorder(isNext ? N.gold : N.edge, lineWidth: 1))
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(isNext ? .isSelected : [])
@@ -303,7 +303,7 @@ struct RamadanScreen: View {
         let todayKey = WaqarPrayerDay.dayString(for: .now, timeZone: timeZone)
         return VStack(alignment: .leading, spacing: 10) {
             Text(tr("يومك"))
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: WaqarLook.text(17, .ramadan), weight: .bold))
                 .foregroundStyle(N.gold)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 8) {
@@ -332,7 +332,7 @@ struct RamadanScreen: View {
                     .frame(width: 30, height: 30)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: WaqarLook.text(14, .ramadan), weight: .bold))
                     .foregroundStyle(isOn ? N.navy2 : N.cream)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -341,8 +341,8 @@ struct RamadanScreen: View {
             .padding(.bottom, 10)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 96, maxHeight: .infinity)
-            .background(isOn ? N.gold : N.well, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(isOn ? N.gold : N.well, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
             .animation(.easeOut(duration: 0.3), value: isOn)
         }
         .buttonStyle(.plain)
@@ -358,11 +358,11 @@ struct RamadanScreen: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(tr("خطة الختمة"))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: WaqarLook.text(17, .ramadan), weight: .bold))
                     .foregroundStyle(N.gold)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(tr("{} صفحة يوميًا", WaqarArabic.digits(Int(per.rounded())))).font(.system(size: 14)).foregroundStyle(N.soft)
+                Text(tr("{} صفحة يوميًا", WaqarArabic.digits(Int(per.rounded())))).font(.system(size: WaqarLook.text(14, .ramadan))).foregroundStyle(N.soft)
             }
             HStack(spacing: 4) {
                 ForEach(1...3, id: \.self) { value in
@@ -371,10 +371,10 @@ struct RamadanScreen: View {
                         store.plan = value
                     } label: {
                         Text([tr("ختمة"), tr("ختمتان"), tr("ثلاث")][value - 1])
-                            .font(.system(size: 14.5, weight: .bold))
+                            .font(.system(size: WaqarLook.text(14.5, .ramadan), weight: .bold))
                             .foregroundStyle(isOn ? N.navy2 : N.cream)
                             .frame(maxWidth: .infinity, minHeight: 40)
-                            .background(isOn ? N.gold : .clear, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .background(isOn ? N.gold : .clear, in: RoundedRectangle(cornerRadius: WaqarLook.corner(11), style: .continuous))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -383,7 +383,7 @@ struct RamadanScreen: View {
                 }
             }
             .padding(4)
-            .background(N.well, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(N.well, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(tr("الخطة"))
             .accessibilityIdentifier("ramadan.plan")
@@ -394,11 +394,11 @@ struct RamadanScreen: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(tr("ورد اليوم: الصفحات {}–{}", WaqarArabic.digits(wird.from), WaqarArabic.digits(wird.to)))
-                            .font(.system(size: 15.5, weight: .bold))
+                            .font(.system(size: WaqarLook.text(15.5, .ramadan), weight: .bold))
                         Text(store.finishedWird(year: year, day: day) && behind <= 0
                              ? tr("أنت على الخطة، بارك الله فيك.")
                              : behind > 0 ? tr("متأخر {} صفحة عن الخطة", WaqarArabic.digits(behind)) : tr("متقدّم {} صفحة عن الخطة", WaqarArabic.digits(-behind)))
-                            .font(.system(size: 14))
+                            .font(.system(size: WaqarLook.text(14, .ramadan)))
                             .foregroundStyle(N.soft)
                     }
                     Spacer(minLength: 8)
@@ -407,7 +407,7 @@ struct RamadanScreen: View {
                             .environment(\.colorScheme, appScheme)
                     } label: {
                         Text(tr("ابدأ"))
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.system(size: WaqarLook.text(16, .ramadan), weight: .bold))
                             .foregroundStyle(N.navy2)
                             .padding(.horizontal, 20)
                             .frame(minHeight: 44)
@@ -430,7 +430,7 @@ struct RamadanScreen: View {
                 let perPrayer = Int((per / 5).rounded())
                 Text(tr("أي تقريبًا {} بعد كل صلاة. وعندما يدخل الشهر يظهر لك ورد كل يوم هنا.",
                         WaqarArabic.digits(perPrayer) + " " + Self.count(perPrayer, one: "صفحة", two: "صفحتين", few: "صفحات", many: "صفحة", other: "صفحة")))
-                    .font(.system(size: 14))
+                    .font(.system(size: WaqarLook.text(14, .ramadan)))
                     .foregroundStyle(N.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -441,9 +441,9 @@ struct RamadanScreen: View {
 
     private func duaCard(_ text: String) -> some View {
         VStack(spacing: 4) {
-            Text(tr("دعاء الإفطار")).font(.system(size: 14, weight: .bold)).foregroundStyle(N.gold)
+            Text(tr("دعاء الإفطار")).font(.system(size: WaqarLook.text(14, .ramadan), weight: .bold)).foregroundStyle(N.gold)
             Text(text)
-                .font(.system(size: 21, weight: .bold))
+                .font(.system(size: WaqarLook.text(21, .ramadan), weight: .bold))
                 .foregroundStyle(N.cream)
                 .multilineTextAlignment(.center)
                 .lineSpacing(12)
@@ -477,8 +477,8 @@ enum WaqarRamadanNightTheme {
 
 private extension View {
     func waqarRamadanNightCard() -> some View {
-        background(WaqarRamadanNightTheme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+        background(WaqarRamadanNightTheme.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous)
                 .strokeBorder(WaqarRamadanNightTheme.edge, lineWidth: 1))
     }
 }
@@ -867,7 +867,7 @@ struct RamadanHomeCard: View {
     let day: Int
 
     var body: some View {
-        NavigationLink { RamadanScreen() } label: {
+        NavigationLink { RamadanScreen().waqarPage(.ramadan) } label: {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 WaqarRamadanNight(compact: true) {
                     HStack(alignment: .center, spacing: 12) {

@@ -38,6 +38,8 @@
       if (VIA_NOTES[s.id]) { s.how = 'notes'; s.d = s.id === 'photos' ? 'تغيّرها من «الملاحظات» ← خلفيات الرئيسية، وتوصل علطول' : 'تضيفها من «الملاحظات» ← بطاقات المشاركة، وتوصل علطول'; return; }
       if (s.how === 'now' || s.how === 'live') s.how = 'soon';
     });
+    // D267: these two are only drawn on this page; the same wishes reach the apps through «المساعد».
+    ['look', 'fine'].forEach(function (id) { var s = SEC.find(function (x) { return x.id === id; }); if (s) s.d = 'هنا تجربة على الصورة بس. اطلبها من «المساعد» وتوصل للتطبيق علطول'; });
     var f = SEC.find(function (s) { return s.id === 'flag'; });
     f.d = 'تشغّل أو تطفي هالثلاث عن الكل، والباقي مع تحديث التطبيق';
     f.items = FL.map(function (x) { return { t: x[0], s: x[1], on: 1, fk: x[2] }; });

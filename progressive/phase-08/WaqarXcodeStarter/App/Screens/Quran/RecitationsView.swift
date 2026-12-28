@@ -55,9 +55,17 @@ struct RecitationsView: View {
         var label: String {
             switch self {
             case .off: return tr("مؤقت الإيقاف")
-            case .fifteen: return tr("15 دقيقة")
-            case .thirty: return tr("30 دقيقة")
+            case .fifteen: return minutes == 15 ? tr("15 دقيقة") : WaqarArabic.count(minutes, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق")
+            case .thirty: return minutes == 30 ? tr("30 دقيقة") : WaqarArabic.count(minutes, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق")
             case .endOfSurah: return tr("نهاية السورة")
+            }
+        }
+        /// The panel can change both lengths (D267).
+        var minutes: Int {
+            switch self {
+            case .fifteen: return Int(WaqarLook.number(.sleepShort))
+            case .thirty: return Int(WaqarLook.number(.sleepLong))
+            default: return 0
             }
         }
         var next: SleepOption {
@@ -121,7 +129,7 @@ struct RecitationsView: View {
             .font(.subheadline)
             .padding(.horizontal, 10)
             .frame(minHeight: 38)
-            .background(P.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
             HStack(spacing: 6) {
                 chip(tr("كل السور"), .all)
                 chip(tr("المنزّلة"), .downloaded)
@@ -162,8 +170,8 @@ struct RecitationsView: View {
                     }
                 }
                 .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
                     .strokeBorder(isSelected ? P.gold : P.track, lineWidth: isSelected ? 2.5 : 1))
                 .matchedGeometryEffect(id: "photo." + reciter.ownerKey, in: photos)
                 .grayscale(listed ? 0 : 1)
@@ -173,11 +181,11 @@ struct RecitationsView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(listed ? surahs(reciter.availableSurahs.count) : tr("غير متاح"))
-                    .font(.system(size: 9.5))
+                    .font(.system(size: WaqarLook.text(9.5, .listening)))
                     .foregroundStyle(P.muted)
-                if Self.newKeys.contains(reciter.ownerKey) {
+                if WaqarLook.shown.isNew(reciter.ownerKey, own: Self.newKeys.contains(reciter.ownerKey)) {
                     Text(tr("جديد"))
-                        .font(.system(size: 8.5, weight: .bold))
+                        .font(.system(size: WaqarLook.text(8.5, .listening), weight: .bold))
                         .foregroundStyle(P.onAccent)
                         .padding(.horizontal, 6)
                         .background(P.accent, in: Capsule())
@@ -235,7 +243,7 @@ struct RecitationsView: View {
                     }
                 }
                 .frame(width: 46, height: 46)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(library.surahTitle(surah))
@@ -259,7 +267,7 @@ struct RecitationsView: View {
                     }
                 } label: {
                     Image(systemName: playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: WaqarLook.text(16, .listening), weight: .bold))
                         .foregroundStyle(Color(hex: 0x1A1407))
                         .frame(width: 44, height: 44)
                         .background(Color(hex: 0xD9B56E), in: Circle())
@@ -282,7 +290,7 @@ struct RecitationsView: View {
         }
         .foregroundStyle(P.onHero)
         .background(LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recitations.reciterCard")
     }
@@ -307,8 +315,8 @@ struct RecitationsView: View {
                 }
             }
             .frame(width: 84, height: 84)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.6), lineWidth: 2))
             .shadow(color: .black.opacity(0.3), radius: 8, y: 4)
             .matchedGeometryEffect(id: "photo." + reciter.ownerKey, in: photos)
@@ -316,9 +324,9 @@ struct RecitationsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(reciter.title).font(.title3.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
-                    if Self.newKeys.contains(reciter.ownerKey) {
+                    if WaqarLook.shown.isNew(reciter.ownerKey, own: Self.newKeys.contains(reciter.ownerKey)) {
                         Text(tr("جديد"))
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.system(size: WaqarLook.text(9, .listening), weight: .bold))
                             .foregroundStyle(P.onAccent)
                             .padding(.horizontal, 7)
                             .background(P.accent, in: Capsule())
@@ -359,7 +367,7 @@ struct RecitationsView: View {
                 LinearGradient(colors: [P.heroTop, P.heroBottom], startPoint: .topLeading, endPoint: .bottomTrailing)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recitations.reciterCard")
     }
@@ -478,7 +486,7 @@ struct RecitationsView: View {
                     }
                 } label: {
                     Text(WaqarArabic.digits(juz))
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: WaqarLook.text(10, .listening), weight: .semibold))
                         .foregroundStyle(P.muted)
                         .frame(width: 26, height: 26)
                         .contentShape(Rectangle())
@@ -509,7 +517,7 @@ struct RecitationsView: View {
                     .foregroundStyle(P.goldInk)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
-                    .background(P.goldSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(P.goldSoft, in: RoundedRectangle(cornerRadius: WaqarLook.corner(8), style: .continuous))
                     .accessibilityAddTraits(.isHeader)
                 Text(surahs(group.surahs.count)
                      + (saved > 0 ? tr(" · {} منزّلة", WaqarArabic.digits(saved)) : ""))
@@ -533,7 +541,7 @@ struct RecitationsView: View {
                     if index < group.surahs.count - 1 { Divider().padding(.leading, 12).opacity(0.5) }
                 }
             }
-            .background(P.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         }
     }
 
@@ -548,7 +556,7 @@ struct RecitationsView: View {
         let title = library.surahTitle(surah.number)
         return HStack(spacing: 10) {
             Text(WaqarArabic.digits(surah.number))
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: WaqarLook.text(11, .listening), weight: .bold))
                 .foregroundStyle(P.goldInk)
                 .frame(width: 30, height: 30)
                 .background(P.goldSoft, in: WaqarOctagon())
@@ -831,12 +839,14 @@ struct RecitationsView: View {
                         repeatOne.toggle()
                     }
                     .accessibilityLabel(repeatOne ? tr("إيقاف تكرار السورة") : tr("تكرار السورة"))
-                    playerPill(sleep == .off ? tr("مؤقت") : tr("يتوقف بعد {}", sleep.label),
-                               symbol: sleep == .off ? "moon" : "moon.fill", on: sleep != .off) {
-                        setSleep(sleep.next)
+                    if WaqarLook.shows(.sleepTimer) {
+                        playerPill(sleep == .off ? tr("مؤقت") : tr("يتوقف بعد {}", sleep.label),
+                                   symbol: sleep == .off ? "moon" : "moon.fill", on: sleep != .off) {
+                            setSleep(sleep.next)
+                        }
+                        .accessibilityLabel(tr("مؤقت الإيقاف"))
+                        .accessibilityValue(sleep == .off ? tr("متوقف") : sleep.label)
                     }
-                    .accessibilityLabel(tr("مؤقت الإيقاف"))
-                    .accessibilityValue(sleep == .off ? tr("متوقف") : sleep.label)
                 }
                 Spacer(minLength: 0)
         }
@@ -877,7 +887,7 @@ struct RecitationsView: View {
                         .foregroundStyle(Color(hex: 0x6E5530))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 2)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
+                        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(8)).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
                     if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
                         Text(basmala).font(.custom(WaqarQuranLibrary.fontName, size: 20, relativeTo: .body))
                     }
@@ -915,8 +925,8 @@ struct RecitationsView: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: 0xE7D7B2), lineWidth: 1.5))
+        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(20), style: .continuous).strokeBorder(Color(hex: 0xE7D7B2), lineWidth: 1.5))
         .environment(\.colorScheme, .light)
         .accessibilityIdentifier("recitation.liveVerses")
     }
@@ -949,7 +959,7 @@ struct RecitationsView: View {
                 .foregroundStyle(Color(hex: 0x6E5530))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 2)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(8)).stroke(Color(hex: 0xD9C9AA), lineWidth: 1.5))
             if library.shouldShowBasmalaHeading(beforeSurah: surah), let basmala = library.basmalaHeading {
                 Text(basmala).font(.custom(WaqarQuranLibrary.fontName, size: 17, relativeTo: .body))
             }
@@ -964,7 +974,7 @@ struct RecitationsView: View {
         .foregroundStyle(Color(hex: 0x16302A))
         .padding(12)
         .frame(maxWidth: .infinity)
-        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color(hex: 0xFFFDF6), in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
         .environment(\.colorScheme, .light)
     }
 
@@ -1017,12 +1027,8 @@ struct RecitationsView: View {
     private func setSleep(_ option: SleepOption) {
         sleep = option
         sleepTask?.cancel()
-        let minutes: Double
-        switch option {
-        case .fifteen: minutes = 15
-        case .thirty: minutes = 30
-        default: return
-        }
+        let minutes = Double(option.minutes)
+        guard minutes > 0 else { return }
         sleepTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(minutes * 60 * 1_000_000_000))
             guard !Task.isCancelled else { return }

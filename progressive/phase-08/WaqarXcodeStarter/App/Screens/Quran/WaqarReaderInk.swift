@@ -79,7 +79,7 @@ struct WaqarReaderInk: Equatable {
     /// colours (D243) never change the Quran's page.
     subscript(role: KeyPath<WaqarReaderInk, UInt32>) -> Color {
         let hex = self[keyPath: role]
-        if look == .paper { return Color(hex: hex) }
+        if look == .paper { return Color(hex: hex, takesLook: false) }
         return Color(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
                      blue: Double(hex & 0xFF) / 255, opacity: 1)
     }

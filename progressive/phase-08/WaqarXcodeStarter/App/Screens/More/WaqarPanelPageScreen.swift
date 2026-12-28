@@ -37,7 +37,7 @@ struct WaqarPanelPageScreen: View {
             .padding(.bottom, 28)
         }
         .background(P.page.ignoresSafeArea())
-        .navigationTitle(Text(verbatim: page?.title ?? ""))
+        .navigationTitle(Text(verbatim: page.map { tr($0.title) } ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("panel.page.\(id)")
     }
@@ -45,13 +45,13 @@ struct WaqarPanelPageScreen: View {
     @ViewBuilder private func blockView(_ block: WaqarPageBlock) -> some View {
         switch block {
         case .heading(let text):
-            Text(verbatim: text)
+            Text(verbatim: tr(text))
                 .font(.title3.weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
                 .accessibilityAddTraits(.isHeader)
         case .paragraph(let text):
-            Text(verbatim: text)
+            Text(verbatim: tr(text))
                 .font(.body)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -60,11 +60,11 @@ struct WaqarPanelPageScreen: View {
         case .button(let label, let opens):
             WaqarOpensButton(opens) { open in
                 if open {
-                    Text(verbatim: label)
+                    Text(verbatim: tr(label))
                         .font(.body.weight(.semibold))
                         .foregroundStyle(P.onAccent)
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(P.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(P.accent, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
                         .contentShape(Rectangle())
                 }
             }
@@ -104,7 +104,7 @@ struct WaqarPanelPageScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(verbatim: part.text).arabicContent()
-                            .font(.system(size: 19, weight: .medium))
+                            .font(.system(size: WaqarLook.text(19, .more), weight: .medium))
                             .lineSpacing(7)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)

@@ -267,14 +267,14 @@ struct WaqarShareScreen: View {
                             WaqarShareTile(item: entry)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 74)
-                                .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                                 .overlay {
                                     if on {
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
                                             .strokeBorder(P.accent, lineWidth: 2.5)
                                     }
                                 }
-                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .id(offset)
@@ -325,14 +325,14 @@ struct WaqarShareScreen: View {
                             WaqarShareCard(template: entry.template, item: entry.item, kind: entry.kind, width: 34,
                                            textFont: WaqarShareFont(rawValue: entry.share.font) ?? .system, brand: brand,
                                            size: size, note: fridayNote, noteInk: noteInk)
-                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(6), style: .continuous))
                             WaqarShareTile(item: entry.item)
                         }
                         .padding(.leading, 8)
                         .padding(.trailing, 14)
                         .frame(minHeight: 74)
-                        .background(P.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(entry.item.text)
@@ -411,7 +411,7 @@ struct WaqarShareScreen: View {
 
     @ViewBuilder
     private func card(_ option: WaqarShareTemplate, item: WaqarShareItem, width: CGFloat, isChosen: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous)
         let face = WaqarShareCard(template: option, item: item, kind: kind, width: width, textFont: shareFont, brand: brand,
                                   textShift: isChosen ? shownShift : 0, size: size, note: fridayNote, noteInk: noteInk)
             .clipShape(shape)
@@ -611,14 +611,14 @@ struct WaqarShareScreen: View {
                     Image("WaqarAppIconSmall")
                         .resizable()
                         .frame(width: 34, height: 34)
-                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
                 }
                 choice(isOn: $brandName, title: tr("اسم وقار"), id: "share.brand.name") {
                     Text("وقار")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: WaqarLook.text(12, .share), weight: .bold))
                         .foregroundStyle(P.accent)
                         .frame(width: 34, height: 34)
-                        .background(P.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
                 }
             }
             .padding(.horizontal, 16)
@@ -636,7 +636,7 @@ struct WaqarShareScreen: View {
         .padding(.top, 12)
         .padding(.bottom, 12)
         .background {
-            UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous)
+            UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(30), topTrailingRadius: WaqarLook.corner(30), style: .continuous)
                 .fill(P.card)
                 .shadow(color: .black.opacity(0.12), radius: 12, y: -4)
                 .ignoresSafeArea(edges: .bottom)
@@ -673,7 +673,7 @@ struct WaqarShareScreen: View {
         .padding(.leading, 12)
         .padding(.trailing, 6)
         .frame(maxWidth: .infinity, minHeight: 54)
-        .background(P.track, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(P.track, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.fridayNoteInk")
     }
@@ -682,7 +682,7 @@ struct WaqarShareScreen: View {
     private var fontStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(WaqarShareFont.allCases) { option in
+                ForEach(WaqarLook.arranged(.shareFonts, Array(WaqarShareFont.allCases)) { $0.rawValue }) { option in
                     let on = option == shareFont
                     Button { fontChoice = option.rawValue } label: {
                         Text(option.title)
@@ -742,8 +742,8 @@ struct WaqarShareScreen: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(P.track, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(P.track, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -778,7 +778,7 @@ struct WaqarShareScreen: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("share.sheet")
             // D148: Snapchat's Preview screen through Creative Kit Lite, when Snapchat is installed.
-            if WaqarSnapchatCreativeKit.isAvailable {
+            if WaqarSnapchatCreativeKit.isAvailable, WaqarLook.shows(.shareSnapchat) {
                 roundButton("camera.fill", label: tr("سناب شات"), id: "share.snapchat",
                             foreground: .black, background: AnyShapeStyle(Color(hex: 0xFFFC00))) {
                     guard let image = card.storyImage() else { return }
@@ -786,7 +786,7 @@ struct WaqarShareScreen: View {
                     if !WaqarSnapchatCreativeKit.share(image) { show(tr("لم نتمكن من فتح سناب شات")) }
                 }
             }
-            if WaqarInstagramStories.isAvailable {
+            if WaqarInstagramStories.isAvailable, WaqarLook.shows(.shareInstagram) {
                 roundButton("camera", label: tr("ستوري إنستقرام"), id: "share.instagram",
                             foreground: .white, background: AnyShapeStyle(Self.instagramGradient)) {
                     guard let image = card.storyImage() else { return }
@@ -822,7 +822,7 @@ struct WaqarShareScreen: View {
                              edge: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 21, weight: .semibold))
+                .font(.system(size: WaqarLook.text(21, .share), weight: .semibold))
                 .foregroundStyle(foreground)
                 .frame(width: 54, height: 54)
                 .background(background, in: Circle())
@@ -857,7 +857,7 @@ struct WaqarShareTile: View {
 
     var body: some View {
         Text(text)
-            .font(item.isQuran ? .custom(WaqarQuranLibrary.fontName, fixedSize: 18) : .system(size: 14))
+            .font(item.isQuran ? .custom(WaqarQuranLibrary.fontName, fixedSize: 18) : .system(size: WaqarLook.text(14, .share)))
             .lineSpacing(lineSpacing)
             .multilineTextAlignment(.center)
             .foregroundStyle(WaqarHorizonPalette.ink)

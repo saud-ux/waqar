@@ -8,6 +8,8 @@ struct WaqarCustomReminder: Equatable, Identifiable {
     let time: WaqarClockTime
     /// 0 = Sunday … 6 = Saturday, sorted; empty = every day.
     let days: [Int]
+    /// D267: this day only (`yyyy-MM-dd`), in place of `days`.
+    var date: String?
 }
 
 /// One repeating local notice: a reminder at its time, on one weekday (1 = Sunday, as Calendar counts) or every day.
@@ -39,6 +41,9 @@ enum WaqarCustomReminders {
                   let title = text(fields["title"], limit: WaqarPanelReminders.titleLimit),
                   let body = text(fields["body"], limit: WaqarPanelReminders.bodyLimit),
                   let time = WaqarClockTime.parse(fields["time"]) else { continue }
+            // A day that cannot be read is a mistake, not «every day».
+            let date = fields["date"].map { ($0 as? String) ?? "" }
+            if let date, Self.parts(of: date) == nil { continue }
             var days = Set<Int>()
             if let listed = fields["days"] {
                 guard let numbers = listed as? [Any] else { continue }
@@ -50,9 +55,17 @@ enum WaqarCustomReminders {
             }
             // Every day of the week is every day.
             result.append(WaqarCustomReminder(id: id, title: title, body: body, time: time,
-                                              days: days.count == 7 ? [] : days.sorted()))
+                                              days: days.count == 7 ? [] : days.sorted(), date: date))
         }
         return result
+    }
+
+    /// The year, month and day of `yyyy-MM-dd`, or nil when there is no such day.
+    static func parts(of date: String) -> DateComponents? {
+        let numbers = date.split(separator: "-", omittingEmptySubsequences: false).compactMap { Int($0) }
+        guard date.count == 10, numbers.count == 3 else { return nil }
+        let parts = DateComponents(year: numbers[0], month: numbers[1], day: numbers[2])
+        return parts.isValidDate(in: Calendar(identifier: .gregorian)) ? parts : nil
     }
 
     private static func text(_ value: Any?, limit: Int) -> String? {
@@ -65,7 +78,7 @@ enum WaqarCustomReminders {
     static func triggers(_ reminders: [WaqarCustomReminder], off: Set<String>) -> [WaqarCustomReminderTrigger] {
         var result: [WaqarCustomReminderTrigger] = []
         for reminder in reminders where !off.contains(reminder.id) {
-            let needed = reminder.days.isEmpty ? [nil] : reminder.days.map { Optional($0 + 1) }
+            let needed = reminder.days.isEmpty || reminder.date != nil ? [nil] : reminder.days.map { Optional($0 + 1) }
             guard result.count + needed.count <= maxPending else { continue }
             result += needed.map { WaqarCustomReminderTrigger(reminder: reminder, weekday: $0) }
         }

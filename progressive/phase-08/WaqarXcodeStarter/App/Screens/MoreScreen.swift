@@ -42,11 +42,13 @@ struct MoreScreen: View {
                             .padding(16)
                             .waqarHorizonCard(radius: 20)
                     }
-                    Text(tr("الإصدار {}", appVersion))
-                        .font(.footnote).foregroundStyle(P.muted)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 4)
-                        .accessibilityIdentifier("more.version")
+                    if WaqarLook.shows(.moreVersion) {
+                        Text(tr("الإصدار {}", appVersion))
+                            .font(.footnote).foregroundStyle(P.muted)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 4)
+                            .accessibilityIdentifier("more.version")
+                    }
                 }
                 .foregroundStyle(P.ink)
                 .padding(.horizontal, 16)
@@ -62,10 +64,10 @@ struct MoreScreen: View {
             // D260: the back button of the pages opened from here reads «المزيد» (the bar itself stays hidden here).
             .navigationTitle(tr("المزيد"))
             .navigationDestination(isPresented: $router.showPrayerTimes) {
-                PrayerTimesSettingsView()
+                PrayerTimesSettingsView().waqarPage(.prayer)
             }
             .navigationDestination(item: $router.shareRequest) { request in
-                WaqarShareScreen(initialKind: request.kind, pinned: request.pinned)
+                WaqarShareScreen(initialKind: request.kind, pinned: request.pinned).waqarPage(.share)
             }
             .navigationDestination(isPresented: $router.showMyFeedback) {
                 WaqarMyFeedbackView()
@@ -121,6 +123,16 @@ struct MoreScreen: View {
         }
     }
 
+    /// D267: the owner's words for a card of its own, as for the rows.
+    private func words(of id: String) -> (title: String?, subtitle: String?) {
+        let fields = (panel.config.value("more_rows") as? [[String: Any]])?.first { $0["id"] as? String == id }
+        func text(_ name: String, _ limit: Int) -> String? {
+            guard let text = (fields?[name] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty, text.count <= limit else { return nil }
+            return tr(text)
+        }
+        return (text("title", 60), text("subtitle", 80))
+    }
+
     @ViewBuilder private func moreCard(_ id: String) -> some View {
         switch id {
         case "calendar":
@@ -128,13 +140,13 @@ struct MoreScreen: View {
                 .zIndex(1)
         case "language":
             // D215: the app's language, right before «المظهر».
-            WaqarLanguageCard { icon("globe", top: 0x7C8FB5, bottom: 0x4A5C86) }
+            WaqarLanguageCard(title: words(of: id).title) { icon("globe", top: 0x7C8FB5, bottom: 0x4A5C86) }
         case "appearance":
             appearanceCard
         case "feedback":
             // D92 (owner, 2026-11-25): beta feedback, sent from the page itself,
             // between «المظهر» and «الحقوق والتراخيص».
-            WaqarFeedbackCard()
+            WaqarFeedbackCard(title: words(of: id).title, subtitle: words(of: id).subtitle)
         default:
             EmptyView()
         }
@@ -144,48 +156,49 @@ struct MoreScreen: View {
     /// (owner, 2026-11-19, D68, D69); D30: Ramadan all year; D61: the Umrah steps and counter; D101: story cards of an
     /// ayah, dua or dhikr (D145: above «المظهر»).
     @ViewBuilder private func moreRow(_ item: WaqarMoreRow) -> some View {
-        let title = item.title
-        let detail = item.subtitle
+        // tr(): the owner may give an English word for their own text (D267).
+        let title = item.title.map { tr($0) }
+        let detail = item.subtitle.map { tr($0) }
         switch item.id {
         case "prayer_times":
             // Today's times with the sunnah rawatib (owner, 2026-11-19, D71; replaces the «أُدّيت» screen).
-            NavigationLink { PrayerTimesSettingsView() } label: {
+            NavigationLink { PrayerTimesSettingsView().waqarPage(.prayer) } label: {
                 row(title ?? tr("مواقيت الصلاة"), detail: detail ?? tr("أوقات اليوم والسنن الرواتب"), symbol: "clock.fill",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.prayerTimes")
         case "location":
-            NavigationLink { PrayerLocationSettingsView() } label: {
+            NavigationLink { PrayerLocationSettingsView().waqarPage(.prayer) } label: {
                 row(title ?? tr("الموقع"), detail: detail ?? locationDetail, symbol: "mappin.and.ellipse",
                     top: 0x3F8A63, bottom: 0x1F4A35)
             }
             .accessibilityIdentifier("settings.location")
         case "notifications":
-            NavigationLink { NotificationSettingsView() } label: {
+            NavigationLink { NotificationSettingsView().waqarPage(.settings) } label: {
                 row(title ?? tr("التنبيهات"), detail: detail ?? notificationStatus, symbol: "bell.fill",
                     top: 0xE0858A, bottom: 0xB04E63)
             }
             .accessibilityIdentifier("more.notifications")
         case "adhan_sound":
-            NavigationLink { PrayerSoundInfoView() } label: {
+            NavigationLink { PrayerSoundInfoView().waqarPage(.settings) } label: {
                 row(title ?? tr("صوت الأذان"), detail: detail ?? session.adhanSound.title, symbol: "speaker.wave.2",
                     top: 0x58B0AC, bottom: 0x27727A)
             }
             .accessibilityIdentifier("settings.sound")
         case "ramadan":
-            NavigationLink { RamadanScreen() } label: {
+            NavigationLink { RamadanScreen().waqarPage(.ramadan) } label: {
                 row(title ?? tr("رمضان"), detail: detail ?? ramadanDetail, symbol: "moon.stars.fill",
                     top: 0x5B5FA3, bottom: 0x2D2F66)
             }
             .accessibilityIdentifier("more.ramadan")
         case "umrah":
-            NavigationLink { UmrahScreen() } label: {
+            NavigationLink { UmrahScreen().waqarPage(.umrah) } label: {
                 row(title ?? tr("العمرة"), detail: detail ?? umrahDetail, symbol: "figure.walk",
                     top: 0xD6A954, bottom: 0xA5742C)
             }
             .accessibilityIdentifier("more.umrah")
         case "share_cards":
-            NavigationLink { WaqarShareScreen() } label: {
+            NavigationLink { WaqarShareScreen().waqarPage(.share) } label: {
                 row(title ?? tr("بطاقات للمشاركة"), detail: detail ?? tr("آية أو دعاء أو ذكر بصورة للستوري"),
                     symbol: "square.and.arrow.up.fill", top: 0xE0858A, bottom: 0xB04E63)
             }
@@ -199,9 +212,9 @@ struct MoreScreen: View {
         case "widgets":
             // D260 (owner, 2026-12-26): «الويدجت», the Lock Screen widgets' text size (D206, moved there) and every
             // Home Screen widget with its own look; the last row of «التطبيق», marked «جديد».
-            NavigationLink { WaqarWidgetsHubScreen() } label: {
+            NavigationLink { WaqarWidgetsHubScreen().waqarPage(.widgets) } label: {
                 row(title ?? tr("الويدجت"), detail: detail ?? tr("شاشة القفل وكل ويدجتات وقار"), symbol: "square.grid.2x2.fill",
-                    top: 0x3F8A63, bottom: 0x1F4A35, badge: tr("جديد"))
+                    top: 0x3F8A63, bottom: 0x1F4A35, badge: WaqarLook.shown.isNew("widgets", own: true) ? tr("جديد") : nil)
             }
             .accessibilityIdentifier("more.widgets")
         case "licenses":
@@ -260,7 +273,7 @@ struct MoreScreen: View {
             .frame(width: 38, height: 38)
             .background(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)],
                                        startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
             .accessibilityHidden(true)
     }
 
@@ -278,7 +291,7 @@ struct MoreScreen: View {
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 1)
-                            .background(WaqarWidgetsPalette.badgeNew, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .background(WaqarWidgetsPalette.badgeNew, in: RoundedRectangle(cornerRadius: WaqarLook.corner(9), style: .continuous))
                     }
                 }
                 if !detail.isEmpty {

@@ -106,7 +106,7 @@ struct QuranFinder: View {
                 .frame(minHeight: 48)
         }
         .padding(.horizontal, 14)
-        .background(P.card, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .background(P.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(17), style: .continuous))
         .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
         .padding(.horizontal, 18)
         .padding(.vertical, 6)

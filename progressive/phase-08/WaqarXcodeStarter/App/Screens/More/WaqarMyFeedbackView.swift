@@ -1,4 +1,5 @@
 import SwiftUI
+import WaqarPresentationCore
 import WaqarWords
 
 /// «ملاحظاتي» (owner, 2026-12-03, D183): the notes sent from this phone, newest first, each with
@@ -71,7 +72,7 @@ struct WaqarMyFeedbackView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(P.chip, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(P.chip, in: RoundedRectangle(cornerRadius: WaqarLook.corner(12), style: .continuous))
             }
             if let reply = note.reply {
                 replyBubble(reply, at: note.repliedAt)
@@ -82,7 +83,7 @@ struct WaqarMyFeedbackView: View {
         .waqarHorizonCard(radius: 22)
         .overlay {
             if highlighted.contains(note.reference) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous)
                     .stroke(Color(light: 0xD94B3D, dark: 0xF07A6E).opacity(0.45), lineWidth: 2)
             }
         }
@@ -114,8 +115,8 @@ struct WaqarMyFeedbackView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(Color(light: 0xE5EEE6, dark: 0x22302A),
-                    in: UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18,
-                                               bottomTrailingRadius: 6, topTrailingRadius: 18, style: .continuous))
+                    in: UnevenRoundedRectangle(topLeadingRadius: WaqarLook.corner(18), bottomLeadingRadius: WaqarLook.corner(18),
+                                               bottomTrailingRadius: WaqarLook.corner(6), topTrailingRadius: WaqarLook.corner(18), style: .continuous))
         .accessibilityIdentifier("more.myFeedback.reply")
     }
 

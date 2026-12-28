@@ -239,7 +239,7 @@ struct UmrahScreen: View {
             bigCard(gold: true) {
                 Text(WaqarUmrahWords.questionHeader(run)).font(.title3).foregroundStyle(Night.sub)
                 Text(WaqarUmrahWords.question(run))
-                    .font(.system(size: 33, weight: .bold))
+                    .font(.system(size: WaqarLook.text(33, .umrah), weight: .bold))
                     .multilineTextAlignment(.center)
                     .padding(.vertical, 8)
                     .accessibilityIdentifier("umrah.question")
@@ -268,7 +268,7 @@ struct UmrahScreen: View {
         Text(tr("أنت في الشوط")).font(.title3).foregroundStyle(Night.sub)
         Text(WaqarArabic.digits(run.round))
             .font(WaqarBrandFont.time(size: 148, relativeTo: .largeTitle, weight: .bold,
-                                      fallback: .system(size: 148, weight: .bold, design: .rounded)))
+                                      fallback: .system(size: WaqarLook.text(148, .umrah), weight: .bold, design: .rounded)))
             .foregroundStyle(Night.gold)
             .lineLimit(1)
             .minimumScaleFactor(0.3)
@@ -283,7 +283,7 @@ struct UmrahScreen: View {
 
     private var check: some View {
         Image(systemName: "checkmark")
-            .font(.system(size: 84, weight: .semibold))
+            .font(.system(size: WaqarLook.text(84, .umrah), weight: .semibold))
             .foregroundStyle(Night.gold)
             .accessibilityHidden(true)
     }
@@ -294,14 +294,14 @@ struct UmrahScreen: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Night.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 36, style: .continuous).stroke(gold ? Night.gold : Night.line, lineWidth: 2))
+            .background(Night.surface, in: RoundedRectangle(cornerRadius: WaqarLook.corner(36), style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(36), style: .continuous).stroke(gold ? Night.gold : Night.line, lineWidth: 2))
     }
 
     private func tapCard<Content: View>(label: String, action: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {
         Button(action: action) {
             bigCard(content: content)
-                .contentShape(RoundedRectangle(cornerRadius: 36, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(36), style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -320,17 +320,17 @@ struct UmrahScreen: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 42)
-        .background(Night.line, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .background(Night.line, in: RoundedRectangle(cornerRadius: WaqarLook.corner(15), style: .continuous))
         .padding(.top, 10)
     }
 
     private func goButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 21, weight: .bold))
+                .font(.system(size: WaqarLook.text(21, .umrah), weight: .bold))
                 .foregroundStyle(Night.onGold)
                 .frame(maxWidth: .infinity, minHeight: 66)
-                .background(Night.gold, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Night.gold, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
@@ -339,17 +339,17 @@ struct UmrahScreen: View {
     private func answers(yes: String, onYes: @escaping () -> Void, onNo: @escaping () -> Void) -> some View {
         HStack(spacing: 10) {
             Button(action: onYes) {
-                Text(yes).font(.system(size: 19, weight: .bold)).foregroundStyle(Night.onGold).lineLimit(1).minimumScaleFactor(0.7)
+                Text(yes).font(.system(size: WaqarLook.text(19, .umrah), weight: .bold)).foregroundStyle(Night.onGold).lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: 60)
-                    .background(Night.gold, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+                    .background(Night.gold, in: RoundedRectangle(cornerRadius: WaqarLook.corner(19), style: .continuous))
             }
             .buttonStyle(.plain)
             .layoutPriority(1.5)
             .accessibilityIdentifier("umrah.yes")
             Button(action: onNo) {
-                Text(tr("لا")).font(.system(size: 19, weight: .bold)).foregroundStyle(Night.text)
+                Text(tr("لا")).font(.system(size: WaqarLook.text(19, .umrah), weight: .bold)).foregroundStyle(Night.text)
                     .frame(maxWidth: .infinity, minHeight: 60)
-                    .background(Night.line, in: RoundedRectangle(cornerRadius: 19, style: .continuous))
+                    .background(Night.line, in: RoundedRectangle(cornerRadius: WaqarLook.corner(19), style: .continuous))
             }
             .buttonStyle(.plain)
             .frame(maxWidth: 120)
@@ -369,7 +369,7 @@ struct UmrahScreen: View {
                             .strokeBorder(on ? Night.gold : Night.sub, lineWidth: on ? 7 : 2)
                             .frame(width: 22, height: 22)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(WaqarUmrahWords.modeTitle(mode)).font(.system(size: 15.5, weight: .bold)).foregroundStyle(Night.text)
+                            Text(WaqarUmrahWords.modeTitle(mode)).font(.system(size: WaqarLook.text(15.5, .umrah), weight: .bold)).foregroundStyle(Night.text)
                             Text(WaqarUmrahWords.modeDetail(mode)).font(.footnote).foregroundStyle(Night.sub)
                         }
                         Spacer(minLength: 0)
@@ -377,8 +377,8 @@ struct UmrahScreen: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 7)
                     .frame(minHeight: 58)
-                    .background(Night.page, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? Night.gold : .clear, lineWidth: 2))
+                    .background(Night.page, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous).stroke(on ? Night.gold : .clear, lineWidth: 2))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -395,11 +395,13 @@ struct UmrahScreen: View {
         Color.clear
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay {
-                Image("UmrahMaqamIbrahim")
-                    .resizable()
-                    .scaledToFill()
+                if WaqarLook.shows(.umrahPhoto) {
+                    Image("UmrahMaqamIbrahim")
+                        .resizable()
+                        .scaledToFill()
+                }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(24), style: .continuous))
             .padding(.bottom, 8)
             .accessibilityHidden(true)
     }
@@ -413,7 +415,7 @@ struct UmrahScreen: View {
                 Label(tr("تراجع"), systemImage: "arrow.uturn.backward").font(.callout.weight(.bold))
             }
             footButton(enabled: canPlus, id: "umrah.plus", action: { live.act { $0.plus() } }) {
-                Text(verbatim: "+1").font(.system(size: 20, weight: .bold)).environment(\.layoutDirection, .leftToRight)
+                Text(verbatim: "+1").font(.system(size: WaqarLook.text(20, .umrah), weight: .bold)).environment(\.layoutDirection, .leftToRight)
             }
             .accessibilityLabel(tr("زد شوطًا"))
             footButton(enabled: true, id: "umrah.modes", action: { sheet = true }) {
@@ -428,7 +430,7 @@ struct UmrahScreen: View {
             label()
                 .foregroundStyle(Night.text)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Night.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Night.surface, in: RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

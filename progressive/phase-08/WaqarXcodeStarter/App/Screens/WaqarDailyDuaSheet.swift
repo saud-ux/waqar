@@ -121,12 +121,12 @@ struct WaqarDailyDuaSheet: View {
     private var topBar: some View {
         ZStack {
             Text(tr("دعاء اليوم"))
-                .font(.system(size: 15.5, weight: .bold))
+                .font(.system(size: WaqarLook.text(15.5, .home), weight: .bold))
                 .foregroundStyle(WaqarPalette.ink)
                 .accessibilityAddTraits(.isHeader)
             HStack {
                 Button(tr("إغلاق")) { dismiss() }
-                    .font(.system(size: 14.5, weight: .medium))
+                    .font(.system(size: WaqarLook.text(14.5, .home), weight: .medium))
                     .foregroundStyle(WaqarPalette.forest)
                     .padding(.horizontal, 16)
                     .frame(height: 38)
@@ -157,18 +157,18 @@ struct WaqarDailyDuaSheet: View {
         let day = days[index]
         let on = index == selected
         let hijri = WaqarArabic.digits(hijriDay(day.date))
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
         return Button {
             withAnimation(.snappy) { selected = index; scrolled = index }
         } label: {
             VStack(spacing: 0) {
                 Text(shortName(day))
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: WaqarLook.text(11.5, .home), weight: .medium))
                     .foregroundStyle(on ? Color(hex: 0xDDEBDF) : WaqarPalette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(hijri)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: WaqarLook.text(17, .home), weight: .bold))
                     .foregroundStyle(on ? Color.white : WaqarPalette.ink)
                     .lineLimit(1)
             }
@@ -211,13 +211,13 @@ struct WaqarDailyDuaSheet: View {
         let day = days[index]
         let content = VStack(spacing: 14) {
             Text(isToday(day) ? tr("دعاء اليوم") : tr("دعاء {}", fullName(day.date)))
-                .font(.system(size: 15, weight: .bold))
+                .font(.system(size: WaqarLook.text(15, .home), weight: .bold))
                 .foregroundStyle(C.heading)
             if let dua = day.dua {
                 Text(dua.text)
                     .arabicContent()
                     .font(dua.isQuran ? .custom(WaqarQuranLibrary.fontName, size: 28, relativeTo: .title2)
-                                      : .system(size: 23, weight: .medium))
+                                      : .system(size: WaqarLook.text(23, .home), weight: .medium))
                     .foregroundStyle(WaqarPalette.ink)
                     .multilineTextAlignment(.center)
                     .lineSpacing(dua.isQuran ? 16 : 10)
@@ -266,7 +266,7 @@ struct WaqarDailyDuaSheet: View {
         let canListen = key.map { WaqarDuaListen.source(for: $0, lastReciter: lastReciter) != nil } ?? false
         let playing = key != nil && listen.playing == key
         return HStack(spacing: 8) {
-            if canListen, let key {
+            if canListen, let key, WaqarLook.shows(.duaListen) {
                 Button {
                     if playing { listen.stop() } else { Task { await listen.play(key, listening: listening) } }
                 } label: {
@@ -275,46 +275,50 @@ struct WaqarDailyDuaSheet: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("dua.sheet.play")
             }
-            Button {
-                guard let dua else { return }
-                UIPasteboard.general.string = WaqarDailyContent.sheetShareText(dua, reference: reference(dua))
-                copied = true
-                show(tr("نُسخ الدعاء"))
-                Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(1.6))
-                    copied = false
+            if WaqarLook.shows(.duaCopy) {
+                Button {
+                    guard let dua else { return }
+                    UIPasteboard.general.string = WaqarDailyContent.sheetShareText(dua, reference: reference(dua))
+                    copied = true
+                    show(tr("نُسخ الدعاء"))
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(1.6))
+                        copied = false
+                    }
+                } label: {
+                    actionLabel(tr("انسخ"), symbol: copied ? "checkmark" : "doc.on.doc", on: false)
                 }
-            } label: {
-                actionLabel(tr("انسخ"), symbol: copied ? "checkmark" : "doc.on.doc", on: false)
+                .buttonStyle(.plain)
+                .disabled(dua == nil)
+                .opacity(dua == nil ? 0.45 : 1)
+                .accessibilityIdentifier("dua.sheet.copy")
             }
-            .buttonStyle(.plain)
-            .disabled(dua == nil)
-            .opacity(dua == nil ? 0.45 : 1)
-            .accessibilityIdentifier("dua.sheet.copy")
-            Button {
-                guard let dua else { return }
-                activity = WaqarDhikrActivity(items: [WaqarDailyContent.sheetShareText(dua, reference: reference(dua))])
-            } label: {
-                actionLabel(tr("شارك"), symbol: "square.and.arrow.up", on: false)
+            if WaqarLook.shows(.duaShare) {
+                Button {
+                    guard let dua else { return }
+                    activity = WaqarDhikrActivity(items: [WaqarDailyContent.sheetShareText(dua, reference: reference(dua))])
+                } label: {
+                    actionLabel(tr("شارك"), symbol: "square.and.arrow.up", on: false)
+                }
+                .buttonStyle(.plain)
+                .disabled(dua == nil)
+                .opacity(dua == nil ? 0.45 : 1)
+                .accessibilityIdentifier("dua.sheet.share")
             }
-            .buttonStyle(.plain)
-            .disabled(dua == nil)
-            .opacity(dua == nil ? 0.45 : 1)
-            .accessibilityIdentifier("dua.sheet.share")
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
     }
 
     private func actionLabel(_ title: String, symbol: String, on: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(16), style: .continuous)
         return HStack(spacing: 6) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: WaqarLook.text(15, .home), weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .accessibilityHidden(true)
             Text(title)
-                .font(.system(size: 14, weight: .medium))
+                .font(.system(size: WaqarLook.text(14, .home), weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
