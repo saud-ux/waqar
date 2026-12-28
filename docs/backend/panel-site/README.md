@@ -93,6 +93,8 @@ an upload of this folder alone keeps them. From the folder that holds the repo:
 
 1. `docs/backend/2026-12-28-panel-assistant-D267.sql` in the Supabase project «waqar» (migration `d267_panel_assistant`).
 2. Claude Console: a new API key in a workspace with a monthly spend limit. Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY`
-   and `ASSISTANT_MODEL` (the owner adds both; never in a chat or in this repository).
+   (the owner adds it; never in a chat or in this repository). `ASSISTANT_MODEL` is optional: the model used until another is picked.
+   The page's «النموذج والتفكير» offers the newest model of each kind the key can use, as the API lists them, and its efforts; the
+   choice is kept on the device, and the function refuses any model that is not in that list.
 3. Deploy `docs/backend/functions/panel-assistant` (it checks the caller itself with `is_waqar_owner()`).
 4. Upload this folder.

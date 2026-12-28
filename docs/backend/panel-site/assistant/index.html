@@ -84,6 +84,24 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
 .round.plain { background: none; color: var(--sage) }
 .round:disabled { opacity: .4; cursor: default }
 .round svg { width: 23px; height: 23px }
+#how { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font-size: 14px; min-height: 40px; padding: 0 6px; margin: -6px 0 2px }
+#how b { color: var(--ink); font-weight: 700 } #how svg { width: 15px; height: 15px }
+dialog { border: 0; padding: 0; background: var(--page); color: var(--ink); width: 100%; max-width: 560px; margin: auto auto 0; border-radius: 26px 26px 0 0; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain }
+dialog::backdrop { background: rgba(10,20,15,.45) }
+dialog[open] { animation: up .35s var(--ease) } @keyframes up { from { transform: translateY(40px); opacity: 0 } }
+@media (min-width: 700px) { dialog { margin: auto; border-radius: 26px } }
+.dh { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px; background: var(--page) }
+.dh h2 { margin: 0; font-size: 18px }
+.dh .btn { min-height: 44px }
+fieldset { border: 0; margin: 0; padding: 4px 18px 14px; min-width: 0 }
+legend { padding: 8px 2px; font-size: 14.5px; color: var(--muted) }
+.opts { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; overflow: hidden }
+.opt { display: flex; align-items: center; gap: 12px; padding: 11px 15px; min-height: 58px; border-top: 1px solid var(--rule); cursor: pointer }
+.opt:first-child { border-top: 0 }
+.opt input { accent-color: var(--forest); width: 21px; height: 21px; flex: none; margin: 0 }
+.opt span { flex: 1; min-width: 0; font-size: 16px; font-weight: 600 }
+.opt small { display: block; font-size: 13.5px; font-weight: 400; color: var(--muted); line-height: 1.5 }
+.opt i { font-style: normal; font-weight: 400; color: var(--muted); font-size: 13.5px; direction: ltr; unicode-bidi: isolate; margin-right: 7px }
 #att { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 14px; color: var(--muted) }
 #att img { width: 46px; height: 46px; border-radius: 11px; object-fit: cover }
 #att button { border: 0; background: none; font-weight: 700; min-height: 40px }
@@ -100,6 +118,7 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
 <div id="scroll"><main class="wrap" id="chat" aria-live="polite"></main></div>
 <div id="bar" hidden><div class="wrap">
   <div id="att" hidden><img alt="" id="attimg"><span id="attsay"></span><button type="button" id="attx">شيلها</button></div>
+  <button type="button" id="how" hidden aria-haspopup="dialog"></button>
   <form class="box" id="form">
     <label class="round plain" id="pick" aria-label="أرفق صورة" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-4.5 3 2.5 3-3 4 4"/></svg><input type="file" id="file" accept="image/*" hidden></label>
     <textarea id="text" rows="1" placeholder="وش تبي تغيّر؟" aria-label="اكتب التغيير" enterkeyhint="send"></textarea>
@@ -107,11 +126,15 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
     <button class="round" id="stop" type="button" aria-label="وقّف" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
   </form>
 </div></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt">النموذج والتفكير</h2><button class="btn" type="button" id="dx">تم</button></div>
+  <fieldset><legend>النموذج، من الموجود في حسابك</legend><div class="opts" id="models"></div></fieldset>
+  <fieldset><legend>كم يفكر قبل ما يرد (Effort)</legend><div class="opts" id="efforts"></div></fieldset>
+</dialog>
 <script src="rules.js"></script><script src="panel.js"></script><script src="words.js"></script><script src="brain.js"></script>
 <script>
 (function () {
   'use strict';
-  const P = WaqarPanel, R = WaqarRules, W = WaqarWords, KEEP = 'waqar-assistant';
+  const P = WaqarPanel, R = WaqarRules, W = WaqarWords, KEEP = 'waqar-assistant', HOW = 'waqar-assistant-how', API = P.SB + '/functions/v1/panel-assistant';
   const $ = (id) => document.getElementById(id), chat = $('chat'), box = $('text');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="صار"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
@@ -122,7 +145,11 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
     day_limit: 'وصلت حد اليوم للمساعد. يرجع بكرة، والتعديل باليد شغّال.', busy_or_limit: 'الخدمة مزحومة، أو وصلت حد الصرف اللي حطيته. جرّب بعد شوي.', no_credit: 'الرصيد في حساب Claude خلص. اشحنه ويرجع يشتغل.', bad_key: 'مفتاح Claude ما اشتغل. تأكد منه في Supabase.',
     bad_model: 'اسم النموذج المحفوظ في Supabase مو صحيح.', too_long: 'الكلام أطول من اللازم.', not_allowed: 'الحساب هذا مو حسابك. ادخل بحسابك من «الملاحظات».', busy: 'الخدمة ما ردّت. جرّب بعد شوي.',
   };
-  let brain, base, busy = null, card = null, picture = null;
+  // What each kind is for; the names and which efforts each takes come from the owner's own account.
+  const KIND = { opus: 'ذكي ومناسب لأغلب الطلبات', sonnet: 'أسرع وأرخص، وزين للتغييرات العادية', haiku: 'الأسرع والأرخص بفرق كبير، للتغييرات البسيطة', fable: 'الأقوى والأغلى، للطلبات الصعبة' };
+  const EFFORT = { low: ['خفيف', 'Low', 'أسرع وأقل صرف'], medium: ['متوسط', 'Medium', 'مناسب لأغلب الطلبات'], high: ['عالي', 'High', 'يفكر أكثر، للطلب اللي فيه أكثر من شي'], xhigh: ['أعلى', 'Extra high', 'بطيء، وممكن ينقطع قبل ما يخلص'], max: ['الأقصى', 'Max', 'الأبطأ والأكثر صرف، وممكن ينقطع'] };
+  let brain, base, busy = null, card = null, picture = null, models = [], how = {};
+  try { how = JSON.parse(localStorage.getItem(HOW) || '{}') || {}; } catch { /* the usual ones */ }
 
   /* ---------- opening ---------- */
   function gate(title, text, label, act) {
@@ -136,14 +163,14 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
     chat.replaceChildren(step('يفتح إعدادات التطبيق'));
     try {
       const [data, rows] = await Promise.all([P.data(), P.rows()]), names = await P.names(rows);
-      brain = new WaqarBrain.Brain({ data, rows, names, verses: P.verses, call: WaqarBrain.connect({ url: P.SB + '/functions/v1/panel-assistant', key: P.KEY, token: P.token }) });
+      brain = new WaqarBrain.Brain({ data, rows, names, verses: P.verses, call: WaqarBrain.connect({ url: API, key: P.KEY, token: P.token, choice: () => ({ model: how.model, effort: how.effort || 'medium' }) }) });
       base = P.copy(rows);
       let kept = null; try { kept = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch { /* a broken copy is no copy */ }
       const lost = brain.restore(kept);
       chat.replaceChildren(); $('bar').hidden = false;
       if (!brain.said.length) hello(); else brain.said.slice(-12).forEach((s) => chat.append(s.who === 'me' ? mine(s.text) : el('p', 'it', s.text)));
       if (lost.length) chat.append(el('p', 'wrong', `كان فيه تغيير جاهز على «${lost.map((k) => R.KEYS[k].name).join('» و«')}»، بس القسم تغيّر من مكان ثاني. اطلبه من جديد.`));
-      show(); down();
+      show(); down(); list();
     } catch (e) { gate('ما انفتح المساعد', e instanceof P.Say ? e.message : 'صار خطأ. حدّث الصفحة وجرّب.', 'جرّب مرة ثانية', open); }
   }
   function hello() {
@@ -155,6 +182,35 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
   const step = (text) => { const s = el('p', 'step'); s.append(el('i'), el('span', '', text)); return s; };
   const down = () => { const s = $('scroll'); s.scrollTop = s.scrollHeight; };
   function mine(text, src) { const p = el('p', 'me'); if (src) { const i = el('img'); i.src = src; i.alt = ''; p.append(i); } p.append(text.replace(/\n?\[picture: [^\]]*\]/g, '').trim() || 'صورة'); return p; }
+
+  /* ---------- the model and the effort ---------- */
+  /** Asks which models the key can use; it also tells, before the first request, that the key is not there yet. */
+  async function list() {
+    try {
+      const r = await P.net(API, { method: 'POST', headers: { apikey: P.KEY, Authorization: 'Bearer ' + (await P.token()), 'Content-Type': 'application/json' }, body: '{"list":true}' }), j = await r.json();
+      if (!r.ok) { if (j.error === 'not_configured' || r.status === 404) setup(); else if (TROUBLE[j.error] && j.error !== 'busy') { chat.append(el('p', 'wrong', TROUBLE[j.error])); down(); } return; }
+      models = j.models || []; if (!models.length) return;
+      if (!models.some((m) => m.id === how.model)) how.model = models.some((m) => m.id === j.model) ? j.model : models[0].id;
+      label();
+    } catch { /* the first request will say what is wrong */ }
+  }
+  const chosen = () => models.find((m) => m.id === how.model), short = (m) => m.name.replace(/^Claude /, '');
+  function label() {
+    const m = chosen(); if (!m) return; if (!m.efforts.includes(how.effort)) how.effort = 'medium';
+    const b = $('how'); b.hidden = false; b.replaceChildren(el('b', '', short(m)), document.createTextNode('· تفكير ' + EFFORT[how.effort][0])); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>');
+    try { localStorage.setItem(HOW, JSON.stringify(how)); } catch { /* for this visit only */ }
+  }
+  function option(group, value, on, title, note, more, act) { const l = el('label', 'opt'), i = el('input'), t = el('span', '', title); i.type = 'radio'; i.name = group; i.value = value; i.checked = on; i.onchange = act; if (more) t.append(el('i', '', more)); if (note) t.append(el('small', '', note)); l.append(i, t); return l; }
+  function choose() {
+    $('models').replaceChildren(...models.map((m) => option('model', m.id, m.id === how.model, short(m), KIND[m.kind], '', () => { how.model = m.id; brain.fresh(); label(); levels(); })));
+    levels();
+  }
+  function levels() {
+    $('efforts').replaceChildren(...Object.keys(EFFORT).filter((e) => chosen().efforts.includes(e)).map((e) => option('effort', e, e === how.effort, EFFORT[e][0], EFFORT[e][2], EFFORT[e][1], () => { how.effort = e; label(); })));
+  }
+  $('how').onclick = () => { if (busy) return; choose(); $('dlg').showModal(); };
+  $('dx').onclick = () => $('dlg').close();
+  $('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
 
   /* ---------- asking ---------- */
   async function send(text) {
@@ -177,16 +233,17 @@ textarea::placeholder { color: var(--muted); opacity: 1 }
     } catch (e) {
       bubble.remove(); if (answer) answer.remove(); box.value = words; grow();
       if (e.code === 'not_configured') { working(null); wait.remove(); return setup(); }
-      if (e.name !== 'AbortError') { const w = el('p', 'wrong', e instanceof P.Say ? e.message : TROUBLE[e.code] || TROUBLE.busy); if (e.code === 'signin' || e.code === 'not_allowed') { const b = el('button', '', 'افتح «الملاحظات»'); b.onclick = () => P.go('n'); w.append(b); } chat.append(w); if (!(e instanceof P.Say) && !TROUBLE[e.code]) console.error(e); }
+      if (e.name !== 'AbortError') { const w = el('p', 'wrong', e instanceof P.Say ? e.message : (TROUBLE[e.code] || TROUBLE.busy) + (e.code === 'net' && ['xhigh', 'max'].includes(how.effort) ? ' التفكير الطويل ممكن يكون السبب، جرّب «عالي» أو «متوسط».' : '')); if (e.code === 'signin' || e.code === 'not_allowed') { const b = el('button', '', 'افتح «الملاحظات»'); b.onclick = () => P.go('n'); w.append(b); } chat.append(w); if (!(e instanceof P.Say) && !TROUBLE[e.code]) console.error(e); }
     }
     working(null); wait.remove(); show(); down();
     // The answer first, then what is ready under it: a long list must not push the words off the screen.
     if (answer && answer.isConnected && card) answer.scrollIntoView({ block: 'start' });
   }
-  function working(on) { busy = on; $('send').hidden = !!on; $('stop').hidden = !on; $('pick').hidden = !!on; }
+  function working(on) { busy = on; $('send').hidden = !!on; $('stop').hidden = !on; $('pick').hidden = !!on; $('how').disabled = !!on; }
   function setup() {
+    if (chat.querySelector('.gate')) return;
     const g = el('div', 'gate'); g.append(el('h1', '', 'باقي خطوة وحدة عشان يشتغل المساعد'), el('p', '', 'يحتاج مفتاح Claude، وتحطه أنت في Supabase عشان ما يطلع لأحد، ولا تكتبه هنا.'));
-    const o = el('ol'); [['من موقع Claude Console سوّ مفتاح جديد، وحط له حد صرف شهري.'], ['في Supabase افتح Edge Functions ثم Secrets.'], ['أضف المفتاح باسم ', 'ANTHROPIC_API_KEY'], ['وأضف اسم النموذج باسم ', 'ASSISTANT_MODEL']].forEach(([t, c]) => { const li = el('li', '', t); if (c) li.append(el('code', '', c)); o.append(li); });
+    const o = el('ol'); [['من موقع Claude Console سوّ مفتاح جديد، وحط له حد صرف شهري.'], ['في Supabase افتح Edge Functions ثم Secrets.'], ['أضف المفتاح باسم ', 'ANTHROPIC_API_KEY'], ['ارجع هنا وحدّث الصفحة.']].forEach(([t, c]) => { const li = el('li', '', t); if (c) li.append(el('code', '', c)); o.append(li); });
     g.append(o); chat.append(g); down();
   }
 

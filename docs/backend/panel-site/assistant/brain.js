@@ -24,6 +24,13 @@
     now(key) { return key in this.drafts ? this.drafts[key] : this.published(key); }
     context() { return { ...this.data, rows: { ...this.rows, ...this.drafts } }; }
 
+    /** Another model does not read this one's thinking, so the conversation goes on from its words alone. The drafts stay. */
+    fresh() {
+      if (!this.messages.length) return;
+      this.messages = [];
+      this.notes.unshift('Earlier in this conversation: ' + this.said.slice(-8).map((s) => `${s.who === 'me' ? 'owner' : 'you'}: ${s.text}`).join('\n'));
+    }
+
     /** Takes a draft away. `note` tells the model about it with the owner's next words. */
     drop(key, note = true) { delete this.drafts[key]; delete this.says[key]; if (note) this.notes.push(`The owner removed the draft of ${key}.`); }
     /** After publishing: the settings now, with nothing waiting. */
@@ -31,8 +38,8 @@
 
     /** The owner's words in, the answer's words out. A turn that fails leaves the conversation as it was. */
     async ask(text, on = {}, signal) {
-      const start = this.messages.length, notes = this.notes;
-      if (start > MAX_MESSAGES) { this.messages = []; notes.unshift('Earlier in this conversation: ' + this.said.slice(-8).map((s) => `${s.who === 'me' ? 'owner' : 'you'}: ${s.text}`).join('\n')); }
+      if (this.messages.length > MAX_MESSAGES) this.fresh();
+      const notes = this.notes;
       const from = this.messages.length, before = { drafts: copy(this.drafts), says: copy(this.says) };
       const waiting = Object.keys(this.drafts);
       const aside = [...notes, waiting.length ? `Drafts waiting for the owner now: ${waiting.join(', ')}.` : ''].filter(Boolean).join('\n');
@@ -158,12 +165,12 @@
   }
   const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 
-  /** The call to the edge function, read line by line. */
-  function connect({ url, key, token, fetcher = fetch }) {
+  /** The call to the edge function, read line by line. `choice()` is the model and the effort the owner picked. */
+  function connect({ url, key, token, choice = () => ({}), fetcher = fetch }) {
     return async (messages, on, signal) => {
       let r;
       const headers = { apikey: key, Authorization: 'Bearer ' + (await token()), 'Content-Type': 'application/json' };
-      try { r = await fetcher(url, { method: 'POST', headers, body: JSON.stringify({ messages }), signal }); } catch (e) { throw e && e.name === 'AbortError' ? e : Object.assign(new Error('net'), { code: 'net' }); }
+      try { r = await fetcher(url, { method: 'POST', headers, body: JSON.stringify({ messages, ...choice() }), signal }); } catch (e) { throw e && e.name === 'AbortError' ? e : Object.assign(new Error('net'), { code: 'net' }); }
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.error || r.status), { code: r.status === 404 ? 'not_configured' : r.status === 401 ? 'not_allowed' : j.error || 'busy' }); }
       const reader = r.body.getReader(), decode = new TextDecoder(); let rest = '', done = null;
       const line = (l) => {

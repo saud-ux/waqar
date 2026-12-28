@@ -116,3 +116,20 @@ test('the answer of the edge function, cut anywhere', async () => {
   await assert.rejects(call(new Response('{"t":"beat"}\n'))([], {}), { code: 'net' });
   await assert.rejects(call(new Response('{"error":"day_limit"}', { status: 429 }))([], {}), { code: 'day_limit' });
 });
+
+test('another model starts from the words alone, and the drafts stay', async () => {
+  const b = brain([[use('1', 'change_setting', { key: 'numbers', say: 'x', ops: [{ op: 'set', path: ['iftar_minutes'], value: 15 }] })], [text('جاهز')], [text('تمام')]]);
+  b.fresh(); assert.deepEqual(b.notes, []);
+  await b.ask('خمستعش'); b.fresh(); await b.ask('وبعد؟');
+  assert.equal(b.sent[2].length, 1);
+  assert.match(b.sent[2][0].content[0].text, /owner: خمستعش\nyou: جاهز/);
+  assert.match(b.sent[2][0].content[0].text, /Drafts waiting for the owner now: numbers/);
+  assert.equal(b.drafts.numbers.iftar_minutes, 15);
+});
+
+test('the picked model and effort go with every request', async () => {
+  let body; const answer = '{"t":"message","stop":"end_turn","content":[]}\n';
+  const call = B.connect({ url: 'x', key: 'k', token: async () => 't', choice: () => ({ model: 'm-1', effort: 'high' }), fetcher: async (_, o) => { body = JSON.parse(o.body); return new Response(answer); } });
+  await call([{ role: 'user', content: 'x' }], {});
+  assert.deepEqual([body.model, body.effort, body.messages.length], ['m-1', 'high', 1]);
+});
