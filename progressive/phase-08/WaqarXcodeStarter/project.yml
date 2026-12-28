@@ -265,6 +265,10 @@ targets:
     - path: App/Resources/Quran/waqar_madinah_1421_fonts.json
       buildPhase: resources
     - path: App/Services/WaqarSurahNames.swift
+    # D266: what a name's card says, and the list with its photos (no SwiftUI).
+    - path: App/Services/WaqarNameCardWords.swift
+    - path: App/Resources/Names
+      buildPhase: resources
     - path: App/Resources/Quran/kfgqpc_hafs_v30.ttf
       buildPhase: resources
     # «زيتوني» reaches the open pages without rebuilding the app (colours drawn and read back).
