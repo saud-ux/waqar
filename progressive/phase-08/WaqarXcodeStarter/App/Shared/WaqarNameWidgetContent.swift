@@ -75,6 +75,18 @@ struct WaqarNameWidgetContent: Codable, Equatable {
         return true
     }
 
+    /// A name with its verse and photo inside the widget (Widgets/NameSample, made by tools/build_name_sample.py): what the
+    /// phone's list of widgets shows before the app has been opened. Nil in the app, which has no need of it.
+    static let sample: Day? = Bundle.main.url(forResource: "waqar_name_sample", withExtension: "json")
+        .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Day.self, from: $0) }
+
+    /// Where a photo of `day` is for `shape`.
+    static func photo(_ day: Day, _ shape: Shape) -> URL? {
+        guard let photo = day.photo else { return nil }
+        if photo == sample?.photo { return Bundle.main.url(forResource: photo + "." + shape.rawValue, withExtension: "jpg") }
+        return folder?.appendingPathComponent(shape.file(photo))
+    }
+
     static var folder: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WaqarWidgetStorage.appGroup)?
             .appendingPathComponent("NameWidget", isDirectory: true)

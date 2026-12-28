@@ -30,6 +30,8 @@ widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 check(widgets.count('{ waqarWidgetConfiguration(.')==20 and widgets.count('Widget()\n')==26,'expected 20 widget configs plus the two Lock Screen adhkar widgets, the three D238 kinds «من وقار» and «اسم اليوم»')
 # D268: «اسم اليوم» stays out of Release builds until the names are reviewed.
 check('#if WAQAR_NAMES_WIDGET\n        NameOfDayWidget()\n        #endif' in widgets,'the name of the day must stay behind WAQAR_NAMES_WIDGET')
+# The widget list's sample says its verse as the mushaf has it.
+check(subprocess.run([sys.executable,str(ROOT/'progressive/phase-08/tools/build_name_sample.py'),'--check']).returncode==0,'NameSample differs from the mushaf')
 lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
 check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
 check('if #available(iOS 18.0, *) {\n            WaqarAdhkarControl()' in widgets,'the adhkar control must stay behind iOS 18 availability')

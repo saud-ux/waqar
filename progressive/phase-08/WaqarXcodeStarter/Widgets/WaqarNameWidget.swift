@@ -13,6 +13,8 @@ struct WaqarNameEntry: TimelineEntry {
     var content: WaqarNameWidgetContent?
     var snapshot: WaqarWidgetSnapshot?
     var today: WaqarNameWidgetContent.Day? { content?.on(date) }
+    /// The app has not been opened yet: there is neither a name nor a verse to show.
+    var waits: Bool { today == nil && snapshot.flatMap { WaqarWidgetTimeline.dailyText(in: $0, at: date) }?.verse == nil }
 }
 
 struct WaqarNameProvider: TimelineProvider {
@@ -22,8 +24,19 @@ struct WaqarNameProvider: TimelineProvider {
         return WaqarNameEntry(date: date, content: WaqarNameWidgetContent.load(from: group), snapshot: WaqarWidgetStorage.load(from: group))
     }
 
-    func placeholder(in context: Context) -> WaqarNameEntry { entry(.now) }
-    func getSnapshot(in context: Context, completion: @escaping (WaqarNameEntry) -> Void) { completion(entry(.now)) }
+    /// The phone's list of widgets, and the moment before a new widget is ready: today's name, or the sample until the app
+    /// has been opened, never an empty card.
+    private func shown() -> WaqarNameEntry {
+        var now = entry(.now)
+        if now.today == nil, var sample = WaqarNameWidgetContent.sample {
+            sample.day = WaqarNameWidgetContent.key(now.date)
+            now.content = WaqarNameWidgetContent(days: [sample], size: 1)
+        }
+        return now
+    }
+
+    func placeholder(in context: Context) -> WaqarNameEntry { shown() }
+    func getSnapshot(in context: Context, completion: @escaping (WaqarNameEntry) -> Void) { completion(context.isPreview ? shown() : entry(.now)) }
 
     /// Now, then each of the next two midnights.
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaqarNameEntry>) -> Void) {
@@ -87,8 +100,7 @@ struct WaqarNameGround: View {
     private var photo: some View {
         Color(red: Double(today.tint >> 16 & 255) / 255, green: Double(today.tint >> 8 & 255) / 255, blue: Double(today.tint & 255) / 255)
             .overlay {
-                if let file = today.photo, let folder = WaqarNameWidgetContent.folder,
-                   let image = UIImage(contentsOfFile: folder.appendingPathComponent(shape.file(file)).path) {
+                if let file = WaqarNameWidgetContent.photo(today, shape), let image = UIImage(contentsOfFile: file.path) {
                     Image(uiImage: image).resizable().scaledToFill()
                 }
             }
@@ -192,6 +204,9 @@ struct WaqarNameWidgetView: View {
             else if let today = entry.today {
                 WaqarNameGround(today: today, record: record, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot)),
                                 shape: .init(family) ?? .medium)
+            } else if entry.waits, let sample = WaqarNameWidgetContent.sample {
+                WaqarNameGround(today: sample, record: nil, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: nil)),
+                                shape: .init(family) ?? .medium)
             } else { D238Palette(scheme).paper }
         }
     }
@@ -220,16 +235,20 @@ struct WaqarNameWidgetView: View {
         let text = entry.snapshot.flatMap { WaqarWidgetTimeline.dailyText(in: $0, at: entry.date) }
         if family.isAccessory {
             Text(tr("وقار")).font(.system(size: 17, weight: .bold))
+        } else if entry.waits {
+            // On the sample's photo: what this widget is, and what it needs.
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tr("اسم اليوم")).font(.system(size: 19, weight: .bold))
+                Text(tr("افتح وقار ليظهر اسم اليوم.")).font(.system(size: 13)).opacity(0.9).fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Color(red: 1, green: 0.976, blue: 0.925))
+            .shadow(color: .black.opacity(0.5), radius: 2.5, y: 1)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         } else {
-            // Before the app has been opened once there is neither a name nor a verse: say what this widget is.
             VStack(spacing: 4) {
-                Text(text?.verse == nil ? tr("اسم اليوم") : tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).gold)
+                Text(tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).gold)
                 if let verse = text?.verse {
                     DuaText(text: verse, isQuran: true, size: family == .systemSmall ? 16 : 19).foregroundStyle(D238Palette(scheme).ink)
-                } else {
-                    Text(tr("افتح وقار ليظهر اسم اليوم."))
-                        .font(.system(size: 12)).foregroundStyle(D238Palette(scheme).muted).multilineTextAlignment(.center)
-                        .frame(maxHeight: .infinity)
                 }
             }
         }
