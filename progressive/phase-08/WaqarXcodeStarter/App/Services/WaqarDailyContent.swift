@@ -39,7 +39,12 @@ enum WaqarDailyContent {
     static func dayIndex(_ date: Date, timeZone: TimeZone) -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        return calendar.ordinality(of: .day, in: .era, for: date) ?? 0
+        // `ordinality` counts GMT's days whatever the calendar's zone, which kept yesterday's item until 3 am in Riyadh:
+        // count the local day, as noon of the same date in GMT.
+        let day = calendar.dateComponents([.year, .month, .day], from: date)
+        calendar.timeZone = .gmt
+        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12))
+            .flatMap { calendar.ordinality(of: .day, in: .era, for: $0) } ?? 0
     }
 
     /// D263: `verse` is the ayah a Quran dua is, so «دعاء اليوم» can name and recite it; nil for Hisn al-Muslim.

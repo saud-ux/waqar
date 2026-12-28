@@ -69,6 +69,18 @@ final class DailyDuaWeekTests: XCTestCase {
         }
     }
 
+    /// The day turns at the zone's own midnight, not at GMT's (3 am in Riyadh).
+    func testTheDayTurnsAtLocalMidnight() throws {
+        for zone in [riyadh, TimeZone(identifier: "America/Los_Angeles")!, TimeZone(identifier: "Pacific/Auckland")!] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            let indexes = try [0, 2, 12, 23].map { hour in
+                WaqarDailyContent.dayIndex(try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: hour, minute: 44))), timeZone: zone)
+            }
+            XCTAssertEqual(indexes, Array(repeating: 739_979, count: 4), zone.identifier)
+        }
+    }
+
     func testTodayIsTheWidgetsDua() throws {
         let library = self.library
         let names: (Int) -> String? = { library.surah($0)?.nameArabic }

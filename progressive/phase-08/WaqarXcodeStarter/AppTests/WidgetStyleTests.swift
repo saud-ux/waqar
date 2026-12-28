@@ -334,7 +334,8 @@ final class WidgetStyleTests: XCTestCase {
     func testEveryWidgetHasTheCommonControls() throws {
         for card in WaqarWidgetCatalog.cards where card.styled {
             let shown = WaqarWidgetRelevance.controls(card, .standard(for: card))
-            XCTAssertTrue(shown.isSuperset(of: [.bg, .op, .txt, .tsh, .font, .size]), card.id)
+            XCTAssertTrue(shown.isSuperset(of: [.txt, .tsh, .font, .size]), card.id)
+            XCTAssertEqual(shown.isSuperset(of: [.bg, .op]), card.id != "name", "\(card.id): the name's photo is over its ground")
             XCTAssertFalse(shown.contains(.solid), "\(card.id): «لون الخلفية» only with «لون»")
             XCTAssertTrue(shown.contains(.bw), "\(card.id): «سمك الإطار» on every widget")
             let lined = WaqarWidgetRelevance.controls(card, { var r = R.standard(for: card); r.style.bw = 1; return r }())
