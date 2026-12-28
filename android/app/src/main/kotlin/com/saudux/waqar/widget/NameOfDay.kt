@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import com.saudux.waqar.core.WidgetSnapshot
+import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.data.PanelFiles
@@ -15,7 +16,7 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** D268: what «اسم اليوم» shows: today's name in its own face over its own photo, and the shortest of its verses. */
-internal class NameOfDay(val name: String, val verse: String?, val place: String?, val tint: Int, val photo: Bitmap?, val face: Typeface, val size: Float) {
+internal class NameOfDay(val name: String, val latin: String?, val verse: String?, val place: String?, val tint: Int, val photo: Bitmap?, val face: Typeface, val size: Float) {
     companion object {
         private var memo: Pair<List<Any?>, NameOfDay>? = null
 
@@ -33,7 +34,7 @@ internal class NameOfDay(val name: String, val verse: String?, val place: String
                 runCatching { context.assets.open("Names/$it.webp").use(BitmapFactory::decodeStream) }.getOrNull()
             }
             return NameOfDay(
-                name.name, verse?.let { quran?.verse(it.key)?.uthmani }, verse?.let { v -> quran?.surah(v.surah)?.let { "${it.plainName} ${v.ayah}" } },
+                name.name, if (Words.language.isRtl) null else NamesStore.latin(name), verse?.let { quran?.verse(it.key)?.uthmani }, verse?.let { v -> quran?.surah(v.surah)?.let { "${it.plainName} ${v.ayah}" } },
                 rgb(name.tintRgb.toInt()), photo, nameFace.typeface(context), NamesStore.panel.nameSize,
             ).also { memo = key to it }
         }

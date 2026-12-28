@@ -33,6 +33,9 @@ final class WaqarNames: ObservableObject {
         return !WaqarShareTemplates.isAppStoreBuild || (panel.visible ?? list.reviewed) ? list : nil
     }
 
+    /// The owner's list may have been made before the names had `latin`; the bundled one says it then.
+    func latin(_ name: WaqarNamesOfAllah.Name) -> String? { name.latin ?? bundled?.names.first { $0.name == name.name }?.latin }
+
     // MARK: - The panel
 
     /// Not the caches folder: a corrected text must not go back to the old one when the phone frees space.

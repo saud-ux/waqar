@@ -700,7 +700,11 @@ internal class WidgetDrawing(
         val verse = shown.verse?.takeIf { wide || large }?.let { p.verse(it, edge, p.w - edge, if (large) 21f else 18f, if (large) 15f else 13.5f, if (large) 118f else 50f) }
         val size = (if (large) 46f else if (wide) 31f else 34f) * shown.size
         val verseTop = verse?.let { y - 15f - it.height }
-        val nameTop = (verseTop ?: (y + 4)) - size * 1.42f
+        // In a language read from the left, how the name is said: under it, or beside it in the medium size, which has no line to spare.
+        val latin = shown.latin
+        val latinSize = if (large) 17f else if (wide) 15f else 13.5f
+        val under = if (latin != null && !wide) latinSize * 1.2f + 6f else 0f
+        val nameTop = (verseTop ?: (y + 4)) - under - size * 1.42f
         // The dark starts above the words, however many lines they take.
         val from = nameTop - 52f
         p.canvas.drawRect(p.all, p.vertical(RectF(0f, from, p.w, p.h), intArrayOf(rgb(0, 0f), rgb(0, 0.46f), rgb(0, 0.68f)), floatArrayOf(0f, 0.45f, 1f)))
@@ -708,10 +712,14 @@ internal class WidgetDrawing(
             shown.place?.let { p.line(it, edge, p.w - edge, y - 13f, 11.5f, cream.faded(0.85f), shadow = true) }
             verse.draw(edge, verseTop!!, cream)
         }
-        p.line(shown.name, edge, p.w - edge, nameTop + size * 0.2f, size, cream, face = shown.face, min = 0.5f, glow = rgb(0, 0.5f))
+        val drawn = p.line(shown.name, edge, p.w - edge, nameTop + size * 0.2f, size, cream, face = shown.face, min = 0.5f, glow = rgb(0, 0.5f))
+        if (latin != null) {
+            if (wide) p.line(latin, edge, drawn.left - 12f, nameTop + size * 0.62f, latinSize, cream, shadow = true)
+            else p.line(latin, edge, p.w - edge, nameTop + size * 1.42f + (if (verse == null) 3f else 0f), latinSize, cream, shadow = true)
+        }
         p.line(tr("اسم اليوم"), edge, p.w - edge, nameTop - (if (large) 21f else 19f), 12f, cream, shadow = true)
         badge(edge, 12f)
-        p.say(tr("اسم اليوم")); p.say(shown.name)
+        p.say(tr("اسم اليوم")); p.say(shown.name); p.say(latin)
         if (verse != null) { p.say(shown.verse); p.say(shown.place) }
     }
 

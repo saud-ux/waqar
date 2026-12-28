@@ -10,6 +10,7 @@
   {
    "id": 1,
    "name": "الله",
+   "latin": "Allah",
    "verses": [
     {
      "surah": 59,
@@ -25,6 +26,7 @@
   {
    "id": 2,
    "name": "الأحد",
+   "latin": "Al-Ahad",
    "verses": [
     {
      "surah": 112,
@@ -40,6 +42,7 @@
   {
    "id": 3,
    "name": "الأعلى",
+   "latin": "Al-A'lā",
    "verses": [
     {
      "surah": 87,
@@ -55,6 +58,7 @@
   {
    "id": 4,
    "name": "الأكرم",
+   "latin": "Al-Akram",
    "verses": [
     {
      "surah": 96,
@@ -70,6 +74,7 @@
   {
    "id": 5,
    "name": "الإله",
+   "latin": "Al-Ilāh",
    "verses": [
     {
      "surah": 2,
@@ -85,6 +90,7 @@
   {
    "id": 6,
    "name": "الأول",
+   "latin": "Al-Awwal",
    "verses": [
     {
      "surah": 57,
@@ -100,6 +106,7 @@
   {
    "id": 7,
    "name": "الآخر",
+   "latin": "Al-Ākhir",
    "verses": [
     {
      "surah": 57,
@@ -115,6 +122,7 @@
   {
    "id": 8,
    "name": "الظاهر",
+   "latin": "Az-Zāhir",
    "verses": [
     {
      "surah": 57,
@@ -130,6 +138,7 @@
   {
    "id": 9,
    "name": "الباطن",
+   "latin": "Al-Bātin",
    "verses": [
     {
      "surah": 57,
@@ -145,6 +154,7 @@
   {
    "id": 10,
    "name": "البارئ",
+   "latin": "Al-Bāri'",
    "verses": [
     {
      "surah": 59,
@@ -160,6 +170,7 @@
   {
    "id": 11,
    "name": "البر",
+   "latin": "Al-Barr",
    "verses": [
     {
      "surah": 52,
@@ -175,6 +186,7 @@
   {
    "id": 12,
    "name": "البصير",
+   "latin": "Al-Basīr",
    "verses": [
     {
      "surah": 42,
@@ -190,6 +202,7 @@
   {
    "id": 13,
    "name": "التواب",
+   "latin": "At-Tawwāb",
    "verses": [
     {
      "surah": 2,
@@ -205,6 +218,7 @@
   {
    "id": 14,
    "name": "الجبار",
+   "latin": "Al-Jabbār",
    "verses": [
     {
      "surah": 59,
@@ -220,6 +234,7 @@
   {
    "id": 15,
    "name": "الحافظ",
+   "latin": "Al-Hāfiz",
    "verses": [
     {
      "surah": 12,
@@ -235,6 +250,7 @@
   {
    "id": 16,
    "name": "الحسيب",
+   "latin": "Al-Hasīb",
    "verses": [
     {
      "surah": 4,
@@ -250,6 +266,7 @@
   {
    "id": 17,
    "name": "الحفيظ",
+   "latin": "Al-Hafīz",
    "verses": [
     {
      "surah": 11,
@@ -265,6 +282,7 @@
   {
    "id": 18,
    "name": "الحفي",
+   "latin": "Al-Hafiyy",
    "verses": [
     {
      "surah": 19,
@@ -280,6 +298,7 @@
   {
    "id": 19,
    "name": "الحق",
+   "latin": "Al-Haqq",
    "verses": [
     {
      "surah": 24,
@@ -295,6 +314,7 @@
   {
    "id": 20,
    "name": "المبين",
+   "latin": "Al-Mubīn",
    "verses": [
     {
      "surah": 24,
@@ -310,6 +330,7 @@
   {
    "id": 21,
    "name": "الحكيم",
+   "latin": "Al-Hakīm",
    "verses": [
     {
      "surah": 2,
@@ -325,6 +346,7 @@
   {
    "id": 22,
    "name": "الحليم",
+   "latin": "Al-Halīm",
    "verses": [
     {
      "surah": 2,
@@ -340,6 +362,7 @@
   {
    "id": 23,
    "name": "الحميد",
+   "latin": "Al-Hamīd",
    "verses": [
     {
      "surah": 42,
@@ -355,6 +378,7 @@
   {
    "id": 24,
    "name": "الحي",
+   "latin": "Al-Hayy",
    "verses": [
     {
      "surah": 2,
@@ -370,6 +394,7 @@
   {
    "id": 25,
    "name": "القيوم",
+   "latin": "Al-Qayyūm",
    "verses": [
     {
      "surah": 2,
@@ -385,6 +410,7 @@
   {
    "id": 26,
    "name": "الخبير",
+   "latin": "Al-Khabīr",
    "verses": [
     {
      "surah": 6,
@@ -400,6 +426,7 @@
   {
    "id": 27,
    "name": "الخالق",
+   "latin": "Al-Khāliq",
    "verses": [
     {
      "surah": 59,
@@ -415,6 +442,7 @@
   {
    "id": 28,
    "name": "الخلاق",
+   "latin": "Al-Khallāq",
    "verses": [
     {
      "surah": 15,
@@ -430,6 +458,7 @@
   {
    "id": 29,
    "name": "الرؤوف",
+   "latin": "Ar-Ra'ūf",
    "verses": [
     {
      "surah": 2,
@@ -445,6 +474,7 @@
   {
    "id": 30,
    "name": "الرحمن",
+   "latin": "Ar-Rahmān",
    "verses": [
     {
      "surah": 59,
@@ -460,6 +490,7 @@
   {
    "id": 31,
    "name": "الرحيم",
+   "latin": "Ar-Rahīm",
    "verses": [
     {
      "surah": 59,
@@ -475,6 +506,7 @@
   {
    "id": 32,
    "name": "الرزاق",
+   "latin": "Ar-Razzāq",
    "verses": [
     {
      "surah": 51,
@@ -490,6 +522,7 @@
   {
    "id": 33,
    "name": "الرقيب",
+   "latin": "Ar-Raqīb",
    "verses": [
     {
      "surah": 33,
@@ -505,6 +538,7 @@
   {
    "id": 34,
    "name": "السلام",
+   "latin": "As-Salām",
    "verses": [
     {
      "surah": 59,
@@ -520,6 +554,7 @@
   {
    "id": 35,
    "name": "السميع",
+   "latin": "As-Samī'",
    "verses": [
     {
      "surah": 42,
@@ -535,6 +570,7 @@
   {
    "id": 36,
    "name": "الشاكر",
+   "latin": "Ash-Shākir",
    "verses": [
     {
      "surah": 2,
@@ -550,6 +586,7 @@
   {
    "id": 37,
    "name": "الشكور",
+   "latin": "Ash-Shakūr",
    "verses": [
     {
      "surah": 35,
@@ -565,6 +602,7 @@
   {
    "id": 38,
    "name": "الشهيد",
+   "latin": "Ash-Shahīd",
    "verses": [
     {
      "surah": 22,
@@ -580,6 +618,7 @@
   {
    "id": 39,
    "name": "الصمد",
+   "latin": "As-Samad",
    "verses": [
     {
      "surah": 112,
@@ -595,6 +634,7 @@
   {
    "id": 40,
    "name": "العالم",
+   "latin": "Al-'Ālim",
    "verses": [
     {
      "surah": 59,
@@ -610,6 +650,7 @@
   {
    "id": 41,
    "name": "العزيز",
+   "latin": "Al-'Azīz",
    "verses": [
     {
      "surah": 59,
@@ -625,6 +666,7 @@
   {
    "id": 42,
    "name": "العظيم",
+   "latin": "Al-'Azīm",
    "verses": [
     {
      "surah": 2,
@@ -640,6 +682,7 @@
   {
    "id": 43,
    "name": "العفو",
+   "latin": "Al-'Afuww",
    "verses": [
     {
      "surah": 4,
@@ -655,6 +698,7 @@
   {
    "id": 44,
    "name": "العليم",
+   "latin": "Al-'Alīm",
    "verses": [
     {
      "surah": 2,
@@ -670,6 +714,7 @@
   {
    "id": 45,
    "name": "العلي",
+   "latin": "Al-'Aliyy",
    "verses": [
     {
      "surah": 2,
@@ -685,6 +730,7 @@
   {
    "id": 46,
    "name": "الغفار",
+   "latin": "Al-Ghaffār",
    "verses": [
     {
      "surah": 38,
@@ -700,6 +746,7 @@
   {
    "id": 47,
    "name": "الغفور",
+   "latin": "Al-Ghafūr",
    "verses": [
     {
      "surah": 15,
@@ -715,6 +762,7 @@
   {
    "id": 48,
    "name": "الغني",
+   "latin": "Al-Ghaniyy",
    "verses": [
     {
      "surah": 35,
@@ -730,6 +778,7 @@
   {
    "id": 49,
    "name": "الفتاح",
+   "latin": "Al-Fattāh",
    "verses": [
     {
      "surah": 34,
@@ -745,6 +794,7 @@
   {
    "id": 50,
    "name": "القادر",
+   "latin": "Al-Qādir",
    "verses": [
     {
      "surah": 6,
@@ -760,6 +810,7 @@
   {
    "id": 51,
    "name": "القاهر",
+   "latin": "Al-Qāhir",
    "verses": [
     {
      "surah": 6,
@@ -775,6 +826,7 @@
   {
    "id": 52,
    "name": "القدوس",
+   "latin": "Al-Quddūs",
    "verses": [
     {
      "surah": 59,
@@ -790,6 +842,7 @@
   {
    "id": 53,
    "name": "القدير",
+   "latin": "Al-Qadīr",
    "verses": [
     {
      "surah": 30,
@@ -805,6 +858,7 @@
   {
    "id": 54,
    "name": "القريب",
+   "latin": "Al-Qarīb",
    "verses": [
     {
      "surah": 11,
@@ -820,6 +874,7 @@
   {
    "id": 55,
    "name": "القوي",
+   "latin": "Al-Qawiyy",
    "verses": [
     {
      "surah": 42,
@@ -835,6 +890,7 @@
   {
    "id": 56,
    "name": "القهار",
+   "latin": "Al-Qahhār",
    "verses": [
     {
      "surah": 13,
@@ -850,6 +906,7 @@
   {
    "id": 57,
    "name": "الكبير",
+   "latin": "Al-Kabīr",
    "verses": [
     {
      "surah": 13,
@@ -865,6 +922,7 @@
   {
    "id": 58,
    "name": "الكريم",
+   "latin": "Al-Karīm",
    "verses": [
     {
      "surah": 82,
@@ -880,6 +938,7 @@
   {
    "id": 59,
    "name": "اللطيف",
+   "latin": "Al-Latīf",
    "verses": [
     {
      "surah": 42,
@@ -928,6 +987,7 @@
   {
    "id": 60,
    "name": "المؤمن",
+   "latin": "Al-Mu'min",
    "verses": [
     {
      "surah": 59,
@@ -943,6 +1003,7 @@
   {
    "id": 61,
    "name": "المتعالي",
+   "latin": "Al-Muta'ālī",
    "verses": [
     {
      "surah": 13,
@@ -958,6 +1019,7 @@
   {
    "id": 62,
    "name": "المتكبر",
+   "latin": "Al-Mutakabbir",
    "verses": [
     {
      "surah": 59,
@@ -973,6 +1035,7 @@
   {
    "id": 63,
    "name": "المتين",
+   "latin": "Al-Matīn",
    "verses": [
     {
      "surah": 51,
@@ -988,6 +1051,7 @@
   {
    "id": 64,
    "name": "المجيب",
+   "latin": "Al-Mujīb",
    "verses": [
     {
      "surah": 11,
@@ -1003,6 +1067,7 @@
   {
    "id": 65,
    "name": "المجيد",
+   "latin": "Al-Majīd",
    "verses": [
     {
      "surah": 11,
@@ -1018,6 +1083,7 @@
   {
    "id": 66,
    "name": "المحيط",
+   "latin": "Al-Muhīt",
    "verses": [
     {
      "surah": 41,
@@ -1033,6 +1099,7 @@
   {
    "id": 67,
    "name": "المصور",
+   "latin": "Al-Musawwir",
    "verses": [
     {
      "surah": 59,
@@ -1048,6 +1115,7 @@
   {
    "id": 68,
    "name": "المقتدر",
+   "latin": "Al-Muqtadir",
    "verses": [
     {
      "surah": 54,
@@ -1063,6 +1131,7 @@
   {
    "id": 69,
    "name": "المقيت",
+   "latin": "Al-Muqīt",
    "verses": [
     {
      "surah": 4,
@@ -1078,6 +1147,7 @@
   {
    "id": 70,
    "name": "الملك",
+   "latin": "Al-Malik",
    "verses": [
     {
      "surah": 59,
@@ -1093,6 +1163,7 @@
   {
    "id": 71,
    "name": "المليك",
+   "latin": "Al-Malīk",
    "verses": [
     {
      "surah": 54,
@@ -1108,6 +1179,7 @@
   {
    "id": 72,
    "name": "المولى",
+   "latin": "Al-Mawlā",
    "verses": [
     {
      "surah": 8,
@@ -1123,6 +1195,7 @@
   {
    "id": 73,
    "name": "المهيمن",
+   "latin": "Al-Muhaymin",
    "verses": [
     {
      "surah": 59,
@@ -1138,6 +1211,7 @@
   {
    "id": 74,
    "name": "النصير",
+   "latin": "An-Nasīr",
    "verses": [
     {
      "surah": 8,
@@ -1153,6 +1227,7 @@
   {
    "id": 75,
    "name": "الواحد",
+   "latin": "Al-Wāhid",
    "verses": [
     {
      "surah": 13,
@@ -1168,6 +1243,7 @@
   {
    "id": 76,
    "name": "الوارث",
+   "latin": "Al-Wārith",
    "verses": [
     {
      "surah": 15,
@@ -1183,6 +1259,7 @@
   {
    "id": 77,
    "name": "الواسع",
+   "latin": "Al-Wāsi'",
    "verses": [
     {
      "surah": 2,
@@ -1198,6 +1275,7 @@
   {
    "id": 78,
    "name": "الودود",
+   "latin": "Al-Wadūd",
    "verses": [
     {
      "surah": 85,
@@ -1221,6 +1299,7 @@
   {
    "id": 79,
    "name": "الوكيل",
+   "latin": "Al-Wakīl",
    "verses": [
     {
      "surah": 3,
@@ -1236,6 +1315,7 @@
   {
    "id": 80,
    "name": "الولي",
+   "latin": "Al-Waliyy",
    "verses": [
     {
      "surah": 42,
@@ -1251,6 +1331,7 @@
   {
    "id": 81,
    "name": "الوهاب",
+   "latin": "Al-Wahhāb",
    "verses": [
     {
      "surah": 3,
@@ -1266,6 +1347,7 @@
   {
    "id": 82,
    "name": "الجميل",
+   "latin": "Al-Jamīl",
    "verses": [],
    "photo": "waqar_name_82",
    "tint": "#141418",
@@ -1275,6 +1357,7 @@
   {
    "id": 83,
    "name": "الجواد",
+   "latin": "Al-Jawād",
    "verses": [],
    "photo": "waqar_name_83",
    "tint": "#131618",
@@ -1284,6 +1367,7 @@
   {
    "id": 84,
    "name": "الحكم",
+   "latin": "Al-Hakam",
    "verses": [],
    "photo": "waqar_name_84",
    "tint": "#12171a",
@@ -1293,6 +1377,7 @@
   {
    "id": 85,
    "name": "الحيي",
+   "latin": "Al-Hayiyy",
    "verses": [],
    "photo": "waqar_name_85",
    "tint": "#171515",
@@ -1302,6 +1387,7 @@
   {
    "id": 86,
    "name": "الرب",
+   "latin": "Ar-Rabb",
    "verses": [],
    "photo": "waqar_name_86",
    "tint": "#151615",
@@ -1311,6 +1397,7 @@
   {
    "id": 87,
    "name": "الرفيق",
+   "latin": "Ar-Rafīq",
    "verses": [],
    "photo": "waqar_name_87",
    "tint": "#171b10",
@@ -1320,6 +1407,7 @@
   {
    "id": 88,
    "name": "السبوح",
+   "latin": "As-Subbūh",
    "verses": [],
    "photo": "waqar_name_88",
    "tint": "#131818",
@@ -1329,6 +1417,7 @@
   {
    "id": 89,
    "name": "السيد",
+   "latin": "As-Sayyid",
    "verses": [],
    "photo": "waqar_name_89",
    "tint": "#151516",
@@ -1338,6 +1427,7 @@
   {
    "id": 90,
    "name": "الشافي",
+   "latin": "Ash-Shāfī",
    "verses": [],
    "photo": "waqar_name_90",
    "tint": "#141716",
@@ -1347,6 +1437,7 @@
   {
    "id": 91,
    "name": "الطيب",
+   "latin": "At-Tayyib",
    "verses": [],
    "photo": "waqar_name_91",
    "tint": "#161813",
@@ -1356,6 +1447,7 @@
   {
    "id": 92,
    "name": "القابض",
+   "latin": "Al-Qābid",
    "verses": [],
    "photo": "waqar_name_92",
    "tint": "#161714",
@@ -1365,6 +1457,7 @@
   {
    "id": 93,
    "name": "الباسط",
+   "latin": "Al-Bāsit",
    "verses": [],
    "photo": "waqar_name_93",
    "tint": "#1b1510",
@@ -1374,6 +1467,7 @@
   {
    "id": 94,
    "name": "المقدم",
+   "latin": "Al-Muqaddim",
    "verses": [],
    "photo": "waqar_name_94",
    "tint": "#0f181c",
@@ -1383,6 +1477,7 @@
   {
    "id": 95,
    "name": "المؤخر",
+   "latin": "Al-Mu'akhkhir",
    "verses": [],
    "photo": "waqar_name_95",
    "tint": "#171514",
@@ -1392,6 +1487,7 @@
   {
    "id": 96,
    "name": "المحسن",
+   "latin": "Al-Muhsin",
    "verses": [],
    "photo": "waqar_name_96",
    "tint": "#11191a",
@@ -1401,6 +1497,7 @@
   {
    "id": 97,
    "name": "المعطي",
+   "latin": "Al-Mu'tī",
    "verses": [],
    "photo": "waqar_name_97",
    "tint": "#1b1d0e",
@@ -1410,6 +1507,7 @@
   {
    "id": 98,
    "name": "المنان",
+   "latin": "Al-Mannān",
    "verses": [],
    "photo": "waqar_name_98",
    "tint": "#1d150f",
@@ -1419,6 +1517,7 @@
   {
    "id": 99,
    "name": "الوتر",
+   "latin": "Al-Witr",
    "verses": [],
    "photo": "waqar_name_99",
    "tint": "#1d120e",

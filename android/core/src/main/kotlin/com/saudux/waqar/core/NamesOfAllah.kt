@@ -24,6 +24,8 @@ data class NameVerse(val surah: Int, val ayah: Int, val tafsir: String) {
 data class NameOfAllah(
     val id: Int,
     val name: String,
+    /** How the name is said, in Latin letters, for people who do not read Arabic (D268). */
+    val latin: String? = null,
     val verses: List<NameVerse> = emptyList(),
     /** A few words quoted from the tafsir of [meaningSurah]:[meaningAyah]. */
     val meaning: String? = null,

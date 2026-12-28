@@ -34,7 +34,7 @@ enum WaqarNameWidgetPublisher {
             WaqarNameWidgetContent(days: coming.map { date, name in
                 let verse = name.verses.compactMap { quran.verse(WaqarVerseKey(surah: $0.surah, ayah: $0.ayah)) }
                     .min { $0.uthmaniText.count < $1.uthmaniText.count }
-                return .init(day: WaqarNameWidgetContent.key(date, timeZone: zone), name: name.name, verse: verse?.uthmaniText,
+                return .init(day: WaqarNameWidgetContent.key(date, timeZone: zone), name: name.name, latin: WaqarNames.shared.latin(name), verse: verse?.uthmaniText,
                              place: verse.map { "\(quran.surahShortName($0.surah)) \($0.ayah)" },
                              tint: name.tintRGB, photo: has(name) ? file(name) : nil)
             }, size: WaqarNames.shared.panel.nameSize)

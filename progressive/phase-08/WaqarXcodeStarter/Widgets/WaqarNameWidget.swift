@@ -97,6 +97,9 @@ struct WaqarNameWidgetView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Only where the app is read from the left.
+    private func latin(_ today: WaqarNameWidgetContent.Day) -> String? { LayoutDirection.waqar == .leftToRight ? today.latin : nil }
+
     private func lines(_ today: WaqarNameWidgetContent.Day, verse size: CGFloat?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(tr("اسم اليوم")).font(.system(size: 12, weight: .semibold))
@@ -105,6 +108,7 @@ struct WaqarNameWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .fixedSize(horizontal: false, vertical: true)
+                .waqarSaid(latin(today), beside: family == .systemMedium, size: large ? 17 : family == .systemMedium ? 15 : 13.5)
             if let size, let text = today.verse { verse(text, today.place, size) }
         }
     }
@@ -153,6 +157,18 @@ struct WaqarNameWidgetView: View {
                         .frame(maxHeight: .infinity)
                 }
             }
+        }
+    }
+}
+
+private extension View {
+    /// How the name is said: under it, or beside it in the medium size, which has no line to spare.
+    @ViewBuilder func waqarSaid(_ latin: String?, beside: Bool, size: CGFloat) -> some View {
+        if let latin {
+            let words = Text(latin).font(.system(size: size, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            if beside { HStack(spacing: 12) { self; words } } else { VStack(alignment: .leading, spacing: 0) { self; words } }
+        } else {
+            self
         }
     }
 }

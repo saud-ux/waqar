@@ -16,6 +16,8 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
     public struct Name: Decodable, Hashable, Identifiable, Sendable {
         public let id: Int
         public let name: String
+        /// How the name is said, in Latin letters, for people who do not read Arabic (D268).
+        public let latin: String?
         public let verses: [Verse]
         /// A few words quoted from the tafsir of `meaningSurah`:`meaningAyah`.
         public let meaning: String?
@@ -42,7 +44,7 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         }
 
         private enum Key: String, CodingKey {
-            case id, name, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hidden
+            case id, name, latin, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hidden
         }
 
         /// Everything but the id and the name may be missing in a list from the panel.
@@ -55,6 +57,7 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
             }
             id = try fields.decode(Int.self, forKey: .id)
             name = try fields.decode(String.self, forKey: .name)
+            latin = try text(.latin)
             verses = (try fields.decodeIfPresent([Verse].self, forKey: .verses) ?? [])
                 .filter { (1...114).contains($0.surah) && (1...286).contains($0.ayah) }
             meaning = try text(.meaning)

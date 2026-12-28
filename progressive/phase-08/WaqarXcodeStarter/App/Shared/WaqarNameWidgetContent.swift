@@ -8,6 +8,8 @@ struct WaqarNameWidgetContent: Codable, Equatable {
         /// The local day, "yyyy-MM-dd".
         var day: String
         var name: String
+        /// How it is said, for the languages read from the left.
+        var latin: String?
         var verse: String?
         /// «الملك 14»
         var place: String?

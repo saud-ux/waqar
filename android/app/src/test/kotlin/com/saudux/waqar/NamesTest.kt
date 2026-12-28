@@ -142,7 +142,7 @@ class NamesTest : Shots() {
     }
 
     private val ownersList get() = app.assets.open("Names/waqar_names.json").bufferedReader().readText()
-        .replaceFirst("\"name\": \"الباسط\",\n   \"verses\": [],", "\"name\": \"الباسط\",\n   \"verses\": [], \"hadith\": \"[نص تجريبي للاختبار]\", \"hadithSource\": \"[مصدر تجريبي]\", \"image\": \"names/own.png\",")
+        .replaceFirst("\"name\": \"الباسط\",\n   \"latin\": \"Al-Bāsit\",\n   \"verses\": [],", "\"name\": \"الباسط\",\n   \"latin\": \"Al-Bāsit\",\n   \"verses\": [], \"hadith\": \"[نص تجريبي للاختبار]\", \"hadithSource\": \"[مصدر تجريبي]\", \"image\": \"names/own.png\",")
 
     @Test fun theOwnerDecidesWhenTheStoreShowsThem() {
         asOnTheStore { assertNull(app.library.names) }

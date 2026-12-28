@@ -297,5 +297,17 @@ class LanguageTest : Shots() {
             if (arabic in drawn.description && kind !in setOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM, WidgetKind.PANEL, WidgetKind.NAME_DAY)) left += "$kind: ${drawn.description}"
         }
         assertEquals(emptyList<String>(), left)
+        // D268: every name with how it is said.
+        val zone = java.time.ZoneId.of("Asia/Riyadh")
+        for ((name, size, across) in listOf(Triple("small", sizes[0].second, 11), Triple("medium", sizes[1].second, 6))) {
+            val (w, h) = size.width.value.toInt() to size.height.value.toInt()
+            val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((98 + across) / across), android.graphics.Bitmap.Config.ARGB_8888)
+            for (i in 0 until 99) {
+                val drawn = drawWidget(app, WidgetKind.NAME_DAY, snapshot, java.time.LocalDate.of(2026, 12, 28).plusDays(i.toLong()).atTime(9, 0).atZone(zone).toInstant(), size, false, 1f)
+                assertTrue(drawn.description, Regex("A[lntrsz]h?(-|lah)").containsMatchIn(drawn.description))
+                android.graphics.Canvas(sheet).drawBitmap(drawn.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)
+            }
+            File("build/shots/en-names-$name.png").outputStream().use { sheet.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 }

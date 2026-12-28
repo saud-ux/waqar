@@ -6,6 +6,7 @@ import android.util.AtomicFile
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.saudux.waqar.core.NameOfAllah
 import com.saudux.waqar.core.NamesOfAllah
 import com.saudux.waqar.core.PanelFile
 import com.saudux.waqar.core.PanelNames
@@ -87,6 +88,9 @@ object NamesStore {
         val test = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         return list.takeIf { test || (panel.visible ?: list.reviewed) }
     }
+
+    /** The owner's list may have been made before the names had [NameOfAllah.latin]; the bundled one says it then. */
+    fun latin(name: NameOfAllah): String? = name.latin ?: bundled?.names?.firstOrNull { it.name == name.name }?.latin
 
     internal fun reset(context: Context) {
         folder(context).listFiles()?.forEach { it.delete() }
