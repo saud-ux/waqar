@@ -10,8 +10,6 @@ import WaqarQuranCore
 enum WaqarNameWidgetPublisher {
     /// Two weeks: someone who does not open the app for longer sees the verse of the day until they do.
     static let days = 14
-    /// Wide enough for the large widget on the sharpest phones, small enough for a widget's memory.
-    private static let width: CGFloat = 1014
     private static var generation = 0
 
     static func publish(_ quran: WaqarQuranLibrary, now: Date = Date()) async {
@@ -28,8 +26,11 @@ enum WaqarNameWidgetPublisher {
         calendar.timeZone = zone
         let coming = (0..<days).compactMap { calendar.date(byAdding: .day, value: $0, to: now) }
             .map { ($0, list.ofDay($0, timeZone: zone)) }
-        func file(_ name: WaqarNamesOfAllah.Name) -> String { (name.image ?? name.photo).replacingOccurrences(of: "/", with: "~") + ".jpg" }
-        func has(_ name: WaqarNamesOfAllah.Name) -> Bool { FileManager.default.fileExists(atPath: folder.appendingPathComponent(file(name)).path) }
+        func file(_ name: WaqarNamesOfAllah.Name) -> String { (name.image ?? name.photo).replacingOccurrences(of: "/", with: "~") }
+        typealias Shape = WaqarNameWidgetContent.Shape
+        func has(_ name: WaqarNamesOfAllah.Name) -> Bool {
+            Shape.allCases.allSatisfy { FileManager.default.fileExists(atPath: folder.appendingPathComponent($0.file(file(name))).path) }
+        }
         func content() -> WaqarNameWidgetContent {
             WaqarNameWidgetContent(days: coming.map { date, name in
                 let verse = name.verses.compactMap { quran.verse(WaqarVerseKey(surah: $0.surah, ayah: $0.ayah)) }
@@ -44,22 +45,31 @@ enum WaqarNameWidgetPublisher {
         for (_, name) in coming where !has(name) {
             guard let photo = await WaqarNames.photo(name) else { continue }
             guard mine == generation else { return }
-            let size = CGSize(width: width, height: width / WaqarNames.photoShape)
-            let small = await Task.detached(priority: .utility) { () -> Data? in
-                let format = UIGraphicsImageRendererFormat()
-                format.scale = 1
-                format.opaque = true
-                return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.86) { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
+            let base = file(name)
+            await Task.detached(priority: .utility) {
+                for shape in Shape.allCases {
+                    try? cut(photo, to: shape.pixels).write(to: folder.appendingPathComponent(shape.file(base)), options: .atomic)
+                }
             }.value
-            try? small?.write(to: folder.appendingPathComponent(file(name)), options: .atomic)
         }
         guard mine == generation else { return }
         write(content(), to: group)
         // The days gone by need theirs no more.
-        let kept = Set(coming.map { file($0.1) })
+        let kept = Set(coming.flatMap { day in Shape.allCases.map { $0.file(file(day.1)) } })
         for old in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where !kept.contains(old.lastPathComponent) {
             try? FileManager.default.removeItem(at: old)
         }
+    }
+
+    /// The middle of `photo` filling `size`.
+    nonisolated private static func cut(_ photo: UIImage, to size: CGSize) -> Data {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let scale = max(size.width / photo.size.width, size.height / photo.size.height)
+        let drawn = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
+        let frame = CGRect(x: (size.width - drawn.width) / 2, y: (size.height - drawn.height) / 2, width: drawn.width, height: drawn.height)
+        return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.86) { _ in photo.draw(in: frame) }
     }
 
     private static func write(_ content: WaqarNameWidgetContent?, to group: UserDefaults?) {

@@ -25,11 +25,11 @@ struct WaqarNameProvider: TimelineProvider {
     func placeholder(in context: Context) -> WaqarNameEntry { entry(.now) }
     func getSnapshot(in context: Context, completion: @escaping (WaqarNameEntry) -> Void) { completion(entry(.now)) }
 
-    /// Now, then each of the next three midnights.
+    /// Now, then each of the next two midnights.
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaqarNameEntry>) -> Void) {
         let now = Date()
         let calendar = Calendar.current
-        let nights = (1...3).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
+        let nights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
         completion(Timeline(entries: ([now] + nights).map(entry), policy: .atEnd))
     }
 }
@@ -68,7 +68,7 @@ struct WaqarNameGround: View {
     let today: WaqarNameWidgetContent.Day
     let record: WaqarWidgetStyleRecord?
     let facts: WaqarWidgetFacts
-    var large = false
+    let shape: WaqarNameWidgetContent.Shape
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -88,13 +88,13 @@ struct WaqarNameGround: View {
         Color(red: Double(today.tint >> 16 & 255) / 255, green: Double(today.tint >> 8 & 255) / 255, blue: Double(today.tint & 255) / 255)
             .overlay {
                 if let file = today.photo, let folder = WaqarNameWidgetContent.folder,
-                   let image = UIImage(contentsOfFile: folder.appendingPathComponent(file).path) {
+                   let image = UIImage(contentsOfFile: folder.appendingPathComponent(shape.file(file)).path) {
                     Image(uiImage: image).resizable().scaledToFill()
                 }
             }
             .clipped()
             .overlay {
-                LinearGradient(stops: [.init(color: .black.opacity(0), location: large ? 0.35 : 0.1), .init(color: .black.opacity(0.46), location: 0.62),
+                LinearGradient(stops: [.init(color: .black.opacity(0), location: shape == .large ? 0.35 : 0.1), .init(color: .black.opacity(0.46), location: 0.62),
                                        .init(color: .black.opacity(0.68), location: 1)], startPoint: .top, endPoint: .bottom)
             }
     }
@@ -191,7 +191,7 @@ struct WaqarNameWidgetView: View {
             if family.isAccessory { Color.clear }
             else if let today = entry.today {
                 WaqarNameGround(today: today, record: record, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot)),
-                                large: family == .systemLarge)
+                                shape: .init(family) ?? .medium)
             } else { D238Palette(scheme).paper }
         }
     }

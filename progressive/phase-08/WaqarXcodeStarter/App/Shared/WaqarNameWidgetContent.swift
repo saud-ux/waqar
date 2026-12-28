@@ -1,5 +1,6 @@
 import Foundation
 import WaqarPresentationCore
+import WidgetKit
 
 /// D268: what the app hands the «اسم اليوم» widget through the shared App Group: the names of the coming days, each with
 /// its shortest verse and its photo made small, so the widget changes by itself at midnight. Nil while the names are hidden.
@@ -14,8 +15,33 @@ struct WaqarNameWidgetContent: Codable, Equatable {
         /// «الملك 14»
         var place: String?
         var tint: UInt32
-        /// The photo's file in the shared folder; nil until it is there.
+        /// The photo's files in the shared folder, one for each `Shape`; nil until they are there.
         var photo: String?
+    }
+
+    /// The photo is cut and made small by the app, once for each size: a widget has about 30 MB for everything, and three
+    /// or four days of one tall photo (6.5 MB each when drawn) ended it before the small and large sizes were made.
+    enum Shape: String, CaseIterable {
+        case small, medium, large
+
+        init?(_ family: WidgetFamily) {
+            switch family {
+            case .systemSmall: self = .small
+            case .systemMedium: self = .medium
+            case .systemLarge: self = .large
+            default: return nil
+            }
+        }
+
+        var pixels: CGSize {
+            switch self {
+            case .small: return CGSize(width: 480, height: 480)
+            case .medium: return CGSize(width: 1000, height: 470)
+            case .large: return CGSize(width: 800, height: 838)
+            }
+        }
+
+        func file(_ photo: String) -> String { photo + "." + rawValue + ".jpg" }
     }
 
     var days: [Day]
