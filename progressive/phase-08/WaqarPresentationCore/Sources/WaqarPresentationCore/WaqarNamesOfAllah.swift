@@ -2,8 +2,9 @@ import Foundation
 import WaqarWords
 
 /// «أسماء الله الحسنى» (D266): the file `waqar_names.json`, the same one Android reads. One name a day, in the
-/// file's order, around and around. `reviewed` is false until a scholar has read the list: until then only builds
-/// that are not from the App Store show any of it.
+/// file's order, around and around. D282: the list says the book it is from (`listSource`), and each text where it was
+/// published, which the owner takes as its review (`reviewed`); a list that is not reviewed shows only in builds that are not from
+/// the App Store.
 public struct WaqarNamesOfAllah: Decodable, Sendable {
     /// A verse with the name in it. Only its place is stored: the words come from the official mushaf.
     public struct Verse: Decodable, Hashable, Sendable {
@@ -12,10 +13,12 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         public let tafsir: String
     }
 
-    /// `verses` is empty for a name from the Sunnah, whose hadith waits for the scholar.
+    /// `verses` is empty for a name from the Sunnah, which has its hadith.
     public struct Name: Decodable, Hashable, Identifiable, Sendable {
         public let id: Int
         public let name: String
+        /// The name with its vowel marks, as published; `name` is the plain one, to look up and for small places.
+        public let nameFull: String?
         /// How the name is said, in Latin letters, for people who do not read Arabic (D268).
         public let latin: String?
         public let verses: [Verse]
@@ -33,9 +36,23 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         public let tint: String
         /// How dark the veil over the photo is, so the name reads on it.
         public let veil: Double
-        /// The evidence of a name from the Sunnah, and where it is from; both come from the scholar (D267).
+        /// The evidence of a name from the Sunnah, whole as published, and its attribution, grade and source.
         public let hadith: String?
         public let hadithSource: String?
+        /// The hadith's grade, as HadeethEnc gives it (D282).
+        public let hadithGrade: String?
+        public let hadithUrl: String?
+        /// D282: the published explanation of the name, with the site it is from and its page there. A `meaning` whose
+        /// `source` is written is this one; without it, it is the few words of the tafsir above.
+        public let explanation: String?
+        public let source: String?
+        public let url: String?
+        /// The other names the source explains together with this one, in the same text.
+        public let meaningSharedWith: [String]
+        public var link: URL? { WaqarEncItem.link(url ?? "") }
+        public var hadithLink: URL? { WaqarEncItem.link(hadithUrl ?? "") }
+        /// The grade, unless the lines of `hadithSource` say it already.
+        public var gradeToShow: String? { hadithGrade.flatMap { hadithSource?.contains($0) == true ? nil : $0 } }
         let hidden: Bool
 
         public var tintRGB: UInt32 {
@@ -44,7 +61,8 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         }
 
         private enum Key: String, CodingKey {
-            case id, name, latin, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hidden
+            case id, name, nameFull, latin, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hadithGrade, hadithUrl,
+                 source, url, meaningSharedWith, hidden
         }
 
         /// Everything but the id and the name may be missing in a list from the panel.
@@ -57,10 +75,16 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
             }
             id = try fields.decode(Int.self, forKey: .id)
             name = try fields.decode(String.self, forKey: .name)
+            nameFull = try text(.nameFull)
             latin = try text(.latin)
             verses = (try fields.decodeIfPresent([Verse].self, forKey: .verses) ?? [])
                 .filter { (1...114).contains($0.surah) && (1...286).contains($0.ayah) }
-            meaning = try text(.meaning)
+            source = try text(.source)
+            url = try text(.url)
+            meaningSharedWith = (try? fields.decodeIfPresent([String].self, forKey: .meaningSharedWith)) ?? []
+            let written = try text(.meaning)
+            meaning = source == nil ? written : nil
+            explanation = source == nil ? nil : written
             meaningSurah = try fields.decodeIfPresent(Int.self, forKey: .meaningSurah)
             meaningAyah = try fields.decodeIfPresent(Int.self, forKey: .meaningAyah)
             meaningSource = try text(.meaningSource)
@@ -70,19 +94,22 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
             veil = min(max(try fields.decodeIfPresent(Double.self, forKey: .veil) ?? 0.3, 0), 0.9)
             hadith = try text(.hadith)
             hadithSource = try text(.hadithSource)
+            hadithGrade = try text(.hadithGrade)
+            hadithUrl = try text(.hadithUrl)
             hidden = try fields.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
         }
     }
 
     /// What a name's share card says under the name.
     public enum CardText: String, CaseIterable, Identifiable, Sendable {
-        case ayah, tafsir, both, none
+        case ayah, tafsir, both, meaning, none
         public var id: String { rawValue }
         public var title: String {
             switch self {
             case .ayah: return tr("الآية")
             case .tafsir: return tr("الشرح")
             case .both: return tr("الآية والشرح")
+            case .meaning: return tr("المعنى")
             case .none: return tr("بدون")
             }
         }
@@ -91,13 +118,38 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
 
         public func title(for name: Name) -> String { self == .tafsir && name.verses.isEmpty ? tr("الحديث") : title }
 
-        /// A name with no verse has its hadith to show, or only itself until it has one.
+        /// The longest hadith, with its attribution, that a card shows whole; a hadith is never shortened (D282).
+        static let hadithRoom = 1000
+
+        /// A name with no verse has its hadith when the card has the room for all of it. The published explanation is
+        /// offered when the name has one.
         public static func choices(for name: Name) -> [CardText] {
-            guard name.verses.isEmpty else { return allCases }
-            return name.hadith == nil ? [.none] : [.tafsir, .none]
+            let meaning: [CardText] = name.explanation == nil ? [] : [.meaning]
+            guard name.verses.isEmpty else { return [.ayah, .tafsir, .both] + meaning + [.none] }
+            let fits = name.hadith.map { $0.count + (name.hadithSource?.count ?? 0) <= hadithRoom } ?? false
+            return (fits ? [.tafsir] : []) + meaning + [.none]
         }
     }
 
+    /// The tafsir's credit in the words of the permission (D282); another tafsir's name stays as the file has it.
+    public var tafsirCredit: String { tafsirName == "التفسير الميسر" ? WaqarTafsirKey.moyassarCredit : tafsirName }
+
+    /// The book the list itself is from.
+    public struct ListSource: Decodable, Equatable, Sendable {
+        public let title: String
+        public let author: String?
+        public let publisher: String?
+        public let edition: String?
+        public let pages: String?
+        public let url: String?
+        public var link: URL? { WaqarEncItem.link(url ?? "") }
+        /// «القواعد المثلى… · محمد بن صالح العثيمين · الجامعة الإسلامية… · الطبعة الثالثة… · ص 15-16»
+        public var line: String {
+            ([title, author, publisher, edition].compactMap { $0 } + (pages.map { ["ص " + $0] } ?? [])).filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+    }
+
+    public let listSource: ListSource?
     public let reviewed: Bool
     public let tafsirName: String
     public let firstDay: String
@@ -108,10 +160,11 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
 
     public static let maxBytes = 2 * 1024 * 1024
 
-    private enum Key: String, CodingKey { case reviewed, tafsirName, firstDay, firstName, names, title }
+    private enum Key: String, CodingKey { case reviewed, listSource, tafsirName, firstDay, firstName, names, title }
 
     public init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: Key.self)
+        listSource = (try? fields.decodeIfPresent(ListSource.self, forKey: .listSource)) ?? nil
         reviewed = try fields.decode(Bool.self, forKey: .reviewed)
         tafsirName = try fields.decode(String.self, forKey: .tafsirName)
         firstDay = try fields.decode(String.self, forKey: .firstDay)

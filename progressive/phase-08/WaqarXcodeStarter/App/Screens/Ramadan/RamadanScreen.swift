@@ -193,7 +193,7 @@ struct RamadanScreen: View {
 
     /// The word after an Arabic count: 1 «يوم», 2 «يومان», 3–10 «أيام», 11–99 «يومًا», else «يوم».
     private static func count(_ n: Int, one: String, two: String, few: String, many: String, other: String) -> String {
-        guard WaqarWords.isArabic else { return tr(n == 1 ? one : few) }
+        guard WaqarWords.isArabic else { return WaqarWords.counted(n, singular: one, plural: few) }
         switch n % 100 {
         case _ where n == 1: return one
         case _ where n == 2: return two

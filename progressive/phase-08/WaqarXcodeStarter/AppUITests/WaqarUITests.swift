@@ -195,6 +195,54 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["الرئيسية"].waitForExistence(timeout: 10))
     }
 
+    /// D282: every language of the app is in the list, and one that is written from the left takes the whole app.
+    func testTheLanguageListHasEveryLanguageAndTurkishOpens() {
+        launch(language: nil)
+        openTab("المزيد")
+        let others = app.buttons["more.language.others"]
+        reveal(others)
+        others.tap()
+        XCTAssertTrue(app.buttons["language.ar"].waitForExistence(timeout: 10))
+        snapshot("00-language-list")
+        for code in ["en", "ur", "id", "tr", "fr", "bn", "hi", "fa", "ru", "es", "de"] {
+            XCTAssertTrue(app.buttons["language." + code].exists, code)
+        }
+        let turkish = app.buttons["language.tr"]
+        reveal(turkish)
+        turkish.tap()
+        XCTAssertTrue(app.tabBars.buttons["Ana sayfa"].waitForExistence(timeout: 10))
+        snapshot("00-more-turkish")
+    }
+
+    /// D282: «التفسير» among a verse's tools opens al-Muyassar beside the verse, without the network.
+    func testAVersesTafsirOpensBesideItAndCloses() {
+        launch()
+        app.open(URL(string: "waqar://quran/page/50")!)
+        XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 20))
+        let verse = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)), tool = app.buttons["reader.verse.tafsir"]
+        // A tap while the page still settles is not taken: once more if so.
+        for _ in 0..<3 where !tool.exists {
+            verse.tap()
+            _ = tool.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(tool.exists, "the fifth tool")
+        snapshot("11-verse-tools")
+        tool.tap()
+        let text = app.staticTexts["reader.tafsir.text"]
+        XCTAssertTrue(text.waitForExistence(timeout: 15))
+        XCTAssertFalse(text.label.isEmpty)
+        XCTAssertTrue(app.staticTexts["reader.tafsir.credit"].label.contains("مجمع الملك فهد"))
+        XCTAssertFalse(tool.exists, "the tools have gone")
+        snapshot("11-verse-tafsir")
+        app.buttons["reader.tafsir.arabic_saadi"].tap()
+        XCTAssertTrue(app.buttons["reader.tafsir.download"].waitForExistence(timeout: 10), "As-Sa'di is downloaded after a tap")
+        snapshot("11-verse-tafsir-download")
+        app.buttons["reader.tafsir.arabic_moyassar"].tap()
+        XCTAssertTrue(text.waitForExistence(timeout: 10))
+        app.staticTexts["reader.pageLabel"].tap()
+        XCTAssertTrue(text.waitForNonExistence(timeout: 5), "a tap outside closes it")
+    }
+
     func testEachTabShowsItsScreenAndHonestContentGates() {
         launch()
         openTab("القرآن")

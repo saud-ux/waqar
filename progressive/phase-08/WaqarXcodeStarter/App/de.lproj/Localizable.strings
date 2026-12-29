@@ -1,0 +1,7 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_de.json. Do not edit. */
+"تأكيد أداء الصلاة" = "Gebet bestätigen";
+"تأكيد الصلاة التي دخل وقتها فقط، دون افتراض أنك صليت تلقائيًا" = "Bestätigt nur ein Gebet, dessen Zeit begonnen hat. WAQAR nimmt nie automatisch an, dass du gebetet hast.";
+"الصلاة" = "Gebet";
+"اليوم المحلي" = "Ortstag";
+"أذكار الوقت" = "Adhkar der Zeit";
+"يفتح أذكار الصباح أو المساء أو بعد الصلاة أو النوم بحسب الوقت في وقار." = "Öffnet in WAQAR je nach Zeit die Adhkar für Morgen, Abend, nach dem Gebet oder zum Schlafen.";

@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_ru.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Постоянный доступ к местоположению помогает WAQAR обновлять время намазов, когда вы переезжаете в другой город.";
+"NSLocationWhenInUseUsageDescription" = "WAQAR использует ваше местоположение, чтобы обновлять время намазов при открытии и использовании приложения, а также считать круги тавафа и саи в разделе «Моя умра».";
+"NSMotionUsageDescription" = "WAQAR использует данные о ваших шагах в разделе «Моя умра», чтобы точнее определять круги тавафа и саи.";
+"NSPhotoLibraryAddUsageDescription" = "WAQAR сохраняет карточку в «Фото», когда вы нажимаете «Сохранить картинку».";

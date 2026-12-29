@@ -11,7 +11,9 @@ public enum WaqarArabic {
         switch WaqarWords.language {
         case .arabic: return Locale(identifier: "ar_SA@numbers=latn")
         case .english: return Locale(identifier: "en_US")
-        default: return Locale(identifier: "\(WaqarWords.language.code)@numbers=latn")
+        // Persian's own calendar is the solar Hijri one; the app writes Gregorian and Umm al-Qura dates (D282).
+        case let language where language.code == "fa": return Locale(identifier: "fa@calendar=gregorian;numbers=latn")
+        case let language: return Locale(identifier: "\(language.code)@numbers=latn")
         }
     }
 
@@ -65,7 +67,7 @@ public enum WaqarArabic {
     /// Counted noun following Arabic number agreement:
     /// 1 → singular + "واحدة/واحد", 2 → dual, 3–10 → plural, 11–99 → singular;
     /// above 100 the last two digits decide (e.g. 604 → plural, 611 → singular).
-    /// Another language has the number and its own singular or plural.
+    /// Another language has the number and its own form for it (`WaqarWords.counted`).
     public static func count(_ value: Int, singular: String, dual: String, plural: String,
                              one: String? = nil) -> String {
         guard WaqarWords.isArabic else { return "\(digits(value)) \(unit(value, singular: singular, plural: plural))" }
@@ -79,7 +81,7 @@ public enum WaqarArabic {
     /// The word beside a number that is written apart.
     public static func unit(_ value: Int, singular: String, plural: String) -> String {
         if WaqarWords.isArabic { return (3...10).contains(abs(value) % 100) ? plural : singular }
-        return tr(value == 1 ? singular : plural)
+        return WaqarWords.counted(value, singular: singular, plural: plural)
     }
 
     /// «يوم»، «يومين»، «5 أيام»، «97 يومًا»: the span after «بعد» or «قبل».
@@ -100,6 +102,27 @@ public enum WaqarArabic {
     public static func hijriMonth(_ month: Int) -> String? {
         guard !WaqarWords.isArabic, hijriMonths.indices.contains(month - 1) else { return nil }
         return tr(hijriMonths[month - 1])
+    }
+
+    /// A Gregorian day in full: «29 ديسمبر 2026», and in the other languages in their own order and form: «29. Dezember 2026»,
+    /// «29 декабря 2026 г.». A month with its year and no day is another form (`monthAndYear`).
+    public static func fullDay(_ date: Date, timeZone: TimeZone) -> String {
+        gregorian(date, timeZone, WaqarWords.language == .arabic || WaqarWords.language == .english ? nil : "dMMMMy", fixed: "d MMMM y")
+    }
+
+    /// «ديسمبر 2026», «декабрь 2026»: the month standing by itself, as a header.
+    public static func monthAndYear(_ date: Date, timeZone: TimeZone) -> String { gregorian(date, timeZone, nil, fixed: "LLLL y") }
+
+    /// The month alone, as a header.
+    public static func monthAlone(_ date: Date, timeZone: TimeZone) -> String { gregorian(date, timeZone, nil, fixed: "LLLL") }
+
+    private static func gregorian(_ date: Date, _ timeZone: TimeZone, _ template: String?, fixed: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = timeZone
+        if let template { formatter.setLocalizedDateFormatFromTemplate(template) } else { formatter.dateFormat = fixed }
+        return digits(formatter.string(from: date))
     }
 
     /// «ص» or «م», the 24-hour `hour`'s half of the day.

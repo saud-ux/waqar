@@ -818,7 +818,8 @@ enum WaqarWidgetNumbers {
             text = "\(hour):\(mm)"
         case .h12:
             let h = hour % 12 == 0 ? 12 : hour % 12
-            text = WaqarWords.isArabic ? "\(h):\(mm) " + (hour < 12 ? "ص" : "م") : "\(h):\(mm) " + (hour < 12 ? "AM" : "PM")
+            // «AM» in English, «ÖÖ» in Turkish: each language's own words (D282).
+            text = "\(h):\(mm) " + (hour < 12 ? tr("ص") : tr("م"))
         }
         return shown(text, digits: digits)
     }

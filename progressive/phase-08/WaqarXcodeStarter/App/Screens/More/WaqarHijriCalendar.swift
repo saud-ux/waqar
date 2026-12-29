@@ -113,12 +113,18 @@ struct WaqarHijriCalendar {
 
     func monthName(_ day: Day) -> String { WaqarArabic.hijriMonth(day.month) ?? format(shifted(day.date), "MMMM", hijri: true) }
     func weekdayName(_ date: Date) -> String { format(date, "EEEE", hijri: false) }
-    func gregorianText(_ date: Date) -> String { tr("{} {} م", format(date, "d", hijri: false), format(date, "MMMM y", hijri: false)) }
+    /// Arabic and English as they were; another language in its own order (D282).
+    func gregorianText(_ date: Date) -> String {
+        if WaqarWords.language == .arabic || WaqarWords.language == .english {
+            return tr("{} {} م", format(date, "d", hijri: false), format(date, "MMMM y", hijri: false))
+        }
+        return WaqarArabic.fullDay(date, timeZone: calendar.timeZone)
+    }
     /// «نوفمبر 2026» for the leaf's Gregorian box.
-    func gregorianMonthYear(_ day: Day) -> String { format(day.date, "MMMM y", hijri: false) }
+    func gregorianMonthYear(_ day: Day) -> String { WaqarArabic.monthAndYear(day.date, timeZone: calendar.timeZone) }
     func gregorianMonths(_ month: Month) -> String {
         guard let first = month.days.first?.date, let last = month.days.last?.date else { return "" }
-        let a = format(first, "MMMM", hijri: false), b = format(last, "MMMM", hijri: false)
+        let a = WaqarArabic.monthAlone(first, timeZone: calendar.timeZone), b = WaqarArabic.monthAlone(last, timeZone: calendar.timeZone)
         return tr("{} {} م", a == b ? a : "\(a) – \(b)", format(last, "y", hijri: false))
     }
     func fullText(_ day: Day) -> String {

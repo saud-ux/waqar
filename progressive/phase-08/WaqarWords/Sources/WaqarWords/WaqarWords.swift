@@ -1,7 +1,8 @@
 import Foundation
 
 /// A language of the app's own words (D215). Quran text and adhkar are Arabic in every language.
-/// To add one to the app: add it to `builtIn`, its file `waqar_words_<code>.json`, and its `<code>.lproj`.
+/// To add one to the app: add it to `builtIn` and `title`, its file `waqar_words_<code>.json`, its code in both
+/// Info.plist files, and its `<code>.lproj` folders (tools/build_language_strings.py).
 /// D243: the control panel adds more (`languages`): their files are downloaded, then they are `register`ed.
 public struct WaqarLanguage: Hashable, Identifiable, Sendable {
     public let code: String
@@ -17,8 +18,20 @@ public struct WaqarLanguage: Hashable, Identifiable, Sendable {
 
     public static let arabic = WaqarLanguage(code: "ar", ownName: "العربية", isRightToLeft: true)
     public static let english = WaqarLanguage(code: "en", ownName: "English", isRightToLeft: false)
-    /// The languages inside the app.
-    public static let builtIn = [arabic, english]
+    /// The languages inside the app. D282 (owner, 2026-12-29: ten more for the buttons).
+    public static let builtIn = [
+        arabic, english,
+        WaqarLanguage(code: "ur", ownName: "اردو", isRightToLeft: true),
+        WaqarLanguage(code: "id", ownName: "Bahasa Indonesia", isRightToLeft: false),
+        WaqarLanguage(code: "tr", ownName: "Türkçe", isRightToLeft: false),
+        WaqarLanguage(code: "fr", ownName: "Français", isRightToLeft: false),
+        WaqarLanguage(code: "bn", ownName: "বাংলা", isRightToLeft: false),
+        WaqarLanguage(code: "hi", ownName: "हिन्दी", isRightToLeft: false),
+        WaqarLanguage(code: "fa", ownName: "فارسی", isRightToLeft: true),
+        WaqarLanguage(code: "ru", ownName: "Русский", isRightToLeft: false),
+        WaqarLanguage(code: "es", ownName: "Español", isRightToLeft: false),
+        WaqarLanguage(code: "de", ownName: "Deutsch", isRightToLeft: false),
+    ]
 
     /// The built-in languages, then the panel's that are on the phone.
     public static var allCases: [WaqarLanguage] { builtIn + WaqarWords.downloadedLanguages }
@@ -41,6 +54,16 @@ public struct WaqarLanguage: Hashable, Identifiable, Sendable {
         switch code {
         case "ar": return tr("العربية")
         case "en": return tr("الإنجليزية")
+        case "ur": return tr("الأردية")
+        case "id": return tr("الإندونيسية")
+        case "tr": return tr("التركية")
+        case "fr": return tr("الفرنسية")
+        case "bn": return tr("البنغالية")
+        case "hi": return tr("الهندية")
+        case "fa": return tr("الفارسية")
+        case "ru": return tr("الروسية")
+        case "es": return tr("الإسبانية")
+        case "de": return tr("الألمانية")
         default: return ownName
         }
     }
@@ -55,12 +78,14 @@ public struct WaqarLanguage: Hashable, Identifiable, Sendable {
 }
 
 /// The words on screen. The Arabic in the source is the key, so Arabic needs no file, and a word that a
-/// language lacks shows in Arabic rather than as a code.
+/// language lacks shows in English (D282), or in Arabic when English lacks it too, rather than as a code.
 public enum WaqarWords {
     private final class Chosen: @unchecked Sendable {
         let lock = NSLock()
         var language = WaqarLanguage.arabic
         var table: [String: String] = [:]
+        /// D282: English, for the words another language lacks.
+        var english: [String: String] = [:]
         /// D240: the owner's words from the control panel, by language code.
         var panelWords: [String: [String: String]] = [:]
         /// D243: the panel's languages whose files are on the phone.
@@ -78,11 +103,12 @@ public enum WaqarWords {
     public static var isArabic: Bool { language == .arabic }
     public static var isRightToLeft: Bool { language.isRightToLeft }
 
-    public static func use(_ language: WaqarLanguage, table: [String: String] = [:]) {
-        read { $0.language = language; $0.table = table }
+    /// `english` is the English file, for the words that `table` lacks.
+    public static func use(_ language: WaqarLanguage, table: [String: String] = [:], english: [String: String] = [:]) {
+        read { $0.language = language; $0.table = table; $0.english = english }
     }
 
-    /// D243: the panel's languages whose files are on the phone, in its order (never Arabic or English).
+    /// D243: the panel's languages whose files are on the phone, in its order (never one inside the app).
     public static var downloadedLanguages: [WaqarLanguage] { read { $0.downloaded } }
 
     public static func register(_ languages: [WaqarLanguage]) {
@@ -135,22 +161,60 @@ public enum WaqarWords {
     @discardableResult
     public static func use(_ language: WaqarLanguage, from bundle: Bundle) -> Bool {
         guard language != .arabic else { use(.arabic); return true }
-        guard let url = bundle.url(forResource: "waqar_words_\(language.code)", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let table = try? JSONDecoder().decode([String: String].self, from: data) else { use(.arabic); return false }
-        use(language, table: table)
+        guard let table = table(of: language, in: bundle) else { use(.arabic); return false }
+        use(language, table: table, english: language == .english ? [:] : self.table(of: .english, in: bundle) ?? [:])
         return true
+    }
+
+    /// A language's own file in `bundle`.
+    public static func table(of language: WaqarLanguage, in bundle: Bundle) -> [String: String]? {
+        guard let url = bundle.url(forResource: "waqar_words_\(language.code)", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode([String: String].self, from: data)
     }
 
     /// A word that means two things says which after a bar: «ساعة|عدّاد» is an hour on the countdown.
     static func of(_ arabic: String) -> String {
-        if let found = read({ $0.panelWords[$0.language.code]?[arabic] ?? $0.table[arabic] }) { return found }
+        let found = read { words -> String? in
+            if let own = words.panelWords[words.language.code]?[arabic] ?? words.table[arabic] { return own }
+            guard words.language != .arabic, words.language != .english else { return nil }
+            return words.panelWords["en"]?[arabic] ?? words.english[arabic]
+        }
+        if let found { return found }
         guard let bar = arabic.firstIndex(of: "|") else { return arabic }
         return String(arabic[..<bar])
     }
 
+    /// Which form of a counted word goes with a number.
+    enum CountForm { case one, few, other }
+
+    /// Russian counts in three forms (1 аят, 2 аята, 5 аятов, but 11 аятов); in French, Hindi, Bengali and Persian
+    /// nothing is singular too; the other languages have the singular for one alone.
+    static func form(_ value: Int, language: String) -> CountForm {
+        let n = abs(value)
+        switch language {
+        case "ru":
+            if (11...14).contains(n % 100) { return .other }
+            return n % 10 == 1 ? .one : (2...4).contains(n % 10) ? .few : .other
+        case "fr", "hi", "bn", "fa": return n < 2 ? .one : .other
+        default: return n == 1 ? .one : .other
+        }
+    }
+
+    /// The word beside a number in another language, by its Arabic singular and plural. The form for 2–4 is written in
+    /// the language's file after the plural's key, «آيات|few»; without it the plural serves.
+    public static func counted(_ value: Int, singular: String, plural: String) -> String {
+        switch form(value, language: language.code) {
+        case .one: return of(singular)
+        case .other: return of(plural)
+        case .few:
+            let key = plural + "|few"
+            return read { $0.panelWords[$0.language.code]?[key] ?? $0.table[key] } ?? of(plural)
+        }
+    }
+
     /// The surah's name in the language on screen; nil in Arabic, which has the mushaf's own.
-    public static func surah(_ number: Int) -> String? { read { $0.table["surah.\(number)"] } }
+    public static func surah(_ number: Int) -> String? { read { $0.table["surah.\(number)"] ?? $0.english["surah.\(number)"] } }
 
     /// Each `{}` takes the next argument; a translation that needs another order writes `{1}`, `{2}`.
     static func fill(_ pattern: String, _ arguments: [Any]) -> String {

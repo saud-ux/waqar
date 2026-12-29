@@ -55,7 +55,7 @@ android {
         }
     }
     // Apple-only sound files: Android gets its own converted clips in res/raw.
-    androidResources { ignoreAssetsPattern = "!*.caf:!Contents.json:!AppIcon.appiconset" }
+    androidResources { ignoreAssetsPattern = "!*.caf:!*.json.gz:!Contents.json:!AppIcon.appiconset" }
 }
 
 dependencies {

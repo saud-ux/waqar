@@ -32,6 +32,26 @@ final class LanguageTests: XCTestCase {
         }
     }
 
+    /// D282: the half of the day is each language's own word, in the app and in the widgets.
+    func testTheHalfOfTheDayIsTheLanguagesOwn() throws {
+        let zone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        // 2027-01-01, 03:07 and 15:07 in Riyadh.
+        let morning = Date(timeIntervalSince1970: 1_798_762_020), afternoon = morning.addingTimeInterval(12 * 3600)
+        WaqarWords.use(try XCTUnwrap(WaqarLanguage.of("tr")), from: bundle)
+        XCTAssertEqual(WaqarArabic.time(morning, timeZone: zone), "3:07 ÖÖ")
+        XCTAssertEqual(WaqarWidgetNumbers.time(afternoon, zone: zone, clock: .h12, digits: .en), "3:07 ÖS")
+        WaqarWords.use(.english, from: bundle)
+        XCTAssertEqual(WaqarArabic.time(afternoon, timeZone: zone), "3:07 PM")
+        XCTAssertEqual(WaqarWidgetNumbers.time(morning, zone: zone, clock: .h12, digits: .en), "3:07 AM")
+        WaqarWords.use(.arabic)
+        XCTAssertEqual(WaqarWidgetNumbers.time(morning, zone: zone, clock: .h12, digits: .en), "3:07 ص")
+    }
+
+    func testRussianCountsInThreeForms() throws {
+        WaqarWords.use(try XCTUnwrap(WaqarLanguage.of("ru")), from: bundle)
+        XCTAssertEqual([1, 3, 7, 12, 286].map(WaqarArabic.ayahs), ["1 аят", "3 аята", "7 аятов", "12 аятов", "286 аятов"])
+    }
+
     func testNamesFollowTheLanguageAndWhatIsStoredStaysArabic() {
         XCTAssertEqual(WaqarPrayer.fajr.title, "الفجر")
         WaqarWords.use(.english, from: bundle)

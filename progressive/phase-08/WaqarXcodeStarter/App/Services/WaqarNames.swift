@@ -26,6 +26,9 @@ final class WaqarNames: ObservableObject {
         follow(WaqarPanel.shared.config)
     }
 
+    /// The list on the phone, shown or not.
+    var list: WaqarNamesOfAllah? { owners ?? bundled }
+
     /// Nil while it must stay hidden: a build from the App Store shows it when the owner says so on the panel, or, with
     /// nothing said there, after the scholar's review (`reviewed`). Debug and TestFlight builds always show it.
     var shown: WaqarNamesOfAllah? {

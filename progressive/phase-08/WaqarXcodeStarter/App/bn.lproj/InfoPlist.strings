@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_bn.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "সবসময় অনুমতি দিলে আপনি অন্য শহরে গেলে WAQAR সালাতের সময় ঠিক করে নিতে পারে।";
+"NSLocationWhenInUseUsageDescription" = "অ্যাপ খোলার সময় ও ব্যবহারের সময় সালাতের সময় হালনাগাদ করতে এবং “আমার উমরাহ”-তে তাওয়াফ ও সাঈর চক্কর গুনতে WAQAR আপনার অবস্থান ব্যবহার করে।";
+"NSMotionUsageDescription" = "“আমার উমরাহ”-তে তাওয়াফ ও সাঈর চক্কর সম্পর্কে নিশ্চিত হতে WAQAR আপনার পদক্ষেপের তথ্য ব্যবহার করে।";
+"NSPhotoLibraryAddUsageDescription" = "আপনি “ছবি সংরক্ষণ” চাপলে WAQAR শেয়ারের কার্ডটি আপনার ছবিতে সংরক্ষণ করে।";
