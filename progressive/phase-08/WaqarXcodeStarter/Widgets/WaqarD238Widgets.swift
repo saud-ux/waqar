@@ -244,7 +244,7 @@ struct AdhkarCounterView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
-                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetGround { WaqarStyledBackground(style: styled.1.style, facts: facts) }
                 .waqarWidgetLook()
         } else {
             content(p, moment.section, moment.period)
@@ -254,7 +254,7 @@ struct AdhkarCounterView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
-                .containerBackground(for: .widget) { WaqarOwnGround(own: own) { D238PaperBackground() } }
+                .waqarWidgetGround { WaqarOwnGround(own: own) { D238PaperBackground() } }
         }
     }
 
@@ -568,7 +568,7 @@ struct ListeningWidgetView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(WaqarDeepLink.tab(.quran).url)
-                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetGround { WaqarStyledBackground(style: styled.1.style, facts: facts) }
                 .waqarWidgetLook()
         } else {
             Group {
@@ -580,7 +580,7 @@ struct ListeningWidgetView: View {
             .environment(\.layoutDirection, .waqar)
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(WaqarDeepLink.tab(.quran).url)
-            .containerBackground(for: .widget) { WaqarOwnGround(own: own) { D238PaperBackground() } }
+            .waqarWidgetGround { WaqarOwnGround(own: own) { D238PaperBackground() } }
         }
     }
 

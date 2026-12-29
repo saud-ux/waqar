@@ -70,7 +70,7 @@ struct WaqarPanelWidgetView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(entry.content?.url ?? WaqarDeepLink.tab(.home).url)
-                .containerBackground(for: .widget) { WaqarStyledBackground(style: styled.1.style, facts: facts) }
+                .waqarWidgetGround { WaqarStyledBackground(style: styled.1.style, facts: facts) }
                 .waqarWidgetLook()
         } else {
             today
@@ -96,7 +96,7 @@ struct WaqarPanelWidgetView: View {
         .environment(\.layoutDirection, .waqar)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL(entry.content?.url ?? WaqarDeepLink.tab(.home).url)
-        .containerBackground(for: .widget) { WaqarOwnGround(own: own) { picture.map(pictureBackground) ?? AnyView(p.paper) } }
+        .waqarWidgetGround { WaqarOwnGround(own: own) { picture.map(pictureBackground) ?? AnyView(p.paper) } }
     }
 
     /// The picture the app kept in the shared container, only for the photo style.
@@ -193,7 +193,7 @@ struct WaqarPanelWidgetView: View {
 struct PanelWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WaqarPanelWidgetContent.kind, provider: WaqarPanelWidgetProvider()) { entry in
-            WaqarPanelWidgetView(entry: entry)
+            WaqarPanelWidgetView(entry: entry).waqarWidgetLook()
         }
         .configurationDisplayName(tr("من وقار"))
         .description(tr("كلمة أو صورة أو رقم من وقار يتجدد دون تحديث، وآية اليوم إذا لم يكن هناك جديد."))

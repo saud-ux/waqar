@@ -176,7 +176,8 @@ enum WaqarNameWidgetFace {
 struct WaqarNameWidgetView: View {
     let entry: WaqarNameEntry
     @Environment(\.widgetFamily) private var family
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorScheme) private var phoneScheme
+    private var scheme: ColorScheme { WaqarWidgetLook.stored.scheme ?? phoneScheme }
 
     private var record: WaqarWidgetStyleRecord? {
         family.isAccessory ? nil : WaqarWidgetStyles.styledRecord(kind: WaqarNameWidgetContent.kind, in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))?.1
@@ -199,7 +200,7 @@ struct WaqarNameWidgetView: View {
         .environment(\.layoutDirection, .waqar)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL((entry.today == nil ? WaqarDeepLink.tab(.home) : .nameOfDay).url)
-        .containerBackground(for: .widget) {
+        .waqarWidgetGround(accessory: family.isAccessory) {
             if family.isAccessory { Color.clear }
             else if let today = entry.today {
                 WaqarNameGround(today: today, record: record, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot)),

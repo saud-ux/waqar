@@ -146,7 +146,7 @@ struct WaqarWidgetView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(destination(for: facts))
-                .containerBackground(for: .widget) {
+                .waqarWidgetGround {
                     WaqarStyledBackground(style: styled.1.style, facts: facts)
                 }
                 .waqarWidgetLook()
@@ -157,7 +157,7 @@ struct WaqarWidgetView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(destination(for: facts))
-                .containerBackground(for: .widget) {
+                .waqarWidgetGround(accessory: family.isAccessory) {
                     if family.isAccessory {
                         Color.clear
                     } else {

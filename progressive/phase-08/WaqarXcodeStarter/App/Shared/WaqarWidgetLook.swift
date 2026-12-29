@@ -56,4 +56,11 @@ extension View {
             self
         }
     }
+
+    /// The widget's ground in the same look as its words. The system takes a container background out of the widget and
+    /// draws it in the phone's own light or dark, so a look put around the widget does not reach it: with a light app on a
+    /// dark phone the words were dark on a dark ground (owner, 2026-12-29).
+    func waqarWidgetGround<Ground: View>(accessory: Bool = false, @ViewBuilder _ ground: () -> Ground) -> some View {
+        containerBackground(for: .widget) { ground().waqarWidgetLook(accessory: accessory) }
+    }
 }
