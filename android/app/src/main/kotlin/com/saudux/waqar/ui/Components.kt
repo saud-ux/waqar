@@ -94,13 +94,14 @@ fun WaqarTopBar(
     modifier: Modifier = Modifier,
     tint: Color = WaqarPalette.ink,
     onBack: (() -> Unit)? = LocalRouter.current.let { router -> { router.back() } },
+    titlePadding: Dp = 60.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Box(modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 52.dp).padding(horizontal = 4.dp)) {
         if (onBack != null) IconButton(onBack, Modifier.align(Alignment.CenterStart)) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع"), tint = tint)
         }
-        Text(title, Modifier.align(Alignment.Center).padding(horizontal = 60.dp).semantics { heading() },
+        Text(title, Modifier.align(Alignment.Center).padding(horizontal = titlePadding).semantics { heading() },
             style = Type.headline, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = actions)
     }

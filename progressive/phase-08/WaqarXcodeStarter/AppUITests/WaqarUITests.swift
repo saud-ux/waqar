@@ -500,7 +500,7 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element("widgets.editor").waitForExistence(timeout: 10))
         XCTAssertTrue(element("widgets.editor.preview").exists)
         XCTAssertTrue(element("widgets.editor.look.waqar").isSelected, "an untouched widget is «تصميم وقار»")
-        XCTAssertFalse(element("widgets.editor.tab.shape").exists, "the controls wait for «عدّلها بنفسك»")
+        XCTAssertFalse(element("widgets.editor.tab.shape").exists, "the controls wait for «تعديل»")
         snapshot("71-widgets-editor-looks")
         element("widgets.editor.look.ivory").tap()
         XCTAssertTrue(element("widgets.editor.look.ivory").isSelected)

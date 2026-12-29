@@ -35,6 +35,12 @@ internal object WidgetLooks {
     /** D269 «تصميمي»: the last look the person made of [entry], also while a ready one is shown. */
     fun mine(context: Context, entry: WidgetEntry): WidgetLook? = WidgetStyles.parse(context.waqar.prefs.widgetMine.value)[entry.id]
 
+    /** «تراجع» puts «تصميمي» back too. */
+    fun keepMine(context: Context, entry: WidgetEntry, look: WidgetLook?) {
+        val prefs = context.waqar.prefs
+        prefs.widgetMine.value = if (look != null) WidgetStyles.with(prefs.widgetMine.value, entry.id, look) else WidgetStyles.without(prefs.widgetMine.value, entry.id)
+    }
+
     /** Saves at once (the editor has no «حفظ») and draws only that kind's widgets again. */
     fun save(context: Context, entry: WidgetEntry, look: WidgetLook) {
         val prefs = context.waqar.prefs

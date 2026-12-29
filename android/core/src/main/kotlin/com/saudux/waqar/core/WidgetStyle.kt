@@ -139,12 +139,12 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
  * D269: the ready looks of the editor, after «تصميم وقار» (nothing saved, the widget as WAQAR draws it). The same list and
  * ids as the iPhone's `WaqarWidgetReady`.
  */
-enum class WidgetReady(val id: String, val label: String, private val style: WidgetStyle) {
-    SKY("sky", "سماء الوقت", WidgetStyle(op = 100)),
-    GREEN("green", "أخضر", WidgetStyle(bg = "solid", solid = "#234F40", op = 100)),
-    IVORY("ivory", "عاجي", WidgetStyle(bg = "solid", solid = "#F8F6EF", op = 100, acc = "#234F40")),
-    NIGHT("night", "ليلي", WidgetStyle(bg = "solid", solid = "#10161F", op = 100)),
-    SAND("sand", "رملي", WidgetStyle(bg = "solid", solid = "#D7C49E", op = 100, acc = "#234F40"));
+enum class WidgetReady(val id: String, val label: String, val about: String, private val style: WidgetStyle) {
+    SKY("sky", "سماء الوقت", "تتغيّر مع وقت الصلاة", WidgetStyle(op = 100)),
+    GREEN("green", "أخضر", "أخضر وقار", WidgetStyle(bg = "solid", solid = "#234F40", op = 100)),
+    IVORY("ivory", "عاجي", "فاتح وهادئ", WidgetStyle(bg = "solid", solid = "#F8F6EF", op = 100, acc = "#234F40")),
+    NIGHT("night", "ليلي", "داكن", WidgetStyle(bg = "solid", solid = "#10161F", op = 100)),
+    SAND("sand", "رملي", "بلون الرمل", WidgetStyle(bg = "solid", solid = "#D7C49E", op = 100, acc = "#234F40"));
 
     /** On [entry], with every part as it starts; «اسم اليوم» without its photo, which would cover the ground. */
     fun look(entry: WidgetEntry): WidgetLook = WidgetLook(style, if (entry.id == WidgetCatalog.NAME) mapOf("photo" to false) else emptyMap())

@@ -308,7 +308,8 @@ class StyledWidgetsTest : Shots() {
         again("widget-editor-name-plain")
     }
 
-    private fun customize() { compose.onNodeWithText("عدّلها بنفسك").performScrollTo().performClick(); compose.waitForIdle() }
+    private fun done() { compose.onNodeWithText("تم").performClick(); compose.waitForIdle() }
+    private fun customize() { compose.onNodeWithText("تعديل").performScrollTo().performClick(); compose.waitForIdle() }
 
     /** D269: «تصميم وقار» and the ready looks, and one's own kept while another is shown. */
     @Test fun aReadyLookAndBackToWaqarsKeepsOnesOwn() {
@@ -321,6 +322,8 @@ class StyledWidgetsTest : Shots() {
         compose.onNodeWithText("الخط والأرقام").performClick()
         compose.onNodeWithText("كوفي").performScrollTo().performClick()
         val own = now()!!
+        again("widget-editor-looks-edit")
+        done()
         compose.onNodeWithText("عاجي").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(WidgetReady.IVORY.look(WidgetCatalog.of("times")!!), now())
@@ -331,6 +334,16 @@ class StyledWidgetsTest : Shots() {
         compose.onNodeWithText("تصميمي").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(own, now())
+        // Changing a ready look is kept in «تصميمي», and «تراجع» puts the one before back.
+        compose.onNodeWithText("أخضر").performScrollTo().performClick()
+        customize()
+        compose.onNodeWithText("بسيط").performScrollTo().performClick()
+        assertEquals("plex", WidgetLooks.mine(app, WidgetCatalog.of("times")!!)?.style?.font)
+        compose.onNodeWithText("تراجع").performClick()
+        assertEquals(own, WidgetLooks.mine(app, WidgetCatalog.of("times")!!))
+        done()
+        compose.onNodeWithText("أخضر").assertIsSelected()
+        compose.onNodeWithText("تصميمي").performScrollTo().performClick()
         Thread.sleep(1500); again("widget-editor-looks-mine")
     }
 
@@ -349,7 +362,7 @@ class StyledWidgetsTest : Shots() {
         again("widget-editor-times-digits")
         compose.onNodeWithText("تراجع").performClick()
         assertEquals("en", WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]?.style?.dig)
-        repeat(2) { compose.onNodeWithText("تراجع").performClick() }
+        compose.onNodeWithText("تراجع").performClick()
         // Back to before anything was saved: the widget is drawn as it always was.
         compose.waitForIdle()
         assertNull(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
@@ -365,6 +378,7 @@ class StyledWidgetsTest : Shots() {
         compose.waitForIdle()
         val kept = WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]!!
         assertEquals("kufi", kept.style.font)
+        done()
         compose.onNodeWithText("تصميم وقار").performScrollTo()
         again("widget-editor-restore-shown")
         compose.onNodeWithText("تصميم وقار").performClick()
@@ -381,7 +395,7 @@ class StyledWidgetsTest : Shots() {
         assertEquals(kept, WidgetLooks.of(app, kind(times)))
         compose.onNodeWithText("تصميمي").assertIsSelected()
         // And back to before anything was saved.
-        repeat(2) { compose.onNodeWithText("تراجع").performClick() }
+        compose.onNodeWithText("تراجع").performClick()
         compose.waitForIdle()
         assertNull(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
     }

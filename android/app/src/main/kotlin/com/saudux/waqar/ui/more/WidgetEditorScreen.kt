@@ -1,5 +1,13 @@
 package com.saudux.waqar.ui.more
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -14,7 +22,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +29,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -97,7 +103,8 @@ import kotlin.math.sign
 
 /**
  * D260: the approved editor («تصاميم الاختيار», approved-widget-editor SPEC): the widget pinned at the top in its
- * real drawing, «تراجع» under it, and four tabs. Every change is kept at once (no «حفظ»); a whole drag counts once.
+ * real drawing with «تراجع» in the bar above. D269 (design 3, owner 2026-12-29 «اعتمد 3»): under it the list of looks, «تصميم وقار»
+ * first; «تعديل» on the chosen one opens the four tabs in the list's place. Every change is kept at once (no «حفظ»); a whole drag counts once.
  * A tap on a part of the picture hides it. Since phase 2 every one of them is styled, so «قريبًا» is gone.
  */
 @Composable
@@ -108,11 +115,11 @@ fun WidgetEditorScreen(id: String) {
     val context = LocalContext.current
     val view = LocalView.current
     // What was saved when the editor opened. Each step of «تراجع» remembers whether a look was saved then, so going
-    // back to a step with nothing saved (the editor's opening, or after «أعِد الشكل الأصلي») draws the widget as before.
+    // back to a step with nothing saved (the editor's opening, or after «تصميم وقار») draws the widget as before.
     val opened = remember(id) { WidgetLooks.saved(context)[id] }
-    val history = remember(id) { UndoHistory<KeptLook>().also { it.reset(KeptLook(opened ?: WidgetLook(), opened != null)) } }
+    val history = remember(id) { UndoHistory<KeptLook>() }
     var look by remember(id) { mutableStateOf(opened ?: WidgetLook()) }
-    // This kind has a saved look, so it is drawn styled: «أعِد الشكل الأصلي» is offered.
+    // This kind has a saved look, so it is drawn styled: «تصميم وقار» is offered.
     var saved by remember(id) { mutableStateOf(opened != null) }
     // The look a finger is dragging to; kept when the finger lifts.
     var dragging by remember(id) { mutableStateOf<WidgetLook?>(null) }
@@ -121,8 +128,10 @@ fun WidgetEditorScreen(id: String) {
     val toast = remember { EditorToast() }
     // «تصميمي»: a look saved before D269 is the person's own too.
     var mine by remember(id) { mutableStateOf(WidgetLooks.mine(context, entry) ?: opened?.takeIf { WidgetReady.of(entry, it) == null }) }
-    // «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
-    var controls by remember(id) { mutableStateOf(opened != null && WidgetReady.of(entry, opened) == null) }
+    remember(id) { history.also { it.reset(KeptLook(look, saved, mine)) } }
+    // «تعديل»: the controls are open in the list's place.
+    var editing by remember(id) { mutableStateOf(false) }
+    BackHandler(editing) { editing = false }
 
     fun keep(next: WidgetLook) {
         dragging = null
@@ -131,7 +140,7 @@ fun WidgetEditorScreen(id: String) {
         WidgetLooks.save(context, entry, next)
         if (WidgetReady.of(entry, next) == null) mine = next
         saved = true
-        history.record(KeptLook(next, true))
+        history.record(KeptLook(next, true, mine))
         canUndo = history.canUndo
     }
     fun undo() {
@@ -141,10 +150,12 @@ fun WidgetEditorScreen(id: String) {
         saved = back.saved
         canUndo = history.canUndo
         if (back.saved) WidgetLooks.save(context, entry, back.look) else WidgetLooks.forget(context, entry)
+        mine = back.mine
+        WidgetLooks.keepMine(context, entry, back.mine)
         view.tick()
         toast.show(tr("تراجعت عن آخر تغيير"))
     }
-    // «أعِد الشكل الأصلي»: forgets the saved look (the phone draws the widget as before the page), shows the defaults,
+    // «تصميم وقار»: forgets the saved look (the phone draws the widget as before the page), shows the defaults,
     // and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     fun restoreOriginal() {
         if (!saved) return
@@ -152,7 +163,7 @@ fun WidgetEditorScreen(id: String) {
         WidgetLooks.forget(context, entry)
         look = WidgetLook()
         saved = false
-        history.record(KeptLook(look, false))
+        history.record(KeptLook(look, false, mine))
         canUndo = history.canUndo
         view.tick()
         toast.show(tr("عادت الويدجت إلى شكلها الأصلي"))
@@ -161,75 +172,87 @@ fun WidgetEditorScreen(id: String) {
     val shown = dragging ?: look
     Box(Modifier.fillMaxSize().background(Horizon.page)) {
         Column(Modifier.fillMaxSize()) {
-            WaqarTopBar(entry.name, tint = Horizon.ink)
-            // With nothing saved the phone draws WAQAR's own, so the picture does too.
-            Preview(entry, kind, if (saved || dragging != null) shown else null) { part ->
-                keep(look.with(part.id, false))
-                view.tick()
-                toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
-            }
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp).padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(if (saved) tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") else tr("هذا تصميم وقار الأصلي."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
+            WaqarTopBar(entry.name, tint = Horizon.ink, titlePadding = 92.dp) {
                 AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
                     Row(
-                        Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(corners(13.dp)).background(WidgetEditorColors.undo)
-                            .clickable(role = Role.Button) { undo() }.padding(horizontal = 12.dp),
-                        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+                        Modifier.heightIn(min = 44.dp).clip(corners(13.dp)).clickable(role = Role.Button) { undo() }.padding(horizontal = 10.dp),
+                        Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(16.dp), tint = Horizon.accent)
+                        Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(17.dp), tint = Horizon.accent)
                         Text(tr("تراجع"), style = Type.footnote.bold(), color = Horizon.accent)
                     }
                 }
             }
+            // With nothing saved the phone draws WAQAR's own, so the picture does too, until its controls are open.
+            Preview(entry, kind, if (saved || editing) shown else null, hides = editing) { part ->
+                keep(look.with(part.id, false))
+                view.tick()
+                toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
+            }
             val titles = listOf(tr("الشكل"), tr("الألوان"), tr("الخط والأرقام"), tr("المحتوى"))
             val swiped = remember { BooleanArray(1) }
             val swipe = with(LocalDensity.current) { 45.dp.toPx() }
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                    // «تبويبات تنسحب»: a sideways swipe over a pane opens the next or the one before, once a swipe.
-                    .sideways(Unit, onMove = { _, dx ->
-                        if (!swiped[0] && abs(dx) > swipe) {
-                            swiped[0] = true
-                            val next = (tab + sign(dx).toInt() * rightwards).coerceIn(0, titles.lastIndex)
-                            if (next != tab) { view.tick(); tab = next }
-                        }
-                    }, onEnd = { swiped[0] = false }),
-            ) {
-                Looks(entry, kind, if (!saved) null else look, mine, all = !controls || !saved) { choice ->
-                    view.tick()
-                    if (choice == null) restoreOriginal() else { keep(choice); if (WidgetReady.of(entry, choice) == null) controls = true }
+            AnimatedContent(
+                editing, Modifier.weight(1f), label = "editing",
+                transitionSpec = {
+                    if (!motionAllowed) EnterTransition.None togetherWith ExitTransition.None
+                    else if (targetState) (slideInVertically(tween(340)) { it / 3 } + fadeIn(tween(240))) togetherWith fadeOut(tween(120))
+                    else fadeIn(tween(240)) togetherWith (slideOutVertically(tween(280)) { it / 3 } + fadeOut(tween(200)))
+                },
+            ) { open ->
+                if (!open) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(top = 12.dp, bottom = 24.dp), Arrangement.spacedBy(8.dp)) {
+                    Looks(entry, kind, if (saved) look else null, mine, onEdit = { view.tick(); editing = true }) { choice ->
+                        view.tick()
+                        if (choice == null) restoreOriginal() else keep(choice)
+                    }
+                    if (Widgets.canAdd(context)) TextButton(
+                        { Widgets.add(context, kind) },
+                        Modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 50.dp),
+                        shape = corners(14.dp),
+                        colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
+                    ) { Text(tr("أضفها إلى الشاشة الرئيسية"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
                 }
-                if (!controls || !saved) TextButton(
-                    { controls = true; if (!saved) keep(mine ?: WidgetLook()) },
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().heightIn(min = 50.dp),
-                    shape = corners(14.dp),
-                    colors = ButtonDefaults.textButtonColors(containerColor = WidgetEditorColors.undo, contentColor = Horizon.accent),
-                ) { Text(tr("عدّلها بنفسك"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
-                else EditorTabs(titles, tab) { tab = it }
-                if (controls && saved) AnimatedContent(
-                    tab, label = "pane",
-                    transitionSpec = {
-                        val side = if (targetState > initialState) -1 else 1
-                        if (motionAllowed) (fadeIn(tween(260)) + slideInHorizontally(tween(260)) { side * it / 28 }) togetherWith fadeOut(tween(120))
-                        else EnterTransition.None togetherWith ExitTransition.None
-                    },
-                ) { pane ->
-                    Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val editor = Editor(entry, kind, look, shown, ::keep) { dragging = it }
-                        when (pane) {
-                            0 -> editor.ShapePane()
-                            1 -> editor.ColorsPane()
-                            2 -> editor.DigitsPane()
-                            else -> editor.ContentPane { toast.show(it) }
+                else Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        // «تبويبات تنسحب»: a sideways swipe over a pane opens the next or the one before, once a swipe.
+                        .sideways(Unit, onMove = { _, dx ->
+                            if (!swiped[0] && abs(dx) > swipe) {
+                                swiped[0] = true
+                                val next = (tab + sign(dx).toInt() * rightwards).coerceIn(0, titles.lastIndex)
+                                if (next != tab) { view.tick(); tab = next }
+                            }
+                        }, onEnd = { swiped[0] = false }),
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp, top = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(tr("تعديل التصميم"), style = Type.headline.bold(), color = Horizon.ink)
+                            Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى»."), style = Type.caption, color = Horizon.muted)
+                        }
+                        TextButton(
+                            { view.tick(); editing = false }, Modifier.padding(start = 10.dp).heightIn(min = 46.dp), shape = corners(13.dp),
+                            colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
+                        ) { Text(tr("تم"), style = Type.subheadline.bold()) }
+                    }
+                    EditorTabs(titles, tab) { tab = it }
+                    AnimatedContent(
+                        tab, label = "pane",
+                        transitionSpec = {
+                            val side = if (targetState > initialState) -1 else 1
+                            if (motionAllowed) (fadeIn(tween(260)) + slideInHorizontally(tween(260)) { side * it / 28 }) togetherWith fadeOut(tween(120))
+                            else EnterTransition.None togetherWith ExitTransition.None
+                        },
+                    ) { pane ->
+                        Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val editor = Editor(entry, kind, look, shown, ::keep) { dragging = it }
+                            when (pane) {
+                                0 -> editor.ShapePane()
+                                1 -> editor.ColorsPane()
+                                2 -> editor.DigitsPane()
+                                else -> editor.ContentPane { toast.show(it) }
+                            }
                         }
                     }
                 }
-                if (Widgets.canAdd(context)) TextButton(
-                    { Widgets.add(context, kind) },
-                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().heightIn(min = 50.dp),
-                    shape = corners(14.dp),
-                    colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
-                ) { Text(tr("أضفها إلى الشاشة الرئيسية"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
             }
         }
         EditorToastHost(toast)
@@ -237,47 +260,56 @@ fun WidgetEditorScreen(id: String) {
 }
 
 /**
- * D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «تصميم وقار» first, then the person's own
- * and the ready ones, each this widget's real picture. [current] null is «تصميم وقار».
- * [all]: every one at once while the controls are closed; over the controls, one row to swipe.
+ * D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار», then «اعتمد 3»): the list of looks, each with
+ * this widget's real picture: «تصميم وقار» first, then the person's own and the ready ones. [current] null is «تصميم وقار».
+ * The chosen one has «تعديل»; what is changed there is kept in «تصميمي».
  */
 @Composable
-private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mine: WidgetLook?, all: Boolean, onChoose: (WidgetLook?) -> Unit) {
-    val scale = when (entry.size) { WidgetSize.SMALL -> 0.62f; WidgetSize.MEDIUM -> 0.42f; WidgetSize.LARGE -> 0.27f }
+private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mine: WidgetLook?, onEdit: () -> Unit, onChoose: (WidgetLook?) -> Unit) {
     val minute = rememberMinute()
-    Text(tr("اختر تصميمًا"), Modifier.padding(horizontal = 18.dp).padding(top = 6.dp, bottom = 6.dp), style = Type.subheadline.bold(), color = Horizon.ink)
-    val scroll = rememberScrollState()
+    val ready = current?.let { WidgetReady.of(entry, it) }
     @Composable
-    fun choices() {
-        val ready = current?.let { WidgetReady.of(entry, it) }
-        @Composable
-        fun choice(label: String, look: WidgetLook?, chosen: Boolean) = Column(
-            Modifier.clip(corners(18.dp)).background(if (chosen) Horizon.accent else WidgetEditorColors.tile)
-                .selectable(chosen, role = Role.RadioButton) { onChoose(look) }.padding(6.dp),
-            Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally,
-        ) {
-            Box(Modifier.clip(corners(13.dp)).background(WidgetBackdrop).padding(7.dp), Alignment.Center) {
-                WidgetImage(rememberWidgetPicture(kind, look, scale, minute), kind.sheet, scale, now = minute)
-            }
-            Text(label, style = Type.footnote.bold(), color = if (chosen) Horizon.onAccent else Horizon.ink, maxLines = 1)
+    fun choice(label: String, about: String, look: WidgetLook?, chosen: Boolean) = Row(
+        Modifier.fillMaxWidth().clip(corners(18.dp)).background(Horizon.card)
+            .then(if (chosen) Modifier.border(2.dp, Horizon.accent, corners(18.dp)) else Modifier)
+            .selectable(chosen, role = Role.RadioButton) { onChoose(look) }.padding(horizontal = 14.dp, vertical = 9.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(25.dp).then(if (chosen) Modifier.background(Horizon.accent, CircleShape) else Modifier.border(2.dp, Horizon.muted.copy(alpha = 0.5f), CircleShape)),
+            Alignment.Center,
+        ) { if (chosen) Icon(Icons.Rounded.Check, null, Modifier.size(17.dp), tint = Horizon.onAccent) }
+        Column(Modifier.weight(1f)) {
+            Text(label, style = Type.callout.bold(), color = Horizon.ink)
+            Text(about, style = Type.footnote, color = Horizon.muted)
         }
-        choice(tr("تصميم وقار"), null, current == null)
-        if (mine != null) choice(tr("تصميمي"), mine, current != null && ready == null)
-        for (one in WidgetReady.entries) choice(tr(one.label), one.look(entry), ready == one)
+        if (chosen) TextButton(
+            onEdit, Modifier.heightIn(min = 44.dp), shape = corners(13.dp), contentPadding = PaddingValues(horizontal = 14.dp),
+            colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
+        ) { Text(tr("تعديل"), style = Type.footnote.bold()) }
+        // The start of the widget at a size that can be read, rather than all of a wide one made tiny.
+        val scale = if (entry.size == WidgetSize.LARGE) 0.2f else 0.4f
+        Box(Modifier.size(if (entry.size == WidgetSize.MEDIUM) 98.dp else 63.dp, 63.dp).clip(corners(13.dp)).background(WidgetBackdrop).clearAndSetSemantics {}) {
+            WidgetImage(
+                rememberWidgetPicture(kind, look, scale, minute), kind.sheet, scale,
+                Modifier.wrapContentSize(Alignment.TopStart, unbounded = true), now = minute,
+            )
+        }
     }
-    if (all) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp)) { choices() }
-    else Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp)) { choices() }
+    choice(tr("تصميم وقار"), tr("التصميم الأصلي"), null, current == null)
+    if (mine != null) choice(tr("تصميمي"), tr("آخر تعديل أجريته"), mine, current != null && ready == null)
+    for (one in WidgetReady.entries) choice(tr(one.label), tr(one.about), one.look(entry), ready == one)
 }
 
-/** A step of «تراجع»: the look, and whether it was saved then (false: the widget was drawn as before the page). */
-private data class KeptLook(val look: WidgetLook, val saved: Boolean)
+/** A step of «تراجع»: the look, whether it was saved then (false: the widget was drawn as before the page), and «تصميمي» then. */
+private data class KeptLook(val look: WidgetLook, val saved: Boolean, val mine: WidgetLook?)
 
-/** How big the pinned picture is: small 1, medium .92, large .66 of the widget. */
-private fun previewScale(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> 1f; WidgetSize.MEDIUM -> 0.92f; WidgetSize.LARGE -> 0.66f }
+/** How big the pinned picture is: small 1, medium .92, large .6 of the widget. */
+private fun previewScale(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> 1f; WidgetSize.MEDIUM -> 0.92f; WidgetSize.LARGE -> 0.6f }
 
 /** The widget on the dusk backdrop; each part that can be tapped hides with a tap. */
 @Composable
-private fun Preview(entry: WidgetEntry, kind: WidgetKind, look: WidgetLook?, onHide: (WidgetPart) -> Unit) {
+private fun Preview(entry: WidgetEntry, kind: WidgetKind, look: WidgetLook?, hides: Boolean, onHide: (WidgetPart) -> Unit) {
     val scale = previewScale(entry)
     val picture = rememberWidgetPicture(kind, look, scale, rememberMinute())
     Box(
@@ -286,7 +318,7 @@ private fun Preview(entry: WidgetEntry, kind: WidgetKind, look: WidgetLook?, onH
         Alignment.Center,
     ) {
         WidgetImage(picture, kind.sheet, scale, Modifier.semantics { picture?.description?.let { contentDescription = it } }, now = rememberSecond()) {
-            if (look != null && picture != null) PartButtons(entry, look, picture, scale, onHide)
+            if (hides && look != null && picture != null) PartButtons(entry, look, picture, scale, onHide)
         }
     }
 }

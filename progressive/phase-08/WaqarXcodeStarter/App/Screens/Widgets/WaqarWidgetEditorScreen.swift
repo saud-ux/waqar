@@ -19,8 +19,8 @@ final class WaqarWidgetEditorModel: ObservableObject {
     @Published private(set) var saved = false
     /// «تصميمي»: the last look the person made of this widget (D269).
     @Published private(set) var mine: WaqarWidgetStyleRecord?
-    /// «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
-    @Published var showsControls = false
+    /// «تعديل»: the controls are open in the list's place.
+    @Published var editing = false
     /// A drag or a scrub is going on: the preview follows it without cross-fading, and one step is kept at its end.
     @Published private(set) var isLive = false
     /// When the last drag or scrub ended (a pane swipe right after one is ignored).
@@ -39,24 +39,25 @@ final class WaqarWidgetEditorModel: ObservableObject {
         record = stored?.normalized(for: card) ?? .standard(for: card)
         saved = stored != nil
         mine = WaqarWidgetStyles.mine(for: card, in: defaults)
-        showsControls = stored.map { WaqarWidgetReady.of($0, in: card) == nil } ?? false
     }
 
-    /// What the phone draws: nil is «تصميم وقار», the widget as it was before the page.
-    var drawn: WaqarWidgetStyleRecord? { saved || liveStart != nil ? record : nil }
+    /// What the phone draws, nil for «تصميم وقار»; while the controls are open, what they start from.
+    var drawn: WaqarWidgetStyleRecord? { saved || editing ? record : nil }
     var ready: WaqarWidgetReady? { saved ? WaqarWidgetReady.of(record, in: card) : nil }
 
     /// A look of the page's list; it is kept even when it equals the controls' starting point.
     func choose(_ look: WaqarWidgetStyleRecord) {
         guard liveStart == nil, !saved || look != record else { return }
         history.chosen(over: record, saved: saved)
+        noteMine()
         record = look
         persist()
     }
 
-    func customize() {
-        showsControls = true
-        if !saved { choose(mine ?? .standard(for: card)) }
+    /// «تصميمي» as it was before the step just kept in the history.
+    private func noteMine() {
+        while history.mine.count < history.steps.count { history.mine.append(mine) }
+        if history.mine.count > history.steps.count { history.mine.removeFirst(history.mine.count - history.steps.count) }
     }
 
     var controls: Set<WaqarWidgetControl> { WaqarWidgetRelevance.controls(card, record) }
@@ -71,6 +72,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         record = after
         if liveStart == nil {
             history.changed(from: before, to: after, saved: saved)
+            noteMine()
             persist()
         }
     }
@@ -92,13 +94,17 @@ final class WaqarWidgetEditorModel: ObservableObject {
         isLive = false
         liveEnded = Date()
         history.changed(from: start, to: record, saved: saved)
+        noteMine()
         if record != start { persist() }
     }
 
     func undo() {
         guard liveStart == nil, let step = history.undoStep() else { return }
+        let before = history.mine.popLast() ?? mine
         record = step.record
         if step.saved { persist() } else { forget() }
+        WaqarWidgetStyles.keepMine(before, for: card, in: defaults)
+        mine = before
         show(tr("تراجعت عن آخر تغيير"))
     }
 
@@ -107,6 +113,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
     func restoreOriginal() {
         guard liveStart == nil else { return }
         guard WaqarWidgetStyles.restoreOriginal(record, for: card, in: defaults, history: &history) else { return }
+        noteMine()
         saved = false
         record = .standard(for: card)
         reload(card.kind)
@@ -195,15 +202,18 @@ struct WaqarWidgetEditorScreen: View {
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Section {
-                    looks
-                    if model.showsControls && model.saved {
-                        tabs
-                            .padding(.horizontal, 12)
-                            .padding(.top, 12)
-                            .padding(.bottom, 4)
-                        panes
+                    if model.editing {
+                        VStack(spacing: 0) {
+                            editHeader
+                            tabs
+                                .padding(.horizontal, 12)
+                                .padding(.top, 10)
+                                .padding(.bottom, 4)
+                            panes
+                        }
+                        .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 60)))
                     } else {
-                        customizeButton
+                        looks.transition(reduceMotion ? .identity : .opacity)
                     }
                 } header: {
                     header
@@ -217,6 +227,10 @@ struct WaqarWidgetEditorScreen: View {
         .toolbar(.visible, for: .navigationBar)
         // The tab bar would cover the controls.
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            // Only when there is something to undo: an empty item would still have its glass.
+            if model.history.canUndo { ToolbarItem(placement: .topBarTrailing) { undoButton } }
+        }
         .overlay(alignment: .bottom) {
             toastView.animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.toast)
         }
@@ -229,7 +243,7 @@ struct WaqarWidgetEditorScreen: View {
         switch card.size {
         case .small: return 1
         case .medium: return 0.92
-        case .large: return 0.66
+        case .large: return 0.6
         }
     }
 
@@ -238,7 +252,7 @@ struct WaqarWidgetEditorScreen: View {
             TimelineView(.everyMinute) { context in
                 WaqarWidgetPreview(card: card, record: model.drawn,
                                    entry: WaqarWidgetPreviewData.entry(at: context.date), scale: previewScale)
-                    .environment(\.waqarStyledTap, tapToHide)
+                    .environment(\.waqarStyledTap, model.editing ? tapToHide : nil)
                     .animation(model.isLive || reduceMotion ? nil : .easeInOut(duration: 0.44), value: model.record)
             }
             .frame(maxWidth: .infinity)
@@ -248,14 +262,6 @@ struct WaqarWidgetEditorScreen: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
-            HStack(spacing: 8) {
-                Text(model.saved ? tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") : tr("هذا تصميم وقار الأصلي.")).font(.caption).foregroundStyle(T.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                undoButton
-            }
-            .frame(minHeight: 40)
-            .padding(.top, 4)
         }
         .padding(.horizontal, 12)
         .padding(.top, 14)
@@ -270,28 +276,16 @@ struct WaqarWidgetEditorScreen: View {
     }
 
     private var undoButton: some View {
-        let can = model.history.canUndo
-        return Button { model.undo() } label: {
+        Button { withAnimation(ease) { model.undo() } } label: {
             HStack(spacing: 6) {
                 Image(systemName: rtl ? "arrow.uturn.right" : "arrow.uturn.left").font(.system(size: WaqarLook.text(14, .widgets), weight: .bold))
                 Text(tr("تراجع")).font(.system(size: WaqarLook.text(13, .widgets), weight: .bold))
             }
             .foregroundStyle(T.forest)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 38)
-            .background(T.undo, in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
-            .padding(4)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 4)
         }
-        .buttonStyle(WaqarPressStyle())
-        .opacity(can ? 1 : 0)
-        .offset(y: can || reduceMotion ? 0 : 4)
-        .allowsHitTesting(can)
-        .accessibilityHidden(!can)
         .accessibilityLabel(tr("تراجع"))
-        .accessibilityHint(tr("تراجعت عن آخر تغيير"))
         .accessibilityIdentifier("widgets.editor.undo")
-        .animation(ease, value: can)
     }
 
     // MARK: - Tabs
@@ -371,94 +365,111 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.bottom, 36)
     }
 
-    // MARK: - «اختر تصميمًا»
+    // MARK: - The list of looks
 
-    private var lookScale: CGFloat {
-        switch card.size {
-        case .small: return 0.6
-        case .medium: return 0.42
-        case .large: return 0.27
-        }
-    }
-
-    /// D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «تصميم وقار» first, then the person's own
-    /// and the ready ones, each this widget's real drawing. Every one at once while the controls are closed; over the
-    /// controls, one row to swipe.
+    /// D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار», then «اعتمد 3»): each look with this
+    /// widget's real drawing: «تصميم وقار» first, then the person's own and the ready ones. The chosen one has «تعديل»;
+    /// what is changed there is kept in «تصميمي».
     private var looks: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(tr("اختر تصميمًا"))
-                .font(.subheadline.weight(.bold))
-                .padding(.horizontal, 18)
-                .accessibilityAddTraits(.isHeader)
-            if model.showsControls && model.saved {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) { choices }.padding(.horizontal, 12)
-                }
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: card.size.points.width * lookScale + 26), spacing: 8)], spacing: 8) { choices }
-                    .padding(.horizontal, 12)
+        VStack(spacing: 8) {
+            choice(tr("تصميم وقار"), about: tr("التصميم الأصلي"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
+            if let mine = model.mine {
+                choice(tr("تصميمي"), about: tr("آخر تعديل أجريته"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) { model.choose(mine) }
+            }
+            ForEach(WaqarWidgetReady.allCases) { ready in
+                let record = ready.record(for: card)
+                choice(tr(ready.label), about: tr(ready.about), id: ready.rawValue, record: record, chosen: model.ready == ready) { model.choose(record) }
             }
         }
-        .padding(.top, 6)
-    }
-
-    @ViewBuilder private var choices: some View {
-        choice(tr("تصميم وقار"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
-        if let mine = model.mine {
-            choice(tr("تصميمي"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) {
-                model.choose(mine)
-                model.showsControls = true
-            }
-        }
-        ForEach(WaqarWidgetReady.allCases) { ready in
-            let record = ready.record(for: card)
-            choice(tr(ready.label), id: ready.rawValue, record: record, chosen: model.ready == ready) { model.choose(record) }
-        }
-    }
-
-    private func choice(_ title: String, id: String, record: WaqarWidgetStyleRecord?, chosen: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            WaqarWidgetsHaptics.tick()
-            withAnimation(ease) { action() }
-        } label: {
-            VStack(spacing: 6) {
-                WaqarWidgetPreview(card: card, record: record, entry: WaqarWidgetPreviewData.entry(at: Date()), scale: lookScale)
-                    .allowsHitTesting(false)
-                    .padding(7)
-                    .background(WaqarWidgetBackdrop())
-                    .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
-                Text(title)
-                    .font(.system(size: WaqarLook.text(13, .widgets), weight: .bold))
-                    .foregroundStyle(chosen ? T.onForest : T.ink)
-                    .lineLimit(1)
-            }
-            .padding(6)
-            .frame(maxWidth: .infinity)
-            .background(chosen ? T.forest : T.tile, in: RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous))
-        }
-        .buttonStyle(WaqarPressStyle(scale: 0.98))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : [.isButton])
-        .accessibilityIdentifier("widgets.editor.look.\(id)")
-    }
-
-    private var customizeButton: some View {
-        Button {
-            WaqarWidgetsHaptics.tick()
-            withAnimation(ease) { model.customize() }
-        } label: {
-            Text(tr("عدّلها بنفسك"))
-                .font(.system(size: WaqarLook.text(15, .widgets), weight: .semibold))
-                .foregroundStyle(T.forest)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(T.undo, in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
-        }
-        .buttonStyle(WaqarPressStyle(scale: 0.98))
         .padding(.horizontal, 12)
-        .padding(.top, 12)
+        .padding(.top, 4)
         .padding(.bottom, 28)
-        .accessibilityIdentifier("widgets.editor.customize")
+    }
+
+    private func choice(_ title: String, about: String, id: String, record: WaqarWidgetStyleRecord?, chosen: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous)
+        return HStack(spacing: 12) {
+            Button {
+                WaqarWidgetsHaptics.tick()
+                withAnimation(ease) { action() }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 25))
+                        .foregroundStyle(chosen ? T.forest : T.muted.opacity(0.5))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title).font(.callout.weight(.bold)).foregroundStyle(T.ink)
+                        Text(about).font(.footnote).foregroundStyle(T.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 63)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title + tr("، ") + about)
+            .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : [.isButton])
+            .accessibilityIdentifier("widgets.editor.look.\(id)")
+            if chosen {
+                Button {
+                    WaqarWidgetsHaptics.tick()
+                    withAnimation(ease) { model.editing = true }
+                } label: {
+                    Text(tr("تعديل"))
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(T.onForest)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .background(T.forest, in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
+                }
+                .buttonStyle(WaqarPressStyle())
+                .accessibilityIdentifier("widgets.editor.customize")
+            }
+            thumbnail(record)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(T.card, in: shape)
+        .overlay { if chosen { shape.strokeBorder(T.forest, lineWidth: 2) } }
+    }
+
+    /// The start of the widget at a size that can be read, rather than all of a wide one made tiny.
+    private func thumbnail(_ record: WaqarWidgetStyleRecord?) -> some View {
+        WaqarWidgetPreview(card: card, record: record, entry: WaqarWidgetPreviewData.entry(at: Date()), scale: card.size == .large ? 0.2 : 0.4)
+            .frame(width: card.size == .medium ? 98 : 63, height: 63, alignment: .topLeading)
+            .background(WaqarWidgetBackdrop())
+            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var editHeader: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(tr("تعديل التصميم")).font(.headline.weight(.bold)).foregroundStyle(T.ink).accessibilityAddTraits(.isHeader)
+                Text(tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».")).font(.caption).foregroundStyle(T.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Button {
+                WaqarWidgetsHaptics.tick()
+                withAnimation(ease) { model.editing = false }
+            } label: {
+                Text(tr("تم"))
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(T.onForest)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 46)
+                    .background(T.forest, in: RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
+            }
+            .buttonStyle(WaqarPressStyle())
+            .accessibilityIdentifier("widgets.editor.done")
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 12)
+        .padding(.top, 2)
     }
 
     private var cardTransition: AnyTransition {

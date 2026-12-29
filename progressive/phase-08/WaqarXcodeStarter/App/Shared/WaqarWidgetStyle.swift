@@ -505,6 +505,17 @@ enum WaqarWidgetReady: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The Arabic key of tr().
+    var about: String {
+        switch self {
+        case .sky: return "تتغيّر مع وقت الصلاة"
+        case .green: return "أخضر وقار"
+        case .ivory: return "فاتح وهادئ"
+        case .night: return "داكن"
+        case .sand: return "بلون الرمل"
+        }
+    }
+
     private var style: WaqarWidgetStyle {
         var style = WaqarWidgetStyle.base
         style.op = 100
@@ -576,6 +587,11 @@ enum WaqarWidgetStyles {
     static func mine(for card: WaqarWidgetCard, in defaults: UserDefaults?) -> WaqarWidgetStyleRecord? {
         load(from: defaults, key: mineKey)[card.storeKey]
             ?? record(for: card.storeKey, in: defaults).flatMap { WaqarWidgetReady.of($0, in: card) == nil ? $0.normalized(for: card) : nil }
+    }
+
+    /// «تراجع» puts «تصميمي» back too.
+    static func keepMine(_ record: WaqarWidgetStyleRecord?, for card: WaqarWidgetCard, in defaults: UserDefaults?) {
+        _ = set(record, for: card.storeKey, in: defaults, key: mineKey)
     }
 
     /// Forgets the look under `kind` (a card's `storeKey`): its widgets are drawn as they were before the page. True
@@ -651,6 +667,9 @@ struct WaqarWidgetStyleHistory {
         let record: WaqarWidgetStyleRecord
         let saved: Bool
     }
+
+    /// D269: «تصميمي» at each step, in the editor's own keeping: its steps are as many as these.
+    var mine: [WaqarWidgetStyleRecord?] = []
 
     static let depth = 50
     private(set) var steps: [WaqarWidgetStyleRecord] = []
