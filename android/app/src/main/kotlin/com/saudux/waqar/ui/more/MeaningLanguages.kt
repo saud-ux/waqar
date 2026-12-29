@@ -182,7 +182,9 @@ private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?
                     isReady -> tr("على الجوال")
                     else -> size
                 }
-                Text(listOfNotNull(detail, state, size.takeIf { isReady && item.bytes > 0 }).joinToString(" · "), style = Type.caption, color = Horizon.muted)
+                Text(listOfNotNull(detail, state, size.takeIf { isReady && item.bytes > 0 }).joinToString(" · "),
+                    // The app's own side, though the first word may be a Latin one.
+                    style = Type.caption.copy(textDirection = if (Words.language.isRtl) TextDirection.Rtl else TextDirection.Ltr), color = Horizon.muted)
                 edition?.let { Text(it, style = Type.caption.copy(fontFamily = WaqarFonts.wordsOf(item.language, it), textDirection = TextDirection.Content), color = Horizon.muted) }
                 if (progress != null) LinearProgressIndicator({ progress }, Modifier.fillMaxWidth().padding(top = 4.dp), color = Horizon.accent, trackColor = Horizon.track, drawStopIndicator = {})
                 if (update != null && progress == null) Text(tr("يتوفر إصدار أحدث") + " · " + tr("تحديث"),
