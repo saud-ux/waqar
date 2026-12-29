@@ -25,7 +25,9 @@ final class WaqarMadinahPrint {
 
     /// The pages for this size, made once while the size stays.
     static func of(width: CGFloat, height: CGFloat, book: WaqarMadinah1421 = .shared,
-                   fonts: WaqarPageFonts = .shared) -> WaqarMadinahPrint {
+                   fonts: WaqarPageFonts? = nil) -> WaqarMadinahPrint {
+        // Not a default value: those are made outside the main actor.
+        let fonts = fonts ?? WaqarPageFonts.shared
         if let print = kept, print.width == width, print.height == height, print.book === book, print.fonts === fonts {
             return print
         }
