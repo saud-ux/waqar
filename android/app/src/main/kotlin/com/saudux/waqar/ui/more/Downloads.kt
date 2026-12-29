@@ -70,7 +70,7 @@ internal fun DownloadBlock(kind: EncKind, id: String, action: String, ink: Downl
                     EncStore.Failure.DAMAGED -> Note(tr("الملف تالف. نزّله مرة أخرى."), ink)
                     EncStore.Failure.OTHER -> Note(tr("تعذّر التنزيل") + ". " + tr("تحقّق من الاتصال ثم أعد المحاولة."), ink)
                 }
-                Pill((if (failed) tr("إعادة المحاولة") else action) + " · " + tr("{} م.ب", item.megabytes), failed, ink) { store.download(kind, item, onReady) }
+                Pill((if (failed) tr("إعادة المحاولة") else action) + " · " + sizeText(item), failed, ink) { store.download(kind, item, onReady) }
             }
         }
     }
@@ -100,3 +100,6 @@ private fun Pill(text: String, again: Boolean, ink: DownloadInk, onClick: () -> 
         Text(text, Modifier.weight(1f, fill = false), style = Type.subheadline.bold(), color = ink.onAccent, textAlign = TextAlign.Center)
     }
 }
+
+/** «1.4 م.ب», kept in its own order inside a line of any direction. */
+internal fun sizeText(item: EncItem): String = "\u2068" + tr("{} م.ب", item.megabytes) + "\u2069"

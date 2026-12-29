@@ -113,7 +113,9 @@ class NewLanguagesTest : Shots() {
         // A name that shrinks to its room says it all the same.
         // A word cut in two at the end of a line.
         val broken = (0 until result.lineCount - 1).any { line -> result.getLineEnd(line).let { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() } }
-        text.takeIf { broken || (0 until result.lineCount).any(result::isLineEllipsized) || result.didOverflowHeight && result.lineCount >= result.layoutInput.maxLines && result.layoutInput.maxLines > 1 }
+        // Cut at its edge, or a line that is not shown at all.
+        val hidden = result.lineCount > 0 && (result.getLineEnd(result.lineCount - 1) < text.trimEnd().length || (0 until result.lineCount).any { result.getLineRight(it) - result.getLineLeft(it) > result.size.width + 2 })
+        text.takeIf { broken || hidden || (0 until result.lineCount).any(result::isLineEllipsized) || result.didOverflowHeight && result.lineCount >= result.layoutInput.maxLines && result.layoutInput.maxLines > 1 }
     }.distinct()
 
     private fun pages(code: String) {

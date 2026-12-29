@@ -1,5 +1,7 @@
 package com.saudux.waqar.ui.more
 
+import androidx.compose.ui.unit.sp
+import com.saudux.waqar.ui.WholeWords
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
@@ -90,7 +92,7 @@ internal fun <T> SegmentedChoice(label: String, options: List<Pair<T, String>>, 
                     .selectable(chosen, role = Role.RadioButton) { if (!chosen) onSelect(value) }
                     .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 6.dp),
                 Alignment.Center,
-            ) { Text(title, style = if (chosen) Type.footnote.semibold() else Type.footnote, color = Horizon.ink, textAlign = TextAlign.Center) }
+            ) { Text(title, style = if (chosen) Type.footnote.semibold() else Type.footnote, color = Horizon.ink, textAlign = TextAlign.Center, autoSize = WholeWords(9.sp, 13.sp)) }
         }
     }
 }

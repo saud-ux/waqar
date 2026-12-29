@@ -31,6 +31,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,12 +60,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
@@ -232,4 +238,21 @@ fun CountdownText(target: Instant, style: TextStyle, color: Color, modifier: Mod
 fun rememberAssetImage(path: String): ImageBitmap {
     val assets = LocalContext.current.assets
     return remember(path) { assets.open(path).use(BitmapFactory::decodeStream).asImageBitmap() }
+}
+
+/** D281: from [max] down to [min], the largest size at which no word is cut in two and nothing is left out: long words of German or Russian on a small card. */
+class WholeWords(private val min: TextUnit, private val max: TextUnit) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        var size = max.value
+        while (size > min.value) {
+            val shown = performLayout(constraints, text, size.sp)
+            val cut = (0 until shown.lineCount - 1).any { line -> shown.getLineEnd(line).let { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() } }
+            if (!cut && !shown.hasVisualOverflow && !shown.isLineEllipsized(shown.lineCount - 1)) return size.sp
+            size -= 0.5f
+        }
+        return min
+    }
+
+    override fun equals(other: Any?) = other is WholeWords && other.min == min && other.max == max
+    override fun hashCode() = 31 * min.hashCode() + max.hashCode()
 }

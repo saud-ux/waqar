@@ -183,8 +183,7 @@ private fun TafsirText(verse: Verse, choice: TafsirChoice, isTight: Boolean, mod
             if (span.last - span.first == 1) tr("الآيتان {}-{}", span.first, span.last) else tr("الآيات {}-{}", span.first, span.last),
             Modifier.fillMaxWidth().semantics { heading() }, style = Type.footnote.semibold(), color = colours.mark,
         )
-        // Room for a line while the file is read.
-        Text(words?.text ?: if (published == null) " " else tr("لا يوجد شرح لهذه الآية في هذا التفسير."), Modifier.fillMaxWidth(), style = Type.callout.own(words?.text.orEmpty()).copy(lineHeight = 1.75.em), color = colours.title)
+        Text(words?.text ?: if (published == null) tr("جارٍ فتح النص…") else tr("لا يوجد شرح لهذه الآية في هذا التفسير."), Modifier.fillMaxWidth(), style = Type.callout.own(words?.text.orEmpty()).copy(lineHeight = 1.75.em), color = colours.title)
         if (!words?.notes.isNullOrEmpty()) Text(words.notes, Modifier.fillMaxWidth(), style = Type.caption.own(words.text + words.notes), color = colours.muted)
         if (isTight) Text(credit, Modifier.fillMaxWidth(), style = Type.caption.own(credit), color = colours.muted)
     }

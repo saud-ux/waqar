@@ -1,5 +1,8 @@
 package com.saudux.waqar.ui.adhkar
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -122,7 +125,9 @@ fun AdhkarScreen() {
         Column(Modifier.fillMaxSize().background(Horizon.page).statusBarsPadding()) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                    Text(tr("الأذكار"), Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink, maxLines = 1)
+                    // A long word for it leaves room for the section beside it.
+                    Text(tr("الأذكار"), Modifier.widthIn(max = 132.dp).semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink, maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(18.sp, 34.sp, 1.sp))
                     Box(Modifier.weight(1f), Alignment.CenterEnd) { SectionPicker(section, state::select) }
                     TasbihButton()
                 }

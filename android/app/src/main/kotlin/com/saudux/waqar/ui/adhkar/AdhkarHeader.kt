@@ -1,5 +1,7 @@
 package com.saudux.waqar.ui.adhkar
 
+import com.saudux.waqar.ui.WholeWords
+import com.saudux.waqar.core.Words
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,7 +117,7 @@ internal fun SectionPicker(section: AdhkarSection, onSelect: (AdhkarSection) -> 
             Icon(section.symbol, null, Modifier.size(16.dp), tint = Color.White)
         }
         Text(section.title, Modifier.weight(1f, fill = false).clearAndSetSemantics {}, style = Type.subheadline.bold(), color = Horizon.ink,
-            maxLines = 1, autoSize = TextAutoSize.StepBased(11.sp, 15.sp, 0.5.sp))
+            maxLines = if (Words.isArabic) 1 else 2, autoSize = if (Words.isArabic) TextAutoSize.StepBased(11.sp, 15.sp, 0.5.sp) else WholeWords(9.sp, 15.sp))
         Icon(Icons.Rounded.KeyboardArrowDown, null, Modifier.size(16.dp), tint = Horizon.muted)
     }
     DropdownMenu(open, { open = false }, containerColor = Horizon.card, shape = corners(20.dp)) {

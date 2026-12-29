@@ -171,7 +171,7 @@ private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?
         ) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Text(title, style = Type.body.semibold().let { if (kind == EncKind.MEANINGS) it.copy(fontFamily = WaqarFonts.wordsOf(item.language, title), textDirection = TextDirection.Content) else it }, color = Horizon.ink)
-                val size = tr("{} م.ب", item.megabytes)
+                val size = sizeText(item)
                 val state = when {
                     progress != null -> tr("جارٍ التنزيل… {}", "${(progress * 100).toInt()}%")
                     store.hasFailed(kind, item.id) -> when (store.failure(kind, item.id)) {

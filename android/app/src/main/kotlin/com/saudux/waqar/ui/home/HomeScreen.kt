@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.home
 
+import com.saudux.waqar.ui.WholeWords
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -456,7 +457,7 @@ private fun ProgressCard(title: String, detail: String, modifier: Modifier, onTa
 ) {
     picture()
     Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
-        Text(title, style = text(14.0, FontWeight.Bold), color = HomeColors.ink, maxLines = 2)
+        Text(title, style = text(14.0, FontWeight.Bold), color = HomeColors.ink, maxLines = 2, autoSize = WholeWords(10.sp, 14.sp))
         Text(detail, style = text(11.0), color = HomeColors.muted, maxLines = 2)
     }
 }

@@ -246,7 +246,8 @@ private fun Sides(before: @Composable () -> Unit, middle: @Composable () -> Unit
 }
 
 @Composable
-private fun Count(words: String, ink: Color) = Text(words, style = text(10.5, FontWeight.SemiBold), color = ink, maxLines = 1, softWrap = false)
+private fun Count(words: String, ink: Color) = Text(words, style = text(10.5, FontWeight.SemiBold), color = ink, maxLines = 1, softWrap = false,
+    autoSize = TextAutoSize.StepBased(7.sp, 10.5.sp, 0.25.sp))
 
 @Composable
 private fun Dots(count: Int, isCurrent: Boolean) = Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
