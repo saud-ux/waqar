@@ -43,6 +43,6 @@
     <string name="widget_prayer_tidy_about">نماز بعدی و زمان مانده تا آن، و زیر آن بقیه اوقات به ترتیب، با رنگ‌های وقار.</string>
     <string name="widget_prayer_count">اوقات نماز: شمارش معکوس</string>
     <string name="widget_prayer_count_about">زمان مانده تا نماز بعدی با خط درشت، و اوقات شش‌گانه در دو ستون، با رنگ‌های وقار.</string>
-    <string name="widget_name_day">نام روز</string>
+    <string name="widget_name_day">نام الهی روز</string>
     <string name="widget_name_day_about">هر روز یکی از نام‌های نیکوی الله روی تصویرش، همراه با آیه آن.</string>
 </resources>

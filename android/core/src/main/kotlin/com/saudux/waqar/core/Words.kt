@@ -37,6 +37,9 @@ class Language(val code: String, val ownName: String, private val arabicName: St
         /** The same for Noto Kufi Arabic, which has no Latin letters with marks. */
         private val inKufi = setOf("ar", "en", "ur", "fa", "id")
         fun fitsPlex(code: String): Boolean = code in inPlex
+        /** Every letter of [text] is in Plex: Arabic's, and Latin ones but for some marks, such as «ā» and «ğ». */
+        fun plexHas(text: String): Boolean = text.all { c -> !c.isLetter() || c < '\u0100' || c in '\u0620'..'\u06FF' || c in '\u0750'..'\u077F' || c in '\uFB50'..'\uFEFC' || c in PLEX_MORE }
+        private const val PLEX_MORE = "ĐıĲĳĵŀŁłŒœŠšŸŽžƒ"
         fun fitsKufi(code: String): Boolean = code in inKufi
 
         /** D243: the panel's languages whose file is on the phone, in the panel's order; the app sets it. */

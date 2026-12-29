@@ -12,6 +12,7 @@ import com.saudux.waqar.core.EncItem
 import com.saudux.waqar.core.EncKind
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -23,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -44,6 +46,7 @@ class EncStore(private val context: Context) {
     /** Tests put their own server here, or false for none. */
     internal var base = Enc.BASE
     internal var allowsNetwork = true
+    internal var freeSpace: (File) -> Long = File::getUsableSpace
     internal var connect: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
 
     /** The list of everything there is, as last received; null until one came. */
@@ -55,7 +58,8 @@ class EncStore(private val context: Context) {
     private val kept = mutableStateMapOf<String, EncItem>()
     /** The part received so far, 0 to 1. */
     private val running = mutableStateMapOf<String, Float>()
-    private val failed = mutableStateMapOf<String, Boolean>()
+    enum class Failure { NO_SPACE, OTHER }
+    private val failed = mutableStateMapOf<String, Failure>()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val jobs = HashMap<String, Job>()
@@ -68,6 +72,10 @@ class EncStore(private val context: Context) {
     private fun file(item: EncItem) = File(folder, item.file.removeSuffix(".gz"))
     private fun key(kind: EncKind, id: String) = "${kind.id}/$id"
 
+    /** Languages whose meanings were offered once. Kept beside the files and not with the settings, so a new phone asks again. */
+    private val askedFile get() = File(folder, "asked.txt")
+    var asked by mutableStateOf(emptySet<String>()); private set
+
     init { load() }
 
     /** The small list of what is on the phone; the texts themselves are read later, off the main thread. */
@@ -75,6 +83,7 @@ class EncStore(private val context: Context) {
         kept.clear()
         val list = runCatching { listFile.takeIf { it.isFile }?.readText()?.let(EncIndex::parse) }.getOrNull()
         for (kind in EncKind.entries) list?.items(kind).orEmpty().filter { file(it).isFile }.forEach { kept[key(kind, it.id)] = it }
+        asked = runCatching { askedFile.takeIf { it.isFile }?.readText()?.split(',')?.toSet() }.getOrNull().orEmpty()
         index = runCatching { indexFile.takeIf { it.isFile }?.readText()?.let(EncIndex::parse) }.getOrNull()
     }
 
@@ -87,7 +96,8 @@ class EncStore(private val context: Context) {
         index?.item(kind, id)?.takeIf { version != null && Enc.isNewer(it.version, version) }
 
     fun progress(kind: EncKind, id: String): Float? = running[key(kind, id)]
-    fun hasFailed(kind: EncKind, id: String): Boolean = failed[key(kind, id)] == true
+    fun hasFailed(kind: EncKind, id: String): Boolean = key(kind, id) in failed
+    fun failure(kind: EncKind, id: String): Failure? = failed[key(kind, id)]
 
     /** The text of a file on the phone; not for the main thread. */
     fun text(kind: EncKind, id: String): String? = installed(kind, id)?.let { runCatching { file(it).readText() }.getOrNull() }
@@ -99,9 +109,10 @@ class EncStore(private val context: Context) {
         try {
             val data = receive(Enc.INDEX, MAX_INDEX, null) {}
             val new = EncIndex.parse(data.decodeToString()) ?: throw IOException("not the list")
-            withContext(Dispatchers.IO) { write(indexFile, data) }
             index = new
             indexFailed = false
+            // On a full phone it is only asked for again.
+            withContext(Dispatchers.IO) { runCatching { write(indexFile, data) } }
         } catch (_: IOException) {
             indexFailed = index == null
         } finally {
@@ -117,17 +128,41 @@ class EncStore(private val context: Context) {
         running[key] = 0f
         val job = scope.launch {
             try {
-                val data = receive(item.file, item.bytes, item.bytes) { part -> scope.launch { if (key in running) running[key] = part } }
-                keep(kind, item, data)
+                try {
+                    fetch(kind, item)
+                } catch (e: IOException) {
+                    coroutineContext.ensureActive()
+                    if (e is NoSpace) throw e
+                    // The file may have given way to a newer edition since the list came.
+                    refresh(force = true)
+                    fetch(kind, index?.item(kind, item.id)?.takeIf { it.file != item.file || it.sha256 != item.sha256 } ?: throw e)
+                }
+                failed.remove(key)
                 onReady()
-            } catch (_: IOException) {
-                failed[key] = true
+            } catch (e: IOException) {
+                // A connection closed by «إلغاء» fails too, and says nothing.
+                if (coroutineContext.job.isActive && jobs[key] === coroutineContext.job) failed[key] = if (e is NoSpace) Failure.NO_SPACE else Failure.OTHER
             } finally {
                 if (jobs[key] === coroutineContext.job) { jobs.remove(key); running.remove(key) }
             }
         }
         if (job.isActive) jobs[key] = job
         return job
+    }
+
+    private suspend fun fetch(kind: EncKind, item: EncItem) {
+        val key = key(kind, item.id)
+        val job = currentCoroutineContext().job
+        keep(kind, item, receive(item.file, item.bytes, item.bytes) { part -> scope.launch { if (jobs[key] === job) running[key] = part } })
+    }
+
+    /** A kept file that can no longer be read is as good as none: it is offered again. */
+    fun forgetBroken(kind: EncKind, id: String) { scope.launch { delete(kind, id) } }
+
+    fun markAsked(language: String) {
+        asked = asked + language
+        val all = asked.joinToString(",").toByteArray()
+        scope.launch { withContext(Dispatchers.IO) { runCatching { write(askedFile, all) } } }
     }
 
     fun cancel(kind: EncKind, id: String) {
@@ -141,7 +176,8 @@ class EncStore(private val context: Context) {
         val item = kept.remove(key(kind, id))
         return scope.launch {
             keeping.withLock {
-                withContext(Dispatchers.IO) { writeList(); item?.let { file(it).delete() } }
+                // The file first: on a full phone that is what makes room, and a listed file that is gone is not counted.
+                withContext(Dispatchers.IO) { item?.let { file(it).delete() }; runCatching { writeList() } }
             }
         }
     }
@@ -167,11 +203,15 @@ class EncStore(private val context: Context) {
         AtomicFile(listFile).run { val out = startWrite(); try { out.write(list.toString().toByteArray()); finishWrite(out) } catch (e: IOException) { failWrite(out); throw e } }
     }
 
+    private class NoSpace : IOException("no space")
+
     private fun write(file: File, data: ByteArray) {
         file.parentFile?.mkdirs()
+        if (freeSpace(folder.parentFile ?: folder) < data.size + SPARE) throw NoSpace()
         val part = File(file.path + ".part")
         try {
-            part.writeBytes(data)
+            // On the disk itself before it takes its name, so a phone that goes off now keeps the old one.
+            FileOutputStream(part).use { it.write(data); it.fd.sync() }
             Files.move(part.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
         } finally {
             part.delete()
@@ -221,6 +261,8 @@ class EncStore(private val context: Context) {
     }
 
     private companion object {
+        /** Left for everything else on the phone. */
+        const val SPARE = 1_000_000L
         const val HALF_DAY = 12 * 60 * 60 * 1000L
         const val MAX_INDEX = 2L * 1024 * 1024
         val json = Json { encodeDefaults = true }

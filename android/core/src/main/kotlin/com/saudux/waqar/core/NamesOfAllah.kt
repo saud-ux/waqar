@@ -49,18 +49,28 @@ data class NameOfAllah(
     /** D281: the site [meaning] is published on and its page. With a source, the meaning is the whole published explanation. */
     val source: String? = null,
     val url: String? = null,
+    /** The names that the source explains together with this one, in the same words. */
+    val meaningSharedWith: List<String> = emptyList(),
     val hidden: Boolean = false,
 ) {
     /** A few words that fit under the name; a whole published explanation has its own card ([explanation]). */
     val shortMeaning: String? get() = meaning?.takeIf { source == null }
     /** With who related it, as they stand on the card. */
-    val hadithFitsCard: Boolean get() = (hadith?.length ?: 0) + (hadithSource?.length ?: 0) <= 640
+    val hadithFitsCard: Boolean get() = (hadith?.length ?: 0) + (hadithSource?.length ?: 0) <= 1000
     val explanation: String? get() = meaning?.takeIf { source != null }
 
     /** The shortest of its verses, given [length] of each: what a small place such as a widget has room for. */
     fun shortestVerse(length: (NameVerse) -> Int?): NameVerse? = verses.filter { length(it) != null }.minByOrNull { length(it)!! }
 
     val tintRgb: Long get() = tint.removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16) ?: 0x0D1A15
+}
+
+/** A book, as it is cited. */
+@Serializable
+data class NamesListSource(val title: String, val author: String = "", val publisher: String = "", val edition: String = "", val pages: String = "", val url: String? = null) {
+    /** «القواعد المثلى … · محمد بن صالح العثيمين · الجامعة الإسلامية، المدينة المنورة · الطبعة الثالثة، 1421هـ · ص 15-16» */
+    val text: String get() = listOf(title, author, publisher, edition, if (pages.isBlank()) "" else "ص $pages").filter { it.isNotBlank() }.joinToString(" · ")
+    val page: String? get() = url?.takeIf { it.startsWith("https://") }
 }
 
 /** What a name's share card says under the name. */
@@ -97,9 +107,8 @@ data class NamesOfAllah(
     val names: List<NameOfAllah>,
     /** The list's own title, over «الكل». */
     val title: String = "أسماء الله الحسنى",
-    /** D281: where the list and its explanations are published. */
-    val source: String? = null,
-    val url: String? = null,
+    /** D281: the book the list itself is from. */
+    val listSource: NamesListSource? = null,
 ) {
     /** D281: al-Muyassar is the King Fahd Complex's. */
     val tafsirCredit: String get() = if (tafsirName == "التفسير الميسر") Tafsir.MOYASSAR_CREDIT else tafsirName

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.AdhkarMeanings
+import com.saudux.waqar.core.AdhkarSection
 import com.saudux.waqar.core.DhikrMeaning
 import com.saudux.waqar.core.EncCredit
 import com.saudux.waqar.core.QuranMeanings
@@ -44,9 +45,9 @@ internal data class ShownMeaning(val text: String, val credit: EncCredit, val la
 /** D281: the meanings of the adhkar in the language on screen, once they are on the phone. Null in Arabic. */
 internal class DhikrMeanings(private val adhkar: AdhkarMeanings, private val quran: QuranMeanings?) {
     /** Null when nobody published one: then nothing is shown. A passage of the Quran has the chosen translation of it. */
-    fun of(id: String): ShownMeaning? = when (val found = adhkar.meaning(id)) {
+    fun of(id: String, section: AdhkarSection): ShownMeaning? = when (val found = adhkar.meaning(id)) {
         null -> null
-        is DhikrMeaning.Published -> ShownMeaning(found.text, found.credit, adhkar.language, adhkar.isRtl)
+        is DhikrMeaning.Published -> ShownMeaning((listOf(found.text) + if (section == AdhkarSection.EVENING) found.evening else emptyList()).joinToString("\n"), found.credit, adhkar.language, adhkar.isRtl)
         is DhikrMeaning.Quran -> quran?.let { all ->
             val verses = found.verses.map { all.meaning(it)?.text ?: return null }
             ShownMeaning(verses.joinToString(" "), EncCredit(all.credit, all.url), all.language, all.isRtl)
@@ -80,14 +81,14 @@ internal fun MeaningSwitch() {
 @Composable
 internal fun MeaningOfDhikr(meaning: ShownMeaning, scale: Float) = Column(Modifier.fillMaxWidth().padding(top = 2.dp).testTag("dhikr.meaning"), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
     val browser = LocalUriHandler.current
-    fun TextStyle.own(size: Float) = copy(
-        fontFamily = WaqarFonts.wordsOf(meaning.language), textDirection = if (meaning.isRtl) TextDirection.Rtl else TextDirection.Ltr, textAlign = TextAlign.Center,
+    fun TextStyle.own(size: Float, text: String) = copy(
+        fontFamily = WaqarFonts.wordsOf(meaning.language, text), textDirection = if (meaning.isRtl) TextDirection.Rtl else TextDirection.Ltr, textAlign = TextAlign.Center,
         fontSize = fontSize * size, lineHeight = fontSize * size * 1.5f,
     )
     val url = meaning.credit.url
     // It grows with the enlarged dhikr, and never goes under its own small size.
     val size = scale.coerceIn(1f, 1.6f)
-    Text(meaning.text, style = Type.subheadline.own(size), color = Horizon.muted)
+    Text(meaning.text, style = Type.subheadline.own(size, meaning.text), color = Horizon.muted)
     Text(meaning.credit.text, if (url == null) Modifier else Modifier.clickable(role = Role.Button) { runCatching { browser.openUri(url) } }.padding(vertical = 4.dp),
-        style = Type.caption2.own(1f), color = Horizon.muted)
+        style = Type.caption2.own(1f, meaning.credit.text), color = Horizon.muted)
 }

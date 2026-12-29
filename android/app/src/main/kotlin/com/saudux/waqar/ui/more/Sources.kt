@@ -282,12 +282,13 @@ private fun rememberCredits(source: Source): List<EncCredit> {
     val credits by produceState(emptyList<EncCredit>(), source, installed, names) {
         value = withContext(Dispatchers.IO) {
             when (source) {
-                Source.MEANINGS -> app.enc.installed(EncKind.MEANINGS).mapNotNull { item -> texts.meanings(item.id)?.let { EncCredit(it.credit, it.url) } }
+                Source.MEANINGS -> app.enc.installed(EncKind.MEANINGS).map { EncCredit(Enc.credit(it.title.ifBlank { it.publisher }, it.version, it.source), it.url.takeIf { url -> url.startsWith("https://") }) }
                 Source.TAFSIR -> Tafsir.entries.filter { texts.isReady(EncKind.TAFSIRS, it.key) }.map { tafsir ->
                     EncCredit(listOfNotNull(tafsir.credit, texts.version(EncKind.TAFSIRS, tafsir.key)?.let { "v$it" }).joinToString(" · "), null)
                 }
                 Source.ADHKAR_MEANINGS -> app.enc.installed(EncKind.ADHKAR).flatMap { texts.adhkar(it.id)?.books.orEmpty() }
-                Source.NAMES -> listOfNotNull(names?.source?.let { EncCredit(Enc.credit("", "", it), names.url) }) +
+                Source.NAMES -> listOfNotNull(names?.listSource?.let { EncCredit(tr("مصدر الأسماء") + ": " + it.text, it.page) }) +
+                    names?.names.orEmpty().mapNotNull { it.source }.distinct().map { EncCredit(Enc.credit("", "", it), "https://${it.lowercase()}/") } +
                     app.enc.installed(EncKind.NAMES).map { EncCredit(Enc.credit(it.title, it.version, it.source), it.url.takeIf { url -> url.startsWith("https://") }) }
                 else -> emptyList()
             }.distinct()

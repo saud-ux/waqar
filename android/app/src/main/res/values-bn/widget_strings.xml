@@ -43,6 +43,6 @@
     <string name="widget_prayer_tidy_about">পরবর্তী সালাত ও বাকি সময়, নিচে সাজানো বাকি সময়সূচি, WAQAR-এর রঙে।</string>
     <string name="widget_prayer_count">সালাতের সময়: কাউন্টডাউন</string>
     <string name="widget_prayer_count_about">পরবর্তী সালাতের বাকি সময় বড় অক্ষরে, আর দুই কলামে ছয়টি সময়, WAQAR-এর রঙে।</string>
-    <string name="widget_name_day">আজকের নাম</string>
+    <string name="widget_name_day">আজকের আসমাউল হুসনা</string>
     <string name="widget_name_day_about">প্রতিদিন আল্লাহর সুন্দর নামসমূহের একটি, ছবির ওপর, সঙ্গে তার আয়াত।</string>
 </resources>

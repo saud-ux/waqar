@@ -82,6 +82,8 @@ internal class StyledDrawing(
 
     // «الخط»: «وقار» is Kufi headings over Plex, «بسيط» the phone's own face, «كوفي» Kufi throughout.
     private val headFace: Typeface by lazy { if (s.font == "plex") Typeface.DEFAULT_BOLD else fonts.kufi }
+    /** Adhkar and duas are Arabic in every language. */
+    private val arabicHead: Typeface by lazy { if (s.font == "plex") Typeface.DEFAULT_BOLD else fonts.kufiFile }
     private val bodyFace: Typeface by lazy { when (s.font) { "kufi" -> fonts.kufi; "plex" -> Typeface.DEFAULT; else -> fonts.plex } }
 
     private fun color(hex: String, alpha: Float = 1f) = rgb(hex.removePrefix("#").toIntOrNull(16) ?: 0, alpha)
@@ -890,7 +892,7 @@ internal class StyledDrawing(
             val counts = on("count") || on("arrows")
             if (on("text")) {
                 val box = RectF(left + 4, top + 4, right - 4, if (counts) y - r - 10 else bottom)
-                p.fitted(dhikr.text, box, 24f * k, ink, face = headFace, glow = glow)
+                p.fitted(dhikr.text, box, 24f * k, ink, face = arabicHead, glow = glow)
                 p.part("text", box)
             }
             if (on("count")) countDisc(p.w / 2, y, r, counted, dhikr.count, 34f, 11f)
@@ -912,7 +914,7 @@ internal class StyledDrawing(
             if (on("count")) countDisc(x, y, r, counted, dhikr.count, 26f, 10f)
             if (on("text")) {
                 val box = RectF(if (on("count")) x + r + 12 else left, top, right, bottom)
-                p.fitted(dhikr.text, box, 19f * k, ink, align = Align.RIGHT, face = headFace, glow = glow)
+                p.fitted(dhikr.text, box, 19f * k, ink, align = Align.RIGHT, face = arabicHead, glow = glow)
                 p.part("text", box)
             }
         }
@@ -1123,7 +1125,7 @@ internal class StyledDrawing(
             floor = chip.top - 4
         }
         val weekday = day.weekday.takeIf { on("weekday") }
-        val gregorian = digits("${date.dayOfMonth} ${day.gregorianMonth}").takeIf { on("greg") }
+        val gregorian = digits(day.gregorianDayMonth).takeIf { on("greg") }
         val lower = if (weekday != null || gregorian != null) high(11f) else 0f
         var y = (top + floor - (if (on("day")) high(44f) else 0f) - lower) / 2
         if (on("day")) {
@@ -1192,7 +1194,7 @@ internal class StyledDrawing(
         val box = RectF(left, top, right, floor)
         if (shown != null) {
             val words = listOfNotNull(shown.number, shown.title, shown.body).filter { it.isNotBlank() }.joinToString("\n")
-            if (words.isNotEmpty()) p.fitted(words, box, (if (wide) 17f else 15f) * k, ink, align = Align.RIGHT, face = headFace, glow = glow)
+            if (words.isNotEmpty()) p.fitted(words, box, (if (wide) 17f else 15f) * k, ink, align = Align.RIGHT, face = arabicHead, glow = glow)
             p.say(words)
         } else snapshot?.dailyText(now)?.let {
             p.sacred(it.verse, box, (if (wide) 20f else 17f) * k, ink, glow)

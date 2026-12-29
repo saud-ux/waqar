@@ -54,6 +54,7 @@ import com.saudux.waqar.core.EncKind
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.EncStore
 import com.saudux.waqar.data.PublishedTexts
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalRouter
@@ -98,6 +99,8 @@ fun MeaningLanguagesScreen() {
         listOf(item.native, item.english, item.title, item.language, Language.OWN.firstOrNull { it.code == item.language }?.title.orEmpty()).any { wanted in it.lowercase() }
     }
     val chosen = app.prefs.quranMeaning
+    // The last one touched: a download that ends later does not take the place of another choice.
+    var touched by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().background(Horizon.page).imePadding()) {
         WaqarTopBar(tr("لغة معاني القرآن"))
@@ -109,14 +112,14 @@ fun MeaningLanguagesScreen() {
                 }
                 if (own.isNotEmpty() && Words.language != Language.ARABIC) {
                     item { ListTitle(tr("المعاني بلغة التطبيق")) }
-                    items(own, key = { it.first.id }) { (kind, title, item) -> TextRow(kind, item, title, item.shownName.takeIf { item.language != Words.language.code }, null, isChosen = null, onChoose = {}) }
+                    items(own, key = { it.first.id }) { (kind, title, item) -> TextRow(kind, item, title, item.shownName.takeIf { item.language != Words.language.code }, null, isChosen = null) }
                     item { ListTitle(tr("معاني القرآن")) }
                 }
-                item { ChoiceRow(tr("مثل لغة التطبيق"), texts.defaultMeaning(Words.language)?.let { id -> all.firstOrNull { it.id == id }?.shownName } ?: tr("بدون ترجمة"), chosen.value.isEmpty()) { chosen.value = "" } }
-                item { ChoiceRow(tr("بدون ترجمة"), null, chosen.value == PublishedTexts.NONE) { chosen.value = PublishedTexts.NONE } }
+                item { ChoiceRow(tr("مثل لغة التطبيق"), texts.defaultMeaning(Words.language)?.let { id -> all.firstOrNull { it.id == id }?.shownName } ?: tr("بدون ترجمة"), chosen.value.isEmpty()) { touched = ""; chosen.value = "" } }
+                item { ChoiceRow(tr("بدون ترجمة"), null, chosen.value == PublishedTexts.NONE) { touched = ""; chosen.value = PublishedTexts.NONE } }
             }
             items(found, key = { it.id }) { item ->
-                TextRow(EncKind.MEANINGS, item, item.shownName, item.english.takeIf { it != item.shownName }, item.title.takeIf { item.language in several && it.isNotBlank() }, chosen.value == item.id) { chosen.value = item.id }
+                TextRow(EncKind.MEANINGS, item, item.shownName, item.english.takeIf { it != item.shownName }, item.title.takeIf { item.language in several && it.isNotBlank() }, chosen.value == item.id, { touched = item.id }) { if (touched == item.id) chosen.value = item.id }
             }
             if (found.isEmpty()) item { Text(tr("لا توجد لغة بهذا البحث"), Modifier.fillMaxWidth().padding(vertical = 36.dp), style = Type.body, color = Horizon.muted, textAlign = TextAlign.Center) }
             if (store.index == null) item {
@@ -151,7 +154,7 @@ private fun ChoiceRow(title: String, detail: String?, isChosen: Boolean, onChoos
 
 /** One file: its names and size, whether it is on the phone, and what can be done with it now. [isChosen] is null where there is nothing to choose. */
 @Composable
-private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?, edition: String?, isChosen: Boolean?, onChoose: () -> Unit) {
+private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?, edition: String?, isChosen: Boolean?, onTouch: () -> Unit = {}, onChoose: () -> Unit = {}) {
     val app = LocalContext.current.waqar
     val store = app.enc
     val isReady = app.texts.isReady(kind, item.id)
@@ -159,7 +162,7 @@ private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?
     val progress = store.progress(kind, item.id)
     val update = store.update(kind, item.id, app.texts.version(kind, item.id))
     var asksToDelete by remember { mutableStateOf(false) }
-    val tap = { if (isReady) onChoose() else if (progress == null) store.index?.item(kind, item.id)?.let { store.download(kind, it, onChoose) } }
+    val tap = { onTouch(); if (isReady) onChoose() else if (progress == null) store.index?.item(kind, item.id)?.let { store.download(kind, it, onChoose) } }
     Column {
         Row(
             Modifier.fillMaxWidth().then(if (isChosen != null) Modifier.selectable(isChosen, role = Role.RadioButton) { tap() } else Modifier.clickable(enabled = !isReady, role = Role.Button) { tap() })
@@ -167,16 +170,16 @@ private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?
             Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-                Text(title, style = Type.body.semibold().let { if (kind == EncKind.MEANINGS) it.copy(fontFamily = WaqarFonts.wordsOf(item.language), textDirection = TextDirection.Content) else it }, color = Horizon.ink)
+                Text(title, style = Type.body.semibold().let { if (kind == EncKind.MEANINGS) it.copy(fontFamily = WaqarFonts.wordsOf(item.language, title), textDirection = TextDirection.Content) else it }, color = Horizon.ink)
                 val size = tr("{} م.ب", item.megabytes)
                 val state = when {
                     progress != null -> tr("جارٍ التنزيل… {}", "${(progress * 100).toInt()}%")
-                    store.hasFailed(kind, item.id) -> tr("تعذّر التنزيل")
+                    store.hasFailed(kind, item.id) -> if (store.failure(kind, item.id) == EncStore.Failure.NO_SPACE) tr("لا توجد مساحة كافية على الجوال.") else tr("تعذّر التنزيل")
                     isReady -> tr("على الجوال")
                     else -> size
                 }
                 Text(listOfNotNull(detail, state, size.takeIf { isReady && item.bytes > 0 }).joinToString(" · "), style = Type.caption, color = Horizon.muted)
-                edition?.let { Text(it, style = Type.caption.copy(fontFamily = WaqarFonts.wordsOf(item.language), textDirection = TextDirection.Content), color = Horizon.muted) }
+                edition?.let { Text(it, style = Type.caption.copy(fontFamily = WaqarFonts.wordsOf(item.language, it), textDirection = TextDirection.Content), color = Horizon.muted) }
                 if (progress != null) LinearProgressIndicator({ progress }, Modifier.fillMaxWidth().padding(top = 4.dp), color = Horizon.accent, trackColor = Horizon.track, drawStopIndicator = {})
                 if (update != null && progress == null) Text(tr("يتوفر إصدار أحدث") + " · " + tr("تحديث"),
                     Modifier.clip(corners(10.dp)).clickable(role = Role.Button) { store.download(kind, update) }.heightIn(min = 40.dp).padding(vertical = 9.dp), style = Type.footnote.semibold(), color = Horizon.accent)
@@ -212,7 +215,7 @@ internal fun MeaningLanguageRow() {
     ) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(tr("لغة معاني القرآن"), style = Type.subheadline.semibold(), color = Horizon.ink)
-            Text(name, style = Type.caption.copy(fontFamily = WaqarFonts.wordsOf(app.enc.index?.item(EncKind.MEANINGS, id.orEmpty())?.language ?: Words.language.code)), color = Horizon.muted)
+            Text(name, style = Type.caption.copy(fontFamily = WaqarFonts.wordsOf(if (id == null) Words.language.code else app.enc.index?.item(EncKind.MEANINGS, id)?.language ?: "en", name)), color = Horizon.muted)
         }
         Chevron()
     }
@@ -226,12 +229,11 @@ internal fun MeaningLanguageRow() {
 internal fun MeaningsQuestion() {
     val app = LocalContext.current.waqar
     val language = app.languages.current
-    val asked = app.prefs.meaningsAsked
-    if (language == Language.ARABIC || language.code in asked.value.split(',')) return
+    if (language == Language.ARABIC || language.code in app.enc.asked) return
     LaunchedEffect(language) { app.enc.refresh() }
-    val files = app.texts.missing(language)
+    val files = app.texts.missing()
     if (files.isEmpty()) return
-    fun done() { asked.value = (asked.value.split(',').filter { it.isNotEmpty() } + language.code).joinToString(",") }
+    fun done() = app.enc.markAsked(language.code)
     val what = files.joinToString(tr("، ")) { (kind, _) ->
         when (kind) { EncKind.ADHKAR -> tr("معاني الأذكار"); EncKind.NAMES -> tr("معاني أسماء الله الحسنى"); else -> tr("معاني القرآن") }
     }

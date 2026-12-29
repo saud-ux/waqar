@@ -175,9 +175,9 @@ object WaqarFonts {
      * D281: interface text in the language on screen: Plex, or the phone's own face when Plex lacks some of its letters
      * (Turkish, Russian, Hindi, Bengali), so that no word is written in two faces.
      */
-    val words: FontFamily get() = wordsOf(Words.language.code)
-    /** The same for a text in the language [code], such as a meaning of the Quran. */
-    fun wordsOf(code: String): FontFamily = if (Language.fitsPlex(code)) plex else FontFamily.Default
+    val words: FontFamily get() = wordsOf(Words.language.code, "")
+    /** The same for a [text] in the language [code], such as a meaning of the Quran: one face for all of it. */
+    fun wordsOf(code: String, text: String): FontFamily = if (Language.fitsPlex(code) && Language.plexHas(text)) plex else FontFamily.Default
     /** Headings in Kufi, in the languages it can write. */
     val headings: FontFamily get() = if (Language.fitsKufi(Words.language.code)) kufi else words
     /** Arabic text and the languages Plex can write. */

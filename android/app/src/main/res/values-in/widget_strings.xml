@@ -43,6 +43,6 @@
     <string name="widget_prayer_tidy_about">Salat berikutnya dan sisa waktunya, dengan jadwal lain tersusun di bawahnya, dalam gaya WAQAR.</string>
     <string name="widget_prayer_count">Waktu salat: hitung mundur</string>
     <string name="widget_prayer_count_about">Sisa waktu ke salat berikutnya dengan angka besar, dan enam waktu dalam dua kolom, dalam gaya WAQAR.</string>
-    <string name="widget_name_day">Nama hari ini</string>
+    <string name="widget_name_day">Asmaul Husna hari ini</string>
     <string name="widget_name_day_about">Satu dari Asmaul Husna setiap hari di atas fotonya, beserta ayatnya.</string>
 </resources>

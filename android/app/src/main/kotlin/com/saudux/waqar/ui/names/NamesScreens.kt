@@ -5,6 +5,7 @@ import com.saudux.waqar.core.Language
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.saudux.waqar.ui.WaqarFonts
+import com.saudux.waqar.core.NamesListSource
 import com.saudux.waqar.core.NamesMeanings
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.platform.LocalUriHandler
@@ -176,9 +177,8 @@ internal fun NameTile(name: NameOfAllah, modifier: Modifier) {
         if (photo != null) Image(photo.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(hex(0x081410).copy(alpha = 0.22f), hex(0x081410).copy(alpha = 0.64f)))))
         Text(tr("اسم اليوم"), Modifier.align(Alignment.TopStart).padding(14.dp), style = text(13.0, FontWeight.SemiBold), color = cream)
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp).padding(top = if (name.shortMeaning == null) 0.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(name.name, style = nameStyle(44), color = cream, maxLines = 1, autoSize = shrinking(44))
-            name.shortMeaning?.takeIf { shows(Part.MEANING) }?.let { Text(it, style = text(12.0, FontWeight.SemiBold).copy(lineHeight = 1.5.em, lineBreak = LineBreak.Heading).arabic(TextAlign.Center), color = cream) }
         }
     }
 }
@@ -224,7 +224,7 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
                     Text(name.name, Modifier.padding(top = 20.dp).semantics { heading() }, style = nameStyle(72), color = cream, maxLines = 1,
                         autoSize = shrinking(72))
                     // D281: the name as it is published in the language on screen.
-                    translated?.of(name.id)?.name?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.padding(top = 4.dp), style = Type.headline.of(translated), color = cream, textAlign = TextAlign.Center) }
+                    translated?.of(name.id)?.name?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.padding(top = 4.dp), style = Type.headline.of(translated, it), color = cream, textAlign = TextAlign.Center) }
                     name.shortMeaning?.takeIf { shows(Part.MEANING) }?.let {
                         Text(it, Modifier.padding(top = 4.dp), style = Type.headline.copy(lineHeight = 27.sp).sized.arabic(TextAlign.Center), color = cream)
                         Text(meaningSource(names, name), Modifier.padding(top = 6.dp), style = Type.footnote, color = cream, textAlign = TextAlign.Center)
@@ -359,8 +359,8 @@ internal fun rememberNamesMeanings(): NamesMeanings? {
     return read?.takeIf { it.language == item?.language }
 }
 
-private fun TextStyle.of(meanings: NamesMeanings) =
-    copy(fontFamily = WaqarFonts.wordsOf(meanings.language), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
+private fun TextStyle.of(meanings: NamesMeanings, text: String) =
+    copy(fontFamily = WaqarFonts.wordsOf(meanings.language, text), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
 
 /** The published explanation of the name, in the language on screen when there is one, else in Arabic; its source and its page under it. */
 @Composable
@@ -369,9 +369,11 @@ private fun Explanation(name: NameOfAllah, translated: NamesMeanings?) {
     val own = translated?.of(name.id)?.takeIf { it.meaning.isNotBlank() }
     val text = own?.meaning ?: name.explanation ?: return
     val (source, url) = if (own != null) listOfNotNull(own.credit.text, "English".takeIf { translated.language == "en" && Words.language != Language.ENGLISH }).joinToString(" · ") to own.credit.url else "المصدر: ${name.source}" to name.url
-    fun TextStyle.side() = if (own != null) of(translated).copy(textAlign = if (translated.isRtl) TextAlign.Right else TextAlign.Left) else arabic()
+    fun TextStyle.side() = if (own != null) of(translated, text).copy(textAlign = if (translated.isRtl) TextAlign.Right else TextAlign.Left) else arabic()
+    val shared = if (own != null) own.sharedWith.ifEmpty { name.meaningSharedWith } else name.meaningSharedWith
     Glass(Modifier.testTag("names.explanation")) {
         Text(tr("المعنى"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
+        if (shared.isNotEmpty()) Text(tr("الشرح مشترك مع: {}", shared.joinToString(tr("، "))), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.caption, color = soft)
         Text(text, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.side(), color = cream)
         Text(source, (if (url == null) Modifier else Modifier.clickable(role = Role.Button) { runCatching { browser.openUri(url) } }).fillMaxWidth().padding(vertical = 10.dp),
             style = Type.footnote.side().copy(textDecoration = if (url == null) null else TextDecoration.Underline), color = soft)
@@ -458,7 +460,19 @@ internal fun AllNames(names: NamesOfAllah, day: LocalDate) {
                 for (name in row) NameCell(name, name == today, Modifier.weight(1f)) { router.push(Screen.NameDay(name.id)) }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
+            names.listSource?.let { ListSource(it) }
         }
+    }
+}
+
+/** D281: the book that the list is from. */
+@Composable
+private fun ListSource(source: NamesListSource) {
+    val browser = LocalUriHandler.current
+    val url = source.page
+    Column((if (url == null) Modifier else Modifier.clip(card).clickable(role = Role.Button) { runCatching { browser.openUri(url) } }).fillMaxWidth().padding(horizontal = 6.dp, vertical = 14.dp), Arrangement.spacedBy(4.dp)) {
+        Text(tr("مصدر الأسماء"), Modifier.fillMaxWidth().semantics { heading() }, style = Type.footnote.semibold(), color = sand)
+        Text(source.text, Modifier.fillMaxWidth(), style = Type.footnote.copy(lineHeight = 22.sp, textDecoration = if (url == null) null else TextDecoration.Underline).arabic(), color = soft)
     }
 }
 

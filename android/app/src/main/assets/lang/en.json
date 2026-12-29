@@ -79,9 +79,9 @@
 "الذكر التالي": "Next dhikr",
 "العدّ": "Count",
 "من {}": "of {}",
-"الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.": "The standard is ten times; the source allows once when tired.",
+"الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.": "The standard is ten times; the source allows once when feeling lazy.",
 "اخترت مرة واحدة لهذا اليوم": "You chose once for today",
-"الاكتفاء بمرة عند الكسل": "Once is enough when tired",
+"الاكتفاء بمرة عند الكسل": "Once is enough when feeling lazy",
 "سورة الإخلاص والفلق والناس: كل مجموعة ثلاث مرات بعد {}.": "Al-Ikhlas, Al-Falaq and An-Nas: each set three times after {}.",
 "سورة الإخلاص والفلق والناس: كل مجموعة مرة واحدة بعد {}.": "Al-Ikhlas, Al-Falaq and An-Nas: each set once after {}.",
 "كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات.": "How to do it: bring your palms together, blow lightly into them, recite the three surahs, then wipe over as much of your body as you can, starting with the head and face. Repeat three times.",
@@ -1556,5 +1556,10 @@
 "آية تتجدد كل يوم من المصحف الرسمي.": "A new verse every day from the official mushaf.",
 "الصلاة القادمة وكم بقي عليها، وتحتها بقية المواقيت مرتّبة، بألوان مظهر وقار.": "The next prayer and how long is left, then the other times in a tidy list, in Waqar's look.",
 "كم بقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.": "How long until the next prayer in large digits, and the six times in two columns, in Waqar's look.",
-"اسم من أسماء الله الحسنى كل يوم على صورته، ومعه آيته.": "One of the names of Allah each day over its photo, with its verse."
+"اسم من أسماء الله الحسنى كل يوم على صورته، ومعه آيته.": "One of the names of Allah each day over its photo, with its verse.",
+"الشرح مشترك مع: {}": "Explained together with: {}",
+"مصدر الأسماء": "Source of the names",
+"إلغاء التنزيل": "Cancel download",
+"لا توجد مساحة كافية على الجوال.": "There is not enough space on the phone.",
+"تنزيل المعاني": "Download the meanings"
 }

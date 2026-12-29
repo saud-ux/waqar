@@ -20,7 +20,7 @@
     <string name="widget_prayer_ring">अगली नमाज़: घेरा</string>
     <string name="widget_prayer_ring_about">अगली नमाज़ का नाम और उसकी अज़ान तक उलटी गिनती।</string>
     <string name="widget_hijri_date">हिजरी कैलेंडर</string>
-    <string name="widget_hijri_date_about">उम्मुल-क़ुरा के मुताबिक़ हिजरी कैलेंडर का पन्ना, और सबसे क़रीब मौक़ा।</string>
+    <string name="widget_hijri_date_about">उम्मुल-क़ुरा के मुताबिक़ हिजरी कैलेंडर का पन्ना, और सबसे नज़दीकी ख़ास दिन।</string>
     <string name="widget_khatma">ख़त्म-ए-क़ुरआन</string>
     <string name="widget_khatma_about">ख़त्म-ए-क़ुरआन का प्रतिशत, पारा और पेज, और कितना बाकी है।</string>
     <string name="widget_daily_verse">आज की आयत</string>
@@ -43,6 +43,6 @@
     <string name="widget_prayer_tidy_about">अगली नमाज़ और उसमें कितना वक़्त बाकी है, और नीचे बाकी वक़्त तरतीब से, WAQAR के रंगों में।</string>
     <string name="widget_prayer_count">नमाज़ के वक़्त: उलटी गिनती</string>
     <string name="widget_prayer_count_about">अगली नमाज़ में कितना वक़्त बाकी है, बड़े अंकों में, और छह वक़्त दो कॉलम में, WAQAR के रंगों में।</string>
-    <string name="widget_name_day">आज का नाम</string>
+    <string name="widget_name_day">अल्लाह का नाम</string>
     <string name="widget_name_day_about">हर रोज़ अल्लाह के अस्मा-उल-हुस्ना में से एक नाम तस्वीर पर, अपनी आयत के साथ।</string>
 </resources>

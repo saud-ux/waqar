@@ -22,8 +22,6 @@ class Prefs(context: Context) {
     /** A language code; empty until one is chosen. */
     val language = string("waqar.language", "")
     val otherLanguage = string("waqar.language.other", "")
-    /** D281: the languages whose meanings were offered once, with a comma between. */
-    val meaningsAsked = string("waqar.enc.asked", "")
     val didShowLocationChoice = flag("waqar.didShowLocationChoice", false)
 
     // Session

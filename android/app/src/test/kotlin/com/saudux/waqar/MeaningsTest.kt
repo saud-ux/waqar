@@ -39,7 +39,7 @@ class MeaningsTest : Shots() {
         assertEquals("Rowwad Translation Center", meanings.publisher)
         assertEquals("QuranEnc.com", meanings.source)
         assertEquals(1796818402L, meanings.lastUpdate)
-        assertEquals("Rowwad Translation Center · QuranEnc.com · v1.0.22", meanings.credit)
+        assertEquals("English Translation - Rowwad Translation Center · v1.0.22 · Source: QuranEnc.com", meanings.credit)
         assertNull("Arabic has the Quran itself", app.library.meanings(Language.ARABIC))
     }
 

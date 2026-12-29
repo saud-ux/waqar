@@ -107,6 +107,7 @@ import androidx.compose.ui.zIndex
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import com.saudux.waqar.R
+import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriDay
 import com.saudux.waqar.core.NoticeKind
@@ -162,7 +163,7 @@ internal val NoticeKind.reminderLabel: String
 internal object ReminderWords {
     /** «الخميس، 26 نوفمبر» */
     fun date(at: Instant, zone: ZoneId): String =
-        HijriDay(at.atZone(zone).toLocalDate()).let { tr("{}، {} {}", it.weekday, it.date.dayOfMonth, it.gregorianMonth) }
+        HijriDay(at.atZone(zone).toLocalDate()).let { if (Words.isArabic || Words.language == Language.ENGLISH) tr("{}، {} {}", it.weekday, it.date.dayOfMonth, it.gregorianMonth) else it.weekday + tr("، ") + it.gregorianDayMonth }
 
     /** The word beside the minutes: «دقيقة واحدة»، «دقيقتين»، «5 دقائق»، «15 دقيقة». */
     fun minutesUnit(value: Int): String = when {

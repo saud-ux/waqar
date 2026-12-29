@@ -21,7 +21,8 @@ class PublishedTexts(private val context: Context, private val prefs: Prefs, pri
         get() = when (val chosen = prefs.quranMeaning.value) {
             "" -> defaultMeaning(Words.language)
             NONE -> null
-            else -> chosen
+            // One that QuranEnc took off its list, and that is not on the phone, gives way to the language's own.
+            else -> if (isReady(EncKind.MEANINGS, chosen) || store.index.let { it == null || it.item(EncKind.MEANINGS, chosen) != null }) chosen else defaultMeaning(Words.language)
         }
 
     /** The one that [language] starts with; it may still have to be downloaded. */
@@ -76,11 +77,12 @@ class PublishedTexts(private val context: Context, private val prefs: Prefs, pri
     private fun own(kind: EncKind): EncItem? = Words.language.takeIf { it != Language.ARABIC }?.let { store.installedOf(kind, it.code) }
 
     /** What the list has in the language on screen that is not on the phone: the one question's files. */
-    fun missing(language: Language = Words.language): List<Pair<EncKind, EncItem>> {
+    fun missing(): List<Pair<EncKind, EncItem>> {
         val index = store.index
+        val language = Words.language
         if (language == Language.ARABIC || index == null) return emptyList()
         return listOf(EncKind.MEANINGS, EncKind.ADHKAR, EncKind.NAMES).mapNotNull { kind ->
-            val id = if (kind == EncKind.MEANINGS) defaultMeaning(language) else listed(kind, language)?.id
+            val id = if (kind == EncKind.MEANINGS) meaningId else listed(kind, language)?.id
             id?.takeIf { !isReady(kind, it) && store.installedOf(kind, index.item(kind, it)?.language ?: language.code) == null }?.let { index.item(kind, it) }?.let { kind to it }
         }
     }
@@ -97,8 +99,9 @@ class PublishedTexts(private val context: Context, private val prefs: Prefs, pri
         cache[key]?.let { return it as T }
         // A downloaded file that cannot be read gives way to the one in the app.
         val read = (if (stamp == APP) null else runCatching { store.text(kind, id)?.let(parse) }.getOrNull())
-            ?: runCatching { asset(kind, id)?.let { path -> parse(context.assets.open(path).bufferedReader().use { it.readText() }) } }.getOrNull()
-        read?.also { cache[key] = it }
+        if (read == null && stamp != APP) store.forgetBroken(kind, id)
+        val own = read ?: runCatching { asset(kind, id)?.let { path -> parse(context.assets.open(path).bufferedReader().use { it.readText() }) } }.getOrNull()
+        own?.also { cache[key] = it }
     }
 
     companion object {

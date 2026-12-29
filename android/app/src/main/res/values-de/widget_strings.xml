@@ -44,5 +44,5 @@
     <string name="widget_prayer_count">Gebetszeiten: Countdown</string>
     <string name="widget_prayer_count_about">Wie lange bis zum nächsten Gebet in großen Ziffern, dazu die sechs Zeiten in zwei Spalten, im WAQAR-Stil.</string>
     <string name="widget_name_day">Name des Tages</string>
-    <string name="widget_name_day_about">Jeden Tag einer der schönsten Namen Allahs auf seinem Bild, mit seinem Vers.</string>
+    <string name="widget_name_day_about">Jeden Tag einer der schönsten Namen Allahs auf einem Foto, mit seinem Vers.</string>
 </resources>

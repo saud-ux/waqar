@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.EncItem
 import com.saudux.waqar.core.EncKind
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.EncStore
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.waqar
@@ -61,8 +62,10 @@ internal fun DownloadBlock(kind: EncKind, id: String, action: String, ink: Downl
             }
             progress != null -> DownloadProgress(kind, item, progress, ink)
             else -> {
-                val failed = store.hasFailed(kind, id)
-                if (failed) Note(tr("تعذّر التنزيل") + ". " + tr("تحقّق من الاتصال ثم أعد المحاولة."), ink)
+                val failure = store.failure(kind, id)
+                val failed = failure != null
+                if (failure == EncStore.Failure.NO_SPACE) Note(tr("لا توجد مساحة كافية على الجوال."), ink)
+                else if (failed) Note(tr("تعذّر التنزيل") + ". " + tr("تحقّق من الاتصال ثم أعد المحاولة."), ink)
                 Pill((if (failed) tr("إعادة المحاولة") else action) + " · " + tr("{} م.ب", item.megabytes), failed, ink) { store.download(kind, item, onReady) }
             }
         }

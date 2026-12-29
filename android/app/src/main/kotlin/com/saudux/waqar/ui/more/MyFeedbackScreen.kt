@@ -143,5 +143,5 @@ private fun Progress(step: Int) {
 /** «3 ديسمبر» */
 private fun dayText(millis: Long): String {
     val date = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
-    return "${date.dayOfMonth} ${HijriDay(date).gregorianMonth}"
+    return HijriDay(date).gregorianDayMonth
 }

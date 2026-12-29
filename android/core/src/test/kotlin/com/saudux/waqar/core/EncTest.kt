@@ -47,11 +47,13 @@ class EncTest {
     }
 
     @Test fun adhkarHaveTheirBookOrTheirVerses() {
-        val all = AdhkarMeanings.parse("""{"language":"fr","dir":"ltr","books":[{"id":1,"title":"La citadelle","version":"1.2","source":"IslamHouse.com","url":"https://islamhouse.com/fr/books/1/"}],
-            "items":{"A":{"text":"Gloire","book":0},"B":{"quran":"2:285-286"},"C":{"quran":"112:1"},"D":{"text":"sans livre","book":7},"E":{"quran":"200:1"},"F":{"text":""}}}""")
+        val all = AdhkarMeanings.parse("""{"language":"fr","dir":"ltr","books":[{"id":1,"title":"La citadelle","version":"1.2","source":"IslamHouse.com","url":"https://islamhouse.com/fr/books/1/"},{"id":2,"title":"Autre","version":"","source":"IslamHouse.com","url":""}],
+            "items":{"A":{"text":"Gloire","book":0},"B":{"quran":"2:285-286"},"M":{"text":"Matin","book":1,"notes":["Le soir","Et"]},"P":{"quran":"112:1-4,113:1-5,114:1-6"},"C":{"quran":"112:1"},"D":{"text":"sans livre","book":7},"E":{"quran":"200:1"},"F":{"text":""}}}""")
         assertEquals(DhikrMeaning.Published("Gloire", EncCredit("La citadelle · v1.2 · Source: IslamHouse.com", "https://islamhouse.com/fr/books/1/")), all.meaning("A"))
         assertEquals(DhikrMeaning.Quran(listOf(VerseKey(2, 285), VerseKey(2, 286))), all.meaning("B"))
         assertEquals(DhikrMeaning.Quran(listOf(VerseKey(112, 1))), all.meaning("C"))
+        assertEquals(DhikrMeaning.Published("Matin", EncCredit("Autre · Source: IslamHouse.com", null), listOf("Le soir", "Et")), all.meaning("M"))
+        assertEquals(15, (all.meaning("P") as DhikrMeaning.Quran).verses.size)
         for (none in listOf("D", "E", "F", "G")) assertNull(all.meaning(none), none)
     }
 
@@ -68,10 +70,15 @@ class EncTest {
         assertEquals(1..1, same.explained(VerseKey(1, 1))!!.ayahs)
         for (ayah in 2..3) assertEquals(Explained(2..3, Meaning("ب", "")), same.explained(VerseKey(1, ayah)))
         assertNull(same.explained(VerseKey(1, 5))); assertNull(same.explained(VerseKey(2, 1)))
-        // By passages: the empty verses belong to the words of their own passage only.
-        val passages = tafsir("""[["أ"],[""],[""],[""],["ب"],[""]]""", ""","passages":[[[1,3],[4,5]]]""")
-        for (ayah in 1..3) assertEquals(Explained(1..3, Meaning("أ", "")), passages.explained(VerseKey(1, ayah)))
-        for (ayah in 4..5) assertEquals(Explained(4..5, Meaning("ب", "")), passages.explained(VerseKey(1, ayah)))
+        // By passages: a verse with no words of its own has its whole passage's.
+        val passages = tafsir("""[["أ"],[""],["ج"],[""],["ب"],[""]]""", ""","passages":[[[1,3],[4,5]]]""")
+        assertEquals(Explained(1..2, Meaning("أ", "")), passages.explained(VerseKey(1, 1)))
+        // A translation's verses stay apart even when they are worded alike.
+        val alike = QuranMeanings.parse("""{"language":"ru","version":"1","publisher":"p","source":"s","url":"u","suras":[[["x"],["x"]]]}""")
+        assertEquals(1..1, alike.explained(VerseKey(1, 1))!!.ayahs)
+        assertTrue(Language.plexHas("Al-Qur’an é ö كتاب پ")); assertFalse(Language.plexHas("Qur'ān"))
+        assertEquals(Explained(1..3, Meaning("أ\nج", "")), passages.explained(VerseKey(1, 2)))
+        assertEquals(Explained(4..5, Meaning("ب", "")), passages.explained(VerseKey(1, 4)))
         assertNull(passages.explained(VerseKey(1, 6)))
     }
 
@@ -124,7 +131,11 @@ class EncTest {
         fun short(code: String): String { Words.use(own.getValue(code), if (code == "ru") mapOf("نوفمبر" to "ноября") else emptyMap()); return thursday.shortWeekday }
         assertEquals("Thu", short("en")); assertEquals("чт", short("ru")); assertEquals("Do", short("de").removeSuffix(".")); assertEquals("Per", short("tr"))
         assertEquals("गुरु", short("hi").removeSuffix("॰")); assertEquals("ноябрь 2026", run { short("ru"); thursday.gregorianMonthYear })
-        assertEquals("19 ноября 2026", thursday.gregorianDate)
+        fun dates(code: String): List<String> { short(code); return listOf(thursday.gregorianMonthYear, thursday.gregorianDayMonth) }
+        assertEquals(listOf("ноябрь 2026", "19 ноября"), dates("ru")); assertEquals(listOf("November 2026", "19. November"), dates("de"))
+        assertEquals(listOf("noviembre 2026", "19 de noviembre"), dates("es")); assertEquals("19 novembre", dates("fr")[1]); assertEquals("19 Kasım", dates("tr")[1])
+        for (language in Language.OWN - Language.ARABIC) assertTrue(dates(language.code)[1].let { "19" in it && "2026" !in it && it.length > 4 }, language.code + dates(language.code))
+        assertTrue(run { short("ru"); thursday.gregorianDate }.startsWith("19 ноября 2026"))
         assertEquals("S M T W T F S", run { short("en"); HijriCalendar.weekdayLetters.joinToString(" ") })
         for (language in Language.OWN) { short(language.code); assertEquals(7, HijriCalendar.weekdayLetters.size); assertTrue(HijriCalendar.weekdayLetters.all { it.isNotBlank() }) }
         Words.use(Language.ARABIC); assertEquals("خميس", thursday.shortWeekday)

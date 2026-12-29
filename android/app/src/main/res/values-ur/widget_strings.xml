@@ -20,7 +20,7 @@
     <string name="widget_prayer_ring">اگلی نماز: دائرہ</string>
     <string name="widget_prayer_ring_about">اگلی نماز کا نام اور اس کی اذان تک الٹی گنتی۔</string>
     <string name="widget_hijri_date">ہجری کیلنڈر</string>
-    <string name="widget_hijri_date_about">ام القریٰ کے مطابق ہجری کیلنڈر کا ورق، اور قریب ترین موقع۔</string>
+    <string name="widget_hijri_date_about">ام القریٰ کے مطابق ہجری کیلنڈر کا ورق، اور قریب ترین خاص دن۔</string>
     <string name="widget_khatma">ختمِ قرآن</string>
     <string name="widget_khatma_about">ختمِ قرآن کا فیصد، پارہ اور صفحہ، اور کتنا باقی ہے۔</string>
     <string name="widget_daily_verse">آج کی آیت</string>

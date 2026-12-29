@@ -12,16 +12,17 @@ class NamesOfAllahTest {
     private val folder = File(System.getProperty("waqar.ios"), "phase-08/WaqarXcodeStarter/App/Resources/Names")
     private val file = NamesOfAllah.parse(File(folder, "waqar_names.json").readText())
     private val monday = LocalDate.of(2026, 12, 28)
-    private fun name(text: String) = file.names.single { it.name == text }
 
-    /** D281: the names of TerminologyEnc.com: 98, of which 83 are in the Quran and 15 have their hadith. */
-    @Test fun theLibrarysNamesEachWithItsOwnPhoto() {
-        assertEquals(98, file.names.size)
-        assertEquals(98, file.names.map { it.name }.toSet().size)
-        assertEquals(83, file.names.count { it.verses.isNotEmpty() })
-        assertEquals(15, file.names.count { it.verses.isEmpty() && it.hadith != null && it.hadithSource != null })
-        assertEquals(98, file.names.map { it.photo }.toSet().size)
-        assertTrue(file.names.all { it.explanation != null && it.shortMeaning == null && it.url!!.startsWith("https://terminologyenc.com/") })
+    /** The list itself is the owner's to decide (D281), so no count and no single name is written here. */
+    private val all = file.names.size
+    private val withVerses = file.names.first { it.verses.isNotEmpty() }
+
+    @Test fun eachNameIsWholeAndHasItsOwnPhoto() {
+        assertTrue(all > 90)
+        assertEquals(all, file.names.map { it.name }.toSet().size)
+        assertEquals(all, file.names.map { it.photo }.toSet().size)
+        file.names.forEach { assertTrue(it.hadith == null || it.hadithSource != null, it.name) }
+        file.names.filter { it.explanation != null }.forEach { assertTrue(it.url!!.startsWith("https://"), it.name) }
         assertEquals("التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف", file.tafsirCredit)
         file.names.forEach { assertTrue(File(folder, it.photo + ".webp").isFile, it.name) }
     }
@@ -41,35 +42,36 @@ class NamesOfAllahTest {
     @Test fun isReviewed() = assertTrue(file.reviewed)
 
     @Test fun oneNameADayAroundAndAround() {
-        assertEquals("اللطيف", file.ofDay(monday).name)
-        assertEquals("المؤمن", file.ofDay(monday.plusDays(1)).name)
-        assertEquals("اللطيف", file.ofDay(monday.plusDays(98)).name)
-        assertEquals("اللطيف", file.ofDay(monday.minusDays(98)).name)
-        assertEquals(98, (0L until 98).map { file.ofDay(monday.plusDays(it)).id }.toSet().size)
-        assertEquals("المؤمن", file.fromToday(monday)[1].name)
-        assertEquals(98, file.fromToday(monday).toSet().size)
+        val today = file.ofDay(monday)
+        assertEquals(file.firstName, today.id)
+        assertEquals(today, file.ofDay(monday.plusDays(all.toLong()))); assertEquals(today, file.ofDay(monday.minusDays(all.toLong())))
+        assertEquals(all, (0L until all).map { file.ofDay(monday.plusDays(it)).id }.toSet().size)
+        assertEquals(file.ofDay(monday.plusDays(1)), file.fromToday(monday)[1])
+        assertEquals(all, file.fromToday(monday).toSet().size)
     }
 
     @Test fun saysWhenANameComes() {
-        assertEquals("اسم اليوم · الاثنين 19 رجب", file.dayText(name("اللطيف"), monday))
-        assertEquals("سيكون اسم اليوم غدًا، الثلاثاء 20 رجب", file.dayText(name("المؤمن"), monday))
-        assertEquals("سيكون اسم اليوم الأربعاء 21 رجب، بعد يومين", file.dayText(file.fromToday(monday)[2], monday))
-        assertEquals("سيكون اسم اليوم الخميس 6 شعبان، بعد 17 يومًا", file.dayText(name("الودود"), monday))
+        val coming = file.fromToday(monday)
+        assertEquals("اسم اليوم · الاثنين 19 رجب", file.dayText(coming[0], monday))
+        assertEquals("سيكون اسم اليوم غدًا، الثلاثاء 20 رجب", file.dayText(coming[1], monday))
+        assertEquals("سيكون اسم اليوم الأربعاء 21 رجب، بعد يومين", file.dayText(coming[2], monday))
+        assertEquals("سيكون اسم اليوم الخميس 6 شعبان، بعد 17 يومًا", file.dayText(coming[17], monday))
     }
 
     @Test fun searchForgivesLetterForms() {
-        assertEquals(listOf("الودود"), file.search("الود").map { it.name })
-        assertEquals(listOf("المؤمن"), file.search("المومن").map { it.name })
-        assertTrue(name("الأعلى") in file.search("الاعلي"))
-        assertEquals(98, file.search(" ").size)
+        for (name in file.names) assertTrue(name in file.search(name.name.replace('أ', 'ا').replace('ؤ', 'و').replace('ى', 'ي')), name.name)
+        assertEquals(all, file.search(" ").size)
         assertTrue(file.search("زززز").isEmpty())
     }
 
-    @Test fun aNameWithNoVerseHasItsHadithAndItsExplanation() {
-        assertEquals(listOf(NameCardText.TAFSIR, NameCardText.MEANING, NameCardText.NONE), NameCardText.choices(name("الجميل")))
+    @Test fun aCardOffersWhatTheNameHas() {
+        fun name(verses: Int, hadith: String?, meaning: String?) = NameOfAllah(1, "أ", verses = List(verses) { NameVerse(1, 1, "ت") }, hadith = hadith, hadithSource = hadith?.let { "رواه" }, meaning = meaning, source = meaning?.let { "س" })
+        assertEquals(listOf("ayah", "tafsir", "both", "none"), NameCardText.choices(name(1, null, null)).map { it.id })
+        assertEquals(listOf("ayah", "tafsir", "both", "meaning", "none"), NameCardText.choices(name(1, null, "م")).map { it.id })
+        assertEquals(listOf("tafsir", "meaning", "none"), NameCardText.choices(name(0, "ح", "م")).map { it.id })
         // Too long for a card, and never shortened.
-        assertEquals(listOf(NameCardText.MEANING, NameCardText.NONE), NameCardText.choices(name("الديان")))
-        assertEquals(5, NameCardText.choices(name("الودود")).size)
+        assertEquals(listOf("meaning", "none"), NameCardText.choices(name(0, "ح".repeat(1000), "م")).map { it.id })
+        assertEquals(listOf("none"), NameCardText.choices(name(0, null, null)).map { it.id })
         assertEquals(NameCardText.AYAH, NameCardText.of(""))
     }
 
@@ -92,10 +94,10 @@ class NamesOfAllahTest {
         assertFalse(p.shows(PanelNames.Part.STRIP))
         assertEquals(PanelNames.Part.entries.size - 1, PanelNames.Part.entries.count(p::shows))
         assertEquals(listOf(1.2f, 1f), listOf(p.nameSize, p.textSize))
-        assertEquals(listOf(NameCardText.AYAH, NameCardText.NONE), p.cardTexts(name("الودود")))
+        assertEquals(listOf(NameCardText.AYAH, NameCardText.NONE), p.cardTexts(withVerses))
         assertEquals(NameCardText.NONE, p.firstCardText)
-        assertEquals(5, PanelNames().cardTexts(name("الودود")).size)
-        assertEquals(NameCardText.choices(name("الجميل")), row("""{"card":{"texts":["ayah"]}}""").cardTexts(name("الجميل")))
+        assertEquals(NameCardText.choices(withVerses), PanelNames().cardTexts(withVerses))
+        assertEquals(NameCardText.choices(withVerses), row("""{"card":{"texts":["x"]}}""").cardTexts(withVerses))
     }
 
     @Test fun wordsOfTheNamesJoinThePanelsOwn() {

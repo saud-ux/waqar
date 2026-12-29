@@ -89,10 +89,10 @@ private fun MeaningPanel(verse: Verse, meaning: Meaning, meanings: QuranMeanings
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // A long meaning scrolls; the title and who translated it stay in view.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-                MeaningText(meaning.text, Type.callout.of(meanings), colours.title)
-                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption.of(meanings), colours.muted)
+                MeaningText(meaning.text, Type.callout.of(meanings, meaning.text), colours.title)
+                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption.of(meanings, meaning.text + meaning.notes), colours.muted)
             }
-            MeaningText(meanings.credit, Type.caption2.of(meanings), colours.muted)
+            MeaningText(meanings.credit, Type.caption2.of(meanings, meanings.credit), colours.muted)
         }
     }
 }
@@ -104,13 +104,13 @@ private fun MeaningText(text: String, style: TextStyle, color: Color) =
 private val QuranMeanings.side get() = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
 /** In the translation's own letters and direction. */
-internal fun TextStyle.of(meanings: QuranMeanings) =
-    copy(fontFamily = WaqarFonts.wordsOf(meanings.language), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
+internal fun TextStyle.of(meanings: QuranMeanings, text: String) =
+    copy(fontFamily = WaqarFonts.wordsOf(meanings.language, text), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
 
 /** A verse's meaning under its start in a list: three lines at most, and the full one in the mushaf. */
 @Composable
 fun MeaningPreview(meanings: QuranMeanings, meaning: Meaning, color: Color, modifier: Modifier = Modifier) =
     CompositionLocalProvider(LocalLayoutDirection provides meanings.side) {
-        Text(meaning.text, modifier.fillMaxWidth(), style = Type.footnote.of(meanings), color = color,
+        Text(meaning.text, modifier.fillMaxWidth(), style = Type.footnote.of(meanings, meaning.text), color = color,
             maxLines = 3, overflow = TextOverflow.Ellipsis)
     }

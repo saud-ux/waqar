@@ -274,11 +274,11 @@ class QuranScreensTest : Shots() {
     }
 
     @Test fun theCirclesStayOnTheScreenAndApartWhereverTheFingerIs() {
-        for ((width, height) in listOf(320f to 480f, 390f to 700f, 700f to 320f)) for (x in 0..width.toInt() step 5) for (y in 0..height.toInt() step 5) {
-            val places = VerseRing.places(Offset(x.toFloat(), y.toFloat()), width, height)
+        for (count in 2..5) for ((width, height) in listOf(280f to 520f, 320f to 480f, 390f to 700f, 700f to 320f)) for (x in 0..width.toInt() step 5) for (y in 0..height.toInt() step 5) {
+            val places = VerseRing.places(Offset(x.toFloat(), y.toFloat()), width, height, count)
             val half = VerseRing.CIRCLE / 2
             for (it in places) assertTrue("$x, $y on $width x $height: $it", it.x in half..width - half && it.y in half..height - half)
-            for ((one, two) in places.zipWithNext()) assertTrue((two - one).getDistance() > VerseRing.CIRCLE)
+            for (one in places.indices) for (two in one + 1 until places.size) assertTrue("$one $two", (places[two] - places[one]).getDistance() > VerseRing.CIRCLE)
         }
     }
 

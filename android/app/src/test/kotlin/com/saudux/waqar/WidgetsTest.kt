@@ -386,9 +386,10 @@ class WidgetsTest : Shots() {
 
     /** D268: today's name, tomorrow's after midnight, its shortest verse whole where it can be read, and the page it opens. */
     @Test fun theNameOfTheDay() {
-        assertEquals("اسم اليوم، اللطيف", nameOn(monday, small).description)
-        val verse = app.library.quran!!.verse(VerseKey(67, 14))!!.uthmani
-        for (size in listOf(medium, large)) assertEquals("اسم اليوم، اللطيف، $verse، الملك 14", nameOn(monday, size).description)
+        val today = app.library.names!!.ofDay(monday)
+        assertEquals("اسم اليوم، ${today.name}", nameOn(monday, small).description)
+        val shown = app.library.quran!!.verse(today.shortestVerse { app.library.quran!!.verse(it.key)?.uthmani?.length }!!.key)!!
+        for (size in listOf(medium, large)) nameOn(monday, size).description.let { said -> assertTrue(said, said.startsWith("اسم اليوم، ${today.name}، ${shown.uthmani}، ") && said.endsWith(" ${shown.key.ayah}")) }
         assertEquals("اسم اليوم، ${app.library.names!!.ofDay(monday.plusDays(1)).name}", nameOn(monday.plusDays(1), small).description)
         assertEquals(DeepLink.NameOfDay, WidgetKind.NAME_DAY.link(snapshot, at(9)))
         for ((name, size) in listOf("small" to small, "medium" to medium, "large" to large)) save(nameOn(monday, size, 3f).bitmap, "build/shots/widgets/name-$name.png")
@@ -399,8 +400,8 @@ class WidgetsTest : Shots() {
         var without = 0
         for ((label, size, across) in listOf(Triple("small", small, 11), Triple("medium", medium, 6), Triple("large", large, 11))) {
             val (w, h) = size.width.value.toInt() to size.height.value.toInt()
-            val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((98 + across) / across), android.graphics.Bitmap.Config.ARGB_8888)
-            for (i in 0 until 98) {
+            val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((app.library.names!!.names.size + across - 1) / across), android.graphics.Bitmap.Config.ARGB_8888)
+            for (i in 0 until app.library.names!!.names.size) {
                 val picture = nameOn(monday.plusDays(i.toLong()), size)
                 Canvas(sheet).drawBitmap(picture.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)
                 val name = app.library.names!!.ofDay(monday.plusDays(i.toLong()))

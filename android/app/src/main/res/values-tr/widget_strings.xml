@@ -16,7 +16,7 @@
     <string name="widget_daily_summary">Gününüzün tamamı</string>
     <string name="widget_daily_summary_about">Sıradaki namaz, bugünün vakitleri, Kur\'an ve zikirler.</string>
     <string name="widget_daily_dua">Günün duası</string>
-    <string name="widget_daily_dua_about">Her gün yeni bir dua; Kur\'an\'dan ve onaylandıktan sonra Hısnü\'l-Müslim\'den.</string>
+    <string name="widget_daily_dua_about">Her gün Kur\'an\'dan ve Hısnü\'l-Müslim\'den yeni bir dua.</string>
     <string name="widget_prayer_ring">Sıradaki namaz: halka</string>
     <string name="widget_prayer_ring_about">Sıradaki namazın adı ve ezanına geri sayım.</string>
     <string name="widget_hijri_date">Hicri takvim</string>
@@ -44,5 +44,5 @@
     <string name="widget_prayer_count">Namaz vakitleri: geri sayım</string>
     <string name="widget_prayer_count_about">Sıradaki namaza kalan süre büyük rakamlarla, altı vakit iki sütunda; WAQAR görünümünde.</string>
     <string name="widget_name_day">Günün ismi</string>
-    <string name="widget_name_day_about">Her gün Esmâ-i Hüsnâ\'dan bir isim, resmi üzerinde ve ayetiyle birlikte.</string>
+    <string name="widget_name_day_about">Her gün Esmâ-i Hüsnâ\'dan bir isim, bir fotoğraf üzerinde ve ayetiyle birlikte.</string>
 </resources>

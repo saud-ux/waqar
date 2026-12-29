@@ -55,6 +55,7 @@ import com.saudux.waqar.core.QuranMeanings
 import com.saudux.waqar.core.Tafsir
 import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.PublishedTexts
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.bold
@@ -95,7 +96,7 @@ data class TafsirPlace(val isAbove: Boolean, val edge: Float, val most: Float, v
             val room = maxOf(above, below)
             // A verse that fills the page leaves no room beside it: then the card stands at the freer end of the page.
             val covers = room < minOf(LEAST, cap)
-            return TafsirPlace(isAbove, if (isAbove) verse.top else verse.bottom, if (covers) minOf(LEAST * 1.3f, cap) else minOf(room, cap), covers)
+            return TafsirPlace(isAbove, if (isAbove) verse.top else verse.bottom, if (covers) cap else minOf(room, cap), covers)
         }
     }
 }
@@ -129,7 +130,7 @@ fun TafsirCard(verse: Verse, box: MushafBox, pointAt: Float, height: Float, onDi
     val meaningId = app.texts.meaningId
     val meaning = meaningId?.let { id ->
         val item = app.enc.index?.item(EncKind.MEANINGS, id) ?: app.enc.installed(EncKind.MEANINGS, id)
-        TafsirChoice(MEANING, item?.shownName ?: "English", EncKind.MEANINGS, id)
+        TafsirChoice(MEANING, item?.shownName ?: if (id == PublishedTexts.ENGLISH) "English" else id, EncKind.MEANINGS, id)
     }
     val choices = listOfNotNull(meaning) + Tafsir.entries.map { TafsirChoice(it.key, it.title, EncKind.TAFSIRS, it.key) }
     val chosen = choices.firstOrNull { it.id == app.prefs.tafsir.value } ?: choices.first()
@@ -152,16 +153,17 @@ fun TafsirCard(verse: Verse, box: MushafBox, pointAt: Float, height: Float, onDi
         Arrangement.spacedBy(12.dp),
     ) {
         Switch(choices, chosen) { app.prefs.tafsir.value = it.id }
-        key(chosen, verse.key) { TafsirText(verse, chosen, Modifier.weight(1f, fill = false)) }
+        key(chosen, verse.key) { TafsirText(verse, chosen, isTight = density.fontScale >= 1.5f && place.most < 200 * density.fontScale, Modifier.weight(1f, fill = false)) }
     }
 }
 
+/** [isTight]: with very large text there is no room to keep the credit in view, so it comes after the words. */
 @Composable
-private fun TafsirText(verse: Verse, choice: TafsirChoice, modifier: Modifier) {
+private fun TafsirText(verse: Verse, choice: TafsirChoice, isTight: Boolean, modifier: Modifier) {
     val texts = LocalContext.current.waqar.texts
     val colours = ReaderInk.current
     if (!texts.isReady(choice.kind, choice.key)) {
-        DownloadBlock(choice.kind, choice.key, tr("تنزيل التفسير"), DownloadInk(colours.accent, colours.onGold, colours.muted, colours.track),
+        DownloadBlock(choice.kind, choice.key, if (choice.kind == EncKind.TAFSIRS) tr("تنزيل التفسير") else tr("تنزيل المعاني"), DownloadInk(colours.accent, colours.onGold, colours.muted, colours.track),
             modifier.verticalScroll(rememberScrollState()).padding(vertical = 10.dp))
         return
     }
@@ -172,8 +174,9 @@ private fun TafsirText(verse: Verse, choice: TafsirChoice, modifier: Modifier) {
     // Each text reads from its own side, whichever way the app does.
     val rtl = isArabic || published?.isRtl == true
     val language = published?.language ?: "ar"
-    fun TextStyle.own() = if (isArabic) inArabic().copy(textAlign = TextAlign.Right)
-        else copy(fontFamily = WaqarFonts.wordsOf(language), textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left)
+    fun TextStyle.own(text: String) = if (isArabic) inArabic().copy(textAlign = TextAlign.Right)
+        else copy(fontFamily = WaqarFonts.wordsOf(language, text), textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left)
+    val credit = Tafsir.of(choice.key)?.credit ?: published?.credit.orEmpty()
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
         val span = explained?.ayahs
         if (span != null && span.first < span.last) Text(
@@ -181,10 +184,11 @@ private fun TafsirText(verse: Verse, choice: TafsirChoice, modifier: Modifier) {
             Modifier.fillMaxWidth().semantics { heading() }, style = Type.footnote.semibold(), color = colours.mark,
         )
         // Room for a line while the file is read.
-        Text(words?.text ?: if (published == null) " " else tr("لا يوجد شرح لهذه الآية في هذا التفسير."), Modifier.fillMaxWidth(), style = Type.callout.own().copy(lineHeight = 1.75.em), color = colours.title)
-        if (!words?.notes.isNullOrEmpty()) Text(words.notes, Modifier.fillMaxWidth(), style = Type.caption.own(), color = colours.muted)
+        Text(words?.text ?: if (published == null) " " else tr("لا يوجد شرح لهذه الآية في هذا التفسير."), Modifier.fillMaxWidth(), style = Type.callout.own(words?.text.orEmpty()).copy(lineHeight = 1.75.em), color = colours.title)
+        if (!words?.notes.isNullOrEmpty()) Text(words.notes, Modifier.fillMaxWidth(), style = Type.caption.own(words.text + words.notes), color = colours.muted)
+        if (isTight) Text(credit, Modifier.fillMaxWidth(), style = Type.caption.own(credit), color = colours.muted)
     }
-    Text(Tafsir.of(choice.key)?.credit ?: published?.credit.orEmpty(), Modifier.fillMaxWidth(), style = Type.caption.own(), color = colours.muted)
+    if (!isTight) Text(credit, Modifier.fillMaxWidth(), style = Type.caption.own(credit), color = colours.muted)
 }
 
 /** «الميسر | السعدي | بيان المعاني», as in the design: the chosen one filled. */
@@ -196,7 +200,8 @@ private fun Switch(choices: List<TafsirChoice>, chosen: TafsirChoice, onChoose: 
         for (choice in choices) {
             val on = choice == chosen
             Box(
-                Modifier.weight(1f).clip(CircleShape).background(if (on) colours.accent else Color.Transparent)
+                // A longer name has more room, so that all are about one size.
+                Modifier.weight(choice.title.length.coerceIn(7, 16).toFloat()).clip(CircleShape).background(if (on) colours.accent else Color.Transparent)
                     .selectable(on, role = Role.Tab) { onChoose(choice) }.heightIn(min = 42.dp).padding(horizontal = 6.dp, vertical = 4.dp),
                 Alignment.Center,
             ) { FittedText(choice.title, if (on) Type.footnote.bold() else Type.footnote.semibold(), if (on) colours.onGold else colours.muted) }

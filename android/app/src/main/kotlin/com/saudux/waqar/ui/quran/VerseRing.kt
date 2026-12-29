@@ -61,7 +61,7 @@ object VerseRing {
     const val CIRCLE = 64f
     private const val REACH = 100f
     /** Five stand a little further out and closer together, so the outer two stay clear of the finger's line. */
-    private const val WIDE_REACH = 116f
+    private const val WIDE_REACH = 118f
     private const val WIDE_STEP = 35.0
     /** From a circle's middle to the side of the screen, at the least. */
     private const val KEEP = CIRCLE / 2 + 4

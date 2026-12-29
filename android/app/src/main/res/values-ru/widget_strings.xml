@@ -2,19 +2,19 @@
 <!-- Written by tools/words.py from assets/lang. -->
 <resources>
     <string name="widget_next_prayer">Следующий намаз</string>
-    <string name="widget_next_prayer_about">Следующий намаз, его время и обратный отсчёт по временам вашего города в WAQAR.</string>
+    <string name="widget_next_prayer_about">Следующий намаз, его время и обратный отсчёт по расписанию вашего города, рассчитанному в WAQAR.</string>
     <string name="widget_resume_quran">Читать дальше</string>
     <string name="widget_resume_quran_about">Сохранённое место чтения и прогресс хатма.</string>
     <string name="widget_adhkar">Азкары</string>
     <string name="widget_adhkar_about">Утренние или вечерние азкары по времени суток. Нажмите, чтобы открыть.</string>
     <string name="widget_qibla">Кыбла</string>
     <string name="widget_qibla_about">Быстрый переход к кыбле в WAQAR.</string>
-    <string name="widget_prayer_times">Времена намазов: полоса</string>
-    <string name="widget_prayer_times_about">Времена на сегодня с восходом и следующим намазом.</string>
+    <string name="widget_prayer_times">Время намазов: полоса</string>
+    <string name="widget_prayer_times_about">Время намазов на сегодня с восходом и следующим намазом.</string>
     <string name="widget_daily_wird">Чтение на сегодня</string>
     <string name="widget_daily_wird_about">Чтение Корана и азкары на сегодня.</string>
     <string name="widget_daily_summary">Весь ваш день</string>
-    <string name="widget_daily_summary_about">Следующий намаз, времена на сегодня, Коран и азкары.</string>
+    <string name="widget_daily_summary_about">Следующий намаз, время намазов на сегодня, Коран и азкары.</string>
     <string name="widget_daily_dua">Дуа дня</string>
     <string name="widget_daily_dua_about">Каждый день новое дуа из Корана и «Крепости мусульманина».</string>
     <string name="widget_prayer_ring">Следующий намаз: кольцо</string>
@@ -27,8 +27,8 @@
     <string name="widget_daily_verse_about">Каждый день новый аят из официального мусхафа.</string>
     <string name="widget_approved_prayer">Следующий намаз: классика</string>
     <string name="widget_approved_prayer_about">Дополнительный виджет намаза в светлом и тёмном оформлении.</string>
-    <string name="widget_prayer_list">Времена намазов: список</string>
-    <string name="widget_prayer_list_about">Шесть времён по порядку, следующее крупнее и с обратным отсчётом.</string>
+    <string name="widget_prayer_list">Время намазов: список</string>
+    <string name="widget_prayer_list_about">Намазы и восход по порядку, следующий крупнее и с обратным отсчётом.</string>
     <string name="widget_adhkar_count">Счётчик азкаров</string>
     <string name="widget_adhkar_count_about">Пять утренних или вечерних азкаров: считайте их на экране один за другим.</string>
     <string name="widget_adhkar_count_medium">Счётчик азкаров: средний</string>
@@ -39,10 +39,10 @@
     <string name="widget_listening_small_about">Чтец, прогресс суры и кнопка воспроизведения.</string>
     <string name="widget_panel">От WAQAR</string>
     <string name="widget_panel_about">Слово от команды WAQAR, а если его нет — аят дня.</string>
-    <string name="widget_prayer_tidy">Времена намазов: карточка</string>
-    <string name="widget_prayer_tidy_about">Следующий намаз и сколько до него осталось, ниже — остальные времена по порядку, в стиле WAQAR.</string>
-    <string name="widget_prayer_count">Времена намазов: отсчёт</string>
-    <string name="widget_prayer_count_about">Сколько до следующего намаза крупными цифрами и шесть времён в двух столбцах, в стиле WAQAR.</string>
+    <string name="widget_prayer_tidy">Время намазов: карточка</string>
+    <string name="widget_prayer_tidy_about">Следующий намаз и сколько до него осталось, ниже — остальное расписание по порядку, в стиле WAQAR.</string>
+    <string name="widget_prayer_count">Время намазов: отсчёт</string>
+    <string name="widget_prayer_count_about">Сколько до следующего намаза крупными цифрами и расписание намазов в двух столбцах, в стиле WAQAR.</string>
     <string name="widget_name_day">Имя дня</string>
-    <string name="widget_name_day_about">Каждый день одно из прекрасных имён Аллаха на своём фото вместе с аятом.</string>
+    <string name="widget_name_day_about">Каждый день одно из прекрасных имён Аллаха на фоне фотографии, вместе с аятом.</string>
 </resources>

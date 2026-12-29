@@ -45,25 +45,30 @@ class QuranMeanings private constructor(
 
     /**
      * What is said about a verse and the verses it is said about. A tafsir may explain several at once: either each of
-     * them carries the very same words, or, in one that goes by passages, the words stand at one verse of the passage
-     * and the others are empty. Null when nothing is said about it.
+     * them carries the very same words, or, in one that goes by passages, a verse with no words of its own has those of
+     * its whole passage. Null when nothing is said about it.
      */
     fun explained(key: VerseKey): Explained? {
         val sura = suras.getOrNull(key.surah - 1) ?: return null
         if (key.ayah !in 1..sura.size) return null
         fun at(ayah: Int): Meaning? = sura.getOrNull(ayah - 1)
         fun isEmpty(ayah: Int) = at(ayah)?.text.isNullOrBlank()
-        val passage = passages?.getOrNull(key.surah - 1)?.firstOrNull { key.ayah in it }
-        var (from, to) = key.ayah to key.ayah
-        if (passage != null) {
-            // The empty verses belong to the words before them, and those a passage starts with to its first words.
-            val holder = (key.ayah downTo passage.first).firstOrNull { !isEmpty(it) } ?: passage.firstOrNull { !isEmpty(it) } ?: return null
-            from = if ((passage.first until holder).all(::isEmpty)) passage.first else holder
-            to = holder
-            while (to < passage.last && isEmpty(to + 1)) to++
-            return Explained(from..to, at(holder)!!)
+        if (isEmpty(key.ayah)) {
+            // Nothing stands at this verse alone: the whole passage it is in is about it.
+            val passage = passages?.getOrNull(key.surah - 1)?.firstOrNull { key.ayah in it } ?: return null
+            val said = passage.mapNotNull(::at).filter { it.text.isNotBlank() }.ifEmpty { return null }
+            return Explained(passage, Meaning(said.joinToString("\n") { it.text }, said.map { it.notes }.filter { it.isNotBlank() }.joinToString("\n")))
         }
-        val own = at(key.ayah)?.takeIf { it.text.isNotBlank() } ?: return null
+        val own = at(key.ayah)!!
+        var (from, to) = key.ayah to key.ayah
+        if (passages != null) {
+            // The verses after it that have none are in its words.
+            val last = passages.getOrNull(key.surah - 1)?.firstOrNull { key.ayah in it }?.last ?: key.ayah
+            while (to < last && isEmpty(to + 1)) to++
+            return Explained(from..to, own)
+        }
+        // Two verses of a translation may be worded alike, and are still two.
+        if (language != "ar") return Explained(from..to, own)
         while (at(from - 1) == own) from--
         while (at(to + 1) == own) to++
         return Explained(from..to, own)

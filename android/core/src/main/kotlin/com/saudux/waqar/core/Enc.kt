@@ -117,7 +117,8 @@ private fun JsonObject.text(name: String): String = (this[name] as? JsonPrimitiv
 
 /** What stands under a dhikr: words from a book, or the meaning of the verses it is. */
 sealed interface DhikrMeaning {
-    data class Published(val text: String, val credit: EncCredit) : DhikrMeaning
+    /** [evening]: how the book says it is worded in the evening, for a dhikr whose text is the morning's. */
+    data class Published(val text: String, val credit: EncCredit, val evening: List<String> = emptyList()) : DhikrMeaning
     data class Quran(val verses: List<VerseKey>) : DhikrMeaning
 }
 
@@ -143,7 +144,7 @@ class AdhkarMeanings private constructor(val language: String, val isRtl: Boolea
             val text = item.text("text").takeIf { it.isNotBlank() } ?: return null
             // A text without its book is not shown: its source must stand with it.
             val credit = books.getOrNull(item.text("book").toIntOrNull() ?: 0) ?: return null
-            return DhikrMeaning.Published(text, credit)
+            return DhikrMeaning.Published(text, credit, (item["notes"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.ifBlank { null } })
         }
 
         /** "2:285-286", or more than one passage with commas between. */
@@ -162,7 +163,7 @@ class AdhkarMeanings private constructor(val language: String, val isRtl: Boolea
     }
 }
 
-data class NameMeaning(val name: String, val meaning: String, val credit: EncCredit)
+data class NameMeaning(val name: String, val meaning: String, val credit: EncCredit, val sharedWith: List<String> = emptyList())
 
 /** `names/<language>`: the names of Allah and their meanings in another language, by the name's id. */
 class NamesMeanings private constructor(val language: String, val isRtl: Boolean, val credit: EncCredit, private val items: Map<String, NameMeaning>) {
@@ -180,7 +181,12 @@ class NamesMeanings private constructor(val language: String, val isRtl: Boolean
                 if (name.isBlank() && meaning.isBlank()) return@mapNotNull null
                 // A name may have its own page.
                 val own = EncCredit(if (item.text("source").isBlank()) credit.text else Enc.credit("", "", item.text("source")), page(item) ?: credit.url)
-                id to NameMeaning(name, meaning, own)
+                val shared = when (val with = item["sharedWith"]) {
+                    is JsonArray -> with.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                    is JsonPrimitive -> listOfNotNull(with.contentOrNull)
+                    else -> emptyList()
+                }
+                id to NameMeaning(name, meaning, own, shared)
             }.toMap()
             return NamesMeanings(root.text("language"), root.text("dir") == "rtl", credit, items)
         }

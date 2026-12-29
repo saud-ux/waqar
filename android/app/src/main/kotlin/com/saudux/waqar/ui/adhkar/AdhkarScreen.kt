@@ -150,7 +150,7 @@ private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState
         VerticalPager(pager, Modifier.fillMaxSize(), key = { items.getOrNull(it)?.id ?: AdhkarState.END }) { index ->
             val item = items.getOrNull(index)
             if (item == null) ClosingPage(state, items)
-            else DhikrPage(state, item, index, remember(meanings, item.id) { meanings?.of(item.id) }) { long -> if (longItems[item.id] != long) longItems[item.id] = long }
+            else DhikrPage(state, item, index, remember(meanings, item.id, state.section) { meanings?.of(item.id, state.section) }) { long -> if (longItems[item.id] != long) longItems[item.id] = long }
         }
         val index = pager.targetPage
         val item = items.getOrNull(index) ?: return@Box

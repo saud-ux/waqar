@@ -1,6 +1,10 @@
 package com.saudux.waqar.core
 
 import java.time.DayOfWeek
+import java.time.chrono.IsoChronology
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import java.time.Instant
@@ -30,12 +34,22 @@ data class HijriDay(val date: LocalDate) {
     val occasion: String? get() = OccasionsPanel.now().name(month, day)
     /** «الاثنين 5 جمادى الأولى 1448 هـ» */
     val fullText: String get() = tr("{} {} {} {} هـ", weekday, day, monthName, year)
-    val gregorianText: String get() = tr("{} {} م", date.dayOfMonth, "$gregorianMonth ${date.year}")
+    val gregorianText: String get() = if (hasOwnPattern) gregorianDate else tr("{} {} م", date.dayOfMonth, "$gregorianMonth ${date.year}")
+    /** Arabic and English keep the order they had; the languages of D281 have their locale's own: «29. Dezember», «29 de diciembre». */
+    private val hasOwnPattern: Boolean get() = Words.language.code.let { it != "ar" && it != "en" && Language.OWN.any { own -> own.code == it } }
     /** «19 نوفمبر 2026» */
-    val gregorianDate: String get() = "${date.dayOfMonth} $gregorianMonth ${date.year}"
+    val gregorianDate: String get() = if (hasOwnPattern) localDate(withYear = true) else "${date.dayOfMonth} $gregorianMonth ${date.year}"
+    /** «19 نوفمبر» */
+    val gregorianDayMonth: String get() = if (hasOwnPattern) localDate(withYear = false) else "${date.dayOfMonth} $gregorianMonth"
+    private fun localDate(withYear: Boolean): String {
+        val locale = Locale.forLanguageTag(Words.language.code)
+        val long = DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.LONG, null, IsoChronology.INSTANCE, locale)
+        // Without the year and what belongs to it: « 'de' y», « y 'г'.».
+        return DateTimeFormatter.ofPattern(if (withYear) long else long.replace(Regex("[\\s,،]*('[^']*')?[\\s,،]*y.*$"), ""), locale).format(date)
+    }
     val gregorianMonth: String get() = tr(HijriCalendar.gregorianMonths[date.monthValue - 1])
-    /** The month's name by itself: Russian says «ноябрь 2026», and «19 ноября» after a day (D281). */
-    val gregorianMonthAlone: String get() = if (Words.language.code == "ru") localName { date.month.getDisplayName(TextStyle.FULL_STANDALONE, it) } ?: gregorianMonth else gregorianMonth
+    /** The month's name by itself, for a heading: Russian says «ноябрь 2026», and «19 ноября» after a day (D281). */
+    val gregorianMonthAlone: String get() = if (hasOwnPattern) localName { date.month.getDisplayName(TextStyle.FULL_STANDALONE, it) } ?: gregorianMonth else gregorianMonth
     val gregorianMonthYear: String get() = "$gregorianMonthAlone ${date.year}"
     /** D281: the weekday as each language shortens it, from the platform's own data: «Mon», «пн», «सोम». */
     val shortWeekday: String

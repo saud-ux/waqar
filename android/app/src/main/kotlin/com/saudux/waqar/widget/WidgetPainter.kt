@@ -66,7 +66,8 @@ internal class WidgetFonts(context: Context) {
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
     /** D260: «كوفي» and the headings of «وقار» on a styled widget; read only when one is drawn. */
     val kufi: Typeface get() = if (Language.fitsKufi(Words.language.code)) kufiFile else Typeface.DEFAULT_BOLD
-    private val kufiFile: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
+    /** For Arabic words, whatever the language on screen is. */
+    val kufiFile: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
     private val app = context.applicationContext
     private val photos = mutableMapOf<String, Bitmap?>()
 
@@ -170,7 +171,7 @@ internal class WidgetPainter(
         // Kufi is bold already, and the phone's own face has a bold of its own.
         val shown = other ?: face
         typeface = if (shown === Typeface.DEFAULT && bold) Typeface.DEFAULT_BOLD else shown
-        textSize = size; this.color = color; isFakeBoldText = bold && other == null && shown !== Typeface.DEFAULT
+        textSize = size; this.color = color; isFakeBoldText = bold && other == null && shown !== Typeface.DEFAULT && shown !== Typeface.DEFAULT_BOLD
         isSubpixelText = true; isLinearText = true
     }
 
