@@ -136,7 +136,7 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
 }
 
 /**
- * D269: the ready looks of the editor, after «شكل وقار» (nothing saved, the widget as WAQAR draws it). The same list and
+ * D269: the ready looks of the editor, after «تصميم وقار» (nothing saved, the widget as WAQAR draws it). The same list and
  * ids as the iPhone's `WaqarWidgetReady`.
  */
 enum class WidgetReady(val id: String, val label: String, private val style: WidgetStyle) {

@@ -32,7 +32,7 @@ internal object WidgetLooks {
         return saved(context)[entry.id]
     }
 
-    /** D269 «شكلي»: the last look the person made of [entry], also while a ready one is shown. */
+    /** D269 «تصميمي»: the last look the person made of [entry], also while a ready one is shown. */
     fun mine(context: Context, entry: WidgetEntry): WidgetLook? = WidgetStyles.parse(context.waqar.prefs.widgetMine.value)[entry.id]
 
     /** Saves at once (the editor has no «حفظ») and draws only that kind's widgets again. */

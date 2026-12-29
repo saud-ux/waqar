@@ -17,7 +17,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
     @Published private(set) var toast: WaqarWidgetToast?
     /// This kind has a saved look (it is drawn styled); false: it is drawn exactly as before the page.
     @Published private(set) var saved = false
-    /// «شكلي»: the last look the person made of this widget (D269).
+    /// «تصميمي»: the last look the person made of this widget (D269).
     @Published private(set) var mine: WaqarWidgetStyleRecord?
     /// «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
     @Published var showsControls = false
@@ -42,7 +42,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         showsControls = stored.map { WaqarWidgetReady.of($0, in: card) == nil } ?? false
     }
 
-    /// What the phone draws: nil is «شكل وقار», the widget as it was before the page.
+    /// What the phone draws: nil is «تصميم وقار», the widget as it was before the page.
     var drawn: WaqarWidgetStyleRecord? { saved || liveStart != nil ? record : nil }
     var ready: WaqarWidgetReady? { saved ? WaqarWidgetReady.of(record, in: card) : nil }
 
@@ -102,7 +102,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         show(tr("تراجعت عن آخر تغيير"))
     }
 
-    /// «شكل وقار»: forgets the saved look (the phone draws the widget as before the page), shows the
+    /// «تصميم وقار»: forgets the saved look (the phone draws the widget as before the page), shows the
     /// defaults, and keeps the look in «تراجع», which saves it again. No question asked: «تراجع» covers it.
     func restoreOriginal() {
         guard liveStart == nil else { return }
@@ -249,7 +249,7 @@ struct WaqarWidgetEditorScreen: View {
             .accessibilityLabel(tr("معاينة {}", card.title))
             .accessibilityIdentifier("widgets.editor.preview")
             HStack(spacing: 8) {
-                Text(model.saved ? tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") : tr("هذا شكل وقار الأصلي.")).font(.caption).foregroundStyle(T.muted)
+                Text(model.saved ? tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") : tr("هذا تصميم وقار الأصلي.")).font(.caption).foregroundStyle(T.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 undoButton
@@ -371,7 +371,7 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.bottom, 36)
     }
 
-    // MARK: - «اختر شكلًا»
+    // MARK: - «اختر تصميمًا»
 
     private var lookScale: CGFloat {
         switch card.size {
@@ -381,12 +381,12 @@ struct WaqarWidgetEditorScreen: View {
         }
     }
 
-    /// D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «شكل وقار» first, then the person's own
+    /// D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «تصميم وقار» first, then the person's own
     /// and the ready ones, each this widget's real drawing. Every one at once while the controls are closed; over the
     /// controls, one row to swipe.
     private var looks: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(tr("اختر شكلًا"))
+            Text(tr("اختر تصميمًا"))
                 .font(.subheadline.weight(.bold))
                 .padding(.horizontal, 18)
                 .accessibilityAddTraits(.isHeader)
@@ -403,9 +403,9 @@ struct WaqarWidgetEditorScreen: View {
     }
 
     @ViewBuilder private var choices: some View {
-        choice(tr("شكل وقار"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
+        choice(tr("تصميم وقار"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
         if let mine = model.mine {
-            choice(tr("شكلي"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) {
+            choice(tr("تصميمي"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) {
                 model.choose(mine)
                 model.showsControls = true
             }

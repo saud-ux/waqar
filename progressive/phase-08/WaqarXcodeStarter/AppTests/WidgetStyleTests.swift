@@ -543,7 +543,7 @@ final class WidgetStyleTests: XCTestCase {
             XCTAssertTrue(WaqarWidgetStyles.save(WaqarWidgetReady.ivory.record(for: times), for: times, to: defaults))
             XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times))
             WaqarWidgetStyles.remove(kind: times.storeKey, from: defaults)
-            XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times), "«شكل وقار» keeps it too")
+            XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times), "«تصميم وقار» keeps it too")
         }
     }
 

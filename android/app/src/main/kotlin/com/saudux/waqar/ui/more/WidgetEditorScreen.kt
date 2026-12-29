@@ -119,7 +119,7 @@ fun WidgetEditorScreen(id: String) {
     var canUndo by remember(id) { mutableStateOf(false) }
     var tab by remember(id) { mutableIntStateOf(0) }
     val toast = remember { EditorToast() }
-    // «شكلي»: a look saved before D269 is the person's own too.
+    // «تصميمي»: a look saved before D269 is the person's own too.
     var mine by remember(id) { mutableStateOf(WidgetLooks.mine(context, entry) ?: opened?.takeIf { WidgetReady.of(entry, it) == null }) }
     // «عدّلها بنفسك»: the controls, closed until asked for or until there is a look of one's own.
     var controls by remember(id) { mutableStateOf(opened != null && WidgetReady.of(entry, opened) == null) }
@@ -169,7 +169,7 @@ fun WidgetEditorScreen(id: String) {
                 toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
             }
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp).padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(if (saved) tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") else tr("هذا شكل وقار الأصلي."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
+                Text(if (saved) tr("اضغط أي جزء في الويدجت ليختفي، وأعِده من «المحتوى».") else tr("هذا تصميم وقار الأصلي."), Modifier.weight(1f), style = Type.caption, color = Horizon.muted)
                 AnimatedVisibility(canUndo, enter = if (motionAllowed) fadeIn(tween(200)) else EnterTransition.None, exit = if (motionAllowed) fadeOut(tween(200)) else ExitTransition.None) {
                     Row(
                         Modifier.padding(start = 8.dp).heightIn(min = 38.dp).clip(corners(13.dp)).background(WidgetEditorColors.undo)
@@ -237,15 +237,15 @@ fun WidgetEditorScreen(id: String) {
 }
 
 /**
- * D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «شكل وقار» first, then the person's own
- * and the ready ones, each this widget's real picture. [current] null is «شكل وقار».
+ * D269 (owner, 2026-12-29: «وابيك تحط خيار انه تستخدم الشكل الي حاطينه وقار»): «تصميم وقار» first, then the person's own
+ * and the ready ones, each this widget's real picture. [current] null is «تصميم وقار».
  * [all]: every one at once while the controls are closed; over the controls, one row to swipe.
  */
 @Composable
 private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mine: WidgetLook?, all: Boolean, onChoose: (WidgetLook?) -> Unit) {
     val scale = when (entry.size) { WidgetSize.SMALL -> 0.62f; WidgetSize.MEDIUM -> 0.42f; WidgetSize.LARGE -> 0.27f }
     val minute = rememberMinute()
-    Text(tr("اختر شكلًا"), Modifier.padding(horizontal = 18.dp).padding(top = 6.dp, bottom = 6.dp), style = Type.subheadline.bold(), color = Horizon.ink)
+    Text(tr("اختر تصميمًا"), Modifier.padding(horizontal = 18.dp).padding(top = 6.dp, bottom = 6.dp), style = Type.subheadline.bold(), color = Horizon.ink)
     val scroll = rememberScrollState()
     @Composable
     fun choices() {
@@ -261,8 +261,8 @@ private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mi
             }
             Text(label, style = Type.footnote.bold(), color = if (chosen) Horizon.onAccent else Horizon.ink, maxLines = 1)
         }
-        choice(tr("شكل وقار"), null, current == null)
-        if (mine != null) choice(tr("شكلي"), mine, current != null && ready == null)
+        choice(tr("تصميم وقار"), null, current == null)
+        if (mine != null) choice(tr("تصميمي"), mine, current != null && ready == null)
         for (one in WidgetReady.entries) choice(tr(one.label), one.look(entry), ready == one)
     }
     if (all) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(8.dp)) { choices() }

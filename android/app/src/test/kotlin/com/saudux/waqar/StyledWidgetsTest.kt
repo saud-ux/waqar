@@ -310,13 +310,13 @@ class StyledWidgetsTest : Shots() {
 
     private fun customize() { compose.onNodeWithText("عدّلها بنفسك").performScrollTo().performClick(); compose.waitForIdle() }
 
-    /** D269: «شكل وقار» and the ready looks, and one's own kept while another is shown. */
+    /** D269: «تصميم وقار» and the ready looks, and one's own kept while another is shown. */
     @Test fun aReadyLookAndBackToWaqarsKeepsOnesOwn() {
         fun now() = WidgetStyles.parse(app.prefs.widgetStyles.value)["times"]
         shot("widget-editor-looks") { WidgetEditorScreen("times") }
         Thread.sleep(1500); again("widget-editor-looks")
-        compose.onNodeWithText("شكل وقار").assertIsSelected()
-        compose.onNodeWithText("شكلي").assertDoesNotExist()
+        compose.onNodeWithText("تصميم وقار").assertIsSelected()
+        compose.onNodeWithText("تصميمي").assertDoesNotExist()
         customize()
         compose.onNodeWithText("الخط والأرقام").performClick()
         compose.onNodeWithText("كوفي").performScrollTo().performClick()
@@ -325,10 +325,10 @@ class StyledWidgetsTest : Shots() {
         compose.waitForIdle()
         assertEquals(WidgetReady.IVORY.look(WidgetCatalog.of("times")!!), now())
         Thread.sleep(1500); again("widget-editor-looks-ivory")
-        compose.onNodeWithText("شكل وقار").performScrollTo().performClick()
+        compose.onNodeWithText("تصميم وقار").performScrollTo().performClick()
         compose.waitForIdle()
         assertNull(now())
-        compose.onNodeWithText("شكلي").performScrollTo().performClick()
+        compose.onNodeWithText("تصميمي").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(own, now())
         Thread.sleep(1500); again("widget-editor-looks-mine")
@@ -365,21 +365,21 @@ class StyledWidgetsTest : Shots() {
         compose.waitForIdle()
         val kept = WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id]!!
         assertEquals("kufi", kept.style.font)
-        compose.onNodeWithText("شكل وقار").performScrollTo()
+        compose.onNodeWithText("تصميم وقار").performScrollTo()
         again("widget-editor-restore-shown")
-        compose.onNodeWithText("شكل وقار").performClick()
+        compose.onNodeWithText("تصميم وقار").performClick()
         compose.waitForIdle()
         // Nothing saved for the kind: the phone draws the widget exactly as before the page.
         assertNull(WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
         assertNull(WidgetLooks.of(app, kind(times)))
         for (dark in listOf(false, true)) assertTrue(same(draw(times, null, dark), draw(times, WidgetLooks.of(app, kind(times)), dark)))
-        compose.onNodeWithText("شكل وقار").assertIsSelected()
+        compose.onNodeWithText("تصميم وقار").assertIsSelected()
         // «تراجع» brings the look back and saves it again.
         compose.onNodeWithText("تراجع").performClick()
         compose.waitForIdle()
         assertEquals(kept, WidgetStyles.parse(app.prefs.widgetStyles.value)[times.id])
         assertEquals(kept, WidgetLooks.of(app, kind(times)))
-        compose.onNodeWithText("شكلي").assertIsSelected()
+        compose.onNodeWithText("تصميمي").assertIsSelected()
         // And back to before anything was saved.
         repeat(2) { compose.onNodeWithText("تراجع").performClick() }
         compose.waitForIdle()
