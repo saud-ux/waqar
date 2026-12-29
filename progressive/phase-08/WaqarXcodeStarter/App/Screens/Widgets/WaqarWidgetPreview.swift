@@ -55,8 +55,11 @@ struct WaqarWidgetPreview: View {
             .frame(width: size.width * scale, height: size.height * scale)
     }
 
+    /// The styled widgets that read more than the day's snapshot; the others spare the page that work on every drag.
+    private static let withData: Set<String> = ["acount", "acountm", "listen", "listens", "panel", "qibla"]
+
     private var widget: some View {
-        let facts = WaqarWidgetFacts(entry: entry)
+        let facts = WaqarWidgetFacts(entry: entry, own: own)
         return ZStack {
             background(facts)
             content(facts).padding(16)
@@ -72,33 +75,47 @@ struct WaqarWidgetPreview: View {
     private var name: WaqarNameWidgetContent? { card.id == WaqarWidgetCatalog.nameOfDay ? WaqarNameWidgetContent.load(from: WaqarWidgetPreviewData.group) : nil }
 
     @ViewBuilder private func background(_ facts: WaqarWidgetFacts) -> some View {
-        if let today = name?.on(entry.date) {
+        if let own {
+            WaqarOwnGround(own: own) { original(facts) }
+        } else if let today = name?.on(entry.date) {
             WaqarNameGround(today: today, record: record, facts: facts, shape: .init(card.size.family) ?? .medium)
         } else if let record {
             WaqarStyledBackground(style: record.style, facts: facts)
-        } else if let type = WaqarWidgetType(rawValue: card.kind) {
+        } else {
+            original(facts)
+        }
+    }
+
+    /// The ground WAQAR draws.
+    @ViewBuilder private func original(_ facts: WaqarWidgetFacts) -> some View {
+        if let type = WaqarWidgetType(rawValue: card.kind) {
             waqarDailyBackground(type, family: card.size.family, facts: facts)
         } else {
             D238PaperBackground()
         }
     }
 
+    /// D270: `record` changes WAQAR's own drawing.
+    private var own: WaqarOwnTweak? { WaqarOwnTweak(record.map { (card, $0) }) }
+    /// What the widgets with a view of their own draw here, whatever is saved.
+    private var look: (WaqarWidgetCard, WaqarWidgetStyleRecord)?? { .some(record.map { (card, $0) }) }
+
     @ViewBuilder private func content(_ facts: WaqarWidgetFacts) -> some View {
         let group = WaqarWidgetPreviewData.group
         if let content = name, let today = content.on(entry.date) {
             WaqarNameWords(today: today, record: record, size: CGFloat(content.size), family: card.size.family)
-        } else if let record {
-            WaqarStyledWidget(card: card, record: record, facts: facts, extras: .stored(in: group))
+        } else if let record, own == nil {
+            WaqarStyledWidget(card: card, record: record, facts: facts, extras: Self.withData.contains(card.id) ? .stored(in: group) : WaqarStyledExtras())
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
-            WaqarWidgetContentView(type: type, facts: facts)
+            WaqarWidgetContentView(type: type, facts: facts).waqarOwn(own)
         } else if card.kind == WaqarD238Kind.adhkarCounter {
             AdhkarCounterView(entry: WaqarAdhkarCounterEntry(date: entry.date, snapshot: entry.snapshot,
-                                                             count: WaqarWidgetAdhkarCount.load(from: group), isSample: entry.isSample))
+                                                             count: WaqarWidgetAdhkarCount.load(from: group), isSample: entry.isSample), preview: look)
         } else if card.kind == WaqarD238Kind.listening {
-            ListeningWidgetView(entry: WaqarListeningEntry(date: entry.date, state: WaqarWidgetListening.load(from: group)))
+            ListeningWidgetView(entry: WaqarListeningEntry(date: entry.date, state: WaqarWidgetListening.load(from: group)), preview: look)
         } else if card.kind == WaqarPanelWidgetContent.kind {
             WaqarPanelWidgetView(entry: WaqarPanelWidgetEntry(date: entry.date, content: WaqarPanelWidgetContent.load(from: group),
-                                                              snapshot: entry.snapshot, isSample: entry.isSample))
+                                                              snapshot: entry.snapshot, isSample: entry.isSample), preview: look)
         }
     }
 }

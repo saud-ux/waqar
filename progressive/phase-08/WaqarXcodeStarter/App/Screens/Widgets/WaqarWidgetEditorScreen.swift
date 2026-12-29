@@ -26,6 +26,9 @@ final class WaqarWidgetEditorModel: ObservableObject {
     /// When the last drag or scrub ended (a pane swipe right after one is ignored).
     private(set) var liveEnded = Date.distantPast
     private var liveStart: WaqarWidgetStyleRecord?
+    /// The day the widgets show, read once: reading it again for every picture and every step of a drag held the page still.
+    private let day = WaqarWidgetPreviewData.entry(at: Date())
+    func entry(at date: Date) -> WaqarWidgetEntry { WaqarWidgetEntry(date: date, snapshot: day.snapshot, isSample: day.isSample) }
     private let defaults: UserDefaults?
     private let reload: (String) -> Void
 
@@ -36,7 +39,7 @@ final class WaqarWidgetEditorModel: ObservableObject {
         self.reload = reload
         // History starts empty every time the editor opens (SPEC §7).
         let stored = WaqarWidgetStyles.record(for: card.storeKey, in: defaults)
-        record = stored?.normalized(for: card) ?? .standard(for: card)
+        record = stored?.normalized(for: card) ?? .waqar(for: card)
         saved = stored != nil
         mine = WaqarWidgetStyles.mine(for: card, in: defaults)
     }
@@ -115,14 +118,15 @@ final class WaqarWidgetEditorModel: ObservableObject {
         guard WaqarWidgetStyles.restoreOriginal(record, for: card, in: defaults, history: &history) else { return }
         noteMine()
         saved = false
-        record = .standard(for: card)
+        // «تعديل» starts from WAQAR's own drawing (D270).
+        record = .waqar(for: card)
         reload(card.kind)
         show(tr("عادت الويدجت إلى شكلها الأصلي"))
     }
 
     /// A tap on a part of the preview hides it.
     func hide(_ part: String) {
-        guard let found = card.part(part), record.isOn(part, in: card) else { return }
+        guard let found = card.fitting(record).part(part), record.isOn(part, in: card) else { return }
         edit { $0.content[part] = false }
         show(tr("أزلت «{}» · أعِده من «المحتوى»", tr(found.label)))
     }
@@ -132,11 +136,11 @@ final class WaqarWidgetEditorModel: ObservableObject {
         edit { $0.content[part] = !on }
     }
 
-    var anyPartOff: Bool { card.parts.contains { !record.isChosen($0.id, in: card) } }
+    var anyPartOff: Bool { card.fitting(record).parts.contains { !record.isChosen($0.id, in: card) } }
 
     func restoreAll() {
         edit { record in
-            for part in card.parts { record.content[part.id] = true }
+            for part in card.fitting(record).parts { record.content[part.id] = true }
         }
         show(tr("عادت كل الأجزاء"))
     }
@@ -185,6 +189,8 @@ struct WaqarWidgetEditorScreen: View {
     @StateObject private var model: WaqarWidgetEditorModel
     @State private var tab: Tab = .shape
     @State private var forward = true
+    /// How many of the list's pictures are drawn.
+    @State private var drawnLooks = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private typealias T = WaqarWidgetsPalette
     private typealias S = WaqarWidgetStyle
@@ -235,6 +241,15 @@ struct WaqarWidgetEditorScreen: View {
             toastView.animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.toast)
         }
         .accessibilityIdentifier("widgets.editor")
+        .task {
+            guard drawnLooks == 0 else { return }
+            try? await Task.sleep(for: .milliseconds(420))
+            for count in 1...(2 + WaqarWidgetReady.allCases.count) {
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { drawnLooks = count }
+                try? await Task.sleep(for: .milliseconds(45))
+            }
+        }
     }
 
     // MARK: - The pinned preview, the hint and «تراجع»
@@ -251,7 +266,7 @@ struct WaqarWidgetEditorScreen: View {
         VStack(spacing: 4) {
             TimelineView(.everyMinute) { context in
                 WaqarWidgetPreview(card: card, record: model.drawn,
-                                   entry: WaqarWidgetPreviewData.entry(at: context.date), scale: previewScale)
+                                   entry: model.entry(at: context.date), scale: previewScale)
                     .environment(\.waqarStyledTap, model.editing ? tapToHide : nil)
                     .animation(model.isLive || reduceMotion ? nil : .easeInOut(duration: 0.44), value: model.record)
             }
@@ -290,8 +305,20 @@ struct WaqarWidgetEditorScreen: View {
 
     // MARK: - Tabs
 
+    /// Only the tabs with something to change: WAQAR's own drawing keeps its colours, and «من وقار» its parts.
+    private var availableTabs: [Tab] {
+        Tab.allCases.filter { tab in
+            switch tab {
+            case .colors: return !model.record.isOwn
+            case .content: return !card.fitting(model.record).parts.isEmpty
+            case .shape, .digits: return true
+            }
+        }
+    }
+    private var shownTab: Tab { availableTabs.contains(tab) ? tab : .shape }
+
     private var tabs: some View {
-        WaqarSlidingSegments(options: Tab.allCases, selection: tab, height: 50, radius: 12, spacing: 0,
+        WaqarSlidingSegments(options: availableTabs, selection: shownTab, height: 50, radius: 12, spacing: 0,
                              barBackground: T.tabs, tileBackground: nil,
                              identifier: { "widgets.editor.tab.\($0.rawValue)" },
                              onSelect: { next, _ in select(next) }) { option, selected in
@@ -305,7 +332,7 @@ struct WaqarWidgetEditorScreen: View {
     }
 
     private func select(_ next: Tab, haptic: Bool = false) {
-        guard next != tab else { return }
+        guard next != shownTab else { return }
         let all = Tab.allCases
         forward = (all.firstIndex(of: next) ?? 0) > (all.firstIndex(of: tab) ?? 0)
         if haptic { WaqarWidgetsHaptics.tick() }
@@ -317,9 +344,9 @@ struct WaqarWidgetEditorScreen: View {
     private var panes: some View {
         // Laid out left to right so the swipe's direction is the finger's; the pane inside reads in the app's direction.
         ZStack(alignment: .top) {
-            pane(tab)
+            pane(shownTab)
                 .environment(\.layoutDirection, .waqar)
-                .id(tab)
+                .id(shownTab)
                 .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: entryOffset)),
                                         removal: .opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.12))))
         }
@@ -342,8 +369,8 @@ struct WaqarWidgetEditorScreen: View {
                 let dx = value.translation.width, dy = value.translation.height
                 guard !model.isLive, Date().timeIntervalSince(model.liveEnded) > 0.35,
                       abs(dx) > 45, abs(dx) > abs(dy) else { return }
-                let all = Tab.allCases
-                let index = all.firstIndex(of: tab) ?? 0
+                let all = availableTabs
+                let index = all.firstIndex(of: shownTab) ?? 0
                 let next = index + ((dx > 0) == rtl ? 1 : -1)
                 guard all.indices.contains(next) else { return }
                 select(all[next], haptic: true)
@@ -372,13 +399,13 @@ struct WaqarWidgetEditorScreen: View {
     /// what is changed there is kept in «تصميمي».
     private var looks: some View {
         VStack(spacing: 8) {
-            choice(tr("تصميم وقار"), about: tr("التصميم الأصلي"), id: "waqar", record: nil, chosen: !model.saved) { model.restoreOriginal() }
+            choice(tr("تصميم وقار"), about: tr("التصميم الأصلي"), id: "waqar", at: 0, record: nil, chosen: !model.saved) { model.restoreOriginal() }
             if let mine = model.mine {
-                choice(tr("تصميمي"), about: tr("آخر تعديل أجريته"), id: "mine", record: mine, chosen: model.saved && model.ready == nil) { model.choose(mine) }
+                choice(tr("تصميمي"), about: tr("آخر تعديل أجريته"), id: "mine", at: 1, record: mine, chosen: model.saved && model.ready == nil) { model.choose(mine) }
             }
             ForEach(WaqarWidgetReady.allCases) { ready in
                 let record = ready.record(for: card)
-                choice(tr(ready.label), about: tr(ready.about), id: ready.rawValue, record: record, chosen: model.ready == ready) { model.choose(record) }
+                choice(tr(ready.label), about: tr(ready.about), id: ready.rawValue, at: 2 + (WaqarWidgetReady.allCases.firstIndex(of: ready) ?? 0), record: record, chosen: model.ready == ready) { model.choose(record) }
             }
         }
         .padding(.horizontal, 12)
@@ -386,7 +413,8 @@ struct WaqarWidgetEditorScreen: View {
         .padding(.bottom, 28)
     }
 
-    private func choice(_ title: String, about: String, id: String, record: WaqarWidgetStyleRecord?, chosen: Bool, action: @escaping () -> Void) -> some View {
+    private func choice(_ title: String, about: String, id: String, at place: Int, record: WaqarWidgetStyleRecord?,
+                        chosen: Bool, action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: WaqarLook.corner(18), style: .continuous)
         return HStack(spacing: 12) {
             Button {
@@ -427,7 +455,7 @@ struct WaqarWidgetEditorScreen: View {
                 .buttonStyle(WaqarPressStyle())
                 .accessibilityIdentifier("widgets.editor.customize")
             }
-            thumbnail(record)
+            thumbnail(record, drawn: place < drawnLooks)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 9)
@@ -436,8 +464,14 @@ struct WaqarWidgetEditorScreen: View {
     }
 
     /// The start of the widget at a size that can be read, rather than all of a wide one made tiny.
-    private func thumbnail(_ record: WaqarWidgetStyleRecord?) -> some View {
-        WaqarWidgetPreview(card: card, record: record, entry: WaqarWidgetPreviewData.entry(at: Date()), scale: card.size == .large ? 0.2 : 0.4)
+    /// They come one after another once the page has slid in, so it never stands still as it opens.
+    private func thumbnail(_ record: WaqarWidgetStyleRecord?, drawn: Bool) -> some View {
+        ZStack(alignment: .topLeading) {
+            if drawn {
+                WaqarWidgetPreview(card: card, record: record, entry: model.entry(at: Date()), scale: card.size == .large ? 0.2 : 0.4)
+                    .transition(.opacity)
+            }
+        }
             .frame(width: card.size == .medium ? 98 : 63, height: 63, alignment: .topLeading)
             .background(WaqarWidgetBackdrop())
             .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(13), style: .continuous))
@@ -483,7 +517,7 @@ struct WaqarWidgetEditorScreen: View {
         if shown.contains(.bg) {
             WaqarEditorCard(title: tr("الخلفية"),
                             note: tr("الشفافية من إعداد الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف».")) {
-                WaqarSlidingSegments(options: WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
+                WaqarSlidingSegments(options: model.record.isOwn ? [.waqar, .solid] : WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
                                      identifier: { "widgets.editor.bg.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
                                      onScrubEnd: { model.endLive() }) { value, selected in
@@ -613,7 +647,7 @@ struct WaqarWidgetEditorScreen: View {
                              }
                          }) { $0.style.font = $1 }
         }
-        slider(tr("حجم النص"), .size, value: style.size, range: S.sizeRange, standard: S.base.size, percent: true,
+        slider(tr("حجم النص"), .size, value: style.size, range: model.record.isOwn ? S.ownSizeRange : S.sizeRange, standard: S.base.size, percent: true,
                id: "size") { record, value in record.style.size = value }
         if shown.contains(.dig) {
             WaqarEditorCard(title: tr("الأرقام")) {
@@ -676,7 +710,7 @@ struct WaqarWidgetEditorScreen: View {
                 ZStack {
                     LinearGradient(colors: [Color(hex: 0x2E4C78), Color(hex: 0xB48FA6)], startPoint: .top, endPoint: .bottom)
                     WaqarWidgetPreview(card: card, record: forced,
-                                       entry: WaqarWidgetPreviewData.entry(at: Date()), scale: tileScale)
+                                       entry: model.entry(at: Date()), scale: tileScale)
                         .environment(\.waqarStyledFocus, part.id)
                         .allowsHitTesting(false)
                 }
@@ -745,6 +779,7 @@ struct WaqarWidgetEditorScreen: View {
 
     private func backgroundTitle(_ value: S.Background) -> String {
         switch value {
+        case .waqar: return tr("خلفية وقار")
         case .sky: return tr("سماء الوقت")
         case .clear: return tr("شفافة")
         case .tint: return tr("ظل خفيف")
@@ -775,6 +810,8 @@ struct WaqarWidgetEditorScreen: View {
 
     @ViewBuilder private func backgroundChip(_ value: S.Background) -> some View {
         switch value {
+        case .waqar:
+            chip.fill(Color(hex: 0xFFF9EE)).overlay(chip.strokeBorder(Color(hex: 0x254D32), lineWidth: 2))
         case .sky:
             chip.fill(LinearGradient(colors: [Color(hex: 0x2E5C8A), Color(hex: 0xC9A86A)],
                                      startPoint: UnitPoint(x: 0.33, y: 0), endPoint: UnitPoint(x: 0.67, y: 1)))

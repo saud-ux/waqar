@@ -12,8 +12,13 @@ import WaqarWords
 /// The warm paper of the D238 designs, in light and dark.
 struct D238Palette {
     let dark: Bool
+    /// D270: on a dark colour of the person's, a light veil instead of charcoal.
+    let veiled: Bool
 
-    init(_ scheme: ColorScheme) { dark = scheme == .dark }
+    init(_ scheme: ColorScheme, veiled: Bool = false) {
+        dark = scheme == .dark
+        self.veiled = veiled
+    }
 
     static func hex(_ value: UInt32, _ alpha: Double = 1) -> Color {
         // D243: a token's own value draws the control panel's colour (on the widget's next refresh).
@@ -25,9 +30,9 @@ struct D238Palette {
     var paper: Color { Self.hex(dark ? 0x1C1A17 : 0xFFF9EE) }
     var ink: Color { Self.hex(dark ? 0xEEE8DF : 0x25372B) }
     var muted: Color { Self.hex(dark ? 0xABA294 : 0x766E63) }
-    var track: Color { Self.hex(dark ? 0x35302A : 0xE8DEC9) }
+    var track: Color { veiled ? Color.white.opacity(0.18) : Self.hex(dark ? 0x35302A : 0xE8DEC9) }
     var gold: Color { Self.hex(dark ? 0xE3C27E : 0xCEAA62) }
-    var key: Color { Self.hex(dark ? 0x2C2823 : 0xF1E6CF) }
+    var key: Color { veiled ? Color.white.opacity(0.13) : Self.hex(dark ? 0x2C2823 : 0xF1E6CF) }
     /// The big counting button.
     var button: Color { Self.hex(dark ? 0x2F6244 : 0x254D32) }
     /// Buttons and the playing state of the listening widgets.
@@ -80,7 +85,7 @@ struct PrayerListLargeView: View {
     private var rows: [Row]? {
         guard let today = facts.today else { return nil }
         var list = today.prayers.map { Row(id: $0.name, title: $0.title, time: $0.time, symbol: NextPrayerSky(prayer: $0.name).symbol) }
-        if let sunrise = today.sunrise { list.append(Row(id: "الشروق", title: tr("الشروق"), time: sunrise, symbol: "sunrise")) }
+        if facts.shows("sun"), let sunrise = today.sunrise { list.append(Row(id: "الشروق", title: tr("الشروق"), time: sunrise, symbol: "sunrise")) }
         return list.sorted { $0.time < $1.time }
     }
 
@@ -90,17 +95,19 @@ struct PrayerListLargeView: View {
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(tr("{} {} {}", h.weekday, h.day, h.month))
-                    .font(.system(size: 19, weight: .bold))
+                    .waqarFont(19, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .waqarPart("title")
                 if facts.entry.isSample { SampleBadge() }
                 Spacer(minLength: 6)
                 if let city = facts.city {
                     Text(city)
-                        .font(.system(size: 13))
+                        .waqarFont(13)
                         .foregroundStyle(p.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                        .waqarPart("city")
                 }
             }
             .padding(.horizontal, 6)
@@ -111,7 +118,7 @@ struct PrayerListLargeView: View {
             } else {
                 Spacer(minLength: 0)
                 Text(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."))
-                    .font(.system(size: 14))
+                    .waqarFont(14)
                     .foregroundStyle(p.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -132,26 +139,28 @@ struct PrayerListLargeView: View {
                 .foregroundStyle(coming ? NextPrayerSmallView.gold : WidgetHero.gold)
                 .frame(width: 26)
                 .accessibilityHidden(true)
+                .waqarPart("icons")
             Text(row.title)
-                .font(.system(size: coming ? 21 : 18, weight: coming ? .bold : .regular))
+                .waqarFont(coming ? 21 : 18, coming ? .bold : .regular)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 4)
             if coming {
                 HStack(spacing: 4) {
                     Text(tr("بعد"))
-                        .font(.system(size: 13))
+                        .waqarFont(13)
                     Text(timerInterval: facts.entry.date...max(row.time, facts.entry.date), countsDown: true)
-                        .font(.system(size: 13, weight: .bold).monospacedDigit())
+                        .waqarFont(13, .bold, mono: true)
                         .multilineTextAlignment(.center)
                         .frame(width: 58)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 3)
                 .background(Color.white.opacity(0.16), in: Capsule())
+                .waqarPart("cd")
             }
             Text(facts.clock(row.time) ?? "—")
-                .font(.system(size: coming ? 21 : 20, weight: .bold))
+                .waqarFont(coming ? 21 : 20, .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -159,7 +168,7 @@ struct PrayerListLargeView: View {
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            if coming { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(D238Palette.deepForest) }
+            if coming { RoundedRectangle(cornerRadius: 15, style: .continuous).fill(facts.own?.veiled == true ? Color.white.opacity(0.16) : D238Palette.deepForest) }
         }
         .opacity(past ? 0.55 : 1)
     }
@@ -214,6 +223,8 @@ struct WaqarAdhkarCounterProvider: TimelineProvider {
 
 struct AdhkarCounterView: View {
     let entry: WaqarAdhkarCounterEntry
+    /// The app's page: this look (nil: WAQAR's own as it is), whatever is saved.
+    var preview: (WaqarWidgetCard, WaqarWidgetStyleRecord)??
     @Environment(\.widgetFamily) private var widgetFamily
     /// D260: the app's «الويدجت» previews set the size; a real widget has none and keeps WidgetKit's.
     @Environment(\.waqarShownFamily) private var shownFamily
@@ -221,11 +232,13 @@ struct AdhkarCounterView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let p = D238Palette(scheme)
+        let styledLook = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.adhkarCounter, size: family.waqarCardSize,
+                                                        in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+        let own = preview.map { WaqarOwnTweak($0) } ?? WaqarOwnTweak(styledLook)
+        let p = D238Palette(own?.scheme ?? scheme, veiled: own?.veiled ?? false)
         let moment = WaqarWidgetAdhkarCount.section(at: entry.date, snapshot: entry.snapshot)
         // D260 phase 2: in the look saved on «الويدجت» for this size («عدّاد الأذكار» or «— متوسط»), else as before.
-        if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.adhkarCounter, size: family.waqarCardSize,
-                                                       in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+        if let styled = styledLook, own == nil, preview == nil {
             let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(count: entry.count))
                 .environment(\.layoutDirection, .waqar)
@@ -237,10 +250,11 @@ struct AdhkarCounterView: View {
             content(p, moment.section, moment.period)
                 .foregroundStyle(p.ink)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .waqarOwn(own)
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
-                .containerBackground(for: .widget) { D238PaperBackground() }
+                .containerBackground(for: .widget) { WaqarOwnGround(own: own) { D238PaperBackground() } }
         }
     }
 
@@ -255,12 +269,12 @@ struct AdhkarCounterView: View {
         } else {
             VStack(spacing: 10) {
                 HStack {
-                    Text(section.title).font(.system(size: 17, weight: .bold))
+                    Text(section.title).waqarFont(17, .bold)
                     Spacer(minLength: 0)
                 }
                 Spacer(minLength: 0)
                 Text(tr("افتح وقار لتظهر الأذكار هنا."))
-                    .font(.system(size: 14))
+                    .waqarFont(14)
                     .foregroundStyle(p.muted)
                     .multilineTextAlignment(.center)
                 Spacer(minLength: 0)
@@ -284,12 +298,12 @@ struct AdhkarCounterView: View {
                        _ count: WaqarWidgetAdhkarCount) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(section.title).font(.system(size: 17, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(section.title).waqarFont(17, .bold).lineLimit(1).minimumScaleFactor(0.7).waqarPart("title")
                 if entry.isSample { SampleBadge() }
                 Spacer(minLength: 6)
-                Text(position(list, count)).font(.system(size: 13)).foregroundStyle(p.muted)
+                Text(position(list, count)).waqarFont(13).foregroundStyle(p.muted).waqarPart("step")
             }
-            bars(p, list, count).padding(.top, 10)
+            bars(p, list, count).padding(.top, 10).waqarPart("bar")
             if count.done {
                 Spacer(minLength: 0)
                 done(p, section, rest: list.rest, large: true)
@@ -297,18 +311,18 @@ struct AdhkarCounterView: View {
             } else {
                 let now = current(list, count)
                 Text(now.dhikr.text)
-                    .font(.system(size: 23, weight: .semibold))
+                    .waqarFont(23, .semibold)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
                     .minimumScaleFactor(0.35)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.vertical, 10)
                 HStack(spacing: 0) {
-                    arrow(p, step: -1)
+                    arrow(p, step: -1).waqarPart("arrows")
                     Spacer(minLength: 8)
                     countButton(p, left: now.left, total: now.dhikr.count, size: 98)
                     Spacer(minLength: 8)
-                    arrow(p, step: 1)
+                    arrow(p, step: 1).waqarPart("arrows")
                 }
             }
         }
@@ -320,10 +334,11 @@ struct AdhkarCounterView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(tr("{} · {}", section.title, position(list, count)))
-                        .font(.system(size: 12, weight: .bold))
+                        .waqarFont(12, .bold)
                         .foregroundStyle(p.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .waqarPart("title")
                     if entry.isSample { SampleBadge() }
                     Spacer(minLength: 0)
                 }
@@ -332,13 +347,13 @@ struct AdhkarCounterView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     Text(current(list, count).dhikr.text)
-                        .font(.system(size: 17, weight: .semibold))
+                        .waqarFont(17, .semibold)
                         .multilineTextAlignment(.leading)
                         .lineSpacing(2)
                         .minimumScaleFactor(0.35)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
-                bars(p, list, count)
+                bars(p, list, count).waqarPart("bar")
             }
             if !count.done {
                 let now = current(list, count)
@@ -371,10 +386,10 @@ struct AdhkarCounterView: View {
                     .opacity(said > 0 ? 1 : 0)
                 VStack(spacing: 0) {
                     Text(WaqarArabic.digits(left))
-                        .font(.system(size: size * 0.34, weight: .bold))
+                        .waqarFont(size * 0.34, .bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text(tr("بقي")).font(.system(size: 12))
+                    Text(tr("بقي")).waqarFont(12)
                 }
                 .foregroundStyle(D238Palette.cream)
                 .padding(.horizontal, size * 0.16)
@@ -400,15 +415,15 @@ struct AdhkarCounterView: View {
     private func done(_ p: D238Palette, _ section: WaqarWidgetAdhkarSection, rest: Int, large: Bool) -> some View {
         let k: CGFloat = large ? 1 : 0.82
         return VStack(spacing: 8 * k) {
-            Text(tr("تقبّل الله")).font(.system(size: 25 * k, weight: .bold))
+            Text(tr("تقبّل الله")).waqarFont(25 * k, .bold)
             Text(rest > 0 ? tr("أنهيت ما هنا، وبقي {} في التطبيق", WaqarArabic.digits(rest)) : tr("أنهيتها كلها"))
-                .font(.system(size: 14 * k))
+                .waqarFont(14 * k)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
             Link(destination: WaqarDeepLink.adhkarSection(section.lockSection).url) {
                 Text(tr("أكملها في وقار"))
-                    .font(.system(size: 15 * k, weight: .bold))
+                    .waqarFont(15 * k, .bold)
                     .foregroundStyle(p.onForest)
                     .padding(.horizontal, 22 * k)
                     .frame(height: 44 * k)
@@ -505,6 +520,8 @@ struct ReciterPhoto: View {
 
 struct ListeningWidgetView: View {
     let entry: WaqarListeningEntry
+    /// The app's page: this look (nil: WAQAR's own as it is), whatever is saved.
+    var preview: (WaqarWidgetCard, WaqarWidgetStyleRecord)??
     @Environment(\.widgetFamily) private var widgetFamily
     /// D260: the app's «الويدجت» previews set the size; a real widget has none and keeps WidgetKit's.
     @Environment(\.waqarShownFamily) private var shownFamily
@@ -537,10 +554,13 @@ struct ListeningWidgetView: View {
     }
 
     var body: some View {
-        let p = D238Palette(scheme)
+        let styledLook = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.listening, size: family.waqarCardSize,
+                                                        in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
+        let own = preview.map { WaqarOwnTweak($0) } ?? WaqarOwnTweak(styledLook)
+        let p = D238Palette(own?.scheme ?? scheme, veiled: own?.veiled ?? false)
         // D260 phase 2: in the look saved on «الويدجت» for this size («الاستماع» or «— صغير»), else as before.
         let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
-        if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarD238Kind.listening, size: family.waqarCardSize, in: group) {
+        if let styled = styledLook, own == nil, preview == nil {
             // The day's snapshot gives «سماء الوقت» its prayer.
             let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
                                                                  isSample: entry.isSample))
@@ -556,10 +576,11 @@ struct ListeningWidgetView: View {
             }
             .foregroundStyle(p.ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .waqarOwn(own)
             .environment(\.layoutDirection, .waqar)
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(WaqarDeepLink.tab(.quran).url)
-            .containerBackground(for: .widget) { D238PaperBackground() }
+            .containerBackground(for: .widget) { WaqarOwnGround(own: own) { D238PaperBackground() } }
         }
     }
 
@@ -597,25 +618,27 @@ struct ListeningWidgetView: View {
                 ReciterPhoto(key: s.reciterKey, size: 86, radius: 18)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(label).font(.system(size: 13.5)).foregroundStyle(p.muted).lineLimit(1)
+                        Text(label).waqarFont(13.5).foregroundStyle(p.muted).lineLimit(1).waqarPart("status")
                         if entry.isSample { SampleBadge() }
                     }
                     Text(tr("سورة {}", surahName(s.surah, s.surahName)))
-                        .font(.system(size: 22, weight: .bold))
+                        .waqarFont(22, .bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(s.reciterName)
-                        .font(.system(size: 13.5))
+                        .waqarFont(13.5)
                         .foregroundStyle(p.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .waqarPart("reciter")
                 }
                 Spacer(minLength: 0)
                 playButton(p, size: 58)
             }
-            progress(p).padding(.top, 12)
+            progress(p).padding(.top, 12).waqarPart("bar")
             Spacer(minLength: 6)
-            Text(tr("غيّر القارئ")).font(.system(size: 12.5)).foregroundStyle(p.muted)
+            VStack(alignment: .leading, spacing: 6) {
+            Text(tr("غيّر القارئ")).waqarFont(12.5).foregroundStyle(p.muted)
             HStack(spacing: 0) {
                 ForEach(s.order ?? WaqarWidgetListening.reciters, id: \.self) { key in
                     Button(intent: WaqarListeningIntent(command: "reciter:" + key)) {
@@ -624,7 +647,7 @@ struct ListeningWidgetView: View {
                                 .padding(3)
                                 .overlay(Circle().stroke(p.gold, lineWidth: key == s.reciterKey ? 2.5 : 0))
                             Text(tr(Self.shortNames[key] ?? ""))
-                                .font(.system(size: 11.5, weight: .bold))
+                                .waqarFont(11.5, .bold)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                         }
@@ -634,15 +657,17 @@ struct ListeningWidgetView: View {
                     .accessibilityLabel(s.reciterNames[key] ?? tr(Self.shortNames[key] ?? ""))
                 }
             }
-            .padding(.top, 6)
+            }
+            .waqarPart("reciters")
             Spacer(minLength: 6)
-            Text(tr("سورك المفضلة")).font(.system(size: 12.5)).foregroundStyle(p.muted)
+            VStack(alignment: .leading, spacing: 6) {
+            Text(tr("سورك المفضلة")).waqarFont(12.5).foregroundStyle(p.muted)
             HStack(spacing: 8) {
                 ForEach(s.favorites, id: \.number) { favorite in
                     let on = favorite.number == s.surah
                     Button(intent: WaqarListeningIntent(command: "surah:" + String(favorite.number))) {
                         Text(surahName(favorite.number, favorite.name))
-                            .font(.system(size: 15, weight: .bold))
+                            .waqarFont(15, .bold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .foregroundStyle(on ? D238Palette.cream : p.ink)
@@ -655,7 +680,8 @@ struct ListeningWidgetView: View {
                     .accessibilityLabel(tr("سورة {}", surahName(favorite.number, favorite.name)))
                 }
             }
-            .padding(.top, 6)
+            }
+            .waqarPart("fav")
         }
     }
 
@@ -682,10 +708,11 @@ struct ListeningWidgetView: View {
             }
             Spacer(minLength: 4)
             Text(tr("سورة {}", surahName(s.surah, s.surahName)))
-                .font(.system(size: 16, weight: .bold))
+                .waqarFont(16, .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            remaining(p, s).padding(.top, 2)
+                .waqarPart("surah")
+            remaining(p, s).padding(.top, 2).waqarPart("times")
         }
         .accessibilityElement(children: .contain)
     }
@@ -699,14 +726,14 @@ struct ListeningWidgetView: View {
                     .multilineTextAlignment(.center)
                     .frame(width: 50)
             }
-            .font(.system(size: 11.5))
+            .waqarFont(11.5)
             .foregroundStyle(p.muted)
         } else if s.duration > 0 {
             Text(tr("بقي {}", WaqarArabic.countdownClock(Int(max(0, s.duration - s.position)))))
-                .font(.system(size: 11.5))
+                .waqarFont(11.5)
                 .foregroundStyle(p.muted)
         } else {
-            Text(label).font(.system(size: 11.5)).foregroundStyle(p.muted)
+            Text(label).waqarFont(11.5).foregroundStyle(p.muted)
         }
     }
 }

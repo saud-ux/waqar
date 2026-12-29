@@ -170,7 +170,7 @@ struct WaqarStyledBackground: View {
             // follow the app's look. A plate of the same look under every ground keeps them readable, here and in the page.
             (scheme == .dark ? styledRGB(0x1C1A17) : styledRGB(0xFFFAF3)).opacity(style.bg == .clear ? 0 : 1)
             switch style.bg {
-            case .clear:
+            case .clear, .waqar:
                 Color.clear
             case .sky:
                 let sky = NextPrayerSky(prayer: facts.next?.name)

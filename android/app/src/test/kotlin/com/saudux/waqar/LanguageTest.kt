@@ -244,6 +244,7 @@ class LanguageTest : Shots() {
         // words beside them are in English.
         val glyph = { text: String -> text == "أبج" || text == "أ" }
         english("widget-editor", allowed = glyph) { WidgetEditorScreen("summary") }
+        compose.onNodeWithText("Time's sky").performScrollTo().performClick(); compose.waitForIdle()
         compose.onNodeWithText("Edit").performScrollTo().performClick(); compose.waitForIdle()
         for (tab in listOf("Colours", "Font & digits", "Content")) {
             compose.onNodeWithText(tab).performClick(); again("en-widget-editor-${tab.substringBefore(' ').lowercase()}")

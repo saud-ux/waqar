@@ -528,6 +528,39 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(try controls("name") { $0.content["photo"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw])
     }
 
+    /// D270: «تعديل» on «تصميم وقار» starts from WAQAR's own drawing, with nothing changed and every part shown.
+    func testEditingStartsFromWaqarsOwnDrawing() throws {
+        for card in WaqarWidgetCatalog.cards {
+            let start = R.waqar(for: card)
+            XCTAssertNil(WaqarWidgetReady.of(start, in: card), card.id)
+            guard let own = card.own else { XCTAssertEqual(card.id, "name"); XCTAssertEqual(start, .standard(for: card)); continue }
+            XCTAssertTrue(start.isOwn && start.style.bg == .waqar && start.style.size == 100, card.id)
+            XCTAssertEqual(start.normalized(for: card), start, card.id)
+            XCTAssertTrue(own.parts.allSatisfy { start.isOn($0.id, in: card) }, card.id)
+            XCTAssertEqual(WaqarWidgetRelevance.tiles(card, start), own.parts, card.id)
+            let shown = WaqarWidgetRelevance.controls(card, start)
+            XCTAssertTrue(shown.isSubset(of: [.bg, .solid, .font, .size, .bw, .dig, .h24]), card.id)
+        }
+    }
+
+    /// Its JSON is read back, and a value of the other drawing is put right.
+    func testWaqarsOwnDrawingIsKept() throws {
+        try withDefaults { defaults in
+            let times = try card("times")
+            var record = R.waqar(for: times)
+            record.style.bg = .solid
+            record.content["city"] = false
+            XCTAssertTrue(WaqarWidgetStyles.save(record, for: times, to: defaults))
+            XCTAssertEqual(WaqarWidgetStyles.record(for: times.storeKey, in: defaults), record)
+            XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), record)
+        }
+        let odd = #"{"times":{"style":{"base":"waqar","bg":"glass","size":118},"content":{}},"list":{"style":{"bg":"waqar"},"content":{}}}"#
+        let read = WaqarWidgetStyles.decode(Data(odd.utf8))
+        XCTAssertEqual(read["times"]?.style.bg, .waqar)
+        XCTAssertEqual(read["times"]?.style.size, 104)
+        XCTAssertEqual(read["list"]?.style.bg, .sky)
+    }
+
     /// D269: a ready look never takes the place of one's own, and each is known again.
     func testReadyLooksKeepOnesOwn() throws {
         for card in WaqarWidgetCatalog.cards {

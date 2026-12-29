@@ -77,6 +77,8 @@ internal class WidgetFonts(context: Context) {
  */
 internal class WidgetPainter(
     private val fonts: WidgetFonts, widthDp: Float, heightDp: Float, base: Pair<Float, Float>, pixelsPerDp: Float, radiusDp: Float,
+    /** D270: the face the person chose in place of Plex; null keeps it. */
+    private val chosen: Typeface? = null,
 ) {
     private val mirrored = !Words.language.isRtl
     private val scale = minOf(widthDp / base.first, heightDp / base.second)
@@ -137,6 +139,13 @@ internal class WidgetPainter(
         canvas.drawCircle(x, y, r, fill(color))
     }
 
+    /** D270 «سمك الإطار», along the picture's own edge; [radius] is the picture's corner. */
+    fun edge(width: Float, radius: Float, color: Int) {
+        val half = width / 2
+        val r = (radius - half).coerceAtLeast(0f)
+        canvas.drawRoundRect(RectF(half, half, w - half, h - half), r, r, line(color, width))
+    }
+
     fun capsule(box: RectF, paint: Paint) = canvas.drawRoundRect(box, box.height() / 2, box.height() / 2, paint)
 
     /** An SF Symbol's closest Material icon, [size] tall and centred on a point. */
@@ -151,7 +160,10 @@ internal class WidgetPainter(
     // Text
 
     private fun paint(size: Float, color: Int, bold: Boolean, face: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = face; textSize = size; this.color = color; isFakeBoldText = bold
+        val other = chosen.takeIf { face === fonts.plex }
+        // Kufi is bold already, and the phone's own face has a bold of its own.
+        typeface = if (other === Typeface.DEFAULT && bold) Typeface.DEFAULT_BOLD else other ?: face
+        textSize = size; this.color = color; isFakeBoldText = bold && other == null
         isSubpixelText = true; isLinearText = true
     }
 

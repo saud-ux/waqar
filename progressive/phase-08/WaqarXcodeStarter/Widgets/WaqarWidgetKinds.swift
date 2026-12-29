@@ -133,12 +133,14 @@ struct WaqarWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        let facts = WaqarWidgetFacts(entry: entry)
         // D260: a widget whose look was saved on «الويدجت» is drawn in that look; any other is drawn as before. The
         // Lock Screen families keep their own drawing.
         let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
-        if !family.isAccessory,
-           let styled = WaqarWidgetStyles.styledRecord(kind: type.rawValue, size: family.waqarCardSize, in: group) {
+        let saved = family.isAccessory ? nil : WaqarWidgetStyles.styledRecord(kind: type.rawValue, size: family.waqarCardSize, in: group)
+        // D270: a look that changes WAQAR's own drawing keeps that drawing.
+        let own = WaqarOwnTweak(saved)
+        let facts = WaqarWidgetFacts(entry: entry, own: own)
+        if let styled = saved, own == nil {
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts,
                               extras: WaqarStyledExtras(qibla: type == .qibla ? WaqarWidgetQibla.load(from: group) : nil))
                 .environment(\.layoutDirection, .waqar)
@@ -150,6 +152,7 @@ struct WaqarWidgetView: View {
                 .waqarWidgetLook()
         } else {
             WaqarWidgetContentView(type: type, facts: facts)
+                .waqarOwn(own)
                 .environment(\.waqarLockTextScale, WaqarLockWidgetTextSize.stored.scale)
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
@@ -158,7 +161,7 @@ struct WaqarWidgetView: View {
                     if family.isAccessory {
                         Color.clear
                     } else {
-                        waqarDailyBackground(type, family: family, facts: facts)
+                        WaqarOwnGround(own: own) { waqarDailyBackground(type, family: family, facts: facts) }
                     }
                 }
                 .waqarWidgetLook(accessory: family.isAccessory)

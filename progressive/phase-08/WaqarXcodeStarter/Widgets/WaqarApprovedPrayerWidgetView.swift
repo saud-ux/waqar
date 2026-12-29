@@ -20,7 +20,7 @@ struct WaqarApprovedPrayerWidgetView: View {
                                    Color(red: 0.16, green: 0.286, blue: 0.212) }
     private var muted: Color { dark ? Color(red: 0.83, green: 0.89, blue: 0.82) :
                                      Color(red: 0.36, green: 0.46, blue: 0.37) }
-    private var pill: Color { dark ? Color(red: 0.27, green: 0.42, blue: 0.31) :
+    private var pill: Color { facts.own?.veiled == true ? Color.white.opacity(0.16) : dark ? Color(red: 0.27, green: 0.42, blue: 0.31) :
                                     Color(red: 0.90, green: 0.92, blue: 0.87) }
     private var compact: Bool { family == .systemSmall }
 
@@ -60,19 +60,21 @@ struct WaqarApprovedPrayerWidgetView: View {
                 title(tr("الصلاة القادمة"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(next.title)
-                        .font(.system(size: 24, weight: .bold))
+                        .waqarFont(24, .bold)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if let time = facts.clock(next.time) {
                         Text(time)
-                            .font(.system(size: 12, weight: .semibold))
+                            .waqarFont(12, .semibold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                            .waqarPart("time")
                     }
                 }
                 Text(tr("متبقٍّ على الأذان"))
-                    .font(.system(size: 10))
+                    .waqarFont(10)
                     .foregroundStyle(muted)
+                    .waqarPart("left")
                 countdownPill(next, size: 15)
                 Spacer(minLength: 0)
             }
@@ -94,25 +96,27 @@ struct WaqarApprovedPrayerWidgetView: View {
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 1) {
                 Text(next.title)
-                    .font(.system(size: 28, weight: .bold))
+                    .waqarFont(28, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let time = facts.clock(next.time) {
                     Text(time)
-                        .font(.system(size: 15, weight: .semibold))
+                        .waqarFont(15, .semibold)
                         .foregroundStyle(muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        .waqarPart("time")
                 }
             }
             .layoutPriority(1)
             Spacer(minLength: 6)
             VStack(spacing: 4) {
                 Text(tr("متبقٍّ على الأذان"))
-                    .font(.system(size: 11))
+                    .waqarFont(11)
                     .foregroundStyle(muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .waqarPart("left")
                 countdownPill(next, size: 23)
                 if let city = facts.city {
                     Label(city, systemImage: "location.fill")
@@ -133,6 +137,7 @@ struct WaqarApprovedPrayerWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, compact ? 5 : 7)
             .background(pill, in: Capsule())
+            .waqarPart("cd")
             .accessibilityIdentifier("widget.approvedPrayer.countdown")
     }
 
@@ -141,7 +146,7 @@ struct WaqarApprovedPrayerWidgetView: View {
         VStack(alignment: .leading, spacing: compact ? 7 : 12) {
             title(tr("دخل وقت الصلاة"))
             Text(prayer.title)
-                .font(.system(size: compact ? 26 : 31, weight: .bold))
+                .waqarFont(compact ? 26 : 31, .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
             // System-relative dates update while the widget is onscreen, without
@@ -150,12 +155,12 @@ struct WaqarApprovedPrayerWidgetView: View {
                 Text(tr("منذ الأذان"))
                 Text(prayer.time, style: .relative)
             }
-            .font(.system(size: compact ? 11 : 13))
+            .waqarFont(compact ? 11 : 13)
             .foregroundStyle(muted)
 
             if let next {
                 Text(tr("التالية: {} {}", next.title, facts.clock(next.time) ?? ""))
-                    .font(.system(size: compact ? 10 : 12))
+                    .waqarFont(compact ? 10 : 12)
                     .foregroundStyle(muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -169,7 +174,7 @@ struct WaqarApprovedPrayerWidgetView: View {
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             title(tr("الصلاة القادمة"))
             Label(tr("تم تأكيد {}", current.title), systemImage: "checkmark.circle.fill")
-                .font(.system(size: compact ? 11 : 13, weight: .semibold))
+                .waqarFont(compact ? 11 : 13, .semibold)
                 .foregroundStyle(dark ? Color(red: 0.75, green: 0.9, blue: 0.74) :
                                          Color(red: 0.15, green: 0.45, blue: 0.27))
                 .lineLimit(1)
@@ -178,11 +183,11 @@ struct WaqarApprovedPrayerWidgetView: View {
                 nextRow(next)
             } else if let next {
                 Text(next.title)
-                    .font(.system(size: 25, weight: .bold))
+                    .waqarFont(25, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let clock = facts.clock(next.time) {
-                    Text(clock).font(.system(size: 11)).foregroundStyle(muted)
+                    Text(clock).waqarFont(11).foregroundStyle(muted)
                 }
                 countdownPill(next, size: 14)
             } else {
@@ -195,8 +200,9 @@ struct WaqarApprovedPrayerWidgetView: View {
     private func title(_ label: String) -> some View {
         HStack(spacing: 6) {
             Text(label)
-                .font(.system(size: compact ? 11 : 14, weight: .semibold))
+                .waqarFont(compact ? 11 : 14, .semibold)
                 .foregroundStyle(muted)
+                .waqarPart("title")
             Spacer(minLength: 0)
             Image(systemName: "bell")
                 .font(.system(size: compact ? 10 : 13, weight: .medium))

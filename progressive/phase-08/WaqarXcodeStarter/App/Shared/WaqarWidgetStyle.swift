@@ -9,7 +9,10 @@ import WaqarWords
 
 /// A widget's look: the 17 keys of the approved editor (SPEC «BASE»). Unknown or bad values read as the default.
 struct WaqarWidgetStyle: Codable, Equatable {
-    enum Background: String, Codable, CaseIterable { case sky, clear, tint, glass, solid }
+    enum Background: String, Codable, CaseIterable { case waqar, sky, clear, tint, glass, solid }
+    /// D270: what is changed. waqar: the widget as WAQAR draws it; styled: the plainer drawing of D260, which every ready
+    /// look and every look saved before D270 has.
+    enum Drawing: String, Codable, CaseIterable { case waqar, styled }
     enum Parts: String, Codable, CaseIterable { case fill, line, none }
     enum TextColor: String, Codable, CaseIterable { case auto, w, d }
     enum Typeface: String, Codable, CaseIterable { case waqar, plex, kufi }
@@ -20,6 +23,8 @@ struct WaqarWidgetStyle: Codable, Equatable {
     enum CellColor: String, Codable, CaseIterable { case plain, sky }
     enum Shadow: String, Codable, CaseIterable { case auto, on, off }
 
+    var drawing: Drawing = .styled
+    /// waqar («خلفية وقار») only with `drawing` waqar.
     var bg: Background = .sky
     var op: Int = 92
     var solid: String = "#234F40"
@@ -46,6 +51,8 @@ struct WaqarWidgetStyle: Codable, Equatable {
     static let opRange = 0...100
     static let radiusRange = 6...34
     static let sizeRange = 85...118
+    /// D270: WAQAR's own drawing grows as a whole, so only as far as nothing in it touches.
+    static let ownSizeRange = 85...104
     static let borderWidthRange = 0...6
 
     static let solidSwatches = ["#234F40", "#10161F", "#2B3F63", "#D7C49E", "#F8F6EF", "#6B3A3A"]
@@ -54,7 +61,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
 
     init() {}
 
-    private enum Key: String, CodingKey { case bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
+    private enum Key: String, CodingKey { case drawing = "base", bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -71,7 +78,9 @@ struct WaqarWidgetStyle: Codable, Equatable {
             return Self.isHex(value) ? value.uppercased() : fallback
         }
         let base = WaqarWidgetStyle.base
-        bg = pick(.bg, base.bg)
+        drawing = pick(.drawing, base.drawing)
+        bg = pick(.bg, drawing == .waqar ? .waqar : base.bg)
+        if drawing == .waqar ? (bg != .waqar && bg != .solid) : bg == .waqar { bg = drawing == .waqar ? .waqar : base.bg }
         op = number(.op, Self.opRange, base.op)
         solid = colour(.solid, base.solid)
         radius = number(.radius, Self.radiusRange, base.radius)
@@ -82,7 +91,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
         acc = colour(.acc, base.acc)
         txt = pick(.txt, base.txt)
         font = pick(.font, base.font)
-        size = number(.size, Self.sizeRange, base.size)
+        size = number(.size, drawing == .waqar ? Self.ownSizeRange : Self.sizeRange, base.size)
         dig = pick(.dig, base.dig)
         h24 = pick(.h24, base.h24)
         cd = pick(.cd, base.cd)
@@ -117,6 +126,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
     /// SPEC `applyPick` for «الخلفية»: clear has text only; leaving clear brings the filled parts back and some ground.
     mutating func choose(background: Background) {
         bg = background
+        if drawing == .waqar { return }
         if background == .clear {
             parts = .none
         } else {
@@ -174,20 +184,36 @@ struct WaqarWidgetStyleRecord: Codable, Equatable {
         WaqarWidgetStyleRecord(style: .base, content: Dictionary(uniqueKeysWithValues: card.parts.map { ($0.id, $0.standard) }))
     }
 
+    /// D270: this look changes WAQAR's own drawing.
+    var isOwn: Bool { style.drawing == .waqar }
+
+    /// Where «تعديل» starts on «تصميم وقار»: nothing of the widget differs until something is changed.
+    static func waqar(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
+        guard let own = card.own else { return standard(for: card) }
+        var style = WaqarWidgetStyle.base
+        style.drawing = .waqar
+        style.bg = .waqar
+        style.op = 100
+        // iPhone's widgets are in the system's face.
+        style.font = .plex
+        return WaqarWidgetStyleRecord(style: style, content: Dictionary(uniqueKeysWithValues: own.parts.map { ($0.id, true) }))
+    }
+
     /// Only the parts `card` has, every one of them written out.
     func normalized(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
-        WaqarWidgetStyleRecord(style: style, content: Dictionary(uniqueKeysWithValues: card.parts.map { ($0.id, isOn($0.id, in: card)) }))
+        let card = card.fitting(self)
+        return WaqarWidgetStyleRecord(style: style, content: Dictionary(uniqueKeysWithValues: card.parts.map { ($0.id, isOn($0.id, in: card)) }))
     }
 
     /// The part as chosen (its default when not chosen), before the parts it depends on.
     func isChosen(_ part: String, in card: WaqarWidgetCard) -> Bool {
-        content[part] ?? card.part(part)?.standard ?? false
+        content[part] ?? card.fitting(self).part(part)?.standard ?? false
     }
 
     /// The part as drawn: chosen, and the part it lives in is shown too.
     func isOn(_ part: String, in card: WaqarWidgetCard) -> Bool {
         guard isChosen(part, in: card) else { return false }
-        guard let parent = card.part(part)?.needs else { return true }
+        guard let parent = card.fitting(self).part(part)?.needs else { return true }
         return isOn(parent, in: card)
     }
 
@@ -230,6 +256,15 @@ struct WaqarWidgetCard: Equatable, Identifiable {
     }
 
     var title: String { tr(name) }
+
+    /// D270: this widget as WAQAR draws it, with the parts that drawing has; nil where `parts` are those (the name's).
+    var own: WaqarWidgetCard? {
+        WaqarWidgetCatalog.ownParts[id].map { WaqarWidgetCard(id: id, kind: kind, size: size, category: category, name: name, parts: $0) }
+    }
+
+    /// The card whose parts `record` has.
+    func fitting(_ record: WaqarWidgetStyleRecord) -> WaqarWidgetCard { record.isOwn ? own ?? self : self }
+
     func part(_ id: String) -> WaqarWidgetPart? { parts.first { $0.id == id } }
 }
 
@@ -352,6 +387,45 @@ enum WaqarWidgetCatalog {
              [title, P(id: "logo", label: "شعار وقار"), P(id: "text", label: "الرسالة"), P(id: "btn", label: "زر «افتح»")]),
     ]
 
+    /// D270: the kinds whose own drawing follows light and dark on a plain ground, which can take another colour; one that
+    /// is a picture of its own (a sky, an arch, a leaf of paper) keeps it.
+    static let plainGround: Set<String> = ["approved", "times", "list", "tidy", "count", "resume", "khatma", "wird", "acount", "acountm", "listen", "listens"]
+    /// The kinds that show times of day.
+    static let withClock: Set<String> = ["next", "ring", "approved", "times", "list", "tidy", "count", "summary"]
+
+    /// D270: the parts of WAQAR's own drawing that can go, by widget; the same as Android's.
+    static let ownParts: [String: [WaqarWidgetPart]] = {
+        let left = P(id: "left", label: "كلمة «بقي»"), bar = P(id: "bar", label: "شريط الوقت")
+        let icons = P(id: "icons", label: "الأيقونات", tappable: false)
+        return [
+            "next": [title, P(id: "icon", label: "الأيقونة"), time, cd, bar],
+            "ring": [title, time, cd],
+            "approved": [title, time, left, cd],
+            "times": [title, city, icons, sun, cd],
+            "list": [title, city, icons, sun, cd],
+            "tidy": [title, city, icons, sun, bar, left, cd],
+            "count": [title, city, icons, sun, left, cd],
+            "summary": [title, city, cd, bar, P(id: "mini", label: "الصلوات الصغيرة"),
+                        P(id: "sun", label: "الشروق", needs: "mini", tappable: false),
+                        P(id: "verse", label: "آخر آية وقفت عندها"), P(id: "dhikr", label: "الأذكار")],
+            "resume": [title, P(id: "surah", label: "اسم السورة"), P(id: "btn", label: "زر «تابع»")],
+            "khatma": [title, P(id: "pct", label: "النسبة"), P(id: "surah", label: "اسم السورة"), P(id: "page", label: "الصفحة والجزء"),
+                       P(id: "juz", label: "الأجزاء الثلاثون"), P(id: "left", label: "كم بقي")],
+            "verse": [title, P(id: "ref", label: "اسم السورة ورقم الآية")],
+            "wird": [title, P(id: "pct", label: "النسبة"), P(id: "quran", label: "ورد القرآن"), P(id: "adhkar", label: "ورد الأذكار")],
+            "adhkar": [title, P(id: "btn", label: "زر «ابدأ»")],
+            "acount": [title, P(id: "step", label: "رقم الذكر"), P(id: "bar", label: "شريط التقدّم"), P(id: "arrows", label: "الأسهم")],
+            "acountm": [title, P(id: "bar", label: "شريط التقدّم")],
+            "dua": [title, P(id: "src", label: "المصدر")],
+            "listen": [P(id: "status", label: "كلمة «يُتلى الآن»"), P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"),
+                       P(id: "reciters", label: "القرّاء"), P(id: "fav", label: "سورك المفضلة")],
+            "listens": [P(id: "surah", label: "اسم السورة"), P(id: "times", label: "الدقائق")],
+            "hijri": [P(id: "weekday", label: "اليوم"), P(id: "greg", label: "التاريخ الميلادي"), P(id: "occ", label: "أقرب مناسبة")],
+            "qibla": [title, P(id: "label", label: "السطر الثاني")],
+            "panel": [],
+        ]
+    }()
+
     static func card(_ id: String) -> WaqarWidgetCard? { cards.first { $0.id == id } }
 
     /// The card a widget of `kind` at `size` is drawn by: the one of that size for a kind with one card per size
@@ -455,6 +529,15 @@ enum WaqarWidgetRelevance {
     /// the widget. iOS widgets keep the system's own corners, so «الزوايا» shapes the boxes inside only.
     static func controls(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> Set<WaqarWidgetControl> {
         let s = record.style
+        if record.isOwn {
+            var shown: Set<WaqarWidgetControl> = [.font, .size, .bw]
+            if WaqarWidgetCatalog.plainGround.contains(card.id) {
+                shown.insert(.bg)
+                if s.bg == .solid { shown.insert(.solid) }
+            }
+            if WaqarWidgetCatalog.withClock.contains(card.id) { shown.formUnion([.dig, .h24]) }
+            return shown
+        }
         let d = drawn(card, record)
         var shown: Set<WaqarWidgetControl> = [.bg, .txt, .tsh, .font, .size]
         if d.digits { shown.insert(.dig) }
@@ -479,7 +562,7 @@ enum WaqarWidgetRelevance {
 
     /// The content tiles: a part is listed while toggling it would change the widget (the part it lives in is on).
     static func tiles(_ card: WaqarWidgetCard, _ record: WaqarWidgetStyleRecord) -> [WaqarWidgetPart] {
-        card.parts.filter { part in part.needs.map { record.isOn($0, in: card) } ?? true }
+        card.fitting(record).parts.filter { part in part.needs.map { record.isOn($0, in: card) } ?? true }
     }
 
     /// iOS offers «سماء الوقت» and «لون» only: transparency comes from the phone itself.

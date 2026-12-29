@@ -23,7 +23,8 @@ struct WaqarWidgetsHubScreen: View {
         ScrollView {
             TimelineView(.everyMinute) { context in
                 let entry = WaqarWidgetPreviewData.entry(at: context.date)
-                VStack(alignment: .leading, spacing: 0) {
+                // Lazy: twenty-two live widgets at once held the page still as it opened.
+                LazyVStack(alignment: .leading, spacing: 0) {
                     section(tr("شاشة القفل"))
                     lockCard(entry)
                     section(tr("الشاشة الرئيسية"), small: tr("اضغط أي ويدجت وعدّلها"))

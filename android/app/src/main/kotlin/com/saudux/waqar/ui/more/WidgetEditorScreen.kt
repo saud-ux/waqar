@@ -84,6 +84,7 @@ import com.saudux.waqar.core.WidgetReady
 import com.saudux.waqar.core.WidgetStyle
 import com.saudux.waqar.core.UndoHistory
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.core.waqarLook
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
@@ -109,7 +110,7 @@ import kotlin.math.sign
  */
 @Composable
 fun WidgetEditorScreen(id: String) {
-    val entry = WidgetCatalog.of(id)
+    val entry = remember(id) { WidgetCatalog.of(id) }
     val kind = entry?.let { WidgetLooks.kind(it) }
     if (entry == null || kind == null) { WaqarPage(tr("الويدجت"), background = Horizon.page) {}; return }
     val context = LocalContext.current
@@ -118,7 +119,7 @@ fun WidgetEditorScreen(id: String) {
     // back to a step with nothing saved (the editor's opening, or after «تصميم وقار») draws the widget as before.
     val opened = remember(id) { WidgetLooks.saved(context)[id] }
     val history = remember(id) { UndoHistory<KeptLook>() }
-    var look by remember(id) { mutableStateOf(opened ?: WidgetLook()) }
+    var look by remember(id) { mutableStateOf(opened ?: entry.waqarLook()) }
     // This kind has a saved look, so it is drawn styled: «تصميم وقار» is offered.
     var saved by remember(id) { mutableStateOf(opened != null) }
     // The look a finger is dragging to; kept when the finger lifts.
@@ -161,7 +162,8 @@ fun WidgetEditorScreen(id: String) {
         if (!saved) return
         dragging = null
         WidgetLooks.forget(context, entry)
-        look = WidgetLook()
+        // «تعديل» starts from WAQAR's own drawing (D270).
+        look = entry.waqarLook()
         saved = false
         history.record(KeptLook(look, false, mine))
         canUndo = history.canUndo
@@ -184,12 +186,19 @@ fun WidgetEditorScreen(id: String) {
                 }
             }
             // With nothing saved the phone draws WAQAR's own, so the picture does too, until its controls are open.
-            Preview(entry, kind, if (saved || editing) shown else null, hides = editing) { part ->
+            Preview(entry.of(shown), kind, if (saved || editing) shown else null, hides = editing) { part ->
                 keep(look.with(part.id, false))
                 view.tick()
                 toast.show(tr("أزلت «{}» · أعِده من «المحتوى»", part.label))
             }
-            val titles = listOf(tr("الشكل"), tr("الألوان"), tr("الخط والأرقام"), tr("المحتوى"))
+            // Only the tabs with something to change: WAQAR's own drawing keeps its colours, and «من وقار» its parts.
+            val panes = buildList {
+                add(Pane.SHAPE)
+                if (!look.isWaqars) add(Pane.COLORS)
+                add(Pane.DIGITS)
+                if (entry.of(look).parts.isNotEmpty()) add(Pane.CONTENT)
+            }
+            val titles = panes.map { tr(it.arabic) }
             val swiped = remember { BooleanArray(1) }
             val swipe = with(LocalDensity.current) { 45.dp.toPx() }
             AnimatedContent(
@@ -233,9 +242,9 @@ fun WidgetEditorScreen(id: String) {
                             colors = ButtonDefaults.textButtonColors(containerColor = Horizon.accent, contentColor = Horizon.onAccent),
                         ) { Text(tr("تم"), style = Type.subheadline.bold()) }
                     }
-                    EditorTabs(titles, tab) { tab = it }
+                    EditorTabs(titles, tab.coerceAtMost(panes.lastIndex)) { tab = it }
                     AnimatedContent(
-                        tab, label = "pane",
+                        panes[tab.coerceAtMost(panes.lastIndex)], label = "pane",
                         transitionSpec = {
                             val side = if (targetState > initialState) -1 else 1
                             if (motionAllowed) (fadeIn(tween(260)) + slideInHorizontally(tween(260)) { side * it / 28 }) togetherWith fadeOut(tween(120))
@@ -243,12 +252,12 @@ fun WidgetEditorScreen(id: String) {
                         },
                     ) { pane ->
                         Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val editor = Editor(entry, kind, look, shown, ::keep) { dragging = it }
+                            val editor = Editor(entry.of(look), kind, look, shown, ::keep) { dragging = it }
                             when (pane) {
-                                0 -> editor.ShapePane()
-                                1 -> editor.ColorsPane()
-                                2 -> editor.DigitsPane()
-                                else -> editor.ContentPane { toast.show(it) }
+                                Pane.SHAPE -> editor.ShapePane()
+                                Pane.COLORS -> editor.ColorsPane()
+                                Pane.DIGITS -> editor.DigitsPane()
+                                Pane.CONTENT -> editor.ContentPane { toast.show(it) }
                             }
                         }
                     }
@@ -300,6 +309,8 @@ private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mi
     if (mine != null) choice(tr("تصميمي"), tr("آخر تعديل أجريته"), mine, current != null && ready == null)
     for (one in WidgetReady.entries) choice(tr(one.label), tr(one.about), one.look(entry), ready == one)
 }
+
+private enum class Pane(val arabic: String) { SHAPE("الشكل"), COLORS("الألوان"), DIGITS("الخط والأرقام"), CONTENT("المحتوى") }
 
 /** A step of «تراجع»: the look, whether it was saved then (false: the widget was drawn as before the page), and «تصميمي» then. */
 private data class KeptLook(val look: WidgetLook, val saved: Boolean, val mine: WidgetLook?)
@@ -363,7 +374,8 @@ private class Editor(
         Card(true) {
             Card(has(WidgetControl.BG)) {
                 EditorCard(tr("الخلفية")) {
-                    Segments(tr("الخلفية"), listOf(
+                    if (look.isWaqars) Segments(tr("الخلفية"), listOf(Choice("waqar", tr("خلفية وقار")), Choice("solid", tr("لون"))), s.bg, true) { style { withBackground(it) } }
+                    else Segments(tr("الخلفية"), listOf(
                         Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
                         Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
                         Choice("solid", tr("لون"), chip = Chips.solid(solid)),
@@ -452,7 +464,7 @@ private class Editor(
             }
         }
         Card(true) {
-            WideBar(tr("حجم النص"), shown.style.size, WidgetStyle.SIZE, WidgetStyle().size, BarGlyph.SIZE, "${shown.style.size}%", true,
+            WideBar(tr("حجم النص"), shown.style.size, if (look.isWaqars) WidgetStyle.OWN_SIZE else WidgetStyle.SIZE, WidgetStyle().size, BarGlyph.SIZE, "${shown.style.size}%", true,
                 onDrag = { dragStyle { copy(size = it) } }, onDone = { style { copy(size = it) } })
         }
         Card(has(WidgetControl.DIG)) {

@@ -14,7 +14,14 @@ struct WaqarLookPalette {
     let heroTop: Color, heroBottom: Color, heroGold: Color
     static let onHero = D238Palette.hex(0xFFF9EC)
 
-    init(_ scheme: ColorScheme, olive: Bool) {
+    init(_ scheme: ColorScheme, olive: Bool, own: WaqarOwnTweak? = nil) {
+        if own?.veiled == true {
+            let ink = D238Palette.hex(0xF4EFE4), gold = D238Palette.hex(0xE3C27E)
+            card = .clear; self.ink = ink; muted = ink.opacity(0.7); soft = Color.white.opacity(0.12); rule = Color.white.opacity(0.14)
+            self.gold = gold; heroTop = Color.white.opacity(0.16); heroBottom = Color.white.opacity(0.1); heroGold = gold
+            return
+        }
+        let olive = olive && own?.scheme == nil
         let h = { (v: UInt32, a: Double) in D238Palette.hex(v, a) }
         switch (scheme == .dark, olive) {
         case (true, true):
@@ -51,7 +58,7 @@ private extension WaqarWidgetFacts {
     var lookRows: [LookRow]? {
         guard let today else { return nil }
         var list = today.prayers.map { LookRow(id: $0.name, name: $0.name, title: $0.title, time: $0.time, symbol: NextPrayerSky(prayer: $0.name).symbol) }
-        if let sunrise = today.sunrise { list.append(LookRow(id: "الشروق", name: "الشروق", title: tr("الشروق"), time: sunrise, symbol: "sunrise")) }
+        if shows("sun"), let sunrise = today.sunrise { list.append(LookRow(id: "الشروق", name: "الشروق", title: tr("الشروق"), time: sunrise, symbol: "sunrise")) }
         return list.sorted { $0.time < $1.time }
     }
 }
@@ -65,17 +72,19 @@ private struct LookHeader: View {
         let h = WidgetHijriDate(date: facts.entry.date, zone: facts.zone ?? .current, offset: facts.snapshot?.hijriDayOffset ?? 0)
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(tr("{} {} {}", h.weekday, h.day, h.month))
-                .font(.system(size: 16, weight: .bold))
+                .waqarFont(16, .bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .waqarPart("title")
             if facts.entry.isSample { SampleBadge() }
             Spacer(minLength: 6)
             if let city = facts.city {
                 Text(city)
-                    .font(.system(size: 12.5))
+                    .waqarFont(12.5)
                     .foregroundStyle(p.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .waqarPart("city")
             }
         }
         .padding(.horizontal, 4)
@@ -88,7 +97,7 @@ private struct LookEmpty: View {
         VStack {
             Spacer(minLength: 0)
             Text(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."))
-                .font(.system(size: 14))
+                .waqarFont(14)
                 .foregroundStyle(p.muted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -100,7 +109,7 @@ private struct LookEmpty: View {
 /// The time left until [next], counted by the system.
 private func lookCountdown(_ facts: WaqarWidgetFacts, _ next: WaqarPrayerWidgetTime, size: CGFloat, width: CGFloat) -> some View {
     Text(timerInterval: facts.entry.date...max(next.time, facts.entry.date), countsDown: true)
-        .font(.system(size: size, weight: .bold).monospacedDigit())
+        .waqarFont(size, .bold, mono: true)
         .multilineTextAlignment(.trailing)
         .lineLimit(1)
         .minimumScaleFactor(0.6)
@@ -117,7 +126,7 @@ struct PrayerTidyLargeView: View {
     @Environment(\.waqarWidgetOlive) private var olive
 
     var body: some View {
-        let p = WaqarLookPalette(scheme, olive: olive)
+        let p = WaqarLookPalette(scheme, olive: olive, own: facts.own)
         VStack(spacing: 0) {
             LookHeader(facts: facts, p: p)
             if let rows = facts.lookRows, let next = facts.next {
@@ -146,23 +155,25 @@ struct PrayerTidyLargeView: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(p.heroGold)
                     .accessibilityHidden(true)
+                    .waqarPart("icons")
                 Text(next.title)
-                    .font(.system(size: 22, weight: .bold))
+                    .waqarFont(22, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 6)
                 Text(facts.clock(next.time) ?? "—")
-                    .font(.system(size: 22, weight: .bold))
+                    .waqarFont(22, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            bar(next, p)
+            bar(next, p).waqarPart("bar")
             HStack {
                 Text(tr("بقي"))
-                    .font(.system(size: 12.5))
+                    .waqarFont(12.5)
                     .opacity(0.85)
+                    .waqarPart("left")
                 Spacer(minLength: 6)
-                lookCountdown(facts, next, size: 14, width: 80)
+                lookCountdown(facts, next, size: 14, width: 80).waqarPart("cd")
             }
         }
         .padding(.horizontal, 14)
@@ -194,13 +205,14 @@ struct PrayerTidyLargeView: View {
                 .foregroundStyle(p.gold)
                 .frame(width: 22)
                 .accessibilityHidden(true)
+                .waqarPart("icons")
             Text(row.title)
-                .font(.system(size: 15))
+                .waqarFont(15)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 4)
             Text(facts.clock(row.time) ?? "—")
-                .font(.system(size: 15, weight: .bold).monospacedDigit())
+                .waqarFont(15, .bold, mono: true)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -220,7 +232,7 @@ struct PrayerCountLargeView: View {
     @Environment(\.waqarWidgetOlive) private var olive
 
     var body: some View {
-        let p = WaqarLookPalette(scheme, olive: olive)
+        let p = WaqarLookPalette(scheme, olive: olive, own: facts.own)
         VStack(spacing: 0) {
             LookHeader(facts: facts, p: p)
             if let rows = facts.lookRows, let next = facts.next {
@@ -247,19 +259,20 @@ struct PrayerCountLargeView: View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tr("القادمة"))
-                    .font(.system(size: 12))
+                    .waqarFont(12)
                     .opacity(0.8)
                 Text(next.title)
-                    .font(.system(size: 24, weight: .bold))
+                    .waqarFont(24, .bold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(tr("بقي"))
-                    .font(.system(size: 12))
+                    .waqarFont(12)
                     .opacity(0.8)
-                lookCountdown(facts, next, size: 30, width: 136)
+                    .waqarPart("left")
+                lookCountdown(facts, next, size: 30, width: 136).waqarPart("cd")
             }
         }
         .padding(.horizontal, 16)
@@ -277,13 +290,14 @@ struct PrayerCountLargeView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(p.gold)
                 .accessibilityHidden(true)
+                .waqarPart("icons")
             Text(row.title)
-                .font(.system(size: 14))
+                .waqarFont(14)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 2)
             Text(facts.clock(row.time) ?? "—")
-                .font(.system(size: 14, weight: .bold).monospacedDigit())
+                .waqarFont(14, .bold, mono: true)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

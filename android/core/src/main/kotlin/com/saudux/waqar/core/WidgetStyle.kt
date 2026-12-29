@@ -17,7 +17,12 @@ import kotlin.math.roundToInt
  */
 @Serializable
 data class WidgetStyle(
-    /** «الخلفية»: sky «سماء الوقت», clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
+    /**
+     * D270: what is changed. waqar: the widget as WAQAR draws it, with the size, face, numbers, ground, edge and parts
+     * chosen; styled: the plainer drawing of D260, which every ready look and every look saved before D270 has.
+     */
+    val base: String = "styled",
+    /** «الخلفية»: waqar (only with base = waqar, the widget's own), sky «سماء الوقت», clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
     val bg: String = "sky",
     /** «قوة الخلفية», 0 to 100. */
     val op: Int = 92,
@@ -60,8 +65,10 @@ data class WidgetStyle(
         val base = WidgetStyle()
         fun choice(value: String, allowed: Set<String>, default: String) = if (value in allowed) value else default
         fun color(value: String, default: String) = if (HEX.matches(value)) value.uppercase() else default
+        val own = this.base == "waqar"
         return WidgetStyle(
-            bg = choice(bg, BACKGROUNDS, base.bg),
+            base = if (own) "waqar" else base.base,
+            bg = if (own) choice(bg, setOf("waqar", "solid"), "waqar") else choice(bg, BACKGROUNDS, base.bg),
             op = op.coerceIn(0, 100),
             solid = color(solid, base.solid),
             radius = radius.coerceIn(RADIUS.first, RADIUS.last),
@@ -69,7 +76,7 @@ data class WidgetStyle(
             acc = color(acc, base.acc),
             txt = choice(txt, setOf("auto", "w", "d"), base.txt),
             font = choice(font, setOf("waqar", "plex", "kufi"), base.font),
-            size = size.coerceIn(SIZE.first, SIZE.last),
+            size = (if (own) OWN_SIZE else SIZE).let { size.coerceIn(it.first, it.last) },
             dig = choice(dig, setOf("en", "ar"), base.dig),
             h24 = choice(h24, setOf("12", "24"), base.h24),
             cd = choice(cd, setOf("sec", "min"), base.cd),
@@ -86,6 +93,7 @@ data class WidgetStyle(
      * the boxes back and a ground that can be seen.
      */
     fun withBackground(value: String): WidgetStyle = when {
+        base == "waqar" -> copy(bg = value)
         value == "clear" -> copy(bg = value, parts = "none")
         else -> copy(bg = value, parts = if (parts == "none") "fill" else parts, op = if (op < 10) 60 else op)
     }
@@ -99,6 +107,8 @@ data class WidgetStyle(
         /** «سمك الإطار», in points. */
         val BORDER = 0..6
         val SIZE = 85..118
+        /** D270: WAQAR's own drawing grows as a whole, so only as far as nothing in it touches. */
+        val OWN_SIZE = 85..104
         private val HEX = Regex("#[0-9A-Fa-f]{6}")
 
         /** The design's swatches. */
@@ -126,6 +136,9 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
         return part.needs?.let { drawn(entry, it) } ?: true
     }
 
+    /** D270: this look changes WAQAR's own drawing. */
+    val isWaqars: Boolean get() = style.base == "waqar"
+
     fun with(part: String, on: Boolean): WidgetLook = copy(content = content + (part to on))
 
     /** «أعِد كل الأجزاء». */
@@ -134,6 +147,9 @@ data class WidgetLook(val style: WidgetStyle = WidgetStyle(), val content: Map<S
     /** Only what differs from the defaults counts: a look saved as it starts is not «معدّلة». */
     fun isDefault(entry: WidgetEntry): Boolean = style == WidgetStyle() && entry.parts.all { shows(it) == it.on }
 }
+
+/** D270: where «تعديل» starts on «تصميم وقار»: nothing of the widget differs until something is changed. */
+fun WidgetEntry.waqarLook(): WidgetLook = if (waqar == null) WidgetLook() else WidgetLook(WidgetStyle(base = "waqar", bg = "waqar", op = 100))
 
 /**
  * D269: the ready looks of the editor, after «تصميم وقار» (nothing saved, the widget as WAQAR draws it). The same list and

@@ -51,6 +51,8 @@ struct WaqarPanelWidgetProvider: TimelineProvider {
 
 struct WaqarPanelWidgetView: View {
     let entry: WaqarPanelWidgetEntry
+    /// The app's page: this look (nil: WAQAR's own as it is), whatever is saved.
+    var preview: (WaqarWidgetCard, WaqarWidgetStyleRecord)??
     @Environment(\.widgetFamily) private var widgetFamily
     /// The app's previews set the size; a real widget has none and keeps WidgetKit's.
     @Environment(\.waqarShownFamily) private var shownFamily
@@ -62,7 +64,7 @@ struct WaqarPanelWidgetView: View {
     var body: some View {
         // D260 phase 2: in the look saved on «الويدجت», both sizes, else as before.
         if let styled = WaqarWidgetStyles.styledRecord(kind: WaqarPanelWidgetContent.kind,
-                                                       in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)) {
+                                                       in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)), !styled.1.isOwn, preview == nil {
             let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(panel: entry.content))
                 .environment(\.layoutDirection, .waqar)
@@ -76,6 +78,8 @@ struct WaqarPanelWidgetView: View {
     }
 
     @ViewBuilder private var today: some View {
+        let own = preview.map { WaqarOwnTweak($0) } ?? WaqarOwnTweak(WaqarWidgetStyles.styledRecord(
+            kind: WaqarPanelWidgetContent.kind, in: UserDefaults(suiteName: WaqarWidgetStorage.appGroup)))
         let p = D238Palette(scheme)
         Group {
             if let content = entry.content {
@@ -88,10 +92,11 @@ struct WaqarPanelWidgetView: View {
                 dailyVerse(p)
             }
         }
+        .waqarOwn(own)
         .environment(\.layoutDirection, .waqar)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL(entry.content?.url ?? WaqarDeepLink.tab(.home).url)
-        .containerBackground(for: .widget) { picture.map(pictureBackground) ?? AnyView(p.paper) }
+        .containerBackground(for: .widget) { WaqarOwnGround(own: own) { picture.map(pictureBackground) ?? AnyView(p.paper) } }
     }
 
     /// The picture the app kept in the shared container, only for the photo style.
@@ -113,10 +118,10 @@ struct WaqarPanelWidgetView: View {
         return VStack(alignment: .leading, spacing: 3) {
             Spacer(minLength: 0)
             if !content.title.isEmpty {
-                Text(content.title).font(.system(size: small ? 15 : 17, weight: .bold)).lineLimit(2)
+                Text(content.title).waqarFont(small ? 15 : 17, .bold).lineLimit(2)
             }
             if !content.body.isEmpty {
-                Text(content.body).font(.system(size: small ? 12 : 13)).lineLimit(small ? 3 : 2).opacity(0.9)
+                Text(content.body).waqarFont(small ? 12 : 13).lineLimit(small ? 3 : 2).opacity(0.9)
             }
         }
         .minimumScaleFactor(0.75)
@@ -127,10 +132,10 @@ struct WaqarPanelWidgetView: View {
     private func bigText(_ content: WaqarPanelWidgetContent, _ p: D238Palette) -> some View {
         VStack(spacing: 6) {
             if !content.title.isEmpty {
-                Text(content.title).font(.system(size: 11, weight: .semibold)).foregroundStyle(p.gold).lineLimit(1)
+                Text(content.title).waqarFont(11, .semibold).foregroundStyle(p.gold).lineLimit(1)
             }
             Text(content.body.isEmpty ? content.title : content.body)
-                .font(.system(size: small ? 20 : 24, weight: .bold))
+                .waqarFont(small ? 20 : 24, .bold)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(p.ink)
@@ -150,10 +155,10 @@ struct WaqarPanelWidgetView: View {
                     .foregroundStyle(p.forest)
             }
             if !content.title.isEmpty {
-                Text(content.title).font(.system(size: small ? 14 : 16, weight: .bold)).foregroundStyle(p.ink).lineLimit(2)
+                Text(content.title).waqarFont(small ? 14 : 16, .bold).foregroundStyle(p.ink).lineLimit(2)
             }
             if !content.body.isEmpty {
-                Text(content.body).font(.system(size: 11.5)).foregroundStyle(p.muted).lineLimit(small ? 2 : 3)
+                Text(content.body).waqarFont(11.5).foregroundStyle(p.muted).lineLimit(small ? 2 : 3)
             }
             Spacer(minLength: 0)
         }
@@ -167,17 +172,17 @@ struct WaqarPanelWidgetView: View {
         let text = entry.snapshot.flatMap { WaqarWidgetTimeline.dailyText(in: $0, at: entry.date) }
         return VStack(spacing: 4) {
             Text(tr("آية اليوم"))
-                .font(.system(size: 11, weight: .semibold))
+                .waqarFont(11, .semibold)
                 .foregroundStyle(p.gold)
             if let verse = text?.verse {
                 DuaText(text: verse, isQuran: true, size: small ? 16 : 19).foregroundStyle(p.ink)
                 if let reference = text?.verseReference {
-                    Text(tr("سورة {}", reference)).font(.system(size: 10.5)).foregroundStyle(p.muted).lineLimit(1)
+                    Text(tr("سورة {}", reference)).waqarFont(10.5).foregroundStyle(p.muted).lineLimit(1)
                 }
             } else {
                 Spacer(minLength: 0)
                 Text(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."))
-                    .font(.system(size: 12)).foregroundStyle(p.muted).multilineTextAlignment(.center)
+                    .waqarFont(12).foregroundStyle(p.muted).multilineTextAlignment(.center)
                 Spacer(minLength: 0)
             }
         }

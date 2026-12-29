@@ -26,6 +26,7 @@ import com.saudux.waqar.core.WidgetSize
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.WidgetStyle
 import com.saudux.waqar.core.WidgetReady
+import com.saudux.waqar.core.waqarLook
 import com.saudux.waqar.core.WidgetStyles
 import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.Screen
@@ -116,6 +117,34 @@ class StyledWidgetsTest : Shots() {
             assertEquals("$label $name", look.drawn(entry, "title"), "title" in parts)
             if (name != "small") assertEquals("$label $name", look.drawn(entry, "verse"), "verse" in parts)
             assertTrue("$label $name", parts.all { entry.part(it) != null })
+        }
+    }
+
+    /** D270 (owner: «يدخلني التعديل على ثيم وقار نفسه»): «تعديل» on «تصميم وقار» starts from the very same picture. */
+    @Test fun editingStartsFromWaqarsOwnPicture() {
+        for (entry in WidgetCatalog.ALL) for (dark in listOf(false, true)) {
+            val own = draw(entry, entry.waqarLook(), dark)
+            // The name's edited look keeps the same corners as every styled one.
+            val before = draw(entry, null, dark)
+            if (entry.id != WidgetCatalog.NAME) assertTrue("${entry.id} $dark", same(before, own))
+            for (part in own.parts) assertTrue("${entry.id}.${part.id}", entry.of(entry.waqarLook()).part(part.id) != null)
+        }
+    }
+
+    /** Every part of WAQAR's own drawing can go, and what is changed keeps the drawing. */
+    @Test fun waqarsOwnPictureIsChanged() {
+        for (entry in WidgetCatalog.ALL) {
+            val start = entry.waqarLook()
+            val shown = entry.of(start)
+            val whole = draw(entry, start)
+            for (part in shown.parts) if (entry.waqar != null) assertFalse("${entry.id}.${part.id}", same(whole, draw(entry, start.with(part.id, false))))
+            if (entry.waqar == null) continue
+            val none = shown.parts.fold(start) { look, part -> look.with(part.id, false) }
+            for ((name, look) in listOf(
+                "none" to none, "small" to start.copy(style = start.style.copy(size = 85)), "large" to start.copy(style = start.style.copy(size = 104)),
+                "kufi" to start.copy(style = start.style.copy(font = "kufi", dig = "ar", h24 = "24", bw = 3)),
+                "green" to start.copy(style = start.style.copy(bg = "solid", solid = "#234F40")), "sand" to start.copy(style = start.style.copy(bg = "solid", solid = "#D7C49E", font = "plex")),
+            )) save(draw(entry, look, scale = 2f).bitmap, "build/shots/widgets/own-${entry.id}-$name.png")
         }
     }
 
@@ -309,6 +338,8 @@ class StyledWidgetsTest : Shots() {
     }
 
     private fun done() { compose.onNodeWithText("تم").performClick(); compose.waitForIdle() }
+    /** The tools of a ready look, which has all of them. */
+    private fun customizeSky() { compose.onNodeWithText("سماء الوقت").performScrollTo().performClick(); customize() }
     private fun customize() { compose.onNodeWithText("تعديل").performScrollTo().performClick(); compose.waitForIdle() }
 
     /** D269: «تصميم وقار» and the ready looks, and one's own kept while another is shown. */
@@ -337,6 +368,7 @@ class StyledWidgetsTest : Shots() {
         // Changing a ready look is kept in «تصميمي», and «تراجع» puts the one before back.
         compose.onNodeWithText("أخضر").performScrollTo().performClick()
         customize()
+        compose.onNodeWithText("الخط والأرقام").performClick()
         compose.onNodeWithText("بسيط").performScrollTo().performClick()
         assertEquals("plex", WidgetLooks.mine(app, WidgetCatalog.of("times")!!)?.style?.font)
         compose.onNodeWithText("تراجع").performClick()
@@ -418,7 +450,7 @@ class StyledWidgetsTest : Shots() {
     @Test fun theThirteenOfPhaseTwoAreEditedToo() {
         shot("widget-editor-verse", Look.CHARCOAL) { WidgetEditorScreen("verse") }
         assertEquals("nothing is saved by opening", "", app.prefs.widgetStyles.value)
-        customize()
+        customizeSky()
         compose.onNodeWithText("زجاج").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals("glass", WidgetStyles.parse(app.prefs.widgetStyles.value)["verse"]?.style?.bg)
@@ -439,19 +471,19 @@ class StyledWidgetsTest : Shots() {
     // A test can set its page once, so the listening widget has a test of its own.
     @Test fun theEditorOfTheListening() {
         shot("widget-editor-listen-olive", Look.OLIVE) { WidgetEditorScreen("listen") }
-        customize()
+        customizeSky()
         compose.onNodeWithText("الألوان").performClick(); again("widget-editor-listen-olive-colours")
     }
 
     @Test fun theEditorInTheDarkLook() {
         shot("widget-editor-summary-dark", Look.CHARCOAL) { WidgetEditorScreen("summary") }
-        customize()
+        customizeSky()
         compose.onNodeWithText("الألوان").performClick(); again("widget-editor-summary-dark-colours")
     }
 
     @Test fun theEditorInTheOliveLook() {
         shot("widget-editor-tidy-olive", Look.OLIVE) { WidgetEditorScreen("tidy") }
-        customize()
+        customizeSky()
         compose.onNodeWithText("المحتوى").performClick(); again("widget-editor-tidy-olive-content")
     }
 

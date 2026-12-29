@@ -44,6 +44,7 @@ import com.saudux.waqar.R
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.WidgetLook
+import com.saudux.waqar.core.WidgetStyle
 import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.ui.Appearance
@@ -148,13 +149,25 @@ internal fun drawWidget(
     val styled = look?.let { WidgetLooks.entry(kind)?.takeIf { entry -> entry.styled }?.let { entry -> entry to it } }
     val radius = when {
         // «الزوايا» is in the iPhone's points, and the sheet is scaled as a whole.
-        styled != null -> styled.second.style.radius * minOf(w / base.first, h / base.second)
+        // WAQAR's own drawing keeps the phone's corners until they are changed.
+        styled != null && !(styled.second.isWaqars && styled.second.style.radius == WidgetStyle().radius) ->
+            styled.second.style.radius * minOf(w / base.first, h / base.second)
         Build.VERSION.SDK_INT < 31 -> 22f
         else -> context.resources.run { getDimension(android.R.dimen.system_app_widget_background_radius) / displayMetrics.density }
     }
     val faces = fonts ?: WidgetFonts(context).also { fonts = it }
-    val painter = WidgetPainter(faces, w, h, base, pixelsPerDp, radius)
+    val own = look?.takeIf { it.isWaqars && WidgetLooks.entry(kind)?.waqar != null }
+    // D270 «حجم النص» of WAQAR's own drawing: the whole of it is drawn on a smaller or a larger sheet.
+    val k = (own?.style?.size ?: 100) / 100f
+    val face = when (own?.style?.font) { "kufi" -> faces.kufi; "plex" -> android.graphics.Typeface.DEFAULT; else -> null }
+    val painter = WidgetPainter(faces, w, h, base.first / k to base.second / k, pixelsPerDp, radius, face)
     val name = if (kind == WidgetKind.NAME_DAY) NameOfDay.of(context, snapshot, now) else null
+    if (own != null) {
+        // The words of WAQAR's drawing follow the ground: its dark colours on a dark one.
+        val night = if (own.style.bg == "solid") WidgetStyle.luminance(own.style.solid) <= 0.55 else dark
+        val picture = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
+        return WidgetDrawing(kind, snapshot, now, night, wide, painter, sample, extras, picture, olive && own.style.bg != "solid", name, own).draw()
+    }
     if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
     return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive, name).draw()

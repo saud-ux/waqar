@@ -41,14 +41,31 @@ class WidgetEntry internal constructor(
     val parts: List<WidgetPart>,
     private val optional: Set<WidgetControl>,
     val styled: Boolean,
+    private val isWaqar: Boolean = false,
 ) {
     val name: String get() = tr(arabic)
+
+    /** D270: this widget as WAQAR draws it, with the parts and controls that drawing has; null where [parts] are those (the name's). */
+    val waqar: WidgetEntry? by lazy {
+        WidgetCatalog.WAQAR[id]?.let { WidgetEntry(id, kind, arabic, category, size, it, optional, styled, isWaqar = true) }
+    }
+
+    /** The entry whose parts and controls [look] has. */
+    fun of(look: WidgetLook): WidgetEntry = if (look.isWaqars) waqar ?: this else this
 
     fun part(id: String): WidgetPart? = parts.firstOrNull { it.id == id }
 
     /** Whether [control] changes this widget now, as the design decides it (relevance). */
     fun shows(control: WidgetControl, look: WidgetLook): Boolean {
         val s = look.style
+        if (isWaqar) return when (control) {
+            // A widget that is a picture of its own (a sky, an arch, a leaf of paper) keeps its ground.
+            WidgetControl.BG -> id in WidgetCatalog.PLAIN_GROUND
+            WidgetControl.SOLID -> id in WidgetCatalog.PLAIN_GROUND && s.bg == "solid"
+            WidgetControl.BW, WidgetControl.RADIUS, WidgetControl.FONT, WidgetControl.SIZE -> true
+            WidgetControl.DIG, WidgetControl.H24 -> WidgetControl.H24 in optional
+            else -> false
+        }
         fun table(c: WidgetControl) = c in optional
         val boxes = table(WidgetControl.PARTS)
         val marked = table(WidgetControl.MK) && (part("mark") == null || look.drawn(this, "mark"))
@@ -90,6 +107,39 @@ object WidgetCatalog {
     private val C = WidgetControl.entries.associateBy { it.name.lowercase() }
     private fun controls(vararg names: String) = names.map { C.getValue(it) }.toSet()
     private val numbers = controls("dig", "acc", "parts", "op", "radius")
+
+    /** D270: the kinds whose own drawing follows light and dark on a plain ground, which can take another colour. */
+    internal val PLAIN_GROUND = setOf("approved", "times", "list", "tidy", "count", "resume", "khatma", "wird", "acount", "acountm", "listen", "listens")
+
+    /** D270: the parts of WAQAR's own drawing that can go, by widget. */
+    internal val WAQAR: Map<String, List<WidgetPart>> by lazy {
+        val left = p("left", "كلمة «متبقٍّ»")
+        val bar = p("bar", "شريط الوقت")
+        val icons = p("icons", "الأيقونات", tappable = false)
+        mapOf(
+            "next" to listOf(title, p("icon", "الأيقونة"), time, countdown, bar),
+            "ring" to listOf(title, time, countdown),
+            "approved" to listOf(title, time, left, countdown),
+            "times" to listOf(title, city, icons, sun(), countdown),
+            "list" to listOf(title, city, icons, sun(), countdown),
+            "tidy" to listOf(title, city, icons, sun(), bar, left, countdown),
+            "count" to listOf(title, city, icons, sun(), left, countdown),
+            "summary" to listOf(title, city, countdown, bar, p("mini", "الصلوات الصغيرة"), sun("mini"), p("verse", "آخر آية وقفت عندها"), p("dhikr", "الأذكار")),
+            "resume" to listOf(title, p("surah", "اسم السورة"), p("btn", "زر «تابع»")),
+            "khatma" to listOf(title, p("pct", "النسبة"), p("surah", "اسم السورة"), p("page", "الصفحة والجزء"), p("juz", "الأجزاء الثلاثين"), p("left", "كم بقي")),
+            "verse" to listOf(title, p("ref", "اسم السورة ورقم الآية")),
+            "wird" to listOf(title, p("pct", "النسبة"), p("quran", "ورد القرآن"), p("adhkar", "ورد الأذكار")),
+            "adhkar" to listOf(title, p("btn", "زر «ابدأ»")),
+            "acount" to listOf(title, p("step", "رقم الذكر"), p("bar", "شريط التقدّم"), p("arrows", "الأسهم")),
+            "acountm" to listOf(title, p("bar", "شريط التقدّم")),
+            "dua" to listOf(title, p("src", "المصدر")),
+            "listen" to listOf(p("status", "كلمة «يتلو الآن»"), p("reciter", "اسم القارئ"), p("bar", "تقدّم السورة"), p("reciters", "القرّاء"), p("fav", "سورك المفضلة")),
+            "listens" to listOf(p("surah", "اسم السورة"), p("times", "الدقائق")),
+            "hijri" to listOf(p("weekday", "اليوم"), p("greg", "التاريخ الميلادي"), p("occ", "أقرب مناسبة")),
+            "qibla" to listOf(title, p("label", "السطر الثاني")),
+            "panel" to emptyList(),
+        )
+    }
 
     val ALL: List<WidgetEntry> = listOf(
         // «الصلاة»: the eight of phase 1; the other thirteen came in phase 2.
