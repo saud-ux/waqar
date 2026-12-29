@@ -134,7 +134,7 @@ final class WaqarListening: ObservableObject {
         nowPlayingKey = key
         nowPlayingPublished = (player.position, Date())
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: surahName(track.surahNumber).map { tr("سورة {}", $0) } ?? "",
+            MPMediaItemPropertyTitle: surahName(track.surahNumber).map { tr("سورة {}", WaqarPlainName.of($0)) } ?? "",
             MPMediaItemPropertyArtist: WaqarAudioStorage.reciterName(track.reciterKey),
             MPMediaItemPropertyAlbumTitle: tr("وقار"),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: player.position,

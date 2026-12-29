@@ -264,8 +264,8 @@ struct WaqarRootView: View {
             .tint(WaqarPalette.forest)
             .padding(25)
         }
-        // .large keeps every choice reachable at accessibility text sizes.
-        .presentationDetents([.medium, .large])
+        // Half the screen would cut «ليس الآن»; .large keeps every choice reachable at accessibility text sizes.
+        .presentationDetents([.fraction(0.65), .large])
         .environment(\.layoutDirection, .waqar)
     }
 

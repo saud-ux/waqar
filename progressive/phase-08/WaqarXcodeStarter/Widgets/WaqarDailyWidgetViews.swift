@@ -471,7 +471,7 @@ struct DailyDuaView: View {
                     .foregroundStyle(WidgetColors.forest)
                     .padding(.horizontal, 10)
                     .padding(.top, 10)
-                if let reference = text.duaReference {
+                if let reference = text.duaReference.map(WaqarPlainName.of) {
                     Text(reference)
                         .waqarFont(10, .medium)
                         .foregroundStyle(WidgetHero.goldInk)
@@ -499,7 +499,7 @@ struct DailyDuaView: View {
                     .foregroundStyle(WidgetHero.cream)
                     .padding(.horizontal, 22)
                     .padding(.top, 24)
-                if let reference = text.duaReference {
+                if let reference = text.duaReference.map(WaqarPlainName.of) {
                     Text(reference).waqarFont(10.5).foregroundStyle(WidgetHero.goldSoft.opacity(0.8)).lineLimit(1).waqarPart("src")
                 }
             } else {

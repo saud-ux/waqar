@@ -416,7 +416,7 @@ extension WaqarStyledLayout {
                 } else {
                     Spacer(minLength: 0)
                 }
-                if on("src"), let source = daily?.duaReference { note(source).modifier(part("src")) }
+                if on("src"), let source = daily?.duaReference.map(WaqarPlainName.of) { note(source).modifier(part("src")) }
             } else {
                 message(tr("افتح وقار ليظهر دعاء اليوم."))
             }
@@ -437,7 +437,7 @@ extension WaqarStyledLayout {
     }
 
     private func surahName(_ number: Int, _ name: String) -> String {
-        if !name.isEmpty { return name }
+        if !name.isEmpty { return WaqarPlainName.of(name) }
         return WaqarWords.surah(number) ?? [18: "الكهف", 36: "يس", 67: "الملك"][number] ?? WaqarArabic.digits(number)
     }
 

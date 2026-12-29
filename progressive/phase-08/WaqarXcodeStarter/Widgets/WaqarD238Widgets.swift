@@ -543,7 +543,7 @@ struct ListeningWidgetView: View {
     }
 
     private func surahName(_ number: Int, _ name: String) -> String {
-        if !name.isEmpty { return name }
+        if !name.isEmpty { return WaqarPlainName.of(name) }
         return WaqarWords.surah(number) ?? Self.fallbackNames[number] ?? WaqarArabic.digits(number)
     }
 
