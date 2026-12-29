@@ -25,7 +25,7 @@ struct WaqarApp: App {
     @StateObject private var panelLanguages = WaqarPanelLanguages.shared
     @Environment(\.scenePhase) private var scenePhase
     /// «تلقائي · فاتح · داكن · زيتوني» (D31, D129); the dark palettes are «فحمي دافئ» and the olive night.
-    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.standard.rawValue
 
     init() {
         // D267: before anything reads a setting, the panel's first choices for people who made none.
@@ -155,6 +155,8 @@ struct WaqarRootView: View {
     @EnvironmentObject private var languages: WaqarLanguages
     @State private var showCityPicker = false
     @State private var cityPickerAfterChoice = false
+    /// The phone's question about notifications is on the screen.
+    @State private var asking = false
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
     @EnvironmentObject private var router: WaqarRouter
@@ -229,46 +231,68 @@ struct WaqarRootView: View {
         }
     }
 
-    /// No permission is requested until the user taps one of the first two choices.
+    /// D276 (owner, 2026-12-29: «تطلب الاذونات من اول شيء الاشعارات الموقع»): what the app asks the phone for, and why, at the
+    /// first launch. «متابعة» brings the phone's own two questions, one after the other; nothing is asked before it. Photos and
+    /// motion are asked for where they are used, and «دائمًا» on «الموقع».
     private var locationChoice: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(tr("مواقيت الصلاة في مدينتك")).font(.title2.weight(.bold))
-                Text(tr("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة."))
-                    .foregroundStyle(WaqarPalette.muted)
-                Button {
-                    finishChoice()
-                    session.chooseLocation(allowAlways: false)
-                } label: {
-                    Text(tr("تحديد الموقع أثناء الاستخدام")).foregroundStyle(.white).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                Button {
-                    finishChoice()
-                    session.chooseLocation(allowAlways: true)
-                } label: {
-                    Text(tr("السماح بالتحديثات أثناء السفر (دائمًا)")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                Text(tr("مع «دائمًا» قد يحدّث iOS مدينتك بعد السفر، دون ضمان تحديث فوري."))
-                    .font(.caption).foregroundStyle(WaqarPalette.muted)
+            VStack(alignment: .leading, spacing: 18) {
+                Text(tr("قبل أن تبدأ")).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                permission("bell.badge.fill", tr("الإشعارات"), tr("لتصلك تنبيهات الأذان والأذكار في وقتها."))
+                permission("location.fill", tr("الموقع"), tr("لمواقيت الصلاة واتجاه القبلة في مدينتك."))
+                Text(tr("سيسألك الجوال عن كل إذن، ويمكنك تغييره لاحقًا من الإعدادات."))
+                    .font(.footnote).foregroundStyle(WaqarPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
-                    cityPickerAfterChoice = true
-                    finishChoice()
+                    ask { finishChoice(); session.chooseLocation(allowAlways: false) }
                 } label: {
-                    Text(tr("اختيار المدينة يدويًا")).frame(maxWidth: .infinity)
+                    Text(tr("متابعة")).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("welcome.permissions")
+                Button {
+                    ask { cityPickerAfterChoice = true; finishChoice() }
+                } label: {
+                    Text(tr("اختيار المدينة يدويًا")).frame(maxWidth: .infinity, minHeight: 32)
                 }
                 .buttonStyle(.bordered)
                 Button(tr("ليس الآن")) { finishChoice() }
                     .foregroundStyle(WaqarPalette.muted)
+                    .frame(maxWidth: .infinity)
             }
+            .disabled(asking)
             .tint(WaqarPalette.forest)
             .padding(25)
         }
         // .large keeps every choice reachable at accessibility text sizes.
         .presentationDetents([.medium, .large])
         .environment(\.layoutDirection, .waqar)
+    }
+
+    private func permission(_ symbol: String, _ title: String, _ why: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(WaqarPalette.forest)
+                .frame(width: 44, height: 44)
+                .background(WaqarPalette.forest.opacity(0.12), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(why).font(.subheadline).foregroundStyle(WaqarPalette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The question about notifications first; what the person tapped for follows its answer.
+    private func ask(then next: @escaping () -> Void) {
+        asking = true
+        Task {
+            await session.requestNotificationPermission()
+            asking = false
+            next()
+        }
     }
 
     private func finishChoice() {

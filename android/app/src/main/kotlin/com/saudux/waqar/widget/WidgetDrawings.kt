@@ -90,10 +90,10 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
     }
 }
 
-/** One widget at one moment, in one look. [sample] adds «معاينة» for the pictures in Android's widget list. */
+/** One widget at one moment, in one look. */
 internal class WidgetDrawing(
     private val kind: WidgetKind, private val snapshot: WidgetSnapshot?, private val now: Instant,
-    private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter, private val sample: Boolean = false,
+    private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter,
     private val extras: WidgetExtras = WidgetExtras(),
     /** D243: the panel widget's picture, once it is on the phone. */
     private val panelImage: Bitmap? = null,
@@ -184,13 +184,6 @@ internal class WidgetDrawing(
     private fun token(name: String, own: Int, dark: Boolean): Int =
         PanelSettings.colors.of(dark)[name]?.let { rgb(it.toInt()) } ?: rgb(own)
 
-    private fun badge(left: Float, top: Float) {
-        if (!sample) return
-        val width = p.widthOf(tr("معاينة"), 9f, bold = true) + 10
-        p.capsule(RectF(left, top, left + width, top + 14), p.fill(Ink.sand))
-        p.line(tr("معاينة"), left, left + width, top + 1.5f, 9f, Ink.ink, bold = true, align = Align.CENTER)
-    }
-
     private fun sayNext() {
         next?.let { p.say(listOfNotNull(tr("الصلاة القادمة: {}", it.prayer.title), clock(it.time), city).joinToString(tr("، "))) }
     }
@@ -237,7 +230,6 @@ internal class WidgetDrawing(
         p.prayerSky(next?.prayer, dark)
         part("title") { p.line(tr("الصلاة القادمة"), left, right, EDGE, 11f, rgb(Ink.CREAM, 0.8f), bold = true) }
         part("icon") { p.icon(skyOf(next?.prayer).icon, left + 8, EDGE + 7, 16f, creamQuiet); RectF(left, EDGE - 1, left + 16, EDGE + 15) }
-        badge(left + 20, EDGE)
         if (next == null) { stale(tr("افتح وقار لتحديد مدينتك وتحديث المواقيت."), Ink.cream, creamQuiet); return }
         sayNext()
         p.line(next.prayer.title, left, right, EDGE + 17, 26f, Ink.cream, bold = true)
@@ -273,7 +265,6 @@ internal class WidgetDrawing(
             p.line(tr("الصفحة {}", page), left, right, EDGE + 46, 12f, ink)
         }
         val button = part("btn", RectF(left, bottom - 21, left, bottom)) { p.button(tr("تابع ←"), 11f, if (dark) Ink.onGold else Ink.ivory, if (dark) Ink.ribbon else Ink.forest, left, null, bottom, 11f, 4f) }
-        badge(left, button.top - 18)
         if (mark != null) p.line(mark, button.right + 4, right, button.centerY() - 14, 24f, Ink.ribbon, mushaf = true)
         snapshot.quranAyah?.let { p.say(tr("الآية {}", it)) }
         p.say(tr("تابع"))
@@ -285,7 +276,6 @@ internal class WidgetDrawing(
         p.adhkarSky(moment, p.all, compact = false)
         if (dark) p.canvas.drawRect(p.all, p.fill(rgb(0, 0.28f)))
         part("title") { p.line(tr("أذكار اليوم"), left, right, EDGE, 10.5f, moment.text.faded(0.78f), bold = true) }
-        badge(left, EDGE)
         val button = part("btn", RectF(left, bottom, right, bottom)) { p.button(tr("ابدأ ←"), 11f, moment.buttonText, moment.button, null, right, bottom, 11f, 3f) }
         p.line(moment.title, left, right, button.top - 32, 21f, moment.text, bold = true, min = 0.75f)
         p.say(moment.title); p.say(moment.hint)
@@ -294,7 +284,6 @@ internal class WidgetDrawing(
     /** D88: a shortcut only; no compass and no direction is drawn. The same paper in light and dark (D80). */
     private fun qibla() {
         p.mihrab()
-        badge(left - 10, EDGE - 10)
         part("label") { p.line(tr("اضغط لفتح البوصلة"), left + 18, right - 18, bottom - 13, 11f, Ink.muted, align = Align.CENTER) }
         part("title") { p.line(tr("وجّهني للقبلة"), left + 18, right - 18, bottom - 33, 15f, Ink.ink, bold = true, align = Align.CENTER) }
         p.say(tr("القبلة")); p.say(tr("يفتح بوصلة القبلة في وقار"))
@@ -313,7 +302,6 @@ internal class WidgetDrawing(
         val arch = archPath(p.all, 34f, 20f)
         p.canvas.drawPath(arch, p.fill(Ink.arch)); p.canvas.drawPath(arch, p.line(Ink.sand, 1.4f))
         ornateHeader(tr("دعاء اليوم"), EDGE - 6, Ink.goldInk)
-        badge(8f, EDGE + 8)
         if (text == null) {
             p.paragraph(tr("افتح وقار ليظهر دعاء اليوم."), left + 10, right - 10, p.h / 2, 12f, Ink.muted, Align.CENTER)
             p.say(tr("افتح وقار ليظهر دعاء اليوم."))
@@ -330,7 +318,6 @@ internal class WidgetDrawing(
         p.canvas.drawPath(archPath(p.all, 51f, 44f), p.line(Ink.lightGold.faded(0.2f), 1f))
         p.lantern(p.w / 2 - 8, 43f, 16f, 24f)
         ornateHeader(tr("دعاء اليوم"), EDGE, Ink.lightGold)
-        badge(left, EDGE)
         if (text == null) {
             p.paragraph(tr("افتح وقار ليظهر دعاء اليوم."), left, right, p.h / 2, 12f, Ink.heroCream.faded(0.8f), Align.CENTER)
             p.say(tr("افتح وقار ليظهر دعاء اليوم."))
@@ -360,8 +347,7 @@ internal class WidgetDrawing(
             return
         }
         sayNext()
-        if (sample) badge(left, EDGE)
-        else clock(next.time)?.let { part("time") { p.line(it, left, right, EDGE, 11f, Ink.heroCream, bold = true, align = Align.LEFT, shadow = true) } }
+        clock(next.time)?.let { part("time") { p.line(it, left, right, EDGE, 11f, Ink.heroCream, bold = true, align = Align.LEFT, shadow = true) } }
         val size = 92f
         val x = p.w / 2
         val y = EDGE + 17 + size / 2 + (p.h - 158) * 0.4f
@@ -399,7 +385,6 @@ internal class WidgetDrawing(
                 shader = android.graphics.LinearGradient(ring.left, 0f, ring.right, 0f, intArrayOf(rgb(0x8E8A80), rgb(0xD9D5CC), rgb(0x8E8A80)), null, android.graphics.Shader.TileMode.CLAMP)
             })
         }
-        badge(leaf.left + 6, leaf.top + 32)
         val forest = token(PanelColors.ACCENT, 0x254D32, false)
         val room = leaf.bottom - leaf.top - 28
         val top = leaf.top + 28 + (room - 100) * 0.25f
@@ -441,7 +426,6 @@ internal class WidgetDrawing(
         val r = p.w - 14
         val title = part("title", RectF(r, 13f, r, 13f)) { p.line(tr("الختمة"), l, r, 13f, 11.5f, muted, bold = true) }
         part("pct") { p.line(khatmaPercent, l, title.left - 6, 10.5f, 15f, done, bold = true, align = Align.LEFT) }
-        badge(l + 44, 13f)
         val page = snapshot?.quranPage
         val surah = snapshot?.quranSurah?.let { tr("سورة {}", plainArabic(it)) } ?: tr("لم تبدأ القراءة بعد")
         part("surah") { p.line(surah, l, r, 34f, if (page == null) 15f else 19f, ink, bold = true, min = 0.6f) }
@@ -488,7 +472,6 @@ internal class WidgetDrawing(
         val r = p.w - inset
         part("title") { p.line(if (entered != null) tr("دخل وقت الصلاة") else tr("الصلاة القادمة"), l, r, inset, if (wide) 14f else 11f, warmMuted, bold = true) }
         p.icon(Icons.Rounded.NotificationsNone, l + 7, inset + if (wide) 8 else 6, if (wide) 16f else 13f, warmMuted)
-        badge(l + 18, inset)
         when {
             entered != null -> enteredPrayer(entered, l, r)
             // Without today's times this kind asks for an update, as on the iPhone.
@@ -596,7 +579,7 @@ internal class WidgetDrawing(
         ground?.let { p.canvas.drawRect(p.all, p.fill(it)) } ?: p.paperOrNight(next?.prayer, dark)
         val muted = if (dark) rgb(Ink.CREAM, 0.72f) else Ink.muted
         part("title") { p.line(tr("مواقيت الصلاة"), left, right, EDGE, 11f, muted, bold = true) }
-        badge(cityLabel(10.5f, muted) + 4, EDGE)
+        cityLabel(10.5f, muted)
         p.say(tr("مواقيت الصلاة"))
         if (today == null) { stale(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."), if (dark) Ink.cream else Ink.ink, Ink.muted); return }
         sayNext()
@@ -655,7 +638,6 @@ internal class WidgetDrawing(
         val muted = if (dark) rgb(Ink.CREAM, 0.72f) else Ink.muted
         part("title") { p.line(tr("ورد اليوم"), left, right, EDGE, 10.5f, muted, bold = true) }
         val share = part("pct") { p.line(tr("الختمة {}", khatmaPercent), left, right - 70, EDGE, 10.5f, muted, bold = true, align = Align.LEFT) }
-        badge(share.right + 4, EDGE)
         p.say(tr("ورد اليوم")); p.say(tr("الختمة {}", khatmaPercent))
         val top = EDGE + 19
         val card = if (dark) CardLook(Ink.cream, muted, rgb(0xFFFFFF, 0.10f), null, Ink.ribbon, Ink.onGold, Ink.ribbon)
@@ -670,7 +652,6 @@ internal class WidgetDrawing(
         p.verseFrame()
         p.say(tr("آية اليوم"))
         val chip = part("title", RectF(left, EDGE, right, EDGE)) { chip(tr("آية اليوم"), 11f, 14f, EDGE + 2) }
-        badge(left + 8, EDGE + 2)
         if (text == null) {
             p.paragraph(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), left, right, p.h / 2, 12f, Ink.muted, Align.CENTER)
             p.say(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."))
@@ -698,7 +679,6 @@ internal class WidgetDrawing(
                 val photo = panelImage
                 if (photo != null) p.picture(photo, p.all, 0f) else p.canvas.drawRect(p.all, p.diagonal(p.all, Ink.heroTop, Ink.heroBottom))
                 p.canvas.drawRect(p.all, p.vertical(p.all, intArrayOf(rgb(0, 0f), rgb(0, 0.12f), rgb(0, 0.62f)), floatArrayOf(0f, 0.35f, 1f)))
-                badge(left, EDGE)
                 val size = if (wide) 17f else 15f
                 val top = if (body.isEmpty()) bottom - size * 1.2f else p.h * 0.45f
                 if (title.isNotEmpty()) p.line(title, left, right, top, size, Ink.cream, bold = true, shadow = true)
@@ -708,7 +688,6 @@ internal class WidgetDrawing(
             PanelWidget.NUMBER_TITLE -> {
                 p.canvas.drawRect(p.all, p.fill(page))
                 p.canvas.drawRoundRect(7f, 7f, p.w - 7, p.h - 7, 21f, 21f, p.line(gold.faded(0.45f), 1.2f))
-                badge(left, EDGE)
                 val number = shown.number.orEmpty()
                 p.say(number)
                 val box = p.line(number, left, right, EDGE + 2, if (wide) 50f else 44f, accent, bold = true, align = Align.CENTER, min = 0.4f)
@@ -719,7 +698,6 @@ internal class WidgetDrawing(
             else -> {
                 p.canvas.drawRect(p.all, p.fill(page))
                 p.canvas.drawRoundRect(7f, 7f, p.w - 7, p.h - 7, 21f, 21f, p.line(gold.faded(0.45f), 1.2f))
-                badge(left, EDGE)
                 val head = if (title.isNotEmpty() && body.isNotEmpty()) p.line(title, left, right, EDGE, 11f, gold, bold = true, align = Align.CENTER) else null
                 p.fitted(body.ifEmpty { title }, RectF(left + 4, (head?.bottom ?: EDGE) + 4, right - 4, bottom), if (wide) 22f else 18f, ink)
             }
@@ -732,7 +710,6 @@ internal class WidgetDrawing(
         val shown = name ?: return dailyVerse()
         p.canvas.drawRect(p.all, p.fill(shown.tint))
         shown.draw(p, wide)
-        badge(15f, 12f)
     }
 
     // Large
@@ -741,7 +718,7 @@ internal class WidgetDrawing(
     private fun dailySummary() {
         p.prayerSky(next?.prayer, dark)
         part("title") { p.line(tr("ملخص اليوم"), left, right, EDGE, 11f, creamQuiet, bold = true) }
-        badge(cityLabel(11f, creamQuiet) + 4, EDGE)
+        cityLabel(11f, creamQuiet)
         p.say(tr("ملخص اليوم"))
         var y = EDGE + 23
         if (next != null) {
@@ -787,7 +764,6 @@ internal class WidgetDrawing(
         val title = tr("{} {} {}", hijri.weekday, hijri.day, hijri.monthName)
         val head = part("title", RectF(r - 6, 15f, r - 6, 15f)) { p.line(title, l + 6, r - 6, 15f, 19f, paperInk, bold = true) }
         city?.let { part("city") { p.line(it, l + 6, head.left - 8, 19f, 13f, paperMuted, align = Align.LEFT, min = 0.8f) } }
-        badge(l + 6, 40f)
         p.say(title)
         if (today == null) { stale(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."), paperInk, paperMuted, top = 60f); return }
         sayNext()
@@ -852,7 +828,6 @@ internal class WidgetDrawing(
         val title = tr("{} {} {}", hijri.weekday, hijri.day, hijri.monthName)
         val head = part("title", RectF(right, 14f, right, 14f)) { p.line(title, left + 90, right, 14f, 16f, c.ink, bold = true) }
         city?.let { part("city") { p.line(it, left, head.left - 8, 16f, 12.5f, c.muted, align = Align.LEFT, min = 0.8f) } }
-        badge(left, 31f)
         p.say(title)
         if (today == null || next == null) { stale(tr("افتح وقار لتحديد مدينتك وتحديث مواقيت اليوم."), c.ink, c.muted, top = 60f); return null }
         sayNext()
@@ -936,7 +911,6 @@ internal class WidgetDrawing(
         val r = p.w - l
         if (list == null || list.items.isEmpty()) {
             p.line(timed.title, l, r, 15f, 17f, paperInk, bold = true)
-            badge(l, 15f)
             p.paragraph(tr("افتح وقار لتظهر الأذكار هنا."), l, r, p.h / 2 - 10, 14f, paperMuted, Align.CENTER)
             p.say(timed.title); p.say(tr("افتح وقار لتظهر الأذكار هنا."))
             return
@@ -950,12 +924,10 @@ internal class WidgetDrawing(
         if (large) {
             val head = part("title", RectF(r, 15f, r, 15f)) { p.line(timed.title, l, r, 15f, 17f, paperInk, bold = true) }
             part("step") { p.line(of, l, head.left - 8, 17.5f, 13f, paperMuted, align = Align.LEFT) }
-            badge(l + 46, 17f)
             bars(count, list.items.map { it.count }, l, r, 15f + 17 * 1.2f + 10)
         } else {
             val column = l + button + 12
             part("title") { p.line(tr("{} · {}", timed.title, of), column, r, 13f, 12f, paperMuted, bold = true) }
-            badge(column, 13f)
             bars(count, list.items.map { it.count }, column, r, p.h - 13 - 5)
         }
         p.say(timed.title); p.say(of)
@@ -1050,7 +1022,6 @@ internal class WidgetDrawing(
         val surah = tr("سورة {}", rec.surahName)
         p.line(surah, l + 58 + 10, column, 42f, 22f, paperInk, bold = true, min = 0.6f)
         part("reciter") { p.line(rec.reciterName, l + 58 + 10, column, 72f, 13.5f, paperMuted, min = 0.7f) }
-        badge(l, 14f)
         playButton(l + 29, 57f, 29f, rec.playing, forest, onForest)
         val bar = RectF(l, 112f, r, 117f)
         if (on("bar")) p.capsule(bar, p.fill(paperTrack))
@@ -1099,7 +1070,6 @@ internal class WidgetDrawing(
         p.timeRing(x, y, 96f, 5f, rec.fraction, paperGold, paperTrack)
         val photo = RectF(x - 39, y - 39, x + 39, y + 39)
         p.photo(rec.reciter)?.let { p.picture(it, photo, 39f) } ?: p.disc(x, y, 39f, paperKey)
-        badge(8f, 8f)
         val forest = if (dark) rgb(0x9FC2A3) else token(PanelColors.ACCENT, 0x254D32, false)
         playButton(x - 48 + 16, y + 48 - 16, 19f, rec.playing, forest, rgb(if (dark) 0x14251B else 0xFFF9EE), ring = paper)
         val surah = tr("سورة {}", rec.surahName)

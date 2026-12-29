@@ -136,8 +136,20 @@ class LanguageTest : Shots() {
         compose.onNodeWithText("English").performClick()
         compose.waitForIdle()
         assertEquals(Language.ENGLISH, app.languages.current); assertTrue(app.languages.isChosen)
-        compose.onNodeWithText("Prayer times in your city").assertIsDisplayed()
+        compose.onNodeWithText("Before you start").assertIsDisplayed()
         again("language-welcome-place")
+    }
+
+    /** D276: a new app is light whatever the phone is, and says what it will ask for before the phone asks. */
+    @Test fun aNewAppIsLightAndExplainsItsPermissions() {
+        assertEquals("light", app.prefs.appearance.value)
+        assertEquals(Look.LIGHT, com.saudux.waqar.ui.Appearance.of(app.prefs.appearance.value).look(deviceIsDark = true))
+        app.choose(Language.ARABIC)
+        app.prefs.didShowLocationChoice.value = false
+        compose.setContent { key(app.languages.current) { WaqarTheme(Look.LIGHT) { WaqarRoot(router) } } }
+        compose.onNodeWithText("قبل أن تبدأ").assertIsDisplayed()
+        compose.onNodeWithText("متابعة").assertIsDisplayed()
+        again("welcome-permissions")
     }
 
     @Test fun whoUsedTheAppBeforeStaysInArabicAndIsNotAsked() {

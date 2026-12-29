@@ -7,7 +7,9 @@ import WaqarWords
 /// The user's appearance choice (D31): follow the iPhone, or always light, or always dark; and
 /// since D129 «زيتوني», the dark appearance in a deep green-olive instead of warm charcoal.
 enum WaqarAppearance: String, CaseIterable, Identifiable {
-    case system, light, dark, olive
+    case light, dark, olive, system
+    /// Until the person chooses (owner, 2026-12-29: «اللون الاساسي للتطبيق الفاتح»): the phone's dark no longer darkens the app.
+    static let standard = WaqarAppearance.light
     static let key = "waqar.appearance"
     var isOlive: Bool { self == .olive }
     /// Read by every dynamic colour each time it is drawn, from any thread: kept in memory, so drawing

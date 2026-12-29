@@ -1,5 +1,12 @@
 package com.saudux.waqar.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -243,25 +250,53 @@ private fun FlyingShortcut(flight: FlyingIcon, onEnd: () -> Unit) {
     }
 }
 
-/** A small choice over Home on the first launch. Android's own question appears only after a tap. */
+/**
+ * D276 (owner, 2026-12-29: «تطلب الاذونات من اول شيء الاشعارات الموقع»): what the app asks the phone for, and why, at the first
+ * launch. «متابعة» brings Android's own two questions, one after the other; nothing is asked before it.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LocationChoice(router: Router) {
     val app = LocalContext.current.waqar
     var chosen by remember { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        app.session.useCurrentLocation()
-        app.prefs.didShowLocationChoice.value = true
-    }
+    var byHand by remember { mutableStateOf(false) }
     fun finish() { app.prefs.didShowLocationChoice.value = true }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.session.useCurrentLocation()
+        finish()
+    }
+    fun next() { if (byHand) { finish(); router.push(Screen.CityPicker) } else askLocation.launch(LocationDriver.PERMISSION) }
+    val askNotices = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        app.prefs.askedForNotifications.value = true
+        app.session.refreshWhenOpened()
+        next()
+    }
+    fun ask(hand: Boolean) {
+        byHand = hand
+        chosen = true
+        // Before Android 13 notifications need no question.
+        if (Build.VERSION.SDK_INT >= 33 && !app.session.notificationsAllowed) askNotices.launch(Manifest.permission.POST_NOTIFICATIONS) else next()
+    }
     if (chosen) return
     ModalBottomSheet(::finish, containerColor = Horizon.page) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 25.dp, end = 25.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp)) {
-            Text(tr("مواقيت الصلاة في مدينتك"), style = Type.title2.bold(), color = WaqarPalette.ink)
-            Text(tr("اختر كيف يتعرف وقار على موقعك. يمكنك تغييره لاحقًا من إعدادات الصلاة."), style = Type.body, color = WaqarPalette.muted)
-            PrimaryButton(tr("تحديد الموقع أثناء الاستخدام"), Modifier.fillMaxWidth()) { chosen = true; ask.launch(LocationDriver.PERMISSION) }
-            SecondaryButton(tr("اختيار المدينة يدويًا"), Modifier.fillMaxWidth()) { finish(); router.push(Screen.CityPicker) }
+            Text(tr("قبل أن تبدأ"), Modifier.semantics { heading() }, style = Type.title2.bold(), color = WaqarPalette.ink)
+            Permission(Icons.Rounded.NotificationsActive, tr("الإشعارات"), tr("لتصلك تنبيهات الأذان والأذكار في وقتها."))
+            Permission(Icons.Rounded.LocationOn, tr("الموقع"), tr("لمواقيت الصلاة واتجاه القبلة في مدينتك."))
+            Text(tr("سيسألك الجوال عن كل إذن، ويمكنك تغييره لاحقًا من الإعدادات."), style = Type.footnote, color = WaqarPalette.muted)
+            PrimaryButton(tr("متابعة"), Modifier.fillMaxWidth()) { ask(hand = false) }
+            SecondaryButton(tr("اختيار المدينة يدويًا"), Modifier.fillMaxWidth()) { ask(hand = true) }
             TextButton(::finish, Modifier.fillMaxWidth()) { Text(tr("ليس الآن"), style = Type.subheadline, color = WaqarPalette.muted) }
         }
     }
 }
+
+@Composable
+private fun Permission(icon: ImageVector, title: String, why: String) =
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        Box(Modifier.size(44.dp).background(Horizon.soft, corners(13.dp)), Alignment.Center) { Icon(icon, null, tint = Horizon.accent) }
+        Column {
+            Text(title, style = Type.headline.bold(), color = WaqarPalette.ink)
+            Text(why, style = Type.subheadline, color = WaqarPalette.muted)
+        }
+    }

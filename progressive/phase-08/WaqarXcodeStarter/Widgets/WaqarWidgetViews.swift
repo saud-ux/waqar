@@ -56,18 +56,6 @@ struct WidgetHeader: View {
     }
 }
 
-struct SampleBadge: View {
-    var body: some View {
-        Text(tr("معاينة"))
-            .font(.caption2.weight(.bold))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(WidgetColors.sand.opacity(0.6), in: Capsule())
-            .foregroundStyle(WidgetColors.ink)
-            .accessibilityLabel(tr("معاينة ببيانات توضيحية"))
-    }
-}
-
 struct EmptyHint: View {
     let text: String
     var body: some View {
@@ -110,7 +98,6 @@ struct NextPrayerSmallView: View {
                     .lineLimit(1)
                     .waqarPart("title")
                 Spacer(minLength: 0)
-                if facts.entry.isSample { SampleBadge() }
                 Image(systemName: NextPrayerSky(prayer: facts.next?.name).symbol)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Self.cream.opacity(0.85))
@@ -226,7 +213,6 @@ struct ResumeQuranSmallView: View {
             HStack(spacing: 4) {
                 Text(tr("وقفت عند")).waqarPart("title")
                 Spacer(minLength: 4)
-                if facts.entry.isSample { SampleBadge() }
                 if let place = placeLine { Text(place).lineLimit(1).minimumScaleFactor(0.7).waqarPart("surah") }
             }
             .waqarFont(10.5, .semibold)
@@ -368,7 +354,6 @@ struct AdhkarSmallView: View {
                     .opacity(0.78)
                     .waqarPart("title")
                 Spacer(minLength: 0)
-                if facts.entry.isSample { SampleBadge() }
             }
             Spacer(minLength: 0)
             Text(now.title)
@@ -520,7 +505,6 @@ struct QiblaSmallView: View {
     let facts: WaqarWidgetFacts
     var body: some View {
         VStack(spacing: 1) {
-            HStack { Spacer(minLength: 0); if facts.entry.isSample { SampleBadge() } }
             Spacer(minLength: 0)
             Text(tr("وجّهني للقبلة"))
                 .font(.subheadline.weight(.bold))
@@ -638,7 +622,6 @@ struct PrayerTimesMediumView: View {
                     .waqarFont(11, .semibold)
                     .waqarPart("title")
                 Spacer(minLength: 4)
-                if facts.entry.isSample { SampleBadge() }
                 if let city = facts.city {
                     Label(city, systemImage: "location.fill")
                         .waqarFont(10.5, .medium)
@@ -785,7 +768,6 @@ struct DailyWirdMediumView: View {
             HStack(spacing: 4) {
                 Text(tr("ورد اليوم")).waqarPart("title")
                 Spacer(minLength: 4)
-                if facts.entry.isSample { SampleBadge() }
                 Text(tr("الختمة {}", WaqarArabic.progressPercent(Double(facts.snapshot?.khatmaPagesConfirmed ?? 0) / 604)))
                     .lineLimit(1)
                     .waqarPart("pct")
@@ -934,7 +916,6 @@ struct DailySummaryLargeView: View {
             HStack(spacing: 4) {
                 Text(tr("ملخص اليوم")).waqarPart("title")
                 Spacer(minLength: 4)
-                if facts.entry.isSample { SampleBadge() }
                 if let city = facts.city {
                     Label(city, systemImage: "location.fill").lineLimit(1).waqarPart("city")
                 }

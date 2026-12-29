@@ -76,7 +76,6 @@ private struct LookHeader: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .waqarPart("title")
-            if facts.entry.isSample { SampleBadge() }
             Spacer(minLength: 6)
             if let city = facts.city {
                 Text(city)

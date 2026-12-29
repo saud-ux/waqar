@@ -101,7 +101,6 @@ struct PrayerListLargeView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .waqarPart("title")
-                if facts.entry.isSample { SampleBadge() }
                 Spacer(minLength: 6)
                 if let city = facts.city {
                     Text(city)
@@ -301,7 +300,6 @@ struct AdhkarCounterView: View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(section.title).waqarFont(17, .bold).lineLimit(1).minimumScaleFactor(0.7).waqarPart("title")
-                if entry.isSample { SampleBadge() }
                 Spacer(minLength: 6)
                 Text(position(list, count)).waqarFont(13).foregroundStyle(p.muted).waqarPart("step")
             }
@@ -341,7 +339,6 @@ struct AdhkarCounterView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .waqarPart("title")
-                    if entry.isSample { SampleBadge() }
                     Spacer(minLength: 0)
                 }
                 if count.done {
@@ -621,7 +618,6 @@ struct ListeningWidgetView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(label).waqarFont(13.5).foregroundStyle(p.muted).lineLimit(1).waqarPart("status")
-                        if entry.isSample { SampleBadge() }
                     }
                     Text(tr("سورة {}", surahName(s.surah, s.surahName)))
                         .waqarFont(22, .bold)

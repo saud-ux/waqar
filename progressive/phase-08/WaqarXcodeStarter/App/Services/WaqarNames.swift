@@ -139,14 +139,31 @@ final class WaqarNames: ObservableObject {
 }
 
 /// «ذكّرني باسم اليوم» (D266): one repeating notice on the phone's clock, off until the person turns it on. The panel may
-/// change its words and its time (D267); 8:00 without it.
+/// change its words and its time (D267); 8:00 without it. The time the person picks is theirs (D276): the panel's no longer
+/// moves it.
 @MainActor
 final class WaqarNameReminder: ObservableObject {
     static let shared = WaqarNameReminder()
     nonisolated static let identifier = "waqar.names.daily"
     private static let key = "waqar.names.reminder"
 
+    private static let timeKey = "waqar.names.reminderMinutes"
+
     @Published private(set) var isOn = UserDefaults.standard.bool(forKey: key)
+    /// Minutes of the day, once the person picked a time.
+    @Published private var chosen = UserDefaults.standard.object(forKey: timeKey) as? Int
+
+    var minutes: Int {
+        if let chosen, (0..<1440).contains(chosen) { return chosen }
+        let panel = WaqarNames.shared.panel
+        return panel.reminderHour * 60 + panel.reminderMinute
+    }
+
+    func setTime(_ minutes: Int) async {
+        chosen = minutes
+        UserDefaults.standard.set(minutes, forKey: Self.timeKey)
+        await renew()
+    }
 
     /// The panel changed the notice: the waiting one is made again.
     func renew() async {
@@ -165,7 +182,7 @@ final class WaqarNameReminder: ObservableObject {
         content.body = panel.reminderBody ?? tr("تعرّف على اسم اليوم من أسماء الله الحسنى.")
         content.sound = .default
         content.threadIdentifier = Self.identifier
-        let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: panel.reminderHour, minute: panel.reminderMinute), repeats: true)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)
         try? await center.add(UNNotificationRequest(identifier: Self.identifier, content: content, trigger: trigger))
     }
 }

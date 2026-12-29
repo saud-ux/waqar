@@ -147,7 +147,6 @@ private fun SwitchLine(title: String, isOn: Boolean, tag: String, set: (Boolean)
     }
 
 /** The time, and Android's clock to change it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
@@ -155,15 +154,21 @@ private fun TimeLine(time: LocalTime, zone: ZoneId, save: (LocalTime) -> Unit) {
     Line(tr("الوقت"), Modifier.clickable { choosing = true }.testTag("notice.time.friday")) {
         Text(text, Modifier.background(Horizon.chip, corners(10.dp)).padding(horizontal = 12.dp, vertical = 6.dp), style = Type.body, color = Horizon.ink)
     }
-    if (!choosing) return
+    if (choosing) ClockDialog(time, { choosing = false }, save)
+}
+
+/** Android's clock over the page. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ClockDialog(time: LocalTime, close: () -> Unit, save: (LocalTime) -> Unit) {
     val picker = rememberTimePickerState(time.hour, time.minute, is24Hour = false)
     AlertDialog(
-        onDismissRequest = { choosing = false },
+        onDismissRequest = close,
         text = { Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), Alignment.Center) { TimePicker(picker) } },
         confirmButton = {
-            TextButton({ save(LocalTime.of(picker.hour, picker.minute)); choosing = false }) { Text(tr("حفظ"), style = Type.subheadline.bold(), color = Horizon.accent) }
+            TextButton({ save(LocalTime.of(picker.hour, picker.minute)); close() }) { Text(tr("حفظ"), style = Type.subheadline.bold(), color = Horizon.accent) }
         },
-        dismissButton = { TextButton({ choosing = false }) { Text(tr("إلغاء"), style = Type.subheadline, color = Horizon.muted) } },
+        dismissButton = { TextButton(close) { Text(tr("إلغاء"), style = Type.subheadline, color = Horizon.muted) } },
         containerColor = Horizon.card,
     )
 }

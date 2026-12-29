@@ -1,5 +1,6 @@
 package com.saudux.waqar.ui.names
 
+import com.saudux.waqar.ui.prayer.ClockDialog
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -348,21 +349,36 @@ private fun ReminderCard() {
         if (new && !app.session.notificationsAllowed && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
         else app.session.setNameReminder(new)
     }
+    val time = NameReminder.time(NamesStore.panel, app.prefs.nameReminderAt.value)
+    val clock = "${(time.hour + 11) % 12 + 1}:${"%02d".format(Locale.ROOT, time.minute)} ${Arabic.half(time.hour)}"
+    var choosing by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(card).background(glass).border(1.dp, edge, card)) {
     Row(
-        Modifier.fillMaxWidth().clip(card).background(glass).border(1.dp, edge, card).toggleable(on, role = Role.Switch, onValueChange = ::turn)
-            .testTag("names.reminder").padding(16.dp),
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = ::turn).testTag("names.reminder").padding(16.dp),
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(tr("ذكّرني باسم اليوم"), style = Type.subheadline.semibold(), color = cream)
-            val time = NameReminder.time(NamesStore.panel)
-            Text(if (on) tr("كل يوم {}", "${(time.hour + 11) % 12 + 1}:${"%02d".format(Locale.ROOT, time.minute)} ${Arabic.half(time.hour)}") else tr("التذكير متوقف"), Modifier.padding(top = 3.dp), style = Type.footnote, color = soft)
+            Text(if (on) tr("كل يوم {}", clock) else tr("التذكير متوقف"), Modifier.padding(top = 3.dp), style = Type.footnote, color = soft)
         }
         Switch(on, null, colors = SwitchDefaults.colors(
             checkedThumbColor = hex(0xFFFAF3), checkedTrackColor = hex(0x3F7D64), checkedBorderColor = Color.Transparent,
             uncheckedThumbColor = hex(0xFFFAF3), uncheckedTrackColor = cream.copy(alpha = 0.28f), uncheckedBorderColor = Color.Transparent,
         ))
     }
+    // D276: the person picks when it comes.
+    if (on) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(edge))
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { choosing = true }.testTag("names.reminder.time").padding(horizontal = 16.dp, vertical = 12.dp),
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        ) {
+            Text(tr("وقت التذكير"), Modifier.weight(1f), style = Type.subheadline.semibold(), color = cream)
+            Text(clock, Modifier.background(cream.copy(alpha = 0.18f), CircleShape).padding(horizontal = 14.dp, vertical = 6.dp), style = Type.subheadline.semibold(), color = cream)
+        }
+    }
+    }
+    if (choosing) ClockDialog(time, { choosing = false }, app.session::setNameReminderTime)
 }
 
 /** Every name, three in a row, over today's photo. */

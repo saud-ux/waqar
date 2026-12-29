@@ -529,6 +529,12 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
         replan()
     }
 
+    /** D276: its time, the person's own. */
+    fun setNameReminderTime(time: LocalTime) {
+        prefs.nameReminderAt.value = (time.hour * 60 + time.minute).toString()
+        replan()
+    }
+
     /** D242: the panel changed the sounds: the waiting adhan notices take the right sound and channel. */
     fun adhanSoundsChanged() {
         // Before the first load the days are not known yet; opening the app or the next alarm plans with the new list.
@@ -576,7 +582,7 @@ class WaqarSession(private val context: Context, private val prefs: Prefs, priva
     fun plannedCustomNotices(): List<PlannedCustomNotice> =
         if (place?.zone == null) emptyList() else {
             // D266: the name's own daily reminder goes with them.
-            val name = NameReminder.of(NamesStore.panel).takeIf { prefs.nameReminder.value && library.names != null }
+            val name = NameReminder.of(NamesStore.panel, prefs.nameReminderAt.value).takeIf { prefs.nameReminder.value && library.names != null }
             PanelCustomReminders.plan(PanelSettings.customReminders + listOfNotNull(name), customRemindersOff, zone, Instant.now())
         }
 

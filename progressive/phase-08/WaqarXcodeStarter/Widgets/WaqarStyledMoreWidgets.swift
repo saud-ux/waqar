@@ -47,7 +47,6 @@ extension WaqarStyledLayout {
                 text(title, ink.heading(11.5)).lineLimit(1).minimumScaleFactor(0.7).modifier(part("title"))
             }
             Spacer(minLength: 4)
-            if facts.entry.isSample { SampleBadge() }
             if on("city"), let city = facts.city {
                 HStack(spacing: 2) {
                     Image(systemName: "location.fill").font(.system(size: 8 * ink.k)).foregroundStyle(ink.t2)
@@ -543,7 +542,6 @@ extension WaqarStyledLayout {
             HStack(alignment: .top, spacing: 4) {
                 if on("photo") { ReciterPhoto(key: s.reciterKey, size: 46 * ink.k, radius: 23 * ink.k).modifier(part("photo")) }
                 Spacer(minLength: 0)
-                if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
                 if on("play") { playButton(38).modifier(part("play")) }
             }
             Spacer(minLength: 0)
@@ -590,7 +588,6 @@ extension WaqarStyledLayout {
             }
         }
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .bottomLeading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.75) } }
     }
 
     /// The month and the year across the top (SPEC `.leafh`), out to the widget's edges: the accent, a line, or words

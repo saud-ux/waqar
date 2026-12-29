@@ -342,7 +342,6 @@ struct WaqarStyledLayout: View {
                 text(title, ink.heading(11.5)).lineLimit(1).minimumScaleFactor(0.7).modifier(WaqarStyledPart(id: "title", label: label("title")))
             }
             Spacer(minLength: 4)
-            if facts.entry.isSample { SampleBadge() }
             if on("hijri"), let hijri {
                 text(hijri, ink.body(10.5), ink.t2).lineLimit(1).modifier(WaqarStyledPart(id: "hijri", label: label("hijri")))
             }
@@ -542,7 +541,6 @@ struct WaqarStyledLayout: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .topLeading) { if facts.entry.isSample { SampleBadge() } }
     }
 
     // MARK: «الصلاة القادمة — التصميم المعتمد»

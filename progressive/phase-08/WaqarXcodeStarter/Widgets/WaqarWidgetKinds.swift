@@ -118,7 +118,7 @@ enum WaqarWidgetType: String, CaseIterable {
 struct WaqarWidgetEntry: TimelineEntry {
     var date: Date
     var snapshot: WaqarWidgetSnapshot?
-    /// Gallery and Xcode previews only, shown with a "معاينة" badge; never the user's data.
+    /// Gallery and Xcode previews only, in the phone's widget list; never the user's data.
     var isSample = false
     var relevance: TimelineEntryRelevance?
 }

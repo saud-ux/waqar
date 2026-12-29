@@ -137,7 +137,7 @@ private fun drawLooks(
 private var fonts: WidgetFonts? = null
 
 internal fun drawWidget(
-    context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, dark: Boolean, pixelsPerDp: Float, sample: Boolean = false,
+    context: Context, kind: WidgetKind, snapshot: WidgetSnapshot?, now: Instant, size: DpSize, dark: Boolean, pixelsPerDp: Float,
     extras: WidgetExtras = WidgetExtras.read(context, kind), olive: Boolean = false,
     /** D260: the kind's saved look from «الويدجت»; null (nothing saved) draws it exactly as before. */
     look: WidgetLook? = null,
@@ -166,11 +166,11 @@ internal fun drawWidget(
         // The words of WAQAR's drawing follow the ground: its dark colours on a dark one.
         val night = if (own.style.bg == "solid") WidgetStyle.luminance(own.style.solid) <= 0.55 else dark
         val picture = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
-        return WidgetDrawing(kind, snapshot, now, night, wide, painter, sample, extras, picture, olive && own.style.bg != "solid", name, own).draw()
+        return WidgetDrawing(kind, snapshot, now, night, wide, painter, extras, picture, olive && own.style.bg != "solid", name, own).draw()
     }
     if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
-    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, sample, extras, photo, olive, name).draw()
+    return WidgetDrawing(kind, snapshot, now, dark, wide, painter, extras, photo, olive, name).draw()
 }
 
 /** D243: the panel widget's picture, read once per file and kept small. */

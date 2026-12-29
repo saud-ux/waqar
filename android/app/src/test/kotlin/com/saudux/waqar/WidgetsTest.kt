@@ -413,10 +413,10 @@ class WidgetsTest : Shots() {
         for (kind in listOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.DAILY_WIRD)) shoot("long-${kind.name.lowercase()}-medium", kind, at(13), medium, from = from)
     }
 
-    /** Source of `res/drawable-nodpi/widget_preview_*`, shown in Android's widget list with «معاينة». */
+    /** Source of `res/drawable-nodpi/widget_preview_*`, shown in Android's widget list. */
     @Test fun previewsForTheWidgetList() {
         for (kind in WidgetKind.entries) {
-            val picture = drawWidget(app, kind, snapshot, at(13, 10), sizes(kind).first(), dark = false, pixelsPerDp = 3f, sample = true)
+            val picture = drawWidget(app, kind, snapshot, at(13, 10), if (kind == WidgetKind.PANEL) medium else sizes(kind).first(), dark = false, pixelsPerDp = 3f)
             val canvas = Canvas(picture.bitmap)
             for (time in picture.times) {
                 val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {

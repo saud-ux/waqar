@@ -464,7 +464,6 @@ struct DailyDuaView: View {
     private var small: some View {
         VStack(spacing: 2) {
             OrnateHeader(title: tr("دعاء اليوم")).waqarPart("title")
-                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
                 .padding(.top, -6)
             if let text = facts.dailyText, let dua = text.dua {
                 // D208 (owner, 2026-12-13): larger dua text; the «دعاء اليوم» title stays as it was.
@@ -494,7 +493,6 @@ struct DailyDuaView: View {
     private var medium: some View {
         VStack(spacing: 2) {
             OrnateHeader(title: tr("دعاء اليوم"), color: WidgetHero.lightGold).waqarPart("title")
-                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
             if let text = facts.dailyText, let dua = text.dua {
                 // D208: larger dua text, title unchanged.
                 DuaText(text: dua, isQuran: text.duaIsQuran, size: 23)
@@ -581,8 +579,7 @@ struct PrayerRingView: View {
             HStack {
                 Text(tr("الصلاة القادمة")).waqarFont(11, .semibold).opacity(0.85).waqarPart("title")
                 Spacer(minLength: 0)
-                if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
-                else if let next = facts.next, let clock = facts.clock(next.time) {
+                if let next = facts.next, let clock = facts.clock(next.time) {
                     Text(clock).waqarFont(11, .bold).waqarPart("time")
                 }
             }
@@ -851,9 +848,6 @@ struct HijriDateView: View {
                 .waqarPart("occ")
             }
         }
-        .overlay(alignment: .topTrailing) {
-            if facts.entry.isSample { SampleBadge().scaleEffect(0.75).offset(y: 26) }
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tr("{} {} {} {} هـ", h.weekday, h.day, h.month, h.year) + tr("، ") + h.gregorian
                             + (coming.isEmpty ? "" : tr("، ") + coming))
@@ -921,7 +915,6 @@ struct KhatmaView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text(tr("الختمة")).waqarFont(11.5, .bold).foregroundStyle(p.muted).waqarPart("title")
-                if facts.entry.isSample { SampleBadge().scaleEffect(0.8) }
                 Spacer(minLength: 4)
                 Text(percent).waqarFont(15, .bold).foregroundStyle(done).waqarPart("pct")
             }
@@ -1001,7 +994,6 @@ struct DailyVerseView: View {
                 .overlay(Capsule().stroke(WidgetColors.sand, lineWidth: 1))
                 .waqarPart("title")
                 .frame(maxWidth: .infinity)
-                .overlay(alignment: .leading) { if facts.entry.isSample { SampleBadge().scaleEffect(0.8) } }
             if let text = facts.dailyText, let verse = text.verse {
                 DuaText(text: verse, isQuran: true, size: 19).foregroundStyle(WidgetColors.forest).padding(.horizontal, 8)
                 if let reference = text.verseReference {

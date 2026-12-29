@@ -154,9 +154,8 @@ final class WaqarUITests: XCTestCase {
         launch(showLocationChoice: true)
         let notNow = app.buttons["ليس الآن"]
         XCTAssertTrue(notNow.waitForExistence(timeout: 30))
-        XCTAssertTrue(text("مواقيت الصلاة في مدينتك").exists)
-        XCTAssertTrue(app.buttons["تحديد الموقع أثناء الاستخدام"].exists)
-        XCTAssertTrue(app.buttons["السماح بالتحديثات أثناء السفر (دائمًا)"].exists)
+        XCTAssertTrue(text("قبل أن تبدأ").exists)
+        XCTAssertTrue(app.buttons["welcome.permissions"].exists, "«متابعة» brings the phone's questions (D276)")
         XCTAssertTrue(app.buttons["اختيار المدينة يدويًا"].exists, "manual city is always offered (D10)")
         snapshot("00-location-choice")
         notNow.tap()

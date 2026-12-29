@@ -15,7 +15,7 @@ import WaqarWords
 struct MoreScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var router: WaqarRouter
-    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.system.rawValue
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.standard.rawValue
     @AppStorage(WaqarUmrahProgress.storageKey) private var umrahProgress = WaqarUmrahProgress().rawValue
     /// D240: the control panel can hide the «بطاقات للمشاركة» row. D243: it orders, renames and hides the rows too.
     @ObservedObject private var panel = WaqarPanel.shared

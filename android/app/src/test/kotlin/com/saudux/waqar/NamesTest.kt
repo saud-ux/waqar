@@ -223,6 +223,23 @@ class NamesTest : Shots() {
         assertEquals(LocalTime.of(21, 30), next.date.atZone(app.session.zone).toLocalTime())
     }
 
+    /** D276: the person's own time goes before the panel's, and the card shows it. */
+    @Test fun thePersonPicksTheRemindersTime() {
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        app.session.refreshWhenOpened()
+        app.session.setNameReminder(true)
+        publish("""{"visible":true,"reminder":{"time":"21:30"}}""")
+        app.session.setNameReminderTime(LocalTime.of(6, 15))
+        val next = app.session.plannedCustomNotices().first { it.reminderId == NameReminder.ID }
+        assertEquals(LocalTime.of(6, 15), next.date.atZone(app.session.zone).toLocalTime())
+        shot("names-reminder-time", Look.OLIVE) { NamePage(names, monday, null) }
+        compose.onNodeWithTag("names.reminder.time").performScrollTo().assertIsDisplayed()
+        again("names-reminder-time")
+        compose.onNodeWithTag("names.reminder.time").performClick()
+        compose.onNodeWithText("حفظ").assertIsDisplayed().performClick()
+        assertEquals("375", app.prefs.nameReminderAt.value)
+    }
+
     @Test fun theReminderIsPlannedOnlyWhenOn() {
         fun mine() = app.session.plannedCustomNotices().filter { it.reminderId == NameReminder.ID }
         assertTrue(mine().isEmpty())

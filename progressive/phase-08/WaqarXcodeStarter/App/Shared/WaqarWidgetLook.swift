@@ -5,7 +5,8 @@ import WaqarPresentationCore
 // Design 96 (owner, 2026-12-23): «اذا حطيت دارك الوديجت يصير دارك واذا حطيت زيتوني يصير زيتوني». The
 // widgets follow «المظهر» chosen in the app. This source is compiled in BOTH the Waqar app and its
 // WidgetKit extension (see project.yml): the app keeps a copy of its choice in the App Group, the
-// widgets read it. «تلقائي», or nothing saved yet, follows the iPhone as before.
+// widgets read it. «تلقائي» follows the iPhone; nothing saved yet is light, as the
+// app itself starts (D276).
 
 /// The app's appearance as the widgets see it.
 enum WaqarWidgetLook: String {
@@ -14,7 +15,7 @@ enum WaqarWidgetLook: String {
     static let key = "waqar.widget.appearance"
 
     static var stored: WaqarWidgetLook {
-        UserDefaults(suiteName: WaqarWidgetStorage.appGroup)?.string(forKey: key).flatMap(Self.init(rawValue:)) ?? .system
+        UserDefaults(suiteName: WaqarWidgetStorage.appGroup)?.string(forKey: key).flatMap(Self.init(rawValue:)) ?? .light
     }
 
     /// The app calls this as it starts and whenever the choice changes; widgets are drawn again only on a change.

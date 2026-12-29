@@ -76,6 +76,8 @@ class NamesOfAllahTest {
         assertEquals(PanelNames(visible = null), row("""{"file":"../x","visible":"yes","reminder":{"time":"25:00"}}"""))
         assertEquals("اسم", NameReminder.of(full).title)
         assertEquals(java.time.LocalTime.of(8, 0), NameReminder.time(PanelNames()))
+        assertEquals(java.time.LocalTime.of(6, 15), NameReminder.time(full, "375"))
+        assertEquals(NameReminder.time(full), NameReminder.time(full, "1440"))
     }
 
     @Test fun theOwnerChoosesThePartsTheFontAndTheCard() {

@@ -196,8 +196,10 @@ object NameReminder {
     const val ID = "c-waqar-name"
     private val eight: LocalTime = LocalTime.of(8, 0)
 
-    fun time(panel: PanelNames): LocalTime = panel.reminderTime ?: eight
-    fun of(panel: PanelNames) = PanelCustomReminder(
-        ID, panel.reminderTitle ?: tr("اسم اليوم"), panel.reminderBody ?: tr("تعرّف على اسم اليوم من أسماء الله الحسنى."), time(panel),
+    /** [chosen]: the minutes of the day the person picked (D276); theirs goes before the panel's. */
+    fun time(panel: PanelNames, chosen: String = ""): LocalTime =
+        chosen.toIntOrNull()?.takeIf { it in 0 until 1440 }?.let { LocalTime.of(it / 60, it % 60) } ?: panel.reminderTime ?: eight
+    fun of(panel: PanelNames, chosen: String = "") = PanelCustomReminder(
+        ID, panel.reminderTitle ?: tr("اسم اليوم"), panel.reminderBody ?: tr("تعرّف على اسم اليوم من أسماء الله الحسنى."), time(panel, chosen),
     )
 }

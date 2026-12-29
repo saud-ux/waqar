@@ -18,7 +18,7 @@ import kotlinx.serialization.json.Json
 class Prefs(context: Context) {
     private val store: SharedPreferences = context.getSharedPreferences("waqar", Context.MODE_PRIVATE)
 
-    val appearance = string("waqar.appearance", "system", PanelDefaults.Choice.APPEARANCE)
+    val appearance = string("waqar.appearance", "light", PanelDefaults.Choice.APPEARANCE)
     /** A language code; empty until one is chosen. */
     val language = string("waqar.language", "")
     val otherLanguage = string("waqar.language.other", "")
@@ -37,6 +37,8 @@ class Prefs(context: Context) {
     val customRemindersOff = string("waqar.reminders.customOff", "")
     /** D266: «ذكّرني باسم اليوم», off until the user turns it on. */
     val nameReminder = flag("waqar.names.reminder", false)
+    /** D276: when it comes, as minutes of the day; empty is the panel's time, or 8:00. */
+    val nameReminderAt = string("waqar.names.reminderMinutes", "")
     /** The alarms set now, so they can all be cancelled. */
     val scheduledIds = string("waqar.notices.scheduled", "")
     val askedForNotifications = flag("waqar.notifications.asked", false)

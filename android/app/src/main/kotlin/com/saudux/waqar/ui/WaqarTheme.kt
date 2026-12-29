@@ -36,7 +36,8 @@ import kotlin.math.roundToInt
 
 /** The user's choice in «المظهر» (D31, D129). */
 enum class Appearance(val id: String, private val arabic: String) {
-    SYSTEM("system", "تلقائي"), LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني");
+    /** The first one is what the app starts with (D276). */
+    LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني"), SYSTEM("system", "تلقائي");
 
     val title get() = tr(arabic)
 
@@ -47,7 +48,7 @@ enum class Appearance(val id: String, private val arabic: String) {
         OLIVE -> Look.OLIVE
     }
 
-    companion object { fun of(id: String): Appearance = entries.firstOrNull { it.id == id } ?: SYSTEM }
+    companion object { fun of(id: String): Appearance = entries.firstOrNull { it.id == id } ?: LIGHT }
 }
 
 /** What is on screen now: ivory by day, warm charcoal, or the olive night. */

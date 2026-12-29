@@ -186,7 +186,6 @@ struct WaqarPanelWidgetView: View {
                 Spacer(minLength: 0)
             }
         }
-        .overlay(alignment: .topLeading) { if entry.isSample { SampleBadge().scaleEffect(0.8) } }
     }
 }
 

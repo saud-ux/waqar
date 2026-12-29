@@ -421,24 +421,45 @@ struct WaqarNameScreen: View {
 
     /// «8:00 ص», as the app writes its times.
     private var reminderTime: String {
-        let minute = panel.reminderMinute < 10 ? "0\(panel.reminderMinute)" : "\(panel.reminderMinute)"
-        return "\((panel.reminderHour + 11) % 12 + 1):\(minute) " + WaqarArabic.half(hour: panel.reminderHour)
+        let hour = reminder.minutes / 60, minute = reminder.minutes % 60
+        return "\((hour + 11) % 12 + 1):\(minute < 10 ? "0" : "")\(minute) " + WaqarArabic.half(hour: hour)
     }
 
     private var reminderCard: some View {
         let on = reminder.isOn && session.notificationAuthorization.allowsScheduling
-        return Toggle(isOn: Binding(get: { on }, set: { turnReminder($0) })) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(tr("ذكّرني باسم اليوم"))
-                    .font(.subheadline.weight(.semibold))
-                Text(on ? tr("كل يوم {}", reminderTime) : tr("التذكير متوقف"))
-                    .font(.footnote)
-                    .foregroundStyle(N.soft)
+        return VStack(spacing: 0) {
+            Toggle(isOn: Binding(get: { on }, set: { turnReminder($0) })) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr("ذكّرني باسم اليوم"))
+                        .font(.subheadline.weight(.semibold))
+                    Text(on ? tr("كل يوم {}", reminderTime) : tr("التذكير متوقف"))
+                        .font(.footnote)
+                        .foregroundStyle(N.soft)
+                }
+            }
+            .tint(N.green)
+            .accessibilityIdentifier("names.reminder")
+            if on {
+                Rectangle().fill(N.edge).frame(height: 1).padding(.vertical, 12)
+                DatePicker(selection: reminderDate, displayedComponents: .hourAndMinute) {
+                    Text(tr("وقت التذكير")).font(.subheadline.weight(.semibold))
+                }
+                .tint(N.sand)
+                .environment(\.colorScheme, .dark)
+                .accessibilityIdentifier("names.reminder.time")
             }
         }
-        .tint(N.green)
+        .animation(.easeInOut(duration: 0.2), value: on)
         .modifier(WaqarNameGlass())
-        .accessibilityIdentifier("names.reminder")
+    }
+
+    /// The picker works in today's dates; only the hour and the minute are kept.
+    private var reminderDate: Binding<Date> {
+        Binding(get: { Calendar.current.date(bySettingHour: reminder.minutes / 60, minute: reminder.minutes % 60, second: 0, of: Date()) ?? Date() },
+                set: { date in
+                    let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                    Task { await reminder.setTime((parts.hour ?? 8) * 60 + (parts.minute ?? 0)) }
+                })
     }
 
     /// Asks for the phone's permission the first time; once it was refused, only the phone's Settings can give it.
