@@ -149,7 +149,21 @@ class LanguageTest : Shots() {
         compose.setContent { key(app.languages.current) { WaqarTheme(Look.LIGHT) { WaqarRoot(router) } } }
         compose.onNodeWithText("قبل أن تبدأ").assertIsDisplayed()
         compose.onNodeWithText("متابعة").assertIsDisplayed()
+        // The last choice is whole on the screen, not under its edge.
+        val screen = app.resources.displayMetrics.heightPixels
+        assertTrue(compose.onNodeWithText("ليس الآن").fetchSemanticsNode().boundsInWindow.bottom < screen)
         again("welcome-permissions")
+    }
+
+    /** D279: a dark phone opens a light app on the light page colour, and each choice on its own. */
+    @Test fun theOpeningWindowFollowsTheAppsLook() {
+        fun window(appearance: com.saudux.waqar.ui.Appearance) = android.view.ContextThemeWrapper(app, appearance.window).theme
+            .obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground)).let { a -> a.getColor(0, 0).also { a.recycle() } }
+        val (ivory, night, olive) = listOf(0xFFF5F0E8, 0xFF121110, 0xFF1C2620).map { it.toInt() }
+        for ((phone, own) in listOf("+notnight" to ivory, "+night" to night)) {
+            org.robolectric.RuntimeEnvironment.setQualifiers(phone)
+            assertEquals(listOf(ivory, night, olive, own), com.saudux.waqar.ui.Appearance.entries.map(::window))
+        }
     }
 
     @Test fun whoUsedTheAppBeforeStaysInArabicAndIsNotAsked() {

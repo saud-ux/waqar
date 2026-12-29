@@ -2,6 +2,7 @@ package com.saudux.waqar.ui
 
 import android.content.res.AssetManager
 import android.graphics.Typeface
+import androidx.annotation.StyleRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.saudux.waqar.R
 import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.Words
@@ -34,10 +36,11 @@ import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.core.tr
 import kotlin.math.roundToInt
 
-/** The user's choice in «المظهر» (D31, D129). */
-enum class Appearance(val id: String, private val arabic: String) {
+/** The user's choice in «المظهر» (D31, D129). [window] has the page colour behind the app while it opens. */
+enum class Appearance(val id: String, private val arabic: String, @StyleRes val window: Int) {
     /** The first one is what the app starts with (D276). */
-    LIGHT("light", "فاتح"), DARK("dark", "داكن"), OLIVE("olive", "زيتوني"), SYSTEM("system", "تلقائي");
+    LIGHT("light", "فاتح", R.style.Theme_Waqar), DARK("dark", "داكن", R.style.Theme_Waqar_Dark),
+    OLIVE("olive", "زيتوني", R.style.Theme_Waqar_Olive), SYSTEM("system", "تلقائي", R.style.Theme_Waqar_System);
 
     val title get() = tr(arabic)
 

@@ -11,7 +11,6 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import com.saudux.waqar.ui.listening.plainArabic
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriDay
@@ -651,7 +650,7 @@ internal class StyledDrawing(
         val l = box.left + 10
         val r = box.right - 10
         val page = snapshot?.quranPage
-        val place = if (page == null) tr("القرآن") else tr("وقفت عند · {}", listOfNotNull(snapshot.quranSurah, "$page").joinToString(" "))
+        val place = if (page == null) tr("القرآن") else tr("وقفت عند · {}", listOfNotNull(snapshot.plainSurah, digits("$page")).joinToString(" "))
         text(place, l, r, box.top + 9, 10f, words.faded(0.8f), bold = true)
         val stored = snapshot?.quranAyahText
         val ayah = stored?.let { t -> t.lastIndexOf('\u06DD').let { if (it < 0) t else t.substring(0, it) }.trim { it.isWhitespace() || it == '\u2060' } }
@@ -737,7 +736,7 @@ internal class StyledDrawing(
             p.say(words)
             y = box.top - 2
         }
-        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah ?: digits(tr("الصفحة {}", page))
+        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.plainSurah ?: digits(tr("الصفحة {}", page))
         p.say(name)
         if (on("surah")) {
             val size = if (page == null) 17f else 26f
@@ -780,9 +779,9 @@ internal class StyledDrawing(
     /** «آية اليوم» in the mushaf's face, its surah and number in the header, and «شارك» to the phone's share sheet. */
     private fun dailyVerse() {
         val daily = snapshot?.dailyText(now)
-        val top = header(tr("آية اليوم"), hijri = false, extra = daily?.let { "ref" to digits(it.verseReference) })
+        val top = header(tr("آية اليوم"), hijri = false, extra = daily?.let { "ref" to digits(it.plainVerseReference) })
         if (daily == null) return hint(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), top)
-        val source = tr("سورة {}", plainArabic(daily.verseReference.orEmpty()))
+        val source = tr("سورة {}", daily.plainVerseReference)
         var floor = bottom
         if (on("share")) {
             val box = goRight(tr("شارك"), right, bottom)
@@ -816,7 +815,7 @@ internal class StyledDrawing(
         val r = box.right - 10
         val page = snapshot?.quranPage
         text(tr("القرآن"), l, r, box.top + 9, 11f, words.faded(0.74f))
-        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah?.let { tr("سورة {}", plainArabic(it)) } ?: digits(tr("الصفحة {}", page))
+        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.plainSurah?.let { tr("سورة {}", it) } ?: digits(tr("الصفحة {}", page))
         text(name, l, r, box.top + 9 + high(11f) + 4, 16f, words, head = true, min = 0.55f)
         if (on("check")) {
             val said = tr("الختمة {}", khatmaPercent)
@@ -953,7 +952,7 @@ internal class StyledDrawing(
         val daily = snapshot?.dailyText(now) ?: return hint(tr("افتح وقار ليظهر دعاء اليوم."), top)
         var floor = bottom
         if (on("src")) {
-            val box = text(daily.duaReference, left, right, bottom - high(11f), 11f, quiet, min = 0.6f)
+            val box = text(daily.plainDuaReference, left, right, bottom - high(11f), 11f, quiet, min = 0.6f)
             p.part("src", box)
             floor = box.top - 4
         }
@@ -962,7 +961,7 @@ internal class StyledDrawing(
             p.sacred(daily.dua, box, (if (wide) 20f else 17f) * k, ink, glow)
             p.part("text", box)
         }
-        p.say(daily.dua); p.say(daily.duaReference)
+        p.say(daily.dua); p.say(daily.plainDuaReference)
     }
 
     /** D268: the approved widget with the chosen size, colour and face around the name, which keeps its own. */

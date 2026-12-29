@@ -3,4 +3,7 @@
     <color name="icon_ivory">#F8F6EF</color>
     <!-- The page colour, so nothing flashes white while the app opens. -->
     <color name="window">#F5F0E8</color>
+    <color name="window_dark">#121110</color>
+    <color name="window_olive">#1C2620</color>
+    <color name="window_system">@color/window</color>
 </resources>

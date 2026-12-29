@@ -62,12 +62,14 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -259,7 +261,7 @@ private fun FlyingShortcut(flight: FlyingIcon, onEnd: () -> Unit) {
 private fun LocationChoice(router: Router) {
     val app = LocalContext.current.waqar
     var chosen by remember { mutableStateOf(false) }
-    var byHand by remember { mutableStateOf(false) }
+    var byHand by rememberSaveable { mutableStateOf(false) }
     fun finish() { app.prefs.didShowLocationChoice.value = true }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         app.session.useCurrentLocation()
@@ -278,7 +280,8 @@ private fun LocationChoice(router: Router) {
         if (Build.VERSION.SDK_INT >= 33 && !app.session.notificationsAllowed) askNotices.launch(Manifest.permission.POST_NOTIFICATIONS) else next()
     }
     if (chosen) return
-    ModalBottomSheet(::finish, containerColor = Horizon.page) {
+    // Fully open: half of it would cut the last choice.
+    ModalBottomSheet(::finish, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Horizon.page) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 25.dp, end = 25.dp, bottom = 32.dp), Arrangement.spacedBy(16.dp)) {
             Text(tr("قبل أن تبدأ"), Modifier.semantics { heading() }, style = Type.title2.bold(), color = WaqarPalette.ink)
             Permission(Icons.Rounded.NotificationsActive, tr("الإشعارات"), tr("لتصلك تنبيهات الأذان والأذكار في وقتها."))

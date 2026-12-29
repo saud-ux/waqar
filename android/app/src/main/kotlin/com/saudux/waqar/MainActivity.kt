@@ -2,6 +2,7 @@ package com.saudux.waqar
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -29,8 +30,9 @@ class MainActivity : ComponentActivity() {
     private val router get() = waqar.router
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         val app = waqar
+        setTheme(Appearance.of(app.prefs.appearance.value).window)
+        super.onCreate(savedInstanceState)
         router.quranHome = {
             app.library.quran?.let {
                 val at = app.session.readingPosition
@@ -39,6 +41,10 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
+            // The next opening starts in the chosen look, not in the phone's.
+            if (Build.VERSION.SDK_INT >= 31) LaunchedEffect(app.prefs.appearance.value) {
+                splashScreen.setSplashScreenTheme(Appearance.of(app.prefs.appearance.value).window)
+            }
             LaunchedEffect(look) {
                 val clear = android.graphics.Color.TRANSPARENT
                 val bars = if (look.isDark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)

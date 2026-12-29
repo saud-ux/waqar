@@ -11,7 +11,6 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import com.saudux.waqar.ui.listening.plainArabic
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriCalendar
@@ -254,7 +253,7 @@ internal class WidgetDrawing(
             p.say(tr("لم تبدأ القراءة بعد")); p.say(tr("افتح القرآن في وقار لتبدأ."))
             return
         }
-        val place = listOfNotNull(snapshot.quranSurah, "$page").joinToString(" · ")
+        val place = listOfNotNull(snapshot.plainSurah, "$page").joinToString(" · ")
         part("surah") { p.line(place, left + 22, title.left - 4, EDGE, 10.5f, muted, bold = true, align = Align.LEFT) }
         p.say(tr("وقفت عند {}", place))
         val (words, mark) = ayahParts()
@@ -307,9 +306,9 @@ internal class WidgetDrawing(
             p.say(tr("افتح وقار ليظهر دعاء اليوم."))
             return
         }
-        val chip = part("src", RectF(left, bottom, right, bottom)) { chip(text.duaReference, 10f, 9f, bottom - 14) }
+        val chip = part("src", RectF(left, bottom, right, bottom)) { chip(text.plainDuaReference, 10f, 9f, bottom - 14) }
         p.sacred(text.dua, RectF(left + 10, EDGE + 22, right - 10, chip.top - 2), 22f, Ink.forest)
-        p.say(text.dua); p.say(text.duaReference)
+        p.say(text.dua); p.say(text.plainDuaReference)
     }
 
     private fun dailyDuaWide() {
@@ -324,8 +323,8 @@ internal class WidgetDrawing(
             return
         }
         p.sacred(text.dua, RectF(left + 22, EDGE + 44, right - 22, bottom - 14), 23f, Ink.heroCream)
-        part("src") { p.line(text.duaReference, left, right, bottom - 12, 10.5f, Ink.goldSoft.faded(0.8f), align = Align.CENTER) }
-        p.say(text.dua); p.say(text.duaReference)
+        part("src") { p.line(text.plainDuaReference, left, right, bottom - 12, 10.5f, Ink.goldSoft.faded(0.8f), align = Align.CENTER) }
+        p.say(text.dua); p.say(text.plainDuaReference)
     }
 
     /** A centred gold label. Returns its capsule. */
@@ -427,7 +426,7 @@ internal class WidgetDrawing(
         val title = part("title", RectF(r, 13f, r, 13f)) { p.line(tr("الختمة"), l, r, 13f, 11.5f, muted, bold = true) }
         part("pct") { p.line(khatmaPercent, l, title.left - 6, 10.5f, 15f, done, bold = true, align = Align.LEFT) }
         val page = snapshot?.quranPage
-        val surah = snapshot?.quranSurah?.let { tr("سورة {}", plainArabic(it)) } ?: tr("لم تبدأ القراءة بعد")
+        val surah = snapshot?.plainSurah?.let { tr("سورة {}", it) } ?: tr("لم تبدأ القراءة بعد")
         part("surah") { p.line(surah, l, r, 34f, if (page == null) 15f else 19f, ink, bold = true, min = 0.6f) }
         val place = page?.let { tr("الجزء {} · صفحة {}", juzOf(it), it) }
         place?.let { part("page") { p.line(it, l, r, 59f, 11.5f, muted) } }
@@ -605,7 +604,7 @@ internal class WidgetDrawing(
         val l = box.left + 10
         val r = box.right - 10
         val page = snapshot?.quranPage
-        val place = if (page == null) tr("القرآن") else tr("وقفت عند · {}", listOfNotNull(snapshot.quranSurah, "$page").joinToString(" "))
+        val place = if (page == null) tr("القرآن") else tr("وقفت عند · {}", listOfNotNull(snapshot.plainSurah, "$page").joinToString(" "))
         p.line(place, l + 18, r, box.top + 10, 10f, look.quiet, bold = true)
         val (words, mark) = ayahParts()
         when {
@@ -658,7 +657,7 @@ internal class WidgetDrawing(
             return
         }
         p.sacred(text.verse, RectF(left + 8, chip.bottom + 2, right - 8, bottom - 17), 19f, Ink.forest)
-        val source = tr("سورة {}", plainArabic(text.verseReference.orEmpty()))
+        val source = tr("سورة {}", text.plainVerseReference)
         p.say(text.verse); p.say(source)
         if (!on("ref")) return
         val box = part("ref") { p.line(source, left + 40, right - 40, bottom - 15, 10.5f, Ink.goldInk, align = Align.CENTER) }
@@ -698,7 +697,7 @@ internal class WidgetDrawing(
             else -> {
                 p.canvas.drawRect(p.all, p.fill(page))
                 p.canvas.drawRoundRect(7f, 7f, p.w - 7, p.h - 7, 21f, 21f, p.line(gold.faded(0.45f), 1.2f))
-                val head = if (title.isNotEmpty() && body.isNotEmpty()) p.line(title, left, right, EDGE, 11f, gold, bold = true, align = Align.CENTER) else null
+                val head = if (title.isNotEmpty() && body.isNotEmpty()) p.line(title, left, right, EDGE, 11f, if (dark) gold else Ink.goldText, bold = true, align = Align.CENTER) else null
                 p.fitted(body.ifEmpty { title }, RectF(left + 4, (head?.bottom ?: EDGE) + 4, right - 4, bottom), if (wide) 22f else 18f, ink)
             }
         }

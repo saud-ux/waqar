@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- One for each choice in «المظهر» (D279). The app is light until the person chooses, whatever the phone is. -->
     <style name="Theme.Waqar" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
+    </style>
+    <style name="Theme.Waqar.Dark">
+        <item name="android:windowBackground">@color/window_dark</item>
+    </style>
+    <style name="Theme.Waqar.Olive">
+        <item name="android:windowBackground">@color/window_olive</item>
+    </style>
+    <style name="Theme.Waqar.System">
+        <item name="android:windowBackground">@color/window_system</item>
     </style>
 </resources>

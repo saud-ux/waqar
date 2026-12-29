@@ -46,6 +46,8 @@ internal object Ink {
     const val GOLD_SOFT = 0xF3EAD6
     val goldSoft = rgb(GOLD_SOFT)
     val goldInk = rgb(0x6E5530)
+    /** Gold words on ivory or white (D275): the gold of the icons and bars is too pale to read there. */
+    val goldText = rgb(0x7E5A1E)
 }
 
 private fun colors(vararg values: Int) = IntArray(values.size) { rgb(values[it]) }

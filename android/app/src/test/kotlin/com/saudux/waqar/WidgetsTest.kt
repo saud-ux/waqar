@@ -162,6 +162,33 @@ class WidgetsTest : Shots() {
         assertEquals("الختمة 39%، سورة يوسف، الجزء 12 · صفحة 238، بقي 367 صفحة", text)
     }
 
+    /** D275, D279: a surah's name has no mushaf mark in a widget's own face; the ayah and the dua keep theirs. */
+    @Test fun surahNamesArePlainLetters() {
+        fun name(surah: Int) = app.library.quran!!.surah(surah)!!.name
+        val from = snapshot.copy(quranSurah = name(2), quranPage = 42)
+        val plain = "البقرة"
+        for (kind in listOf(WidgetKind.RESUME_QURAN, WidgetKind.DAILY_WIRD, WidgetKind.DAILY_SUMMARY)) {
+            val drawn = picture(kind, at(13), from)
+            val said = drawn.description + drawn.taps.joinToString { it.label }
+            assertTrue("$kind: $said", plain in said); assertFalse("$kind: $said", name(2) in said)
+        }
+        val dua = snapshot.dailyTexts[0]
+        assertTrue(words(WidgetKind.DAILY_DUA, at(13)).endsWith("${dua.dua}، آل عمران 53"))
+        // The last heard, or Al-Kahf, and the three favourites.
+        val heard = WidgetListening.of(app)
+        assertEquals("الكهف", heard.surahName); assertEquals(listOf("الكهف", "يس", "الملك"), heard.favorites.map { it.second })
+        val labels = picture(WidgetKind.LISTENING, at(13), size = large).taps.map { it.label }
+        assertTrue("$labels", labels.containsAll(listOf("سورة الكهف", "سورة يس", "سورة الملك")))
+    }
+
+    /** Gold words are read on every light ground they stand on, at 4.5:1 or more. */
+    @Test fun goldWordsAreReadable() {
+        fun contrast(a: Int, b: Int) = androidx.core.graphics.ColorUtils.calculateContrast(a, b)
+        for (ground in listOf(0xFFF5F0E8, 0xFFF8F6EF, 0xFFFFF9EE, 0xFFFFFFFF)) assertTrue(contrast(com.saudux.waqar.widget.Ink.goldText, ground.toInt()) >= 4.5)
+        val from = snapshot.copy(panelWidget = com.saudux.waqar.core.PanelWidget(com.saudux.waqar.core.PanelWidget.BIG_TEXT, "عنوان من اللوحة", "نص للتجربة من اللوحة"))
+        for (dark in listOf(false, true)) save(drawWidget(app, WidgetKind.PANEL, from, at(13), medium, dark, 3f).bitmap, "build/shots/widgets/panel-text-${if (dark) "dark" else "light"}.png")
+    }
+
     @Test fun thePrayerListHasTheSixTimes() {
         val text = words(WidgetKind.PRAYER_LIST, at(13, 10))
         assertTrue(text, text.startsWith("الجمعة 12 جمادى الأولى، الصلاة القادمة: العصر، 2:56 م، الرياض، الفجر 4:43 ص، الشروق 6:00 ص"))
@@ -300,6 +327,8 @@ class WidgetsTest : Shots() {
     /** What the launcher shows: the real RemoteViews, applied to a view. */
     private fun shoot(name: String, kind: WidgetKind, now: Instant, size: DpSize, dark: Boolean = false, from: WidgetSnapshot? = snapshot): View {
         RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
+        // The app is light until the person chooses (D276), so the phone's dark is drawn for «تلقائي».
+        app.prefs.appearance.value = "system"
         // The running digits count from the phone's clock, so the stored times move to around it.
         val shift = Instant.now().toEpochMilli() - now.toEpochMilli()
         val views = await { GlanceRemoteViews().compose(app, size) { WidgetContent(kind, from?.toJson().orEmpty(), now) } }.remoteViews

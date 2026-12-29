@@ -72,8 +72,9 @@ import kotlinx.coroutines.launch
 /** The quick tasbih the «أذكار وقار» tile opens (D235): its own small window, so «رجوع» goes back to where the phone was. */
 class TasbihActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         val app = waqar
+        setTheme(Appearance.of(app.prefs.appearance.value).window)
+        super.onCreate(savedInstanceState)
         setContent {
             val look = Appearance.of(app.prefs.appearance.value).look(isSystemInDarkTheme())
             LaunchedEffect(look) {

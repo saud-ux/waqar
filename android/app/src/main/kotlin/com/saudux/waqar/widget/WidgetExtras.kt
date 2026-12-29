@@ -4,7 +4,11 @@ import android.content.Context
 import androidx.compose.runtime.snapshots.Snapshot
 import com.saudux.waqar.core.Reciter
 import com.saudux.waqar.core.RecitersPanel
+import com.saudux.waqar.core.WidgetDailyText
+import com.saudux.waqar.core.WidgetSnapshot
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.ui.listening.plainArabic
+import com.saudux.waqar.ui.listening.plainName
 import com.saudux.waqar.ui.qibla.QiblaMath
 import com.saudux.waqar.waqar
 import java.time.Instant
@@ -27,6 +31,11 @@ data class WidgetExtras(val adhkarCount: String = "", val listening: WidgetListe
         }
     }
 }
+
+// D275: surah names in a widget's own face, without the mushaf's marks. Only names: the ayat and the duas stay as they are.
+internal val WidgetSnapshot.plainSurah: String? get() = quranSurah?.let(::plainArabic)
+internal val WidgetDailyText.plainVerseReference: String get() = plainArabic(verseReference)
+internal val WidgetDailyText.plainDuaReference: String get() = plainArabic(duaReference)
 
 /** The recitation the listening widgets show: the one loaded, else the last one, else the chosen reciter's Al-Kahf. */
 data class WidgetListening(
@@ -69,7 +78,7 @@ data class WidgetListening(
                 if (track != null) listening.position to listening.duration else (saved?.position ?: 0.0) to (saved?.duration ?: 0.0)
             }
             val quran = app.library.quran
-            fun name(n: Int) = quran?.surah(n)?.shownName ?: "$n"
+            fun name(n: Int) = quran?.surah(n)?.plainName ?: "$n"
             val now = System.currentTimeMillis()
             val left = (duration - position).coerceAtLeast(0.0)
             return WidgetListening(
