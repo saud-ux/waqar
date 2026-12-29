@@ -134,3 +134,29 @@ public enum WaqarArabic {
         count(value, singular: "آية", dual: "آيتان", plural: "آيات")
     }
 }
+
+/// D275 (owner, 2026-12-29: «مشكله الالوان والخطوط»): a surah's name for a widget's own typeface, without the mushaf's marks:
+/// the system's face sets them apart from their letters («الشَّرۡح ِ»). Only names; the Quran's text is never passed here.
+public enum WaqarPlainName {
+    public static func of(_ name: String) -> String {
+        var plain = String.UnicodeScalarView()
+        for scalar in name.unicodeScalars {
+            switch scalar.value {
+            case 0x0653 where plain.last == "\u{0627}":
+                plain.removeLast()
+                plain.append("\u{0622}")
+            case 0x0640, 0x064B...0x065F, 0x0670, 0x06D6...0x06ED: continue
+            case 0x0671: plain.append("\u{0627}")
+            default: plain.append(scalar)
+            }
+        }
+        // «سبأ» and «النبأ», as the names are said by themselves.
+        return String(plain).split(separator: " ", omittingEmptySubsequences: false)
+            .map { $0.hasSuffix("بإ") ? $0.dropLast() + "أ" : $0 }.joined(separator: " ")
+    }
+}
+
+extension WaqarWidgetSnapshot {
+    /// The surah of the saved place, in plain letters.
+    public var quranSurahPlain: String? { quranSurahName.map(WaqarPlainName.of) }
+}

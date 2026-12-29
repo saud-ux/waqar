@@ -122,7 +122,7 @@ extension WaqarStyledLayout {
             Spacer(minLength: 0)
             if let page = snapshot?.quranPage {
                 if on("surah") {
-                    text(snapshot?.quranSurahName ?? tr("الصفحة {}", n(String(page))), ink.heading(24))
+                    text(snapshot?.quranSurahPlain ?? tr("الصفحة {}", n(String(page))), ink.heading(24))
                         .lineLimit(1).minimumScaleFactor(0.5).modifier(part("surah"))
                 }
                 if on("page") {
@@ -205,7 +205,7 @@ extension WaqarStyledLayout {
         return VStack(alignment: .leading, spacing: 4) {
             titled(tr("آية اليوم")) {
                 if on("ref"), let reference = daily?.verseReference {
-                    aside(n(tr("سورة {}", reference))).modifier(part("ref"))
+                    aside(n(tr("سورة {}", WaqarPlainName.of(reference)))).modifier(part("ref"))
                 }
             }
             if let words = daily?.verse {
@@ -249,7 +249,7 @@ extension WaqarStyledLayout {
 
     private var wirdQuran: some View {
         let snapshot = facts.snapshot
-        let place = snapshot?.quranPage.map { page in (snapshot?.quranSurahName.map { $0 + " · " } ?? "") + n(String(page)) }
+        let place = snapshot?.quranPage.map { page in (snapshot?.quranSurahPlain.map { $0 + " · " } ?? "") + n(String(page)) }
         return cell(VStack(alignment: .leading, spacing: 3) {
             text(tr("القرآن"), ink.body(10.5), ink.t2)
             text(place ?? tr("افتح القرآن لتبدأ وردك."), place == nil ? ink.body(11) : ink.heading(15))

@@ -34,6 +34,11 @@ check('#if WAQAR_NAMES_WIDGET\n        NameOfDayWidget()\n        #endif' in wid
 check(subprocess.run([sys.executable,str(ROOT/'progressive/phase-08/tools/build_name_sample.py'),'--check']).returncode==0,'NameSample differs from the mushaf')
 lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
 check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
+# D274 (2026-12-29): the system draws a container background in the phone's own light or dark, so every Home Screen ground goes
+# through waqarWidgetGround, which gives it the look of the words on it.
+for path in sorted((STARTER/'Widgets').glob('*.swift')):
+    if path.name!='WaqarLockAdhkarWidgets.swift':
+        check('.containerBackground(' not in path.read_text(encoding='utf-8'),f'{path.name}: use waqarWidgetGround, not containerBackground')
 check('if #available(iOS 18.0, *) {\n            WaqarAdhkarControl()' in widgets,'the adhkar control must stay behind iOS 18 availability')
 check(all(x in widgets for x in ('.systemSmall','.systemMedium','.systemLarge','.accessoryRectangular','.accessoryCircular','.accessoryInline')),'widget family missing')
 # Phase 07: widget views live in several files; the countdown must still be the system timer style.

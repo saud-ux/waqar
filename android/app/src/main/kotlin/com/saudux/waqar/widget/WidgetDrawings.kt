@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import com.saudux.waqar.ui.listening.plainArabic
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriCalendar
@@ -442,7 +443,7 @@ internal class WidgetDrawing(
         part("pct") { p.line(khatmaPercent, l, title.left - 6, 10.5f, 15f, done, bold = true, align = Align.LEFT) }
         badge(l + 44, 13f)
         val page = snapshot?.quranPage
-        val surah = snapshot?.quranSurah?.let { tr("سورة {}", it) } ?: tr("لم تبدأ القراءة بعد")
+        val surah = snapshot?.quranSurah?.let { tr("سورة {}", plainArabic(it)) } ?: tr("لم تبدأ القراءة بعد")
         part("surah") { p.line(surah, l, r, 34f, if (page == null) 15f else 19f, ink, bold = true, min = 0.6f) }
         val place = page?.let { tr("الجزء {} · صفحة {}", juzOf(it), it) }
         place?.let { part("page") { p.line(it, l, r, 59f, 11.5f, muted) } }
@@ -676,7 +677,7 @@ internal class WidgetDrawing(
             return
         }
         p.sacred(text.verse, RectF(left + 8, chip.bottom + 2, right - 8, bottom - 17), 19f, Ink.forest)
-        val source = tr("سورة {}", text.verseReference)
+        val source = tr("سورة {}", plainArabic(text.verseReference.orEmpty()))
         p.say(text.verse); p.say(source)
         if (!on("ref")) return
         val box = part("ref") { p.line(source, left + 40, right - 40, bottom - 15, 10.5f, Ink.goldInk, align = Align.CENTER) }

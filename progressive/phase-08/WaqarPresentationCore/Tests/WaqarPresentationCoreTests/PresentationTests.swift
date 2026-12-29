@@ -147,4 +147,12 @@ final class PresentationTests: XCTestCase {
         XCTAssertEqual(s.morningDhikrCompleted, 0)
         XCTAssertEqual(s.eveningDhikrCompleted, 0)
     }
+
+    /// D275: a surah's name in a widget's own face has no mark that the face would set apart.
+    func testASurahsNameInPlainLetters() {
+        for (marked, plain) in [("الشَّرۡحِ 5", "الشرح 5"), ("آلِ عِمۡرَانَ", "آل عمران"), ("البَقَرَةِ", "البقرة"), ("ٱلرَّحۡمَٰنِ", "الرحمن"),
+                                ("سَبَإٖ", "سبأ"), ("النَّبَإِ 2", "النبأ 2"), ("الكهف", "الكهف"), ("Al-Kahf", "Al-Kahf")] {
+            XCTAssertEqual(WaqarPlainName.of(marked), plain)
+        }
+    }
 }

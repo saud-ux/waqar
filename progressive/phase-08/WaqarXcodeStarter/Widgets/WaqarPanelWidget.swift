@@ -132,7 +132,7 @@ struct WaqarPanelWidgetView: View {
     private func bigText(_ content: WaqarPanelWidgetContent, _ p: D238Palette) -> some View {
         VStack(spacing: 6) {
             if !content.title.isEmpty {
-                Text(content.title).waqarFont(11, .semibold).foregroundStyle(p.gold).lineLimit(1)
+                Text(content.title).waqarFont(11, .semibold).foregroundStyle(p.goldText).lineLimit(1)
             }
             Text(content.body.isEmpty ? content.title : content.body)
                 .waqarFont(small ? 20 : 24, .bold)
@@ -173,11 +173,11 @@ struct WaqarPanelWidgetView: View {
         return VStack(spacing: 4) {
             Text(tr("آية اليوم"))
                 .waqarFont(11, .semibold)
-                .foregroundStyle(p.gold)
+                .foregroundStyle(p.goldText)
             if let verse = text?.verse {
                 DuaText(text: verse, isQuran: true, size: small ? 16 : 19).foregroundStyle(p.ink)
                 if let reference = text?.verseReference {
-                    Text(tr("سورة {}", reference)).waqarFont(10.5).foregroundStyle(p.muted).lineLimit(1)
+                    Text(tr("سورة {}", WaqarPlainName.of(reference))).waqarFont(10.5).foregroundStyle(p.muted).lineLimit(1)
                 }
             } else {
                 Spacer(minLength: 0)

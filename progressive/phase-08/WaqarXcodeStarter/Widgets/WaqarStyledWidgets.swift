@@ -799,7 +799,7 @@ struct WaqarStyledLayout: View {
     private var verseCell: some View {
         let parts = ResumeQuranSmallView.ayahParts(facts.snapshot)
         let place: String? = facts.snapshot?.quranPage.map { page in
-            (facts.snapshot?.quranSurahName.map { $0 + " " } ?? "") + WaqarArabic.digits(page)
+            (facts.snapshot?.quranSurahPlain.map { $0 + " " } ?? "") + WaqarArabic.digits(page)
         }
         return box(VStack(alignment: .leading, spacing: 3) {
             text(place.map { tr("وقفت عند · {}", $0) } ?? tr("القرآن"), ink.body(10), ink.t2).lineLimit(1).minimumScaleFactor(0.7)

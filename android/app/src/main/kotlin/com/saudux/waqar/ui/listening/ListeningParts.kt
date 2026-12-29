@@ -51,7 +51,7 @@ internal fun plainArabic(text: String): String = buildString {
         '\u0671' -> append('ا')
         else -> append(c)
     }
-}
+}.replace(Regex("بإ(?= |$)"), "بأ")
 
 /** For looking a name up: however its hamza, its «ة» and its «ى» are typed, «الانعام» finds «الأنعام». */
 internal fun searchable(text: String): String = buildString {

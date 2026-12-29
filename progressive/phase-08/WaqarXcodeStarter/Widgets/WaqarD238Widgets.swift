@@ -32,6 +32,8 @@ struct D238Palette {
     var muted: Color { Self.hex(dark ? 0xABA294 : 0x766E63) }
     var track: Color { veiled ? Color.white.opacity(0.18) : Self.hex(dark ? 0x35302A : 0xE8DEC9) }
     var gold: Color { Self.hex(dark ? 0xE3C27E : 0xCEAA62) }
+    /// Gold words: the bar's gold is too pale to read on ivory.
+    var goldText: Color { Self.hex(dark ? 0xE3C27E : 0x7E5A1E) }
     var key: Color { veiled ? Color.white.opacity(0.13) : Self.hex(dark ? 0x2C2823 : 0xF1E6CF) }
     /// The big counting button.
     var button: Color { Self.hex(dark ? 0x2F6244 : 0x254D32) }
@@ -702,9 +704,6 @@ struct ListeningWidgetView: View {
             .overlay(alignment: .bottomTrailing) {
                 playButton(p, size: 34)
                     .overlay(Circle().stroke(p.paper, lineWidth: 3))
-            }
-            .overlay(alignment: .topLeading) {
-                if entry.isSample { SampleBadge().scaleEffect(0.8) }
             }
             Spacer(minLength: 4)
             Text(tr("سورة {}", surahName(s.surah, s.surahName)))

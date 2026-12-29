@@ -248,7 +248,7 @@ struct WaqarNameWidgetView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         } else {
             VStack(spacing: 4) {
-                Text(tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).gold)
+                Text(tr("آية اليوم")).font(.system(size: 11, weight: .semibold)).foregroundStyle(D238Palette(scheme).goldText)
                 if let verse = text?.verse {
                     DuaText(text: verse, isQuran: true, size: family == .systemSmall ? 16 : 19).foregroundStyle(D238Palette(scheme).ink)
                 }

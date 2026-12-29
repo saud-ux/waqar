@@ -897,7 +897,7 @@ struct KhatmaView: View {
     @Environment(\.waqarLockTextScale) private var k
     private var pages: Int { facts.snapshot?.khatmaPagesConfirmed ?? 0 }
     private var percent: String { WaqarArabic.progressPercent(Double(pages) / 604) }
-    private var surah: String? { facts.snapshot?.quranSurahName.map { tr("سورة {}", $0) } }
+    private var surah: String? { facts.snapshot?.quranSurahPlain.map { tr("سورة {}", $0) } }
 
     var body: some View {
         if family == .accessoryRectangular { lock } else { small }
@@ -1007,7 +1007,7 @@ struct DailyVerseView: View {
                 if let reference = text.verseReference {
                     HStack(spacing: 6) {
                         Rectangle().fill(WidgetColors.sand).frame(width: 26, height: 1)
-                        Text(tr("سورة {}", reference)).waqarFont(10.5).foregroundStyle(WidgetHero.goldInk)
+                        Text(tr("سورة {}", WaqarPlainName.of(reference))).waqarFont(10.5).foregroundStyle(WidgetHero.goldInk)
                         Rectangle().fill(WidgetColors.sand).frame(width: 26, height: 1)
                     }
                     .waqarPart("ref")

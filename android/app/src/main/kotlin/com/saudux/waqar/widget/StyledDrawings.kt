@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import com.saudux.waqar.ui.listening.plainArabic
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.HijriDay
@@ -781,7 +782,7 @@ internal class StyledDrawing(
         val daily = snapshot?.dailyText(now)
         val top = header(tr("آية اليوم"), hijri = false, extra = daily?.let { "ref" to digits(it.verseReference) })
         if (daily == null) return hint(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), top)
-        val source = tr("سورة {}", daily.verseReference)
+        val source = tr("سورة {}", plainArabic(daily.verseReference.orEmpty()))
         var floor = bottom
         if (on("share")) {
             val box = goRight(tr("شارك"), right, bottom)
@@ -815,7 +816,7 @@ internal class StyledDrawing(
         val r = box.right - 10
         val page = snapshot?.quranPage
         text(tr("القرآن"), l, r, box.top + 9, 11f, words.faded(0.74f))
-        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah?.let { tr("سورة {}", it) } ?: digits(tr("الصفحة {}", page))
+        val name = if (page == null) tr("لم تبدأ القراءة بعد") else snapshot.quranSurah?.let { tr("سورة {}", plainArabic(it)) } ?: digits(tr("الصفحة {}", page))
         text(name, l, r, box.top + 9 + high(11f) + 4, 16f, words, head = true, min = 0.55f)
         if (on("check")) {
             val said = tr("الختمة {}", khatmaPercent)

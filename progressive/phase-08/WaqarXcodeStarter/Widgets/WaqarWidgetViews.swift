@@ -245,7 +245,7 @@ struct ResumeQuranSmallView: View {
                         .lineLimit(2)
                         .truncationMode(.tail)
                         .padding(.top, 8)
-                } else if let surah = facts.snapshot?.quranSurahName {
+                } else if let surah = facts.snapshot?.quranSurahPlain {
                     // A snapshot from before D159 has no ayah text: the surah and the place instead.
                     Text(tr("سورة {}", surah))
                         .font(.custom(Self.mushafFont, size: 18))
@@ -294,7 +294,7 @@ struct ResumeQuranSmallView: View {
     private var placeLine: String? {
         guard let page = facts.snapshot?.quranPage else { return nil }
         let pageText = WaqarArabic.digits(page)
-        guard let surah = facts.snapshot?.quranSurahName else { return pageText }
+        guard let surah = facts.snapshot?.quranSurahPlain else { return pageText }
         return surah + " · " + pageText
     }
 
@@ -826,7 +826,7 @@ struct DailyWirdMediumView: View {
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .padding(.top, 3)
-            } else if let surah = facts.snapshot?.quranSurahName {
+            } else if let surah = facts.snapshot?.quranSurahPlain {
                 Text(tr("سورة {}", surah))
                     .font(.custom(ResumeQuranSmallView.mushafFont, size: 16))
                     .foregroundStyle(forest)
@@ -910,7 +910,7 @@ struct DailyWirdMediumView: View {
     /// «وقفت عند · الأَحۡزَابِ 426», or the plain label before any reading.
     private var placeLine: String {
         guard let page = facts.snapshot?.quranPage else { return tr("القرآن") }
-        let surah = facts.snapshot?.quranSurahName.map { $0 + " " } ?? ""
+        let surah = facts.snapshot?.quranSurahPlain.map { $0 + " " } ?? ""
         return tr("وقفت عند · {}", surah + WaqarArabic.digits(page))
     }
 }
@@ -1056,7 +1056,7 @@ struct DailySummaryLargeView: View {
         let parts = ResumeQuranSmallView.ayahParts(facts.snapshot)
         let page = facts.snapshot?.quranPage
         return VStack(alignment: .leading, spacing: 0) {
-            Text(page.map { tr("وقفت عند · {}", (facts.snapshot?.quranSurahName.map { $0 + " " } ?? "") + WaqarArabic.digits($0)) } ?? tr("القرآن"))
+            Text(page.map { tr("وقفت عند · {}", (facts.snapshot?.quranSurahPlain.map { $0 + " " } ?? "") + WaqarArabic.digits($0)) } ?? tr("القرآن"))
                 .waqarFont(10, .semibold)
                 .opacity(0.8)
                 .lineLimit(1)
@@ -1072,7 +1072,7 @@ struct DailySummaryLargeView: View {
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .padding(.top, 3)
-            } else if let surah = facts.snapshot?.quranSurahName {
+            } else if let surah = facts.snapshot?.quranSurahPlain {
                 Text(tr("سورة {}", surah)).font(.custom(ResumeQuranSmallView.mushafFont, size: 17)).lineLimit(1).padding(.top, 3)
             }
             Spacer(minLength: 2)
