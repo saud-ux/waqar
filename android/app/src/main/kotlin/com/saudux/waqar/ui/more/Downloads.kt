@@ -102,4 +102,7 @@ private fun Pill(text: String, again: Boolean, ink: DownloadInk, onClick: () -> 
 }
 
 /** «1.4 م.ب», kept in its own order inside a line of any direction. */
-internal fun sizeText(item: EncItem): String = "\u2068" + tr("{} م.ب", item.megabytes) + "\u2069"
+internal fun sizeText(item: EncItem): String = tr("{} م.ب", item.megabytes).let { size ->
+    // A right-to-left mark keeps the number from joining a Latin word before it.
+    if (size.any { it in '\u0621'..'\u06D3' }) "\u200F$size" else "\u2066$size\u2069"
+}
