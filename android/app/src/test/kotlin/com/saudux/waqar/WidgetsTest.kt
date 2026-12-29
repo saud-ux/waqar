@@ -1,5 +1,7 @@
 package com.saudux.waqar
 
+import com.saudux.waqar.widget.plainDuaReference
+import com.saudux.waqar.data.RemoteConfig
 import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -173,7 +175,8 @@ class WidgetsTest : Shots() {
             assertTrue("$kind: $said", plain in said); assertFalse("$kind: $said", name(2) in said)
         }
         val dua = snapshot.dailyTexts[0]
-        assertTrue(words(WidgetKind.DAILY_DUA, at(13)).endsWith("${dua.dua}، آل عمران 53"))
+        // Whichever dua today's is.
+        assertTrue(words(WidgetKind.DAILY_DUA, at(13)).endsWith("${dua.dua}، ${dua.plainDuaReference}")); assertTrue(dua.plainDuaReference.none { it in '\u064B'..'\u0652' })
         // The last heard, or Al-Kahf, and the three favourites.
         val heard = WidgetListening.of(app)
         assertEquals("الكهف", heard.surahName); assertEquals(listOf("الكهف", "يس", "الملك"), heard.favorites.map { it.second })
@@ -417,12 +420,18 @@ class WidgetsTest : Shots() {
         val part = ComponentName(app, com.saudux.waqar.widget.NameOfDayWidget::class.java)
         fun listed() = app.packageManager.getComponentEnabledSetting(part) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         Widgets.nameOfDay(app, mayHide = true); assertTrue(listed())
+        val shown = app.library.names!!.ofDay(monday).name
         val info = app.applicationInfo
         info.flags = info.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE.inv()
         try {
+            Widgets.nameOfDay(app, mayHide = true); assertTrue("the app's own list is reviewed (D281)", listed())
+            RemoteConfig.fetch = { _, _ -> """[{"key":"names_of_allah","value":{"visible":false}}]""".toByteArray() }
+            await { RemoteConfig.refresh(app, force = true) }
+            // Listed from before, as at a cold start.
+            app.packageManager.setComponentEnabledSetting(part, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP)
             Widgets.nameOfDay(app, mayHide = false); assertTrue("a start keeps it", listed())
             Widgets.nameOfDay(app, mayHide = true); assertFalse(listed())
-            assertFalse("and one already placed says no name", "اللطيف" in nameOn(monday, small).description)
+            assertFalse("and one already placed says no name", shown in nameOn(monday, small).description)
         } finally { info.flags = info.flags or android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE }
     }
 

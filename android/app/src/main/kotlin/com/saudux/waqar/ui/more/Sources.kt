@@ -110,19 +110,6 @@ enum class Source(
         "tafsir", "التفسير", "الميسر والسعدي وبيان المعاني", Icons.AutoMirrored.Rounded.Article, 0x6B5A3E,
         texts = listOf("نصوص التفسير كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
     ),
-    ADHKAR_MEANINGS(
-        "adhkarMeanings", "معاني الأذكار", "IslamHouse.com", Icons.Rounded.Translate, 0x7A6A9E,
-        texts = listOf("معاني الأذكار من كتب موقع IslamHouse.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
-    ),
-    NAMES(
-        "names", "معاني أسماء الله الحسنى", "TerminologyEnc.com · IslamEnc.com", Icons.Rounded.Star, 0xB98A3E,
-        texts = listOf("معاني أسماء الله الحسنى كما نشرتها مصادرها، بلا أي تعديل أو إضافة أو حذف."),
-    ),
-    HADITHS(
-        "hadiths", "نصوص الأحاديث", "HadeethEnc.com", Icons.Rounded.FormatQuote, 0x3F80B0,
-        texts = listOf("نصوص الأحاديث ودرجاتها من HadeethEnc.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
-        addresses = listOf("HadeethEnc.com" to "https://hadeethenc.com/"),
-    ),
     RECITATIONS(
         "recitations", "التلاوات", "MP3Quran.net", Icons.Rounded.GraphicEq, 0xB98A3E,
         texts = listOf(
@@ -138,6 +125,19 @@ enum class Source(
             "الرقية الشرعية: آيات من القرآن الكريم تُعرض من نص مجمع الملك فهد، والرقية النبوية من حصن المسلم، ورقيتان من رياض الصالحين (٩٠٢ و٩٠٨) كما في شرح الشيخ عبدالعزيز بن باز على موقعه binbaz.org.sa. وأدعية المرض: آيات من نص مجمع الملك فهد، وأدعية من حصن المسلم (الألم، والعافية، والكرب، والهم والحزن، وما استصعب من أمر، وحسبنا الله، والحوقلة، والمصيبة).",
             "أدعية الحج والعمرة: من حصن المسلم، ومعها أدعية للطواف وشرب ماء زمزم والسعي من صفحتين رسميتين كما نُشرتا: «أدعية الحاج والمعتمر» في بوابة القاصد (رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي)، و«أدعية ترافقك في رحلة العمرة» في منصة نسك (وزارة الحج والعمرة).",
         ),
+    ),
+    ADHKAR_MEANINGS(
+        "adhkarMeanings", "معاني الأذكار", "IslamHouse.com", Icons.Rounded.Translate, 0x7A6A9E,
+        texts = listOf("معاني الأذكار من كتب موقع IslamHouse.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
+    ),
+    NAMES(
+        "names", "معاني أسماء الله الحسنى", "TerminologyEnc.com · IslamEnc.com", Icons.Rounded.Star, 0xB98A3E,
+        texts = listOf("معاني أسماء الله الحسنى كما نشرتها مصادرها، بلا أي تعديل أو إضافة أو حذف."),
+    ),
+    HADITHS(
+        "hadiths", "نصوص الأحاديث", "HadeethEnc.com", Icons.Rounded.FormatQuote, 0x3F80B0,
+        texts = listOf("نصوص الأحاديث ودرجاتها من HadeethEnc.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
+        addresses = listOf("HadeethEnc.com" to "https://hadeethenc.com/"),
     ),
     PRAYER_TIMES(
         "prayerTimes", "مواقيت الصلاة", "Adhan · MIT", Icons.Rounded.WatchLater, 0x3F80B0,
