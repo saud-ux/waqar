@@ -110,7 +110,7 @@ final class NamesOfAllahTests: XCTestCase {
 
     /// D282: the second version of the file says where an explanation is from; the first one still reads as before.
     func testAPublishedExplanationComesWithItsSource() throws {
-        let list = try WaqarNamesOfAllah(data: Data(#"{"reviewed":false,"tafsirName":"التفسير الميسر","firstDay":"2026-12-28","firstName":1,"names":[{"id":1,"name":"أ","meaning":"شرح","source":"TerminologyEnc.com","url":"https://terminologyenc.com/ar/1","hadith":"نص","hadithGrade":"صحيح","hadithSource":"HadeethEnc.com"},{"id":2,"name":"ب","meaning":"كلمات","meaningSurah":1,"meaningAyah":2,"url":"javascript:x"}]}"#.utf8))
+        let list = try WaqarNamesOfAllah(data: Data(#"{"reviewed":false,"tafsirName":"التفسير الميسر","firstDay":"2026-12-28","firstName":1,"names":[{"id":1,"name":"أ","meaning":"شرح","source":"TerminologyEnc.com","url":"https://terminologyenc.com/ar/1","hadith":"نص","hadithGrade":"صحيح","hadithSource":"HadeethEnc.com","meaningSharedWith":["ب"]},{"id":2,"name":"ب","meaning":"كلمات","meaningSurah":1,"meaningAyah":2,"url":"javascript:x"}]}"#.utf8))
         XCTAssertNil(list.names[0].meaning, "the long text is not for the title or Home")
         XCTAssertEqual([list.names[0].explanation, list.names[0].source, list.names[0].hadithGrade], ["شرح", "TerminologyEnc.com", "صحيح"])
         XCTAssertEqual(list.names[0].link?.host, "terminologyenc.com")
@@ -119,6 +119,12 @@ final class NamesOfAllahTests: XCTestCase {
         XCTAssertNil(list.names[1].link)
         XCTAssertEqual(list.tafsirCredit, "التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف")
         XCTAssertEqual(try file().tafsirCredit, list.tafsirCredit)
+        XCTAssertEqual(list.names.map(\.meaningSharedWith), [["ب"], []])
+        XCTAssertNil(list.listSource)
+        let book = try XCTUnwrap(try file().listSource)
+        XCTAssertFalse(book.title.isEmpty)
+        XCTAssertNotNil(book.link)
+        XCTAssertTrue(book.line.hasPrefix(book.title))
     }
 
     /// A hadith too long for a card is not offered there; its name has the explanation (D282).

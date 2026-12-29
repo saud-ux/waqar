@@ -1,14 +1,24 @@
 {
  "version": 2,
  "reviewed": true,
- "reviewedBy": "Published by the IslamHouse sites: TerminologyEnc.com (list, names, explanations, evidence), HadeethEnc.com (hadiths), At-Tafsir Al-Muyassar by the King Fahd Complex. The owner accepts their publication as the review.",
- "note": "The list, the names and `meaning` are TerminologyEnc.com's, as published. `verses` holds the source's verses with the name's word in them, then (`from`: app) the app's earlier verses with the name's own word in them; `relatedVerses` (not for display) are its other verses. Ayat are kept as surah and ayah only. Texts are quoted, never edited.",
+ "listSource": {
+  "title": "القواعد المثلى في صفات الله وأسمائه الحسنى",
+  "author": "محمد بن صالح العثيمين",
+  "publisher": "الجامعة الإسلامية، المدينة المنورة",
+  "edition": "الطبعة الثالثة، 1421هـ",
+  "pages": "15-16",
+  "url": "https://shamela.ws/book/8874/19",
+  "urls": [
+   "https://shamela.ws/book/8874/19",
+   "https://shamela.ws/book/8874/20"
+  ]
+ },
+ "reviewedBy": "The list: Ibn Uthaymin, al-Qawaid al-Muthla, Islamic University of Madinah. The texts: as published by the IslamHouse sites (TerminologyEnc.com, IslamEnc.com, HadeethEnc.com); At-Tafsir Al-Muyassar by the King Fahd Complex.",
+ "note": "Ibn Uthaymin's 99 names, 81 from the Quran and 18 from the Sunnah. `meaning` is the published explanation; `meaningSharedWith`: the page explains these names together. `verses` holds the source's verses with the name's word in them, then (`from`: app) the app's earlier verses with the name's own word in them; `relatedVerses` (not for display) are the source's other verses. Ayat are kept as surah and ayah only. Texts are quoted, never edited.",
  "tafsirName": "التفسير الميسر",
  "tafsirSource": "مجمع الملك فهد لطباعة المصحف الشريف",
  "tafsirVersion": "1.0.1",
  "tafsirFrom": "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{surah}",
- "source": "TerminologyEnc.com",
- "url": "https://terminologyenc.com/ar/browse/category/758",
  "downloaded": "2026-12-29",
  "firstDay": "2026-12-28",
  "firstName": 59,
@@ -18,6 +28,7 @@
    "name": "الله",
    "nameFull": "الله",
    "latin": "Allah",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 3,
@@ -51,14 +62,14 @@
    "photo": "waqar_name_01",
    "tint": "#121319",
    "veil": 0.26,
-   "photoSource": "pexels:37144801",
-   "siteOrder": 1
+   "photoSource": "pexels:37144801"
   },
   {
    "id": 2,
    "name": "الأحد",
    "nameFull": "الأَحَد",
    "latin": "Al-Ahad",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 112,
@@ -74,14 +85,14 @@
    "photo": "waqar_name_02",
    "tint": "#131618",
    "veil": 0.26,
-   "photoSource": "pexels:7275996",
-   "siteOrder": 8
+   "photoSource": "pexels:7275996"
   },
   {
    "id": 3,
    "name": "الأعلى",
    "nameFull": "الأَعْلَى",
    "latin": "Al-A'lā",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 87,
@@ -103,14 +114,14 @@
    "photo": "waqar_name_03",
    "tint": "#0f1a1c",
    "veil": 0.6,
-   "photoSource": "pexels:6642124",
-   "siteOrder": 23
+   "photoSource": "pexels:6642124"
   },
   {
    "id": 4,
    "name": "الأكرم",
    "nameFull": "الأَكْرَم",
    "latin": "Al-Akram",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 96,
@@ -136,14 +147,14 @@
    "photo": "waqar_name_04",
    "tint": "#1d1b0e",
    "veil": 0.26,
-   "photoSource": "pexels:1183099",
-   "siteOrder": 67
+   "photoSource": "pexels:1183099"
   },
   {
    "id": 5,
    "name": "الإله",
    "nameFull": "الإِلَه",
    "latin": "Al-Ilāh",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 43,
@@ -171,14 +182,14 @@
    "photo": "waqar_name_05",
    "tint": "#0e161d",
    "veil": 0.26,
-   "photoSource": "pexels:38272123",
-   "siteOrder": 95
+   "photoSource": "pexels:38272123"
   },
   {
    "id": 6,
    "name": "الأول",
    "nameFull": "الأَوَّل",
    "latin": "Al-Awwal",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 57,
@@ -194,14 +205,14 @@
    "photo": "waqar_name_06",
    "tint": "#1a1511",
    "veil": 0.66,
-   "photoSource": "pexels:8112754",
-   "siteOrder": 9
+   "photoSource": "pexels:8112754"
   },
   {
    "id": 7,
    "name": "الآخر",
    "nameFull": "الآخِر",
    "latin": "Al-Ākhir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 57,
@@ -217,14 +228,14 @@
    "photo": "waqar_name_07",
    "tint": "#171414",
    "veil": 0.26,
-   "photoSource": "pexels:17917581",
-   "siteOrder": 10
+   "photoSource": "pexels:17917581"
   },
   {
    "id": 8,
    "name": "الظاهر",
    "nameFull": "الظَّاهِر",
    "latin": "Az-Zāhir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 57,
@@ -240,14 +251,14 @@
    "photo": "waqar_name_08",
    "tint": "#151517",
    "veil": 0.65,
-   "photoSource": "pexels:4360488",
-   "siteOrder": 11
+   "photoSource": "pexels:4360488"
   },
   {
    "id": 9,
    "name": "الباطن",
    "nameFull": "البَاطِن",
    "latin": "Al-Bātin",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 57,
@@ -263,14 +274,14 @@
    "photo": "waqar_name_09",
    "tint": "#0e141d",
    "veil": 0.26,
-   "photoSource": "pexels:15305604",
-   "siteOrder": 12
+   "photoSource": "pexels:15305604"
   },
   {
    "id": 10,
    "name": "البارئ",
    "nameFull": "البَارِئ",
    "latin": "Al-Bāri'",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -286,14 +297,14 @@
    "photo": "waqar_name_10",
    "tint": "#191712",
    "veil": 0.27,
-   "photoSource": "pexels:17594310",
-   "siteOrder": 42
+   "photoSource": "pexels:17594310"
   },
   {
    "id": 11,
    "name": "البر",
    "nameFull": "البَرّ",
    "latin": "Al-Barr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 52,
@@ -309,14 +320,14 @@
    "photo": "waqar_name_11",
    "tint": "#0f1c1c",
    "veil": 0.26,
-   "photoSource": "pexels:38258461",
-   "siteOrder": 61
+   "photoSource": "pexels:38258461"
   },
   {
    "id": 12,
    "name": "البصير",
    "nameFull": "البَصِيْر",
    "latin": "Al-Basīr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 42,
@@ -344,14 +355,14 @@
    "photo": "waqar_name_12",
    "tint": "#141417",
    "veil": 0.26,
-   "photoSource": "pexels:10828609",
-   "siteOrder": 71
+   "photoSource": "pexels:10828609"
   },
   {
    "id": 13,
    "name": "التواب",
    "nameFull": "التَّوَّاب",
    "latin": "At-Tawwāb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -379,14 +390,14 @@
    "photo": "waqar_name_13",
    "tint": "#171615",
    "veil": 0.59,
-   "photoSource": "pexels:20274508",
-   "siteOrder": 65
+   "photoSource": "pexels:20274508"
   },
   {
    "id": 14,
    "name": "الجبار",
    "nameFull": "الجَبَّار",
    "latin": "Al-Jabbār",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -402,14 +413,39 @@
    "photo": "waqar_name_14",
    "tint": "#141717",
    "veil": 0.5,
-   "photoSource": "pexels:40747176",
-   "siteOrder": 40
+   "photoSource": "pexels:40747176"
+  },
+  {
+   "id": 15,
+   "name": "الحافظ",
+   "latin": "Al-Hāfiz",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 12,
+     "ayah": 64,
+     "tafsir": "قال لهم أبوهم: كيف آمنكم على «بِنْيامين» وقد أمنتكم على أخيه يوسف من قبل، والتزمتم بحفظه فلم تفوا بذلك؟ فلا أثق بالتزامكم وحفظكم، ولكني أثق بحفظ الله، خير الحافظين وأرحم الراحمين، أرجو أن يرحمني فيحفظه ويردَّه عليَّ.",
+     "from": "IslamEnc.com"
+    }
+   ],
+   "meaning": "الحَفِيظُ: الذي حَفِظَ ما خَلَقَه، وأَحاطَ عِلمُهُ بما أَوجَدَه، وحَفِظ أولياءَه مِن وقوعِهِم في الذنوب والهَلَكات، وأحصى على العباد أعمالَهم وجزاءَها.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1578",
+   "meaningSharedWith": [
+    "الحفيظ"
+   ],
+   "photo": "waqar_name_15",
+   "tint": "#12161a",
+   "veil": 0.43,
+   "photoSource": "pexels:12039771"
   },
   {
    "id": 16,
    "name": "الحسيب",
    "nameFull": "الحَسِيْب",
    "latin": "Al-Hasīb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -437,14 +473,14 @@
    "photo": "waqar_name_16",
    "tint": "#191613",
    "veil": 0.52,
-   "photoSource": "pexels:17923075",
-   "siteOrder": 77
+   "photoSource": "pexels:17923075"
   },
   {
    "id": 17,
    "name": "الحفيظ",
    "nameFull": "الحَفِيْظ",
    "latin": "Al-Hafīz",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 11,
@@ -472,14 +508,32 @@
    "photo": "waqar_name_17",
    "tint": "#141617",
    "veil": 0.5,
-   "photoSource": "pexels:1302312",
-   "siteOrder": 45
+   "photoSource": "pexels:1302312"
+  },
+  {
+   "id": 18,
+   "name": "الحفي",
+   "latin": "Al-Hafiyy",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 19,
+     "ayah": 47,
+     "tafsir": "قال إبراهيم لأبيه: سلام عليك مني فلا ينالك مني ما تكره، وسوف أدعو الله لك بالهداية والمغفرة. إن ربي كان رحيماً رؤوفاً بحالي يجيبني إذا دعوته.",
+     "from": "app"
+    }
+   ],
+   "photo": "waqar_name_18",
+   "tint": "#1a1911",
+   "veil": 0.26,
+   "photoSource": "pexels:35209939"
   },
   {
    "id": 19,
    "name": "الحق",
    "nameFull": "الحَقّ",
    "latin": "Al-Haqq",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 6,
@@ -513,14 +567,14 @@
    "photo": "waqar_name_19",
    "tint": "#1a1611",
    "veil": 0.47,
-   "photoSource": "pexels:30320434",
-   "siteOrder": 18
+   "photoSource": "pexels:30320434"
   },
   {
    "id": 20,
    "name": "المبين",
    "nameFull": "المُبِيْن",
    "latin": "Al-Mubīn",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 24,
@@ -536,14 +590,14 @@
    "photo": "waqar_name_20",
    "tint": "#1d1c0e",
    "veil": 0.26,
-   "photoSource": "pexels:34275656",
-   "siteOrder": 56
+   "photoSource": "pexels:34275656"
   },
   {
    "id": 21,
    "name": "الحكيم",
    "nameFull": "الحَكِيْم",
    "latin": "Al-Hakīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -577,14 +631,14 @@
    "photo": "waqar_name_21",
    "tint": "#181913",
    "veil": 0.57,
-   "photoSource": "pexels:28982685",
-   "siteOrder": 26
+   "photoSource": "pexels:28982685"
   },
   {
    "id": 22,
    "name": "الحليم",
    "nameFull": "الحَلِيْم",
    "latin": "Al-Halīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -618,14 +672,14 @@
    "photo": "waqar_name_22",
    "tint": "#141818",
    "veil": 0.59,
-   "photoSource": "pexels:30521733",
-   "siteOrder": 62
+   "photoSource": "pexels:30521733"
   },
   {
    "id": 23,
    "name": "الحميد",
    "nameFull": "الحَمِيْد",
    "latin": "Al-Hamīd",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -659,14 +713,14 @@
    "photo": "waqar_name_23",
    "tint": "#181c10",
    "veil": 0.5,
-   "photoSource": "pexels:37183183",
-   "siteOrder": 30
+   "photoSource": "pexels:37183183"
   },
   {
    "id": 24,
    "name": "الحي",
    "nameFull": "الحَيّ",
    "latin": "Al-Hayy",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -694,14 +748,14 @@
    "photo": "waqar_name_24",
    "tint": "#181a11",
    "veil": 0.5,
-   "photoSource": "pexels:29613184",
-   "siteOrder": 5
+   "photoSource": "pexels:29613184"
   },
   {
    "id": 25,
    "name": "القيوم",
    "nameFull": "القَيُّوْم",
    "latin": "Al-Qayyūm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -729,14 +783,14 @@
    "photo": "waqar_name_25",
    "tint": "#141617",
    "veil": 0.55,
-   "photoSource": "pexels:31780890",
-   "siteOrder": 6
+   "photoSource": "pexels:31780890"
   },
   {
    "id": 26,
    "name": "الخبير",
    "nameFull": "الخَبِيْر",
    "latin": "Al-Khabīr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 3,
@@ -770,14 +824,14 @@
    "photo": "waqar_name_26",
    "tint": "#171415",
    "veil": 0.26,
-   "photoSource": "pexels:13344260",
-   "siteOrder": 31
+   "photoSource": "pexels:13344260"
   },
   {
    "id": 27,
    "name": "الخالق",
    "nameFull": "الخَالِق",
    "latin": "Al-Khāliq",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -805,14 +859,45 @@
    "photo": "waqar_name_27",
    "tint": "#171515",
    "veil": 0.28,
-   "photoSource": "pexels:17083559",
-   "siteOrder": 41
+   "photoSource": "pexels:17083559"
+  },
+  {
+   "id": 28,
+   "name": "الخلاق",
+   "latin": "Al-Khallāq",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 15,
+     "ayah": 86,
+     "tafsir": "إنَّ ربك هو الخلَّاق لكل شيء، العليم به، فلا يعجزه شيء في الأرض ولا في السماء، ولا يخفى عليه.",
+     "from": "IslamEnc.com"
+    },
+    {
+     "surah": 36,
+     "ayah": 81,
+     "tafsir": "أوليس الذي خلق السموات والأرض وما فيهما بقادر على أن يخلق مثلهم، فيعيدهم كما بدأهم؟ بلى، إنه قادر على ذلك، وهو الخلَّاق لجميع المخلوقات، العليم بكل ما خلق ويَخْلُقُ، لا يخفى عليه شيء.",
+     "from": "IslamEnc.com"
+    }
+   ],
+   "meaning": "الخَالِقُ: مُبدِع الأشياءِ ومُخْتَرِعُها على غَيرِ مِثالٍ سابِقٍ.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1549",
+   "meaningSharedWith": [
+    "الخالق"
+   ],
+   "photo": "waqar_name_28",
+   "tint": "#0e131d",
+   "veil": 0.26,
+   "photoSource": "pexels:35633687"
   },
   {
    "id": 29,
    "name": "الرؤوف",
    "nameFull": "الرَّؤُوْف",
    "latin": "Ar-Ra'ūf",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -840,14 +925,14 @@
    "photo": "waqar_name_29",
    "tint": "#111d0e",
    "veil": 0.46,
-   "photoSource": "pexels:8663695",
-   "siteOrder": 59
+   "photoSource": "pexels:8663695"
   },
   {
    "id": 30,
    "name": "الرحمن",
    "nameFull": "الرَّحْمن",
    "latin": "Ar-Rahmān",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -881,14 +966,14 @@
    "photo": "waqar_name_30",
    "tint": "#141517",
    "veil": 0.26,
-   "photoSource": "pexels:128187",
-   "siteOrder": 3
+   "photoSource": "pexels:128187"
   },
   {
    "id": 31,
    "name": "الرحيم",
    "nameFull": "الرَّحِيْم",
    "latin": "Ar-Rahīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 27,
@@ -922,14 +1007,14 @@
    "photo": "waqar_name_31",
    "tint": "#181414",
    "veil": 0.26,
-   "photoSource": "pexels:1202983",
-   "siteOrder": 4
+   "photoSource": "pexels:1202983"
   },
   {
    "id": 32,
    "name": "الرزاق",
    "nameFull": "الرَّزَّاق",
    "latin": "Ar-Razzāq",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 51,
@@ -945,14 +1030,14 @@
    "photo": "waqar_name_32",
    "tint": "#1d180e",
    "veil": 0.56,
-   "photoSource": "pexels:30580374",
-   "siteOrder": 54
+   "photoSource": "pexels:30580374"
   },
   {
    "id": 33,
    "name": "الرقيب",
    "nameFull": "الرَّقِيْب",
    "latin": "Ar-Raqīb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -980,14 +1065,14 @@
    "photo": "waqar_name_33",
    "tint": "#1a1411",
    "veil": 0.26,
-   "photoSource": "pexels:28924198",
-   "siteOrder": 73
+   "photoSource": "pexels:28924198"
   },
   {
    "id": 34,
    "name": "السلام",
    "nameFull": "السَّلَام",
    "latin": "As-Salām",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -1003,14 +1088,14 @@
    "photo": "waqar_name_34",
    "tint": "#0e181d",
    "veil": 0.51,
-   "photoSource": "pexels:346529",
-   "siteOrder": 16
+   "photoSource": "pexels:346529"
   },
   {
    "id": 35,
    "name": "السميع",
    "nameFull": "السَّمِيْع",
    "latin": "As-Samī'",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1038,14 +1123,14 @@
    "photo": "waqar_name_35",
    "tint": "#161616",
    "veil": 0.26,
-   "photoSource": "pexels:3051895",
-   "siteOrder": 70
+   "photoSource": "pexels:3051895"
   },
   {
    "id": 36,
    "name": "الشاكر",
    "nameFull": "الشَّاكِر",
    "latin": "Ash-Shākir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1067,14 +1152,14 @@
    "photo": "waqar_name_36",
    "tint": "#171b10",
    "veil": 0.39,
-   "photoSource": "pexels:4344780",
-   "siteOrder": 68
+   "photoSource": "pexels:4344780"
   },
   {
    "id": 37,
    "name": "الشكور",
    "nameFull": "الشَّكُوْر",
    "latin": "Ash-Shakūr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 35,
@@ -1108,14 +1193,14 @@
    "photo": "waqar_name_37",
    "tint": "#191713",
    "veil": 0.38,
-   "photoSource": "pexels:15416849",
-   "siteOrder": 69
+   "photoSource": "pexels:15416849"
   },
   {
    "id": 38,
    "name": "الشهيد",
    "nameFull": "الشَّهِيْد",
    "latin": "Ash-Shahīd",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 5,
@@ -1149,14 +1234,14 @@
    "photo": "waqar_name_38",
    "tint": "#0e171d",
    "veil": 0.26,
-   "photoSource": "pexels:30403572",
-   "siteOrder": 72
+   "photoSource": "pexels:30403572"
   },
   {
    "id": 39,
    "name": "الصمد",
    "nameFull": "الصَّمَد",
    "latin": "As-Samad",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 112,
@@ -1172,14 +1257,32 @@
    "photo": "waqar_name_39",
    "tint": "#191612",
    "veil": 0.52,
-   "photoSource": "pexels:4258259",
-   "siteOrder": 53
+   "photoSource": "pexels:4258259"
+  },
+  {
+   "id": 40,
+   "name": "العالم",
+   "latin": "Al-'Ālim",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 59,
+     "ayah": 22,
+     "tafsir": "هو الله سبحانه وتعالى المعبود بحق الذي لا إله سواه، عالم السر والعلن، يعلم ما غاب وما حضر، هو الرحمن الذي وسعت رحمته كل شيء، الرحيم بأهل الإيمان به.",
+     "from": "app"
+    }
+   ],
+   "photo": "waqar_name_40",
+   "tint": "#161516",
+   "veil": 0.26,
+   "photoSource": "pexels:33655823"
   },
   {
    "id": 41,
    "name": "العزيز",
    "nameFull": "العَزِيْز",
    "latin": "Al-'Azīz",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1213,14 +1316,14 @@
    "photo": "waqar_name_41",
    "tint": "#161615",
    "veil": 0.52,
-   "photoSource": "pexels:12566339",
-   "siteOrder": 35
+   "photoSource": "pexels:12566339"
   },
   {
    "id": 42,
    "name": "العظيم",
    "nameFull": "العَظِيْم",
    "latin": "Al-'Azīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1242,14 +1345,14 @@
    "photo": "waqar_name_42",
    "tint": "#1b1511",
    "veil": 0.53,
-   "photoSource": "pexels:5480732",
-   "siteOrder": 20
+   "photoSource": "pexels:5480732"
   },
   {
    "id": 43,
    "name": "العفو",
    "nameFull": "العَفُوّ",
    "latin": "Al-'Afuww",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -1277,14 +1380,14 @@
    "photo": "waqar_name_43",
    "tint": "#161616",
    "veil": 0.26,
-   "photoSource": "pexels:10752025",
-   "siteOrder": 64
+   "photoSource": "pexels:10752025"
   },
   {
    "id": 44,
    "name": "العليم",
    "nameFull": "العَلِيْم",
    "latin": "Al-'Alīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1312,14 +1415,14 @@
    "photo": "waqar_name_44",
    "tint": "#181317",
    "veil": 0.26,
-   "photoSource": "pexels:1499627",
-   "siteOrder": 28
+   "photoSource": "pexels:1499627"
   },
   {
    "id": 45,
    "name": "العلي",
    "nameFull": "العَلِيّ",
    "latin": "Al-'Aliyy",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1347,14 +1450,39 @@
    "photo": "waqar_name_45",
    "tint": "#12171a",
    "veil": 0.63,
-   "photoSource": "pexels:4037021",
-   "siteOrder": 22
+   "photoSource": "pexels:4037021"
+  },
+  {
+   "id": 46,
+   "name": "الغفار",
+   "latin": "Al-Ghaffār",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 38,
+     "ayah": 66,
+     "tafsir": "مالك السموات والأرض وما بينهما العزيز في انتقامه، الغفار لذنوب مَن تاب وأناب إلى مرضاته.",
+     "from": "app"
+    }
+   ],
+   "meaning": "الغَفُور: الذي يَقِي عِبادَه شَرَّ ذُنُوبِهِم، ولا يُعاقِبُهُم عليها، فيسدل عليهم ثوب عطفه ورأفته.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1565",
+   "meaningSharedWith": [
+    "الغفور"
+   ],
+   "photo": "waqar_name_46",
+   "tint": "#171614",
+   "veil": 0.53,
+   "photoSource": "pexels:8697769"
   },
   {
    "id": 47,
    "name": "الغفور",
    "nameFull": "الغَفُوْر",
    "latin": "Al-Ghafūr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 42,
@@ -1382,14 +1510,14 @@
    "photo": "waqar_name_47",
    "tint": "#171414",
    "veil": 0.28,
-   "photoSource": "pexels:29146329",
-   "siteOrder": 63
+   "photoSource": "pexels:29146329"
   },
   {
    "id": 48,
    "name": "الغني",
    "nameFull": "الغَنِيّ",
    "latin": "Al-Ghaniyy",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1417,14 +1545,14 @@
    "photo": "waqar_name_48",
    "tint": "#141618",
    "veil": 0.66,
-   "photoSource": "pexels:1403550",
-   "siteOrder": 78
+   "photoSource": "pexels:1403550"
   },
   {
    "id": 49,
    "name": "الفتاح",
    "nameFull": "الفَتَّاح",
    "latin": "Al-Fattāh",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 34,
@@ -1440,14 +1568,14 @@
    "photo": "waqar_name_49",
    "tint": "#151516",
    "veil": 0.53,
-   "photoSource": "pexels:1130852",
-   "siteOrder": 55
+   "photoSource": "pexels:1130852"
   },
   {
    "id": 50,
    "name": "القادر",
    "nameFull": "القَادِر",
    "latin": "Al-Qādir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 6,
@@ -1475,14 +1603,14 @@
    "photo": "waqar_name_50",
    "tint": "#161616",
    "veil": 0.46,
-   "photoSource": "pexels:26754108",
-   "siteOrder": 37
+   "photoSource": "pexels:26754108"
   },
   {
    "id": 51,
    "name": "القاهر",
    "nameFull": "القَاهِر",
    "latin": "Al-Qāhir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 6,
@@ -1504,14 +1632,14 @@
    "photo": "waqar_name_51",
    "tint": "#131518",
    "veil": 0.59,
-   "photoSource": "pexels:16277399",
-   "siteOrder": 36
+   "photoSource": "pexels:16277399"
   },
   {
    "id": 52,
    "name": "القدوس",
    "nameFull": "القُدُّوْس",
    "latin": "Al-Quddūs",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -1533,14 +1661,14 @@
    "photo": "waqar_name_52",
    "tint": "#151516",
    "veil": 0.66,
-   "photoSource": "pexels:41503135",
-   "siteOrder": 14
+   "photoSource": "pexels:41503135"
   },
   {
    "id": 53,
    "name": "القدير",
    "nameFull": "القَدِيْر",
    "latin": "Al-Qadīr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1574,14 +1702,14 @@
    "photo": "waqar_name_53",
    "tint": "#1d110e",
    "veil": 0.26,
-   "photoSource": "pexels:29326918",
-   "siteOrder": 38
+   "photoSource": "pexels:29326918"
   },
   {
    "id": 54,
    "name": "القريب",
    "nameFull": "القَرِيْب",
    "latin": "Al-Qarīb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -1609,14 +1737,14 @@
    "photo": "waqar_name_54",
    "tint": "#141717",
    "veil": 0.61,
-   "photoSource": "pexels:14182931",
-   "siteOrder": 74
+   "photoSource": "pexels:14182931"
   },
   {
    "id": 55,
    "name": "القوي",
    "nameFull": "القَوِيّ",
    "latin": "Al-Qawiyy",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 42,
@@ -1638,14 +1766,51 @@
    "photo": "waqar_name_55",
    "tint": "#161516",
    "veil": 0.49,
-   "photoSource": "pexels:14866649",
-   "siteOrder": 33
+   "photoSource": "pexels:14866649"
+  },
+  {
+   "id": 56,
+   "name": "القهار",
+   "latin": "Al-Qahhār",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 12,
+     "ayah": 39,
+     "tafsir": "وقال يوسف للفَتَيَين اللذين معه في السجن: أعبادةُ آلهةٍ مخلوقة شتى خير أم عبادة الله الواحد القهار؟",
+     "from": "IslamEnc.com"
+    },
+    {
+     "surah": 13,
+     "ayah": 16,
+     "tafsir": "قل -أيها الرسول- للمشركين: مَن خالق السَّموات والأرض ومدبِّرهما؟ قل: الله هو الخالق المدبر لهما، وأنتم تقرُّون بذلك، ثم قل لهم ملزماً بالحجة: أجعلتم غيره معبودين لكم، وهم لا يَقْدرون على نفع أنفسهم أو ضرها فضلاً عن نفعكم أو ضركم، وتركتم عبادة مالكها؟ قل لهم -أيها الرسول-: هل يستوي عندكم الكافر -وهو كالأعمى- والمؤمن - وهو كالبصير؟ أم هل يستوي عندكم الكفر -وهو كالظلمات- والإيمان -وهو كالنور؟ أم أن أولياءهم الذين جعلوهم شركاء لله يخلقون مثل خَلْقه، فتشابه عليهم خَلْق الشركاء بخلق الله، فاعتقدوا استحقاقهم للعبادة؟ قل لهم -أيها الرسول-: الله تعالى خالق كل كائن من العدم، وهو المستحق للعبادة وحده، وهو الواحد القهار الذي يستحق الألوهية والعبادة، لا الأصنام والأوثان التي لا تضرُّ ولا تنفع.",
+     "from": "IslamEnc.com"
+    },
+    {
+     "surah": 14,
+     "ayah": 48,
+     "tafsir": "وانتقام الله تعالى مِن أعدائه في يوم القيامة، يوم تُبَدَّل هذه الأرض بأرض أخرى بيضاء نقيَّة كالفضة، وكذلك تُبَدَّل السموات بغيرها، وتخرج الخلائق من قبورها أحياء ظاهرين للقاء الله الواحد القهار، المتفرد بعظمته وأسمائه وصفاته وأفعاله وقهره لكل شيء.",
+     "from": "IslamEnc.com"
+    }
+   ],
+   "meaning": "القَاهِر: الذي خَضَعَتْ له جميعُ الكائِنات، وذَلَّتْ له جميعُ المخلوقات، ودَانَتْ لقدرتِهِ ومشيئتِهِ.\nوالقهار: صيغة مبالغة من القاهر، تدل على كثرة القهر، فهو الغالب لكل شيء، الذي يَغْلب في مراده كل مريد.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1616",
+   "meaningSharedWith": [
+    "القاهر"
+   ],
+   "photo": "waqar_name_56",
+   "tint": "#131818",
+   "veil": 0.49,
+   "photoSource": "pexels:20783377"
   },
   {
    "id": 57,
    "name": "الكبير",
    "nameFull": "الكَبِيْر",
    "latin": "Al-Kabīr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 13,
@@ -1673,14 +1838,14 @@
    "photo": "waqar_name_57",
    "tint": "#161517",
    "veil": 0.62,
-   "photoSource": "pexels:14623869",
-   "siteOrder": 21
+   "photoSource": "pexels:14623869"
   },
   {
    "id": 58,
    "name": "الكريم",
    "nameFull": "الكَرِيْم",
    "latin": "Al-Karīm",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 27,
@@ -1708,14 +1873,14 @@
    "photo": "waqar_name_58",
    "tint": "#1d160e",
    "veil": 0.47,
-   "photoSource": "pexels:38928225",
-   "siteOrder": 66
+   "photoSource": "pexels:38928225"
   },
   {
    "id": 59,
    "name": "اللطيف",
    "nameFull": "اللَّطِيْف",
    "latin": "Al-Latīf",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 6,
@@ -1767,14 +1932,14 @@
    "photo": "waqar_name_59",
    "tint": "#151615",
    "veil": 0.42,
-   "photoSource": "waqar:07-river-trees",
-   "siteOrder": 25
+   "photoSource": "waqar:07-river-trees"
   },
   {
    "id": 60,
    "name": "المؤمن",
    "nameFull": "المُؤْمِن",
    "latin": "Al-Mu'min",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -1790,14 +1955,37 @@
    "photo": "waqar_name_60",
    "tint": "#1d1d0e",
    "veil": 0.26,
-   "photoSource": "pexels:355321",
-   "siteOrder": 17
+   "photoSource": "pexels:355321"
+  },
+  {
+   "id": 61,
+   "name": "المتعالي",
+   "latin": "Al-Muta'ālī",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 13,
+     "ayah": 9,
+     "tafsir": "الله عالم بما خفي عن الأبصار، وبما هو مشاهَد، الكبير في ذاته وأسمائه وصفاته، المتعالي على جميع خلقه بذاته وقدرته وقهره.",
+     "from": "TerminologyEnc.com"
+    }
+   ],
+   "meaning": "المُتَعال: اسمٌ دالٌّ على عُلُوِّ اللهِ المُطلَقِ بِجَمِيعِ الوُجوهِ: عُلُوّ الذَّات وعُلُو القَدْر وعلو القَهْر.",
+   "meaningSource": "TerminologyEnc.com",
+   "source": "TerminologyEnc.com",
+   "url": "https://terminologyenc.com/ar/browse/term/176761",
+   "meaningPageName": "المتعال",
+   "photo": "waqar_name_61",
+   "tint": "#131519",
+   "veil": 0.46,
+   "photoSource": "pexels:29034990"
   },
   {
    "id": 62,
    "name": "المتكبر",
    "nameFull": "المُتَكَبِّر",
    "latin": "Al-Mutakabbir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -1813,14 +2001,14 @@
    "photo": "waqar_name_62",
    "tint": "#141418",
    "veil": 0.26,
-   "photoSource": "pexels:5707111",
-   "siteOrder": 19
+   "photoSource": "pexels:5707111"
   },
   {
    "id": 63,
    "name": "المتين",
    "nameFull": "المَتِيْن",
    "latin": "Al-Matīn",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 51,
@@ -1836,14 +2024,14 @@
    "photo": "waqar_name_63",
    "tint": "#1a1712",
    "veil": 0.38,
-   "photoSource": "pexels:29353713",
-   "siteOrder": 34
+   "photoSource": "pexels:29353713"
   },
   {
    "id": 64,
    "name": "المجيب",
    "nameFull": "المُجِيْب",
    "latin": "Al-Mujīb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 11,
@@ -1865,14 +2053,14 @@
    "photo": "waqar_name_64",
    "tint": "#131817",
    "veil": 0.29,
-   "photoSource": "pexels:13258166",
-   "siteOrder": 75
+   "photoSource": "pexels:13258166"
   },
   {
    "id": 65,
    "name": "المجيد",
    "nameFull": "المَجِيْد",
    "latin": "Al-Majīd",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 11,
@@ -1894,14 +2082,14 @@
    "photo": "waqar_name_65",
    "tint": "#141517",
    "veil": 0.55,
-   "photoSource": "pexels:26381816",
-   "siteOrder": 32
+   "photoSource": "pexels:26381816"
   },
   {
    "id": 66,
    "name": "المحيط",
    "nameFull": "المُحِيْط",
    "latin": "Al-Muhīt",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 41,
@@ -1929,14 +2117,14 @@
    "photo": "waqar_name_66",
    "tint": "#141617",
    "veil": 0.37,
-   "photoSource": "pexels:3757100",
-   "siteOrder": 76
+   "photoSource": "pexels:3757100"
   },
   {
    "id": 67,
    "name": "المصور",
    "nameFull": "المُصَوِّر",
    "latin": "Al-Musawwir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -1958,14 +2146,14 @@
    "photo": "waqar_name_67",
    "tint": "#171615",
    "veil": 0.53,
-   "photoSource": "pexels:29264035",
-   "siteOrder": 43
+   "photoSource": "pexels:29264035"
   },
   {
    "id": 68,
    "name": "المقتدر",
    "nameFull": "المُقْتَدِر",
    "latin": "Al-Muqtadir",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 54,
@@ -1993,14 +2181,14 @@
    "photo": "waqar_name_68",
    "tint": "#161515",
    "veil": 0.26,
-   "photoSource": "pexels:19262891",
-   "siteOrder": 39
+   "photoSource": "pexels:19262891"
   },
   {
    "id": 69,
    "name": "المقيت",
    "nameFull": "المُقِيْت",
    "latin": "Al-Muqīt",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -2016,14 +2204,14 @@
    "photo": "waqar_name_69",
    "tint": "#1c1710",
    "veil": 0.35,
-   "photoSource": "pexels:16181969",
-   "siteOrder": 80
+   "photoSource": "pexels:16181969"
   },
   {
    "id": 70,
    "name": "الملك",
    "nameFull": "المَلِك",
    "latin": "Al-Malik",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 20,
@@ -2051,14 +2239,40 @@
    "photo": "waqar_name_70",
    "tint": "#131816",
    "veil": 0.26,
-   "photoSource": "pexels:1938353",
-   "siteOrder": 29
+   "photoSource": "pexels:1938353"
+  },
+  {
+   "id": 71,
+   "name": "المليك",
+   "latin": "Al-Malīk",
+   "listedFrom": "quran",
+   "verses": [
+    {
+     "surah": 54,
+     "ayah": 55,
+     "tafsir": "في مجلس حق، لا لغو فيه ولا تأثيم عند الله المَلِك العظيم، الخالق للأشياء كلها، المقتدر على كل شيء تبارك وتعالى.",
+     "from": "IslamEnc.com"
+    }
+   ],
+   "meaning": "الـمَلِك: هو الموصوفُ بِصفاتِ العظمةِ والقهر والتدبير، المالك لجميع الأشياء المتصرف فيها بلا مبالغة ولا مدافعة.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1552",
+   "meaningSharedWith": [
+    "الملك",
+    "المالك"
+   ],
+   "photo": "waqar_name_71",
+   "tint": "#131418",
+   "veil": 0.26,
+   "photoSource": "pexels:18780512"
   },
   {
    "id": 72,
    "name": "المولى",
    "nameFull": "المَوْلَى",
    "latin": "Al-Mawlā",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -2092,14 +2306,14 @@
    "photo": "waqar_name_72",
    "tint": "#12161a",
    "veil": 0.54,
-   "photoSource": "pexels:4912201",
-   "siteOrder": 47
+   "photoSource": "pexels:4912201"
   },
   {
    "id": 73,
    "name": "المهيمن",
    "nameFull": "المُهَيْمِن",
    "latin": "Al-Muhaymin",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 59,
@@ -2115,14 +2329,14 @@
    "photo": "waqar_name_73",
    "tint": "#141518",
    "veil": 0.56,
-   "photoSource": "pexels:1363873",
-   "siteOrder": 44
+   "photoSource": "pexels:1363873"
   },
   {
    "id": 74,
    "name": "النصير",
    "nameFull": "النَّصِيْر",
    "latin": "An-Nasīr",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -2156,14 +2370,14 @@
    "photo": "waqar_name_74",
    "tint": "#1d160e",
    "veil": 0.31,
-   "photoSource": "pexels:28897035",
-   "siteOrder": 48
+   "photoSource": "pexels:28897035"
   },
   {
    "id": 75,
    "name": "الواحد",
    "nameFull": "الوَاحِد",
    "latin": "Al-Wāhid",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 40,
@@ -2191,14 +2405,14 @@
    "photo": "waqar_name_75",
    "tint": "#0e171d",
    "veil": 0.26,
-   "photoSource": "pexels:39965276",
-   "siteOrder": 7
+   "photoSource": "pexels:39965276"
   },
   {
    "id": 76,
    "name": "الوارث",
    "nameFull": "الوَارِث",
    "latin": "Al-Wārith",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 15,
@@ -2226,14 +2440,14 @@
    "photo": "waqar_name_76",
    "tint": "#1d1d0e",
    "veil": 0.26,
-   "photoSource": "pexels:31332741",
-   "siteOrder": 13
+   "photoSource": "pexels:31332741"
   },
   {
    "id": 77,
    "name": "الواسع",
    "nameFull": "الوَاسِع",
    "latin": "Al-Wāsi'",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -2261,14 +2475,14 @@
    "photo": "waqar_name_77",
    "tint": "#0e191d",
    "veil": 0.52,
-   "photoSource": "pexels:29035002",
-   "siteOrder": 27
+   "photoSource": "pexels:29035002"
   },
   {
    "id": 78,
    "name": "الودود",
    "nameFull": "الوَدُوْد",
    "latin": "Al-Wadūd",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 11,
@@ -2290,14 +2504,14 @@
    "photo": "waqar_name_78",
    "tint": "#0e141d",
    "veil": 0.26,
-   "photoSource": "pexels:18772161",
-   "siteOrder": 60
+   "photoSource": "pexels:18772161"
   },
   {
    "id": 79,
    "name": "الوكيل",
    "nameFull": "الوَكِيْل",
    "latin": "Al-Wakīl",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 4,
@@ -2325,14 +2539,14 @@
    "photo": "waqar_name_79",
    "tint": "#181413",
    "veil": 0.38,
-   "photoSource": "pexels:15367657",
-   "siteOrder": 50
+   "photoSource": "pexels:15367657"
   },
   {
    "id": 80,
    "name": "الولي",
    "nameFull": "الوَلِيّ",
    "latin": "Al-Waliyy",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 2,
@@ -2360,14 +2574,14 @@
    "photo": "waqar_name_80",
    "tint": "#1b1610",
    "veil": 0.39,
-   "photoSource": "pexels:41740779",
-   "siteOrder": 46
+   "photoSource": "pexels:41740779"
   },
   {
    "id": 81,
    "name": "الوهاب",
    "nameFull": "الوَهَّاب",
    "latin": "Al-Wahhāb",
+   "listedFrom": "quran",
    "verses": [
     {
      "surah": 3,
@@ -2395,14 +2609,14 @@
    "photo": "waqar_name_81",
    "tint": "#141717",
    "veil": 0.59,
-   "photoSource": "pexels:6871830",
-   "siteOrder": 79
+   "photoSource": "pexels:6871830"
   },
   {
    "id": 82,
    "name": "الجميل",
    "nameFull": "الجَمِيْل",
    "latin": "Al-Jamīl",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الجَمِيْل: الذي له الجمالُ المُطلقُ في ذاتِه وأسمائِهِ وصِفاتِهِ وأفعالِهِ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2417,14 +2631,14 @@
    "photo": "waqar_name_82",
    "tint": "#141418",
    "veil": 0.57,
-   "photoSource": "pexels:9739005",
-   "siteOrder": 94
+   "photoSource": "pexels:9739005"
   },
   {
    "id": 83,
    "name": "الجواد",
    "nameFull": "الجَوَاد",
    "latin": "Al-Jawād",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الجَوَاد: كَثيرُ العطاءِ الذي عَمّ بعطائِهِ جميعَ الكائنات.",
    "meaningSource": "TerminologyEnc.com",
@@ -2437,37 +2651,40 @@
    "photo": "waqar_name_83",
    "tint": "#131618",
    "veil": 0.35,
-   "photoSource": "pexels:10458871",
-   "siteOrder": 85
+   "photoSource": "pexels:10458871"
   },
   {
    "id": 84,
    "name": "الحكم",
    "nameFull": "الحَكَم",
    "latin": "Al-Hakam",
-   "verses": [
-    {
-     "surah": 6,
-     "ayah": 114,
-     "tafsir": "قل -أيها الرسول- لهؤلاء المشركين: أغير الله إلهي وإلهكم أطلب حَكَماً بيني وبينكم، وهو سبحانه الذي أنزل إليكم القرآن مبيناً فيه الحكم فيما تختصمون فيه من أمري وأمركم؟ وبنو إسرائيل الذين آتاهم الله التوراة والإنجيل يعلمون علماً يقيناً أن هذا القرآن منزل عليك -أيها الرسول- من ربك بالحق، فلا تكوننَّ من الشاكِّين في شيء مما أوحينا إليك.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
+   "listedFrom": "sunnah",
+   "verses": [],
    "meaning": "الحَكَم: الذي إليهِ الحُكْمُ في كلِّ شيءٍ، وهو يَحكُمُ ما يُريدُ، ويحكم بين عبادِهِ بالحق والعدل.",
    "meaningSource": "TerminologyEnc.com",
    "source": "TerminologyEnc.com",
    "url": "https://terminologyenc.com/ar/browse/term/176947",
+   "relatedVerses": [
+    {
+     "surah": 6,
+     "ayah": 114
+    }
+   ],
+   "hadith": "إنَّ اللهَ هو الحَكَم",
+   "hadithSource": "أخرجه أبو داود في سننه (495)، والنسائي (5387) وصححه الألباني في صحيح النسائي (4980).\nالمصدر: TerminologyEnc.com",
+   "hadithAttribution": "أخرجه أبو داود في سننه (495)، والنسائي (5387) وصححه الألباني في صحيح النسائي (4980).",
+   "hadithUrl": "https://terminologyenc.com/ar/browse/term/176947",
    "photo": "waqar_name_84",
    "tint": "#12171a",
    "veil": 0.54,
-   "photoSource": "pexels:414491",
-   "siteOrder": 58
+   "photoSource": "pexels:414491"
   },
   {
    "id": 85,
    "name": "الحيي",
    "nameFull": "الحَيِيّ",
    "latin": "Al-Hayiyy",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الحَيِيّ: أي: كَثِيرُ الحياء، وهو وَصْفٌ يَليقُ به ليس كحياءِ المَخلوقين  بل هو تركُ ما ليس يتناسب مع سعِة رحمته، وكمالِ جوده وكرمه، وعظيم عفوه وحلمه.",
    "meaningSource": "TerminologyEnc.com",
@@ -2492,49 +2709,50 @@
    "photo": "waqar_name_85",
    "tint": "#171515",
    "veil": 0.41,
-   "photoSource": "pexels:1366921",
-   "siteOrder": 91
+   "photoSource": "pexels:1366921"
   },
   {
    "id": 86,
    "name": "الرب",
    "nameFull": "الرَّبّ",
    "latin": "Ar-Rabb",
-   "verses": [
-    {
-     "surah": 1,
-     "ayah": 2,
-     "tafsir": "الثناء على الله بصفاته التي كلُّها أوصاف كمال، وبنعمه الظاهرة والباطنة، الدينية والدنيوية، وفي ضمنه أَمْرٌ لعباده أن يحمدوه، فهو المستحق له وحده، وهو سبحانه المنشئ للخلق، القائم بأمورهم، المربي لجميع خلقه بنعمه، ولأوليائه بالإيمان والعمل الصالح.",
-     "from": "TerminologyEnc.com"
-    },
-    {
-     "surah": 2,
-     "ayah": 131,
-     "tafsir": "وسبب هذا الاختيار مسارعته إلى الإسلام دون تردد، حين قال له ربه: أخلص نفسك لله منقاداً له. فاستجاب إبراهيم وقال: أسلمت لرب العالمين، إخلاصاً وتوحيداً ومحبة وإنابة.",
-     "from": "TerminologyEnc.com"
-    },
-    {
-     "surah": 55,
-     "ayah": 17,
-     "tafsir": "هو سبحانه وتعالى ربُّ مشرقَي الشمس في الشتاء والصيف، ورب مغربَيها فيهما، فالجميع تحت تدبيره وربوبيته.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
+   "listedFrom": "sunnah",
+   "verses": [],
    "meaning": "الرَّبّ: هو السيدُ المالِكُ المُصلِحُ لغيرِهِ، والمُرَبِّي جميعَ عبادِهِ بالتدبيرِ وأصنافِ النِّعَم.",
    "meaningSource": "TerminologyEnc.com",
    "source": "TerminologyEnc.com",
    "url": "https://terminologyenc.com/ar/browse/term/177172",
+   "relatedVerses": [
+    {
+     "surah": 1,
+     "ayah": 2
+    },
+    {
+     "surah": 2,
+     "ayah": 131
+    },
+    {
+     "surah": 55,
+     "ayah": 17
+    }
+   ],
+   "hadith": "عن عائشة رضي الله عنها قالت: قال رسول الله صلى الله عليه وسلم: «السِّوَاكُ مَطْهَرَةٌ لِلْفَمِ، مَرْضَاةٌ لِلرَّبِّ».",
+   "hadithSource": "رواه النسائي وأحمد\nالدرجة: صحيح\nالمصدر: HadeethEnc.com",
+   "hadithGrade": "صحيح",
+   "hadithAttribution": "رواه النسائي وأحمد",
+   "hadithId": 3588,
+   "hadithUrl": "https://hadeethenc.com/ar/browse/hadith/3588",
    "photo": "waqar_name_86",
    "tint": "#151615",
    "veil": 0.26,
-   "photoSource": "pexels:18398967",
-   "siteOrder": 2
+   "photoSource": "pexels:18398967"
   },
   {
    "id": 87,
    "name": "الرفيق",
    "nameFull": "الرَّفِيْق",
    "latin": "Ar-Rafīq",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الرَّفِيْق: المتأني في الأمور، المتدرج فيها الذي لا يُعجِّلُ بعقوبةِ العُصاة..",
    "meaningSource": "TerminologyEnc.com",
@@ -2549,14 +2767,14 @@
    "photo": "waqar_name_87",
    "tint": "#171b10",
    "veil": 0.4,
-   "photoSource": "pexels:10610169",
-   "siteOrder": 83
+   "photoSource": "pexels:10610169"
   },
   {
    "id": 88,
    "name": "السبوح",
    "nameFull": "السُّبُّوْح",
    "latin": "As-Subbūh",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "السُّبُّوْح: هو المُنَزّهُ عَن النقائصِ والعيوب، الذي يُقَدِّسُه ويُنزِّهُهُ كلُّ مَن في السماوات والأرض.",
    "meaningSource": "TerminologyEnc.com",
@@ -2571,14 +2789,14 @@
    "photo": "waqar_name_88",
    "tint": "#131818",
    "veil": 0.35,
-   "photoSource": "pexels:11115632",
-   "siteOrder": 15
+   "photoSource": "pexels:11115632"
   },
   {
    "id": 89,
    "name": "السيد",
    "nameFull": "السَّيِّد",
    "latin": "As-Sayyid",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "السَّيِّد: الرب والمالك، صاحبُ السُّؤْدَدِ على الحَقِيقة، الذي يَرجِعُ الخَلْقُ إليه في أمورِ الدُّنيا والآخرةِ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2593,14 +2811,14 @@
    "photo": "waqar_name_89",
    "tint": "#151516",
    "veil": 0.49,
-   "photoSource": "pexels:13328047",
-   "siteOrder": 89
+   "photoSource": "pexels:13328047"
   },
   {
    "id": 90,
    "name": "الشافي",
    "nameFull": "الشَّافِي",
    "latin": "Ash-Shāfī",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الشَّافِي: الذي يُعافِي العِبادَ مِن أمراضِ الأبدان، وشُبَهِ القُلوب، وشهواتِ النُّفوسِ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2621,14 +2839,14 @@
    "photo": "waqar_name_90",
    "tint": "#141716",
    "veil": 0.38,
-   "photoSource": "pexels:9615608",
-   "siteOrder": 88
+   "photoSource": "pexels:9615608"
   },
   {
    "id": 91,
    "name": "الطيب",
    "nameFull": "الطَّيِّب",
    "latin": "At-Tayyib",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الطَّيِّب: يعني أنّه تعالى مُقَدَّسٌ ومُنَزَّهٌ عن النَّقائِصِ والعُيُوبِ كلِّها.",
    "meaningSource": "TerminologyEnc.com",
@@ -2643,14 +2861,62 @@
    "photo": "waqar_name_91",
    "tint": "#161813",
    "veil": 0.26,
-   "photoSource": "pexels:1671324",
-   "siteOrder": 92
+   "photoSource": "pexels:1671324"
+  },
+  {
+   "id": 92,
+   "name": "القابض",
+   "latin": "Al-Qābid",
+   "listedFrom": "sunnah",
+   "verses": [],
+   "meaning": "هو الذي يَقْبِضُ الأرواح والأرزاق، وهو الذي يوسِّعُ ويبسط الرزق لعباده بجوده ورحمته وقدرته، فيبتليهم بذلك على ما تقتضيه حكمته، وهو الذي يبسط يديه بالتوبة لمن أساء.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1634",
+   "meaningSharedWith": [
+    "الباسط"
+   ],
+   "hadith": "عن أنس بن مالك رضي الله عنه مرفوعاً: قال الناسُ: يا رسولَ الله، غَلَا السِّعْرُ فسَعِّرْ لنا، فقال رسول الله صلى الله عليه وسلم: «إنَّ اللهَ هو المُسَعِّر القابضُ الباسطُ الرازقُ، وإني لأرجو أن ألقى اللهَ وليس أحدٌ منكم يُطالِبُني بمظلمةٍ في دمٍ ولا مالٍ».",
+   "hadithSource": "رواه أبو داود والترمذي وابن ماجه وأحمد\nالدرجة: صحيح\nالمصدر: HadeethEnc.com",
+   "hadithGrade": "صحيح",
+   "hadithAttribution": "رواه أبو داود والترمذي وابن ماجه وأحمد",
+   "hadithId": 8290,
+   "hadithUrl": "https://hadeethenc.com/ar/browse/hadith/8290",
+   "photo": "waqar_name_92",
+   "tint": "#161714",
+   "veil": 0.26,
+   "photoSource": "pexels:15976174"
+  },
+  {
+   "id": 93,
+   "name": "الباسط",
+   "latin": "Al-Bāsit",
+   "listedFrom": "sunnah",
+   "verses": [],
+   "meaning": "هو الذي يَقْبِضُ الأرواح والأرزاق، وهو الذي يوسِّعُ ويبسط الرزق لعباده بجوده ورحمته وقدرته، فيبتليهم بذلك على ما تقتضيه حكمته، وهو الذي يبسط يديه بالتوبة لمن أساء.",
+   "meaningSource": "IslamEnc.com",
+   "source": "IslamEnc.com",
+   "url": "https://islamenc.com/ar/enc/104/card/1634",
+   "meaningSharedWith": [
+    "القابض"
+   ],
+   "hadith": "عن أنس بن مالك رضي الله عنه مرفوعاً: قال الناسُ: يا رسولَ الله، غَلَا السِّعْرُ فسَعِّرْ لنا، فقال رسول الله صلى الله عليه وسلم: «إنَّ اللهَ هو المُسَعِّر القابضُ الباسطُ الرازقُ، وإني لأرجو أن ألقى اللهَ وليس أحدٌ منكم يُطالِبُني بمظلمةٍ في دمٍ ولا مالٍ».",
+   "hadithSource": "رواه أبو داود والترمذي وابن ماجه وأحمد\nالدرجة: صحيح\nالمصدر: HadeethEnc.com",
+   "hadithGrade": "صحيح",
+   "hadithAttribution": "رواه أبو داود والترمذي وابن ماجه وأحمد",
+   "hadithId": 8290,
+   "hadithUrl": "https://hadeethenc.com/ar/browse/hadith/8290",
+   "photo": "waqar_name_93",
+   "tint": "#1b1510",
+   "veil": 0.26,
+   "photoSource": "pexels:40268620"
   },
   {
    "id": 94,
    "name": "المقدم",
    "nameFull": "المُقَدِّم",
    "latin": "Al-Muqaddim",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "المُقَدِّم: المُنْزِلُ للأشياءِ منازِلَها التي تَستَحقُّها، يُقَدِّمُ ما شاء منها ويؤخِّرُ ما شاء.",
    "meaningSource": "TerminologyEnc.com",
@@ -2665,14 +2931,14 @@
    "photo": "waqar_name_94",
    "tint": "#0f181c",
    "veil": 0.26,
-   "photoSource": "pexels:11026690",
-   "siteOrder": 81
+   "photoSource": "pexels:11026690"
   },
   {
    "id": 95,
    "name": "المؤخر",
    "nameFull": "المُؤَخِّر",
    "latin": "Al-Mu'akhkhir",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "المُؤَخِّر: هو الذي يُؤخِّرُ الأشياءَ التي تستَحِقُّ التأخير فيضعها في موضِعِها.",
    "meaningSource": "TerminologyEnc.com",
@@ -2697,14 +2963,14 @@
    "photo": "waqar_name_95",
    "tint": "#171514",
    "veil": 0.26,
-   "photoSource": "pexels:40233323",
-   "siteOrder": 82
+   "photoSource": "pexels:40233323"
   },
   {
    "id": 96,
    "name": "المحسن",
    "nameFull": "المُحْسِن",
    "latin": "Al-Muhsin",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "المُحْسِن: المُتَفَضِّلُ على عبادِهِ بأصنافِ النِّعَمِ الظاهرةِ والباطِنةِ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2729,14 +2995,14 @@
    "photo": "waqar_name_96",
    "tint": "#11191a",
    "veil": 0.58,
-   "photoSource": "pexels:9744681",
-   "siteOrder": 86
+   "photoSource": "pexels:9744681"
   },
   {
    "id": 97,
    "name": "المعطي",
    "nameFull": "المُعْطِي",
    "latin": "Al-Mu'tī",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "المُعْطِي: المُتَفَرِّدُ بالعطاءِ على الحَقيقة، لا مانِعَ لِمَا أَعْطَى، ولا مُعطِيَ لِمَا مَنَعَ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2759,14 +3025,14 @@
    "photo": "waqar_name_97",
    "tint": "#1b1d0e",
    "veil": 0.54,
-   "photoSource": "pexels:40152814",
-   "siteOrder": 93
+   "photoSource": "pexels:40152814"
   },
   {
    "id": 98,
    "name": "المنان",
    "nameFull": "المَنَّان",
    "latin": "Al-Mannān",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "المَنَّان: هو المُنعِمُ المُعطي عظيمُ المَواهبِ الذي يَجودُ بالنِّعمةِ قبلَ سؤالِها.",
    "meaningSource": "TerminologyEnc.com",
@@ -2789,14 +3055,14 @@
    "photo": "waqar_name_98",
    "tint": "#1d150f",
    "veil": 0.26,
-   "photoSource": "pexels:16551575",
-   "siteOrder": 84
+   "photoSource": "pexels:16551575"
   },
   {
    "id": 99,
    "name": "الوتر",
    "nameFull": "الوِتْر",
    "latin": "Al-Witr",
+   "listedFrom": "sunnah",
    "verses": [],
    "meaning": "الوِتْر: هو الواحد الذي لا شريكَ له ولا نظيرَ.",
    "meaningSource": "TerminologyEnc.com",
@@ -2811,253 +3077,7 @@
    "photo": "waqar_name_99",
    "tint": "#1d120e",
    "veil": 0.26,
-   "photoSource": "pexels:37895961",
-   "siteOrder": 90
-  },
-  {
-   "id": 100,
-   "name": "المتعال",
-   "nameFull": "المُتَعَال",
-   "latin": "Al-Muta‘āl",
-   "verses": [
-    {
-     "surah": 13,
-     "ayah": 9,
-     "tafsir": "الله عالم بما خفي عن الأبصار، وبما هو مشاهَد، الكبير في ذاته وأسمائه وصفاته، المتعالي على جميع خلقه بذاته وقدرته وقهره.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "المُتَعال: اسمٌ دالٌّ على عُلُوِّ اللهِ المُطلَقِ بِجَمِيعِ الوُجوهِ: عُلُوّ الذَّات وعُلُو القَدْر وعلو القَهْر.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176761",
-   "photo": "waqar_name_61",
-   "tint": "#131519",
-   "veil": 0.46,
-   "photoSource": "pexels:29034990",
-   "photoFrom": "المتعالي",
-   "siteOrder": 24
-  },
-  {
-   "id": 101,
-   "name": "الناصر",
-   "nameFull": "النَّاصِر",
-   "latin": "An-Nāsir",
-   "verses": [
-    {
-     "surah": 3,
-     "ayah": 150,
-     "tafsir": "إنهم لن ينصروكم، بل الله ناصركم، وهو خير ناصر، فلا يحتاج معه إلى نصرة أحد.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "النَّاصِر: الذَّي يقدِّر الغلبةَ والانتصارَ لمن شاء من عباده.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176931",
-   "relatedVerses": [
-    {
-     "surah": 47,
-     "ayah": 7
-    }
-   ],
-   "photo": "waqar_name_56",
-   "tint": "#131818",
-   "veil": 0.49,
-   "photoSource": "pexels:20783377",
-   "photoFrom": "القهار",
-   "siteOrder": 49
-  },
-  {
-   "id": 102,
-   "name": "الكفيل",
-   "nameFull": "الكَفِيْل",
-   "latin": "Al-Kafīl",
-   "verses": [
-    {
-     "surah": 16,
-     "ayah": 91,
-     "tafsir": "والتزموا الوفاء بكل عهد أوجبتموه على أنفسكم بينكم وبين الله -تعالى-، أو بينكم وبين الناس فيما لا يخالف كتاب الله وسنة نبيه، ولا ترجعوا في الأيمان بعد أن أكَّدْتموها، وقد جعلتم الله عليكم كفيلاً وضامناً حين عاهدتموه. إن الله يعلم ما تفعلونه، وسيجزيكم عليه.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "الكَفِيْل: هو القائِمُ بأُمُورِ الخَلائِق، المُتَكَفِّلُ بأقواتِهِم وأرزاقِهِم.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176934",
-   "photo": "waqar_name_15",
-   "tint": "#12161a",
-   "veil": 0.43,
-   "photoSource": "pexels:12039771",
-   "photoFrom": "الحافظ",
-   "siteOrder": 51
-  },
-  {
-   "id": 103,
-   "name": "الكافي",
-   "nameFull": "الكَافِي",
-   "latin": "Al-Kāfi",
-   "verses": [
-    {
-     "surah": 39,
-     "ayah": 36,
-     "tafsir": "أليس الله بكافٍ عبده محمداً وعيد المشركين وكيدهم من أن ينالوه بسوء؟ بلى إنه سيكفيه في أمر دينه ودنياه، ويدفع عنه مَن أراده بسوء، ويخوِّفونك -أيها الرسول- بآلهتهم التي زعموا أنها ستؤذيك. ومن يخذله الله فيضله عن طريق الحق، فما له مِن هاد يهديه إليه.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "الكَافِي: هو الذي يَكفي عبادَه جميعَ ما يَحتاجون إليه، والذي يُكتَفَى بِمعونتِهِ عن غيرِهِ، ويُستغنى به عمَّن سِواه.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176992",
-   "relatedVerses": [
-    {
-     "surah": 2,
-     "ayah": 137
-    }
-   ],
-   "photo": "waqar_name_18",
-   "tint": "#1a1911",
-   "veil": 0.26,
-   "photoSource": "pexels:35209939",
-   "photoFrom": "الحفي",
-   "siteOrder": 52
-  },
-  {
-   "id": 104,
-   "name": "الهادي",
-   "nameFull": "الهَادِي",
-   "latin": "Al-Hādi",
-   "verses": [
-    {
-     "surah": 25,
-     "ayah": 31,
-     "tafsir": "وكما جعلنا لك -أيها الرسول- أعداء من مجرمي قومك، جعلنا لكل نبيٍّ من الأنبياء عدوّاً من مجرمي قومه، فاصبر كما صبروا. وكفى بربك هادياً ومرشداً ومعيناً يعينك على أعدائك. وفي هذا تسلية لنبيه محمد ﷺ.",
-     "from": "TerminologyEnc.com"
-    },
-    {
-     "surah": 22,
-     "ayah": 54,
-     "tafsir": "وليعلم أهل العلم الذين يفرقون بعلمهم بين الحق والباطل أن القرآن الكريم هو الحق النازل من عند الله عليك أيها الرسول، لا شبهة فيه، ولا سبيل للشيطان إليه، فيزداد به إيمانهم، وتخضع له قلوبهم. وإن الله لهادي الذين آمنوا به وبرسوله إلى طريق الحق الواضح، وهو الإسلام ينقذهم به من الضلال.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "الهَادِي: الذي يُرْشِدُ عبادَهُ إلى جَميعِ المَنافِع وإلى دَفْعِ المَضَارّ، ويُوفِّقُ مَن شاء منهم إلى الهُدى.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176768",
-   "photo": "waqar_name_40",
-   "tint": "#161516",
-   "veil": 0.26,
-   "photoSource": "pexels:33655823",
-   "photoFrom": "العالم",
-   "siteOrder": 57
-  },
-  {
-   "id": 105,
-   "name": "الديان",
-   "nameFull": "الدَّيَّان",
-   "latin": "Ad-Dayyān",
-   "verses": [],
-   "meaning": "الدَّيَّان: الذي يُجازي العبادَ بِحَسَبِ أعمالِهِم، ويُحاسِبُهُم عليها.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/176996",
-   "relatedVerses": [
-    {
-     "surah": 1,
-     "ayah": 4
-    }
-   ],
-   "hadith": "عن جابر بن عبد الله رضي الله عنهما ، قال: بلغني حديثٌ عن رجل سمعه من رسول الله صلى الله عليه وسلم فاشتريتُ بعيرًا، ثم شَدَدْتُ عليه رَحْلي، فَسِرْتُ إليه شهرا، حتَى قَدِمتُ عليه الشَّام فإذا عبد الله بن أُنيس، فقُلت للبوَّاب: قل له: جابر على الباب، فقال: ابن عبد الله؟ قلت: نعم، فخرج يَطَأُ ثوبه فَاعْتَنَقَنِي، وَاعْتَنَقْتُهُ، فقلت: حَدِيثًا بَلَغَنِي عَنْكَ أَنَّكَ سمعتَه من رسول الله صلى الله عليه وسلم في القِصَاص، فخشيتُ أن تموت، أو أموت قبل أنْ أسْمَعَه، قال: سمعتُ رسول الله صلى الله عليه وسلم يقول: «يُحْشَرُ الناسُ يوم القيامة -أو قال: العباد- عُراةً غُرْلًا بُهْمًا» قال: قلنا: وما بُهْمًا؟ قال: «ليس معهم شيء، ثم يناديهم بصوت يَسْمَعُه مَن بَعُدَ كما يسمعه مَن قَرُبَ: أنَا الملك، أنا الدَيَّان، ولا ينبغي لأحد من أهل النار، أن يدخل النارَ، وله عِنْد أحد من أهل الجنة حقٌّ، حتى أَقُصَّه منه، ولا ينبغي لأحد مِنْ أهل الجنَّة أَن يَدْخُل الجنَّةَ، وِلَأحَد مِن أهْل النَّار عِنْدَه حقٌّ، حتى أقصَّه منه، حتَّى اللَّطْمَة» قال: قلنا: كيف، وإِنَّا إِنَّما نَأْتِي اللهَ عزَّ وجّلَّ عُراةً غُرْلًا بُهْمًا؟ قال: «بِالحَسَنَات والسيِّئَات».",
-   "hadithSource": "رواه أحمد\nتنبيه:\nروى البخاري تعليقًا جملة من هذا الحديث، فقال: ويذكر عن جابر، عن عبد الله بن أنيس قال: سمعت النبي -صلى الله عليه وسلم- يقول: «يحشر الله العباد، فيناديهم بصوت يسمعه من بعد كما يسمعه من قرب: أنا الملك، أنا الديان»\nالدرجة: حسن\nالمصدر: HadeethEnc.com",
-   "hadithGrade": "حسن",
-   "hadithAttribution": "رواه أحمد\nتنبيه:\nروى البخاري تعليقًا جملة من هذا الحديث، فقال: ويذكر عن جابر، عن عبد الله بن أنيس قال: سمعت النبي -صلى الله عليه وسلم- يقول: «يحشر الله العباد، فيناديهم بصوت يسمعه من بعد كما يسمعه من قرب: أنا الملك، أنا الديان»",
-   "hadithId": 8319,
-   "hadithUrl": "https://hadeethenc.com/ar/browse/hadith/8319",
-   "photo": "waqar_name_71",
-   "tint": "#131418",
-   "veil": 0.26,
-   "photoSource": "pexels:18780512",
-   "photoFrom": "المليك",
-   "siteOrder": 87
-  },
-  {
-   "id": 106,
-   "name": "الرافع",
-   "nameFull": "الرَّافِع",
-   "latin": "Ar-Rāfi‘",
-   "verses": [
-    {
-     "surah": 3,
-     "ayah": 55,
-     "tafsir": "ومكر الله بهم حين قال الله لعيسى: إني قابضك من الأرض مِن غير أن ينالك سوء، ورافعُك إليَّ ببدنك وروحك، ومخلِّصُك من الذين كفروا بك، وجاعل الذين اتبعوك -أي: على دينك وما جئت به عن الله من الدين والبشارة بمحمد ﷺ وآمَنوا بمحمد ﷺ، بعد بعثته، والتزموا شريعته- ظاهرين على الذين جحدوا نبوتك إلى يوم القيامة، ثم إليَّ مصيركم جميعاً يوم الحساب، فأفصِل بينكم فيما كنتم فيه تختلفون من أمر عيسى عليه السلام.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "الرَّافِع: هو الذي يَرفَع من يشاء كما يشاء، كرفع أوليائه في الدنيا والآخِرة.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/177161",
-   "relatedVerses": [
-    {
-     "surah": 58,
-     "ayah": 11
-    }
-   ],
-   "photo": "waqar_name_93",
-   "tint": "#1b1510",
-   "veil": 0.26,
-   "photoSource": "pexels:40268620",
-   "photoFrom": "الباسط",
-   "siteOrder": 96
-  },
-  {
-   "id": 107,
-   "name": "ذو الجلال والإكرام",
-   "nameFull": "ذُو الجَلالِ والإِكْرامِ",
-   "latin": "Dhul-Jalāl wa al-Ikrām",
-   "verses": [
-    {
-     "surah": 55,
-     "ayah": 78,
-     "tafsir": "تكاثرت بركة اسم ربك وكثر خيره، ذي الجلال الباهر، والمجد الكامل، والإكرام لأوليائه.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "ذُو الجَلالِ والإِكْرام: ذو العظمة والكبرياء والرحمة والجود، المُستَحِقُّ للتَّعْظِيمِ والحَمْد.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/177166",
-   "photo": "waqar_name_46",
-   "tint": "#171614",
-   "veil": 0.53,
-   "photoSource": "pexels:8697769",
-   "photoFrom": "الغفار",
-   "siteOrder": 97
-  },
-  {
-   "id": 108,
-   "name": "أحسن الخالقين",
-   "nameFull": "أحسن الخالقين",
-   "latin": "Ahsan al-Khāliqīn",
-   "verses": [
-    {
-     "surah": 23,
-     "ayah": 14,
-     "tafsir": "ثم خلقنا النطفة علقة أي: دماً أحمر، فخلقنا العلقة بعد أربعين يوماً مضغة أي: قطعة لحم قَدْر ما يُمْضغ، فخلقنا المضغة اللينة عظاماً، فكسونا العظام لحماً، ثم أنشأناه خلقاً آخر بنفخ الروح فيه، فتبارك الله، الذي أحسن كل شيء خلقه.",
-     "from": "TerminologyEnc.com"
-    }
-   ],
-   "meaning": "أحسن المقدّرين وأتقن الصانعين والمصورين الذي لا أحد يخلق كخلقه.",
-   "meaningSource": "TerminologyEnc.com",
-   "source": "TerminologyEnc.com",
-   "url": "https://terminologyenc.com/ar/browse/term/8786",
-   "photo": "waqar_name_28",
-   "tint": "#0e131d",
-   "veil": 0.26,
-   "photoSource": "pexels:35633687",
-   "photoFrom": "الخلاق",
-   "siteOrder": 98
+   "photoSource": "pexels:37895961"
   }
  ]
 }

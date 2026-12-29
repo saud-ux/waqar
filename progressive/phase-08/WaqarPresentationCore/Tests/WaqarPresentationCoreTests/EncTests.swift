@@ -179,9 +179,11 @@ final class EncTests: XCTestCase {
     }
 
     func testADhikrsMeaningAlwaysHasItsSource() throws {
-        let file = try WaqarDhikrMeanings(data: Data(#"{"language":"tr","dir":"ltr","books":[{"id":12,"title":"Hisn","version":"2","source":"IslamHouse.com","url":"https://islamhouse.com/1"}],"items":{"A":{"text":"dua","book":0},"B":{"quran":"1:1-2"},"C":{"text":"x","book":3},"D":{"text":" "},"E":7,"F":{"quran":"1:1-3"}}}"#.utf8))
-        XCTAssertEqual(file.count, 3)
-        XCTAssertEqual(file.shown("A", quran: nil), .init(text: "dua", credit: "Hisn · Source: IslamHouse.com", isRightToLeft: false, link: URL(string: "https://islamhouse.com/1")))
+        let file = try WaqarDhikrMeanings(data: Data(#"{"language":"tr","dir":"ltr","books":[{"id":12,"title":"Hisn","version":"2","source":"IslamHouse.com","url":"https://islamhouse.com/1"}],"items":{"A":{"text":"dua","book":0},"MORNING_H1":{"text":"am","book":0,"notes":["pm"]},"EVENING_H1":{"text":"am","book":0,"notes":["pm"]},"B":{"quran":"1:1-2"},"C":{"text":"x","book":3},"D":{"text":" "},"E":7,"F":{"quran":"1:1-3"}}}"#.utf8))
+        XCTAssertEqual(file.count, 5)
+        XCTAssertEqual(file.shown("MORNING_H1", quran: nil)?.text, "am")
+        XCTAssertEqual(file.shown("EVENING_H1", quran: nil)?.text, "am\npm")
+        XCTAssertEqual(file.shown("A", quran: nil), .init(text: "dua", credit: "Hisn · v2 · Source: IslamHouse.com", isRightToLeft: false, link: URL(string: "https://islamhouse.com/1")))
         XCTAssertNil(file.shown("B", quran: nil))
         let quran = try meanings(#"[[["one"],["two"]]]"#)
         XCTAssertEqual(file.shown("B", quran: quran)?.text, "one two")
@@ -193,11 +195,14 @@ final class EncTests: XCTestCase {
     }
 
     func testTheNamesInALanguage() throws {
-        let json = Data(#"{"language":"tr","dir":"ltr","source":"TerminologyEnc.com","url":"https://terminologyenc.com/tr","version":"1","items":{"1":{"name":"Allah","meaning":"m"},"2":{"meaning":""}}}"#.utf8)
+        let json = Data(#"{"language":"tr","dir":"ltr","source":"TerminologyEnc.com","url":"https://terminologyenc.com/tr","version":"1","items":{"1":{"name":"Allah","meaning":"m"},"2":{"meaning":""},"3":{"name":"C","meaning":"m","source":"IslamEnc.com","url":"https://islamenc.com/tr/3","sharedWith":["D"]}}}"#.utf8)
         let names = try WaqarNameMeanings(data: json)
         XCTAssertEqual(names[1]?.meaning, "m")
         XCTAssertNil(names[2])
-        XCTAssertEqual(names.credit, "Source: TerminologyEnc.com")
+        XCTAssertEqual(names.credit(1), "Source: TerminologyEnc.com")
+        XCTAssertEqual(names.credit(3), "Source: IslamEnc.com")
+        XCTAssertEqual(names.link(3)?.host, "islamenc.com")
+        XCTAssertEqual(names[3]?.sharedWith, ["D"])
         XCTAssertEqual(names.link(1)?.host, "terminologyenc.com")
         XCTAssertTrue(WaqarEncKind.names.canRead(json))
     }

@@ -313,11 +313,12 @@ struct WaqarNameScreen: View {
                         Text(verbatim: "English").font(.caption.weight(.semibold)).foregroundStyle(N.soft)
                     }
                     if let said = entry.name, !said.isEmpty { Text(verbatim: said).font(sized(17, relativeTo: .body).weight(.semibold)) }
+                    if let others = entry.sharedWith, !others.isEmpty { shared(others) }
                     Text(verbatim: meaning)
                         .font(sized(15, relativeTo: .subheadline))
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
-                    source(file.credit, file.link(name.id))
+                    source(file.credit(name.id), file.link(name.id))
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -327,6 +328,7 @@ struct WaqarNameScreen: View {
             }
             if let explanation = name.explanation {
                 VStack(alignment: .leading, spacing: 4) {
+                    if !name.meaningSharedWith.isEmpty { shared(name.meaningSharedWith) }
                     Text(verbatim: explanation)
                         .font(sized(17, relativeTo: .body))
                         .lineSpacing(8)
@@ -340,6 +342,14 @@ struct WaqarNameScreen: View {
             }
         }
         .modifier(WaqarNameGlass())
+    }
+
+    /// The source explains several names in one text, which may begin with another of them.
+    private func shared(_ others: [String]) -> some View {
+        Text(tr("الشرح مشترك مع: {}", others.joined(separator: tr("، "))))
+            .font(.footnote)
+            .foregroundStyle(N.soft)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The line that says where a text is from; it opens the source's page.
@@ -593,6 +603,7 @@ struct WaqarAllNamesScreen: View {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                             ForEach(found) { entry in cell(entry, isToday: entry.id == today.id) }
                         }
+                        if let book = names.listSource { listSource(book) }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, geo.safeAreaInsets.top + 4)
@@ -612,6 +623,32 @@ struct WaqarAllNamesScreen: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .navigationDestination(item: $opened) { WaqarNameScreen(names: names, only: $0).waqarPage(.names) }
+    }
+
+    /// «مصدر الأسماء»: the book the list is from, at its end.
+    private func listSource(_ book: WaqarNamesOfAllah.ListSource) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(tr("مصدر الأسماء"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(N.sand)
+                .accessibilityAddTraits(.isHeader)
+            Group {
+                if let link = book.link {
+                    Link(destination: link) { Text(verbatim: book.line).underline() }
+                } else {
+                    Text(verbatim: book.line)
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(N.soft)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .arabicContent()
+        }
+        .modifier(WaqarNameGlass())
+        .padding(.top, 8)
+        .accessibilityIdentifier("names.listSource")
     }
 
     private var search: some View {

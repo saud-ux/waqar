@@ -10,8 +10,8 @@ public struct WaqarDhikrMeanings: Sendable {
         public let source: String
         public let url: String
         public var link: URL? { WaqarEncItem.link(url) }
-        /// «<title> · Source: IslamHouse.com».
-        public var credit: String { title + " · Source: " + source }
+        /// «<title> · v2 · Source: IslamHouse.com»; a book may have no version.
+        public var credit: String { title + (version.isEmpty ? "" : " · v" + version) + " · Source: " + source }
 
         private enum Key: String, CodingKey { case id, title, version, source, url }
 
@@ -50,7 +50,8 @@ public struct WaqarDhikrMeanings: Sendable {
     }
 
     public enum Entry: Equatable, Sendable {
-        case text(String, book: Int)
+        /// `evening` is what the book says of the words said in the evening.
+        case text(String, book: Int, evening: String)
         case quran([Passage])
     }
 
@@ -66,6 +67,7 @@ public struct WaqarDhikrMeanings: Sendable {
         let text: String?
         let book: Int?
         let quran: String?
+        let notes: [String]?
     }
 
     private struct Lenient: Decodable {
@@ -91,7 +93,7 @@ public struct WaqarDhikrMeanings: Sendable {
             guard let item = lenient.item else { continue }
             if let text = item.text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 let book = item.book ?? 0
-                if file.books.indices.contains(book) { items[id] = .text(text, book: book) }
+                if file.books.indices.contains(book) { items[id] = .text(text, book: book, evening: (item.notes ?? []).joined(separator: "\n")) }
             } else if let passages = item.quran.flatMap(Passage.all) {
                 items[id] = .quran(passages)
             }
@@ -110,8 +112,10 @@ public struct WaqarDhikrMeanings: Sendable {
     /// The dhikr's own meaning, or that of its verses in `quran`; nil when there is none, or when a verse has none.
     public func shown(_ id: String, quran: WaqarQuranMeanings?) -> Shown? {
         switch items[id] {
-        case .text(let text, let book)?:
-            return Shown(text: text, credit: books[book].credit, isRightToLeft: isRightToLeft, link: books[book].link)
+        case .text(let text, let book, let evening)?:
+            // The book writes the morning's words; those of the evening are said with the evening's dhikr only.
+            let whole = id.hasPrefix("EVENING_") && !evening.isEmpty ? text + "\n" + evening : text
+            return Shown(text: whole, credit: books[book].credit, isRightToLeft: isRightToLeft, link: books[book].link)
         case .quran(let passages)?:
             guard let quran else { return nil }
             var texts: [String] = []
@@ -133,8 +137,11 @@ public struct WaqarNameMeanings: Sendable {
     public struct Entry: Decodable, Equatable, Sendable {
         public let name: String?
         public let meaning: String?
-        /// The name's own page, when the file has it.
+        /// The name's own source and page, when they are not the file's.
+        public let source: String?
         public let url: String?
+        /// The other names explained in the same text.
+        public let sharedWith: [String]?
     }
 
     public let language: String
@@ -146,7 +153,7 @@ public struct WaqarNameMeanings: Sendable {
 
     public var count: Int { items.count }
     public subscript(id: Int) -> Entry? { items[String(id)] }
-    public var credit: String { "Source: " + source }
+    public func credit(_ id: Int) -> String { "Source: " + (items[String(id)]?.source ?? source) }
     public func link(_ id: Int) -> URL? { WaqarEncItem.link(items[String(id)]?.url ?? "") ?? WaqarEncItem.link(url) }
 
     private struct File: Decodable {

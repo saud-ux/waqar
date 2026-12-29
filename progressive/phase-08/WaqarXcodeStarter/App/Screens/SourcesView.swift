@@ -212,7 +212,10 @@ enum WaqarSource: String, CaseIterable, Identifiable {
         case .adhkarMeanings:
             return (WaqarOwnLanguageTexts.shared.adhkar?.books ?? []).map { Work(id: $0.id, line: $0.credit, url: $0.link) }
         case .names:
-            return store.installed.items(.names).map { Work(id: $0.id, line: "\($0.native) · \($0.version) · Source: \($0.source)", url: $0.link) }
+            let book = WaqarNames.shared.list?.listSource.map {
+                Work(id: "list", line: tr("مصدر الأسماء") + ": " + $0.line, url: $0.link, isRightToLeft: true)
+            }
+            return (book.map { [$0] } ?? []) + store.installed.items(.names).map { Work(id: $0.id, line: "\($0.native) · \($0.version) · Source: \($0.source)", url: $0.link) }
         default:
             return []
         }

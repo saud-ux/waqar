@@ -2,8 +2,8 @@ import Foundation
 import WaqarWords
 
 /// «أسماء الله الحسنى» (D266): the file `waqar_names.json`, the same one Android reads. One name a day, in the
-/// file's order, around and around. D282: the list, the names and their explanations are TerminologyEnc.com's as published,
-/// which the owner takes as its review (`reviewed`); a list that is not reviewed shows only in builds that are not from
+/// file's order, around and around. D282: the list says the book it is from (`listSource`), and each text where it was
+/// published, which the owner takes as its review (`reviewed`); a list that is not reviewed shows only in builds that are not from
 /// the App Store.
 public struct WaqarNamesOfAllah: Decodable, Sendable {
     /// A verse with the name in it. Only its place is stored: the words come from the official mushaf.
@@ -47,6 +47,8 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
         public let explanation: String?
         public let source: String?
         public let url: String?
+        /// The other names the source explains together with this one, in the same text.
+        public let meaningSharedWith: [String]
         public var link: URL? { WaqarEncItem.link(url ?? "") }
         public var hadithLink: URL? { WaqarEncItem.link(hadithUrl ?? "") }
         /// The grade, unless the lines of `hadithSource` say it already.
@@ -60,7 +62,7 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
 
         private enum Key: String, CodingKey {
             case id, name, nameFull, latin, verses, meaning, meaningSurah, meaningAyah, meaningSource, photo, image, tint, veil, hadith, hadithSource, hadithGrade, hadithUrl,
-                 source, url, hidden
+                 source, url, meaningSharedWith, hidden
         }
 
         /// Everything but the id and the name may be missing in a list from the panel.
@@ -79,6 +81,7 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
                 .filter { (1...114).contains($0.surah) && (1...286).contains($0.ayah) }
             source = try text(.source)
             url = try text(.url)
+            meaningSharedWith = (try? fields.decodeIfPresent([String].self, forKey: .meaningSharedWith)) ?? []
             let written = try text(.meaning)
             meaning = source == nil ? written : nil
             explanation = source == nil ? nil : written
@@ -131,6 +134,22 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
     /// The tafsir's credit in the words of the permission (D282); another tafsir's name stays as the file has it.
     public var tafsirCredit: String { tafsirName == "التفسير الميسر" ? WaqarTafsirKey.moyassarCredit : tafsirName }
 
+    /// The book the list itself is from.
+    public struct ListSource: Decodable, Equatable, Sendable {
+        public let title: String
+        public let author: String?
+        public let publisher: String?
+        public let edition: String?
+        public let pages: String?
+        public let url: String?
+        public var link: URL? { WaqarEncItem.link(url ?? "") }
+        /// «القواعد المثلى… · محمد بن صالح العثيمين · الجامعة الإسلامية… · الطبعة الثالثة… · ص 15-16»
+        public var line: String {
+            ([title, author, publisher, edition].compactMap { $0 } + (pages.map { ["ص " + $0] } ?? [])).filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+    }
+
+    public let listSource: ListSource?
     public let reviewed: Bool
     public let tafsirName: String
     public let firstDay: String
@@ -141,10 +160,11 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
 
     public static let maxBytes = 2 * 1024 * 1024
 
-    private enum Key: String, CodingKey { case reviewed, tafsirName, firstDay, firstName, names, title }
+    private enum Key: String, CodingKey { case reviewed, listSource, tafsirName, firstDay, firstName, names, title }
 
     public init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: Key.self)
+        listSource = (try? fields.decodeIfPresent(ListSource.self, forKey: .listSource)) ?? nil
         reviewed = try fields.decode(Bool.self, forKey: .reviewed)
         tafsirName = try fields.decode(String.self, forKey: .tafsirName)
         firstDay = try fields.decode(String.self, forKey: .firstDay)
