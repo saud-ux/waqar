@@ -145,7 +145,7 @@ struct LockAdhkarCircleWidget: Widget {
         StaticConfiguration(kind: WaqarLockAdhkarKind.circle.rawValue, provider: WaqarLockAdhkarProvider()) { entry in
             LockAdhkarWidgetView(entry: entry, kind: .circle)
         }
-        .configurationDisplayName(tr("الأذكار — دائرة"))
+        .configurationDisplayName(tr("الأذكار: دائرة"))
         .description(tr("تتبدّل مع وقت الذكر: الصباح، بعد الصلاة، المساء، النوم. اضغط لتفتحها."))
         .supportedFamilies([.accessoryCircular])
     }
@@ -156,7 +156,7 @@ struct LockAdhkarCardWidget: Widget {
         StaticConfiguration(kind: WaqarLockAdhkarKind.card.rawValue, provider: WaqarLockAdhkarProvider()) { entry in
             LockAdhkarWidgetView(entry: entry, kind: .card)
         }
-        .configurationDisplayName(tr("الأذكار — أول ذكر"))
+        .configurationDisplayName(tr("الأذكار: أول ذكر"))
         .description(tr("عنوان أذكار الوقت وبداية أول ذكر فيها. اضغط لتكملها."))
         .supportedFamilies([.accessoryRectangular])
     }

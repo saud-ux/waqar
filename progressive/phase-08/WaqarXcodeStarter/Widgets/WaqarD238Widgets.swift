@@ -437,7 +437,7 @@ struct AdhkarCounterWidget: Widget {
         StaticConfiguration(kind: WaqarD238Kind.adhkarCounter, provider: WaqarAdhkarCounterProvider()) { entry in
             AdhkarCounterView(entry: entry).waqarWidgetLook()
         }
-        .configurationDisplayName(tr("ذكر ذكر"))
+        .configurationDisplayName(tr("عدّاد الأذكار"))
         .description(tr("أذكار الصباح أو المساء بحسب الوقت، تعدّها من الويدجت نفسه."))
         .supportedFamilies([.systemMedium, .systemLarge])
     }

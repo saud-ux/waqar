@@ -304,10 +304,10 @@ class StyledWidgetsTest : Shots() {
     @Test fun theHubListsEveryWidgetAndOpensItsEditor() {
         shot("widgets-hub") { WidgetsScreen() }
         compose.onNodeWithText("الصلاة القادمة على شاشة القفل").assertExists()
-        compose.onNodeWithText("مواقيت الصلاة").performScrollTo().performClick()
+        compose.onNodeWithText("المواقيت: شريط").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(Screen.WidgetEditor("times"), router.stack(WaqarTab.HOME).last())
-        compose.onNodeWithText("عدّاد الأذكار — متوسط").performScrollTo()
+        compose.onNodeWithText("عدّاد الأذكار: متوسط").performScrollTo()
         again("widgets-hub-bottom")
     }
 
