@@ -46,7 +46,6 @@ struct WaqarTajweedButton: View {
         }
         .buttonStyle(WaqarTajweedPress())
         .accessibilityLabel(tr("ألوان التجويد"))
-        .accessibilityValue(progress != nil ? tr("جارٍ التحميل…") : "")
         .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : [.isToggle])
     }
 
