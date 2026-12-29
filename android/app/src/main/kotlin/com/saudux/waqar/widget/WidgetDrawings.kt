@@ -116,8 +116,12 @@ internal class WidgetDrawing(
         part("cd") { p.live(at, now, box, size, color, align = align); box }
     }
 
-    /** The colour the person chose for a plain ground. */
-    private val ground: Int? = look?.style?.takeIf { it.bg == "solid" }?.let { rgb(it.solid.removePrefix("#").toInt(16)) }
+    /** D287: «سماء الوقت» behind WAQAR's own drawing: the coming prayer's sky, with the drawing's dark colours on it. */
+    private val skied = look?.style?.bg == "sky"
+    /** The colour the person chose for a plain ground; on a sky, its middle colour, for what is cut out of the ground. */
+    private val ground: Int? = if (skied) skyOf(snapshot?.next(now)?.prayer).colors.let { it[it.size / 2] }
+        else look?.style?.takeIf { it.bg == "solid" }?.let { rgb(it.solid.removePrefix("#").toInt(16)) }
+    private fun plain(color: Int) = if (skied) p.prayerSky(next?.prayer, dark = false) else p.canvas.drawRect(p.all, p.fill(color))
     /** On a dark colour of the person's, what the dark look draws in charcoal is a light veil instead. */
     private val veiled = ground != null && dark
     private fun veil(alpha: Float, own: Int) = if (veiled) rgb(0xFFFFFF, alpha) else own
@@ -242,7 +246,7 @@ internal class WidgetDrawing(
         val forest = if (dark) rgb(0xCFE3CF) else Ink.forest
         val ink = if (dark) rgb(0xF2EEE3) else Ink.ink
         val muted = if (dark) rgb(0xA9BBA9) else Ink.muted
-        p.canvas.drawRect(p.all, p.fill(ground ?: if (dark) rgb(0x1E3528) else Ink.ivory))
+        plain(ground ?: if (dark) rgb(0x1E3528) else Ink.ivory)
         p.ribbon(EDGE, 0f, 15f, 44f)
         // The header stays clear of the ribbon.
         val title = part("title", RectF(right, EDGE, right, EDGE)) { p.line(tr("وقفت عند"), left + 22, right, EDGE, 10.5f, muted, bold = true) }
@@ -416,11 +420,11 @@ internal class WidgetDrawing(
     private fun khatma() {
         val paper = ground ?: rgb(if (dark) 0x1C1A17 else 0xFFF9EE)
         val ink = token(PanelColors.INK, if (dark) 0xEEE8DF else 0x25372B, dark)
-        val muted = rgb(if (dark) 0xABA294 else 0x766E63)
+        val muted = if (veiled) rgb(0xF4EFE4, 0.8f) else rgb(if (dark) 0xABA294 else 0x766E63)
         val done = if (dark) rgb(0x9FC2A3) else token(PanelColors.ACCENT, 0x254D32, false)
         val track = veil(0.18f, rgb(if (dark) 0x35302A else 0xE8DEC9))
         val gold = rgb(if (dark) 0xD9B56E else 0xCEAA62)
-        p.canvas.drawRect(p.all, p.fill(paper))
+        plain(paper)
         val l = 14f
         val r = p.w - 14
         val title = part("title", RectF(r, 13f, r, 13f)) { p.line(tr("الختمة"), l, r, 13f, 11.5f, muted, bold = true) }
@@ -464,7 +468,7 @@ internal class WidgetDrawing(
     private val inset = if (wide) 24f else 21f
 
     private fun approvedPrayer() {
-        p.canvas.drawRect(p.all, p.fill(ground ?: rgb(if (dark) 0x294936 else 0xFBFAF5)))
+        plain(ground ?: rgb(if (dark) 0x294936 else 0xFBFAF5))
         p.canvas.drawPath(archPath(RectF(p.w - 86, p.h - 73, p.w - 2, p.h + 32), 28f, 19f), p.line(if (dark) rgb(0xFFFFFF, 0.08f) else rgb(0x5C755E, 0.10f), 1f))
         val entered = if (today != null) snapshot?.entered(now) else null
         val l = inset
@@ -575,7 +579,7 @@ internal class WidgetDrawing(
 
     /** D161, D168: each time is a tile in its own sky. */
     private fun prayerTimes() {
-        ground?.let { p.canvas.drawRect(p.all, p.fill(it)) } ?: p.paperOrNight(next?.prayer, dark)
+        ground?.let { plain(it) } ?: p.paperOrNight(next?.prayer, dark)
         val muted = if (dark) rgb(Ink.CREAM, 0.72f) else Ink.muted
         part("title") { p.line(tr("مواقيت الصلاة"), left, right, EDGE, 11f, muted, bold = true) }
         cityLabel(10.5f, muted)
@@ -633,7 +637,7 @@ internal class WidgetDrawing(
 
     /** D162, D169: the Quran bookmark and the adhkar of the moment, each opening its own place. */
     private fun dailyWird() {
-        ground?.let { p.canvas.drawRect(p.all, p.fill(it)) } ?: p.paperOrNight(next?.prayer, dark)
+        ground?.let { plain(it) } ?: p.paperOrNight(next?.prayer, dark)
         val muted = if (dark) rgb(Ink.CREAM, 0.72f) else Ink.muted
         part("title") { p.line(tr("ورد اليوم"), left, right, EDGE, 10.5f, muted, bold = true) }
         val share = part("pct") { p.line(tr("الختمة {}", khatmaPercent), left, right - 70, EDGE, 10.5f, muted, bold = true, align = Align.LEFT) }
@@ -748,14 +752,15 @@ internal class WidgetDrawing(
 
     private val paper = ground ?: rgb(if (dark) 0x1C1A17 else 0xFFF9EE)
     private val paperInk = rgb(if (dark) 0xEEE8DF else 0x25372B)
-    private val paperMuted = rgb(if (dark) 0xABA294 else 0x766E63)
+    // The charcoal look's muted brown is lost on a colour (D287).
+    private val paperMuted = if (veiled) rgb(0xF4EFE4, 0.8f) else rgb(if (dark) 0xABA294 else 0x766E63)
     private val paperTrack = veil(0.18f, rgb(if (dark) 0x35302A else 0xE8DEC9))
     private val paperGold = rgb(if (dark) 0xE3C27E else 0xCEAA62)
     private val paperKey = veil(0.13f, rgb(if (dark) 0x2C2823 else 0xF1E6CF))
 
     /** «28»: the six times of the day as a list; the coming one is larger, on forest, with its countdown. */
     private fun prayerList() {
-        p.canvas.drawRect(p.all, p.fill(paper))
+        plain(paper)
         val l = 14f
         val r = p.w - 14
         val date = now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate()
@@ -782,7 +787,7 @@ internal class WidgetDrawing(
             val text = if (coming) rgb(0xFFF9EE) else paperInk
             if (coming) p.canvas.drawRoundRect(box, 15f, 15f, p.fill(veil(0.16f, rgb(0x254D32))))
             val icon = if (coming) 24f else 20f
-            if (on("icons")) p.icon(skyOf(prayer ?: Prayer.MAGHRIB).icon, box.right - 12 - icon / 2, box.centerY(), icon, if (coming) Ink.skyGold else Ink.gold)
+            if (on("icons")) p.icon(skyOf(prayer ?: Prayer.MAGHRIB).icon, box.right - 12 - icon / 2, box.centerY(), icon, if (coming || veiled) Ink.skyGold else Ink.gold)
             val size = if (coming) 21f else 18f
             val shown = p.line(name, box.left + 100, box.right - 12 - icon - 11, box.centerY() - size * 0.62f, size, text, bold = coming)
             val time = clock(at) ?: "—"
@@ -821,7 +826,7 @@ internal class WidgetDrawing(
     /** The Hijri day and the city on the card, then the coming prayer; null with «المواقيت غير محدّثة» when there is none. */
     private fun lookHead(): PrayerMoment? {
         val c = colors
-        p.canvas.drawRect(p.all, p.fill(ground ?: c.card))
+        plain(ground ?: c.card)
         val date = now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate()
         val hijri = HijriDay(date)
         val title = tr("{} {} {}", hijri.weekday, hijri.day, hijri.monthName)
@@ -903,7 +908,7 @@ internal class WidgetDrawing(
 
     /** «29» and «32» (D238): five adhkar of the morning or the evening, counted on the widget itself. */
     private fun adhkarCount(large: Boolean) {
-        p.canvas.drawRect(p.all, p.fill(paper))
+        plain(paper)
         val (timed, period) = WidgetAdhkarCount.section(now, snapshot)
         val list = snapshot?.widgetAdhkar?.get(timed)
         val l = if (large) 16f else 14f
@@ -1007,7 +1012,7 @@ internal class WidgetDrawing(
 
     /** «34» (D238): what plays, its progress, five reciters to change to and three favourite surahs. */
     private fun listening() {
-        p.canvas.drawRect(p.all, p.fill(paper))
+        plain(paper)
         val l = 14f
         val r = p.w - 14
         val rec = extras.listening ?: WidgetListening.EMPTY
@@ -1062,7 +1067,7 @@ internal class WidgetDrawing(
 
     /** «36» (D238): the reciter in a ring of the surah's progress, with its play button. */
     private fun listeningSmall() {
-        p.canvas.drawRect(p.all, p.fill(paper))
+        plain(paper)
         val rec = extras.listening ?: WidgetListening.EMPTY
         val x = p.w / 2
         val y = 11f + 48

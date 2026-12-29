@@ -26,7 +26,11 @@ struct WaqarOwnTweak {
 
     /// On a colour of the person's the words are the light or the dark look's, whichever reads.
     var scheme: ColorScheme? {
-        style.bg == .solid ? (WaqarWidgetStyle.luminance(style.solid) > 0.55 ? .light : .dark) : nil
+        switch style.bg {
+        case .solid: return WaqarWidgetStyle.luminance(style.solid) > 0.55 ? .light : .dark
+        case .sky: return .dark
+        case .waqar, .clear, .tint, .glass: return nil
+        }
     }
 
     /// On a dark colour, what the dark look draws in charcoal is a light veil instead.
@@ -132,13 +136,20 @@ extension View {
 /// The widget's own ground, or the colour the person chose, with their edge.
 struct WaqarOwnGround<Ground: View>: View {
     let own: WaqarOwnTweak?
+    /// D287: the day's times, for «سماء الوقت».
+    let facts: WaqarWidgetFacts
     @ViewBuilder var ground: Ground
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         if let own {
             ZStack {
-                if own.style.bg == .solid { waqarStyledHex(own.style.solid) } else { ground }
+                switch own.style.bg {
+                case .solid: waqarStyledHex(own.style.solid)
+                // The coming prayer's sky, the same by day and by night.
+                case .sky: NextPrayerSkyBackground(facts: facts).environment(\.colorScheme, .light)
+                case .waqar, .clear, .tint, .glass: ground
+                }
                 if own.style.drawsBorder {
                     ContainerRelativeShape().strokeBorder(edge(own), lineWidth: CGFloat(own.style.bw))
                 }

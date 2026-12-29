@@ -89,6 +89,7 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrubbing = false
+    @GestureState private var touching = false
     private typealias T = WaqarWidgetsPalette
 
     var body: some View {
@@ -139,6 +140,7 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
             }
             .contentShape(Rectangle())
             .simultaneousGesture(scrub(width: width, inset: inset, shown: shown))
+            .onChange(of: touching) { _, now in if !now { finish() } }
         }
         .frame(height: height)
         .environment(\.layoutDirection, .leftToRight)
@@ -146,7 +148,8 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
     }
 
     private func scrub(width: CGFloat, inset: CGFloat, shown: [ID]) -> some Gesture {
-        DragGesture(minimumDistance: 6)
+        DragGesture(minimumDistance: 8)
+            .updating($touching) { _, state, _ in state = true }
             .onChanged { value in
                 guard enabled else { return }
                 if !scrubbing {
@@ -161,12 +164,13 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
                     onSelect(option, true)
                 }
             }
-            .onEnded { _ in
-                if scrubbing {
-                    scrubbing = false
-                    onScrubEnd()
-                }
-            }
+            .onEnded { _ in finish() }
+    }
+
+    private func finish() {
+        guard scrubbing else { return }
+        scrubbing = false
+        onScrubEnd()
     }
 }
 
@@ -270,6 +274,7 @@ struct WaqarEditorSlider: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragging = false
+    @GestureState private var touching = false
     private typealias T = WaqarWidgetsPalette
 
     private func fraction(_ v: Int) -> Double {
@@ -328,7 +333,14 @@ struct WaqarEditorSlider: View {
             }
             .animation(dragging || reduceMotion ? nil : .easeOut(duration: 0.48), value: value)
             .contentShape(Rectangle())
-            .gesture(drag(width: w))
+            .simultaneousGesture(drag(width: w))
+            .simultaneousGesture(SpatialTapGesture().onEnded { tap in
+                guard enabled, w > 0 else { return }
+                move(to: tap.location.x, w)
+                onEnd()
+            })
+            // The page can take the finger over; the change is then kept as if it had been lifted.
+            .onChange(of: touching) { _, now in if !now { finish() } }
         }
         .frame(height: 56)
         .environment(\.layoutDirection, .leftToRight)
@@ -365,24 +377,36 @@ struct WaqarEditorSlider: View {
         return min(w - 4, max(4, waqarIsRTL ? w - x : x))
     }
 
+    /// Sideways moves the bar; up and down is left to the page (D286).
     private func drag(width w: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
+        DragGesture(minimumDistance: 8)
+            .updating($touching) { _, state, _ in state = true }
             .onChanged { gesture in
                 guard enabled, w > 0 else { return }
-                dragging = true
-                let x = min(w, max(0, gesture.location.x))
-                let p = waqarIsRTL ? (w - x) / w : x / w
-                var next = range.lowerBound + Int((p * Double(range.upperBound - range.lowerBound)).rounded())
-                if abs(xPosition(fraction(standard), w) - xPosition(fraction(next), w)) <= 5 { next = standard }
-                next = min(range.upperBound, max(range.lowerBound, next))
-                guard next != value else { return }
-                if next == standard || next == range.lowerBound || next == range.upperBound { WaqarWidgetsHaptics.tick() }
-                onLive(next)
+                if !dragging {
+                    guard abs(gesture.translation.width) > abs(gesture.translation.height) else { return }
+                    dragging = true
+                }
+                move(to: gesture.location.x, w)
             }
-            .onEnded { _ in
-                dragging = false
-                onEnd()
-            }
+            .onEnded { _ in finish() }
+    }
+
+    private func move(to place: CGFloat, _ w: CGFloat) {
+        let x = min(w, max(0, place))
+        let p = waqarIsRTL ? (w - x) / w : x / w
+        var next = range.lowerBound + Int((p * Double(range.upperBound - range.lowerBound)).rounded())
+        if abs(xPosition(fraction(standard), w) - xPosition(fraction(next), w)) <= 5 { next = standard }
+        next = min(range.upperBound, max(range.lowerBound, next))
+        guard next != value else { return }
+        if next == standard || next == range.lowerBound || next == range.upperBound { WaqarWidgetsHaptics.tick() }
+        onLive(next)
+    }
+
+    private func finish() {
+        guard dragging else { return }
+        dragging = false
+        onEnd()
     }
 }
 

@@ -161,7 +161,7 @@ struct WaqarWidgetView: View {
                     if family.isAccessory {
                         Color.clear
                     } else {
-                        WaqarOwnGround(own: own) { waqarDailyBackground(type, family: family, facts: facts) }
+                        WaqarOwnGround(own: own, facts: facts) { waqarDailyBackground(type, family: family, facts: facts) }
                     }
                 }
                 .waqarWidgetLook(accessory: family.isAccessory)

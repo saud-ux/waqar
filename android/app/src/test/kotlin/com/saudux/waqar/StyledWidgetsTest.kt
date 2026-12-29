@@ -6,6 +6,9 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -473,6 +476,45 @@ class StyledWidgetsTest : Shots() {
         shot("widget-editor-listen-olive", Look.OLIVE) { WidgetEditorScreen("listen") }
         customizeSky()
         compose.onNodeWithText("الألوان").performClick(); again("widget-editor-listen-olive-colours")
+    }
+
+    /** D286 (owner: «ما اقدر انزل زين ... خصوصا بالمحتوى»): a slanting thumb goes down the page, and never changes the tab or a bar. */
+    @Test fun theEditorScrollsToItsEnd() {
+        shot("widget-editor-scroll-start") { WidgetEditorScreen("summary") }
+        customizeSky()
+        val body = compose.onRoot()
+        fun up(times: Int) = repeat(times) {
+            body.performTouchInput {
+                down(androidx.compose.ui.geometry.Offset(width * 0.72f, height * 0.88f))
+                for (i in 1..10) moveBy(androidx.compose.ui.geometry.Offset(-width * 0.03f, -height * 0.035f))
+                up()
+            }
+            compose.waitForIdle()
+        }
+        val before = app.prefs.widgetStyles.value
+        up(4)
+        assertEquals("a bar under the thumb keeps its value", before, app.prefs.widgetStyles.value)
+        compose.onNodeWithText("المحتوى").performScrollTo().performClick()
+        compose.waitForIdle()
+        up(8)
+        compose.onNodeWithText("اضغط المربع ليتوقف، واضغطه مرة أخرى ليعمل.").assertIsDisplayed()
+        assertEquals(before, app.prefs.widgetStyles.value)
+        Thread.sleep(800)
+        again("widget-editor-scroll-end")
+    }
+
+    /** D287 (owner: «لون الويدجت على حسب الصلاة»): WAQAR's own drawing on the coming prayer's sky, another one at each prayer. */
+    @Test fun waqarsOwnDrawingTakesThePrayersSky() {
+        val hours = listOf("fajr" to 3, "dhuhr" to 9, "asr" to 13, "maghrib" to 16, "isha" to 18)
+        for (entry in WidgetCatalog.ALL.filter { it.waqar != null && it.of(it.waqarLook()).shows(WidgetControl.BG, it.waqarLook()) }) {
+            val look = entry.waqarLook().let { it.copy(style = it.style.withBackground("sky").checked()) }
+            assertEquals(entry.id, "sky", look.style.bg)
+            val pictures = hours.map { (name, hour) ->
+                val at = LocalDate.of(2026, 10, 23).atTime(hour, 30).atZone(riyadh).toInstant()
+                draw(entry, look, now = at, scale = 2f).also { save(it.bitmap, "build/shots/widgets/sky-${entry.id}-$name.png") }
+            }
+            for ((a, b) in pictures.zipWithNext()) assertFalse(entry.id, a.bitmap.sameAs(b.bitmap))
+        }
     }
 
     @Test fun theEditorInTheDarkLook() {

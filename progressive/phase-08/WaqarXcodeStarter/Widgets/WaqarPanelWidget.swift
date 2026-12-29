@@ -96,7 +96,7 @@ struct WaqarPanelWidgetView: View {
         .environment(\.layoutDirection, .waqar)
         .environment(\.locale, WaqarArabic.locale)
         .widgetURL(entry.content?.url ?? WaqarDeepLink.tab(.home).url)
-        .waqarWidgetGround { WaqarOwnGround(own: own) { picture.map(pictureBackground) ?? AnyView(p.paper) } }
+        .waqarWidgetGround { WaqarOwnGround(own: own, facts: WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))) { picture.map(pictureBackground) ?? AnyView(p.paper) } }
     }
 
     /// The picture the app kept in the shared container, only for the photo style.

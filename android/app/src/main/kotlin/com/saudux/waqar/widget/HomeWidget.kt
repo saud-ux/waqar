@@ -164,9 +164,9 @@ internal fun drawWidget(
     val name = if (kind == WidgetKind.NAME_DAY) NameOfDay.of(context, snapshot, now) else null
     if (own != null) {
         // The words of WAQAR's drawing follow the ground: its dark colours on a dark one.
-        val night = if (own.style.bg == "solid") WidgetStyle.luminance(own.style.solid) <= 0.55 else dark
+        val night = when (own.style.bg) { "sky" -> true; "solid" -> WidgetStyle.luminance(own.style.solid) <= 0.55; else -> dark }
         val picture = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
-        return WidgetDrawing(kind, snapshot, now, night, wide, painter, extras, picture, olive && own.style.bg != "solid", name, own).draw()
+        return WidgetDrawing(kind, snapshot, now, night, wide, painter, extras, picture, olive && own.style.bg == "waqar", name, own).draw()
     }
     if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null

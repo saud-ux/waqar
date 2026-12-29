@@ -557,6 +557,9 @@ final class WidgetStyleTests: XCTestCase {
         let odd = #"{"times":{"style":{"drawing":"waqar","bg":"glass","size":118},"content":{}},"list":{"style":{"bg":"waqar"},"content":{}}}"#
         let read = WaqarWidgetStyles.decode(Data(odd.utf8))
         XCTAssertEqual(read["times"]?.style.bg, .waqar)
+        // D287: WAQAR's own drawing on the coming prayer's sky.
+        let sky = WaqarWidgetStyles.decode(Data(#"{"times":{"style":{"drawing":"waqar","bg":"sky"},"content":{}}}"#.utf8))
+        XCTAssertEqual(sky["times"]?.style.bg, .sky)
         XCTAssertEqual(read["times"]?.style.size, 104)
         XCTAssertEqual(read["list"]?.style.bg, .sky)
     }

@@ -23,8 +23,6 @@ final class WaqarWidgetEditorModel: ObservableObject {
     @Published var editing = false
     /// A drag or a scrub is going on: the preview follows it without cross-fading, and one step is kept at its end.
     @Published private(set) var isLive = false
-    /// When the last drag or scrub ended (a pane swipe right after one is ignored).
-    private(set) var liveEnded = Date.distantPast
     private var liveStart: WaqarWidgetStyleRecord?
     /// The day the widgets show, read once: reading it again for every picture and every step of a drag held the page still.
     private let day = WaqarWidgetPreviewData.entry(at: Date())
@@ -95,7 +93,6 @@ final class WaqarWidgetEditorModel: ObservableObject {
         guard let start = liveStart else { return }
         liveStart = nil
         isLive = false
-        liveEnded = Date()
         history.changed(from: start, to: record, saved: saved)
         noteMine()
         if record != start { persist() }
@@ -205,26 +202,27 @@ struct WaqarWidgetEditorScreen: View {
     private var ease: Animation? { reduceMotion ? nil : .timingCurve(0.32, 0.72, 0, 1, duration: 0.46) }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                Section {
-                    if model.editing {
-                        VStack(spacing: 0) {
-                            editHeader
-                            tabs
-                                .padding(.horizontal, 12)
-                                .padding(.top, 10)
-                                .padding(.bottom, 4)
-                            panes
-                        }
-                        .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 60)))
-                    } else {
-                        looks.transition(reduceMotion ? .identity : .opacity)
+        // The picture stands above the list, not pinned inside it, and nothing in the list is lazy: a lazy grid in a lazy
+        // stack guesses its height, and the page then jumped back or stopped short while scrolling (D286).
+        VStack(spacing: 0) {
+            header
+            ScrollView {
+                if model.editing {
+                    VStack(spacing: 0) {
+                        editHeader
+                        tabs
+                            .padding(.horizontal, 12)
+                            .padding(.top, 10)
+                            .padding(.bottom, 4)
+                        panes
                     }
-                } header: {
-                    header
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 60)))
+                } else {
+                    looks.transition(reduceMotion ? .identity : .opacity)
                 }
             }
+            // The list and the controls each start at their top.
+            .id(model.editing)
         }
         .background(T.page.ignoresSafeArea())
         .foregroundStyle(T.ink)
@@ -258,7 +256,7 @@ struct WaqarWidgetEditorScreen: View {
         switch card.size {
         case .small: return 1
         case .medium: return 0.92
-        case .large: return 0.6
+        case .large: return 0.48
         }
     }
 
@@ -331,18 +329,18 @@ struct WaqarWidgetEditorScreen: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func select(_ next: Tab, haptic: Bool = false) {
+    private func select(_ next: Tab) {
         guard next != shownTab else { return }
         let all = Tab.allCases
         forward = (all.firstIndex(of: next) ?? 0) > (all.firstIndex(of: tab) ?? 0)
-        if haptic { WaqarWidgetsHaptics.tick() }
         withAnimation(ease) { tab = next }
     }
 
     // MARK: - Panes
 
     private var panes: some View {
-        // Laid out left to right so the swipe's direction is the finger's; the pane inside reads in the app's direction.
+        // Laid out left to right for `entryOffset`; the pane inside reads in the app's direction. A sideways swipe no longer
+        // changes the tab: a thumb going down the page is seldom straight (D286).
         ZStack(alignment: .top) {
             pane(shownTab)
                 .environment(\.layoutDirection, .waqar)
@@ -351,8 +349,6 @@ struct WaqarWidgetEditorScreen: View {
                                         removal: .opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.12))))
         }
         .frame(maxWidth: .infinity, alignment: .top)
-        .contentShape(Rectangle())
-        .simultaneousGesture(swipe)
         .environment(\.layoutDirection, .leftToRight)
     }
 
@@ -360,21 +356,6 @@ struct WaqarWidgetEditorScreen: View {
     private var entryOffset: CGFloat {
         if reduceMotion { return 0 }
         return forward == rtl ? -14 : 14
-    }
-
-    /// SPEC §4: a sideways swipe of more than 45 pt changes the tab once; finger toward the reading end goes on.
-    private var swipe: some Gesture {
-        DragGesture(minimumDistance: 12)
-            .onEnded { value in
-                let dx = value.translation.width, dy = value.translation.height
-                guard !model.isLive, Date().timeIntervalSince(model.liveEnded) > 0.35,
-                      abs(dx) > 45, abs(dx) > abs(dy) else { return }
-                let all = availableTabs
-                let index = all.firstIndex(of: shownTab) ?? 0
-                let next = index + ((dx > 0) == rtl ? 1 : -1)
-                guard all.indices.contains(next) else { return }
-                select(all[next], haptic: true)
-            }
     }
 
     @ViewBuilder private func pane(_ tab: Tab) -> some View {
@@ -517,7 +498,7 @@ struct WaqarWidgetEditorScreen: View {
         if shown.contains(.bg) {
             WaqarEditorCard(title: tr("الخلفية"),
                             note: tr("الشفافية من إعداد الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف».")) {
-                WaqarSlidingSegments(options: model.record.isOwn ? [.waqar, .solid] : WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
+                WaqarSlidingSegments(options: model.record.isOwn ? [.waqar, .sky, .solid] : WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
                                      identifier: { "widgets.editor.bg.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
                                      onScrubEnd: { model.endLive() }) { value, selected in
@@ -673,8 +654,15 @@ struct WaqarWidgetEditorScreen: View {
         WaqarEditorCard(title: tr("ماذا يظهر في «{}»", card.title), small: tr("{} من {} ظاهرة", "\(on)", "\(tiles.count)"),
                         note: tr("اضغط المربع ليختفي، واضغطه مرة أخرى ليظهر.")) {
             VStack(spacing: 8) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ForEach(tiles) { part in tile(part) }
+                ForEach(Array(stride(from: 0, to: tiles.count, by: 2)), id: \.self) { start in
+                    HStack(alignment: .top, spacing: 8) {
+                        tile(tiles[start])
+                        if start + 1 < tiles.count {
+                            tile(tiles[start + 1])
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                        }
+                    }
                 }
                 if model.anyPartOff {
                     Button { model.restoreAll() } label: {

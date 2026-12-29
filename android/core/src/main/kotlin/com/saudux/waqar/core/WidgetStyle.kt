@@ -22,7 +22,7 @@ data class WidgetStyle(
      * chosen; styled: the plainer drawing of D260, which every ready look and every look saved before D270 has.
      */
     val base: String = "styled",
-    /** «الخلفية»: waqar (only with base = waqar, the widget's own), sky «سماء الوقت», clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
+    /** «الخلفية»: waqar (only with base = waqar, the widget's own), sky «سماء الوقت» (also behind WAQAR's own drawing, D287), clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
     val bg: String = "sky",
     /** «قوة الخلفية», 0 to 100. */
     val op: Int = 92,
@@ -68,7 +68,7 @@ data class WidgetStyle(
         val own = this.base == "waqar"
         return WidgetStyle(
             base = if (own) "waqar" else base.base,
-            bg = if (own) choice(bg, setOf("waqar", "solid"), "waqar") else choice(bg, BACKGROUNDS, base.bg),
+            bg = if (own) choice(bg, setOf("waqar", "sky", "solid"), "waqar") else choice(bg, BACKGROUNDS, base.bg),
             op = op.coerceIn(0, 100),
             solid = color(solid, base.solid),
             radius = radius.coerceIn(RADIUS.first, RADIUS.last),

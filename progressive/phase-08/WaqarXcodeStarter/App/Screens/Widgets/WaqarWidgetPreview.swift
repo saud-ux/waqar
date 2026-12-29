@@ -76,7 +76,7 @@ struct WaqarWidgetPreview: View {
 
     @ViewBuilder private func background(_ facts: WaqarWidgetFacts) -> some View {
         if let own {
-            WaqarOwnGround(own: own) { original(facts) }
+            WaqarOwnGround(own: own, facts: facts) { original(facts) }
         } else if let today = name?.on(entry.date) {
             WaqarNameGround(today: today, record: record, facts: facts, shape: .init(card.size.family) ?? .medium)
         } else if let record {

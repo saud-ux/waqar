@@ -129,7 +129,8 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
             bottomBar = {
                 // The Umrah page and the share cards (D224) have the whole screen, as on the iPhone.
                 when (router.stack(router.tab).lastOrNull()) {
-                    Screen.Umrah -> Spacer(Modifier.navigationBarsPadding())
+                    // So has the widgets' editor: its controls need the height (D286).
+                    Screen.Umrah, is Screen.WidgetEditor -> Spacer(Modifier.navigationBarsPadding())
                     is Screen.Share, is Screen.NameDay, Screen.AllNames, is Screen.NameShare -> {}
                     else -> BottomBar(router)
                 }

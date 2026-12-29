@@ -80,7 +80,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
         let base = WaqarWidgetStyle.base
         drawing = pick(.drawing, base.drawing)
         bg = pick(.bg, drawing == .waqar ? .waqar : base.bg)
-        if drawing == .waqar ? (bg != .waqar && bg != .solid) : bg == .waqar { bg = drawing == .waqar ? .waqar : base.bg }
+        if drawing == .waqar ? ![.waqar, .sky, .solid].contains(bg) : bg == .waqar { bg = drawing == .waqar ? .waqar : base.bg }
         op = number(.op, Self.opRange, base.op)
         solid = colour(.solid, base.solid)
         radius = number(.radius, Self.radiusRange, base.radius)

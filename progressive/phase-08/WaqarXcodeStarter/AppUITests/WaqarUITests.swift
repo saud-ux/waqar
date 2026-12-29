@@ -556,6 +556,9 @@ final class WaqarUITests: XCTestCase {
         XCTAssertTrue(element("widgets.editor.look.waqar").isSelected, "back to WAQAR's own with one tap")
         customizeWidget()
         snapshot("71-widgets-editor-times")
+        // D287: the coming prayer's sky behind WAQAR's own drawing.
+        element("widgets.editor.bg.sky").tap()
+        XCTAssertTrue(element("widgets.editor.bg.sky").isSelected, "«سماء الوقت» on «تصميم وقار»")
         element("widgets.editor.tab.content").tap()
         XCTAssertTrue(element("widgets.editor.tile.city").waitForExistence(timeout: 5), "the content tiles")
         snapshot("72-widgets-editor-content")

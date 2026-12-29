@@ -29,7 +29,8 @@ struct D238Palette {
 
     var paper: Color { Self.hex(dark ? 0x1C1A17 : 0xFFF9EE) }
     var ink: Color { Self.hex(dark ? 0xEEE8DF : 0x25372B) }
-    var muted: Color { Self.hex(dark ? 0xABA294 : 0x766E63) }
+    /// The charcoal look's muted brown is lost on a colour (D287).
+    var muted: Color { veiled ? Self.hex(0xF4EFE4, 0.8) : Self.hex(dark ? 0xABA294 : 0x766E63) }
     var track: Color { veiled ? Color.white.opacity(0.18) : Self.hex(dark ? 0x35302A : 0xE8DEC9) }
     var gold: Color { Self.hex(dark ? 0xE3C27E : 0xCEAA62) }
     /// Gold words: the bar's gold is too pale to read on ivory.
@@ -137,7 +138,7 @@ struct PrayerListLargeView: View {
         HStack(spacing: 10) {
             Image(systemName: row.symbol)
                 .font(.system(size: coming ? 19 : 16, weight: .semibold))
-                .foregroundStyle(coming ? NextPrayerSmallView.gold : WidgetHero.gold)
+                .foregroundStyle(coming || facts.own?.veiled == true ? NextPrayerSmallView.gold : WidgetHero.gold)
                 .frame(width: 26)
                 .accessibilityHidden(true)
                 .waqarPart("icons")
@@ -238,9 +239,9 @@ struct AdhkarCounterView: View {
         let own = preview.map { WaqarOwnTweak($0) } ?? WaqarOwnTweak(styledLook)
         let p = D238Palette(own?.scheme ?? scheme, veiled: own?.veiled ?? false)
         let moment = WaqarWidgetAdhkarCount.section(at: entry.date, snapshot: entry.snapshot)
+        let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
         // D260 phase 2: in the look saved on «الويدجت» for this size («عدّاد الأذكار» or «— متوسط»), else as before.
         if let styled = styledLook, own == nil, preview == nil {
-            let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot, isSample: entry.isSample))
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(count: entry.count))
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
@@ -255,7 +256,7 @@ struct AdhkarCounterView: View {
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(WaqarDeepLink.adhkarSection(moment.section.lockSection).url)
-                .waqarWidgetGround { WaqarOwnGround(own: own) { D238PaperBackground() } }
+                .waqarWidgetGround { WaqarOwnGround(own: own, facts: facts) { D238PaperBackground() } }
         }
     }
 
@@ -495,6 +496,9 @@ struct WaqarListeningProvider: TimelineProvider {
                 next = next.addingTimeInterval(20)
             }
         }
+        // «سماء الوقت» changes at the prayers (D287).
+        let prayers = WaqarWidgetTimeline.entryDates(for: WaqarWidgetStorage.load(from: group), now: now)
+        dates = Array(Set(dates + prayers.filter { $0 > now && $0 < now.addingTimeInterval(6 * 3600) })).sorted()
         let entries = dates.map { WaqarListeningEntry(date: $0, state: state) }
         let again = state?.playing == true ? now.addingTimeInterval(30 * 60) : now.addingTimeInterval(6 * 3600)
         completion(Timeline(entries: entries, policy: .after(again)))
@@ -559,10 +563,10 @@ struct ListeningWidgetView: View {
         let p = D238Palette(own?.scheme ?? scheme, veiled: own?.veiled ?? false)
         // D260 phase 2: in the look saved on «الويدجت» for this size («الاستماع» or «— صغير»), else as before.
         let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
+        // The day's snapshot gives «سماء الوقت» its prayer.
+        let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
+                                                             isSample: entry.isSample))
         if let styled = styledLook, own == nil, preview == nil {
-            // The day's snapshot gives «سماء الوقت» its prayer.
-            let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
-                                                                 isSample: entry.isSample))
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(listening: entry.state))
                 .environment(\.layoutDirection, .waqar)
                 .environment(\.locale, WaqarArabic.locale)
@@ -579,7 +583,7 @@ struct ListeningWidgetView: View {
             .environment(\.layoutDirection, .waqar)
             .environment(\.locale, WaqarArabic.locale)
             .widgetURL(WaqarDeepLink.tab(.quran).url)
-            .waqarWidgetGround { WaqarOwnGround(own: own) { D238PaperBackground() } }
+            .waqarWidgetGround { WaqarOwnGround(own: own, facts: facts) { D238PaperBackground() } }
         }
     }
 
@@ -699,7 +703,7 @@ struct ListeningWidgetView: View {
             .frame(width: 84, height: 84)
             .overlay(alignment: .bottomTrailing) {
                 playButton(p, size: 34)
-                    .overlay(Circle().stroke(p.paper, lineWidth: 3))
+                    .overlay(Circle().stroke(p.veiled ? Color.clear : p.paper, lineWidth: 3))
             }
             Spacer(minLength: 4)
             Text(tr("سورة {}", surahName(s.surah, s.surahName)))

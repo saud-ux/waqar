@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -93,14 +92,11 @@ import com.saudux.waqar.ui.WaqarTopBar
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
-import com.saudux.waqar.ui.rightwards
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.widget.WidgetKind
 import com.saudux.waqar.widget.WidgetLooks
 import com.saudux.waqar.widget.WidgetPicture
 import com.saudux.waqar.widget.Widgets
-import kotlin.math.abs
-import kotlin.math.sign
 
 /**
  * D260: the approved editor («تصاميم الاختيار», approved-widget-editor SPEC): the widget pinned at the top in its
@@ -199,8 +195,6 @@ fun WidgetEditorScreen(id: String) {
                 if (entry.of(look).parts.isNotEmpty()) add(Pane.CONTENT)
             }
             val titles = panes.map { tr(it.arabic) }
-            val swiped = remember { BooleanArray(1) }
-            val swipe = with(LocalDensity.current) { 45.dp.toPx() }
             AnimatedContent(
                 editing, Modifier.weight(1f), label = "editing",
                 transitionSpec = {
@@ -222,15 +216,8 @@ fun WidgetEditorScreen(id: String) {
                     ) { Text(tr("أضفها إلى الشاشة الرئيسية"), style = Type.subheadline.semibold(), textAlign = TextAlign.Center) }
                 }
                 else Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                        // «تبويبات تنسحب»: a sideways swipe over a pane opens the next or the one before, once a swipe.
-                        .sideways(Unit, onMove = { _, dx ->
-                            if (!swiped[0] && abs(dx) > swipe) {
-                                swiped[0] = true
-                                val next = (tab + sign(dx).toInt() * rightwards).coerceIn(0, titles.lastIndex)
-                                if (next != tab) { view.tick(); tab = next }
-                            }
-                        }, onEnd = { swiped[0] = false }),
+                    // A sideways swipe no longer changes the tab: a thumb going down the page is seldom straight (D286).
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 12.dp, top = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -315,8 +302,8 @@ private enum class Pane(val arabic: String) { SHAPE("الشكل"), COLORS("ال�
 /** A step of «تراجع»: the look, whether it was saved then (false: the widget was drawn as before the page), and «تصميمي» then. */
 private data class KeptLook(val look: WidgetLook, val saved: Boolean, val mine: WidgetLook?)
 
-/** How big the pinned picture is: small 1, medium .92, large .6 of the widget. */
-private fun previewScale(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> 1f; WidgetSize.MEDIUM -> 0.92f; WidgetSize.LARGE -> 0.6f }
+/** How big the pinned picture is: small 1, medium .92, large .48 of the widget (it took the list's room at .6, D286). */
+private fun previewScale(entry: WidgetEntry) = when (entry.size) { WidgetSize.SMALL -> 1f; WidgetSize.MEDIUM -> 0.92f; WidgetSize.LARGE -> 0.48f }
 
 /** The widget on the dusk backdrop; each part that can be tapped hides with a tap. */
 @Composable
@@ -374,7 +361,7 @@ private class Editor(
         Card(true) {
             Card(has(WidgetControl.BG)) {
                 EditorCard(tr("الخلفية")) {
-                    if (look.isWaqars) Segments(tr("الخلفية"), listOf(Choice("waqar", tr("خلفية وقار")), Choice("solid", tr("لون"))), s.bg, true) { style { withBackground(it) } }
+                    if (look.isWaqars) Segments(tr("الخلفية"), listOf(Choice("waqar", tr("خلفية وقار")), Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("solid", tr("لون"))), s.bg, true) { style { withBackground(it) } }
                     else Segments(tr("الخلفية"), listOf(
                         Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
                         Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
