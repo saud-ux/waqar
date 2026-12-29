@@ -273,7 +273,8 @@ final class WaqarUITests: XCTestCase {
         openTab("القرآن", quranHub: false)
         XCTAssertTrue(app.staticTexts["reader.pageLabel"].waitForExistence(timeout: 10), "the Quran tab opens on the mushaf")
         snapshot("38-quran-reader-dark")
-        readerControl("reader.hub").tap()
+        // The bar can go by itself between finding the button and the tap: this taps its place and tries again.
+        leaveReader("reader.hub")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10))
         snapshot("34-quran-menu-dark")
         openTab("المزيد")
@@ -970,7 +971,8 @@ final class WaqarUITests: XCTestCase {
         XCTAssertEqual(pageLabel(), opened, "at the last reading position")
         snapshot("25-quran-tab-mushaf")
 
-        readerControl("reader.hub").tap()
+        // The bar can go by itself between finding the button and the tap: this taps its place and tries again.
+        leaveReader("reader.hub")
         XCTAssertTrue(text("القرآن الكريم").waitForExistence(timeout: 10), "the menu leads to the Quran hub")
     }
 
