@@ -112,7 +112,7 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
 - The tabs are a bar at the bottom on a phone and a rail at the side on a computer (1000 px and wider). «التعديل» and «الملاحظات» carry
   their counts. On a computer the editor opens with its tools showing, the names are in two columns, and «/» goes to the search.
 - «ملاحظات الناس» in the editor's list of pages showed two sample notes; it is hidden, and its address opens the real tab.
-- Files: `a/c13aba13298b.js` (tabs and start page), `a/5952964815ef.css`. Publishing, drafts and the review did not change.
+- Files: `a/dd1f2bcc6874.js` (tabs and start page), `a/588b4e73addc.css`. Publishing, drafts and the review did not change.
 - Transitions: the mark behind the tab travels, a page comes in from its tab's side, the start page's cards rise once, numbers pop when
   they change. None of it with «تقليل الحركة».
 
@@ -123,10 +123,19 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
   editor's drawing with the drafts in it; Android's pages are pictures its tests drew (`now/*.webp`). Below: what was published from
   the panel and whether it reaches anyone (App Store 1.0.4 does not read the panel; 1.0.5 is the first that does).
 - **Keep `now/now.json` right:** when a build is uploaded, a version is released, or Android is on Google Play (`store`).
-- Files: `a/2b24fe2980e7.js`, `a/90869921e233.css`; the tabs script is now `a/c13aba13298b.js`.
+- Files: `a/2b24fe2980e7.js`, `a/90869921e233.css`; the tabs script is now `a/dd1f2bcc6874.js`.
 
 ## 2026-12-29: «ألوان التجويد» on the start page (D273)
 
 - A card with a switch, under «التطبيق الحين»: `tajweed_button` shown to everyone or hidden, read from the server and published at once through
   `assistant/panel.js` (showing asks first, hiding does not). The row in «المميزات» still works. Searching «التجويد» finds the card.
-- Files: `a/c13aba13298b.js` (tabs and start page), `a/5952964815ef.css`, `a/976c54a2881b.js`.
+- Files: `a/dd1f2bcc6874.js` (tabs and start page), `a/588b4e73addc.css`, `a/976c54a2881b.js`.
+
+## 2026-12-29: «تنبيه الملاحظات الجديدة» (D278)
+
+- A switch on the start page: a notification on that device for every new note, also while the panel is closed. On an iPhone the panel must be
+  opened from its Home Screen icon (Apple allows it only there), with its own sign-in. «أرسل تنبيه تجربة» sends one at once.
+- `sw.js` (at the top, never renamed) shows the notification and opens «الملاحظات» (the sheikh's reviews open `/tajweed-notes/`). It caches nothing.
+- Order when turning it on: deploy `docs/backend/functions/feedback-notify` with verify_jwt off, run `docs/backend/2026-12-29-feedback-notify-D278.sql`,
+  then upload this folder. No key is typed anywhere: the function makes the panel's signing key the first time.
+- Files: `a/dd1f2bcc6874.js`, `a/588b4e73addc.css`, `sw.js`.

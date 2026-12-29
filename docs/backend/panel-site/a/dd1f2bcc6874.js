@@ -139,7 +139,7 @@
   function draw() {
     if (q) return results();
     body.replaceChildren(); body.className = 'hb';
-    var app = el('button', 'ngo'), tw = el('span', 'two'), nm = el('span'); app.type = 'button'; tw.append(el('i'), el('i')); nm.append(el('b', '', 'التطبيق الحين'), el('small', '', 'وش عند الناس، ووش الجاي، بالآيفون والأندرويد')); app.append(tw, nm); app.insertAdjacentHTML('beforeend', ARROW); app.onclick = function () { T.set('v'); }; body.append(app, tajweed());
+    var app = el('button', 'ngo'), tw = el('span', 'two'), nm = el('span'); app.type = 'button'; tw.append(el('i'), el('i')); nm.append(el('b', '', 'التطبيق الحين'), el('small', '', 'وش عند الناس، ووش الجاي، بالآيفون والأندرويد')); app.append(tw, nm); app.insertAdjacentHTML('beforeend', ARROW); app.onclick = function () { T.set('v'); }; body.append(app, notices(), tajweed());
     var most = el('div', 'hm');
     MOST.forEach(function (m) { var b = el('button'), t = el('span'); b.type = 'button'; t.append(el('b', '', m[1]), el('small', '', m[2])); b.append(icon(m[0]), t); b.onclick = function () { open(m[0]); }; most.append(b); });
     var g = el('section', 'hg wide'); g.append(el('h2', '', 'الأكثر استخدامًا'), most); body.append(g);
@@ -184,6 +184,67 @@
     }
     if (tj.says) { var n = el('p', 'tjn', tj.says); n.setAttribute('role', 'status'); tjBox.append(n); if (tj.on === null) { var a = el('button', 'tja', 'حاول مرة أخرى'); a.type = 'button'; a.onclick = function () { tj.says = ''; tjDraw(); tjLoad(); }; tjBox.append(a); } }
   }
+  /* D278: a notification on this device for every new note. The device's address is kept in `owner_push`, which only the owner's
+     sign-in reaches; `feedback-notify` sends to it. On an iPhone it works only from the Home Screen icon (Apple's rule). */
+  var nt = { on: null, busy: false, says: '', bad: false }, ntBox = el('section', 'tj'), ntRead = false;
+  var PUSH = 'https://oirphxkoynjmqwaloexa.supabase.co/functions/v1/feedback-notify';
+  function notices() { if (!ntRead) { ntRead = true; ntDraw(); ntLoad(); } return ntBox; }
+  function ntCan() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function ntHere() { return navigator.serviceWorker.getRegistration('/').then(function (g) { return g ? g.pushManager.getSubscription() : null; }); }
+  function ntFail(e) { nt.bad = true; nt.says = e && e.code === 'signin' ? 'سجّل دخولك من «الملاحظات» أولًا، ثم ارجع إلى هنا' : e && e.code ? e.message : 'تعذّر الاتصال. حاول مرة أخرى'; }
+  function ntSay(t) { var e = new Error(t); e.code = 'say'; return e; }
+  // The owner's own request, with the sign-in made in «الملاحظات».
+  function ntAsk(url, method, data, more) {
+    return tjPanel().then(function (W) { return W.token().then(function (k) {
+      return W.net(url, { method: method, headers: Object.assign({ apikey: W.KEY, Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' }, more), body: data && JSON.stringify(data) });
+    }); }).then(function (r) { if (!r.ok) throw ntSay('تعذّر حفظ التنبيه. حاول بعد قليل'); return r; });
+  }
+  function ntRow(sub) { return '/rest/v1/owner_push?endpoint=eq.' + encodeURIComponent(sub.endpoint); }
+  function ntLoad() {
+    if (!ntCan()) { nt.on = false; return ntDraw(); }
+    var sub;
+    return ntHere().then(function (s) {
+      sub = s; if (!s || Notification.permission !== 'granted') return false;
+      return tjPanel().then(function (W) { return ntAsk(W.SB + ntRow(sub) + '&select=endpoint', 'GET'); }).then(function (r) { return r.json(); }).then(function (x) { return x.length > 0; });
+    }).then(function (on) { nt.on = on; }).catch(function (e) { nt.on = false; ntFail(e); }).then(ntDraw);
+  }
+  function ntOn() {
+    // The question comes straight from the tap: Safari refuses it after a wait.
+    var asked = Notification.requestPermission(), W, sub;
+    nt.busy = true; nt.says = ''; nt.bad = false; ntDraw();
+    asked.then(function (p) {
+      if (p !== 'granted') throw ntSay('التنبيهات ممنوعة لهذه اللوحة. اسمح بها من إعدادات الجوال، ثم حاول مرة أخرى');
+      return tjPanel();
+    }).then(function (x) { W = x; return W.token(); })
+      .then(function () { return navigator.serviceWorker.register('/sw.js', { scope: '/' }); }).then(function () { return navigator.serviceWorker.ready; })
+      .then(function (g) { return W.net(PUSH, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw ntSay('خدمة التنبيه لا ترد الآن. حاول بعد قليل'); return r.json(); }).then(function (k) {
+        var raw = Uint8Array.from(atob(k.key.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+        return g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+      }); })
+      .then(function (s) { sub = s.toJSON(); return ntAsk(W.SB + '/rest/v1/owner_push?on_conflict=endpoint', 'POST', { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth }, { Prefer: 'resolution=merge-duplicates' }); })
+      .then(function () { nt.on = true; return ntTry(); })
+      .catch(ntFail).then(function () { nt.busy = false; ntDraw(); });
+  }
+  function ntTry() { return ntAsk(PUSH, 'POST', { test: true }).then(function (r) { return r.json(); }).then(function (a) { nt.bad = !a.sent; nt.says = a.sent ? 'أرسلنا لك تنبيه تجربة الآن' : 'لم يُرسل تنبيه التجربة. أوقف الزر وشغّله من جديد'; }); }
+  function ntOff() {
+    nt.busy = true; nt.says = ''; nt.bad = false; ntDraw();
+    ntHere().then(function (s) {
+      if (!s) return;
+      return tjPanel().then(function (W) { return ntAsk(W.SB + ntRow(s), 'DELETE'); }).then(function () { return s.unsubscribe(); });
+    }).then(function () { nt.on = false; }).catch(ntFail).then(function () { nt.busy = false; ntDraw(); });
+  }
+  function ntDraw() {
+    var d = el('div', 'tjr'), i = el('i', 'ntd'), t = el('span'), b = el('button', 'tjs'), can = ntCan();
+    i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500M10 19.500a2.200 2.200 0 0 0 4 0"/></svg>';
+    t.append(el('b', '', 'تنبيه الملاحظات الجديدة'), el('small', '', !can ? 'غير متاح من هذه الصفحة' : nt.on === null ? 'جارٍ القراءة…' : nt.on ? 'يصلك تنبيه على هذا الجهاز' : 'متوقف على هذا الجهاز'));
+    b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!nt.on)); b.setAttribute('aria-label', 'تنبيه الملاحظات الجديدة'); b.disabled = !can || nt.busy || nt.on === null; b.append(el('s'));
+    b.onclick = function () { if (nt.on) ntOff(); else ntOn(); };
+    d.append(i, t, b); ntBox.replaceChildren(d); ntBox.classList.toggle('busy', nt.busy);
+    var says = can ? nt.says : /iPhone|iPad/.test(navigator.userAgent) ? 'في الآيفون: افتح اللوحة في سفاري، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية». افتحها من أيقونتها، وستجد هذا الزر يعمل.' : 'هذا المتصفح لا يدعم التنبيهات. جرّب كروم أو سفاري.';
+    if (says) { var n = el('p', 'tjn', says); n.setAttribute('role', 'status'); ntBox.append(n); }
+    if (nt.on && !nt.busy) { var a = el('button', 'tja', 'أرسل تنبيه تجربة'); a.type = 'button'; a.onclick = function () { nt.busy = true; nt.says = ''; ntDraw(); ntTry().catch(ntFail).then(function () { nt.busy = false; ntDraw(); }); }; ntBox.append(a); }
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.waqar === 'open' && e.data.url === '/#notes') T.inside('n', function (w) { w.document.dispatchEvent(new Event('visibilitychange')); }); });
   function waqarWhy(id) { return id === 'store' ? 'يحتاج مراجعة من أبل وقوقل' : id === 'look' || id === 'fine' ? 'اطلبها من «المساعد» وتوصل' : 'يحتاج نسخة جديدة في المتجر'; }
 
   function results() {
@@ -191,6 +252,7 @@
     var n = norm(q), seen = {}, rows = [];
     var hit = SEC.filter(function (s) { return s.id !== 'notes' && s.id !== 'wish' && norm(s.n + ' ' + (s.kw || '')).indexOf(n) >= 0; });
     find(q).concat(hit).forEach(function (s) { if (seen[s.id] || s.id === 'notes' || s.id === 'wish') return; seen[s.id] = 1; rows.push(row(s.n, LATER.indexOf(s.id) >= 0 ? waqarWhy(s.id) : about(s), function () { open(s.id); }, icon(s.id))); });
+    if (norm('تنبيه الملاحظات الجديدة اشعارات تنبيهات').indexOf(n) >= 0) body.append(notices());
     if (norm('الوان التجويد زر التجويد المصحف').indexOf(n) >= 0) body.append(tajweed());
     if (norm('اسماء الله الحسنى اسم اليوم').indexOf(n) >= 0) rows.push(row('أسماء الله الحسنى', 'الأسماء وصورها وآياتها', function () { T.set('s'); }));
     if (rows.length) body.append(group('التعديلات', rows.slice(0, 6)));
