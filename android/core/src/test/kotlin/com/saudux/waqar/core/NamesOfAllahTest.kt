@@ -14,11 +14,15 @@ class NamesOfAllahTest {
     private val monday = LocalDate.of(2026, 12, 28)
     private fun name(text: String) = file.names.single { it.name == text }
 
-    @Test fun ninetyNineNamesEachWithItsOwnPhoto() {
-        assertEquals(99, file.names.size)
-        assertEquals(99, file.names.map { it.name }.toSet().size)
-        assertEquals(81, file.names.count { it.verses.isNotEmpty() })
-        assertEquals(99, file.names.map { it.photo }.toSet().size)
+    /** D281: the names of TerminologyEnc.com: 98, of which 83 are in the Quran and 15 have their hadith. */
+    @Test fun theLibrarysNamesEachWithItsOwnPhoto() {
+        assertEquals(98, file.names.size)
+        assertEquals(98, file.names.map { it.name }.toSet().size)
+        assertEquals(83, file.names.count { it.verses.isNotEmpty() })
+        assertEquals(15, file.names.count { it.verses.isEmpty() && it.hadith != null && it.hadithSource != null })
+        assertEquals(98, file.names.map { it.photo }.toSet().size)
+        assertTrue(file.names.all { it.explanation != null && it.shortMeaning == null && it.url!!.startsWith("https://terminologyenc.com/") })
+        assertEquals("التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف", file.tafsirCredit)
         file.names.forEach { assertTrue(File(folder, it.photo + ".webp").isFile, it.name) }
     }
 
@@ -28,42 +32,44 @@ class NamesOfAllahTest {
     }
 
     /** A short meaning is quoted, so its words must be in the tafsir it names. */
-    @Test fun meaningsAreQuotedFromTheirTafsir() = file.names.filter { it.meaning != null }.forEach { n ->
+    @Test fun meaningsAreQuotedFromTheirTafsir() = file.names.filter { it.shortMeaning != null }.forEach { n ->
         val verse = n.verses.single { it.surah == n.meaningSurah && it.ayah == n.meaningAyah }
         assertTrue(n.meaning!!.removeSuffix(".") in verse.tafsir, n.name)
     }
 
-    /** Turn this around only with the scholar's written answer (D266). */
-    @Test fun waitsForTheScholar() = assertFalse(file.reviewed)
+    /** By the owner's decision (D281): the library itself is the review. */
+    @Test fun isReviewed() = assertTrue(file.reviewed)
 
     @Test fun oneNameADayAroundAndAround() {
         assertEquals("اللطيف", file.ofDay(monday).name)
         assertEquals("المؤمن", file.ofDay(monday.plusDays(1)).name)
-        assertEquals("اللطيف", file.ofDay(monday.plusDays(99)).name)
-        assertEquals("اللطيف", file.ofDay(monday.minusDays(99)).name)
-        assertEquals(99, (0L until 99).map { file.ofDay(monday.plusDays(it)).id }.toSet().size)
+        assertEquals("اللطيف", file.ofDay(monday.plusDays(98)).name)
+        assertEquals("اللطيف", file.ofDay(monday.minusDays(98)).name)
+        assertEquals(98, (0L until 98).map { file.ofDay(monday.plusDays(it)).id }.toSet().size)
         assertEquals("المؤمن", file.fromToday(monday)[1].name)
-        assertEquals(99, file.fromToday(monday).toSet().size)
+        assertEquals(98, file.fromToday(monday).toSet().size)
     }
 
     @Test fun saysWhenANameComes() {
         assertEquals("اسم اليوم · الاثنين 19 رجب", file.dayText(name("اللطيف"), monday))
         assertEquals("سيكون اسم اليوم غدًا، الثلاثاء 20 رجب", file.dayText(name("المؤمن"), monday))
-        assertEquals("سيكون اسم اليوم الأربعاء 21 رجب، بعد يومين", file.dayText(name("المتعالي"), monday))
-        assertEquals("سيكون اسم اليوم السبت 8 شعبان، بعد 19 يومًا", file.dayText(name("الودود"), monday))
+        assertEquals("سيكون اسم اليوم الأربعاء 21 رجب، بعد يومين", file.dayText(file.fromToday(monday)[2], monday))
+        assertEquals("سيكون اسم اليوم الخميس 6 شعبان، بعد 17 يومًا", file.dayText(name("الودود"), monday))
     }
 
     @Test fun searchForgivesLetterForms() {
         assertEquals(listOf("الودود"), file.search("الود").map { it.name })
         assertEquals(listOf("المؤمن"), file.search("المومن").map { it.name })
         assertTrue(name("الأعلى") in file.search("الاعلي"))
-        assertEquals(99, file.search(" ").size)
+        assertEquals(98, file.search(" ").size)
         assertTrue(file.search("زززز").isEmpty())
     }
 
-    @Test fun aNameWithNoVerseHasOnlyItself() {
-        assertEquals(listOf(NameCardText.NONE), NameCardText.choices(name("الباسط")))
-        assertEquals(4, NameCardText.choices(name("الودود")).size)
+    @Test fun aNameWithNoVerseHasItsHadithAndItsExplanation() {
+        assertEquals(listOf(NameCardText.TAFSIR, NameCardText.MEANING, NameCardText.NONE), NameCardText.choices(name("الجميل")))
+        // Too long for a card, and never shortened.
+        assertEquals(listOf(NameCardText.MEANING, NameCardText.NONE), NameCardText.choices(name("الديان")))
+        assertEquals(5, NameCardText.choices(name("الودود")).size)
         assertEquals(NameCardText.AYAH, NameCardText.of(""))
     }
 
@@ -88,8 +94,8 @@ class NamesOfAllahTest {
         assertEquals(listOf(1.2f, 1f), listOf(p.nameSize, p.textSize))
         assertEquals(listOf(NameCardText.AYAH, NameCardText.NONE), p.cardTexts(name("الودود")))
         assertEquals(NameCardText.NONE, p.firstCardText)
-        assertEquals(4, PanelNames().cardTexts(name("الودود")).size)
-        assertEquals(listOf(NameCardText.NONE), row("""{"card":{"texts":["ayah"]}}""").cardTexts(name("الباسط")))
+        assertEquals(5, PanelNames().cardTexts(name("الودود")).size)
+        assertEquals(NameCardText.choices(name("الجميل")), row("""{"card":{"texts":["ayah"]}}""").cardTexts(name("الجميل")))
     }
 
     @Test fun wordsOfTheNamesJoinThePanelsOwn() {

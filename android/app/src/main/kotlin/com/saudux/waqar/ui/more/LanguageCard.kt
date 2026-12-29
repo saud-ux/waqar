@@ -53,6 +53,8 @@ internal fun LanguageCard(ownersTitle: String? = null) {
     ChoiceCard(ownersTitle ?: title, null, Icons.Rounded.Language, 0x7C8FB5, 0x4A5C86) {
         SegmentedChoice(tr("اللغة"), app.languages.pair.map { it to it.ownName }, current, app::choose)
         OtherLanguagesButton(Modifier.fillMaxWidth()) { showsAll = true }
+        HorizontalDivider(color = Horizon.track)
+        MeaningLanguageRow()
     }
     if (showsAll) LanguageSheet({ showsAll = false }) { showsAll = false; app.choose(it) }
 }

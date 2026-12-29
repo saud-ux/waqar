@@ -9,6 +9,7 @@ import com.saudux.waqar.ui.listening.FavoriteRecitationsScreen
 import com.saudux.waqar.ui.listening.RecitationsScreen
 import com.saudux.waqar.ui.listening.RecitersScreen
 import com.saudux.waqar.ui.more.MoreScreen
+import com.saudux.waqar.ui.more.MeaningLanguagesScreen
 import com.saudux.waqar.ui.more.MyFeedbackScreen
 import com.saudux.waqar.ui.more.PanelPageScreen
 import com.saudux.waqar.ui.more.SourceDetailScreen
@@ -47,7 +48,7 @@ internal fun sizedPage(screen: Screen): String? = when (screen) {
     is Screen.Share, is Screen.NameShare -> "share"
     is Screen.NameDay, Screen.AllNames -> "names"
     Screen.Widgets, is Screen.WidgetEditor -> "widgets"
-    Screen.MyFeedback, Screen.Sources, is Screen.SourceDetail, is Screen.PanelPage -> "more"
+    Screen.MeaningLanguages, Screen.MyFeedback, Screen.Sources, is Screen.SourceDetail, is Screen.PanelPage -> "more"
 }
 
 @Composable
@@ -87,6 +88,7 @@ private fun Page(screen: Screen) = when (screen) {
     is Screen.NameDay -> NameScreen(screen.id)
     Screen.AllNames -> AllNamesScreen()
     is Screen.NameShare -> NameShareScreen(screen.id, screen.verse)
+    Screen.MeaningLanguages -> MeaningLanguagesScreen()
     Screen.MyFeedback -> MyFeedbackScreen()
     Screen.Sources -> SourcesScreen()
     is Screen.SourceDetail -> SourceDetailScreen(screen.id)

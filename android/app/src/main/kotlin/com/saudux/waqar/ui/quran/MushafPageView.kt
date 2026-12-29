@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.MushafBox
 import com.saudux.waqar.core.MushafFont
 import com.saudux.waqar.core.MushafPiece
 import com.saudux.waqar.core.MushafScreen
@@ -195,6 +196,11 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
     /** The page's print font when the page is drawn from the print; null when it is the Hafs page. */
     fun printInk(page: Int): PrintInk? = laid(page).ink
     fun screen(leaf: Leaf): MushafScreen = sheet(leaf.page).let { it.screens[it.screenAt(leaf.start)] }
+
+    /** Where [key] is on the screen of [leaf], from its first line to its last; null when it is on another one. */
+    fun verseBox(leaf: Leaf, key: VerseKey): MushafBox? = screen(leaf).let { it.boxes(key, it.pitch) }.takeIf { it.isNotEmpty() }?.let { lines ->
+        MushafBox(MARGIN + lines.minOf { it.left }, BAND + lines.minOf { it.top }, MARGIN + lines.maxOf { it.right }, BAND + lines.maxOf { it.bottom })
+    }
 
     /** The number under a page; «42 · 1/2» when the page takes more than one screen. */
     fun label(leaf: Leaf): String {

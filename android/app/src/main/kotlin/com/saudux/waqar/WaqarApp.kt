@@ -5,10 +5,12 @@ import android.content.Context
 import com.saudux.waqar.audio.Listening
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.data.AdhanSounds
+import com.saudux.waqar.data.EncStore
 import com.saudux.waqar.data.Languages
 import com.saudux.waqar.data.Library
 import com.saudux.waqar.data.MushafFonts
 import com.saudux.waqar.data.Prefs
+import com.saudux.waqar.data.PublishedTexts
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.data.WaqarSession
 import com.saudux.waqar.notify.NoticeChannel
@@ -21,6 +23,9 @@ class WaqarApp : Application() {
     val prefs by lazy { Prefs(this) }
     val languages by lazy { Languages(this, prefs) }
     val library by lazy { Library(this) }
+    /** D281: the published texts downloaded on request, and which of them is shown. */
+    val enc by lazy { EncStore(this) }
+    val texts by lazy { PublishedTexts(this, prefs, enc) }
     val session by lazy { WaqarSession(this, prefs, library) }
     val listening by lazy { Listening(this, prefs, library) }
     /** D261: the 1421H print's page fonts, downloaded as the pages are read. */

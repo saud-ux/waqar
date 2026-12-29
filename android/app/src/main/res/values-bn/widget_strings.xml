@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">পরবর্তী সালাত</string>
+    <string name="widget_next_prayer_about">পরবর্তী সালাত, তার সময় ও কাউন্টডাউন, WAQAR-এ হিসাব করা আপনার শহরের সময়সূচিতে।</string>
+    <string name="widget_resume_quran">পড়া চালিয়ে যান</string>
+    <string name="widget_resume_quran_about">সংরক্ষিত পড়ার স্থান ও খতমের অগ্রগতি।</string>
+    <string name="widget_adhkar">যিকির</string>
+    <string name="widget_adhkar_about">সময় অনুযায়ী সকাল বা সন্ধ্যার যিকির, এক চাপেই খুলুন।</string>
+    <string name="widget_qibla">কিবলা</string>
+    <string name="widget_qibla_about">WAQAR-এ কিবলা খোলার শর্টকাট।</string>
+    <string name="widget_prayer_times">সালাতের সময়: স্ট্রিপ</string>
+    <string name="widget_prayer_times_about">সূর্যোদয় ও পরবর্তী সালাতসহ আজকের সময়সূচি।</string>
+    <string name="widget_daily_wird">আজকের পাঠ</string>
+    <string name="widget_daily_wird_about">আজকের কুরআন পাঠ ও যিকির।</string>
+    <string name="widget_daily_summary">আপনার পুরো দিন</string>
+    <string name="widget_daily_summary_about">পরবর্তী সালাত, আজকের সময়সূচি, কুরআন ও যিকির।</string>
+    <string name="widget_daily_dua">আজকের দোয়া</string>
+    <string name="widget_daily_dua_about">প্রতিদিন নতুন দোয়া, কুরআন থেকে এবং অনুমোদনের পর হিসনুল মুসলিম থেকে।</string>
+    <string name="widget_prayer_ring">পরবর্তী সালাত: বৃত্ত</string>
+    <string name="widget_prayer_ring_about">পরবর্তী সালাতের নাম ও আযান পর্যন্ত কাউন্টডাউন।</string>
+    <string name="widget_hijri_date">হিজরি ক্যালেন্ডার</string>
+    <string name="widget_hijri_date_about">উম্মুল কুরা অনুযায়ী হিজরি ক্যালেন্ডারের পাতা ও নিকটতম উপলক্ষ।</string>
+    <string name="widget_khatma">খতম</string>
+    <string name="widget_khatma_about">খতমের শতাংশ, পারা ও পৃষ্ঠা, এবং কতটুকু বাকি।</string>
+    <string name="widget_daily_verse">আজকের আয়াত</string>
+    <string name="widget_daily_verse_about">প্রতিদিন নতুন একটি আয়াত, প্রামাণ্য মুসহাফ থেকে।</string>
+    <string name="widget_approved_prayer">পরবর্তী সালাত: ক্লাসিক</string>
+    <string name="widget_approved_prayer_about">সালাতের বাড়তি উইজেট, আইভরি ও গাঢ় ডিজাইনে।</string>
+    <string name="widget_prayer_list">সালাতের সময়: তালিকা</string>
+    <string name="widget_prayer_list_about">ছয়টি সময় ক্রমানুসারে, পরেরটি বড় করে বাকি সময়সহ।</string>
+    <string name="widget_adhkar_count">যিকিরের কাউন্টার</string>
+    <string name="widget_adhkar_count_about">সকাল বা সন্ধ্যার পাঁচটি যিকির, হোম স্ক্রিন থেকেই একটি একটি করে গুনুন।</string>
+    <string name="widget_adhkar_count_medium">যিকিরের কাউন্টার: মাঝারি</string>
+    <string name="widget_adhkar_count_medium_about">একই যিকিরের কাউন্টার, অর্ধেক জায়গায়।</string>
+    <string name="widget_listening">আপনার কারীগণ</string>
+    <string name="widget_listening_about">এখন যে তিলাওয়াত হচ্ছে; কারী বদলান বা প্রিয় সূরা বেছে নিন।</string>
+    <string name="widget_listening_small">আপনার কারীগণ: ছোট</string>
+    <string name="widget_listening_small_about">কারী, সূরার অগ্রগতি ও চালানোর বোতাম।</string>
+    <string name="widget_panel">WAQAR থেকে</string>
+    <string name="widget_panel_about">WAQAR টিমের লেখা, আর কিছু না থাকলে আজকের আয়াত।</string>
+    <string name="widget_prayer_tidy">সালাতের সময়: কার্ড</string>
+    <string name="widget_prayer_tidy_about">পরবর্তী সালাত ও বাকি সময়, নিচে সাজানো বাকি সময়সূচি, WAQAR-এর রঙে।</string>
+    <string name="widget_prayer_count">সালাতের সময়: কাউন্টডাউন</string>
+    <string name="widget_prayer_count_about">পরবর্তী সালাতের বাকি সময় বড় অক্ষরে, আর দুই কলামে ছয়টি সময়, WAQAR-এর রঙে।</string>
+    <string name="widget_name_day">আজকের নাম</string>
+    <string name="widget_name_day_about">প্রতিদিন আল্লাহর সুন্দর নামসমূহের একটি, ছবির ওপর, সঙ্গে তার আয়াত।</string>
+</resources>

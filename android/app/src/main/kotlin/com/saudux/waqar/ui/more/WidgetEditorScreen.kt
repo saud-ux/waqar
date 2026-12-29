@@ -495,7 +495,7 @@ private class Editor(
                         Modifier.fillMaxWidth().clip(corners(14.dp)).background(WidgetEditorColors.restore)
                             .clickable(role = Role.Button) { keep(look.allParts(entry)); say(tr("عادت كل الأجزاء")) }.padding(10.dp),
                         Alignment.Center,
-                    ) { Text(tr("أعِد كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = Horizon.accent) }
+                    ) { Text(tr("أعِد كل الأجزاء"), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.headings, fontSize = 14.sp), color = Horizon.accent) }
                 }
             }
         }

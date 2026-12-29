@@ -118,6 +118,7 @@ fun AdhkarScreen() {
             }
         }
 
+        val meanings = rememberDhikrMeanings()
         Column(Modifier.fillMaxSize().background(Horizon.page).statusBarsPadding()) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
@@ -127,19 +128,20 @@ fun AdhkarScreen() {
                 }
                 if (afterPrayer) { AfterPrayerStatus(state); AfterPrayerPicker(prayer, state::choosePrayer) }
                 if (items.isNotEmpty()) ProgressRow(state, items, pager.targetPage)
+                if (meanings != null && items.isNotEmpty()) MeaningSwitch()
                 AnimatedVisibility(shown != null && state.received == shown.id, Modifier.align(Alignment.CenterHorizontally)) { ReceivedPill() }
             }
             when {
                 afterPrayer && prayer == null -> AfterPrayerPrompt()
                 items.isEmpty() -> GateCard(section)
-                else -> Pages(state, items, pager, Modifier.weight(1f))
+                else -> Pages(state, items, pager, meanings.takeIf { app.prefs.adhkarMeaning.value }, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState, modifier: Modifier) {
+private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState, meanings: DhikrMeanings?, modifier: Modifier) {
     val scope = rememberCoroutineScope()
     // Adhkar too long for the space above the full counter; their counter is one bar (D180).
     val longItems = remember { mutableStateMapOf<String, Boolean>() }
@@ -148,7 +150,7 @@ private fun Pages(state: AdhkarState, items: List<AdhkarItem>, pager: PagerState
         VerticalPager(pager, Modifier.fillMaxSize(), key = { items.getOrNull(it)?.id ?: AdhkarState.END }) { index ->
             val item = items.getOrNull(index)
             if (item == null) ClosingPage(state, items)
-            else DhikrPage(state, item, index) { long -> if (longItems[item.id] != long) longItems[item.id] = long }
+            else DhikrPage(state, item, index, remember(meanings, item.id) { meanings?.of(item.id) }) { long -> if (longItems[item.id] != long) longItems[item.id] = long }
         }
         val index = pager.targetPage
         val item = items.getOrNull(index) ?: return@Box

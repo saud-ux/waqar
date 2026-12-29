@@ -1094,7 +1094,7 @@ internal class StyledDrawing(
     private fun hijriDate() {
         val date = now.atZone(zone ?: ZoneId.systemDefault()).toLocalDate()
         val day = HijriDay(date)
-        p.say(tr("{}، {}", day.fullText, "${date.dayOfMonth} ${day.gregorianMonthYear}"))
+        p.say(tr("{}، {}", day.fullText, day.gregorianDate))
         var top = pad
         if (on("band")) {
             val height = 6 + high(12f) + 6

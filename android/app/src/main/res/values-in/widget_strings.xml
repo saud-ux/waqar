@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">Salat berikutnya</string>
+    <string name="widget_next_prayer_about">Salat berikutnya, waktunya, dan hitung mundur, dari jadwal kota Anda di WAQAR.</string>
+    <string name="widget_resume_quran">Lanjutkan membaca</string>
+    <string name="widget_resume_quran_about">Posisi bacaan tersimpan dan kemajuan khatam.</string>
+    <string name="widget_adhkar">Zikir</string>
+    <string name="widget_adhkar_about">Zikir pagi atau petang sesuai waktunya. Ketuk untuk membuka.</string>
+    <string name="widget_qibla">Kiblat</string>
+    <string name="widget_qibla_about">Membuka kiblat di WAQAR.</string>
+    <string name="widget_prayer_times">Waktu salat: bilah</string>
+    <string name="widget_prayer_times_about">Jadwal hari ini dengan waktu terbit dan salat berikutnya.</string>
+    <string name="widget_daily_wird">Bacaan hari ini</string>
+    <string name="widget_daily_wird_about">Bacaan Al-Qur\'an dan zikir hari ini.</string>
+    <string name="widget_daily_summary">Hari Anda selengkapnya</string>
+    <string name="widget_daily_summary_about">Salat berikutnya, jadwal hari ini, Al-Qur\'an, dan zikir.</string>
+    <string name="widget_daily_dua">Doa hari ini</string>
+    <string name="widget_daily_dua_about">Doa baru setiap hari, dari Al-Qur\'an dan dari Hisnul Muslim setelah disetujui.</string>
+    <string name="widget_prayer_ring">Salat berikutnya: lingkaran</string>
+    <string name="widget_prayer_ring_about">Nama salat berikutnya dan hitung mundur ke azannya.</string>
+    <string name="widget_hijri_date">Kalender Hijriah</string>
+    <string name="widget_hijri_date_about">Lembar kalender Hijriah menurut Umm al-Qura, dan hari besar terdekat.</string>
+    <string name="widget_khatma">Khatam</string>
+    <string name="widget_khatma_about">Persentase khatam, juz dan halaman, serta sisanya.</string>
+    <string name="widget_daily_verse">Ayat hari ini</string>
+    <string name="widget_daily_verse_about">Ayat baru setiap hari dari mushaf resmi.</string>
+    <string name="widget_approved_prayer">Salat berikutnya: klasik</string>
+    <string name="widget_approved_prayer_about">Widget salat tambahan dengan desain gading dan gelap.</string>
+    <string name="widget_prayer_list">Waktu salat: daftar</string>
+    <string name="widget_prayer_list_about">Enam waktu secara berurutan, dengan yang berikutnya lebih besar beserta sisa waktunya.</string>
+    <string name="widget_adhkar_count">Penghitung zikir</string>
+    <string name="widget_adhkar_count_about">Lima zikir pagi atau petang yang Anda hitung dari layar, satu per satu.</string>
+    <string name="widget_adhkar_count_medium">Penghitung zikir: sedang</string>
+    <string name="widget_adhkar_count_medium_about">Penghitung zikir yang sama dengan setengah ukuran.</string>
+    <string name="widget_listening">Qari Anda</string>
+    <string name="widget_listening_about">Yang sedang diputar; ganti qari atau pilih dari surah favorit Anda.</string>
+    <string name="widget_listening_small">Qari Anda: kecil</string>
+    <string name="widget_listening_small_about">Qari, kemajuan surah, dan tombol putar.</string>
+    <string name="widget_panel">Dari WAQAR</string>
+    <string name="widget_panel_about">Pesan dari tim WAQAR, dan ayat hari ini bila tidak ada pesan.</string>
+    <string name="widget_prayer_tidy">Waktu salat: kartu</string>
+    <string name="widget_prayer_tidy_about">Salat berikutnya dan sisa waktunya, dengan jadwal lain tersusun di bawahnya, dalam gaya WAQAR.</string>
+    <string name="widget_prayer_count">Waktu salat: hitung mundur</string>
+    <string name="widget_prayer_count_about">Sisa waktu ke salat berikutnya dengan angka besar, dan enam waktu dalam dua kolom, dalam gaya WAQAR.</string>
+    <string name="widget_name_day">Nama hari ini</string>
+    <string name="widget_name_day_about">Satu dari Asmaul Husna setiap hari di atas fotonya, beserta ayatnya.</string>
+</resources>

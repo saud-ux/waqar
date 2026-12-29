@@ -64,6 +64,7 @@ abstract class Shots {
         AdhanSounds.fetch = { _, _ -> null }
         AdhanSounds.reset()
         LiveUpdates.connects = false
+        app.enc.allowsNetwork = false
         FeedbackServer.transport = { throw IOException("no network in tests") }
     }
 

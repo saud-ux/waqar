@@ -28,7 +28,7 @@ object LanguagesPanel {
         return list.mapNotNull { item ->
             val fields = item as? JsonObject ?: return@mapNotNull null
             val code = fields.d243Text("code")?.trim()?.takeIf { codeShape.matches(it) } ?: return@mapNotNull null
-            if (Language.OWN.any { it.code == code } || !seen.add(code)) return@mapNotNull null
+            if (Language.bundled.any { it.code == code } || !seen.add(code)) return@mapNotNull null
             val name = fields.d243Trimmed("name", MAX_NAME) ?: return@mapNotNull null
             val file = fields.d243Text("file")?.trim()?.takeIf { PanelFile.isPath(it) && it.endsWith(".json") } ?: return@mapNotNull null
             Language(code, name, arabicName = null, isRtl = fields.d243Flag("rtl") == true, file = file)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="tile_adhkar">WAQAR যিকির</string>
+    <string name="tile_adhkar_subtitle">চাপুন ও গুনুন</string>
+</resources>

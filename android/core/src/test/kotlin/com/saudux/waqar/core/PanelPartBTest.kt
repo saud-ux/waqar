@@ -169,17 +169,17 @@ class PanelPartBTest {
     // Languages
 
     @Test fun languagesNeedTheirShapeAndKeepTheBuiltIn() {
-        panel("languages" to """[{"code":"fr","name":"Français","file":"lang/fr.json"},{"code":"ur","name":"اردو","rtl":true,"file":"lang/ur.json"},
-            {"code":"en","name":"English","file":"lang/en.json"},{"code":"fr","name":"twice","file":"lang/fr2.json"},
-            {"code":"de","name":"Deutsch","file":"../de.json"},{"code":"es","name":"Español","file":"lang/es.txt"},{"code":"x1","name":"n","file":"a.json"}]""")
+        panel("languages" to """[{"code":"sq","name":"Shqip","file":"lang/fr.json"},{"code":"ps","name":"پښتو","rtl":true,"file":"lang/ur.json"},
+            {"code":"en","name":"English","file":"lang/en.json"},{"code":"sq","name":"twice","file":"lang/fr2.json"},
+            {"code":"it","name":"Italiano","file":"../it.json"},{"code":"pt","name":"Português","file":"lang/pt.txt"},{"code":"x1","name":"n","file":"a.json"}]""")
         val listed = LanguagesPanel.now()
-        assertEquals(listOf("fr", "ur"), listed.map { it.code })
+        assertEquals(listOf("sq", "ps"), listed.map { it.code })
         assertTrue(listed[1].isRtl)
-        assertEquals("Français", listed[0].title)
+        assertEquals("Shqip", listed[0].title)
         assertEquals(Language.OWN, Language.entries)
         Language.downloaded = listed
-        assertEquals(listOf("ar", "en", "fr", "ur"), Language.entries.map { it.code })
-        assertEquals(listed[0], Language.of("fr"))
+        assertEquals(Language.OWN + listed, Language.entries)
+        assertEquals(listed[0], Language.of("sq"))
     }
 
     @Test fun aLanguageFileKeepsOnlyWordsWithTheirPlaces() {
@@ -187,10 +187,10 @@ class PanelPartBTest {
         assertEquals(mapOf("الأذكار" to "Adhkar", "تابع: {}" to "Next: {}", "surah.1" to "Al-Fatiha"), words)
         assertNull(LanguagesPanel.words("[1]"))
         assertNull(LanguagesPanel.words("not json"))
-        val french = Language("fr", "Français", null, file = "lang/fr.json")
-        Language.downloaded = listOf(french)
+        val albanian = Language("sq", "Shqip", null, file = "lang/sq.json")
+        Language.downloaded = listOf(albanian)
         try {
-            Words.use(french, words)
+            Words.use(albanian, words)
             assertEquals("Adhkar", tr("الأذكار"))
             assertEquals("القبلة", tr("القبلة"))
         } finally {

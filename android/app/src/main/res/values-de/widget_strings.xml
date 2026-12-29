@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">Nächstes Gebet</string>
+    <string name="widget_next_prayer_about">Das nächste Gebet, seine Zeit und ein Countdown, nach den Zeiten deiner Stadt in WAQAR.</string>
+    <string name="widget_resume_quran">Weiterlesen</string>
+    <string name="widget_resume_quran_about">Deine gesicherte Lesestelle und der Khatma-Fortschritt.</string>
+    <string name="widget_adhkar">Adhkar</string>
+    <string name="widget_adhkar_about">Morgen- oder Abend-Adhkar je nach Zeit. Zum Öffnen tippen.</string>
+    <string name="widget_qibla">Qibla</string>
+    <string name="widget_qibla_about">Öffnet die Qibla in WAQAR.</string>
+    <string name="widget_prayer_times">Gebetszeiten: Leiste</string>
+    <string name="widget_prayer_times_about">Die heutigen Zeiten mit Sonnenaufgang und nächstem Gebet.</string>
+    <string name="widget_daily_wird">Heutige Lesung</string>
+    <string name="widget_daily_wird_about">Heutige Koranlesung und Adhkar.</string>
+    <string name="widget_daily_summary">Dein ganzer Tag</string>
+    <string name="widget_daily_summary_about">Das nächste Gebet, die heutigen Zeiten, Koran und Adhkar.</string>
+    <string name="widget_daily_dua">Dua des Tages</string>
+    <string name="widget_daily_dua_about">Jeden Tag eine neue Dua aus dem Koran und Hisn al-Muslim.</string>
+    <string name="widget_prayer_ring">Nächstes Gebet: Ring</string>
+    <string name="widget_prayer_ring_about">Name des nächsten Gebets und Countdown bis zu seinem Adhan.</string>
+    <string name="widget_hijri_date">Hidschri-Kalender</string>
+    <string name="widget_hijri_date_about">Das Blatt des Hidschri-Kalenders nach Umm al-Qura und der nächste Anlass.</string>
+    <string name="widget_khatma">Khatma</string>
+    <string name="widget_khatma_about">Khatma-Prozent, Juz und Seite, und wie viel noch bleibt.</string>
+    <string name="widget_daily_verse">Vers des Tages</string>
+    <string name="widget_daily_verse_about">Jeden Tag ein neuer Vers aus dem offiziellen Mushaf.</string>
+    <string name="widget_approved_prayer">Nächstes Gebet: klassisch</string>
+    <string name="widget_approved_prayer_about">Zusätzliches Gebets-Widget in Elfenbein und Dunkel.</string>
+    <string name="widget_prayer_list">Gebetszeiten: Liste</string>
+    <string name="widget_prayer_list_about">Die sechs Zeiten der Reihe nach, die nächste größer und mit Countdown.</string>
+    <string name="widget_adhkar_count">Adhkar-Zähler</string>
+    <string name="widget_adhkar_count_about">Fünf Morgen- oder Abend-Adhkar, die du auf dem Bildschirm zählst, Dhikr für Dhikr.</string>
+    <string name="widget_adhkar_count_medium">Adhkar-Zähler: mittel</string>
+    <string name="widget_adhkar_count_medium_about">Derselbe Adhkar-Zähler auf halber Fläche.</string>
+    <string name="widget_listening">Deine Rezitatoren</string>
+    <string name="widget_listening_about">Was gerade rezitiert wird; wechsle den Rezitator oder wähle eine Lieblingssure.</string>
+    <string name="widget_listening_small">Deine Rezitatoren: klein</string>
+    <string name="widget_listening_small_about">Rezitator, Suren-Fortschritt und Wiedergabetaste.</string>
+    <string name="widget_panel">Von WAQAR</string>
+    <string name="widget_panel_about">Worte des WAQAR-Teams oder, wenn es nichts gibt, der Vers des Tages.</string>
+    <string name="widget_prayer_tidy">Gebetszeiten: Karte</string>
+    <string name="widget_prayer_tidy_about">Das nächste Gebet und wie lange noch, darunter die übrigen Zeiten geordnet, im WAQAR-Stil.</string>
+    <string name="widget_prayer_count">Gebetszeiten: Countdown</string>
+    <string name="widget_prayer_count_about">Wie lange bis zum nächsten Gebet in großen Ziffern, dazu die sechs Zeiten in zwei Spalten, im WAQAR-Stil.</string>
+    <string name="widget_name_day">Name des Tages</string>
+    <string name="widget_name_day_about">Jeden Tag einer der schönsten Namen Allahs auf seinem Bild, mit seinem Vers.</string>
+</resources>

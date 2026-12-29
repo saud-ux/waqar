@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="recitation_channel">Rezitationen</string>
+</resources>

@@ -330,7 +330,7 @@ class LanguageTest : Shots() {
         for ((name, size, across) in listOf(Triple("small", sizes[0].second, 11), Triple("medium", sizes[1].second, 6))) {
             val (w, h) = size.width.value.toInt() to size.height.value.toInt()
             val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((98 + across) / across), android.graphics.Bitmap.Config.ARGB_8888)
-            for (i in 0 until 99) {
+            for (i in 0 until 98) {
                 val drawn = drawWidget(app, WidgetKind.NAME_DAY, snapshot, java.time.LocalDate.of(2026, 12, 28).plusDays(i.toLong()).atTime(9, 0).atZone(zone).toInstant(), size, false, 1f)
                 assertTrue(drawn.description, Regex("A[lntrsz]h?(-|lah)").containsMatchIn(drawn.description))
                 android.graphics.Canvas(sheet).drawBitmap(drawn.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)

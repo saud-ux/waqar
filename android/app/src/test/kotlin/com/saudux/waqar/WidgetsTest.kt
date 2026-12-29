@@ -400,7 +400,7 @@ class WidgetsTest : Shots() {
         for ((label, size, across) in listOf(Triple("small", small, 11), Triple("medium", medium, 6), Triple("large", large, 11))) {
             val (w, h) = size.width.value.toInt() to size.height.value.toInt()
             val sheet = android.graphics.Bitmap.createBitmap((w + 6) * across, (h + 6) * ((98 + across) / across), android.graphics.Bitmap.Config.ARGB_8888)
-            for (i in 0 until 99) {
+            for (i in 0 until 98) {
                 val picture = nameOn(monday.plusDays(i.toLong()), size)
                 Canvas(sheet).drawBitmap(picture.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)
                 val name = app.library.names!!.ofDay(monday.plusDays(i.toLong()))

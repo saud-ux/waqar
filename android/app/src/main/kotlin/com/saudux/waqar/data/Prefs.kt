@@ -22,6 +22,8 @@ class Prefs(context: Context) {
     /** A language code; empty until one is chosen. */
     val language = string("waqar.language", "")
     val otherLanguage = string("waqar.language.other", "")
+    /** D281: the languages whose meanings were offered once, with a comma between. */
+    val meaningsAsked = string("waqar.enc.asked", "")
     val didShowLocationChoice = flag("waqar.didShowLocationChoice", false)
 
     // Session
@@ -72,12 +74,18 @@ class Prefs(context: Context) {
     val readerMushaf = string("waqar.reader.mushaf", "").also { if (it.value.isEmpty()) it.value = ReaderMushaf.first(readerFontScale.value).key }
     /** File 104 ٣: the tajweed colours, on or off (shown only while the panel's `tajweed_button` is true). */
     val readerTajweed = flag("waqar.reader.tajweed", false)
+    /** D281: a translation's id (`english_rwwad`), "none", or empty for the app's own language. */
+    val quranMeaning = string("waqar.quran.meaning", "")
+    /** D281: the last choice in the tafsir card: a `Tafsir` key or "meaning"; empty until one is chosen. */
+    val tafsir = string("waqar.quran.tafsir", "")
     val reciter = string("waqar.recitations.reciter", "yasser_aldossary", PanelDefaults.Choice.RECITER)
     val lastPlayed = string("waqar.recitations.last", "")
     val favoriteRecitations = string("waqar.recitations.favorites", "")
     val recitationPosition = string("waqar.recitations.resume", "")
 
     // Adhkar
+    /** D281: «إظهار المعنى», for a language other than Arabic. */
+    val adhkarMeaning = flag("waqar.adhkar.showMeaning", true)
     val oneWhenTired = string("waqar.adhkar.h92.oneWhenTired.v1", "")
     val adhkarTextSize = string("waqar.adhkar.textSize.v1", "", PanelDefaults.Choice.ADHKAR_TEXT)
 

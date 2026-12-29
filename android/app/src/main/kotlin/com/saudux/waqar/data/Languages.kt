@@ -14,6 +14,9 @@ import com.saudux.waqar.core.Words
  */
 class Languages(private val context: Context, private val prefs: Prefs) {
     init {
+        // D281: a language is offered once its file of words is in the app.
+        val files = context.assets.list("lang").orEmpty().toSet()
+        Language.bundled = Language.OWN.filter { it == Language.ARABIC || "${it.code}.json" in files }
         // D243: the panel's languages already on the phone, before the chosen one is looked up.
         PanelLanguageFiles.load(context)
     }
@@ -66,12 +69,12 @@ class Languages(private val context: Context, private val prefs: Prefs) {
 
     /** D243: the words of the language on screen again, after the panel sent a new file of them. */
     fun reload() {
-        Words.use(Words.language, table(Words.language))
+        Words.use(Words.language, table(Words.language), english(Words.language))
     }
 
     private fun use(language: Language): Boolean {
         if (Words.language == language) return false
-        Words.use(language, table(language))
+        Words.use(language, table(language), english(language))
         return true
     }
 
@@ -80,8 +83,14 @@ class Languages(private val context: Context, private val prefs: Prefs) {
         language == Language.ARABIC -> emptyMap()
         // D243: a language the panel added, from its downloaded file.
         language.file != null -> PanelLanguageFiles.words(context, language)
-        else -> context.assets.open("lang/${language.code}.json").bufferedReader().use { Words.parse(it.readText()) }
+        else -> bundled(language)
     }
 
-    private fun LocaleList.languages(): List<String> = (0 until size()).map { get(it).language }
+    /** D281: what a language lacks is said in English. */
+    private fun english(language: Language) = if (language == Language.ARABIC || language == Language.ENGLISH) emptyMap() else bundled(Language.ENGLISH)
+
+    private fun bundled(language: Language) = context.assets.open("lang/${language.code}.json").bufferedReader().use { Words.parse(it.readText()) }
+
+    /** Older phones still say «in» for Indonesian. */
+    private fun LocaleList.languages(): List<String> = (0 until size()).map { get(it).language.let { code -> if (code == "in") "id" else code } }
 }

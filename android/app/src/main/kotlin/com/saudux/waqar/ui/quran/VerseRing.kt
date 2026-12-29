@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Headphones
@@ -52,18 +53,24 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
-enum class VerseTool { SAVE, BOOKMARK, LISTEN, COPY }
+/** From the left. «التفسير» is in the middle, at the top of the arc (D281). */
+enum class VerseTool { SAVE, BOOKMARK, TAFSIR, LISTEN, COPY }
 
-/** Where the four circles stand: an arc around the finger, above it, or below it near the top. All in dp. */
+/** Where the circles stand: an arc around the finger, above it, or below it near the top. All in dp. */
 object VerseRing {
     const val CIRCLE = 64f
     private const val REACH = 100f
+    /** Five stand a little further out and closer together, so the outer two stay clear of the finger's line. */
+    private const val WIDE_REACH = 116f
+    private const val WIDE_STEP = 35.0
     /** From a circle's middle to the side of the screen, at the least. */
     private const val KEEP = CIRCLE / 2 + 4
 
     /** The middles of the circles, from left to right. */
     fun places(finger: Offset, width: Float, height: Float, count: Int = VerseTool.entries.size): List<Offset> {
-        val arc = List(count) { (-90 - 21 * (count - 1) + it * 42) * PI / 180 }.map { Offset((REACH * cos(it)).toFloat(), (REACH * sin(it)).toFloat()) }
+        val wide = count > 4 && width >= 2 * (WIDE_REACH + KEEP)
+        val (reach, step) = if (wide) WIDE_REACH to WIDE_STEP else REACH to 42.0
+        val arc = List(count) { (-90 - step / 2 * (count - 1) + it * step) * PI / 180 }.map { Offset((reach * cos(it)).toFloat(), (reach * sin(it)).toFloat()) }
         val rise = -arc.minOf { it.y }
         val isAbove = finger.y - rise >= KEEP
         val x = between(finger.x, KEEP - arc.first().x, width - KEEP - arc.last().x)
@@ -78,7 +85,7 @@ object VerseRing {
 private val shade = ownHex(0x3C2A12)
 
 /**
- * A verse's tools in four circles that come out from under the finger (owner, 2026-12-19, choice «ز»).
+ * A verse's tools in circles that come out from under the finger (owner, 2026-12-19, choice «ز»).
  * [done] is the tool just used: its circle turns gold and says what happened.
  */
 @Composable
@@ -100,6 +107,7 @@ fun VerseRing(finger: Offset, width: Float, height: Float, isBookmarked: Boolean
             VerseTool.SAVE -> if (isDone) Triple(tr("حُفظ الموضع"), tr("حُفظ"), Icons.Rounded.Check) else Triple(tr("حفظ الموضع"), tr("الموضع"), Icons.Rounded.PinDrop)
             VerseTool.BOOKMARK -> if (isDone) (if (isBookmarked) tr("حُفظت") else tr("أُزيلت")).let { Triple(tr("{} العلامة", it), it, bookmark) }
                 else if (isBookmarked) Triple(tr("إزالة العلامة"), tr("إزالة"), bookmark) else Triple(tr("علامة"), tr("علامة"), bookmark)
+            VerseTool.TAFSIR -> Triple(tr("التفسير"), tr("التفسير"), Icons.AutoMirrored.Rounded.Article)
             VerseTool.LISTEN -> Triple(tr("استماع"), tr("استماع"), Icons.Rounded.Headphones)
             VerseTool.COPY -> if (isDone) Triple(tr("نُسخت"), tr("نُسخت"), Icons.Rounded.Check) else Triple(tr("نسخ"), tr("نسخ"), Icons.Rounded.ContentCopy)
         }

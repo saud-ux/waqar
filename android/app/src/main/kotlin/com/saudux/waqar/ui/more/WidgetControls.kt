@@ -93,7 +93,7 @@ import kotlin.math.roundToInt
 internal fun EditorCard(label: String?, small: String? = null, note: String? = null, content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxWidth().background(Horizon.card, corners(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (label != null) Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(label, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi), color = Horizon.ink)
+            Text(label, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.headings), color = Horizon.ink)
             if (small != null) Text(small, style = Type.caption.copy(fontSize = 11.5.sp), color = Horizon.muted)
         }
         content()
@@ -145,7 +145,7 @@ internal fun <T> Segments(label: String, choices: List<Choice<T>>, selected: T, 
                 choice.chip?.let { draw -> Canvas(Modifier.size(34.dp, 26.dp)) { draw(chosen) } }
                 choice.chipWord?.let { word ->
                     Box(Modifier.size(34.dp, 26.dp).clearAndSetSemantics {}, Alignment.Center) {
-                        Text(word, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.sp), color = if (chosen) Horizon.onAccent else Horizon.accent, maxLines = 1)
+                        Text(word, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.headings, fontSize = 14.sp), color = if (chosen) Horizon.onAccent else Horizon.accent, maxLines = 1)
                     }
                 }
                 val word = if (chosen && !tall && choice.small == null) "✓ ${choice.label}" else choice.label
@@ -296,7 +296,7 @@ private fun BarLabel(glyph: BarGlyph, label: String, shown: String, fraction: Fl
                 BarGlyph.SIZE -> Text("أ", style = Type.body.copy(fontFamily = WaqarFonts.kufi, fontSize = (14 + fraction * 11).sp).bold(), color = color)
             }
         }
-        Text(label, Modifier.weight(1f), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 14.5.sp), color = color, maxLines = 1)
+        Text(label, Modifier.weight(1f), style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.headings, fontSize = 14.5.sp), color = color, maxLines = 1)
         Text(shown, style = Type.title3.bold().copy(fontSize = 19.sp, fontFeatureSettings = "tnum"), color = color, maxLines = 1)
     }
 
@@ -421,7 +421,7 @@ internal fun EditorTabs(titles: List<String>, selected: Int, onSelect: (Int) -> 
                     .selectable(chosen, role = Role.Tab) { onSelect(i) }.padding(horizontal = 6.dp),
                 Alignment.Center,
             ) {
-                Text(title, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi), color = if (chosen) Horizon.onAccent else Horizon.muted,
+                Text(title, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.headings), color = if (chosen) Horizon.onAccent else Horizon.muted,
                     maxLines = 1, textAlign = TextAlign.Center)
             }
         }

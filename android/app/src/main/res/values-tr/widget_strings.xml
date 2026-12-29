@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">Sıradaki namaz</string>
+    <string name="widget_next_prayer_about">Sıradaki namaz, vakti ve geri sayım; şehrinizin WAQAR\'da hesaplanan vakitleriyle.</string>
+    <string name="widget_resume_quran">Okumaya devam et</string>
+    <string name="widget_resume_quran_about">Kayıtlı okuma yeriniz ve hatim ilerlemeniz.</string>
+    <string name="widget_adhkar">Zikirler</string>
+    <string name="widget_adhkar_about">Vaktine göre sabah veya akşam zikirleri. Açmak için dokunun.</string>
+    <string name="widget_qibla">Kıble</string>
+    <string name="widget_qibla_about">WAQAR\'da kıbleyi açar.</string>
+    <string name="widget_prayer_times">Namaz vakitleri: şerit</string>
+    <string name="widget_prayer_times_about">Güneşin doğuşu ve sıradaki namazla birlikte bugünün vakitleri.</string>
+    <string name="widget_daily_wird">Günün okuması</string>
+    <string name="widget_daily_wird_about">Bugünün Kur\'an okuması ve zikirleri.</string>
+    <string name="widget_daily_summary">Gününüzün tamamı</string>
+    <string name="widget_daily_summary_about">Sıradaki namaz, bugünün vakitleri, Kur\'an ve zikirler.</string>
+    <string name="widget_daily_dua">Günün duası</string>
+    <string name="widget_daily_dua_about">Her gün yeni bir dua; Kur\'an\'dan ve onaylandıktan sonra Hısnü\'l-Müslim\'den.</string>
+    <string name="widget_prayer_ring">Sıradaki namaz: halka</string>
+    <string name="widget_prayer_ring_about">Sıradaki namazın adı ve ezanına geri sayım.</string>
+    <string name="widget_hijri_date">Hicri takvim</string>
+    <string name="widget_hijri_date_about">Ümmü\'l-Kurâ\'ya göre hicri takvim yaprağı ve en yakın özel gün.</string>
+    <string name="widget_khatma">Hatim</string>
+    <string name="widget_khatma_about">Hatim yüzdesi, cüz ve sayfa, ne kadar kaldığı.</string>
+    <string name="widget_daily_verse">Günün ayeti</string>
+    <string name="widget_daily_verse_about">Resmî mushaftan her gün yeni bir ayet.</string>
+    <string name="widget_approved_prayer">Sıradaki namaz: klasik</string>
+    <string name="widget_approved_prayer_about">Fildişi ve koyu tasarımlı ek namaz widget\'ı.</string>
+    <string name="widget_prayer_list">Namaz vakitleri: liste</string>
+    <string name="widget_prayer_list_about">Sırasıyla altı vakit; sıradaki vakit daha büyük ve kalan süresiyle.</string>
+    <string name="widget_adhkar_count">Zikir sayacı</string>
+    <string name="widget_adhkar_count_about">Ekrandan tek tek saydığınız beş sabah veya akşam zikri.</string>
+    <string name="widget_adhkar_count_medium">Zikir sayacı: orta</string>
+    <string name="widget_adhkar_count_medium_about">Aynı zikir sayacı, yarı boyutta.</string>
+    <string name="widget_listening">Kârileriniz</string>
+    <string name="widget_listening_about">Şu anda çalan tilavet; kâriyi değiştirin veya favori surelerinizden seçin.</string>
+    <string name="widget_listening_small">Kârileriniz: küçük</string>
+    <string name="widget_listening_small_about">Kâri, sure ilerlemesi ve oynat düğmesi.</string>
+    <string name="widget_panel">WAQAR\'dan</string>
+    <string name="widget_panel_about">WAQAR ekibinin yazdıkları; bir şey yoksa günün ayeti.</string>
+    <string name="widget_prayer_tidy">Namaz vakitleri: kart</string>
+    <string name="widget_prayer_tidy_about">Sıradaki namaz ve kalan süre, altında düzenli bir listede diğer vakitler; WAQAR görünümünde.</string>
+    <string name="widget_prayer_count">Namaz vakitleri: geri sayım</string>
+    <string name="widget_prayer_count_about">Sıradaki namaza kalan süre büyük rakamlarla, altı vakit iki sütunda; WAQAR görünümünde.</string>
+    <string name="widget_name_day">Günün ismi</string>
+    <string name="widget_name_day_about">Her gün Esmâ-i Hüsnâ\'dan bir isim, resmi üzerinde ve ayetiyle birlikte.</string>
+</resources>

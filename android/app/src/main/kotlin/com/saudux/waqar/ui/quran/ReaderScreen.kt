@@ -3,6 +3,7 @@ package com.saudux.waqar.ui.quran
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.view.accessibility.AccessibilityManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -48,6 +49,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -214,6 +216,8 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     var asksKhatma by remember { mutableStateOf(false) }
     /** D234: read as the mushaf opens, so the first verse touched already has its meaning. */
     val meanings = rememberMeanings()
+    /** D281: the verse whose tafsir card is open, from «التفسير»; it stays marked. */
+    var tafsirVerse by remember { mutableStateOf<Verse?>(null) }
     var tajweedToast by remember { mutableStateOf("") }
     /** Each toast counts, so a quick second tap keeps the new one up for its own moment. */
     var tajweedToasts by remember { mutableIntStateOf(0) }
@@ -226,6 +230,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
         state.at = target
         state.focus = null
         actionVerse = null
+        tafsirVerse = null
         quran.verse(pages.screen(target).firstVerse)?.let(::save)
     }
     fun hideControls() { showsControls = false; showsScrubber = false }
@@ -246,22 +251,23 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
         state.turn = turn
         return turn
     }
-    /** A tap on an edge turns one page by itself. */
-    fun flip(forward: Boolean) { beginTurn(forward)?.let { settle(it, turns = true) } }
+    fun putAway() { actionVerse = null; tafsirVerse = null; state.focus = null }
+    /** A tap on an edge turns one page by itself; with the tafsir open, it is a tap beside the card. */
+    fun flip(forward: Boolean) { if (tafsirVerse != null) putAway() else beginTurn(forward)?.let { settle(it, turns = true) } }
     fun select(key: VerseKey, at: Offset) {
         val verse = verses.firstOrNull { it.key == key } ?: return
         done = null
         finger = at
-        actionVerse = verse
+        // With the tafsir open, another verse has its own tafsir on the card.
+        if (tafsirVerse != null) tafsirVerse = verse else actionVerse = verse
         state.focus = key
         // The circles need the room, and the page stays in view around them.
         hideControls()
     }
-    fun putAway() { actionVerse = null; state.focus = null }
     /** A verse opens its tools; the same verse again, or beside the text, puts everything away. */
     fun tap(key: VerseKey?, at: Offset) {
-        if (key != null && key != actionVerse?.key) return select(key, at)
-        if (actionVerse != null) putAway()
+        if (key != null && key != (tafsirVerse ?: actionVerse)?.key) return select(key, at)
+        if (actionVerse != null || tafsirVerse != null) putAway()
         else if (showsControls) hideControls() else showsControls = true
     }
     fun bookmark(verse: Verse) = session.toggleBookmark("${quran.surah(verse.key.surah)?.mushafTitle} — الآية ${verse.key.ayah}", verse.key, verse.page)
@@ -271,6 +277,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
         when (tool) {
             VerseTool.SAVE -> save(verse)
             VerseTool.BOOKMARK -> bookmark(verse)
+            VerseTool.TAFSIR -> { actionVerse = null; tafsirVerse = verse; return }
             VerseTool.LISTEN -> { putAway(); router.push(Screen.Recitations()); return }
             VerseTool.COPY -> {
                 val text = "${verse.uthmani} [${quran.surah(verse.key.surah)?.mushafTitle}: ${verse.key.ayah}]"
@@ -361,7 +368,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
             }
             AnimatedVisibility(areControlsShown, Modifier.padding(top = 10.dp), enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))) {
                 Capsule(session.isKhatmaConfirmed(page), mushaf, print?.fonts, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
-                    onSearch = { router.push(Screen.QuranSearch) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
+                    onSearch = { router.push(Screen.QuranSearch) }, onMeanings = { router.push(Screen.MeaningLanguages) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
             }
         }
         // The tajweed toast, above the capsule.
@@ -375,6 +382,11 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
         val (verse, at) = touched
         VerseMeaningCard(verse, meanings, at.y, height)
         VerseRing(at, width, height, session.isBookmarked(verse.key), done.takeIf { verse == actionVerse }) { use(it, verse) }
+    }
+    BackHandler(tafsirVerse != null) { putAway() }
+    tafsirVerse?.let { verse ->
+        val box = remember(pages, state.at, verse) { pages.verseBox(state.at, verse.key) } ?: return@let
+        TafsirCard(verse, box, finger.x, height) { putAway() }
     }
     if (asksKhatma) KhatmaDialog(session, page) { asksKhatma = false }
 }
@@ -443,7 +455,7 @@ private fun Bar(
 @Composable
 private fun Capsule(
     isConfirmed: Boolean, mushaf: ReaderMushaf, fonts: MushafFonts?, fontScale: Float, isOpen: Boolean, onMenu: (Boolean) -> Unit, onListen: () -> Unit, onConfirm: () -> Unit,
-    onSearch: () -> Unit, onMushaf: (ReaderMushaf) -> Unit, onSize: (Float) -> Unit,
+    onSearch: () -> Unit, onMeanings: () -> Unit, onMushaf: (ReaderMushaf) -> Unit, onSize: (Float) -> Unit,
 ) {
     val colours = ReaderInk.current
     val forest = colours.accent
@@ -470,6 +482,8 @@ private fun Capsule(
                     DropdownMenuItem({ Text(tr("بحث"), style = Type.body, color = colours.title) }, { onMenu(false); onSearch() }, leadingIcon = { Icon(Icons.Rounded.Search, null, tint = forest) })
                     HorizontalDivider(color = colours.edge)
                 }
+                DropdownMenuItem({ Text(tr("لغة معاني القرآن"), style = Type.body, color = colours.title) }, { onMenu(false); onMeanings() }, leadingIcon = { Icon(Icons.Rounded.Translate, null, tint = forest) })
+                HorizontalDivider(color = colours.edge)
                 Text(tr("المصحف"), Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp).semantics { heading() }, style = Type.footnote.semibold(), color = colours.muted)
                 for ((choice, title) in mushafs) DropdownMenuItem({ Text(title, style = Type.body, color = colours.title) }, { onMenu(false); onMushaf(choice) },
                     Modifier.testTag("reader-mushaf-${choice.key}").semantics { if (choice == mushaf) stateDescription = tr("محدد") },

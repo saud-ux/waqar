@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import java.time.Duration
@@ -57,10 +58,15 @@ enum class Align {
 
 /** The app's own faces. A widget's native text can only use the phone's fonts, so these are drawn. */
 internal class WidgetFonts(context: Context) {
-    val plex: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
+    val arabic: Typeface = Typeface.createFromAsset(context.assets, "ShareFonts/IBMPlexSansArabic-Medium.ttf")
+    /** D281: as in the app, the phone's own face for a language whose letters Plex lacks. */
+    val plex: Typeface get() = if (Language.fitsPlex(Words.language.code)) arabic else Typeface.DEFAULT
+    /** Adhkar and other Arabic words keep Plex in every language. */
+    fun of(text: String): Typeface = if (text.any { it in '\u0621'..'\u064A' }) arabic else plex
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
     /** D260: «كوفي» and the headings of «وقار» on a styled widget; read only when one is drawn. */
-    val kufi: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
+    val kufi: Typeface get() = if (Language.fitsKufi(Words.language.code)) kufiFile else Typeface.DEFAULT_BOLD
+    private val kufiFile: Typeface by lazy { Typeface.createFromAsset(app.assets, "NotoKufiArabic/NotoKufiArabic-Bold.ttf") }
     private val app = context.applicationContext
     private val photos = mutableMapOf<String, Bitmap?>()
 
@@ -160,10 +166,11 @@ internal class WidgetPainter(
     // Text
 
     private fun paint(size: Float, color: Int, bold: Boolean, face: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        val other = chosen.takeIf { face === fonts.plex }
+        val other = chosen.takeIf { face === fonts.plex || face === fonts.arabic }
         // Kufi is bold already, and the phone's own face has a bold of its own.
-        typeface = if (other === Typeface.DEFAULT && bold) Typeface.DEFAULT_BOLD else other ?: face
-        textSize = size; this.color = color; isFakeBoldText = bold && other == null
+        val shown = other ?: face
+        typeface = if (shown === Typeface.DEFAULT && bold) Typeface.DEFAULT_BOLD else shown
+        textSize = size; this.color = color; isFakeBoldText = bold && other == null && shown !== Typeface.DEFAULT
         isSubpixelText = true; isLinearText = true
     }
 
@@ -174,7 +181,7 @@ internal class WidgetPainter(
                 Align.RIGHT -> Layout.Alignment.ALIGN_NORMAL; Align.CENTER -> Layout.Alignment.ALIGN_CENTER; Align.LEFT -> Layout.Alignment.ALIGN_OPPOSITE
             }).build()
 
-    fun widthOf(text: String, size: Float, bold: Boolean = false, face: Typeface? = null) = Layout.getDesiredWidth(text, paint(size, 0, bold, face ?: fonts.plex))
+    fun widthOf(text: String, size: Float, bold: Boolean = false, face: Typeface? = null) = Layout.getDesiredWidth(text, paint(size, 0, bold, face ?: fonts.of(text)))
 
     /**
      * One line between [left] and [right], 1.2 × [size] tall as on the iPhone. It shrinks down to [min], then ends in «…».
@@ -186,7 +193,7 @@ internal class WidgetPainter(
     ): RectF {
         // The mushaf's face has Arabic letters only.
         val sacred = mushaf && (!mirrored || text.any { it in '\u0600'..'\u06FF' })
-        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else face ?: fonts.plex)
+        val paint = paint(size, color, bold, if (sacred) fonts.mushaf else face ?: fonts.of(text))
         if (shadow) paint.setShadowLayer(2f, 0f, 1f, rgb(0, 0.35f))
         else if (glow != null) paint.setShadowLayer(2.5f, 0f, 1f, glow)
         val room = (right - left).coerceAtLeast(1f)
@@ -203,7 +210,7 @@ internal class WidgetPainter(
 
     /** A wrapped interface text. Returns its bottom, or where its top must be when [bottom] is given. */
     fun paragraph(text: String, left: Float, right: Float, top: Float, size: Float, color: Int, align: Align = Align.RIGHT, bottom: Float? = null): Float {
-        val paint = paint(size, color, false, fonts.plex)
+        val paint = paint(size, color, false, fonts.of(text))
         val built = layout(text, paint, right - left, align, size * 1.3f - paint.fontSpacing)
         val y = bottom?.let { it - built.height } ?: top
         upright(left, y, built.width.toFloat()) { built.draw(canvas) }
@@ -247,7 +254,7 @@ internal class WidgetPainter(
         text: String, box: RectF, size: Float, color: Int, bold: Boolean = true, align: Align = Align.CENTER, spacing: Float = 1.6f,
         face: Typeface? = null, glow: Int? = null,
     ) {
-        fun paintAt(at: Float) = paint(at, color, bold && face == null, face ?: fonts.plex).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+        fun paintAt(at: Float) = paint(at, color, bold && face == null, face ?: fonts.of(text)).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
         fun built(at: Float) = layout(text, paintAt(at), box.width(), align, at * spacing - paintAt(at).fontSpacing)
         var at = size
         var shown = built(at)

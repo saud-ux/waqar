@@ -81,7 +81,7 @@ class AppConfigTest {
         val config = AppConfig.parse(
             rows(
                 "strings" to """{"ar":{"يومك":"يومك اليوم","الصفحة {} من 604":"صفحة {}","{} من {}":"{} فقط","surah.1":"x","آية اليوم":"","فارغ":7},
-                   "en":{"يومك":"Your day"},"fr":{"يومك":"Ta journée"}}""",
+                   "en":{"يومك":"Your day"},"xx":{"يومك":"Ta journée"}}""",
             ),
         )!!
         assertEquals(mapOf("يومك" to "يومك اليوم", "الصفحة {} من 604" to "صفحة {}"), config.strings["ar"])

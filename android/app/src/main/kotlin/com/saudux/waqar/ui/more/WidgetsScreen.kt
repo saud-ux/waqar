@@ -124,7 +124,7 @@ private fun previewHeight(entry: WidgetEntry): Float {
 private fun SectionTitle(title: String, detail: String? = null, top: Int = 0) = Row(
     Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = top.dp), Arrangement.SpaceBetween, Alignment.Bottom,
 ) {
-    Text(title, Modifier.semantics { heading() }, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 13.5.sp), color = Horizon.muted)
+    Text(title, Modifier.semantics { heading() }, style = Type.footnote.bold().copy(fontFamily = WaqarFonts.headings, fontSize = 13.5.sp), color = Horizon.muted)
     if (detail != null) Text(detail, style = Type.caption, color = Horizon.muted)
 }
 
@@ -214,7 +214,7 @@ private fun LockScreenCard(now: Instant) {
             if (content != null) {
                 Box(Modifier.fillMaxWidth().clip(corners(18.dp)).background(Brush.verticalGradient(listOf(hex(0x22406F), hex(0x6C86AE)))).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.88f), corners(16.dp)).padding(horizontal = 12.dp, vertical = 9.dp)) {
-                        Text(content.title, style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.kufi, fontSize = 13.5.sp), color = hex(0x25372B), maxLines = 1)
+                        Text(content.title, style = Type.subheadline.bold().copy(fontFamily = WaqarFonts.headings, fontSize = 13.5.sp), color = hex(0x25372B), maxLines = 1)
                         Text(content.text, style = Type.caption.copy(fontSize = 12.5.sp), color = hex(0x25372B).copy(alpha = 0.75f), maxLines = 1)
                     }
                 }

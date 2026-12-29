@@ -107,6 +107,7 @@ import androidx.core.view.ViewCompat
 import com.saudux.waqar.core.Arabic
 import com.saudux.waqar.core.HijriCalendar
 import com.saudux.waqar.core.Prayer
+import com.saudux.waqar.core.Plural
 import com.saudux.waqar.core.Ramadan
 import com.saudux.waqar.core.RamadanLog
 import com.saudux.waqar.core.Words
@@ -362,7 +363,7 @@ internal fun clockLine(seconds: Long): String {
 
 /** The word after an Arabic count: 1 «يوم», 2 «يومان», 3–10 «أيام», 11–99 «يومًا», else «يوم». */
 internal fun countWord(n: Int, one: String, two: String, few: String, many: String): String = when {
-    !Words.isArabic -> tr(if (n == 1) one else few)
+    !Words.isArabic -> Plural.word(n, one, few)
     n == 1 -> one
     n == 2 -> two
     n % 100 in 3..10 -> few

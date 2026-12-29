@@ -6,7 +6,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A language of the app's own words (D215). Quran text and adhkar are Arabic in every language.
- * To add one: add it to [OWN] and add its file, `lang/<code>.json`. D243: or on the panel (key `languages`),
+ * To add one: add it to [OWN], its file `lang/<code>.json`, and its line in `res/xml/languages.xml` (D281). D243: or on the panel (key `languages`),
  * whose file the app downloads ([file] is its path in `panel-files`). Two are the same language when their codes are.
  */
 class Language(val code: String, val ownName: String, private val arabicName: String?, val isRtl: Boolean = false, val file: String? = null) {
@@ -21,8 +21,23 @@ class Language(val code: String, val ownName: String, private val arabicName: St
         val ARABIC = Language("ar", "العربية", "العربية", isRtl = true)
         val ENGLISH = Language("en", "English", "الإنجليزية")
 
-        /** Built into the app. */
-        val OWN = listOf(ARABIC, ENGLISH)
+        /** The app's own, in the order of the list (D281). */
+        val OWN = listOf(
+            ARABIC, ENGLISH, Language("ur", "اردو", "الأردية", isRtl = true), Language("id", "Bahasa Indonesia", "الإندونيسية"),
+            Language("tr", "Türkçe", "التركية"), Language("fr", "Français", "الفرنسية"), Language("bn", "বাংলা", "البنغالية"),
+            Language("hi", "हिन्दी", "الهندية"), Language("fa", "فارسی", "الفارسية", isRtl = true), Language("ru", "Русский", "الروسية"),
+            Language("es", "Español", "الإسبانية"), Language("de", "Deutsch", "الألمانية"),
+        )
+
+        /** Those of [OWN] whose file of words is in this build; the app sets it. A language with no words is not offered. */
+        @Volatile var bundled: List<Language> = OWN
+
+        /** The app's face, IBM Plex Sans Arabic, has every letter of these; the others are in the phone's own face, whole words of it. */
+        private val inPlex = setOf("ar", "en", "ur", "fa", "id", "fr", "es", "de")
+        /** The same for Noto Kufi Arabic, which has no Latin letters with marks. */
+        private val inKufi = setOf("ar", "en", "ur", "fa", "id")
+        fun fitsPlex(code: String): Boolean = code in inPlex
+        fun fitsKufi(code: String): Boolean = code in inKufi
 
         /** D243: the panel's languages whose file is on the phone, in the panel's order; the app sets it. */
         @Volatile var downloaded: List<Language> = emptyList()
@@ -32,7 +47,7 @@ class Language(val code: String, val ownName: String, private val arabicName: St
 
         val entries: List<Language> get() {
             watch()
-            return OWN + downloaded.filter { it !in OWN }
+            return bundled + downloaded.filter { it !in bundled }
         }
 
         fun of(code: String?): Language? = entries.firstOrNull { it.code == code }
@@ -40,18 +55,18 @@ class Language(val code: String, val ownName: String, private val arabicName: St
 }
 
 /**
- * The words on screen. The Arabic in the source is the key, so Arabic needs no file, and a word that a
- * language lacks shows in Arabic rather than as a code.
+ * The words on screen. The Arabic in the source is the key, so Arabic needs no file. A word that a language lacks
+ * shows in English, and in Arabic when English lacks it too (D281).
  */
 object Words {
-    private class Chosen(val language: Language, val table: Map<String, String>)
+    private class Chosen(val language: Language, val table: Map<String, String>, val english: Map<String, String>)
 
-    @Volatile private var chosen = Chosen(Language.ARABIC, emptyMap())
+    @Volatile private var chosen = Chosen(Language.ARABIC, emptyMap(), emptyMap())
 
     val language: Language get() = chosen.language
     val isArabic: Boolean get() = language == Language.ARABIC
 
-    fun use(language: Language, table: Map<String, String> = emptyMap()) { chosen = Chosen(language, table) }
+    fun use(language: Language, table: Map<String, String> = emptyMap(), english: Map<String, String> = emptyMap()) { chosen = Chosen(language, table, english) }
 
     /** The owner's words from the control panel (D240), by language code; they come before the file's. */
     @Volatile private var overrides: Map<String, Map<String, String>> = emptyMap()
@@ -75,11 +90,14 @@ object Words {
         watch()
         Language.watch()
         val now = chosen
-        return overrides[now.language.code]?.get(arabic) ?: now.table[arabic] ?: arabic.substringBefore('|')
+        return overrides[now.language.code]?.get(arabic) ?: now.table[arabic] ?: now.english[arabic] ?: arabic.substringBefore('|')
     }
 
+    /** A word that only some languages have, such as Russian's second plural; null in the others. */
+    internal fun optional(key: String): String? { watch(); Language.watch(); return chosen.let { overrides[it.language.code]?.get(key) ?: it.table[key] } }
+
     /** The surah's name in the language on screen; null in Arabic, which has the mushaf's own. */
-    internal fun surah(number: Int): String? = chosen.table["surah.$number"]
+    internal fun surah(number: Int): String? = chosen.let { it.table["surah.$number"] ?: it.english["surah.$number"] }
 
     /** Each `{}` takes the next argument; a translation that needs another order writes `{1}`, `{2}`. */
     internal fun fill(pattern: String, args: Array<out Any?>): String {

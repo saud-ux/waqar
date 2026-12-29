@@ -116,7 +116,7 @@ fun QuranFinder(quran: QuranStore, startsTyping: Boolean, modifier: Modifier = M
     fun name(surah: Int) = quran.surah(surah)?.plainName.orEmpty()
 
     Column(modifier.fillMaxWidth()) {
-        Field(query, Modifier.padding(horizontal = 18.dp, vertical = 6.dp).focusRequester(field), { focus.clearFocus() }) { query = it }
+        FinderField(query, tr("سورة أو صفحة أو كلمة من آية"), Modifier.padding(horizontal = 18.dp, vertical = 6.dp).focusRequester(field), { focus.clearFocus() }) { query = it }
         if (text.isEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), Arrangement.spacedBy(8.dp)) {
             Choice(tr("السور"), !showsJuz) { showsJuz = false }
             Choice(tr("الأجزاء"), showsJuz) { showsJuz = true }
@@ -139,7 +139,7 @@ fun QuranFinder(quran: QuranStore, startsTyping: Boolean, modifier: Modifier = M
                 items(verses, key = { "${it.key.surah}:${it.key.ayah}" }) { verse ->
                     Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(Screen.Reader(verse.page, verse.key)) }.padding(horizontal = 4.dp, vertical = 12.dp), Arrangement.spacedBy(6.dp)) {
                         VersePreview(verse, mushafStyle(21f), Horizon.ink)
-                        meanings?.meaning(verse.key)?.let { MeaningPreview(it, Horizon.muted) }
+                        meanings?.let { all -> all.meaning(verse.key)?.let { MeaningPreview(all, it, Horizon.muted) } }
                         Text(tr("{} · الآية {} · الصفحة {}", name(verse.key.surah), verse.key.ayah, verse.page), style = Type.caption, color = Horizon.muted)
                     }
                     HorizontalDivider(color = Horizon.track)
@@ -159,8 +159,9 @@ private fun SurahInfo.matches(text: String): Boolean {
     return wanted.isEmpty() || wanted in searchable(name) || wanted in shownName.lowercase()
 }
 
+/** The search field of the Quran's index and of the list of its meanings (D281). */
 @Composable
-private fun Field(query: String, modifier: Modifier, onDone: () -> Unit, onChange: (String) -> Unit) {
+internal fun FinderField(query: String, hint: String, modifier: Modifier, onDone: () -> Unit, onChange: (String) -> Unit) {
     val none = Color.Transparent
     val shape = corners(17.dp)
     val shade = Horizon.shadow.copy(alpha = 0.25f)
@@ -168,7 +169,7 @@ private fun Field(query: String, modifier: Modifier, onDone: () -> Unit, onChang
     val style = Type.body.copy(lineHeight = 1.8.em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None))
     TextField(query, onChange, modifier.fillMaxWidth().shadow(4.dp, shape, ambientColor = shade, spotColor = shade),
         textStyle = style.copy(color = Horizon.ink), singleLine = true, shape = shape,
-        placeholder = { Text(tr("سورة أو صفحة أو كلمة من آية"), style = style, color = Horizon.muted, maxLines = 1) },
+        placeholder = { Text(hint, style = style, color = Horizon.muted, maxLines = 1) },
         leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Horizon.muted) },
         trailingIcon = if (query.isEmpty()) null else { { IconButton({ onChange("") }) { Icon(Icons.Rounded.Close, tr("مسح البحث"), tint = Horizon.muted) } } },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { onDone() },

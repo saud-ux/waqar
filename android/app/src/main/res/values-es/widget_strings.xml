@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">Próxima oración</string>
+    <string name="widget_next_prayer_about">La próxima oración, su hora y la cuenta regresiva, según los horarios de tu ciudad calculados en WAQAR.</string>
+    <string name="widget_resume_quran">Seguir leyendo</string>
+    <string name="widget_resume_quran_about">Tu lugar de lectura guardado y el avance de la khatma.</string>
+    <string name="widget_adhkar">Invocaciones</string>
+    <string name="widget_adhkar_about">Invocaciones de la mañana o de la tarde según la hora. Toca para abrir.</string>
+    <string name="widget_qibla">Qibla</string>
+    <string name="widget_qibla_about">Abre la qibla en WAQAR.</string>
+    <string name="widget_prayer_times">Horarios de oración: franja</string>
+    <string name="widget_prayer_times_about">Los horarios de hoy con el shuruq y la próxima oración.</string>
+    <string name="widget_daily_wird">Lectura de hoy</string>
+    <string name="widget_daily_wird_about">La lectura del Corán y las invocaciones de hoy.</string>
+    <string name="widget_daily_summary">Tu día completo</string>
+    <string name="widget_daily_summary_about">La próxima oración, los horarios de hoy, el Corán y las invocaciones.</string>
+    <string name="widget_daily_dua">Súplica del día</string>
+    <string name="widget_daily_dua_about">Una súplica nueva cada día, del Corán y de Hisn al-Muslim.</string>
+    <string name="widget_prayer_ring">Próxima oración: anillo</string>
+    <string name="widget_prayer_ring_about">El nombre de la próxima oración y la cuenta regresiva hasta su adhan.</string>
+    <string name="widget_hijri_date">Calendario hijri</string>
+    <string name="widget_hijri_date_about">La hoja del calendario hijri según Umm al-Qura y la próxima ocasión.</string>
+    <string name="widget_khatma">Khatma</string>
+    <string name="widget_khatma_about">El porcentaje de la khatma, el juz y la página, y cuánto queda.</string>
+    <string name="widget_daily_verse">Aleya del día</string>
+    <string name="widget_daily_verse_about">Una aleya nueva cada día, del mushaf oficial.</string>
+    <string name="widget_approved_prayer">Próxima oración: clásico</string>
+    <string name="widget_approved_prayer_about">Otro widget de oración, en marfil y oscuro.</string>
+    <string name="widget_prayer_list">Horarios de oración: lista</string>
+    <string name="widget_prayer_list_about">Los seis horarios en orden, el próximo más grande con el tiempo que falta.</string>
+    <string name="widget_adhkar_count">Contador de invocaciones</string>
+    <string name="widget_adhkar_count_about">Cinco invocaciones de la mañana o de la tarde que cuentas desde la pantalla, una por una.</string>
+    <string name="widget_adhkar_count_medium">Contador de invocaciones: mediano</string>
+    <string name="widget_adhkar_count_medium_about">El mismo contador de invocaciones en la mitad de espacio.</string>
+    <string name="widget_listening">Tus recitadores</string>
+    <string name="widget_listening_about">Lo que se recita ahora; cambia el recitador o elige entre tus suras favoritas.</string>
+    <string name="widget_listening_small">Tus recitadores: pequeño</string>
+    <string name="widget_listening_small_about">El recitador, el avance de la sura y el botón de reproducción.</string>
+    <string name="widget_panel">De WAQAR</string>
+    <string name="widget_panel_about">Un mensaje del equipo de WAQAR, o la aleya del día cuando no hay nada.</string>
+    <string name="widget_prayer_tidy">Horarios de oración: tarjeta</string>
+    <string name="widget_prayer_tidy_about">La próxima oración y cuánto falta, y debajo los demás horarios ordenados, con el estilo de WAQAR.</string>
+    <string name="widget_prayer_count">Horarios de oración: cuenta regresiva</string>
+    <string name="widget_prayer_count_about">Cuánto falta para la próxima oración en grande, y los seis horarios en dos columnas, con el estilo de WAQAR.</string>
+    <string name="widget_name_day">Nombre del día</string>
+    <string name="widget_name_day_about">Cada día, uno de los bellos nombres de Allah sobre su imagen, con su aleya.</string>
+</resources>

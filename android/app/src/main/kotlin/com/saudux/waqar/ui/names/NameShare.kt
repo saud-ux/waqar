@@ -249,6 +249,7 @@ internal class NameCardArt(
         /** The card of [name] with the verse at [at]. With a verse, the short meaning is used only when it is about that verse. */
         fun card(name: NameOfAllah, at: Int, choice: NameCardText, tafsirName: String, quran: QuranStore?, logo: Boolean, word: Boolean): NameCard {
             val verse = name.verses.getOrNull(at) ?: name.verses.firstOrNull()
+            if (choice == NameCardText.MEANING) return NameCard(name, null, null, name.explanation, name.source?.let { "المصدر: $it" }, logo, word)
             if (verse == null) return NameCard(name, null, null, name.hadith?.takeIf { choice.hasTafsir }, name.hadithSource, logo, word)
             val kind = choice
             // A card is Arabic whatever the app's language is.
@@ -256,7 +257,7 @@ internal class NameCardArt(
             fun place(surah: Int, ayah: Int) = "${arabicName(surah)} $ayah"
             val words = if (kind.hasAyah) quran?.verse(verse.key) else null
             val own = name.meaningSurah == verse.surah && name.meaningAyah == verse.ayah
-            val short = name.meaning?.takeIf { own || !kind.hasAyah }
+            val short = name.shortMeaning?.takeIf { own || !kind.hasAyah }
             return NameCard(
                 name, words?.let { QuranStore.displayText(it.uthmani) },
                 words?.let { "سورة ${arabicName(it.key.surah)}، الآية ${it.key.ayah}" },
@@ -289,7 +290,7 @@ fun NameShareScreen(id: Int, verse: Int) {
     val panel = NamesStore.panel
     val choices = panel.cardTexts(name)
     val choice = NameCardText.entries.firstOrNull { it.id == prefs.nameCardText.value && it in choices } ?: panel.firstCardText?.takeIf { it in choices } ?: choices.first()
-    val card = NameCardArt.card(name, verse, choice, names.tafsirName, app.library.quran, prefs.shareLogo.value, prefs.shareName.value)
+    val card = NameCardArt.card(name, verse, choice, names.tafsirCredit, app.library.quran, prefs.shareLogo.value, prefs.shareName.value)
     val face = ShareFont.entries.firstOrNull { it.id == prefs.nameCardFont.value } ?: nameFace
     val nameSize = (prefs.nameCardNameSize.value.toFloatOrNull() ?: 1f).coerceIn(NAME_SIZES)
     val wordsSize = (prefs.nameCardWordsSize.value.toFloatOrNull() ?: 1f).coerceIn(WORDS_SIZES)

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.saudux.waqar.R
 import com.saudux.waqar.core.PanelColors
 import com.saudux.waqar.core.PanelLook
+import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.core.tr
@@ -170,7 +171,16 @@ object WaqarFonts {
     /** A family from asset paths, e.g. `"ShareFonts/Amiri-Regular.ttf" to FontWeight.Normal`. */
     fun family(vararg files: Pair<String, FontWeight>) = FontFamily(files.map { (path, weight) -> Font(path, assets, weight) })
 
-    /** Interface text. */
+    /**
+     * D281: interface text in the language on screen: Plex, or the phone's own face when Plex lacks some of its letters
+     * (Turkish, Russian, Hindi, Bengali), so that no word is written in two faces.
+     */
+    val words: FontFamily get() = wordsOf(Words.language.code)
+    /** The same for a text in the language [code], such as a meaning of the Quran. */
+    fun wordsOf(code: String): FontFamily = if (Language.fitsPlex(code)) plex else FontFamily.Default
+    /** Headings in Kufi, in the languages it can write. */
+    val headings: FontFamily get() = if (Language.fitsKufi(Words.language.code)) kufi else words
+    /** Arabic text and the languages Plex can write. */
     val plex by lazy { family("ShareFonts/IBMPlexSansArabic-Medium.ttf" to FontWeight.Medium) }
     /** The mushaf. Nothing but Quran text and surah names uses it. */
     val mushaf by lazy { family("Quran/kfgqpc_hafs_v30.ttf" to FontWeight.Normal) }
@@ -187,7 +197,7 @@ object WaqarFonts {
 /** The iOS text styles by name, at their default sizes; `sp` follows the phone's own text size. */
 object Type {
     private fun style(size: Int, weight: FontWeight = FontWeight.Medium) =
-        TextStyle(fontFamily = WaqarFonts.plex, fontSize = size.sp, fontWeight = weight, textDirection = if (Words.language.isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr)
+        TextStyle(fontFamily = WaqarFonts.words, fontSize = size.sp, fontWeight = weight, textDirection = if (Words.language.isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr)
 
     val largeTitle get() = style(34)
     val title get() = style(28)
@@ -211,6 +221,8 @@ object Type {
     fun surahName(size: Int) = if (Words.isArabic) mushaf(size) else style((size * 0.82f).roundToInt(), FontWeight.SemiBold)
 }
 
+/** Arabic words in any language's screen: the app's own face, from the right. */
+fun TextStyle.inArabic() = copy(fontFamily = WaqarFonts.plex, textDirection = TextDirection.Rtl)
 fun TextStyle.semibold() = copy(fontWeight = FontWeight.SemiBold)
 fun TextStyle.bold() = copy(fontWeight = FontWeight.Bold)
 

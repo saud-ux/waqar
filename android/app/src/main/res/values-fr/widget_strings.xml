@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">Prochaine prière</string>
+    <string name="widget_next_prayer_about">La prochaine prière, son heure et le compte à rebours, d’après les horaires de votre ville calculés dans WAQAR.</string>
+    <string name="widget_resume_quran">Continuer la lecture</string>
+    <string name="widget_resume_quran_about">Votre endroit de lecture enregistré et l’avancement de la khatma.</string>
+    <string name="widget_adhkar">Invocations</string>
+    <string name="widget_adhkar_about">Invocations du matin ou du soir selon l’heure. Touchez pour ouvrir.</string>
+    <string name="widget_qibla">Qibla</string>
+    <string name="widget_qibla_about">Ouvre la qibla dans WAQAR.</string>
+    <string name="widget_prayer_times">Horaires de prière : bande</string>
+    <string name="widget_prayer_times_about">Les horaires du jour avec le chourouk et la prochaine prière.</string>
+    <string name="widget_daily_wird">Lecture du jour</string>
+    <string name="widget_daily_wird_about">La lecture du Coran et les invocations de ce jour.</string>
+    <string name="widget_daily_summary">Votre journée entière</string>
+    <string name="widget_daily_summary_about">La prochaine prière, les horaires du jour, le Coran et les invocations.</string>
+    <string name="widget_daily_dua">Doua du jour</string>
+    <string name="widget_daily_dua_about">Une nouvelle doua chaque jour, tirée du Coran et de Hisn al-Muslim.</string>
+    <string name="widget_prayer_ring">Prochaine prière : anneau</string>
+    <string name="widget_prayer_ring_about">Le nom de la prochaine prière et le compte à rebours jusqu’à son adhan.</string>
+    <string name="widget_hijri_date">Calendrier hégirien</string>
+    <string name="widget_hijri_date_about">La page du calendrier hégirien selon Umm al-Qura, et la prochaine occasion.</string>
+    <string name="widget_khatma">Khatma</string>
+    <string name="widget_khatma_about">Le pourcentage de la khatma, le juz et la page, et ce qu’il reste.</string>
+    <string name="widget_daily_verse">Verset du jour</string>
+    <string name="widget_daily_verse_about">Un nouveau verset chaque jour, tiré du mushaf officiel.</string>
+    <string name="widget_approved_prayer">Prochaine prière : classique</string>
+    <string name="widget_approved_prayer_about">Un autre widget de prière, en ivoire et sombre.</string>
+    <string name="widget_prayer_list">Horaires de prière : liste</string>
+    <string name="widget_prayer_list_about">Les six horaires dans l’ordre, le prochain en plus grand avec le temps restant.</string>
+    <string name="widget_adhkar_count">Compteur d’invocations</string>
+    <string name="widget_adhkar_count_about">Cinq invocations du matin ou du soir à compter depuis l’écran, une par une.</string>
+    <string name="widget_adhkar_count_medium">Compteur d’invocations : moyen</string>
+    <string name="widget_adhkar_count_medium_about">Le même compteur d’invocations, deux fois plus petit.</string>
+    <string name="widget_listening">Vos récitateurs</string>
+    <string name="widget_listening_about">La récitation en cours ; changez de récitateur ou choisissez parmi vos sourates favorites.</string>
+    <string name="widget_listening_small">Vos récitateurs : petit</string>
+    <string name="widget_listening_small_about">Le récitateur, l’avancement de la sourate et le bouton de lecture.</string>
+    <string name="widget_panel">De WAQAR</string>
+    <string name="widget_panel_about">Un mot de l’équipe WAQAR, ou le verset du jour quand il n’y a rien.</string>
+    <string name="widget_prayer_tidy">Horaires de prière : carte</string>
+    <string name="widget_prayer_tidy_about">La prochaine prière et le temps restant, puis les autres horaires en liste, dans le style de WAQAR.</string>
+    <string name="widget_prayer_count">Horaires de prière : compte à rebours</string>
+    <string name="widget_prayer_count_about">Le temps avant la prochaine prière en grand, et les six horaires sur deux colonnes, dans le style de WAQAR.</string>
+    <string name="widget_name_day">Nom du jour</string>
+    <string name="widget_name_day_about">Chaque jour, l’un des beaux noms d’Allah sur son image, avec son verset.</string>
+</resources>

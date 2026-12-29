@@ -95,6 +95,7 @@ import com.saudux.waqar.data.LocationDriver
 import com.saudux.waqar.data.RemoteConfig
 import com.saudux.waqar.ui.home.DailyDuaSheet
 import com.saudux.waqar.ui.listening.ListeningBar
+import com.saudux.waqar.ui.more.MeaningsQuestion
 import com.saudux.waqar.waqar
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -139,7 +140,7 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
     }
     if (!app.prefs.didShowLocationChoice.value) {
         if (app.languages.isChosen) LocationChoice(router) else LanguageWelcome()
-    }
+    } else MeaningsQuestion()
     router.dailyDuaDay?.let { DailyDuaSheet(it) { router.dailyDuaDay = null } }
 }
 

@@ -1,5 +1,8 @@
 package com.saudux.waqar.core
 
+import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -27,9 +30,16 @@ data class HijriDay(val date: LocalDate) {
     val occasion: String? get() = OccasionsPanel.now().name(month, day)
     /** «الاثنين 5 جمادى الأولى 1448 هـ» */
     val fullText: String get() = tr("{} {} {} {} هـ", weekday, day, monthName, year)
-    val gregorianText: String get() = tr("{} {} م", date.dayOfMonth, gregorianMonthYear)
+    val gregorianText: String get() = tr("{} {} م", date.dayOfMonth, "$gregorianMonth ${date.year}")
+    /** «19 نوفمبر 2026» */
+    val gregorianDate: String get() = "${date.dayOfMonth} $gregorianMonth ${date.year}"
     val gregorianMonth: String get() = tr(HijriCalendar.gregorianMonths[date.monthValue - 1])
-    val gregorianMonthYear: String get() = "$gregorianMonth ${date.year}"
+    /** The month's name by itself: Russian says «ноябрь 2026», and «19 ноября» after a day (D281). */
+    val gregorianMonthAlone: String get() = if (Words.language.code == "ru") localName { date.month.getDisplayName(TextStyle.FULL_STANDALONE, it) } ?: gregorianMonth else gregorianMonth
+    val gregorianMonthYear: String get() = "$gregorianMonthAlone ${date.year}"
+    /** D281: the weekday as each language shortens it, from the platform's own data: «Mon», «пн», «सोम». */
+    val shortWeekday: String
+        get() = if (Words.isArabic) weekday.removePrefix("ال") else localName { date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, it) } ?: weekday
 }
 
 /** [leadingBlanks] are the empty cells before the 1st in a week that starts on Sunday. */
@@ -38,10 +48,13 @@ data class HijriMonth(val days: List<HijriDay>) {
     val title: String get() = days.first().monthYear
     val gregorianTitle: String
         get() {
-            val (a, b) = days.first().gregorianMonth to days.last().gregorianMonth
+            val (a, b) = days.first().gregorianMonthAlone to days.last().gregorianMonthAlone
             return tr("{} {} م", if (a == b) a else "$a – $b", days.last().date.year)
         }
 }
+
+/** A name from the platform in the language on screen; null when it only has a number for it, as some do. */
+private fun localName(name: (Locale) -> String): String? = name(Locale.forLanguageTag(Words.language.code)).takeIf { text -> text.isNotBlank() && text.none { it.isDigit() } }
 
 object HijriCalendar {
     internal val months = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
@@ -49,7 +62,11 @@ object HijriCalendar {
     /** Sunday first. */
     internal val weekdays = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
     val weekdayLetters: List<String>
-        get() = if (Words.isArabic) listOf("ح", "ن", "ث", "ر", "خ", "ج", "س") else weekdays.map { tr(it).take(1) }
+        get() = if (Words.isArabic) listOf("ح", "ن", "ث", "ر", "خ", "ج", "س") else DayOfWeek.entries.let { listOf(it.last()) + it.dropLast(1) }.mapIndexed { index, day ->
+            // Urdu has no letters for the days, so its short names stand there.
+            val style = if (Words.language.code == "ur") TextStyle.SHORT_STANDALONE else TextStyle.NARROW_STANDALONE
+            localName { day.getDisplayName(style, it) } ?: tr(weekdays[index]).take(1)
+        }
 
     /** Fixed Hijri dates only (month × 100 + day). */
     internal val occasions = mapOf(

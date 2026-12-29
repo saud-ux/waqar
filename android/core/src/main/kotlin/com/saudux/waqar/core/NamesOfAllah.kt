@@ -15,7 +15,7 @@ import kotlinx.serialization.json.floatOrNull
 
 /** A verse with the name in it. Only its place is stored: the words come from the official mushaf. */
 @Serializable
-data class NameVerse(val surah: Int, val ayah: Int, val tafsir: String) {
+data class NameVerse(val surah: Int, val ayah: Int, val tafsir: String = "") {
     val key: VerseKey get() = VerseKey(surah, ayah)
 }
 
@@ -44,8 +44,19 @@ data class NameOfAllah(
     /** The evidence of a name from the Sunnah, and where it is from; both come from the scholar (D267). */
     val hadith: String? = null,
     val hadithSource: String? = null,
+    val hadithGrade: String? = null,
+    val hadithUrl: String? = null,
+    /** D281: the site [meaning] is published on and its page. With a source, the meaning is the whole published explanation. */
+    val source: String? = null,
+    val url: String? = null,
     val hidden: Boolean = false,
 ) {
+    /** A few words that fit under the name; a whole published explanation has its own card ([explanation]). */
+    val shortMeaning: String? get() = meaning?.takeIf { source == null }
+    /** With who related it, as they stand on the card. */
+    val hadithFitsCard: Boolean get() = (hadith?.length ?: 0) + (hadithSource?.length ?: 0) <= 640
+    val explanation: String? get() = meaning?.takeIf { source != null }
+
     /** The shortest of its verses, given [length] of each: what a small place such as a widget has room for. */
     fun shortestVerse(length: (NameVerse) -> Int?): NameVerse? = verses.filter { length(it) != null }.minByOrNull { length(it)!! }
 
@@ -54,7 +65,7 @@ data class NameOfAllah(
 
 /** What a name's share card says under the name. */
 enum class NameCardText(val id: String, private val arabic: String) {
-    AYAH("ayah", "الآية"), TAFSIR("tafsir", "الشرح"), BOTH("both", "الآية والشرح"), NONE("none", "بدون");
+    AYAH("ayah", "الآية"), TAFSIR("tafsir", "الشرح"), BOTH("both", "الآية والشرح"), MEANING("meaning", "المعنى"), NONE("none", "بدون");
 
     val title: String get() = tr(arabic)
     fun titleFor(name: NameOfAllah): String = if (this == TAFSIR && name.verses.isEmpty()) tr("الحديث") else title
@@ -65,9 +76,9 @@ enum class NameCardText(val id: String, private val arabic: String) {
         fun of(id: String): NameCardText = entries.firstOrNull { it.id == id } ?: AYAH
         /** A name with no verse has its hadith to show, or only itself until it has one. */
         fun choices(name: NameOfAllah): List<NameCardText> = when {
-            name.verses.isNotEmpty() -> entries
-            name.hadith != null -> listOf(TAFSIR, NONE)
-            else -> listOf(NONE)
+            name.verses.isNotEmpty() -> entries.filter { it != MEANING || name.explanation != null }
+            // D281: a hadith is never shortened, so one too long to read on a card gives way to the explanation.
+            else -> listOfNotNull(TAFSIR.takeIf { name.hadith != null && (name.hadithFitsCard || name.explanation == null) }, MEANING.takeIf { name.explanation != null }, NONE)
         }
     }
 }
@@ -86,7 +97,13 @@ data class NamesOfAllah(
     val names: List<NameOfAllah>,
     /** The list's own title, over «الكل». */
     val title: String = "أسماء الله الحسنى",
+    /** D281: where the list and its explanations are published. */
+    val source: String? = null,
+    val url: String? = null,
 ) {
+    /** D281: al-Muyassar is the King Fahd Complex's. */
+    val tafsirCredit: String get() = if (tafsirName == "التفسير الميسر") Tafsir.MOYASSAR_CREDIT else tafsirName
+
     private fun index(date: LocalDate): Int {
         val start = names.indexOfFirst { it.id == firstName }
         return (start + ChronoUnit.DAYS.between(LocalDate.parse(firstDay), date)).mod(names.size)
@@ -128,7 +145,9 @@ data class NamesOfAllah(
             val names = file.names.filter { !it.hidden && it.name.isNotBlank() }.map { name ->
                 name.copy(image = name.image?.takeIf(PanelFile::isPath), veil = name.veil.coerceIn(0f, 0.9f),
                     verses = name.verses.filter { it.surah in 1..114 && it.ayah in 1..286 },
-                    meaning = name.meaning?.ifBlank { null }, hadith = name.hadith?.ifBlank { null })
+                    meaning = name.meaning?.ifBlank { null }, hadith = name.hadith?.ifBlank { null },
+                    source = name.source?.ifBlank { null }, url = name.url?.takeIf { it.startsWith("https://") },
+                    hadithSource = name.hadithSource?.ifBlank { null }, hadithGrade = name.hadithGrade?.ifBlank { null }, hadithUrl = name.hadithUrl?.takeIf { it.startsWith("https://") })
             }
             require(names.size >= 2) { "no names" }
             // The first name can be hidden on the panel; the turn then starts from the first one shown.

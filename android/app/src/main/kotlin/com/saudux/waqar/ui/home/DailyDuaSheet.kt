@@ -206,7 +206,7 @@ private fun sendText(context: Context, text: String) {
 }
 
 /** «جمعة», or «Fri» in another language. */
-private fun shortWeekday(day: HijriDay): String = if (Words.isArabic) day.weekday.removePrefix("ال") else day.weekday.take(3)
+
 
 @Composable
 private fun DayChips(week: List<DailyContent.DuaDay>, today: LocalDate, current: Int, onChoose: (Int) -> Unit) {
@@ -224,7 +224,7 @@ private fun DayChips(week: List<DailyContent.DuaDay>, today: LocalDate, current:
                     .semantics { this.selected = on; contentDescription = hijri.fullText }.testTag("dua.sheet.day.$index"),
                 Arrangement.Center, Alignment.CenterHorizontally,
             ) {
-                Text(if (isToday) tr("اليوم") else shortWeekday(hijri), style = Type.caption2, color = if (on) hex(0xDDEBDF) else WaqarPalette.muted, maxLines = 1)
+                Text(if (isToday) tr("اليوم") else hijri.shortWeekday, style = Type.caption2, color = if (on) hex(0xDDEBDF) else WaqarPalette.muted, maxLines = 1)
                 Text(item.hijriDay.toString(), style = Type.headline.bold(), color = if (on) Color.White else WaqarPalette.ink, maxLines = 1)
             }
         }

@@ -71,7 +71,7 @@ object Arabic {
 
     /** The word beside a number that is written apart. */
     fun unit(value: Int, singular: String, plural: String): String =
-        if (Words.isArabic) (if (abs(value) % 100 in 3..10) plural else singular) else tr(if (value == 1) singular else plural)
+        if (Words.isArabic) (if (abs(value) % 100 in 3..10) plural else singular) else Plural.word(value, singular, plural)
 
     /** «يوم»، «يومين»، «5 أيام»، «97 يومًا»: the span after «بعد» or «قبل». */
     fun days(value: Int): String = when {

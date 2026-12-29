@@ -46,6 +46,7 @@ import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.horizonCard
+import com.saudux.waqar.ui.inArabic
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 
@@ -54,7 +55,7 @@ import com.saudux.waqar.waqar
  * it shows; only one too long even at the smallest scrolls. Enlarged, a long one scrolls at that size.
  */
 @Composable
-internal fun DhikrPage(state: AdhkarState, item: AdhkarItem, index: Int, onMeasured: (long: Boolean) -> Unit) {
+internal fun DhikrPage(state: AdhkarState, item: AdhkarItem, index: Int, meaning: ShownMeaning? = null, onMeasured: (long: Boolean) -> Unit) {
     val level = DhikrTextSize.level(LocalContext.current.waqar.prefs.adhkarTextSize.value)
     val chosen = DhikrTextSize.levels[level]
     SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
@@ -66,11 +67,16 @@ internal fun DhikrPage(state: AdhkarState, item: AdhkarItem, index: Int, onMeasu
         onMeasured(long)
         val room = (page - (if (long) CounterLayout.BAR_CLEARANCE else CounterLayout.FULL_CLEARANCE).dp.roundToPx()).coerceAtLeast(120.dp.roundToPx())
         val smaller = if (level == 0) DhikrTextSize.fitScales.drop(1) else emptyList()
-        val shown = natural.takeIf { it.height <= room }
-            ?: smaller.firstNotNullOfOrNull { scale -> at(scale).takeIf { it.height <= room } }
-            ?: subcompose("scrolling") {
-                Box(Modifier.verticalScroll(rememberScrollState())) { DhikrContent(state, item, index, smaller.lastOrNull() ?: chosen) }
+        var scale = chosen
+        val alone = natural.takeIf { it.height <= room }
+            ?: smaller.firstNotNullOfOrNull { less -> scale = less; at(less).takeIf { it.height <= room } }
+        // D281: the meaning never makes the dhikr smaller; when both do not fit, the page scrolls from the dhikr's start.
+        val shown = if (alone != null && meaning == null) alone else {
+            val both = if (alone == null) null else subcompose("meaning") { DhikrContent(state, item, index, scale, meaning) }.single().measure(Constraints.fixedWidth(constraints.maxWidth)).takeIf { it.height <= room }
+            both ?: subcompose("scrolling") {
+                Box(Modifier.verticalScroll(rememberScrollState())) { DhikrContent(state, item, index, scale, meaning) }
             }.single().measure(Constraints.fixed(constraints.maxWidth, room))
+        }
         layout(constraints.maxWidth, page) { shown.place(0, (room - shown.height) / 2) }
     }
 }
@@ -80,7 +86,7 @@ private fun TextStyle.scaled(scale: Float, lines: Float = 1.5f) =
     copy(fontSize = fontSize * scale, lineHeight = fontSize * scale * lines, textAlign = TextAlign.Center)
 
 @Composable
-private fun DhikrContent(state: AdhkarState, item: AdhkarItem, index: Int, scale: Float) = Column(
+private fun DhikrContent(state: AdhkarState, item: AdhkarItem, index: Int, scale: Float, meaning: ShownMeaning? = null) = Column(
     Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
     Arrangement.spacedBy(16.dp * scale), Alignment.CenterHorizontally,
 ) {
@@ -96,10 +102,11 @@ private fun DhikrContent(state: AdhkarState, item: AdhkarItem, index: Int, scale
     if (item.id == AdhkarState.ISTIGHFAR) {
         val step = DhikrPresentation.istighfarStep(state.count(item))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(step.text, style = Type.title2.scaled(scale, 1.7f), color = Horizon.ink)
+            Text(step.text, style = Type.title2.inArabic().scaled(scale, 1.7f), color = Horizon.ink)
             Note("${step.label}: ${step.step}/${step.target}", Type.subheadline.semibold(), Horizon.accent)
         }
     } else DhikrWords(item, section, scale)
+    meaning?.let { MeaningOfDhikr(it, scale) }
     if (DhikrPresentation.permitsOneWhenTired(item.id)) Column(verticalArrangement = Arrangement.spacedBy(7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Note(tr("الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل."))
         if (state.usesOneWhenTired(item)) Note(tr("اخترت مرة واحدة لهذا اليوم"), Type.caption, Horizon.accent)
@@ -123,7 +130,7 @@ private fun DhikrWords(item: AdhkarItem, section: AdhkarSection, scale: Float) =
         val quran = LocalContext.current.waqar.library.quran
         @Composable fun Words(raw: String) {
             val text = DhikrPresentation.recitation(raw, item.id, section)
-            if (text.isNotEmpty()) Text(text, style = Type.title2.scaled(scale, 1.75f), color = Horizon.ink)
+            if (text.isNotEmpty()) Text(text, style = Type.title2.inArabic().scaled(scale, 1.75f), color = Horizon.ink)
         }
         @Composable fun Passage(ref: QuranPassage) {
             if (quran != null) Text(passageText(ref, quran), style = Type.mushaf(26).scaled(scale, 2.22f), color = Horizon.ink)
@@ -133,7 +140,7 @@ private fun DhikrWords(item: AdhkarItem, section: AdhkarSection, scale: Float) =
             Text(tr("كيفية الأداء: اجمع كفيك، وانفث فيهما، واقرأ السور الثلاث، ثم امسح بهما ما استطعت من جسدك، بدءًا بالرأس والوجه. كرّر ذلك ثلاث مرات."),
                 style = Type.footnote.scaled(scale), color = Horizon.muted)
             item.segments.orEmpty().mapNotNull { it.quran }.forEach {
-                Text("بسم الله الرحمن الرحيم", style = Type.subheadline.scaled(scale), color = Horizon.ink)
+                Text("بسم الله الرحمن الرحيم", style = Type.subheadline.inArabic().scaled(scale), color = Horizon.ink)
                 Passage(it)
             }
         } else {

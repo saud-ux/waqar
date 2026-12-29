@@ -1,5 +1,15 @@
 package com.saudux.waqar.ui.more
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.saudux.waqar.core.Tafsir
+import com.saudux.waqar.core.EncKind
+import com.saudux.waqar.core.EncCredit
+import com.saudux.waqar.core.Enc
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -84,16 +94,34 @@ enum class Source(
         ),
         addresses = listOf("منصة مطوري برمجيات القرآن الكريم" to "https://qurancomplex.gov.sa/quran-dev/"),
     ),
-    /** D234: shown only in English, and the Quran text stays the Complex's own. */
+    /** D234, D281: every translation on the phone is credited on the page; the Quran text stays the Complex's own. */
     MEANINGS(
-        "meanings", "معاني القرآن بالإنجليزية", "مركز رواد الترجمة · QuranEnc.com", Icons.Rounded.Translate, 0x3E6B5A,
+        "meanings", "معاني القرآن", "مركز رواد الترجمة · QuranEnc.com", Icons.Rounded.Translate, 0x3E6B5A,
         texts = listOf(
+            "ترجمات معاني القرآن الكريم كما ينشرها موقع QuranEnc.com، بلا أي تعديل أو إضافة أو حذف. هي ترجمة لمعانيه، وليست القرآن نفسه.",
             "ترجمة معاني القرآن الكريم إلى الإنجليزية من مركز رواد الترجمة، بالتعاون مع جمعية الربوة للدعوة وجمعية خدمة المحتوى الإسلامي باللغات وموقع IslamHouse.com، كما ينشرها موقع موسوعة القرآن الكريم QuranEnc.com، بلا أي تعديل أو إضافة أو حذف.",
             "الإصدار 1.0.22 (آخر تحديث في QuranEnc.com: 9 ديسمبر 2026، ونُزّلت للتطبيق في 21 ديسمبر 2026).",
-            "تظهر المعاني تحت الآية حين تفتح أدواتها والتطبيق بالإنجليزية. هي ترجمة لمعانيه، وليست القرآن نفسه.",
+            "تظهر معاني القرآن تحت الآية حين تفتح أدواتها، باللغة التي تختارها من «لغة معاني القرآن».",
             "ملاحظاتك على الترجمة تُرسل إلى QuranEnc.com من صفحة الآية هناك.",
         ),
         addresses = listOf("الترجمة في QuranEnc.com" to "https://quranenc.com/en/browse/english_rwwad", "شروط QuranEnc.com" to "https://quranenc.com/en/home/api/"),
+    ),
+    TAFSIR(
+        "tafsir", "التفسير", "الميسر والسعدي وبيان المعاني", Icons.AutoMirrored.Rounded.Article, 0x6B5A3E,
+        texts = listOf("نصوص التفسير كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
+    ),
+    ADHKAR_MEANINGS(
+        "adhkarMeanings", "معاني الأذكار", "IslamHouse.com", Icons.Rounded.Translate, 0x7A6A9E,
+        texts = listOf("معاني الأذكار من كتب موقع IslamHouse.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
+    ),
+    NAMES(
+        "names", "معاني أسماء الله الحسنى", "TerminologyEnc.com · IslamEnc.com", Icons.Rounded.Star, 0xB98A3E,
+        texts = listOf("معاني أسماء الله الحسنى كما نشرتها مصادرها، بلا أي تعديل أو إضافة أو حذف."),
+    ),
+    HADITHS(
+        "hadiths", "نصوص الأحاديث", "HadeethEnc.com", Icons.Rounded.FormatQuote, 0x3F80B0,
+        texts = listOf("نصوص الأحاديث ودرجاتها من HadeethEnc.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف."),
+        addresses = listOf("HadeethEnc.com" to "https://hadeethenc.com/"),
     ),
     RECITATIONS(
         "recitations", "التلاوات", "MP3Quran.net", Icons.Rounded.GraphicEq, 0xB98A3E,
@@ -184,7 +212,7 @@ enum class Source(
 
     companion object {
         val sections get() = listOf(
-            tr("المحتوى") to listOf(QURAN, MEANINGS, RECITATIONS, ADHKAR),
+            tr("المحتوى") to listOf(QURAN, MEANINGS, TAFSIR, RECITATIONS, ADHKAR, ADHKAR_MEANINGS, NAMES, HADITHS),
             tr("البيانات") to listOf(PRAYER_TIMES, CITIES),
             tr("الخطوط") to listOf(MUSHAF_FONT, APP_FONTS),
             tr("البرمجيات") to listOf(LIBRARIES),
@@ -232,12 +260,40 @@ fun SourceDetailScreen(id: String) {
         Panel(Arrangement.spacedBy(10.dp), Alignment.Start) {
             source.notes.forEach { Text(it, style = Type.subheadline, color = WaqarPalette.ink) }
             source.links.forEach { (title, url) -> Link(title, url) }
+            for (credit in rememberCredits(source)) {
+                Text(credit.text, Modifier.fillMaxWidth(), style = Type.footnote.copy(fontFamily = FontFamily.Default, textDirection = TextDirection.Content), color = WaqarPalette.ink)
+                credit.url?.let { Link(it.removePrefix("https://").substringBefore('/'), it) }
+            }
         }
         if (source.licenses.size == 1) {
             Text(tr("النص الأصلي للترخيص"), Modifier.padding(horizontal = 4.dp), style = Type.footnote.semibold(), color = WaqarPalette.muted)
             LicenseText(source.licenses.single().second)
         } else source.licenses.forEach { (name, file) -> FoldedLicense(name, file) }
     }
+}
+
+/** D281: each published text the app shows now, in the words its source asks for, with the version in its file. */
+@Composable
+private fun rememberCredits(source: Source): List<EncCredit> {
+    val app = LocalContext.current.waqar
+    val texts = app.texts
+    val installed = EncKind.entries.map { app.enc.installed(it) }
+    val names = app.library.names
+    val credits by produceState(emptyList<EncCredit>(), source, installed, names) {
+        value = withContext(Dispatchers.IO) {
+            when (source) {
+                Source.MEANINGS -> app.enc.installed(EncKind.MEANINGS).mapNotNull { item -> texts.meanings(item.id)?.let { EncCredit(it.credit, it.url) } }
+                Source.TAFSIR -> Tafsir.entries.filter { texts.isReady(EncKind.TAFSIRS, it.key) }.map { tafsir ->
+                    EncCredit(listOfNotNull(tafsir.credit, texts.version(EncKind.TAFSIRS, tafsir.key)?.let { "v$it" }).joinToString(" · "), null)
+                }
+                Source.ADHKAR_MEANINGS -> app.enc.installed(EncKind.ADHKAR).flatMap { texts.adhkar(it.id)?.books.orEmpty() }
+                Source.NAMES -> listOfNotNull(names?.source?.let { EncCredit(Enc.credit("", "", it), names.url) }) +
+                    app.enc.installed(EncKind.NAMES).map { EncCredit(Enc.credit(it.title, it.version, it.source), it.url.takeIf { url -> url.startsWith("https://") }) }
+                else -> emptyList()
+            }.distinct()
+        }
+    }
+    return credits
 }
 
 @Composable

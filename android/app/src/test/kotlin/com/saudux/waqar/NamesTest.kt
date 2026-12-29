@@ -47,8 +47,11 @@ class NamesTest : Shots() {
     /** The photos are read away from the main thread, so they are ready before the page is drawn. */
     private fun ready(vararg list: String) = list.forEach { for (small in listOf(true, false)) assertNotNull(await { NamePhotos.load(app, name(it), small) }) }
 
+    /** The owner's own list may still wait for its review; the app's own is reviewed (D281). */
     @Test fun aStoreBuildShowsNothingBeforeTheReview() {
         assertNotNull(names)
+        asOnTheStore { assertNotNull(Library(app).names) }
+        publish("""{"file":"names/wait.json"}""", ownersList.replaceFirst("\"reviewed\": true", "\"reviewed\": false"))
         val info = app.applicationInfo
         info.flags = info.flags and ApplicationInfo.FLAG_DEBUGGABLE.inv()
         try { assertNull(Library(app).names) } finally { info.flags = info.flags or ApplicationInfo.FLAG_DEBUGGABLE }
@@ -67,7 +70,7 @@ class NamesTest : Shots() {
     @Test fun homeLight() = home("names-home-light", Look.LIGHT)
 
     @Test fun nameOfTheDay() {
-        ready("اللطيف", "المتين", "الباسط")
+        ready("اللطيف", "المتين", "الجميل")
         shot("names-day", Look.OLIVE) { NamePage(names, monday, null) }
         compose.onNodeWithText("اسم اليوم · الاثنين 19 رجب").assertIsDisplayed()
         compose.onNodeWithText("الأنعام").performClick()
@@ -78,9 +81,9 @@ class NamesTest : Shots() {
         compose.waitForIdle()
         compose.onNodeWithText("سيكون اسم اليوم الجمعة 23 رجب، بعد 4 أيام").performScrollTo()
         again("names-day-other")
-        compose.onNodeWithTag("names.strip").performScrollToNode(hasText("الباسط"))
-        compose.onNodeWithText("الباسط").performClick()
-        compose.onNodeWithText("الدليل من السنة").assertIsDisplayed()
+        compose.onNodeWithTag("names.strip").performScrollToNode(hasText("الجميل"))
+        compose.onNodeWithText("الجميل").performClick()
+        compose.onNodeWithText("الدليل من السنة").performScrollTo().assertIsDisplayed()
         again("names-day-sunnah")
     }
 
@@ -127,7 +130,7 @@ class NamesTest : Shots() {
         compose.onNodeWithText("تم").performClick()
         again("names-share-kufi")
         for (n in names.names) for (choice in listOf(NameCardText.BOTH, NameCardText.NONE)) {
-            val art = NameCardArt(app, NameCardArt.card(n, 0, choice, names.tafsirName, app.library.quran, logo = true, word = true), ShareFont.AMIRI, 1.4f, 1.25f)
+            val art = NameCardArt(app, NameCardArt.card(n, 0, choice, names.tafsirCredit, app.library.quran, logo = true, word = true), ShareFont.AMIRI, 1.4f, 1.25f)
             assertTrue(n.name, art.fits)
             for (by in listOf(-1f, 1f)) for (words in listOf(-1f, 0f)) {
                 val (a, b) = art.clamp(by, words)
@@ -136,19 +139,21 @@ class NamesTest : Shots() {
         }
     }
 
-    @Test fun aNameFromTheSunnahHasNoTextToChoose() {
-        ready("الباسط")
-        shot("names-share-sunnah") { NameShareScreen(name("الباسط").id, 0) }
+    @Test fun aNameFromTheSunnahSharesItsHadithOrItsMeaning() {
+        ready("الجميل")
+        shot("names-share-sunnah") { NameShareScreen(name("الجميل").id, 0) }
         compose.onAllNodesWithText("الآية").assertCountEquals(0)
     }
 
     @Test fun longWordsAreWholeOnTheCard() {
         for (n in names.names) for (at in n.verses.indices) for (choice in NameCardText.entries) {
-            val card = NameCardArt.card(n, at, choice, names.tafsirName, app.library.quran, logo = true, word = true)
+            val card = NameCardArt.card(n, at, choice, names.tafsirCredit, app.library.quran, logo = true, word = true)
             assertTrue("${n.name} $at $choice", NameCardArt(app, card).fits)
         }
+        for (n in names.names) for (choice in NameCardText.choices(n)) assertTrue("${n.name} $choice",
+            NameCardArt(app, NameCardArt.card(n, 0, choice, names.tafsirCredit, app.library.quran, logo = true, word = true), ShareFont.AMIRI, 1.4f, 1.25f).fits)
         ready("الرؤوف")
-        val card = NameCardArt.card(name("الرؤوف"), 0, NameCardText.BOTH, names.tafsirName, app.library.quran, logo = true, word = true)
+        val card = NameCardArt.card(name("الرؤوف"), 0, NameCardText.BOTH, names.tafsirCredit, app.library.quran, logo = true, word = true)
         val picture = await { NameCardArt.picture(app, card) }
         java.io.File("build/shots").mkdirs()
         java.io.File("build/shots/names-card-long.png").outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
@@ -170,12 +175,12 @@ class NamesTest : Shots() {
     }
 
     private val ownersList get() = app.assets.open("Names/waqar_names.json").bufferedReader().readText()
-        .replaceFirst("\"name\": \"الباسط\",\n   \"latin\": \"Al-Bāsit\",\n   \"verses\": [],", "\"name\": \"الباسط\",\n   \"latin\": \"Al-Bāsit\",\n   \"verses\": [], \"hadith\": \"[نص تجريبي للاختبار]\", \"hadithSource\": \"[مصدر تجريبي]\", \"image\": \"names/own.png\",")
+        .replaceFirst("\"name\": \"الودود\",", "\"name\": \"الودود\", \"hadith\": \"[نص تجريبي للاختبار]\", \"hadithSource\": \"[مصدر تجريبي]\", \"image\": \"names/own.png\",")
 
     @Test fun theOwnerDecidesWhenTheStoreShowsThem() {
-        asOnTheStore { assertNull(app.library.names) }
+        asOnTheStore { assertNotNull(app.library.names) }
         publish("""{"visible":true}""")
-        asOnTheStore { assertEquals(99, app.library.names!!.names.size) }
+        asOnTheStore { assertEquals(98, app.library.names!!.names.size) }
         publish("""{"visible":false}""")
         asOnTheStore { assertNull(app.library.names) }
         assertNotNull(app.library.names)
@@ -186,19 +191,19 @@ class NamesTest : Shots() {
         val png = java.io.ByteArrayOutputStream().also { own.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
         assertTrue("hadith" in ownersList)
         publish("""{"file":"names/one.json","words":{"الدليل من السنة":"دليله"}}""", ownersList, png)
-        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
-        assertEquals(70, await { NamePhotos.load(app, name("الباسط"), false) }!!.width)
-        shot("names-panel-hadith", Look.OLIVE) { NamePage(names, monday, name("الباسط").id) }
-        compose.onNodeWithText("[نص تجريبي للاختبار]").assertIsDisplayed()
-        compose.onNodeWithText("دليله").assertIsDisplayed()
+        assertEquals("[نص تجريبي للاختبار]", name("الودود").hadith)
+        assertEquals(70, await { NamePhotos.load(app, name("الودود"), false) }!!.width)
+        shot("names-panel-hadith", Look.OLIVE) { NamePage(names, monday, name("الودود").id) }
+        compose.onNodeWithText("[نص تجريبي للاختبار]").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("دليله").performScrollTo().assertIsDisplayed()
         // A broken new list keeps the last good one, also after a restart; none on the panel is the app's own again.
         publish("""{"file":"names/two.json"}""", "{ broken")
-        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
+        assertEquals("[نص تجريبي للاختبار]", name("الودود").hadith)
         publish("""{"file":"names/one.json"}""")
         NamesStore.load(app)
-        assertEquals("[نص تجريبي للاختبار]", name("الباسط").hadith)
+        assertEquals("[نص تجريبي للاختبار]", name("الودود").hadith)
         publish("null")
-        assertNull(name("الباسط").hadith)
+        assertNull(name("الودود").hadith)
     }
 
     @Test fun theOwnerTakesPartsAwayAndChangesTheLook() {

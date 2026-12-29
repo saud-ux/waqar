@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">اگلی نماز</string>
+    <string name="widget_next_prayer_about">اگلی نماز، اس کا وقت اور الٹی گنتی، وقار میں آپ کے شہر کے اوقات کے مطابق۔</string>
+    <string name="widget_resume_quran">پڑھنا جاری رکھیں</string>
+    <string name="widget_resume_quran_about">پڑھنے کی محفوظ جگہ اور ختمِ قرآن کی پیش رفت۔</string>
+    <string name="widget_adhkar">اذکار</string>
+    <string name="widget_adhkar_about">وقت کے مطابق صبح یا شام کے اذکار، ایک بار دبا کر کھولیں۔</string>
+    <string name="widget_qibla">قبلہ</string>
+    <string name="widget_qibla_about">وقار میں قبلہ کھولنے کا شارٹ کٹ۔</string>
+    <string name="widget_prayer_times">اوقاتِ نماز: پٹی</string>
+    <string name="widget_prayer_times_about">آج کے اوقات، طلوعِ آفتاب اور اگلی نماز کے ساتھ۔</string>
+    <string name="widget_daily_wird">آج کی تلاوت</string>
+    <string name="widget_daily_wird_about">آج کی قرآن کی تلاوت اور اذکار۔</string>
+    <string name="widget_daily_summary">آپ کا پورا دن</string>
+    <string name="widget_daily_summary_about">اگلی نماز، آج کے اوقات، قرآن اور اذکار۔</string>
+    <string name="widget_daily_dua">آج کی دعا</string>
+    <string name="widget_daily_dua_about">ہر روز ایک نئی دعا، قرآن سے، اور منظوری کے بعد حصن المسلم سے۔</string>
+    <string name="widget_prayer_ring">اگلی نماز: دائرہ</string>
+    <string name="widget_prayer_ring_about">اگلی نماز کا نام اور اس کی اذان تک الٹی گنتی۔</string>
+    <string name="widget_hijri_date">ہجری کیلنڈر</string>
+    <string name="widget_hijri_date_about">ام القریٰ کے مطابق ہجری کیلنڈر کا ورق، اور قریب ترین موقع۔</string>
+    <string name="widget_khatma">ختمِ قرآن</string>
+    <string name="widget_khatma_about">ختمِ قرآن کا فیصد، پارہ اور صفحہ، اور کتنا باقی ہے۔</string>
+    <string name="widget_daily_verse">آج کی آیت</string>
+    <string name="widget_daily_verse_about">سرکاری مصحف سے ہر روز ایک نئی آیت۔</string>
+    <string name="widget_approved_prayer">اگلی نماز: کلاسک</string>
+    <string name="widget_approved_prayer_about">نماز کا اضافی ویجیٹ، ہاتھی دانت اور گہرے رنگ میں۔</string>
+    <string name="widget_prayer_list">اوقاتِ نماز: فہرست</string>
+    <string name="widget_prayer_list_about">چھ اوقات ترتیب سے، اگلی نماز بڑی اور باقی وقت کے ساتھ۔</string>
+    <string name="widget_adhkar_count">اذکار کا کاؤنٹر</string>
+    <string name="widget_adhkar_count_about">صبح یا شام کے پانچ اذکار، جنہیں آپ اسکرین پر ایک ایک کر کے گنتے ہیں۔</string>
+    <string name="widget_adhkar_count_medium">اذکار کا کاؤنٹر: درمیانہ</string>
+    <string name="widget_adhkar_count_medium_about">اذکار کا وہی کاؤنٹر، آدھی جگہ میں۔</string>
+    <string name="widget_listening">آپ کے قراء</string>
+    <string name="widget_listening_about">جو تلاوت جاری ہے، ساتھ ہی قاری بدلیں یا اپنی پسندیدہ سورتوں میں سے منتخب کریں۔</string>
+    <string name="widget_listening_small">آپ کے قراء: چھوٹا</string>
+    <string name="widget_listening_small_about">قاری، سورت کی پیش رفت اور پلے بٹن۔</string>
+    <string name="widget_panel">وقار کی طرف سے</string>
+    <string name="widget_panel_about">وقار ٹیم کی تحریر، اور کچھ نہ ہو تو آج کی آیت۔</string>
+    <string name="widget_prayer_tidy">اوقاتِ نماز: کارڈ</string>
+    <string name="widget_prayer_tidy_about">اگلی نماز اور اس میں کتنا وقت باقی ہے، اور نیچے باقی اوقات ترتیب سے، وقار کے رنگوں میں۔</string>
+    <string name="widget_prayer_count">اوقاتِ نماز: الٹی گنتی</string>
+    <string name="widget_prayer_count_about">اگلی نماز میں کتنا وقت باقی ہے، بڑے ہندسوں میں، اور چھ اوقات دو کالموں میں، وقار کے رنگوں میں۔</string>
+    <string name="widget_name_day">آج کا اسم</string>
+    <string name="widget_name_day_about">ہر روز اللہ کے اسمائے حسنیٰ میں سے ایک اسم اپنی تصویر پر، اپنی آیت کے ساتھ۔</string>
+</resources>

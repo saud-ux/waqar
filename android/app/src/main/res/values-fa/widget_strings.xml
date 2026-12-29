@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">نماز بعدی</string>
+    <string name="widget_next_prayer_about">نماز بعدی، وقت آن و شمارش معکوس، با اوقات شهر شما که در وقار محاسبه شده است.</string>
+    <string name="widget_resume_quran">ادامه قرائت</string>
+    <string name="widget_resume_quran_about">جای ذخیره‌شده قرائت و پیشرفت ختم.</string>
+    <string name="widget_adhkar">اذکار</string>
+    <string name="widget_adhkar_about">اذکار صبح یا شام بر حسب وقت؛ با یک ضربه باز کنید.</string>
+    <string name="widget_qibla">قبله</string>
+    <string name="widget_qibla_about">میان‌بر باز کردن قبله در وقار.</string>
+    <string name="widget_prayer_times">اوقات نماز: نوار</string>
+    <string name="widget_prayer_times_about">اوقات امروز همراه با طلوع آفتاب و نماز بعدی.</string>
+    <string name="widget_daily_wird">قرائت امروز</string>
+    <string name="widget_daily_wird_about">قرائت قرآن و اذکار امروز.</string>
+    <string name="widget_daily_summary">تمام روز شما</string>
+    <string name="widget_daily_summary_about">نماز بعدی، اوقات امروز، قرآن و اذکار.</string>
+    <string name="widget_daily_dua">دعای روز</string>
+    <string name="widget_daily_dua_about">هر روز دعایی تازه، از قرآن و از حصن المسلم پس از تأیید آن.</string>
+    <string name="widget_prayer_ring">نماز بعدی: حلقه</string>
+    <string name="widget_prayer_ring_about">نام نماز بعدی و شمارش معکوس تا اذان آن.</string>
+    <string name="widget_hijri_date">تقویم هجری قمری</string>
+    <string name="widget_hijri_date_about">برگ تقویم هجری قمری بر اساس ام‌القری و نزدیک‌ترین مناسبت.</string>
+    <string name="widget_khatma">ختم</string>
+    <string name="widget_khatma_about">درصد ختم، جزء و صفحه، و مقدار باقی‌مانده.</string>
+    <string name="widget_daily_verse">آیه روز</string>
+    <string name="widget_daily_verse_about">هر روز آیه‌ای تازه از مصحف رسمی.</string>
+    <string name="widget_approved_prayer">نماز بعدی: کلاسیک</string>
+    <string name="widget_approved_prayer_about">ابزارک دیگر نماز با طرح عاجی و تیره.</string>
+    <string name="widget_prayer_list">اوقات نماز: فهرست</string>
+    <string name="widget_prayer_list_about">اوقات شش‌گانه به ترتیب؛ نماز بعدی بزرگ‌تر و با زمان باقی‌مانده.</string>
+    <string name="widget_adhkar_count">شمارنده اذکار</string>
+    <string name="widget_adhkar_count_about">پنج ذکر از اذکار صبح یا شام که از صفحه اصلی یکی‌یکی می‌شمارید.</string>
+    <string name="widget_adhkar_count_medium">شمارنده اذکار: متوسط</string>
+    <string name="widget_adhkar_count_medium_about">همان شمارنده اذکار در نصف فضا.</string>
+    <string name="widget_listening">قاریان شما</string>
+    <string name="widget_listening_about">آنچه اکنون تلاوت می‌شود، با تغییر قاری یا انتخاب از سوره‌های موردعلاقه شما.</string>
+    <string name="widget_listening_small">قاریان شما: کوچک</string>
+    <string name="widget_listening_small_about">قاری، پیشرفت سوره و دکمه پخش.</string>
+    <string name="widget_panel">از وقار</string>
+    <string name="widget_panel_about">نوشته تیم وقار، و اگر چیزی نباشد، آیه روز.</string>
+    <string name="widget_prayer_tidy">اوقات نماز: کارت</string>
+    <string name="widget_prayer_tidy_about">نماز بعدی و زمان مانده تا آن، و زیر آن بقیه اوقات به ترتیب، با رنگ‌های وقار.</string>
+    <string name="widget_prayer_count">اوقات نماز: شمارش معکوس</string>
+    <string name="widget_prayer_count_about">زمان مانده تا نماز بعدی با خط درشت، و اوقات شش‌گانه در دو ستون، با رنگ‌های وقار.</string>
+    <string name="widget_name_day">نام روز</string>
+    <string name="widget_name_day_about">هر روز یکی از نام‌های نیکوی الله روی تصویرش، همراه با آیه آن.</string>
+</resources>

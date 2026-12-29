@@ -51,6 +51,8 @@ sealed interface Screen {
     data object AllNames : Screen
     /** D266: the share card of a name with the verse that was on screen. */
     data class NameShare(val id: Int, val verse: Int = 0) : Screen
+    /** D281: «لغة معاني القرآن», every translation there is. */
+    data object MeaningLanguages : Screen
     data object MyFeedback : Screen
     data object Sources : Screen
     data class SourceDetail(val id: String) : Screen

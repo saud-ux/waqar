@@ -1,5 +1,14 @@
 package com.saudux.waqar.ui.names
 
+import com.saudux.waqar.core.Words
+import com.saudux.waqar.core.Language
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.saudux.waqar.ui.WaqarFonts
+import com.saudux.waqar.core.NamesMeanings
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.runtime.produceState
 import com.saudux.waqar.ui.prayer.ClockDialog
 import android.Manifest
 import android.os.Build
@@ -151,7 +160,7 @@ private val TextStyle.sized: TextStyle get() = NamesStore.panel.textSize.let { i
 private fun shows(part: PanelNames.Part) = NamesStore.panel.shows(part)
 
 /** Arabic words whatever the app's language is. */
-private fun TextStyle.arabic(align: TextAlign = TextAlign.Right) = copy(textDirection = TextDirection.Rtl, textAlign = align)
+private fun TextStyle.arabic(align: TextAlign = TextAlign.Right) = copy(fontFamily = WaqarFonts.plex, textDirection = TextDirection.Rtl, textAlign = align)
 
 internal fun placeText(key: VerseKey, quran: QuranStore?): String = tr("سورة {}، الآية {}", quran?.surah(key.surah)?.plainName, key.ayah)
 
@@ -167,9 +176,9 @@ internal fun NameTile(name: NameOfAllah, modifier: Modifier) {
         if (photo != null) Image(photo.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(hex(0x081410).copy(alpha = 0.22f), hex(0x081410).copy(alpha = 0.64f)))))
         Text(tr("اسم اليوم"), Modifier.align(Alignment.TopStart).padding(14.dp), style = text(13.0, FontWeight.SemiBold), color = cream)
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp).padding(top = if (name.meaning == null) 0.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp).padding(top = if (name.shortMeaning == null) 0.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(name.name, style = nameStyle(44), color = cream, maxLines = 1, autoSize = shrinking(44))
-            name.meaning?.takeIf { shows(Part.MEANING) }?.let { Text(it, style = text(12.0, FontWeight.SemiBold).copy(lineHeight = 1.5.em, lineBreak = LineBreak.Heading).arabic(TextAlign.Center), color = cream) }
+            name.shortMeaning?.takeIf { shows(Part.MEANING) }?.let { Text(it, style = text(12.0, FontWeight.SemiBold).copy(lineHeight = 1.5.em, lineBreak = LineBreak.Heading).arabic(TextAlign.Center), color = cream) }
         }
     }
 }
@@ -194,6 +203,7 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
     var verse by rememberSaveable { mutableIntStateOf(0) }
     val name = names.names.firstOrNull { it.id == chosen } ?: names.ofDay(today)
     val scroll = rememberScrollState()
+    val translated = rememberNamesMeanings()
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     BoxWithConstraints(Modifier.fillMaxSize().background(hex(name.tintRgb))) {
         // The verse starts where the photo ends.
@@ -213,12 +223,14 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
                 Column(Modifier.fillMaxWidth().heightIn(min = hero).padding(horizontal = 24.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                     Text(name.name, Modifier.padding(top = 20.dp).semantics { heading() }, style = nameStyle(72), color = cream, maxLines = 1,
                         autoSize = shrinking(72))
-                    name.meaning?.takeIf { shows(Part.MEANING) }?.let {
+                    // D281: the name as it is published in the language on screen.
+                    translated?.of(name.id)?.name?.takeIf { it.isNotBlank() }?.let { Text(it, Modifier.padding(top = 4.dp), style = Type.headline.of(translated), color = cream, textAlign = TextAlign.Center) }
+                    name.shortMeaning?.takeIf { shows(Part.MEANING) }?.let {
                         Text(it, Modifier.padding(top = 4.dp), style = Type.headline.copy(lineHeight = 27.sp).sized.arabic(TextAlign.Center), color = cream)
                         Text(meaningSource(names, name), Modifier.padding(top = 6.dp), style = Type.footnote, color = cream, textAlign = TextAlign.Center)
                     }
                 }
-                NameTexts(names, name, verse, { verse = it }, showsReminder = only == null)
+                NameTexts(names, name, translated, verse, { verse = it }, showsReminder = only == null)
             }
         }
     }
@@ -274,11 +286,12 @@ private fun NameStrip(list: List<NameOfAllah>, chosen: NameOfAllah, onPick: (Nam
 }
 
 @Composable
-private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (Int) -> Unit, showsReminder: Boolean) {
+private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, translated: NamesMeanings?, at: Int, onPick: (Int) -> Unit, showsReminder: Boolean) {
     val quran = LocalContext.current.waqar.library.quran
     val router = LocalRouter.current
     val verse = name.verses.getOrNull(at) ?: name.verses.firstOrNull()
     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 28.dp), Arrangement.spacedBy(12.dp)) {
+        if (shows(Part.MEANING)) Explanation(name, translated)
         if (name.verses.size > 1 && shows(Part.VERSE)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Text(tr("في القرآن"), Modifier.semantics { heading() }, style = Type.headline.bold(), color = cream)
@@ -308,7 +321,7 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (
                 Text(verse.tafsir, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.arabic(), color = cream)
             }
             if (showsTafsir || shows(Part.READ)) Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(if (showsTafsir) names.tafsirName else "", style = Type.footnote, color = soft)
+                Text(if (showsTafsir) names.tafsirCredit else "", Modifier.weight(1f).padding(end = 8.dp), style = Type.footnote.arabic(), color = soft)
                 if (words != null && shows(Part.READ)) Row(
                     Modifier.heightIn(min = 44.dp).clip(CircleShape).background(cream).clickable(role = Role.Button) { router.openQuran(words.page, verse.key) }.padding(horizontal = 14.dp),
                     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
@@ -318,16 +331,50 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, at: Int, onPick: (
                 }
             }
         }
-        if (name.hadith != null || verse == null) Glass {
+        // A name with its published explanation and no hadith of its own says nothing about one.
+        if (name.hadith != null || verse == null && name.explanation == null) Glass {
             Text(tr("الدليل من السنة"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
             val hadith = name.hadith
             if (hadith == null) Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."), Modifier.padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp), color = cream)
             else {
                 Text(hadith, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.body.copy(lineHeight = 31.sp).sized.arabic(), color = cream)
-                name.hadithSource?.let { Text(it, Modifier.fillMaxWidth().padding(top = 8.dp), style = Type.footnote.arabic(), color = soft) }
+                name.hadithGrade?.takeIf { it !in name.hadithSource.orEmpty() }?.let { Text(tr("درجة الحديث: {}", it), Modifier.fillMaxWidth().padding(top = 8.dp), style = Type.footnote.arabic(), color = soft) }
+                val browser = LocalUriHandler.current
+                name.hadithSource?.let { source ->
+                    Text(source, (name.hadithUrl?.let { url -> Modifier.clickable(role = Role.Button) { runCatching { browser.openUri(url) } } } ?: Modifier).fillMaxWidth().padding(vertical = 8.dp),
+                        style = Type.footnote.copy(textDecoration = if (name.hadithUrl == null) null else TextDecoration.Underline).arabic(), color = soft)
+                }
             }
         }
         if (showsReminder && shows(Part.REMINDER)) ReminderCard()
+    }
+}
+
+/** D281: the names' meanings in the language on screen, once they are on the phone. Null in Arabic. */
+@Composable
+internal fun rememberNamesMeanings(): NamesMeanings? {
+    val texts = LocalContext.current.waqar.texts
+    val item = texts.namesItem()
+    val read by produceState<NamesMeanings?>(null, item) { value = null; if (item != null) value = withContext(Dispatchers.IO) { texts.names(item.id) } }
+    return read?.takeIf { it.language == item?.language }
+}
+
+private fun TextStyle.of(meanings: NamesMeanings) =
+    copy(fontFamily = WaqarFonts.wordsOf(meanings.language), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
+
+/** The published explanation of the name, in the language on screen when there is one, else in Arabic; its source and its page under it. */
+@Composable
+private fun Explanation(name: NameOfAllah, translated: NamesMeanings?) {
+    val browser = LocalUriHandler.current
+    val own = translated?.of(name.id)?.takeIf { it.meaning.isNotBlank() }
+    val text = own?.meaning ?: name.explanation ?: return
+    val (source, url) = if (own != null) listOfNotNull(own.credit.text, "English".takeIf { translated.language == "en" && Words.language != Language.ENGLISH }).joinToString(" · ") to own.credit.url else "المصدر: ${name.source}" to name.url
+    fun TextStyle.side() = if (own != null) of(translated).copy(textAlign = if (translated.isRtl) TextAlign.Right else TextAlign.Left) else arabic()
+    Glass(Modifier.testTag("names.explanation")) {
+        Text(tr("المعنى"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
+        Text(text, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.side(), color = cream)
+        Text(source, (if (url == null) Modifier else Modifier.clickable(role = Role.Button) { runCatching { browser.openUri(url) } }).fillMaxWidth().padding(vertical = 10.dp),
+            style = Type.footnote.side().copy(textDecoration = if (url == null) null else TextDecoration.Underline), color = soft)
     }
 }
 

@@ -389,7 +389,7 @@ internal class WidgetDrawing(
         val top = leaf.top + 28 + (room - 100) * 0.25f
         p.line("${day.day}", leaf.left, leaf.right, top, 46f, forest, bold = true, align = Align.CENTER)
         part("weekday") { p.line(day.weekday, leaf.left + 6, leaf.right - 6, top + 49, 13f, rgb(0x25372B), bold = true, align = Align.CENTER) }
-        val gregorian = "${date.dayOfMonth} ${day.gregorianMonthYear}"
+        val gregorian = day.gregorianDate
         part("greg") { p.line(gregorian, leaf.left + 6, leaf.right - 6, top + 66, 10.5f, rgb(0x6B6459), align = Align.CENTER) }
         p.say(tr("{}، {}", day.fullText, gregorian))
         val coming = nearestOccasion(date)

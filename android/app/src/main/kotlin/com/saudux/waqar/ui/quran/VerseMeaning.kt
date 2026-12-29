@@ -32,12 +32,14 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.saudux.waqar.core.EncKind
 import com.saudux.waqar.core.Meaning
 import com.saudux.waqar.core.QuranMeanings
 import com.saudux.waqar.core.Verse
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.tr
 import com.saudux.waqar.ui.Type
+import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.ownHex
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
@@ -46,13 +48,10 @@ import kotlinx.coroutines.withContext
 
 private val shade = ownHex(0x3C2A12)
 
-/** The meanings in the language on screen, read once off the main thread; null in Arabic or until read. */
+/** The meanings in the chosen language (D281: the app's own until another is chosen), read off the main thread; null in Arabic or until read. */
 @Composable
 fun rememberMeanings(): QuranMeanings? {
-    val library = LocalContext.current.waqar.library
-    val language = Words.language
-    val meanings by produceState<QuranMeanings?>(null, language) { value = withContext(Dispatchers.IO) { library.meanings(language) } }
-    return meanings
+    return rememberPublished(EncKind.MEANINGS, LocalContext.current.waqar.texts.meaningId)
 }
 
 /**
@@ -76,8 +75,8 @@ private fun MeaningPanel(verse: Verse, meaning: Meaning, meanings: QuranMeanings
     val quran = LocalContext.current.waqar.library.quran
     val shape = RoundedCornerShape(18.dp)
     val colours = ReaderInk.current
-    // The translation reads from the left, whichever way the app does.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    // The translation reads from its own side, whichever way the app does.
+    CompositionLocalProvider(LocalLayoutDirection provides meanings.side) {
         Column(
             modifier.shadow(10.dp, shape, ambientColor = shade, spotColor = shade).background(colours.card, shape).border(1.dp, colours.edge, shape)
                 // A tap on the meaning stays on it rather than choosing the verse under it.
@@ -90,22 +89,28 @@ private fun MeaningPanel(verse: Verse, meaning: Meaning, meanings: QuranMeanings
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // A long meaning scrolls; the title and who translated it stay in view.
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-                MeaningText(meaning.text, Type.callout, colours.title)
-                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption, colours.muted)
+                MeaningText(meaning.text, Type.callout.of(meanings), colours.title)
+                if (meaning.notes.isNotEmpty()) MeaningText(meaning.notes, Type.caption.of(meanings), colours.muted)
             }
-            MeaningText(meanings.credit, Type.caption2, colours.muted)
+            MeaningText(meanings.credit, Type.caption2.of(meanings), colours.muted)
         }
     }
 }
 
 @Composable
 private fun MeaningText(text: String, style: TextStyle, color: Color) =
-    Text(text, Modifier.fillMaxWidth(), style = style.copy(textDirection = TextDirection.Ltr), color = color)
+    Text(text, Modifier.fillMaxWidth(), style = style, color = color)
+
+private val QuranMeanings.side get() = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+
+/** In the translation's own letters and direction. */
+internal fun TextStyle.of(meanings: QuranMeanings) =
+    copy(fontFamily = WaqarFonts.wordsOf(meanings.language), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
 
 /** A verse's meaning under its start in a list: three lines at most, and the full one in the mushaf. */
 @Composable
-fun MeaningPreview(meaning: Meaning, color: Color, modifier: Modifier = Modifier) =
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text(meaning.text, modifier.fillMaxWidth(), style = Type.footnote.copy(textDirection = TextDirection.Ltr), color = color,
+fun MeaningPreview(meanings: QuranMeanings, meaning: Meaning, color: Color, modifier: Modifier = Modifier) =
+    CompositionLocalProvider(LocalLayoutDirection provides meanings.side) {
+        Text(meaning.text, modifier.fillMaxWidth(), style = Type.footnote.of(meanings), color = color,
             maxLines = 3, overflow = TextOverflow.Ellipsis)
     }

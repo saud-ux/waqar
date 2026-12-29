@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/words.py from assets/lang. -->
+<resources>
+    <string name="widget_next_prayer">अगली नमाज़</string>
+    <string name="widget_next_prayer_about">अगली नमाज़, उसका वक़्त और उलटी गिनती, WAQAR में आपके शहर के वक़्त के मुताबिक़।</string>
+    <string name="widget_resume_quran">पढ़ना जारी रखें</string>
+    <string name="widget_resume_quran_about">पढ़ने की सेव जगह और ख़त्म-ए-क़ुरआन की प्रगति।</string>
+    <string name="widget_adhkar">अज़कार</string>
+    <string name="widget_adhkar_about">वक़्त के मुताबिक़ सुबह या शाम के अज़कार। खोलने के लिए दबाएँ।</string>
+    <string name="widget_qibla">क़िबला</string>
+    <string name="widget_qibla_about">WAQAR में क़िबला खोलने का शॉर्टकट।</string>
+    <string name="widget_prayer_times">नमाज़ के वक़्त: पट्टी</string>
+    <string name="widget_prayer_times_about">आज के वक़्त, सूर्योदय और अगली नमाज़ के साथ।</string>
+    <string name="widget_daily_wird">आज की तिलावत</string>
+    <string name="widget_daily_wird_about">आज की क़ुरआन की तिलावत और अज़कार।</string>
+    <string name="widget_daily_summary">आपका पूरा दिन</string>
+    <string name="widget_daily_summary_about">अगली नमाज़, आज के वक़्त, क़ुरआन और अज़कार।</string>
+    <string name="widget_daily_dua">आज की दुआ</string>
+    <string name="widget_daily_dua_about">हर रोज़ एक नई दुआ, क़ुरआन से, और मंज़ूरी के बाद हिस्नुल मुस्लिम से।</string>
+    <string name="widget_prayer_ring">अगली नमाज़: घेरा</string>
+    <string name="widget_prayer_ring_about">अगली नमाज़ का नाम और उसकी अज़ान तक उलटी गिनती।</string>
+    <string name="widget_hijri_date">हिजरी कैलेंडर</string>
+    <string name="widget_hijri_date_about">उम्मुल-क़ुरा के मुताबिक़ हिजरी कैलेंडर का पन्ना, और सबसे क़रीब मौक़ा।</string>
+    <string name="widget_khatma">ख़त्म-ए-क़ुरआन</string>
+    <string name="widget_khatma_about">ख़त्म-ए-क़ुरआन का प्रतिशत, पारा और पेज, और कितना बाकी है।</string>
+    <string name="widget_daily_verse">आज की आयत</string>
+    <string name="widget_daily_verse_about">आधिकारिक मुसहफ़ से हर रोज़ एक नई आयत।</string>
+    <string name="widget_approved_prayer">अगली नमाज़: क्लासिक</string>
+    <string name="widget_approved_prayer_about">नमाज़ का एक और विजेट, हाथीदाँत और गहरे रंग में।</string>
+    <string name="widget_prayer_list">नमाज़ के वक़्त: सूची</string>
+    <string name="widget_prayer_list_about">छह वक़्त तरतीब से, अगली नमाज़ बड़ी और बाकी वक़्त के साथ।</string>
+    <string name="widget_adhkar_count">अज़कार का काउंटर</string>
+    <string name="widget_adhkar_count_about">सुबह या शाम के पाँच अज़कार, जिन्हें आप स्क्रीन पर एक-एक करके गिनते हैं।</string>
+    <string name="widget_adhkar_count_medium">अज़कार का काउंटर: मीडियम</string>
+    <string name="widget_adhkar_count_medium_about">अज़कार का वही काउंटर, आधी जगह में।</string>
+    <string name="widget_listening">आपके क़ारी</string>
+    <string name="widget_listening_about">जो तिलावत जारी है, साथ ही क़ारी बदलें या अपनी पसंदीदा सूरतों में से चुनें।</string>
+    <string name="widget_listening_small">आपके क़ारी: छोटा</string>
+    <string name="widget_listening_small_about">क़ारी, सूरत की प्रगति और प्ले बटन।</string>
+    <string name="widget_panel">WAQAR की तरफ़ से</string>
+    <string name="widget_panel_about">WAQAR टीम का लिखा हुआ, और कुछ न हो तो आज की आयत।</string>
+    <string name="widget_prayer_tidy">नमाज़ के वक़्त: कार्ड</string>
+    <string name="widget_prayer_tidy_about">अगली नमाज़ और उसमें कितना वक़्त बाकी है, और नीचे बाकी वक़्त तरतीब से, WAQAR के रंगों में।</string>
+    <string name="widget_prayer_count">नमाज़ के वक़्त: उलटी गिनती</string>
+    <string name="widget_prayer_count_about">अगली नमाज़ में कितना वक़्त बाकी है, बड़े अंकों में, और छह वक़्त दो कॉलम में, WAQAR के रंगों में।</string>
+    <string name="widget_name_day">आज का नाम</string>
+    <string name="widget_name_day_about">हर रोज़ अल्लाह के अस्मा-उल-हुस्ना में से एक नाम तस्वीर पर, अपनी आयत के साथ।</string>
+</resources>
