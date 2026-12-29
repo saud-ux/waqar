@@ -91,6 +91,7 @@ import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.PlaceStatus
 import com.saudux.waqar.data.RemoteHomePhotos
 import com.saudux.waqar.data.WaqarSession
+import com.saudux.waqar.ui.inArabic
 import com.saudux.waqar.ui.Horizon
 import com.saudux.waqar.ui.LocalLook
 import com.saudux.waqar.ui.Look
@@ -247,7 +248,7 @@ private fun HeroHeader(session: WaqarSession, at: Instant) {
             }
         }
         if (PanelSettings.shows(PanelLook.Part.HOME_BRAND)) Column(Modifier.clearAndSetSemantics { contentDescription = "وقار" }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("وقار", style = text(24.0, FontWeight.Bold), color = forest)
+            Text("وقار", style = text(24.0, FontWeight.Bold).inArabic(), color = forest)
             Text("W A Q A R", color = forest, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr))
         }
         Box(Modifier.weight(1f), Alignment.TopEnd) {

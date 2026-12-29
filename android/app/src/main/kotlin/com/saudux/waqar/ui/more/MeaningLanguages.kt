@@ -174,7 +174,11 @@ private fun TextRow(kind: EncKind, item: EncItem, title: String, detail: String?
                 val size = tr("{} م.ب", item.megabytes)
                 val state = when {
                     progress != null -> tr("جارٍ التنزيل… {}", "${(progress * 100).toInt()}%")
-                    store.hasFailed(kind, item.id) -> if (store.failure(kind, item.id) == EncStore.Failure.NO_SPACE) tr("لا توجد مساحة كافية على الجوال.") else tr("تعذّر التنزيل")
+                    store.hasFailed(kind, item.id) -> when (store.failure(kind, item.id)) {
+                        EncStore.Failure.NO_SPACE -> tr("لا توجد مساحة كافية على الجوال.")
+                        EncStore.Failure.DAMAGED -> tr("الملف تالف. نزّله مرة أخرى.")
+                        else -> tr("تعذّر التنزيل")
+                    }
                     isReady -> tr("على الجوال")
                     else -> size
                 }

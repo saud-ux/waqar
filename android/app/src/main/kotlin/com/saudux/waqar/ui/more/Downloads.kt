@@ -64,8 +64,12 @@ internal fun DownloadBlock(kind: EncKind, id: String, action: String, ink: Downl
             else -> {
                 val failure = store.failure(kind, id)
                 val failed = failure != null
-                if (failure == EncStore.Failure.NO_SPACE) Note(tr("لا توجد مساحة كافية على الجوال."), ink)
-                else if (failed) Note(tr("تعذّر التنزيل") + ". " + tr("تحقّق من الاتصال ثم أعد المحاولة."), ink)
+                when (failure) {
+                    null -> {}
+                    EncStore.Failure.NO_SPACE -> Note(tr("لا توجد مساحة كافية على الجوال."), ink)
+                    EncStore.Failure.DAMAGED -> Note(tr("الملف تالف. نزّله مرة أخرى."), ink)
+                    EncStore.Failure.OTHER -> Note(tr("تعذّر التنزيل") + ". " + tr("تحقّق من الاتصال ثم أعد المحاولة."), ink)
+                }
                 Pill((if (failed) tr("إعادة المحاولة") else action) + " · " + tr("{} م.ب", item.megabytes), failed, ink) { store.download(kind, item, onReady) }
             }
         }

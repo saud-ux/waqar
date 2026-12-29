@@ -1560,5 +1560,7 @@
 "الشرح مشترك مع: {}": "Birlikte açıklanan isim: {}",
 "مصدر الأسماء": "İsimlerin kaynağı",
 "إلغاء التنزيل": "İndirmeyi iptal et",
-"تنزيل المعاني": "Anlamları indir"
+"لا توجد مساحة كافية على الجوال.": "Telefonda yeterli yer yok.",
+"تنزيل المعاني": "Anlamları indir",
+"الملف تالف. نزّله مرة أخرى.": "Dosya bozuk. Tekrar indirin."
 }

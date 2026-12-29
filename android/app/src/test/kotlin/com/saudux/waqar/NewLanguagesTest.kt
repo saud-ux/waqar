@@ -111,7 +111,9 @@ class NewLanguagesTest : Shots() {
         val result = results.firstOrNull() ?: return@mapNotNull null
         val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }.orEmpty()
         // A name that shrinks to its room says it all the same.
-        text.takeIf { (0 until result.lineCount).any(result::isLineEllipsized) || result.didOverflowHeight && result.lineCount >= result.layoutInput.maxLines && result.layoutInput.maxLines > 1 }
+        // A word cut in two at the end of a line.
+        val broken = (0 until result.lineCount - 1).any { line -> result.getLineEnd(line).let { it in 1 until text.length && text[it - 1].isLetter() && text[it].isLetter() } }
+        text.takeIf { broken || (0 until result.lineCount).any(result::isLineEllipsized) || result.didOverflowHeight && result.lineCount >= result.layoutInput.maxLines && result.layoutInput.maxLines > 1 }
     }.distinct()
 
     private fun pages(code: String) {
@@ -179,7 +181,7 @@ class NewLanguagesTest : Shots() {
 
     @Test fun oneQuestionBringsTheMeaningsOfTheLanguage() = serve().use { server ->
         app.choose(Language.of("ur")!!)
-        shot("ur-question") { MeaningsQuestion() }
+        compose.setContent { com.saudux.waqar.ui.WaqarTheme(com.saudux.waqar.ui.Look.LIGHT) { MeaningsQuestion() } }
         waitFor { sees(tr("تنزيل المعاني بلغتك؟")) }
         compose.onAllNodes(isRoot())[1].captureRoboImage("build/shots/ur-question.png")
         assertEquals("only the list before the answer", listOf("index.json"), server.asked.toList())
@@ -191,7 +193,7 @@ class NewLanguagesTest : Shots() {
 
     @Test fun laterMeansNotNowAndIsNotAskedAgain() = serve().use { server ->
         app.choose(Language.of("ur")!!)
-        shot("ur-question-later") { MeaningsQuestion() }
+        compose.setContent { com.saudux.waqar.ui.WaqarTheme(com.saudux.waqar.ui.Look.LIGHT) { MeaningsQuestion() } }
         waitFor { sees(tr("تنزيل المعاني بلغتك؟")) }
         compose.onNodeWithText(tr("ليس الآن")).performClick()
         compose.waitForIdle()

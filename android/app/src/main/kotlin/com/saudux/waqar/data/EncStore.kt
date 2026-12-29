@@ -58,7 +58,7 @@ class EncStore(private val context: Context) {
     private val kept = mutableStateMapOf<String, EncItem>()
     /** The part received so far, 0 to 1. */
     private val running = mutableStateMapOf<String, Float>()
-    enum class Failure { NO_SPACE, OTHER }
+    enum class Failure { NO_SPACE, DAMAGED, OTHER }
     private val failed = mutableStateMapOf<String, Failure>()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -157,7 +157,7 @@ class EncStore(private val context: Context) {
     }
 
     /** A kept file that can no longer be read is as good as none: it is offered again. */
-    fun forgetBroken(kind: EncKind, id: String) { scope.launch { delete(kind, id) } }
+    fun forgetBroken(kind: EncKind, id: String) { scope.launch { delete(kind, id); failed[key(kind, id)] = Failure.DAMAGED } }
 
     fun markAsked(language: String) {
         asked = asked + language

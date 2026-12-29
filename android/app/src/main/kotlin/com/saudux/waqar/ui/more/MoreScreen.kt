@@ -270,7 +270,7 @@ private fun Destination(title: String, detail: String, icon: ImageVector, top: L
                 Text(title, style = Type.body.semibold(), color = Horizon.ink)
                 NewBadge(badge)
             }
-            Text(detail, style = Type.caption, color = Horizon.muted, maxLines = if (badge == null) 2 else 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = Type.caption, color = Horizon.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Chevron()
     }
