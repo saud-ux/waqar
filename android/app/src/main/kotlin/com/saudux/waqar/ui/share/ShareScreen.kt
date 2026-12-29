@@ -541,7 +541,7 @@ private fun GroupSwitch(selected: TemplateGroup, modifier: Modifier, onSelect: (
 // «الخط والشعار»
 
 @Composable
-private fun ToolsButton(onClick: () -> Unit) = Row(
+internal fun ToolsButton(onClick: () -> Unit) = Row(
     Modifier.heightIn(min = 48.dp).clip(CircleShape).background(Horizon.card).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
     Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
 ) {
@@ -608,7 +608,7 @@ private fun NoteInks(prefs: Prefs, chosen: NoteInk) = Row(
 
 /** D102: each name is written in its own face. */
 @Composable
-private fun Fonts(chosen: ShareFont, onChoose: (ShareFont) -> Unit) {
+internal fun Fonts(chosen: ShareFont, onChoose: (ShareFont) -> Unit) {
     val context = LocalContext.current
     Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         PanelLists.arranged(PanelLists.Order.SHARE_FONTS, ShareFont.entries) { it.id }.forEach { option ->
@@ -623,13 +623,17 @@ private fun Fonts(chosen: ShareFont, onChoose: (ShareFont) -> Unit) {
     }
 }
 
+@Composable
+private fun TextSize(prefs: Prefs) = SizeBar(prefs.cardTextSize, textSizes, tr("حجم الخط")) { prefs.shareTextSize.value = it.toString() }
+
+/** Between the small «أ» and the large one, in steps of a twentieth. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TextSize(prefs: Prefs) = Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+internal fun SizeBar(value: Float, range: ClosedFloatingPointRange<Float>, label: String, onChange: (Float) -> Unit) = Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
     Text("أ", Modifier.clearAndSetSemantics {}, style = Type.footnote.bold(), color = Horizon.ink)
     Slider(
-        prefs.cardTextSize, { prefs.shareTextSize.value = ((it * 20).roundToInt() / 20f).toString() },
-        Modifier.weight(1f).height(44.dp).semantics { contentDescription = tr("حجم الخط") }, valueRange = textSizes,
+        value, { onChange((it * 20).roundToInt() / 20f) },
+        Modifier.weight(1f).height(44.dp).semantics { contentDescription = label }, valueRange = range,
         thumb = { Box(Modifier.size(24.dp).shadow(2.dp, CircleShape).background(Horizon.accent, CircleShape)) },
         track = {
             SliderDefaults.Track(it, Modifier.height(5.dp), drawStopIndicator = null, thumbTrackGapSize = 0.dp,

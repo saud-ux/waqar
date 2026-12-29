@@ -27,6 +27,8 @@ import com.saudux.waqar.ui.names.AllNames
 import com.saudux.waqar.ui.names.NameCardArt
 import com.saudux.waqar.ui.names.NamePage
 import com.saudux.waqar.ui.names.NamePhotos
+import androidx.compose.ui.test.performTouchInput
+import com.saudux.waqar.ui.share.ShareFont
 import com.saudux.waqar.ui.names.NameShareScreen
 import java.time.LocalDate
 import java.time.LocalTime
@@ -105,6 +107,32 @@ class NamesTest : Shots() {
             compose.onNodeWithText(option.title).performClick()
             assertEquals(option.id, app.prefs.nameCardText.value)
             again("names-share-${option.id}")
+        }
+    }
+
+    /** D271: the name goes up and down, never over the words nor off the card, and has a face and a size of its own. */
+    @Test fun theNameMovesAndChangesItsFace() {
+        ready("الودود")
+        shot("names-share-place", Look.OLIVE) { NameShareScreen(name("الودود").id, 0) }
+        compose.onNodeWithText("إعادته إلى مكانه").assertDoesNotExist()
+        compose.onNodeWithTag("names.card").performTouchInput { down(percentOffset(0.5f, 0.35f)); repeat(8) { moveBy(androidx.compose.ui.geometry.Offset(0f, height * 0.02f)) }; up() }
+        again("names-share-lower")
+        compose.onNodeWithText("إعادته إلى مكانه").performClick()
+        compose.onNodeWithText("إعادته إلى مكانه").assertDoesNotExist()
+        compose.onNodeWithText("الخط والشعار").performClick()
+        compose.onNodeWithText("ريم كوفي").performScrollTo().performClick()
+        assertEquals("reemKufi", app.prefs.nameCardFont.value)
+        app.prefs.nameCardNameSize.value = "1.4"
+        again("names-share-tools")
+        compose.onNodeWithText("تم").performClick()
+        again("names-share-kufi")
+        for (n in names.names) for (choice in listOf(NameCardText.BOTH, NameCardText.NONE)) {
+            val art = NameCardArt(app, NameCardArt.card(n, 0, choice, names.tafsirName, app.library.quran, logo = true, word = true), ShareFont.AMIRI, 1.4f, 1.25f)
+            assertTrue(n.name, art.fits)
+            for (by in listOf(-1f, 1f)) for (words in listOf(-1f, 0f)) {
+                val (a, b) = art.clamp(by, words)
+                assertTrue("${n.name} $by $words", a in -0.6f..0.6f && b in -0.8f..0f)
+            }
         }
     }
 

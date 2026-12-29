@@ -16,6 +16,24 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import com.saudux.waqar.data.Prefs
+import com.saudux.waqar.ui.semibold
+import com.saudux.waqar.ui.share.Fonts
+import com.saudux.waqar.ui.share.SizeBar
+import com.saudux.waqar.ui.share.ToolsButton
+import kotlin.math.abs
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +105,11 @@ internal data class NameCard(
  * A name's story card (D266), laid out once at 1080 x 1920 and drawn at any size: the whole photo, the name, then
  * what the user chose under it. Nothing is ever cut: long words get smaller, over a darker photo.
  */
-internal class NameCardArt(context: Context, private val card: NameCard) {
+internal class NameCardArt(
+    context: Context, private val card: NameCard,
+    /** D271: what the person chose for this card. */
+    face: ShareFont = nameFace, nameSize: Float = 1f, wordsSize: Float = 1f,
+) {
     private val left = w(9f)
     private val width = CardArt.WIDTH - left * 2
     private val top = w(20f)
@@ -107,20 +129,20 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
         val mushaf = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
         fun build(scale: Float) = buildList {
             card.ayah?.let {
-                val size = step(length, 60 to 5.8f, 120 to 5.2f, 260 to 4.6f, 420 to 4.1f, 700 to 3.7f, last = 3.3f) * scale
+                val size = step(length, 60 to 5.8f, 120 to 5.2f, 260 to 4.6f, 420 to 4.1f, 700 to 3.7f, last = 3.3f) * scale * wordsSize
                 add(Line(lines(it, paint(mushaf, size), size * 0.55f), 0f))
                 add(Line(lines(card.place.orEmpty(), paint(plex, 2.8f, 217)), w(1f)))
             }
             card.tafsir?.let {
-                val size = step(length, 80 to 4.3f, 250 to 3.7f, 420 to 3.3f, 700 to 3f, last = 2.7f) * scale
+                val size = step(length, 80 to 4.3f, 250 to 3.7f, 420 to 3.3f, 700 to 3f, last = 2.7f) * scale * wordsSize
                 add(Line(lines(it, paint(plex, size), size * 0.35f), if (rule) w(5f) else 0f))
                 add(Line(lines(card.source.orEmpty(), paint(plex, 2.8f, 217)), w(1.2f)))
             }
         }
-        val face = nameFace.typeface(context)
-        var size = if (length == 0) 25f else if (length > 600) 16f else if (length > 250) 18f else 21f
-        while (paint(face, size).measureText(card.name.name) > width) size -= 1f
-        name = lines(card.name.name, paint(face, size))
+        val letters = face.typeface(context)
+        var size = (if (length == 0) 25f else if (length > 600) 16f else if (length > 250) 18f else 21f) * nameSize
+        while (paint(letters, size).measureText(card.name.name) > width) size -= 1f
+        name = lines(card.name.name, paint(letters, size))
         var scale = 1f
         var list = build(scale)
         while (list.height() + name.height > foot - top && scale > 0.5f) { scale -= 0.04f; list = build(scale) }
@@ -133,7 +155,33 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
 
     private fun List<Line>.height() = sumOf { (it.above + it.text.height).toDouble() }.toFloat()
 
-    fun draw(canvas: Canvas, photo: Bitmap?) {
+    /** Where the name and the words are, in the card's own pixels. */
+    data class Places(val name: Float, val words: Float)
+
+    /**
+     * D271: the name and the words, moved by a share of the card's height from their places. The name stays on the card
+     * and above the words, and the words never leave their foot downwards.
+     */
+    fun places(name: Float = 0f, words: Float = 0f): Places {
+        val start = foot - underHeight
+        val ceiling = minOf(w(12f), (top + start - this.name.height) / 2)
+        val wordsTop = if (under.isEmpty()) start else (start + words * CardArt.HEIGHT).coerceIn(minOf(ceiling + this.name.height, start), start)
+        val own = (top + start - this.name.height) / 2
+        return Places((own + name * CardArt.HEIGHT).coerceIn(ceiling, maxOf(ceiling, wordsTop - this.name.height)), wordsTop)
+    }
+
+    /** The shifts that [places] really gave, so a drag past an edge comes back at once. */
+    fun clamp(name: Float, words: Float): Pair<Float, Float> {
+        val own = places()
+        val at = places(name, words)
+        return (at.name - own.name) / CardArt.HEIGHT to (at.words - own.words) / CardArt.HEIGHT
+    }
+
+    /** Whether a finger at [y] (a share of the height) takes the words rather than the name. */
+    fun isWords(y: Float, name: Float, words: Float): Boolean =
+        under.isNotEmpty() && places(name, words).let { y * CardArt.HEIGHT > (it.name + this.name.height + it.words) / 2 }
+
+    fun draw(canvas: Canvas, photo: Bitmap?, nameShift: Float = 0f, wordsShift: Float = 0f) {
         val tint = card.name.tintRgb.toInt() or (0xFF shl 24)
         canvas.drawColor(tint)
         val height = CardArt.WIDTH / NamePhotos.SHAPE
@@ -145,9 +193,9 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
             shader = LinearGradient(0f, height * from, 0f, height * to, tint and 0xFFFFFF, tint, Shader.TileMode.CLAMP)
         })
         // The name in the middle of what the words leave, then the words down to the foot.
-        val start = foot - underHeight
-        canvas.at(left, (top + start - name.height) / 2) { name.draw(canvas) }
-        var y = start
+        val places = places(nameShift, wordsShift)
+        canvas.at(left, places.name) { name.draw(canvas) }
+        var y = places.words
         under.forEachIndexed { index, line ->
             if (rule && index == 2) canvas.drawRect((CardArt.WIDTH - w(14f)) / 2, y + w(2.5f), (CardArt.WIDTH + w(14f)) / 2, y + w(2.5f) + 3, Paint().apply { color = 0x66FFF9EC })
             y += line.above
@@ -193,9 +241,9 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
         private fun w(percent: Float) = percent * CardArt.WIDTH / 100
         private fun step(length: Int, vararg sizes: Pair<Int, Float>, last: Float) = sizes.firstOrNull { length <= it.first }?.second ?: last
 
-        suspend fun picture(context: Context, card: NameCard): Bitmap = withContext(Dispatchers.Default) {
+        suspend fun picture(context: Context, card: NameCard, art: NameCardArt = NameCardArt(context, card), nameShift: Float = 0f, wordsShift: Float = 0f): Bitmap = withContext(Dispatchers.Default) {
             val photo = NamePhotos.load(context, card.name, small = false)
-            Bitmap.createBitmap(CardArt.WIDTH, CardArt.HEIGHT, Bitmap.Config.ARGB_8888).also { NameCardArt(context, card).draw(Canvas(it), photo) }
+            Bitmap.createBitmap(CardArt.WIDTH, CardArt.HEIGHT, Bitmap.Config.ARGB_8888).also { art.draw(Canvas(it), photo, nameShift, wordsShift) }
         }
 
         /** The card of [name] with the verse at [at]. With a verse, the short meaning is used only when it is about that verse. */
@@ -226,7 +274,11 @@ internal class NameCardArt(context: Context, private val card: NameCard) {
     }
 }
 
-/** The card, what it says, «شعار وقار» and «اسم وقار», and the same share buttons as every other card. */
+/**
+ * The card, what it says, and the same share buttons as every other card. D271 (owner, 2026-12-29: «تعطيه الخاصيات كلها
+ * اني انزله وارقيه واغير خط اسم الله»): the name is dragged up and down, and so are the words under it; «الخط والشعار»
+ * has the name's face, both sizes, «شعار وقار» and «اسم وقار».
+ */
 @Composable
 fun NameShareScreen(id: Int, verse: Int) {
     val context = LocalContext.current
@@ -238,7 +290,17 @@ fun NameShareScreen(id: Int, verse: Int) {
     val choices = panel.cardTexts(name)
     val choice = NameCardText.entries.firstOrNull { it.id == prefs.nameCardText.value && it in choices } ?: panel.firstCardText?.takeIf { it in choices } ?: choices.first()
     val card = NameCardArt.card(name, verse, choice, names.tafsirName, app.library.quran, prefs.shareLogo.value, prefs.shareName.value)
-    val art = remember(card, nameFace) { NameCardArt(context, card) }
+    val face = ShareFont.entries.firstOrNull { it.id == prefs.nameCardFont.value } ?: nameFace
+    val nameSize = (prefs.nameCardNameSize.value.toFloatOrNull() ?: 1f).coerceIn(NAME_SIZES)
+    val wordsSize = (prefs.nameCardWordsSize.value.toFloatOrNull() ?: 1f).coerceIn(WORDS_SIZES)
+    val art = remember(card, face, nameSize, wordsSize) { NameCardArt(context, card, face, nameSize, wordsSize) }
+    val current by rememberUpdatedState(art)
+    // Where the name and the words were dragged to; a card opened again starts in its own places.
+    var nameShift by remember { mutableFloatStateOf(0f) }
+    var wordsShift by remember { mutableFloatStateOf(0f) }
+    fun move(name: Float, words: Float) { val (n, t) = current.clamp(name, words); nameShift = n; wordsShift = t }
+    var tools by remember { mutableStateOf(false) }
+    BackHandler(tools) { tools = false }
     val photo = rememberNamePhoto(name)
     var notice by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(Horizon.page)) {
@@ -249,31 +311,96 @@ fun NameShareScreen(id: Int, verse: Int) {
                     val width = min(maxWidth * 0.76f, maxHeight * 9 / 16)
                     val spoken = listOfNotNull(name.name, card.ayah, card.tafsir).joinToString("، ")
                     androidx.compose.foundation.Canvas(
-                        Modifier.size(width, width * 16 / 9).clip(corners(20.dp)).semantics { contentDescription = spoken }.testTag("names.card"),
+                        Modifier.size(width, width * 16 / 9).clip(corners(20.dp))
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val start = current.clamp(nameShift, wordsShift)
+                                    val words = current.isWords(down.position.y / size.height, start.first, start.second)
+                                    drag(down.id) { change ->
+                                        val by = (change.position.y - down.position.y) / size.height
+                                        move(start.first + if (words) 0f else by, start.second + if (words) by else 0f)
+                                        change.consume()
+                                    }
+                                }
+                            }
+                            .semantics {
+                                contentDescription = spoken
+                                customActions = listOf(
+                                    CustomAccessibilityAction(tr("رفع الاسم")) { move(nameShift - 0.05f, wordsShift); true },
+                                    CustomAccessibilityAction(tr("إنزال الاسم")) { move(nameShift + 0.05f, wordsShift); true },
+                                )
+                            }.testTag("names.card"),
                     ) {
                         drawIntoCanvas {
                             val canvas = it.nativeCanvas
                             canvas.save()
                             canvas.scale(size.width / CardArt.WIDTH, size.height / CardArt.HEIGHT)
-                            art.draw(canvas, photo)
+                            art.draw(canvas, photo, nameShift, wordsShift)
                             canvas.restore()
                         }
                     }
                 }
-                if (choices.size > 1) Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(CircleShape).background(Horizon.track).padding(3.dp).selectableGroup(),
-                    Arrangement.spacedBy(3.dp),
-                ) {
-                    choices.forEach { option ->
-                        val on = option == choice
-                        Box(
-                            Modifier.weight(if (option == NameCardText.BOTH) 1.5f else 1f).fillMaxHeight().heightIn(min = 44.dp).clip(CircleShape).background(if (on) Horizon.accent else Horizon.track)
-                                .selectable(on, role = Role.RadioButton) { prefs.nameCardText.value = option.id }.padding(horizontal = 4.dp),
-                            Alignment.Center,
-                        ) { Text(option.titleFor(name), style = Type.footnote.bold(), color = if (on) Horizon.onAccent else Horizon.muted, maxLines = 1) }
-                    }
+                // One line under the card: what can be done with it, or the way back once it was.
+                Box(Modifier.fillMaxWidth().height(34.dp), Alignment.Center) {
+                    if (abs(nameShift) > 0.004f || abs(wordsShift) > 0.004f) Text(
+                        tr("إعادته إلى مكانه"), Modifier.clip(CircleShape).clickable(role = Role.Button) { nameShift = 0f; wordsShift = 0f }.padding(horizontal = 14.dp, vertical = 6.dp),
+                        style = Type.footnote.semibold(), color = Horizon.accent, maxLines = 1,
+                    ) else Text(tr("اسحب الاسم إلى الأعلى أو الأسفل"), style = Type.footnote, color = Horizon.muted, maxLines = 1)
                 }
-                if (panel.shows(PanelNames.Part.BRAND)) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                if (tools) NameTools(prefs, face, nameSize, wordsSize.takeIf { card.ayah != null || card.tafsir != null }, panel.shows(PanelNames.Part.BRAND)) { tools = false }
+                else {
+                    if (choices.size > 1) Row(
+                        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(IntrinsicSize.Min).clip(CircleShape).background(Horizon.track).padding(3.dp).selectableGroup(),
+                        Arrangement.spacedBy(3.dp),
+                    ) {
+                        choices.forEach { option ->
+                            val on = option == choice
+                            Box(
+                                Modifier.weight(if (option == NameCardText.BOTH) 1.5f else 1f).fillMaxHeight().heightIn(min = 44.dp).clip(CircleShape).background(if (on) Horizon.accent else Horizon.track)
+                                    .selectable(on, role = Role.RadioButton) { prefs.nameCardText.value = option.id }.padding(horizontal = 4.dp),
+                                Alignment.Center,
+                            ) { Text(option.titleFor(name), style = Type.footnote.bold(), color = if (on) Horizon.onAccent else Horizon.muted, maxLines = 1) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.Center) { ToolsButton { tools = true } }
+                    ShareDock(Modifier.navigationBarsPadding(), { notice = it }, { NameCardArt.picture(context, card, art, nameShift, wordsShift) })
+                }
+            }
+            Notice(notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) { notice = null }
+        }
+    }
+}
+
+private val NAME_SIZES = 0.6f..1.4f
+private val WORDS_SIZES = 0.75f..1.25f
+
+/** «الخط والشعار» of a name's card. [wordsSize] is null on a card of the name alone. */
+@Composable
+private fun NameTools(prefs: Prefs, face: ShareFont, nameSize: Float, wordsSize: Float?, brand: Boolean, onDone: () -> Unit) {
+    val shape = corners(topStart = 30.dp, topEnd = 30.dp)
+    @Composable
+    fun label(text: String) = Text(text, Modifier.padding(horizontal = 20.dp), style = Type.footnote.semibold(), color = Horizon.muted)
+    Column(
+        Modifier.fillMaxWidth().shadow(14.dp, shape).background(Horizon.card, shape).navigationBarsPadding().padding(top = 12.dp, bottom = 14.dp),
+        Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Text(tr("الخط والشعار"), Modifier.semantics { heading() }, style = Type.headline.bold(), color = Horizon.ink)
+            Box(
+                Modifier.heightIn(min = 46.dp).clip(CircleShape).background(Horizon.accent).clickable(role = Role.Button, onClick = onDone).padding(horizontal = 20.dp),
+                Alignment.Center,
+            ) { Text(tr("تم"), style = Type.subheadline.bold(), color = Horizon.onAccent) }
+        }
+        label(tr("خط الاسم"))
+        Fonts(face) { prefs.nameCardFont.value = it.id }
+        label(tr("حجم الاسم"))
+        SizeBar(nameSize, NAME_SIZES, tr("حجم الاسم")) { prefs.nameCardNameSize.value = it.toString() }
+        if (wordsSize != null) {
+            label(tr("حجم النص"))
+            SizeBar(wordsSize, WORDS_SIZES, tr("حجم النص")) { prefs.nameCardWordsSize.value = it.toString() }
+        }
+        if (brand) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                     Choice(tr("شعار وقار"), prefs.shareLogo, Modifier.weight(1f).fillMaxHeight()) {
                         Image(rememberAssetImage(CardArt.LOGO), null, Modifier.size(34.dp).clip(corners(9.dp)))
                     }
@@ -284,9 +411,5 @@ fun NameShareScreen(id: Int, verse: Int) {
                         }
                     }
                 }
-                ShareDock(Modifier.navigationBarsPadding(), { notice = it }, { NameCardArt.picture(context, card) })
-            }
-            Notice(notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) { notice = null }
-        }
     }
 }
