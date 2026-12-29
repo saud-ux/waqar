@@ -2,7 +2,7 @@ import SwiftUI
 import WaqarPresentationCore
 import WaqarWords
 
-/// A verse's tools in four circles that come out from under the finger (owner, 2026-12-19, choice «ز», D214), in place
+/// A verse's tools in five circles (D282: «التفسير» at the top) that come out from under the finger (owner, 2026-12-19, choice «ز», D214), in place
 /// of the green panel (D123). `done` is the tool just used: its circle turns gold and says what happened.
 struct WaqarVerseRing: View {
     let finger: CGPoint
@@ -61,6 +61,8 @@ struct WaqarVerseRing: View {
             }
             return isBookmarked ? Look(spoken: tr("إزالة العلامة"), title: tr("إزالة"), symbol: bookmark, identifier: "reader.verse.bookmark")
                 : Look(spoken: tr("علامة"), title: tr("علامة"), symbol: bookmark, identifier: "reader.verse.bookmark")
+        case .tafsir:
+            return Look(spoken: tr("التفسير"), title: tr("التفسير"), symbol: "book", identifier: "reader.verse.tafsir")
         case .listen:
             return Look(spoken: tr("استماع"), title: tr("استماع"), symbol: "headphones", identifier: "reader.verse.listen")
         case .copy:

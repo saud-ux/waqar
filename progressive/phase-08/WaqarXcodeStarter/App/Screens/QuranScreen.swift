@@ -123,6 +123,7 @@ struct QuranScreen: View {
         case .mushaf(let page, let focus): QuranReaderView(page: page, focus: focus, isTabHome: true)
         case .search: QuranSearchView()
         case .recitations: RecitationsView().waqarPage(.listening)
+        case .meanings: WaqarMeaningsListView().waqarPage(.quran)
         }
     }
 

@@ -1,3 +1,4 @@
+import WaqarPresentationCore
 import WaqarWords
 import XCTest
 
@@ -16,7 +17,7 @@ final class QuranMeaningsTests: XCTestCase {
         XCTAssertEqual(meanings.publisher, "Rowwad Translation Center")
         XCTAssertEqual(meanings.source, "QuranEnc.com")
         XCTAssertEqual(meanings.lastUpdate, 1796818402)
-        XCTAssertEqual(meanings.credit, "Rowwad Translation Center · QuranEnc.com · v1.0.22")
+        XCTAssertEqual(meanings.credit, "English Translation - Rowwad Translation Center · v1.0.22 · Source: QuranEnc.com")
         XCTAssertNil(WaqarQuranMeanings.load(.arabic, bundle: bundle), "Arabic has the Quran itself")
     }
 
@@ -52,6 +53,18 @@ final class QuranMeaningsTests: XCTestCase {
         WaqarWords.use(.english, from: bundle)
         defer { WaqarWords.use(.arabic) }
         XCTAssertEqual(tr("المعنى · {} {}", "Al-Baqarah", "255"), "Meaning · Al-Baqarah 255")
-        XCTAssertEqual(tr("معاني القرآن بالإنجليزية"), "Quran meanings in English")
+        XCTAssertEqual(tr("لغة معاني القرآن"), "Language of the Quran's meanings")
+    }
+
+    /// D282: At-Tafsir Al-Muyassar is in the app, whole, and says which verses it explains together.
+    func testAlMuyassarIsInTheApp() throws {
+        let tafsir = try XCTUnwrap(WaqarQuranMeanings.load(.moyassar, bundle: bundle))
+        XCTAssertTrue(tafsir.isComplete)
+        XCTAssertEqual(tafsir.key, WaqarTafsirKey.moyassar.rawValue)
+        XCTAssertEqual(tafsir.version, WaqarEncBundled.moyassarVersion)
+        XCTAssertEqual(tafsir.explained(surah: 3, ayah: 8)?.ayat, 8...8)
+        XCTAssertEqual(tafsir.explained(surah: 3, ayah: 4)?.ayat, 3...4)
+        XCTAssertEqual(tafsir.explained(surah: 3, ayah: 3), tafsir.explained(surah: 3, ayah: 4))
+        XCTAssertNil(WaqarQuranMeanings.load(.saadi, bundle: bundle), "As-Sa'di is downloaded")
     }
 }

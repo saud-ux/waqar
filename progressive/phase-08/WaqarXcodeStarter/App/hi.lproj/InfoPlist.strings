@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_hi.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "“हमेशा” की इजाज़त से WAQAR आपके दूसरे शहर जाने पर नमाज़ के वक़्त ठीक कर सकता है।";
+"NSLocationWhenInUseUsageDescription" = "WAQAR आपकी लोकेशन का इस्तेमाल ऐप खोलने पर और इस्तेमाल के दौरान नमाज़ के वक़्त अपडेट करने, और “मेरा उमरा” में तवाफ़ और सई के चक्कर गिनने के लिए करता है।";
+"NSMotionUsageDescription" = "WAQAR “मेरा उमरा” में तवाफ़ और सई के चक्करों की जाँच के लिए आपके चलने के क़दमों की गिनती इस्तेमाल करता है।";
+"NSPhotoLibraryAddUsageDescription" = "जब आप “तस्वीर सेव करें” दबाते हैं, तो WAQAR शेयर कार्ड को फ़ोटो में सेव करता है।";

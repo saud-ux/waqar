@@ -12,8 +12,12 @@ struct SourcesView: View {
             Section(tr("المحتوى")) {
                 row(.quran)
                 row(.meanings)
+                row(.tafsirs)
                 row(.recitations)
                 row(.adhkar)
+                row(.adhkarMeanings)
+                row(.names)
+                row(.hadiths)
             }
             Section(tr("البيانات")) {
                 row(.prayerTimes)
@@ -47,13 +51,17 @@ struct SourcesView: View {
 
 /// Every source the app credits, with its summary, links and bundled license files.
 enum WaqarSource: String, CaseIterable, Identifiable {
-    case quran, meanings, recitations, adhkar, prayerTimes, cities, mushafFont, appFonts
+    case quran, meanings, tafsirs, recitations, adhkar, adhkarMeanings, names, hadiths, prayerTimes, cities, mushafFont, appFonts
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .quran: return tr("القرآن الكريم")
-        case .meanings: return tr("معاني القرآن بالإنجليزية")
+        case .meanings: return tr("معاني القرآن")
+        case .tafsirs: return tr("التفسير")
+        case .adhkarMeanings: return tr("معاني الأذكار")
+        case .names: return tr("أسماء الله الحسنى من الكتاب والسنة")
+        case .hadiths: return tr("نصوص الأحاديث")
         case .recitations: return tr("التلاوات")
         case .adhkar: return tr("الأذكار")
         case .prayerTimes: return tr("مواقيت الصلاة")
@@ -66,7 +74,11 @@ enum WaqarSource: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .quran: return tr("مجمع الملك فهد لطباعة المصحف الشريف")
-        case .meanings: return tr("مركز رواد الترجمة · QuranEnc.com")
+        case .meanings: return "QuranEnc.com"
+        case .tafsirs: return tr("الميسر والسعدي وبيان المعاني")
+        case .adhkarMeanings: return "IslamHouse.com"
+        case .names: return "TerminologyEnc.com · IslamEnc.com"
+        case .hadiths: return "HadeethEnc.com"
         case .recitations: return "MP3Quran.net"
         case .adhkar: return tr("حصن المسلم")
         case .prayerTimes: return "Adhan · MIT"
@@ -80,6 +92,10 @@ enum WaqarSource: String, CaseIterable, Identifiable {
         switch self {
         case .quran: return "book.closed.fill"
         case .meanings: return "character.bubble.fill"
+        case .tafsirs: return "text.book.closed.fill"
+        case .adhkarMeanings: return "text.bubble.fill"
+        case .names: return "sparkles"
+        case .hadiths: return "quote.bubble.fill"
         case .recitations: return "waveform"
         case .adhkar: return "hands.sparkles.fill"
         case .prayerTimes: return "clock.fill"
@@ -92,9 +108,9 @@ enum WaqarSource: String, CaseIterable, Identifiable {
     var tint: Color {
         switch self {
         case .quran, .mushafFont: return Color(hex: 0x294936)
-        case .meanings: return Color(hex: 0x3E6B5A)
+        case .meanings, .tafsirs, .hadiths: return Color(hex: 0x3E6B5A)
         case .recitations: return Color(hex: 0xB98A3E)
-        case .adhkar: return Color(hex: 0x7A6A9E)
+        case .adhkar, .adhkarMeanings, .names: return Color(hex: 0x7A6A9E)
         case .prayerTimes: return Color(hex: 0x3F80B0)
         case .cities: return Color(hex: 0x4E8A5E)
         case .appFonts: return Color(hex: 0x8A6A4A)
@@ -108,11 +124,19 @@ enum WaqarSource: String, CaseIterable, Identifiable {
             return [tr("نص القرآن الكريم وخطه من مجمع الملك فهد لطباعة المصحف الشريف — المدينة المنورة."),
                     tr("الخط الحاسوبي يونيكود (رواية حفص) — الإصدار 15.0، بلا أي تعديل على النص.")]
         case .meanings:
-            // D234: QuranEnc's terms: the publisher, the source and the version, with the text unchanged.
-            return [tr("ترجمة معاني القرآن الكريم إلى الإنجليزية من مركز رواد الترجمة، بالتعاون مع جمعية الربوة للدعوة وجمعية خدمة المحتوى الإسلامي باللغات وموقع IslamHouse.com، كما ينشرها موقع موسوعة القرآن الكريم QuranEnc.com، بلا أي تعديل أو إضافة أو حذف."),
-                    tr("الإصدار 1.0.22 (آخر تحديث في QuranEnc.com: 9 ديسمبر 2026، ونُزّلت للتطبيق في 21 ديسمبر 2026)."),
-                    tr("تظهر المعاني تحت الآية حين تفتح أدواتها والتطبيق بالإنجليزية. هي ترجمة لمعانيه، وليست القرآن نفسه."),
+            // D234, D282: QuranEnc's terms: the name, the version and the source of each, with the text unchanged; the
+            // page lists those on the phone, as their files say.
+            return [tr("ترجمات معاني القرآن الكريم كما ينشرها موقع QuranEnc.com، بلا أي تعديل أو إضافة أو حذف. هي ترجمة لمعانيه، وليست القرآن نفسه."),
+                    tr("ترجمة معاني القرآن الكريم إلى الإنجليزية من مركز رواد الترجمة، بالتعاون مع جمعية الربوة للدعوة وجمعية خدمة المحتوى الإسلامي باللغات وموقع IslamHouse.com، كما ينشرها موقع موسوعة القرآن الكريم QuranEnc.com، بلا أي تعديل أو إضافة أو حذف."),
                     tr("ملاحظاتك على الترجمة تُرسل إلى QuranEnc.com من صفحة الآية هناك.")]
+        case .tafsirs:
+            return [tr("نصوص التفسير كما نُشرت، بلا أي تعديل أو إضافة أو حذف.")]
+        case .adhkarMeanings:
+            return [tr("معاني الأذكار من كتب موقع IslamHouse.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف.")]
+        case .names:
+            return [tr("معاني أسماء الله الحسنى كما نشرتها مصادرها، بلا أي تعديل أو إضافة أو حذف.")]
+        case .hadiths:
+            return [tr("نصوص الأحاديث ودرجاتها من HadeethEnc.com كما نُشرت، بلا أي تعديل أو إضافة أو حذف.")]
         case .recitations:
             return [tr("التلاوات تُبث وتُنزَّل من موقع MP3Quran.net، الذي ينصّ في صفحته على أن جميع الحقوق متاحة لكل زائر أو مطوّر. لا يتضمن التطبيق تسجيلات صوتية مضمّنة؛ السور المنزّلة تُحفظ على جهازك فقط."),
                     tr("أوقات الآيات التي تُظهر الآيات مع التلاوة من MP3Quran.net أيضًا، لتسجيلات ياسر الدوسري وعبدالله البعيجان ومحمد صديق المنشاوي وعلي جابر.")]
@@ -144,14 +168,52 @@ enum WaqarSource: String, CaseIterable, Identifiable {
                     (tr("شروط استخدام خطوط المجمع"), URL(string: "https://dm.qurancomplex.gov.sa/en/copyright-2")!),
                     (tr("مكتبة QUL"), URL(string: "https://qul.tarteel.ai")!)]
         case .meanings:
-            return [(tr("الترجمة في QuranEnc.com"), URL(string: "https://quranenc.com/en/browse/english_rwwad")!),
-                    (tr("شروط QuranEnc.com"), URL(string: "https://quranenc.com/en/home/api/")!)]
+            return [(tr("شروط QuranEnc.com"), URL(string: "https://quranenc.com/en/home/api/")!)]
+        case .adhkarMeanings:
+            return [("IslamHouse.com", URL(string: "https://islamhouse.com/")!)]
+        case .names:
+            return [("TerminologyEnc.com", URL(string: "https://terminologyenc.com/ar/browse/category/758")!),
+                    ("IslamEnc.com", URL(string: "https://islamenc.com/")!)]
+        case .hadiths:
+            return [("HadeethEnc.com", URL(string: "https://hadeethenc.com/")!)]
         case .recitations:
             return [("MP3Quran.net", URL(string: "https://www.mp3quran.net/ar/privacy")!)]
         case .cities:
             return [(tr("ترخيص CC BY 4.0"), URL(string: "https://creativecommons.org/licenses/by/4.0/")!),
                     ("GeoNames", URL(string: "https://www.geonames.org/")!)]
-        case .adhkar, .prayerTimes, .appFonts:
+        case .tafsirs, .adhkar, .prayerTimes, .appFonts:
+            return []
+        }
+    }
+
+    /// D282: a published text on the phone, in the words its permission asks for, with its page.
+    struct Work: Identifiable {
+        let id: String
+        let line: String
+        let url: URL?
+        var isRightToLeft = false
+    }
+
+    /// What is on the phone now, with the versions its own files have.
+    @MainActor var works: [Work] {
+        let store = WaqarEncStore.shared
+        switch self {
+        case .meanings:
+            return WaqarMeaningChoice.onPhone(store.installed).map {
+                Work(id: $0.id, line: "\($0.title) · v\($0.version) · Source: \($0.source)", url: $0.link)
+            }
+        case .tafsirs:
+            return WaqarTafsirKey.allCases.map { key in
+                let ref = WaqarTafsirs.ref(key)
+                let version = store.installed.item(ref)?.version ?? WaqarEncBundled.version(ref)
+                return Work(id: key.rawValue, line: key.credit + (version.map { " · " + $0 } ?? ""),
+                            url: URL(string: "https://quranenc.com/ar/browse/" + key.rawValue), isRightToLeft: true)
+            }
+        case .adhkarMeanings:
+            return (WaqarOwnLanguageTexts.shared.adhkar?.books ?? []).map { Work(id: $0.id, line: $0.credit, url: $0.link) }
+        case .names:
+            return store.installed.items(.names).map { Work(id: $0.id, line: "\($0.native) · \($0.version) · Source: \($0.source)", url: $0.link) }
+        default:
             return []
         }
     }
@@ -189,6 +251,10 @@ private struct SourceIcon: View {
 /// One source: its icon and name, the Arabic notes and links, then each license verbatim.
 struct SourceDetailView: View {
     let source: WaqarSource
+    /// What was downloaded or deleted shows on the open page.
+    @ObservedObject private var store = WaqarEncStore.shared
+
+    init(source: WaqarSource) { self.source = source }
 
     var body: some View {
         ScrollView {
@@ -209,6 +275,21 @@ struct SourceDetailView: View {
                             .font(.subheadline)
                             .foregroundStyle(WaqarPalette.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(source.works) { work in
+                        Group {
+                            if let url = work.url {
+                                Link(destination: url) { Text(verbatim: work.line).underline() }
+                            } else {
+                                Text(verbatim: work.line)
+                            }
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(WaqarPalette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.layoutDirection, work.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
                     ForEach(Array(source.links.enumerated()), id: \.offset) { _, link in
                         Link(destination: link.url) {

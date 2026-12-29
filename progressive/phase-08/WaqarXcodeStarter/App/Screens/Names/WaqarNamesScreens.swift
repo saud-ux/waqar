@@ -119,6 +119,8 @@ struct WaqarNameScreen: View {
     @EnvironmentObject private var router: WaqarRouter
     @ObservedObject private var reminder = WaqarNameReminder.shared
     @ObservedObject private var store = WaqarNames.shared
+    /// D282: the names' published meanings in the app's language.
+    @ObservedObject private var ownLanguage = WaqarOwnLanguageTexts.shared
     @State private var picked: WaqarNamesOfAllah.Name?
     @State private var verseIndex = 0
     @State private var showAll = false
@@ -253,9 +255,10 @@ struct WaqarNameScreen: View {
 
     private func title(height: CGFloat) -> some View {
         VStack(spacing: 4) {
-            Text(name.name)
+            Text(name.nameFull ?? name.name)
                 .font(N.name(72))
-                .lineLimit(1)
+                .lineLimit(name.name.count > 12 ? 2 : 1)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.55)
                 .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
@@ -277,20 +280,82 @@ struct WaqarNameScreen: View {
     private func place(_ surah: Int, _ ayah: Int) -> String { tr("سورة {}، الآية {}", library.surahShortName(surah), ayah) }
 
     private var meaningSource: String {
-        guard let surah = name.meaningSurah, let ayah = name.meaningAyah else { return name.meaningSource ?? names.tafsirName }
-        return names.tafsirName + tr("، ") + place(surah, ayah)
+        guard let surah = name.meaningSurah, let ayah = name.meaningAyah else { return name.meaningSource ?? names.tafsirCredit }
+        return names.tafsirCredit + tr("، ") + place(surah, ayah)
     }
 
     // MARK: - The verse, its tafsir and the reminder
 
     private var texts: some View {
         VStack(spacing: 12) {
+            if name.explanation != nil || ownMeaning != nil, panel.shows(.meaning) { explanationCard }
             if name.verses.count > 1, panel.shows(.verse) { verses }
             if let verse, panel.shows(.verse) || showsTafsir(verse) { verseCard(verse) }
-            if name.hadith != nil || verse == nil { sunnahCard }
+            if let hadith = name.hadith { sunnahCard(hadith) }
             if only == nil, panel.shows(.reminder) { reminderCard }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// The name's meaning in the app's language, with the language it is in when that is another one.
+    private var ownMeaning: String? { ownLanguage.names?[name.id]?.meaning.flatMap { $0.isEmpty ? nil : $0 } }
+
+    /// The name's published explanation and where it is from; in another language its meaning first (D282).
+    private var explanationCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(tr("المعنى"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(N.sand)
+                .accessibilityAddTraits(.isHeader)
+            if let file = ownLanguage.names, let entry = file[name.id], let meaning = ownMeaning {
+                VStack(alignment: .leading, spacing: 4) {
+                    if file.language != WaqarWords.language.code {
+                        Text(verbatim: "English").font(.caption.weight(.semibold)).foregroundStyle(N.soft)
+                    }
+                    if let said = entry.name, !said.isEmpty { Text(verbatim: said).font(sized(17, relativeTo: .body).weight(.semibold)) }
+                    Text(verbatim: meaning)
+                        .font(sized(15, relativeTo: .subheadline))
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    source(file.credit, file.link(name.id))
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.layoutDirection, file.isRightToLeft ? .rightToLeft : .leftToRight)
+                .accessibilityIdentifier("names.ownMeaning")
+                if name.explanation != nil { Rectangle().fill(N.cream.opacity(0.18)).frame(height: 1).padding(.vertical, 8) }
+            }
+            if let explanation = name.explanation {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: explanation)
+                        .font(sized(17, relativeTo: .body))
+                        .lineSpacing(8)
+                        .fixedSize(horizontal: false, vertical: true)
+                    source("المصدر: " + (name.source ?? ""), name.link)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .arabicContent()
+                .accessibilityIdentifier("names.explanation")
+            }
+        }
+        .modifier(WaqarNameGlass())
+    }
+
+    /// The line that says where a text is from; it opens the source's page.
+    @ViewBuilder private func source(_ text: String, _ link: URL?) -> some View {
+        if let link {
+            Link(destination: link) {
+                Text(verbatim: text)
+                    .font(.footnote)
+                    .underline()
+                    .foregroundStyle(N.soft)
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
+            }
+        } else {
+            Text(verbatim: text).font(.footnote).foregroundStyle(N.soft)
+        }
     }
 
     private var verses: some View {
@@ -364,9 +429,11 @@ struct WaqarNameScreen: View {
             }
             HStack {
                 if tafsir {
-                    Text(names.tafsirName)
+                    Text(names.tafsirCredit)
                         .font(.footnote)
                         .foregroundStyle(N.soft)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 if let words, panel.shows(.read) {
@@ -389,31 +456,29 @@ struct WaqarNameScreen: View {
         .modifier(WaqarNameGlass())
     }
 
-    private var sunnahCard: some View {
+    /// The hadith is whole, however long: the page scrolls.
+    private func sunnahCard(_ hadith: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("الدليل من السنة"))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(N.sand)
                 .accessibilityAddTraits(.isHeader)
-            if let hadith = name.hadith {
-                Text(hadith)
-                    .font(sized(17, relativeTo: .body))
-                    .lineSpacing(8)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: hadith)
+                .font(sized(17, relativeTo: .body))
+                .lineSpacing(8)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .arabicContent()
+            if let attribution = name.hadithSource {
+                source(attribution, name.hadithLink)
+                    .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .arabicContent()
-                if let source = name.hadithSource {
-                    Text(source)
-                        .font(.footnote)
-                        .foregroundStyle(N.soft)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .arabicContent()
-                        .padding(.top, 2)
-                }
-            } else {
-                Text(tr("يُضاف نص الحديث ومصدره بعد مراجعة الشيخ."))
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+            if let grade = name.gradeToShow {
+                Text(tr("درجة الحديث: {}", grade)).font(.footnote).foregroundStyle(N.soft)
             }
         }
         .modifier(WaqarNameGlass())

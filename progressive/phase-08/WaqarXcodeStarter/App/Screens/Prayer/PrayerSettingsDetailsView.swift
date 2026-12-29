@@ -617,7 +617,11 @@ struct PrayerTimesSettingsView: View {
     }
 
     private static func clock(_ date: Date, timeZone: TimeZone) -> String { format(date, timeZone: timeZone, "h:mm") }
-    private static func period(_ date: Date, timeZone: TimeZone) -> String { format(date, timeZone: timeZone, "a") }
+    private static func period(_ date: Date, timeZone: TimeZone) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return WaqarArabic.half(hour: calendar.component(.hour, from: date))
+    }
 
     private static func format(_ date: Date, timeZone: TimeZone, _ pattern: String) -> String {
         let formatter = DateFormatter()

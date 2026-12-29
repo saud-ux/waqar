@@ -6,6 +6,7 @@ struct WaqarLanguageCard<Icon: View>: View {
     private let icon: Icon
     private let title: String?
     @EnvironmentObject private var languages: WaqarLanguages
+    @ObservedObject private var meanings = WaqarMeanings.shared
     @State private var showsAll = false
     @State private var picked: WaqarLanguage?
     private typealias P = WaqarHorizonPalette
@@ -31,6 +32,27 @@ struct WaqarLanguageCard<Icon: View>: View {
             .accessibilityIdentifier("more.language")
             WaqarOtherLanguagesButton { showsAll = true }
                 .accessibilityIdentifier("more.language.others")
+            Divider()
+            // D282: the Quran's meanings have their own language.
+            NavigationLink { WaqarMeaningsListView() } label: {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("لغة معاني القرآن")).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
+                        Text(verbatim: meanings.item.map { $0.native.isEmpty ? $0.english : $0.native } ?? tr("بدون ترجمة"))
+                            .font(.caption)
+                            .foregroundStyle(P.muted)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(P.muted)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("more.language.meanings")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

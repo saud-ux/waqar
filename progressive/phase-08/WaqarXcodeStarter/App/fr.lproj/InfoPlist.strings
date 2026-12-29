@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_fr.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "« Toujours » permet à WAQAR d’adapter les horaires de prière quand vous changez de ville.";
+"NSLocationWhenInUseUsageDescription" = "WAQAR utilise votre position pour actualiser les horaires de prière à l’ouverture de l’app et pendant son utilisation, et pour compter les tours du tawaf et du sa’i dans « Ma Omra ».";
+"NSMotionUsageDescription" = "WAQAR utilise vos pas dans « Ma Omra » pour vérifier les tours du tawaf et du sa’i.";
+"NSPhotoLibraryAddUsageDescription" = "WAQAR enregistre la carte à partager dans Photos quand vous touchez « Enregistrer l’image ».";

@@ -89,7 +89,7 @@ final class RemoteConfigTests: XCTestCase {
     func testTheOwnersWordsComeFirstButNeverBreakAWord() {
         let config = rows("strings", """
         {"ar":{"يومك":"يومك اليوم","الصفحة {} من 604":"صفحة {}","{} من {}":"{} فقط","surah.1":"x","آية اليوم":"","فارغ":7},
-         "en":{"يومك":"Your day"},"fr":{"يومك":"Ta journée"}}
+         "en":{"يومك":"Your day"},"sw":{"يومك":"Siku yako"}}
         """)
         XCTAssertEqual(config.strings["ar"], ["يومك": "يومك اليوم", "الصفحة {} من 604": "صفحة {}"])
         XCTAssertEqual(Set(config.strings.keys), ["ar", "en"], "only the app's languages")

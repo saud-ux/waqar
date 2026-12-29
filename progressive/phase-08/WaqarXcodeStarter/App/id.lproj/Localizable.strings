@@ -1,0 +1,7 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_id.json. Do not edit. */
+"تأكيد أداء الصلاة" = "Konfirmasi salat";
+"تأكيد الصلاة التي دخل وقتها فقط، دون افتراض أنك صليت تلقائيًا" = "Hanya mengonfirmasi salat yang waktunya sudah masuk, tanpa otomatis menganggap Anda sudah salat";
+"الصلاة" = "Salat";
+"اليوم المحلي" = "Hari setempat";
+"أذكار الوقت" = "Zikir saat ini";
+"يفتح أذكار الصباح أو المساء أو بعد الصلاة أو النوم بحسب الوقت في وقار." = "Membuka zikir pagi, petang, setelah salat, atau tidur di WAQAR sesuai waktunya.";

@@ -180,12 +180,12 @@ final class PanelContentTests: XCTestCase {
 
     func testLanguagesNeedACodeANameAndAJSONFile() {
         let list = WaqarPanelLanguageList.decode(json("""
-        [{"code":"FR","name":"Français","file":"lang/fr.json"},{"code":"ur","name":"اردو","rtl":true,"file":"lang/ur.json"},
-         {"code":"en","name":"English","file":"lang/en.json"},{"code":"de","name":"Deutsch","file":"lang/de.txt"},
-         {"code":"x","name":"X","file":"lang/x.json"},{"code":"fr","name":"Again","file":"lang/fr2.json"},
-         {"code":"es","file":"lang/es.json"}]
+        [{"code":"SW","name":"Kiswahili","file":"lang/sw.json"},{"code":"ps","name":"پښتو","rtl":true,"file":"lang/ps.json"},
+         {"code":"en","name":"English","file":"lang/en.json"},{"code":"it","name":"Italiano","file":"lang/it.txt"},
+         {"code":"x","name":"X","file":"lang/x.json"},{"code":"sw","name":"Again","file":"lang/sw2.json"},
+         {"code":"pt","file":"lang/pt.json"},{"code":"ur","name":"اردو","file":"lang/ur.json"}]
         """))
-        XCTAssertEqual(list.map(\.code), ["fr", "ur"])
+        XCTAssertEqual(list.map(\.code), ["sw", "ps"])
         XCTAssertEqual(list.last?.rtl, true)
         XCTAssertTrue(WaqarPanelLanguageList.decode(json("{}")).isEmpty)
     }

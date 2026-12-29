@@ -69,6 +69,11 @@ struct WaqarApp: App {
                 }
                 .task { await panel.refresh() }
                 .task { panelLanguages.sync() }
+                .task(id: languages.current) {
+                    // D282: the published meanings in the app's language.
+                    await WaqarOwnLanguageTexts.shared.follow()
+                    await WaqarMeanings.shared.follow()
+                }
                 .task {
                     // D242: the recordings the panel lists are downloaded in the background; then listen.
                     adhanSounds.use(panel.config.adhanSounds)
@@ -221,6 +226,9 @@ struct WaqarRootView: View {
                 .presentationCornerRadius(24)
                 .presentationBackground(WaqarHorizonPalette.page)
         }
+        // D282: the meanings in the app's language, asked once, when nothing else is.
+        .modifier(WaqarMeaningOffer(isQuiet: didShowLocationChoice && !showLocationChoice && !showLanguageWelcome && !showCityPicker
+                                        && !asking && router.dailyDuaSelection == nil))
         .sheet(item: $router.dailyDuaSelection) { selection in
             // D263: the week of duas, ending at the tapped day.
             WaqarDailyDuaSheet(localDay: selection.day)
