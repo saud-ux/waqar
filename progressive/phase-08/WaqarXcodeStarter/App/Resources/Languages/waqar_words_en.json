@@ -330,7 +330,7 @@
  "الأذكار": "Adhkar",
  "الأذكار — أول ذكر": "Adhkar — first dhikr",
  "الأذكار — دائرة": "Adhkar — circle",
- "الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.": "The standard is ten times; the source allows once when tired.",
+ "الأصل عشر مرات، وأجاز المصدر مرة واحدة عند الكسل.": "The standard is ten times; the source allows once when feeling lazy.",
  "الأول": "First",
  "الأيام البيض": "White Days",
  "الإحرام": "Ihram",
@@ -345,7 +345,7 @@
  "الاتجاه غير متاح قبل تحديد الموقع": "The direction is not available until a location is set",
  "الاستغفار": "Istighfar",
  "الاستغفار ثلاث مرات، ثم دعاء «اللهم أنت السلام».": "Istighfar three times, then the dua «اللهم أنت السلام».",
- "الاكتفاء بمرة عند الكسل": "Once is enough when tired",
+ "الاكتفاء بمرة عند الكسل": "Once is enough when feeling lazy",
  "الانتقال إلى صفحة": "Go to page",
  "البحث غير متاح قبل التحقق من المصحف": "Search is not available until the mushaf text is verified",
  "البحث في القرآن": "Search the Quran",
@@ -1639,5 +1639,7 @@
  "العربية": "Arabic",
  "الإنجليزية": "English",
  "الشرح مشترك مع: {}": "Explained together with: {}",
- "مصدر الأسماء": "Source of the names"
+ "مصدر الأسماء": "Source of the names",
+ "لا توجد مساحة كافية على الجوال.": "There is not enough space on the phone.",
+ "الملف تالف. نزّله مرة أخرى.": "The file is damaged. Download it again."
 }

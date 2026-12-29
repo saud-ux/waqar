@@ -19,7 +19,7 @@ final class WaqarEncStore: ObservableObject {
     enum Work: Equatable {
         /// 0…1.
         case downloading(Double)
-        case failed
+        case failed(WaqarEncFailure)
     }
 
     enum Listing: Equatable { case idle, loading, failed }
@@ -28,6 +28,8 @@ final class WaqarEncStore: ObservableObject {
     @Published private(set) var installed: WaqarEncInstalled
     @Published private(set) var work: [WaqarEncRef: Work] = [:]
     @Published private(set) var listing = Listing.idle
+    /// Files that were on the phone and could not be read any more.
+    @Published private(set) var damaged: Set<WaqarEncRef> = []
 
     private let folder: URL
     private let session: URLSession
@@ -36,7 +38,9 @@ final class WaqarEncStore: ObservableObject {
     private var refreshed: Date?
     private var refreshing: Task<Void, Never>?
     /// The records are written one after the other, so the last one is what stays.
-    private var saving: Task<Void, Never>?
+    private var saving: Task<WaqarEncFailure?, Never>?
+    /// What failed: the list is asked for again before it is tried again.
+    private var suspect: Set<WaqarEncRef> = []
 
     /// UI tests run with `-waqar.uitest.*` launch arguments; they never reach the network.
     private static var isUITest: Bool {
@@ -61,6 +65,7 @@ final class WaqarEncStore: ObservableObject {
     }
 
     nonisolated private static let installedName = "installed.json"
+    nonisolated private static let askedName = "asked.json"
 
     func isOnPhone(_ ref: WaqarEncRef) -> Bool { installed.item(ref) != nil }
 
@@ -109,34 +114,37 @@ final class WaqarEncStore: ObservableObject {
     // MARK: - Downloading
 
     /// Starts, or starts again after a failure. A second tap while it runs does nothing.
-    func download(_ kind: WaqarEncKind, _ item: WaqarEncItem) {
-        let ref = WaqarEncRef(kind, item.id)
+    func download(_ kind: WaqarEncKind, _ item: WaqarEncItem) { start(WaqarEncRef(kind, item.id), item) }
+
+    /// The file listed for `ref`; without a list yet, the list is asked for first.
+    func download(_ ref: WaqarEncRef) { start(ref, index?.item(ref.kind, id: ref.id)) }
+
+    private func start(_ ref: WaqarEncRef, _ known: WaqarEncItem?) {
         guard jobs[ref] == nil, reachesNetwork else { return }
+        // After a failure the file may have been replaced on the server: its new size and SHA-256 are in a new list.
+        let asksAgain = known == nil || suspect.contains(ref)
         work[ref] = .downloading(0)
         jobs[ref] = Task {
-            let came = await fetch(kind, item)
+            var item = known
+            if asksAgain {
+                await refresh(force: true)
+                guard !Task.isCancelled else { return }
+                item = index?.item(ref.kind, id: ref.id) ?? known
+            }
+            var failure: WaqarEncFailure? = .other
+            if let item { failure = await fetch(ref.kind, item) }
             // Cancelled: `cancel` has cleaned up, and another download may have started since.
             guard !Task.isCancelled else { return }
             jobs[ref] = nil
-            work[ref] = came ? nil : .failed
-        }
-    }
-
-    /// The file listed for `ref`, if there is one.
-    func download(_ ref: WaqarEncRef) {
-        if let item = index?.item(ref.kind, id: ref.id) { return download(ref.kind, item) }
-        guard jobs[ref] == nil, reachesNetwork else { return }
-        // The list has not come yet: it is asked for first.
-        work[ref] = .downloading(0)
-        jobs[ref] = Task {
-            await refresh(force: true)
-            guard !Task.isCancelled else { return }
-            jobs[ref] = nil
-            guard let item = index?.item(ref.kind, id: ref.id) else {
-                work[ref] = .failed
-                return
+            if let failure {
+                refreshed = nil
+                suspect.insert(ref)
+                work[ref] = .failed(failure)
+            } else {
+                suspect.remove(ref)
+                damaged.remove(ref)
+                work[ref] = nil
             }
-            download(ref.kind, item)
         }
     }
 
@@ -146,28 +154,39 @@ final class WaqarEncStore: ObservableObject {
         work[ref] = nil
     }
 
-    private func fetch(_ kind: WaqarEncKind, _ item: WaqarEncItem) async -> Bool {
+    /// Nil when the file is on the phone, checked and recorded.
+    private func fetch(_ kind: WaqarEncKind, _ item: WaqarEncItem) async -> WaqarEncFailure? {
         let ref = WaqarEncRef(kind, item.id)
-        let watch = WaqarEncProgress { part in
+        let watch = WaqarEncProgress { [weak self] part in
             Task { @MainActor [weak self] in self?.progressed(ref, part) }
         }
-        guard let (file, response) = try? await session.download(for: Self.request(item.file), delegate: watch) else { return false }
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            try? FileManager.default.removeItem(at: file)
-            return false
-        }
         let folder = self.folder
-        let kept = await Task.detached(priority: .userInitiated) { () -> Bool in
-            defer { try? FileManager.default.removeItem(at: file) }
-            guard let data = try? Data(contentsOf: file), item.isGenuine(data, digest: Self.sha256),
-                  let json = WaqarEncGzip.unpack(data), kind.canRead(json) else { return false }
-            return (try? Self.keep(data, WaqarEncInstalled.fileName(item), in: folder)) != nil
-        }.value
-        guard kept, !Task.isCancelled else { return false }
+        do {
+            let (file, response) = try await session.download(for: Self.request(item.file), delegate: watch)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                try? FileManager.default.removeItem(at: file)
+                return .other
+            }
+            try await Task.detached(priority: .userInitiated) {
+                defer { try? FileManager.default.removeItem(at: file) }
+                let data = try Data(contentsOf: file)
+                guard item.isGenuine(data, digest: Self.sha256), let json = WaqarEncGzip.unpack(data), kind.canRead(json) else {
+                    throw URLError(.cannotDecodeContentData)
+                }
+                try Self.keep(data, WaqarEncInstalled.fileName(item), in: folder)
+            }.value
+        } catch {
+            return WaqarEncFailure.of(error)
+        }
+        guard !Task.isCancelled else { return .other }
         var now = installed
         now.put(kind, item)
-        await save(now, by: ref)
-        return true
+        // Without its record the file would be gone at the next opening: the person is told now instead.
+        if let failure = await save(now, by: ref) {
+            delete(ref, keepsJob: true)
+            return failure
+        }
+        return nil
     }
 
     private func progressed(_ ref: WaqarEncRef, _ part: Double) {
@@ -183,10 +202,25 @@ final class WaqarEncStore: ObservableObject {
 
     func delete(_ ref: WaqarEncRef) {
         cancel(ref)
-        guard isOnPhone(ref) else { return }
+        delete(ref, keepsJob: false)
+    }
+
+    /// The file goes first: a full phone may refuse the new record, and a record without its file is dropped at the next
+    /// opening.
+    private func delete(_ ref: WaqarEncRef, keepsJob: Bool) {
+        guard let item = installed.item(ref) else { return }
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent(WaqarEncInstalled.fileName(item)))
         var now = installed
         now.remove(ref)
-        Task { await save(now) }
+        Task { _ = await save(now, by: keepsJob ? ref : nil) }
+    }
+
+    /// What is on the phone could not be read: it is let go, and the pages say so and offer it again.
+    func drop(damaged ref: WaqarEncRef) {
+        guard isOnPhone(ref) else { return }
+        damaged.insert(ref)
+        suspect.insert(ref)
+        delete(ref, keepsJob: false)
     }
 
     /// The JSON of what is on the phone, unpacked away from the main thread; nil when it is not here or was damaged.
@@ -199,23 +233,41 @@ final class WaqarEncStore: ObservableObject {
         }.value
     }
 
-    /// The record first, then the files it no longer speaks of.
-    private func save(_ now: WaqarEncInstalled, by own: WaqarEncRef? = nil) async {
+    /// The record first, then the files it no longer speaks of. Says why when the record could not be written.
+    private func save(_ now: WaqarEncInstalled, by own: WaqarEncRef? = nil) async -> WaqarEncFailure? {
         installed = now
         let folder = self.folder
         let before = saving
-        let writing = Task.detached(priority: .utility) {
-            await before?.value
-            guard let data = try? JSONEncoder().encode(now) else { return }
-            try? Self.keep(data, Self.installedName, in: folder)
+        let writing = Task.detached(priority: .utility) { () -> WaqarEncFailure? in
+            _ = await before?.value
+            do {
+                try Self.keep(JSONEncoder().encode(now), Self.installedName, in: folder)
+                return nil
+            } catch {
+                return WaqarEncFailure.of(error)
+            }
         }
         saving = writing
-        await writing.value
+        let failure = await writing.value
         // Another change may have come while this was written, or a file may be arriving: the last one cleans up.
-        guard installed == now, jobs.keys.allSatisfy({ $0 == own }) else { return }
+        guard installed == now, jobs.keys.allSatisfy({ $0 == own }) else { return failure }
         for name in now.strays(in: (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []) {
             try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
+        return failure
+    }
+
+    // MARK: - The one question
+
+    /// The languages it was answered for. Beside the files, so that a restored backup, which has neither, asks again.
+    var asked: [String] {
+        (try? Data(contentsOf: folder.appendingPathComponent(Self.askedName))).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
+    }
+
+    func markAsked(_ language: String) {
+        let languages = asked.filter { $0 != language } + [language]
+        guard let data = try? JSONEncoder().encode(languages) else { return }
+        try? Self.keep(data, Self.askedName, in: folder)
     }
 
     /// Written whole or not at all, in a folder kept out of the phone's backups.

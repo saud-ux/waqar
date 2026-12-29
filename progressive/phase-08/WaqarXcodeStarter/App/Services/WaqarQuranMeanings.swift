@@ -33,7 +33,8 @@ final class WaqarMeanings: ObservableObject {
 
     @Published private(set) var current: WaqarQuranMeanings?
     /// Nil follows the app's language; `WaqarMeaningChoice.none` is «بدون ترجمة»; else the file's id.
-    @Published private(set) var saved: String?
+    var saved: String? { pick.saved }
+    @Published private var pick: WaqarMeaningPick
 
     private let store = WaqarEncStore.shared
     /// The id and version that `current` was read from.
@@ -41,26 +42,42 @@ final class WaqarMeanings: ObservableObject {
     private var watch: AnyCancellable?
 
     private init() {
-        saved = UserDefaults.standard.string(forKey: Self.key)
+        pick = WaqarMeaningPick(saved: UserDefaults.standard.string(forKey: Self.key))
         // Published before the value changes, so it is read on the next turn.
         watch = store.$installed.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
             MainActor.assumeIsolated { self?.changed() }
         }
     }
 
-    /// A language tapped before it was on the phone: it is shown once it has come.
-    private var awaited: String?
+    private func isOnPhone(_ id: String) -> Bool { WaqarMeaningChoice.onPhone(store.installed).contains { $0.id == id } }
 
     private func changed() {
-        if let id = awaited, store.isOnPhone(WaqarEncRef(.meanings, id)) { return choose(id) }
+        if pick.arrived(isOnPhone: { store.isOnPhone(WaqarEncRef(.meanings, $0)) }) { keep() }
         Task { await follow() }
     }
 
-    /// A row of the list: shown at once when it is on the phone, else downloaded first.
+    /// A row of the list: shown at once when it is on the phone, else downloaded first. The last row tapped is the one shown.
     func choose(_ item: WaqarEncItem) {
-        if WaqarMeaningChoice.onPhone(store.installed).contains(where: { $0.id == item.id }) { return choose(item.id) }
-        awaited = item.id
-        store.download(.meanings, item)
+        if pick.tap(item.id, isOnPhone: isOnPhone(item.id)) {
+            store.download(.meanings, item)
+        } else {
+            keep()
+            Task { await follow() }
+        }
+    }
+
+    /// The download of a row was cancelled.
+    func cancel(_ id: String) {
+        pick.drop(id)
+        store.cancel(WaqarEncRef(.meanings, id))
+    }
+
+    private func keep() {
+        if let id = pick.saved {
+            UserDefaults.standard.set(id, forKey: Self.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.key)
+        }
     }
 
     /// What is chosen now, whether or not it has been read yet.
@@ -68,15 +85,11 @@ final class WaqarMeanings: ObservableObject {
         WaqarMeaningChoice.shown(saved: saved, language: WaqarWords.language.code, onPhone: WaqarMeaningChoice.onPhone(store.installed))
     }
 
+    /// Nil follows the app's language; `WaqarMeaningChoice.none` is «بدون ترجمة».
     func choose(_ id: String?) {
-        awaited = nil
-        saved = id
-        if let id {
-            UserDefaults.standard.set(id, forKey: Self.key)
-        } else {
-            UserDefaults.standard.removeObject(forKey: Self.key)
-        }
-        changed()
+        pick.choose(id)
+        keep()
+        Task { await follow() }
     }
 
     /// Reads what is chosen now, if it is not the one already read. Safe to call often.
@@ -89,20 +102,21 @@ final class WaqarMeanings: ObservableObject {
             current = nil
             return
         }
-        let read: WaqarQuranMeanings?
+        var read: WaqarQuranMeanings?
         if let json = await store.json(WaqarEncRef(.meanings, item.id)) {
             let right = item.isRightToLeft
             read = await Task.detached(priority: .userInitiated) { try? WaqarQuranMeanings(data: json, isRightToLeft: right) }.value
-        } else if item.id == WaqarEncBundled.english.id {
+        } else if item == WaqarEncBundled.english {
             read = await Task.detached(priority: .userInitiated) { WaqarQuranMeanings.load(.english) }.value
-        } else {
-            read = nil
         }
         // Another choice was made while this one was read.
         guard shown == wanted else { return }
         current = read
-        // It could not be read: asked again the next time.
-        if read == nil { shown = nil }
+        if read == nil {
+            // Damaged since it was checked: the list says so, and the default takes its place.
+            shown = nil
+            store.drop(damaged: WaqarEncRef(.meanings, item.id))
+        }
     }
 }
 
@@ -143,15 +157,19 @@ final class WaqarTafsirs: ObservableObject {
         return known.text.map { State.ready($0) } ?? .missing
     }
 
-    /// Reads the tafsir unless it is here. A downloaded file that cannot be read gives way to the one in the app.
+    /// Reads the tafsir unless it is here.
     func load(_ key: WaqarTafsirKey) async {
         let stamp = self.stamp(key)
         guard read[key]?.stamp != stamp else { return }
-        let json = await store.json(Self.ref(key))
+        let ref = Self.ref(key)
+        let isDownloaded = store.isOnPhone(ref)
+        let json = isDownloaded ? await store.json(ref) : nil
         let text = await Task.detached(priority: .userInitiated) { () -> WaqarQuranMeanings? in
-            json.flatMap { try? WaqarQuranMeanings(data: $0, isRightToLeft: true) } ?? WaqarQuranMeanings.load(key)
+            isDownloaded ? json.flatMap { try? WaqarQuranMeanings(data: $0, isRightToLeft: true) } : WaqarQuranMeanings.load(key)
         }.value
         guard stamp == self.stamp(key) else { return }
+        // Damaged since it was checked: letting it go changes the stamp, and the card asks again for what is left.
+        if isDownloaded, text == nil { return store.drop(damaged: ref) }
         read[key] = Read(stamp: stamp, text: text)
         order.removeAll { $0 == key }
         order.append(key)
@@ -194,24 +212,32 @@ final class WaqarOwnLanguageTexts: ObservableObject {
 
     /// Reads what the language on screen has now. Safe to call often.
     func follow() async {
-        if let (json, stamp) = await changedFile(.adhkar) {
-            let read = await Task.detached(priority: .userInitiated) { try? WaqarDhikrMeanings(data: json) }.value
-            if shown[.adhkar] == stamp { adhkar = read }
-        }
-        if let (json, stamp) = await changedFile(.names) {
-            let read = await Task.detached(priority: .userInitiated) { try? WaqarNameMeanings(data: json) }.value
-            if shown[.names] == stamp { names = read }
-        }
+        await read(.adhkar)
+        await read(.names)
     }
 
-    /// The file to read and its mark, or nil when it was read before or there is none.
-    private func changedFile(_ kind: WaqarEncKind) async -> (json: Data, stamp: String)? {
+    /// Marked as read only once it has been, so that what failed or was interrupted is read the next time.
+    private func read(_ kind: WaqarEncKind) async {
         let item = self.item(kind)
-        let stamp = item.map { "\($0.id) \($0.version) \($0.sha256)" }
-        guard stamp != shown[kind] else { return nil }
-        shown[kind] = stamp
+        let stamp = item.map { Self.stamp($0) }
+        guard stamp != shown[kind] else { return }
+        // Another language's text never stays while its own is read.
+        shown[kind] = nil
         if kind == .adhkar { adhkar = nil } else { names = nil }
-        guard let item, let stamp, let json = await store.json(WaqarEncRef(kind, item.id)) else { return nil }
-        return (json, stamp)
+        guard let item else { return }
+        let ref = WaqarEncRef(kind, item.id)
+        let json = await store.json(ref)
+        let isAdhkar = kind == .adhkar
+        let texts = await Task.detached(priority: .userInitiated) { () -> (adhkar: WaqarDhikrMeanings?, names: WaqarNameMeanings?) in
+            guard let json else { return (nil, nil) }
+            return isAdhkar ? (try? WaqarDhikrMeanings(data: json), nil) : (nil, try? WaqarNameMeanings(data: json))
+        }.value
+        // The language or the file changed meanwhile: whoever changed it reads again.
+        guard self.item(kind).map({ Self.stamp($0) }) == stamp else { return }
+        guard texts.adhkar != nil || texts.names != nil else { return store.drop(damaged: ref) }
+        if isAdhkar { adhkar = texts.adhkar } else { names = texts.names }
+        shown[kind] = stamp
     }
+
+    private static func stamp(_ item: WaqarEncItem) -> String { "\(item.id) \(item.version) \(item.sha256)" }
 }

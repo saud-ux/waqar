@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WaqarPresentationCore
 import WaqarWords
 
@@ -228,7 +229,7 @@ private struct WaqarEncRow: View {
         case .downloading(let part)?:
             HStack(spacing: 10) {
                 ProgressView(value: part).tint(WaqarPalette.forest)
-                Button(tr("إلغاء")) { store.cancel(ref) }
+                Button(tr("إلغاء")) { if ref.kind == .meanings { WaqarMeanings.shared.cancel(ref.id) } else { store.cancel(ref) } }
                     .buttonStyle(.borderless)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(WaqarPalette.forest)
@@ -236,9 +237,9 @@ private struct WaqarEncRow: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(tr("جارٍ التنزيل… {}", WaqarArabic.percent(part)))
-        case .failed?:
+        case .failed(let failure)?:
             HStack(spacing: 10) {
-                Text(tr("تعذّر التنزيل")).font(.footnote).foregroundStyle(WaqarPalette.muted)
+                Text(failure == .noSpace ? tr("لا توجد مساحة كافية على الجوال.") : tr("تعذّر التنزيل")).font(.footnote).foregroundStyle(WaqarPalette.muted)
                 Spacer(minLength: 8)
                 Button(tr("إعادة المحاولة")) { retry() }
                     .buttonStyle(.borderless)
@@ -247,7 +248,9 @@ private struct WaqarEncRow: View {
                     .accessibilityIdentifier("enc.retry.\(ref.id)")
             }
         case nil:
-            if isHere, let newer = store.update(ref) {
+            if store.damaged.contains(ref) {
+                Text(tr("الملف تالف. نزّله مرة أخرى.")).font(.footnote).foregroundStyle(WaqarPalette.muted)
+            } else if isHere, let newer = store.update(ref) {
                 HStack(spacing: 10) {
                     Text(tr("يتوفر إصدار أحدث") + " · " + newer.version).font(.footnote).foregroundStyle(WaqarPalette.muted)
                     Spacer(minLength: 8)
@@ -270,22 +273,30 @@ private struct WaqarEncRow: View {
 // MARK: - The one question
 
 /// D282: once for a language, when nothing else is being asked: the published meanings of the Quran, the adhkar and the
-/// names in the app's language, with their size. Nothing is downloaded without this tap.
+/// names in the app's language, with their size. Nothing is downloaded without this tap. It never comes at the very first
+/// opening, which has its own questions, nor over a sheet; then it waits, or comes at the next opening.
 struct WaqarMeaningOffer: ViewModifier {
-    /// No other question or sheet is open, and the first launch is over.
+    /// The root's own sheets and questions are closed.
     let isQuiet: Bool
     @State private var offered: [WaqarEncInstalled.Entry] = []
     @State private var asks = false
-    private static let askedKey = "waqar.meanings.asked"
+    /// Read when the app opens, before the first questions are answered.
+    private static let openedBefore = UserDefaults.standard.bool(forKey: "waqar.didShowLocationChoice")
 
-    init(isQuiet: Bool) { self.isQuiet = isQuiet }
+    init(isQuiet: Bool) {
+        self.isQuiet = isQuiet
+        _ = Self.openedBefore
+    }
 
     func body(content: Content) -> some View {
         content
             .task(id: isQuiet) { await consider() }
             .alert(tr("تنزيل المعاني بلغتك؟"), isPresented: $asks) {
-                Button(tr("تنزيل")) { for entry in offered { WaqarEncStore.shared.download(entry.kind, entry.item) } }
-                Button(tr("ليس الآن"), role: .cancel) { }
+                Button(tr("تنزيل")) {
+                    WaqarEncStore.shared.markAsked(WaqarWords.language.code)
+                    for entry in offered { WaqarEncStore.shared.download(entry.kind, entry.item) }
+                }
+                Button(tr("ليس الآن"), role: .cancel) { WaqarEncStore.shared.markAsked(WaqarWords.language.code) }
             } message: {
                 Text(tr("{}. تظهر بجانب النص العربي كما نشرتها مصادرها، وتعمل بعد التنزيل دون اتصال. الحجم {} م.ب.",
                         offered.map { Self.name($0.kind) }.joined(separator: tr("، ")),
@@ -302,21 +313,41 @@ struct WaqarMeaningOffer: ViewModifier {
         }
     }
 
+    /// The app is in front, with no question of the phone over it, and no page, sheet or alert is presented anywhere.
+    private static var isClear: Bool {
+        guard UIApplication.shared.applicationState == .active else { return false }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                if let root = window.rootViewController, presents(root) { return false }
+            }
+        }
+        return true
+    }
+
+    private static func presents(_ page: UIViewController) -> Bool {
+        if page.presentedViewController != nil { return true }
+        for child in page.children where presents(child) { return true }
+        return false
+    }
+
     private func consider() async {
-        guard isQuiet, !WaqarWords.isArabic else { return }
-        let language = WaqarWords.language.code
-        let asked = UserDefaults.standard.stringArray(forKey: Self.askedKey) ?? []
-        guard !asked.contains(language) else { return }
-        // The page settles first; a sheet that opens now makes `isQuiet` false and stops this.
-        try? await Task.sleep(for: .seconds(1.5))
-        guard !Task.isCancelled else { return }
         let store = WaqarEncStore.shared
+        let language = WaqarWords.language.code
+        guard isQuiet, Self.openedBefore, language != "ar", !store.asked.contains(language) else { return }
         await store.refresh()
-        guard !Task.isCancelled, let index = store.index else { return }
-        let missing = WaqarMeaningChoice.offer(language: language, index: index, installed: store.installed)
-        guard !missing.isEmpty else { return }
-        offered = missing
-        UserDefaults.standard.set(asked + [language], forKey: Self.askedKey)
-        asks = true
+        guard let index = store.index else { return }
+        // Two minutes at most; after that the next opening asks.
+        for _ in 0..<40 {
+            try? await Task.sleep(for: .seconds(3))
+            // A sheet of the root that opens now makes `isQuiet` false and stops this.
+            guard !Task.isCancelled else { return }
+            guard Self.isClear else { continue }
+            let missing = WaqarMeaningChoice.offer(language: language, index: index, installed: store.installed)
+                .filter { store.work[WaqarEncRef($0.kind, $0.item.id)] == nil }
+            guard !missing.isEmpty else { return }
+            offered = missing
+            asks = true
+            return
+        }
     }
 }

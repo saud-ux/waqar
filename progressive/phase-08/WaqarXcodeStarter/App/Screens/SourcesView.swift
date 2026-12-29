@@ -256,6 +256,7 @@ struct SourceDetailView: View {
     let source: WaqarSource
     /// What was downloaded or deleted shows on the open page.
     @ObservedObject private var store = WaqarEncStore.shared
+    @ObservedObject private var ownLanguage = WaqarOwnLanguageTexts.shared
 
     init(source: WaqarSource) { self.source = source }
 

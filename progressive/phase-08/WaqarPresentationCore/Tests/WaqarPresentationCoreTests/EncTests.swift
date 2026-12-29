@@ -153,12 +153,84 @@ final class EncTests: XCTestCase {
     func testAVerseExplainedWithOthersHasTheWholePassage() throws {
         let json = #"{"language":"ar","version":"1","source":"S","suras":[[["a"],[""],["c"],["d"],["d"],[""]]],"passages":[[[1,3],[4,5],[9]]]}"#
         let file = try WaqarQuranMeanings(data: Data(json.utf8), isRightToLeft: true)
-        XCTAssertEqual(file.explained(surah: 1, ayah: 1), .init(text: "a", notes: "", ayat: 1...1))
+        XCTAssertEqual(file.explained(surah: 1, ayah: 1), .init(text: "a", notes: "", ayat: 1...2))
         XCTAssertEqual(file.explained(surah: 1, ayah: 2), .init(text: "a\nc", notes: "", ayat: 1...3))
-        XCTAssertEqual(file.explained(surah: 1, ayah: 4), .init(text: "d", notes: "", ayat: 4...5))
+        XCTAssertEqual(file.explained(surah: 1, ayah: 4), .init(text: "d", notes: "", ayat: 4...4))
         XCTAssertNil(file.explained(surah: 1, ayah: 6), "nothing is said of it")
         XCTAssertNil(file.explained(surah: 1, ayah: 7))
         XCTAssertNil(file.explained(surah: 2, ayah: 1))
+    }
+
+    /// The verse that holds a passage's words says of which verses they are, as 2:89 does for 2:89-90.
+    func testTheVerseThatHoldsThePassageHasItsRange() throws {
+        let json = #"{"language":"ar","version":"1","source":"S","suras":[[["a"],[""],["c"],[""],[""],["f"],[""]]],"passages":[[[1,2],[3,7]]]}"#
+        let file = try WaqarQuranMeanings(data: Data(json.utf8), isRightToLeft: true)
+        XCTAssertEqual((1...7).map { file.explained(surah: 1, ayah: $0)?.ayat }, [1...2, 1...2, 3...5, 3...7, 3...7, 6...7, 3...7])
+        XCTAssertEqual(file.explained(surah: 1, ayah: 4)?.text, "c\nf")
+    }
+
+    /// Neighbours with the same words are one explanation in a tafsir only (94:5-6 in several translations).
+    func testATranslationNeverJoinsVerses() throws {
+        func file(_ key: String) throws -> WaqarQuranMeanings {
+            try WaqarQuranMeanings(data: Data(#"{"key":"\#(key)","language":"ru","version":"1","source":"S","suras":[[["x"],["x"]]]}"#.utf8), isRightToLeft: false)
+        }
+        XCTAssertEqual(try file("russian_rwwad").explained(surah: 1, ayah: 1)?.ayat, 1...1)
+        XCTAssertEqual(try file("arabic_moyassar").explained(surah: 1, ayah: 1)?.ayat, 1...2)
+    }
+
+    func testTheLastTapIsTheLanguageShown() {
+        var pick = WaqarMeaningPick(saved: nil)
+        XCTAssertTrue(pick.tap("a", isOnPhone: false))
+        XCTAssertFalse(pick.tap("b", isOnPhone: true))
+        XCTAssertFalse(pick.arrived { _ in true }, "a came after b was chosen")
+        XCTAssertEqual(pick.saved, "b")
+        XCTAssertTrue(pick.tap("a", isOnPhone: false))
+        XCTAssertTrue(pick.tap("c", isOnPhone: false))
+        XCTAssertFalse(pick.arrived { $0 == "a" })
+        XCTAssertEqual(pick.saved, "b", "until c comes")
+        XCTAssertTrue(pick.arrived { $0 == "c" })
+        XCTAssertEqual(pick.saved, "c")
+        XCTAssertNil(pick.awaited)
+        XCTAssertTrue(pick.tap("d", isOnPhone: false))
+        pick.drop("d")
+        XCTAssertFalse(pick.arrived { _ in true })
+        XCTAssertTrue(pick.tap("d", isOnPhone: false))
+        pick.choose(nil)
+        XCTAssertFalse(pick.arrived { _ in true })
+        XCTAssertNil(pick.saved)
+    }
+
+    /// A translation the list no longer has stays with its own name while it is on the phone.
+    func testAChosenTranslationThatLeftTheList() throws {
+        let old = try XCTUnwrap(try index([row("old", language: "tr")]).items(.meanings).first), now = try index([row("new", language: "tr")])
+        var installed = WaqarEncInstalled()
+        installed.put(.meanings, old)
+        XCTAssertEqual(WaqarMeaningChoice.shown(saved: "old", language: "tr", onPhone: WaqarMeaningChoice.onPhone(installed)), old)
+        XCTAssertNil(installed.update(WaqarEncRef(.meanings, "old"), in: now))
+        installed.put(.meanings, try XCTUnwrap(now.items(.meanings).first))
+        installed.remove(WaqarEncRef(.meanings, "old"))
+        XCTAssertEqual(WaqarMeaningChoice.shown(saved: "old", language: "tr", onPhone: WaqarMeaningChoice.onPhone(installed))?.id, "new")
+    }
+
+    func testAFullPhoneIsKnownHoweverItIsSaid() {
+        let posix = NSError(domain: NSPOSIXErrorDomain, code: 28)
+        XCTAssertEqual(WaqarEncFailure.of(posix), .noSpace)
+        XCTAssertEqual(WaqarEncFailure.of(NSError(domain: NSCocoaErrorDomain, code: 640)), .noSpace)
+        XCTAssertEqual(WaqarEncFailure.of(NSError(domain: NSURLErrorDomain, code: -1, userInfo: [NSUnderlyingErrorKey: posix])), .noSpace)
+        XCTAssertEqual(WaqarEncFailure.of(NSError(domain: NSURLErrorDomain, code: -1009)), .other)
+        XCTAssertEqual(WaqarEncFailure.of(CancellationError()), .other)
+    }
+
+    /// The Arabic dual is Arabic's alone: «دقيقتين» is in no word file.
+    func testTheArabicDualNeverShowsInAnotherLanguage() {
+        defer { WaqarWords.use(.arabic) }
+        for language in WaqarLanguage.builtIn where language != .arabic {
+            WaqarWords.use(language)
+            for value in 0...12 {
+                XCTAssertFalse(WaqarArabic.count(value, singular: "دقيقة", dual: "دقيقتين", plural: "دقائق").contains("دقيقتين"), language.code)
+            }
+            XCTAssertFalse(WaqarArabic.relativeTime(seconds: 7320).contains("تين"), language.code)
+        }
     }
 
     /// The bundled English says of itself what the app says of it before reading it.
@@ -289,6 +361,24 @@ final class EncTests: XCTestCase {
         XCTAssertEqual(card.textHeight(wanted: 90, others: 120), 90)
         XCTAssertEqual(card.textHeight(wanted: 2000, others: 120), 385 - 120, accuracy: 0.01)
         XCTAssertEqual(card.textHeight(wanted: 2000, others: 380), 44)
+    }
+
+    /// A month over a page stands by itself; a day takes its language's own form.
+    func testMonthHeadersAndDaysHaveTheirOwnForms() throws {
+        defer { WaqarWords.use(.arabic) }
+        let date = Date(timeIntervalSince1970: 1_798_538_400), zone = try XCTUnwrap(TimeZone(identifier: "Asia/Riyadh"))
+        func said(_ code: String) throws -> [String] {
+            WaqarWords.use(try XCTUnwrap(WaqarLanguage.of(code)))
+            return [WaqarArabic.monthAndYear(date, timeZone: zone), WaqarArabic.fullDay(date, timeZone: zone)]
+        }
+        XCTAssertEqual(try said("de"), ["Dezember 2026", "29. Dezember 2026"])
+        let russian = try said("ru")
+        XCTAssertEqual(russian[0], "декабрь 2026")
+        XCTAssertTrue(russian[1].hasPrefix("29 декабря 2026"), russian[1])
+        XCTAssertEqual(try said("en"), ["December 2026", "29 December 2026"])
+        XCTAssertEqual(try said("ar"), ["ديسمبر 2026", "29 ديسمبر 2026"])
+        XCTAssertTrue(try said("hi")[1].contains("29"), "Western digits")
+        XCTAssertTrue(try said("fa")[1].contains("2026"), "never the solar year")
     }
 
     func testPersianDatesStayGregorian() throws {

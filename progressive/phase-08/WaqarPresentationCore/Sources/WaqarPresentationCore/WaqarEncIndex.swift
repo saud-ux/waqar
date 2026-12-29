@@ -295,3 +295,55 @@ extension WaqarEncBundled {
         }
     }
 }
+
+/// The person's choice of the meanings, and one tapped before it was on the phone. The last tap is the one that counts:
+/// a language that arrives after another was chosen does not take its place.
+public struct WaqarMeaningPick: Equatable, Sendable {
+    /// As `WaqarMeaningChoice.shown` reads it.
+    public private(set) var saved: String?
+    public private(set) var awaited: String?
+
+    public init(saved: String?) { self.saved = saved }
+
+    /// A choice that needs no download: a file on the phone, «بدون ترجمة», or nil for the app's language.
+    public mutating func choose(_ id: String?) {
+        saved = id
+        awaited = nil
+    }
+
+    /// A row was tapped; true when it must be downloaded first.
+    public mutating func tap(_ id: String, isOnPhone: Bool) -> Bool {
+        if isOnPhone { choose(id) } else { awaited = id }
+        return !isOnPhone
+    }
+
+    /// Its download was cancelled.
+    public mutating func drop(_ id: String) { if awaited == id { awaited = nil } }
+
+    /// Files came or went; true when the one waited for is here and is now the choice.
+    public mutating func arrived(isOnPhone: (String) -> Bool) -> Bool {
+        guard let id = awaited, isOnPhone(id) else { return false }
+        choose(id)
+        return true
+    }
+}
+
+/// Why a download did not end well, so that the person is told what helps.
+public enum WaqarEncFailure: Equatable, Sendable {
+    case noSpace
+    case other
+
+    /// The phone's «no space» is said by the file system, by Foundation and by the network loader, one inside the other.
+    public static func of(_ error: Error) -> WaqarEncFailure {
+        var next: NSError? = error as NSError
+        for _ in 0..<8 {
+            guard let now = next else { break }
+            switch (now.domain, now.code) {
+            // NSFileWriteOutOfSpaceError; ENOSPC and EDQUOT; NSURLErrorCannotWriteToFile.
+            case (NSCocoaErrorDomain, 640), (NSPOSIXErrorDomain, 28), (NSPOSIXErrorDomain, 69), (NSURLErrorDomain, -3003): return .noSpace
+            default: next = now.userInfo[NSUnderlyingErrorKey] as? NSError
+            }
+        }
+        return .other
+    }
+}

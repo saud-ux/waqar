@@ -74,7 +74,8 @@ struct WaqarTafsirCard: View {
             ForEach(WaqarVerseCardChoice.choices(hasMeaning: meaning != nil), id: \.self) { option in
                 let on = option == choice
                 Button {
-                    textHeight = 0
+                    // The text that is already there is not measured again: its height stays.
+                    if option != choice { textHeight = 0 }
                     saved = option.saved
                 } label: {
                     Text(verbatim: title(option))
@@ -206,13 +207,13 @@ struct WaqarTafsirCard: View {
                     Spacer(minLength: 8)
                     plainButton(tr("إلغاء"), id: "reader.tafsir.cancel") { store.cancel(ref) }
                 }
-            case .failed?:
-                Text(tr("تعذّر التنزيل"))
+            case .failed(let failure)?:
+                Text(failure == .noSpace ? tr("لا توجد مساحة كافية على الجوال.") : tr("تعذّر التنزيل"))
                     .font(.footnote)
                     .foregroundStyle(ink[\.title])
                 mainButton(tr("إعادة المحاولة"), id: "reader.tafsir.retry") { store.download(ref) }
             case nil:
-                Text(tr("يُنزّل مرة واحدة، ثم يعمل دون اتصال."))
+                Text(store.damaged.contains(ref) ? tr("الملف تالف. نزّله مرة أخرى.") : tr("يُنزّل مرة واحدة، ثم يعمل دون اتصال."))
                     .font(.footnote)
                     .foregroundStyle(ink[\.muted])
                     .fixedSize(horizontal: false, vertical: true)

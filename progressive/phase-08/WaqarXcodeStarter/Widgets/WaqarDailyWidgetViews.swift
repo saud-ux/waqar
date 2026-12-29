@@ -686,8 +686,7 @@ struct WidgetHijriDate {
         plain.timeZone = zone
         plain.dateFormat = "EEEE"
         weekday = plain.string(from: date)
-        plain.dateFormat = "d MMMM y"
-        gregorian = plain.string(from: date)
+        gregorian = WaqarArabic.fullDay(date, timeZone: zone)
     }
 
     /// Fixed Hijri dates only (month × 100 + day), as the app's calendar (`WaqarHijriCalendar.occasions`).

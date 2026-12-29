@@ -23,6 +23,8 @@ public struct WaqarQuranMeanings: Sendable {
     private let suras: [[Meaning]]
     /// Each surah's passages, `[first, last]`, in a tafsir that explains some verses together (As-Sa'di).
     private let passages: [[ClosedRange<Int>]]
+    /// Only a tafsir explains verses together; two verses of a translation may simply say the same (94:5-6).
+    private let isTafsir: Bool
 
     public var count: Int { suras.reduce(0) { $0 + $1.count } }
     public var link: URL? { WaqarEncItem.link(url) }
@@ -53,16 +55,31 @@ public struct WaqarQuranMeanings: Sendable {
         public let ayat: ClosedRange<Int>
     }
 
-    /// The verse's own text, with the verses beside it that carry the same one. A verse with none of its own, inside a
-    /// passage explained together, has the passage's text whole, each part as published on its own line.
+    /// What is said of a verse. In a tafsir: with the verses beside it that carry the same text, or, where the tafsir goes
+    /// by passages, with the verses its words also explain. A verse with no words of its own inside a passage has the
+    /// passage's text whole, each part as published on its own line.
     public func explained(surah: Int, ayah: Int) -> Explained? {
         guard let own = meaning(surah: surah, ayah: ayah) else { return nil }
-        guard own.text.isEmpty else { return Explained(text: own.text, notes: own.notes, ayat: sameText(surah: surah, ayah: ayah)) }
-        guard passages.indices.contains(surah - 1), let passage = passages[surah - 1].first(where: { $0.contains(ayah) }) else { return nil }
+        let passage = passages.indices.contains(surah - 1) ? passages[surah - 1].first { $0.contains(ayah) } : nil
+        guard own.text.isEmpty else {
+            let ayat = !isTafsir ? ayah...ayah : passage.map { said(of: ayah, in: $0, surah: surah) } ?? sameText(surah: surah, ayah: ayah)
+            return Explained(text: own.text, notes: own.notes, ayat: ayat)
+        }
+        guard let passage else { return nil }
         let parts = passage.compactMap { meaning(surah: surah, ayah: $0) }
         let text = parts.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n")
         guard !text.isEmpty else { return nil }
         return Explained(text: text, notes: parts.map(\.notes).filter { !$0.isEmpty }.joined(separator: "\n"), ayat: passage)
+    }
+
+    /// The verses the words of `ayah` explain: the whole passage when they are its only words, else its own and the silent
+    /// ones after it.
+    private func said(of ayah: Int, in passage: ClosedRange<Int>, surah: Int) -> ClosedRange<Int> {
+        func isSilent(_ other: Int) -> Bool { meaning(surah: surah, ayah: other)?.text.isEmpty ?? true }
+        if passage.allSatisfy({ $0 == ayah || isSilent($0) }) { return passage }
+        var last = ayah
+        while last < passage.upperBound, isSilent(last + 1) { last += 1 }
+        return ayah...last
     }
 
     private struct File: Decodable {
@@ -82,6 +99,7 @@ public struct WaqarQuranMeanings: Sendable {
     public init(data: Data, isRightToLeft: Bool) throws {
         let file = try JSONDecoder().decode(File.self, from: data)
         key = file.key ?? ""
+        isTafsir = file.passages != nil || WaqarTafsirKey(rawValue: file.key ?? "") != nil
         language = file.language
         title = file.title ?? ""
         version = file.version

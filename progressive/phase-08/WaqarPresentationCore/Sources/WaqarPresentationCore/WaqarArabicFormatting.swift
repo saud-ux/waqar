@@ -104,6 +104,27 @@ public enum WaqarArabic {
         return tr(hijriMonths[month - 1])
     }
 
+    /// A Gregorian day in full: «29 ديسمبر 2026», and in the other languages in their own order and form: «29. Dezember 2026»,
+    /// «29 декабря 2026 г.». A month with its year and no day is another form (`monthAndYear`).
+    public static func fullDay(_ date: Date, timeZone: TimeZone) -> String {
+        gregorian(date, timeZone, WaqarWords.language == .arabic || WaqarWords.language == .english ? nil : "dMMMMy", fixed: "d MMMM y")
+    }
+
+    /// «ديسمبر 2026», «декабрь 2026»: the month standing by itself, as a header.
+    public static func monthAndYear(_ date: Date, timeZone: TimeZone) -> String { gregorian(date, timeZone, nil, fixed: "LLLL y") }
+
+    /// The month alone, as a header.
+    public static func monthAlone(_ date: Date, timeZone: TimeZone) -> String { gregorian(date, timeZone, nil, fixed: "LLLL") }
+
+    private static func gregorian(_ date: Date, _ timeZone: TimeZone, _ template: String?, fixed: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = timeZone
+        if let template { formatter.setLocalizedDateFormatFromTemplate(template) } else { formatter.dateFormat = fixed }
+        return digits(formatter.string(from: date))
+    }
+
     /// «ص» or «م», the 24-hour `hour`'s half of the day.
     public static func half(hour: Int) -> String { hour < 12 ? tr("ص") : tr("م") }
 
