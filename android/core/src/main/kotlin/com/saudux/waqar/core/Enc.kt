@@ -63,7 +63,7 @@ class EncIndex private constructor(val made: String, private val items: Map<EncK
 
 object Enc {
     /** Where the files are, for both apps. */
-    const val BASE = "https://oirphxkoynjmqwaloexa.supabase.co/storage/v1/object/public/panel-files/enc/"
+    const val BASE = "https://pub-b65956e3c4e0418b9abaa394bc1072b8.r2.dev/enc/"
     const val INDEX = "index.json"
     const val MAX_BYTES = 30L * 1024 * 1024
     private const val MAX_OPEN_BYTES = 120L * 1024 * 1024

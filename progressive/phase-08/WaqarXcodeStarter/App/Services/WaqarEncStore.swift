@@ -12,7 +12,7 @@ import WaqarPresentationCore
 @MainActor
 final class WaqarEncStore: ObservableObject {
     /// Where the files are, for both apps.
-    nonisolated static let baseURL = URL(string: "https://oirphxkoynjmqwaloexa.supabase.co/storage/v1/object/public/panel-files/enc/")!
+    nonisolated static let baseURL = URL(string: "https://pub-b65956e3c4e0418b9abaa394bc1072b8.r2.dev/enc/")!
 
     static let shared = WaqarEncStore()
 
