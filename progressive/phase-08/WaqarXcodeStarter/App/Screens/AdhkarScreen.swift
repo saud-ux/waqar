@@ -55,6 +55,8 @@ struct AdhkarScreen: View {
     @State private var pendingDhikr: (id: String, section: WaqarAdhkarSection, prayer: WaqarAfterPrayerContext?)?
     /// The dhikr that came in a link: «وصلك هذا الذكر» stays on its page until the user moves on.
     @State private var received: String?
+    /// D272: «التسبيح» is open.
+    @State private var showsTasbih = false
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
     /// D243: the sections in the panel's order, without the hidden ones.
     private var shownSections: [WaqarAdhkarSection] { WaqarPanelAdhkar.current.sections }
@@ -89,7 +91,13 @@ struct AdhkarScreen: View {
                 sharing = nil
             }
         }
+        .fullScreenCover(isPresented: $showsTasbih) { WaqarTasbihScreen() }
         .onChange(of: router.dhikrShareRequest) { _, _ in openShare() }
+        .onChange(of: router.tasbihRequest, initial: true) { _, asked in
+            guard asked else { return }
+            router.tasbihRequest = false
+            showsTasbih = true
+        }
         .onChange(of: cardRequest == nil) { _, closed in router.adhkarCardsOpen = !closed }
     }
 
@@ -365,6 +373,18 @@ struct AdhkarScreen: View {
                     .accessibilityIdentifier("adhkar.share")
                 }
                 sectionPicker
+                Button { showsTasbih = true } label: {
+                    WaqarBeadsMark()
+                        .frame(width: 24, height: 24)
+                        .foregroundStyle(P.accent)
+                        .frame(width: 44, height: 44)
+                        .background(P.card, in: Circle())
+                        .shadow(color: P.shadow.opacity(0.1), radius: 6, y: 3)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("التسبيح"))
+                .accessibilityIdentifier("adhkar.tasbih")
             }
             if selected == .afterPrayer {
                 afterPrayerStatus
@@ -968,50 +988,7 @@ struct AdhkarScreen: View {
     }
 
     private func counterFace(_ item: AdhkarItem, count: Int, done: Bool, ring: CGFloat) -> some View {
-        let k = WaqarAdhkarCounterLayout.scale(for: ring)
-        let line = max(6, 10 * k)
-        return ZStack {
-            Circle().stroke(P.track, lineWidth: line)
-            Circle()
-                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(targetCount(for: item), 1)), 1))
-                .stroke(P.gold, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
-            Circle()
-                .fill(LinearGradient(colors: [P.heroTop, P.heroBottom],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .padding(line + 1)
-            Group {
-                if done {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 40 * k, weight: .bold))
-                        .transition(.scale.combined(with: .opacity))
-                } else {
-                    VStack(spacing: 0) {
-                        Text(verbatim: WaqarArabic.digits(count))
-                            .font(WaqarBrandFont.time(size: 40 * k, relativeTo: .largeTitle, weight: .medium,
-                                                      fallback: .largeTitle.weight(.semibold)))
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: Double(count)))
-                        Text(verbatim: tr("من {}", WaqarArabic.digits(targetCount(for: item))))
-                            .font(k < 1 ? .system(size: WaqarLook.text(10, .adhkar), weight: .semibold) : .caption.weight(.semibold))
-                            .foregroundStyle(Color(hex: 0xE3C995))
-                    }
-                }
-            }
-            .foregroundStyle(P.onHero)
-            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
-            if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
-        }
-        .frame(width: ring, height: ring)
-        .shadow(color: P.shadow.opacity(0.22), radius: 12 * k, y: 7 * k)
-        // The value is captured here, on the main actor: the content closure is Sendable.
-        .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
-            view.scaleEffect(reduceMotion ? 1 : scale)
-        } keyframes: { _ in
-            CubicKeyframe(0.9, duration: 0.08)
-            SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
-        }
+        WaqarCounterFace(count: count, target: targetCount(for: item), done: done, ring: ring, celebration: celebration)
     }
 
     // MARK: - Counting
@@ -1306,5 +1283,65 @@ struct WaqarBurst: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// The counting circle of the adhkar page and of «التسبيح» (D272): the gold ring, the number and «من».
+struct WaqarCounterFace: View {
+    let count: Int
+    let target: Int
+    let done: Bool
+    let ring: CGFloat
+    /// Bumped when the count is complete: the burst.
+    let celebration: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private typealias P = WaqarHorizonPalette
+
+    var body: some View {
+        let k = WaqarAdhkarCounterLayout.scale(for: ring)
+        let line = max(6, 10 * k)
+        return ZStack {
+            Circle().stroke(P.track, lineWidth: line)
+            Circle()
+                .trim(from: 0, to: min(CGFloat(count) / CGFloat(max(target, 1)), 1))
+                .stroke(P.gold, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: count)
+            Circle()
+                .fill(LinearGradient(colors: [P.heroTop, P.heroBottom],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .padding(line + 1)
+            Group {
+                if done {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 40 * k, weight: .bold))
+                        .transition(.scale.combined(with: .opacity))
+                } else {
+                    VStack(spacing: 0) {
+                        Text(verbatim: WaqarArabic.digits(count))
+                            .font(WaqarBrandFont.time(size: 40 * k, relativeTo: .largeTitle, weight: .medium,
+                                                      fallback: .largeTitle.weight(.semibold)))
+                            .monospacedDigit()
+                            .contentTransition(.numericText(value: Double(count)))
+                        Text(verbatim: tr("من {}", WaqarArabic.digits(target)))
+                            .font(k < 1 ? .system(size: WaqarLook.text(10, .adhkar), weight: .semibold) : .caption.weight(.semibold))
+                            .foregroundStyle(Color(hex: 0xE3C995))
+                    }
+                }
+            }
+            .foregroundStyle(P.onHero)
+            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: done)
+            if !reduceMotion { WaqarBurst(trigger: celebration).allowsHitTesting(false) }
+        }
+        .frame(width: ring, height: ring)
+        .shadow(color: P.shadow.opacity(0.22), radius: 12 * k, y: 7 * k)
+        // The value is captured here, on the main actor: the content closure is Sendable.
+        .keyframeAnimator(initialValue: 1.0, trigger: count) { [reduceMotion] view, scale in
+            view.scaleEffect(reduceMotion ? 1 : scale)
+        } keyframes: { _ in
+            CubicKeyframe(0.9, duration: 0.08)
+            SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
+        }
     }
 }

@@ -13,6 +13,8 @@ enum WaqarLockAdhkarKind: String {
     case card = "waqar.widget.lockAdhkarCard"
     /// The iOS 18 control; reloaded by the app at prayer transitions and by this extension's timeline.
     static let control = "waqar.control.adhkar"
+    /// D272: a second control, «التسبيح».
+    static let tasbihControl = "waqar.control.tasbih"
 }
 
 struct WaqarLockAdhkarEntry: TimelineEntry {
@@ -182,6 +184,20 @@ struct WaqarAdhkarControl: ControlWidget {
             let snapshot = WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
             return WaqarLockAdhkar.moment(snapshot: snapshot, at: Date())
         }
+    }
+}
+
+/// D272: «التسبيح» in Control Center, at the bottom of the Lock Screen or on the Action button.
+@available(iOS 18.0, *)
+struct WaqarTasbihControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: WaqarLockAdhkarKind.tasbihControl) {
+            ControlWidgetButton(action: WaqarOpenTasbihIntent()) {
+                Label("التسبيح", systemImage: "circle.hexagonpath.fill")
+            }
+        }
+        .displayName("التسبيح")
+        .description("اضغط وعدّ: سبحان الله وبحمده، مئة مرة.")
     }
 }
 

@@ -31,6 +31,7 @@ import com.saudux.waqar.data.encode
 import com.saudux.waqar.notify.LockNotice
 import com.saudux.waqar.notify.LockNoticeClock
 import com.saudux.waqar.quick.AdhkarTile
+import com.saudux.waqar.ui.Look
 import com.saudux.waqar.ui.adhkar.TasbihActivity
 import com.saudux.waqar.ui.adhkar.TasbihScreen
 import com.saudux.waqar.ui.adhkar.tasbihWords
@@ -227,6 +228,15 @@ class LockScreenTest : Shots() {
         compose.onNodeWithTag("tasbih.counter").assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "3 من 100"))
         again("lock-tasbih-3")
     }
+
+    /** D272: the beads at the top of the adhkar page open the same counter. */
+    @Test fun theAdhkarPageOpensTheCounter() {
+        shot("adhkar-tasbih") { com.saudux.waqar.ui.adhkar.AdhkarScreen() }
+        compose.onNodeWithTag("adhkar.tasbih").performClick()
+        assertEquals(ComponentName(app, TasbihActivity::class.java), shadowOf(app).nextStartedActivity.component)
+    }
+
+    @Test fun theCounterInTheOliveLook() { shot("lock-tasbih-olive", Look.OLIVE) { TasbihScreen(onBack = {}) }; repeat(33) { compose.onNodeWithTag("tasbih.counter").performClick() }; again("lock-tasbih-olive") }
 
     @Test fun theTasbihWindowOpensAndGoesBack() {
         val activity = Robolectric.buildActivity(TasbihActivity::class.java).setup().get()

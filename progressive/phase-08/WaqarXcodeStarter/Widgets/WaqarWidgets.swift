@@ -119,6 +119,7 @@ struct WaqarWidgetBundle: WidgetBundle {
         #endif
         if #available(iOS 18.0, *) {
             WaqarAdhkarControl()
+            WaqarTasbihControl()
         }
     }
 }

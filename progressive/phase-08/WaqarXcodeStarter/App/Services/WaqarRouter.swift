@@ -43,6 +43,8 @@ final class WaqarRouter: ObservableObject {
     /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page
     /// selects it once and clears it.
     @Published var adhkarSectionRequest: WaqarLockAdhkarSection?
+    /// D272: «التسبيح» from its control; the adhkar page opens it once and clears it.
+    @Published var tasbihRequest = false
     /// The exact local-day dua tapped on a widget, presented with untruncated text.
     @Published var dailyDuaSelection: WaqarDuaSelection?
     /// A share page opened from outside More: the Friday reminder (D110), «آية اليوم» on Home and the
@@ -142,6 +144,8 @@ final class WaqarRouter: ObservableObject {
             nameRequest = true
         case .adhkarSection(let section):
             adhkarSectionRequest = section
+        case .tasbih:
+            tasbihRequest = true
         case .dhikr(let id):
             dhikrRequest = id
         case .qibla, .tab:

@@ -26,6 +26,8 @@ public enum WaqarDeepLink: Equatable, Sendable {
     case nameOfDay
     /// D185: the adhkar section the Lock Screen circle, card or control showed.
     case adhkarSection(WaqarLockAdhkarSection)
+    /// D272: «التسبيح», the quick counter, from its control.
+    case tasbih
     /// D230: a dhikr someone shared, `https://waqarapp.com/d/<ID>`. An id the app does not know opens the adhkar tab.
     case dhikr(id: String)
 
@@ -48,6 +50,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
             }
             return .tab(.quran)
         case "adhkar":
+            if parts == ["tasbih"] { return .tasbih }
             if parts.count == 1, let section = WaqarLockAdhkarSection(rawValue: parts[0]) { return .adhkarSection(section) }
             return .tab(.adhkar)
         case "prayer": return parts == ["times"] ? .prayerTimes : .tab(.home)
@@ -101,7 +104,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .quranResume, .quranPage: return .quran
         case .prayerTimes: return .more
         case .dailyDua, .nameOfDay: return .home
-        case .adhkarSection, .dhikr: return .adhkar
+        case .adhkarSection, .dhikr, .tasbih: return .adhkar
         }
     }
 
@@ -114,6 +117,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .quranPage(let page): return URL(string: "waqar://quran/page/\(page)")!
         case .prayerTimes: return URL(string: "waqar://prayer/times")!
         case .dailyDua(let day): return URL(string: "waqar://dua/\(day)")!
+        case .tasbih: return URL(string: "waqar://adhkar/tasbih")!
         case .adhkarSection(let section): return URL(string: "waqar://adhkar/\(section.rawValue)")!
         case .dhikr(let id): return URL(string: "https://\(Self.webHost)/d/\(id)") ?? URL(string: "https://\(Self.webHost)")!
         }

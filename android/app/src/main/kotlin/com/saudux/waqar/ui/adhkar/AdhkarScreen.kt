@@ -123,6 +123,7 @@ fun AdhkarScreen() {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                     Text(tr("الأذكار"), Modifier.semantics { heading() }, style = Type.largeTitle.bold(), color = Horizon.ink, maxLines = 1)
                     Box(Modifier.weight(1f), Alignment.CenterEnd) { SectionPicker(section, state::select) }
+                    TasbihButton()
                 }
                 if (afterPrayer) { AfterPrayerStatus(state); AfterPrayerPicker(prayer, state::choosePrayer) }
                 if (items.isNotEmpty()) ProgressRow(state, items, pager.targetPage)

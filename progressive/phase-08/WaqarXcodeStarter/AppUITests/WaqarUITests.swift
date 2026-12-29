@@ -803,6 +803,22 @@ final class WaqarUITests: XCTestCase {
         XCTFail("the reader did not close with \(identifier)")
     }
 
+    /// D272: the beads at the top of the adhkar page open «التسبيح», which counts and goes back.
+    func testTasbihCountsAndGoesBack() {
+        openTab("الأذكار")
+        let beads = app.buttons["adhkar.tasbih"]
+        XCTAssertTrue(beads.waitForExistence(timeout: 10), "the tasbih button")
+        beads.tap()
+        let counter = app.buttons["tasbih.counter"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 10), "the tasbih counter")
+        XCTAssertTrue(app.staticTexts["tasbih.words"].exists, "the approved words")
+        counter.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH %@", "1 "), evaluatedWith: counter)
+        waitForExpectations(timeout: 5)
+        app.buttons["tasbih.back"].tap()
+        XCTAssertTrue(counter.waitForNonExistence(timeout: 5), "back on the adhkar page")
+    }
+
     /// The adhkar sections live in one menu (D54): open it, pick the section, and wait for it to apply.
     private func chooseAdhkarSection(_ title: String) {
         let picker = app.buttons["adhkar.sectionPicker"]

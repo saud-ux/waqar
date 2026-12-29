@@ -19,3 +19,16 @@ struct WaqarOpenAdhkarIntent: AppIntent {
         return .result(opensIntent: OpenURLIntent(moment.deepLink.url))
     }
 }
+
+/// D272: the control «التسبيح» (and a Shortcuts action) opens the quick counter.
+@available(iOS 18.0, *)
+struct WaqarOpenTasbihIntent: AppIntent {
+    static var title: LocalizedStringResource = "التسبيح"
+    static var description = IntentDescription("يفتح عدّاد «سبحان الله وبحمده» في وقار.")
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(WaqarDeepLink.tasbih.url))
+    }
+}

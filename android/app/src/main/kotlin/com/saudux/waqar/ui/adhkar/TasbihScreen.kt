@@ -64,6 +64,7 @@ import com.saudux.waqar.ui.WaqarTheme
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
+import com.saudux.waqar.ui.horizonCard
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlinx.coroutines.launch
@@ -145,5 +146,28 @@ fun TasbihScreen(onBack: () -> Unit) {
                 .heightIn(min = 46.dp).padding(horizontal = 24.dp),
             Alignment.Center,
         ) { Text(tr("رجوع"), style = Type.callout.bold(), color = Horizon.ink) }
+    }
+}
+
+/** D272: «التسبيح» from the adhkar page too; a string of beads. */
+@Composable
+internal fun TasbihButton() {
+    val context = LocalContext.current
+    val ink = Horizon.accent
+    Box(
+        Modifier.size(44.dp).horizonCard(22.dp).clickable(role = Role.Button) { context.startActivity(android.content.Intent(context, TasbihActivity::class.java)) }
+            .semantics { contentDescription = tr("التسبيح") }.testTag("adhkar.tasbih"),
+        Alignment.Center,
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(24.dp)) {
+            val u = size.width / 24
+            fun bead(x: Float, y: Float, r: Float) = drawCircle(ink, r * u, androidx.compose.ui.geometry.Offset(x * u, y * u))
+            for (index in 0 until 10) {
+                val angle = Math.PI / 2 + (index + 0.5) * 2 * Math.PI / 10
+                bead(12 + 8f * kotlin.math.cos(angle).toFloat(), 9.6f + 8f * kotlin.math.sin(angle).toFloat(), 1.9f)
+            }
+            bead(12f, 19.6f, 1.5f)
+            drawLine(ink, androidx.compose.ui.geometry.Offset(12 * u, 20 * u), androidx.compose.ui.geometry.Offset(12 * u, 23.6f * u), 1.6f * u, androidx.compose.ui.graphics.StrokeCap.Round)
+        }
     }
 }
