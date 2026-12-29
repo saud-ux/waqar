@@ -136,6 +136,6 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
 - A switch on the start page: a notification on that device for every new note, also while the panel is closed. On an iPhone the panel must be
   opened from its Home Screen icon (Apple allows it only there), with its own sign-in. «أرسل تنبيه تجربة» sends one at once.
 - `sw.js` (at the top, never renamed) shows the notification and opens «الملاحظات» (the sheikh's reviews open `/tajweed-notes/`). It caches nothing.
-- Order when turning it on: deploy `docs/backend/functions/feedback-notify` with verify_jwt off, run `docs/backend/2026-12-29-feedback-notify-D278.sql`,
+- Turned on 2026-12-29, in this order: deploy `docs/backend/functions/feedback-notify` with verify_jwt off, run `docs/backend/2026-12-29-feedback-notify-D278.sql`,
   then upload this folder. No key is typed anywhere: the function makes the panel's signing key the first time.
 - Files: `a/dd1f2bcc6874.js`, `a/588b4e73addc.css`, `sw.js`.

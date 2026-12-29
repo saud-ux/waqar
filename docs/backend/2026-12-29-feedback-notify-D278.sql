@@ -1,5 +1,5 @@
 -- D278 (owner, 2026-12-29: «لو احد ارسل ملاحظه يجيني تنبيه من اللوحه»): a notification on the owner's phone for every new note.
--- NOT APPLIED YET. It needs D184 (public.feedback) and D186 (public.is_waqar_owner). Running it twice is safe.
+-- APPLIED 2026-12-29 (migration d278_feedback_notify). It needs D184 (public.feedback) and D186 (public.is_waqar_owner). Running it twice is safe.
 -- The sender is the Edge Function in docs/backend/functions/feedback-notify; deploy it first.
 --
 -- 1. owner_push: the owner's own devices that asked for notifications. Only the owner writes, sees and removes them.
