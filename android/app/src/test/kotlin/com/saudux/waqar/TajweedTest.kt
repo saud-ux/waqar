@@ -81,9 +81,9 @@ class TajweedTest : Shots() {
             }
             for (verse in quran.page(page)) assertEquals("${verse.key}", Tajweed.words(verse.key).size, found[verse.key] ?: 0)
         }
-        // The whole mushaf, as counted on the review page: a part of it must never ship.
+        // The whole mushaf, as in the source: a part of it must never ship.
         assertTrue("$words", words > 30_000)
-        assertEquals(6193, app.assets.open("Quran/waqar_tajweed.txt").bufferedReader().useLines { it.count() })
+        assertEquals(6140, app.assets.open("Quran/waqar_tajweed.txt").bufferedReader().useLines { it.count() })
         assertEquals("${wrong.take(20)}", 0, wrong.size)
     }
 }

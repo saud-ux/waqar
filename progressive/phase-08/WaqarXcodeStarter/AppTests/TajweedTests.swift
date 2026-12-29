@@ -33,9 +33,9 @@ final class TajweedTests: XCTestCase {
                                "\(verse.surah):\(verse.ayah)")
             }
         }
-        // The whole mushaf, as counted on the review page: a part of it must never ship.
+        // The whole mushaf, as in the source: a part of it must never ship.
         XCTAssertGreaterThan(total, 30_000)
-        XCTAssertEqual(WaqarTajweedColours.count, 6193)
+        XCTAssertEqual(WaqarTajweedColours.count, 6140)
     }
 
     /// No glyph is drawn for letters of two colours: the Name of Allah is taken apart, everything else is letter by letter.
@@ -47,7 +47,10 @@ final class TajweedTests: XCTestCase {
                 WaqarTajweedColours.each(screen, page: library.page(page)) { piece, word in
                     guard let word else { return }
                     let starts = Set(WaqarMushafPrinter.glyphs(piece.text, apart: word.apart, size: 24).map(\.letter))
-                    for (index, code) in word.letters.enumerated() where code != WaqarTajweedColours.none && !starts.contains(index) {
+                    let units = Array(piece.text.utf16)
+                    // A letter; a mark without a glyph of its own goes with its letter.
+                    func isLetter(_ unit: UInt16) -> Bool { (0x0621...0x064A).contains(unit) || unit == 0x0671 }
+                    for (index, code) in word.letters.enumerated() where isLetter(units[index]) && !starts.contains(index) {
                         let owner = starts.filter { $0 < index }.max() ?? 0
                         XCTAssertEqual(word.letters[owner], code, "\(piece.text) at \(index)")
                     }

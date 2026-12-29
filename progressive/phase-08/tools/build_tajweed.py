@@ -3,14 +3,14 @@
 <rule class=…> around the letters). No colour is chosen here: a rule is the source's own, laid over the app's own mushaf
 text letter by letter, and the app's text is never changed. What cannot be laid exactly stops the build.
 
-    python3 progressive/phase-08/tools/build_tajweed.py qpc-hafs-tajweed.json      (needs uharfbuzz)
+    python3 progressive/phase-08/tools/build_tajweed.py docs/tajweed-source/qpc-hafs-tajweed.json.gz      (needs uharfbuzz)
 
 Writes App/Resources/Quran/waqar_tajweed.txt, a line for each coloured ayah: `surah:ayah word:letters:glyphs …`, where word is
 the word's place among the reader's parts of the verse, letters one code for each UTF-16 unit of the part and glyphs one
 for each glyph of the font, from left to right («.» is the page's ink). A trailing «!» is a word with the Name of Allah
 coloured in part: the font has it as one glyph, so it is shaped with its ligatures off.
 """
-import collections, difflib, hashlib, json, pathlib, re, sqlite3, sys
+import collections, difflib, gzip, hashlib, json, pathlib, re, sqlite3, sys, unicodedata
 import uharfbuzz as hb
 
 SHA = 'cd0b16e25cd69dbfddad11c5d2fb509c1f252bb6ccb249cf74f224a6d10908b7'
@@ -22,12 +22,14 @@ CODES = {
     'idgham_wo_ghunnah': 'x', 'ham_wasl': 'g', 'laam_shamsiyah': 'g', 'slnt': 'g', 'idgham_mutajanisayn': 'g', 'idgham_mutaqaribayn': 'g',
     'madda_normal': '.',
 }
-RULE = re.compile(r"<rule class=['\"]?([a-z_]+)['\"]?>([^<]*)</rule>|([^<])")
+TOKEN = re.compile(r"<rule class=['\"]?([a-z_]+)['\"]?(?: [^<>]*)?>|(</rule>)|(.)", re.S)
 RUB = '\u06de '
+VOWELS = '\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u06e2'
 OFF = {'liga': False, 'clig': False, 'calt': False}
 # The same letter or mark written with another code point in the two texts (a tanwin, a sukun, an undotted ya); the carrier of a
 # small alef and a joiner have nothing of their own.
-SAME = str.maketrans({'\u0649': '\u064a', '\u0640': None, '\u200c': None, '\u200d': None, '\u08f0': '\u064b', '\u08f1': '\u064c', '\u08f2': '\u064d', '\u0652': '\u06e1'})
+SAME = str.maketrans({'\u0649': '\u064a', '\u066e': '\u064a', '\u0640': None, '\u200c': None, '\u200d': None, '\u08f0': '\u064b', '\u08f1': '\u064c', '\u08f2': '\u064d', '\u0652': '\u06e1',
+                      '\u06eb': '\u06ec', '\u065c': '\u06ea'})
 
 face = hb.Face(hb.Blob.from_file_path(str(QURAN / 'kfgqpc_hafs_v30.ttf')))
 font = hb.Font(face)
@@ -52,13 +54,20 @@ def parts(verse):
 
 
 def read(marked):
-    text, codes = '', ''
-    for m in RULE.finditer(marked):
-        piece = m[2] if m[1] else m[3]
-        text += piece
-        codes += (CODES[m[1]] if m[1] else '.') * len(piece)
-    if re.sub(r'<[^>]*>', '', marked) != text:
-        raise SystemExit(f'not understood: {marked!r}')
+    """The word and a code for each of its letters. A few rules lie inside another: the inner one is the letter's own."""
+    text, codes, open_rules = '', '', []
+    for m in TOKEN.finditer(marked):
+        if m[1]:
+            open_rules.append(CODES[m[1]])
+        elif m[2]:
+            open_rules.pop()
+        elif m[3] in '<>':
+            raise SystemExit(f'not understood: {marked!r}')
+        else:
+            text += m[3]
+            codes += open_rules[-1] if open_rules else '.'
+    if open_rules:
+        raise SystemExit(f'not closed: {marked!r}')
     return text, codes
 
 
@@ -67,8 +76,19 @@ def lay(source, codes, target, where):
     if source == target:
         return codes
     def plain(text):
-        kept = [(c.translate(SAME), i) for i, c in enumerate(text)]
-        return [(c, i) for c, i in kept if c]
+        kept = [(c, i) for c, i in ((c.translate(SAME), i) for i, c in enumerate(text)) if c]
+        # The marks of a letter in one order, and those written after a bare alef before it (كُلّٗا), however each text has them.
+        out = []
+        for c, i in kept:
+            at = len(out)
+            if c in VOWELS:
+                while at and unicodedata.combining(out[at - 1][0]):
+                    at -= 1
+                at = at - 1 if at and out[at - 1][0] == '\u0627' else len(out)
+            while unicodedata.combining(c) and at and unicodedata.combining(out[at - 1][0]) and out[at - 1][0] > c:
+                at -= 1
+            out.insert(at, (c, i))
+        return out
     a, b = plain(source), plain(target)
     out = ['.'] * len(target)
     for tag, a0, a1, b0, b1 in difflib.SequenceMatcher(None, [c for c, _ in a], [c for c, _ in b], autojunk=False).get_opcodes():
@@ -78,6 +98,9 @@ def lay(source, codes, target, where):
         else:
             # A pause sign is not read, so the colour some have in the source means nothing.
             left = [(c, codes[i]) for c, i in a[a0:a1] if codes[i] != '.' and not '\u06d6' <= c <= '\u06dc']
+            # ءَا۬عۡجَمِيّٞ: the source has the dot of the eased hamza after the tanwin, inside its colour; its place is the alef.
+            if where == '41:44' and left == [('\u06ec', 'd')]:
+                left = []
             if left:
                 PROBLEMS.append(f'{where}: {left} of {ascii(source)} has no place in {ascii(target)}')
             CHANGES[(''.join(c for c, _ in a[a0:a1]), ''.join(c for c, _ in b[b0:b1]))] += 1
@@ -93,6 +116,8 @@ PROBLEMS, CHANGES = [], collections.Counter()
 
 def main(path, partial=False):
     raw = pathlib.Path(path).read_bytes()
+    if path.endswith('.gz'):
+        raw = gzip.decompress(raw)
     if not partial and hashlib.sha256(raw).hexdigest() != SHA:
         raise SystemExit('not the reviewed source file')
     source = collections.defaultdict(list)
@@ -120,7 +145,8 @@ def main(path, partial=False):
         line, at = [], 0
         for index, part in enumerate(target):
             # «۞ » is inside the first part.
-            letters = laid[at:at + len(part)]
+            # A pause sign is not read: it stays in ink, though the source has some of them inside a rule.
+            letters = ''.join('.' if '\u06d6' <= c <= '\u06dc' else code for c, code in zip(part, laid[at:at + len(part)]))
             at += len(part) + 1
             if set(letters) <= {'.'}:
                 continue
