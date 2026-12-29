@@ -15,8 +15,14 @@ struct WaqarNameCardWords: Equatable {
     /// With a verse on the card, the short meaning is used only when it is about that verse.
     @MainActor
     init(name: WaqarNamesOfAllah.Name, verseIndex: Int, choice: WaqarNamesOfAllah.CardText, tafsirName: String, library: WaqarQuranLibrary) {
+        // D282: the name's published explanation, with the site it is from.
+        if choice == .meaning {
+            tafsir = name.explanation
+            source = name.source.map { "المصدر: " + $0 }
+            return
+        }
         guard let entry = name.verses.indices.contains(verseIndex) ? name.verses[verseIndex] : name.verses.first else {
-            // A name from the Sunnah: its hadith, once the owner has added it (D267).
+            // A name from the Sunnah: its hadith whole, with its attribution and source.
             if choice.hasTafsir { (tafsir, source) = (name.hadith, name.hadithSource) }
             return
         }

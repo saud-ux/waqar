@@ -128,9 +128,9 @@ targets:
     - path: App/Shared/WaqarLockWidgetTextSize.swift
     # Design 96: the app's appearance, saved by the app and read by the widgets.
     - path: App/Shared/WaqarWidgetLook.swift
-    # D215: the language chosen in the app, and the words of each language but Arabic.
+    # D215, D282: the language chosen in the app, and the words of each language but Arabic (the whole folder).
     - path: App/Shared/WaqarLanguageStore.swift
-    - path: App/Resources/Languages/waqar_words_en.json
+    - path: App/Resources/Languages
       buildPhase: resources
     # D243: the control panel's colours and the «من وقار» widget's content, written by the app, read by the widgets.
     - path: App/Shared/WaqarPanelColors.swift
@@ -247,9 +247,8 @@ targets:
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the Lock Screen widget text size choice (no SwiftUI).
     - path: App/Shared/WaqarLockWidgetTextSize.swift
-    # D211, D214: turning a page at its edge and where a verse's tools stand (no SwiftUI).
+    # D211: turning a page at its edge (no SwiftUI). Where a verse's tools stand (D214) is in WaqarPresentationCore.
     - path: App/Screens/Quran/WaqarEdgePull.swift
-    - path: App/Screens/Quran/WaqarVerseRingPlaces.swift
     # The small mushaf pages and the surah names (D217): the whole official text, drawn with its own font.
     - path: App/Screens/Quran/WaqarMushafPrinter.swift
     # D212: the reader's pages laid out for the screen.
@@ -281,12 +280,14 @@ targets:
       buildPhase: resources
     # «زيتوني» reaches the open pages without rebuilding the app (colours drawn and read back).
     - path: App/Components/WaqarAppearance.swift
-    # D215: every word of the English file.
-    - path: App/Resources/Languages/waqar_words_en.json
+    # D215, D282: every word of every language's file.
+    - path: App/Resources/Languages
       buildPhase: resources
-    # D234: the Quran's meanings in English (QuranEnc, Rowwad), read as the app reads them.
+    # D234, D282: the Quran's meanings in English and al-Muyassar (QuranEnc), read as the app reads them, and the store
+    # of what is downloaded (no download is made by the tests).
     - path: App/Services/WaqarQuranMeanings.swift
-    - path: App/Resources/Meanings/quran_meanings_en.json
+    - path: App/Services/WaqarEncStore.swift
+    - path: App/Resources/Meanings
       buildPhase: resources
     - path: ../../../config/WAQAR_NOTIFICATION_COPY_AR.json
       buildPhase: resources

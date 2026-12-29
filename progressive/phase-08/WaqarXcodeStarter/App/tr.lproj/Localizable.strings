@@ -1,0 +1,7 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_tr.json. Do not edit. */
+"تأكيد أداء الصلاة" = "Namazı onayla";
+"تأكيد الصلاة التي دخل وقتها فقط، دون افتراض أنك صليت تلقائيًا" = "Yalnızca vakti giren namazı onaylar; kıldığınızı kendiliğinden varsaymaz";
+"الصلاة" = "Namaz";
+"اليوم المحلي" = "Yerel gün";
+"أذكار الوقت" = "Vaktin zikirleri";
+"يفتح أذكار الصباح أو المساء أو بعد الصلاة أو النوم بحسب الوقت في وقار." = "Vaktine göre sabah, akşam, namaz sonrası veya uyku zikirlerini WAQAR'da açar.";

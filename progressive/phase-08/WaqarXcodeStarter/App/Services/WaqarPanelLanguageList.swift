@@ -3,8 +3,8 @@ import WaqarWords
 
 /// D243: the panel's key `languages`: `[{"code":"fr","name":"Français","rtl":false,"file":"<path>.json"}]`. Each file
 /// is `{"Arabic key": "word"}` like the English one (at most 2 MB). A language shows in the picker once its file is
-/// on the phone; its missing words show in Arabic; words that lose or add a `{}` are left out (D240). Arabic and
-/// English stay built in. A missing or bad key adds nothing.
+/// on the phone; its missing words show in English; words that lose or add a `{}` are left out (D240). The languages
+/// inside the app (D282) are never the panel's. A missing or bad key adds nothing.
 enum WaqarPanelLanguageList {
     struct Entry: Equatable {
         let code: String

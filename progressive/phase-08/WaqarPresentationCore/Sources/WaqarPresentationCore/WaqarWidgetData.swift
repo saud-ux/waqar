@@ -257,17 +257,21 @@ public enum WaqarWidgetTimeline {
 }
 
 public extension WaqarArabic {
-    /// Clock time in the PRAYER LOCATION's zone with Western digits, e.g. "3:25 م" or "3:25 PM".
+    /// Clock time in the PRAYER LOCATION's zone with Western digits, e.g. "3:25 م" or "3:25 PM". In another language the
+    /// half of the day is that language's own word («ÖS» in Turkish), from its file (D282).
     static func time(_ date: Date, timeZone: TimeZone) -> String {
+        guard WaqarWords.isArabic else {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = timeZone
+            let parts = calendar.dateComponents([.hour, .minute], from: date)
+            let hour = parts.hour ?? 0, minute = parts.minute ?? 0
+            return "\((hour + 11) % 12 + 1):\(minute < 10 ? "0" : "")\(minute) " + half(hour: hour)
+        }
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.timeZone = timeZone
-        if WaqarWords.isArabic {
-            formatter.dateStyle = .none
-            formatter.timeStyle = .short
-        } else {
-            formatter.dateFormat = "h:mm a"
-        }
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
         return formatter.string(from: date)
     }
 }

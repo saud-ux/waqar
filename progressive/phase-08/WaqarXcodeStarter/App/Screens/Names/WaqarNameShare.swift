@@ -243,7 +243,7 @@ struct WaqarNameShareScreen: View {
 
     private func card(width: CGFloat, onPlaces: ((WaqarNameCardPlaces.Part, CGRect) -> Void)? = nil) -> WaqarNameCard {
         WaqarNameCard(name: name,
-                      words: WaqarNameCardWords(name: name, verseIndex: verseIndex, choice: choice, tafsirName: names.tafsirName, library: library),
+                      words: WaqarNameCardWords(name: name, verseIndex: verseIndex, choice: choice, tafsirName: names.tafsirCredit, library: library),
                       brand: WaqarShareBrand(logo: brandLogo, name: brandName), photo: photo ?? WaqarNames.cachedPhoto(name), width: width,
                       look: WaqarNameCardLook(face: face, nameSize: nameSize, wordsSize: wordsSize, nameShift: nameShift, wordsShift: wordsShift),
                       onPlaces: onPlaces)

@@ -1,3 +1,4 @@
+import WaqarPresentationCore
 import XCTest
 
 /// Option «و» with «سريع» (D211): a fifth of the screen turns the page; less than that goes back.

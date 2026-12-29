@@ -24,8 +24,8 @@ struct QuranFinder: View {
     @State private var query = ""
     @State private var showsJuz = false
     @State private var verses: [WaqarVerse] = []
-    /// D234: in English each verse found has its meaning under it.
-    @State private var meanings: WaqarQuranMeanings?
+    /// D234, D282: each verse found has its meaning under it, in the language chosen or the app's.
+    @ObservedObject private var meaningsShown = WaqarMeanings.shared
     private typealias P = WaqarHorizonPalette
     private static let mostVerses = 50
 
@@ -94,7 +94,7 @@ struct QuranFinder: View {
             .scrollDismissesKeyboard(.immediately)
         }
         .foregroundStyle(P.ink)
-        .task(id: WaqarWords.language) { meanings = await WaqarMeaningsCache.shared.meanings(WaqarWords.language) }
+        .task(id: WaqarWords.language) { await WaqarMeanings.shared.follow() }
     }
 
     private var field: some View {
@@ -154,13 +154,13 @@ struct QuranFinder: View {
                     Text(WaqarQuranLibrary.displayText(verse.uthmaniText)).arabicContent()
                         .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .body))
                         .lineLimit(3)
-                    if let meaning = meanings?.meaning(surah: verse.surah, ayah: verse.ayah) {
+                    if let shown = meaningsShown.current, let meaning = shown.meaning(surah: verse.surah, ayah: verse.ayah) {
                         Text(verbatim: meaning.text)
                             .font(.footnote)
                             .foregroundStyle(P.muted)
                             .lineLimit(3)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .environment(\.layoutDirection, .leftToRight)
+                            .environment(\.layoutDirection, shown.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
                     Text(tr("{} · الآية {} · الصفحة {}", library.surahShortName(verse.surah), WaqarArabic.digits(verse.ayah), WaqarArabic.digits(verse.page)))
                         .font(.caption)

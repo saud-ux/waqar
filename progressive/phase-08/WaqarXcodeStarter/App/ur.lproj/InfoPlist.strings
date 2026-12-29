@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_ur.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "“ہمیشہ” کی اجازت سے وقار آپ کے دوسرے شہر جانے پر نماز کے اوقات درست کر سکتا ہے۔";
+"NSLocationWhenInUseUsageDescription" = "وقار آپ کی لوکیشن ایپ کھولنے پر اور استعمال کے دوران نماز کے اوقات اپ ڈیٹ کرنے، اور “میرا عمرہ” میں طواف اور سعی کے چکر گننے کے لیے استعمال کرتا ہے۔";
+"NSMotionUsageDescription" = "وقار “میرا عمرہ” میں طواف اور سعی کے چکروں کی جانچ کے لیے آپ کے قدموں کی گنتی استعمال کرتا ہے۔";
+"NSPhotoLibraryAddUsageDescription" = "جب آپ “تصویر محفوظ کریں” دباتے ہیں تو وقار شیئر کارڈ کو تصاویر میں محفوظ کرتا ہے۔";

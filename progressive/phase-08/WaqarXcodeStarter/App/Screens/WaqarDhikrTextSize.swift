@@ -10,6 +10,8 @@ enum WaqarDhikrTextSize {
     static let levels: [CGFloat] = [1, 1.12, 1.25, 1.45]
     /// The sizes fitting tries, largest first; the first at which the dhikr fits is used.
     static let fitScales: [CGFloat] = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.65, 0.6]
+    /// D282: with its meaning under it, the Arabic gives way this much and no more to show both whole.
+    static let meaningScales: [CGFloat] = [1, 0.94, 0.88, 0.82]
     /// Never smaller than this: a dhikr that does not fit even here scrolls at this size.
     static var minimumScale: CGFloat { fitScales[fitScales.count - 1] }
 

@@ -13,6 +13,8 @@ enum QuranRoute: Hashable {
     /// «الفهرس» as a page of its own, with the field ready.
     case search
     case recitations
+    /// «لغة معاني القرآن» (D282).
+    case meanings
 }
 
 /// The mushaf, page by page, from the official KFGQPC Hafs text (D53, D123). Look «أ — الصفحة كاملة» (owner,
@@ -54,8 +56,10 @@ struct QuranReaderView: View {
     /// A control was used before they went by themselves: they stay until the page is tapped.
     @State private var touchedControls = false
     @State private var opensRecitations = false
-    /// D234: the Quran's meanings in the app's language; nil in Arabic and until they are read.
-    @State private var meanings: WaqarQuranMeanings?
+    /// D234, D282: the Quran's meanings chosen, or in the app's language; nil in Arabic and until they are read.
+    @ObservedObject private var meaningsShown = WaqarMeanings.shared
+    /// D282: the verse whose tafsir card is open; its tools have gone by then.
+    @State private var tafsirVerse: WaqarVerse?
     /// The height the shown meaning needs; a long one scrolls between its title and credit.
     @State private var meaningHeight: CGFloat = 0
     @State private var scrub: Double
@@ -98,6 +102,7 @@ struct QuranReaderView: View {
         _focus = State(initialValue: focus)
     }
 
+    private var meanings: WaqarQuranMeanings? { meaningsShown.current }
     private var tajweedOffered: Bool { WaqarTajweed.isOffered(panel.config) }
     private var tajweedShows: Bool { tajweedOffered && tajweedChosen }
 
@@ -122,7 +127,7 @@ struct QuranReaderView: View {
     var body: some View {
         reader
             // Read as the mushaf opens, so the first verse touched already has its meaning.
-            .task(id: WaqarWords.language) { meanings = await WaqarMeaningsCache.shared.meanings(WaqarWords.language) }
+            .task(id: WaqarWords.language) { await WaqarMeanings.shared.follow() }
     }
 
     @ViewBuilder private var reader: some View {
@@ -188,10 +193,11 @@ struct QuranReaderView: View {
                         .accessibilityHidden(shown != leaf)
                 }
                 // A tap at the edge turns the page; the edges show nothing (D213).
+                // While a tafsir is open they rest: a tap beside its card closes it (D282).
                 HStack(spacing: 0) {
-                    if next != nil { edge(forward: true, pages: pages) }
+                    if next != nil, tafsirVerse == nil { edge(forward: true, pages: pages) }
                     Spacer(minLength: 0)
-                    if previous != nil { edge(forward: false, pages: pages) }
+                    if previous != nil, tafsirVerse == nil { edge(forward: false, pages: pages) }
                 }
                 WaqarPageFoot(label: pages.label(leaf), number: number, hasNext: next != nil, hasPrevious: previous != nil) { forward in
                     flip(forward: forward, pages: pages)
@@ -204,6 +210,7 @@ struct QuranReaderView: View {
             controls
             tajweedMessage
             verseTools(size: size)
+            tafsirCard(size: size, pages: pages, print: print)
         }
         .frame(width: size.width, height: size.height)
         .onChange(of: leaf) { _, shown in
@@ -387,6 +394,7 @@ struct QuranReaderView: View {
         leaf = target
         focus = nil
         actionVerse = nil
+        tafsirVerse = nil
     }
 
     private func opened() {
@@ -423,6 +431,12 @@ struct QuranReaderView: View {
     /// A verse opens its tools; the same verse again, or beside the text, puts everything away, and with nothing
     /// open a tap shows or hides the controls.
     private func tapped(_ key: WaqarVerseKey?, at point: CGPoint) {
+        // D282: with a tafsir open, another verse takes the card and anything else closes it.
+        if let open = tafsirVerse {
+            guard let key, key != open.key, let verse = library.page(leaf.page).first(where: { $0.key == key }) else { return closeTafsir() }
+            finger = point
+            return openTafsir(verse)
+        }
         if let key = key, key != actionVerse?.key { return select(key, at: point) }
         if actionVerse != nil {
             putAway()
@@ -438,9 +452,53 @@ struct QuranReaderView: View {
         done = nil
         finger = point
         actionVerse = verse
+        tafsirVerse = nil
         focus = key
         // The circles need the room, and the page stays in view around them.
         hideControls()
+    }
+
+    /// «التفسير» (D282): the circles go, the verse stays marked, and its card opens beside it.
+    private func openTafsir(_ verse: WaqarVerse) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+            actionVerse = nil
+            tafsirVerse = verse
+        }
+        focus = verse.key
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
+
+    private func closeTafsir() {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.14)) { tafsirVerse = nil }
+        focus = nil
+    }
+
+    /// The verse's first and last lines on the screenful, as its mark is drawn; where the finger was when it has none.
+    private func ends(of key: WaqarVerseKey, pages: WaqarMushafPages, print: WaqarMadinahPrint?) -> (first: CGRect, last: CGRect) {
+        var boxes: [CGRect] = []
+        if let printed = print?.page(leaf.page) {
+            boxes = printed.boxes(for: key).map { CGRect(x: $0.left, y: $0.top, width: $0.right - $0.left, height: $0.bottom - $0.top) }
+        } else if let screen = pages.screen(leaf) {
+            boxes = screen.boxes(for: WaqarMushaf.Key(surah: key.surah, ayah: key.ayah), height: screen.pitch)
+                .map { CGRect(x: $0.left, y: $0.top, width: $0.right - $0.left, height: $0.bottom - $0.top) }
+        }
+        let placed = boxes.map { $0.offsetBy(dx: WaqarMushafPages.margin, dy: WaqarMushafPages.band) }.sorted { $0.minY < $1.minY }
+        let touched = CGRect(x: finger.x - 20, y: finger.y - 20, width: 40, height: 40)
+        return (placed.first ?? touched, placed.last ?? touched)
+    }
+
+    @ViewBuilder private func tafsirCard(size: CGSize, pages: WaqarMushafPages, print: WaqarMadinahPrint?) -> some View {
+        if let verse = tafsirVerse {
+            let marked = ends(of: verse.key, pages: pages, print: print)
+            let place = WaqarVerseCardPlace.place(first: marked.first, last: marked.last, width: size.width, height: size.height)
+            WaqarTafsirCard(verse: verse, surahName: library.surahShortName(verse.surah), place: place) { closeTafsir() }
+                .environment(\.layoutDirection, layoutDirection)
+                .padding(.horizontal, WaqarVerseCardPlace.side)
+                .padding(.top, place.isAbove ? 0 : place.edge)
+                .padding(.bottom, place.isAbove ? size.height - place.edge : 0)
+                .frame(width: size.width, height: size.height, alignment: place.isAbove ? .bottom : .top)
+                .transition(.opacity)
+        }
     }
 
     private func putAway() {
@@ -456,6 +514,9 @@ struct QuranReaderView: View {
             Task { await session.saveReadingPosition(surah: verse.surah, ayah: verse.ayah, page: verse.page) }
         case .bookmark:
             toggleBookmark(verse)
+        case .tafsir:
+            openTafsir(verse)
+            return
         case .listen:
             putAway()
             opensRecitations = true
@@ -671,6 +732,11 @@ struct QuranReaderView: View {
                     }
                     .accessibilityIdentifier("reader.tool.search")
                 }
+                // D282: the meanings of the Quran in any language, and the tafsirs on the phone.
+                Button { router.quranPath.append(.meanings) } label: {
+                    Label(tr("لغة معاني القرآن"), systemImage: "character.book.closed")
+                }
+                .accessibilityIdentifier("reader.tool.meanings")
                 // D253: the two mushafs, each with its tick. The leaf stays, so the same words stay on the screen.
                 Picker(tr("المصحف"), selection: $mushafKind) {
                     ForEach(WaqarReaderMushaf.allCases, id: \.self) { kind in
@@ -823,9 +889,9 @@ struct QuranReaderView: View {
         }
     }
 
-    /// D234: with a verse's tools, its meaning in the app's language, word for word as QuranEnc publishes it, with its
-    /// footnotes and who translated it, at most `room` high. Never in Arabic. It reads from the left whichever way the
-    /// app does.
+    /// D234: with a verse's tools, its meaning in the chosen language, word for word as QuranEnc publishes it, with its
+    /// footnotes and who translated it, at most `room` high. It reads from its own language's side whichever way
+    /// the app does.
     private func verseMeaning(_ verse: WaqarVerse, _ meaning: WaqarQuranMeanings.Meaning, room: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("المعنى · {} {}", library.surahShortName(verse.surah), WaqarArabic.digits(verse.ayah)))
@@ -860,7 +926,7 @@ struct QuranReaderView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .environment(\.layoutDirection, .leftToRight)
+        .environment(\.layoutDirection, meanings?.isRightToLeft == true ? .rightToLeft : .leftToRight)
         .background(ink[\.card], in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ink[\.edge], lineWidth: 1))
         .shadow(color: Color(hex: 0x4B3620).opacity(0.14), radius: 10, y: 4)

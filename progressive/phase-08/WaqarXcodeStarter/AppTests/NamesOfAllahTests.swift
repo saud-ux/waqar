@@ -28,14 +28,24 @@ final class NamesOfAllahOnDeviceTests: XCTestCase {
     /// The tafsir on a card with the verse is always that verse's own.
     func testTheCardWordsBelongTogether() throws {
         let file = try names()
-        let name = try XCTUnwrap(file.names.first { $0.name == "اللطيف" })
-        let both = WaqarNameCardWords(name: name, verseIndex: 0, choice: .both, tafsirName: file.tafsirName, library: library)
-        XCTAssertEqual(both.place, "سورة الشورى، الآية 19")
-        XCTAssertEqual(both.tafsir, name.verses[0].tafsir)
-        XCTAssertEqual(both.source, "التفسير الميسر")
-        let short = WaqarNameCardWords(name: name, verseIndex: 0, choice: .tafsir, tafsirName: file.tafsirName, library: library)
-        XCTAssertEqual(short.tafsir, name.meaning)
-        XCTAssertEqual(short.source, "التفسير الميسر، الأنعام 103")
+        let name = try XCTUnwrap(file.names.first { $0.verses.count > 1 && $0.explanation != nil && $0.meaning == nil })
+        let entry = name.verses[1], surah = WaqarSurahNames.plain(library.surah(entry.surah)?.nameArabic ?? "")
+        let both = WaqarNameCardWords(name: name, verseIndex: 1, choice: .both, tafsirName: file.tafsirCredit, library: library)
+        XCTAssertEqual(both.place, "سورة \(surah)، الآية \(entry.ayah)")
+        XCTAssertEqual(both.tafsir, entry.tafsir)
+        XCTAssertEqual(both.source, "التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف")
+        let short = WaqarNameCardWords(name: name, verseIndex: 1, choice: .tafsir, tafsirName: file.tafsirCredit, library: library)
+        XCTAssertEqual(short.tafsir, entry.tafsir)
+        XCTAssertEqual(short.source, "التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف، \(surah) \(entry.ayah)")
+        let meaning = WaqarNameCardWords(name: name, verseIndex: 1, choice: .meaning, tafsirName: file.tafsirCredit, library: library)
+        XCTAssertEqual(meaning.tafsir, name.explanation)
+        XCTAssertEqual(meaning.source, "المصدر: " + (name.source ?? ""))
+        XCTAssertNil(meaning.ayah)
+        for sunnah in file.names where sunnah.verses.isEmpty && sunnah.hadith != nil {
+            let hadith = WaqarNameCardWords(name: sunnah, verseIndex: 0, choice: .tafsir, tafsirName: file.tafsirCredit, library: library)
+            XCTAssertEqual(hadith.tafsir, sunnah.hadith)
+            XCTAssertEqual(hadith.source, sunnah.hadithSource)
+        }
         let none = WaqarNameCardWords(name: name, verseIndex: 0, choice: .none, tafsirName: file.tafsirName, library: library)
         XCTAssertEqual(none.length, 0)
     }

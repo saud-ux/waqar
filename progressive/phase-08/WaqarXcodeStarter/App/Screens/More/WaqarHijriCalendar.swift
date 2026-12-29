@@ -115,10 +115,10 @@ struct WaqarHijriCalendar {
     func weekdayName(_ date: Date) -> String { format(date, "EEEE", hijri: false) }
     func gregorianText(_ date: Date) -> String { tr("{} {} م", format(date, "d", hijri: false), format(date, "MMMM y", hijri: false)) }
     /// «نوفمبر 2026» for the leaf's Gregorian box.
-    func gregorianMonthYear(_ day: Day) -> String { format(day.date, "MMMM y", hijri: false) }
+    func gregorianMonthYear(_ day: Day) -> String { format(day.date, "LLLL y", hijri: false) }
     func gregorianMonths(_ month: Month) -> String {
         guard let first = month.days.first?.date, let last = month.days.last?.date else { return "" }
-        let a = format(first, "MMMM", hijri: false), b = format(last, "MMMM", hijri: false)
+        let a = format(first, "LLLL", hijri: false), b = format(last, "LLLL", hijri: false)
         return tr("{} {} م", a == b ? a : "\(a) – \(b)", format(last, "y", hijri: false))
     }
     func fullText(_ day: Day) -> String {

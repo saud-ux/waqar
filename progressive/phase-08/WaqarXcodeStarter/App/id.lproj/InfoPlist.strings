@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_id.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Izin “Selalu” membantu WAQAR menyesuaikan waktu salat saat Anda berpindah ke kota lain.";
+"NSLocationWhenInUseUsageDescription" = "WAQAR memakai lokasi Anda untuk memperbarui waktu salat saat aplikasi dibuka dan digunakan, serta untuk menghitung putaran tawaf dan sai di “Umrah saya”.";
+"NSMotionUsageDescription" = "WAQAR memakai data langkah Anda di “Umrah saya” untuk memastikan putaran tawaf dan sai.";
+"NSPhotoLibraryAddUsageDescription" = "WAQAR menyimpan kartu berbagi ke Foto saat Anda mengetuk “Simpan gambar”.";

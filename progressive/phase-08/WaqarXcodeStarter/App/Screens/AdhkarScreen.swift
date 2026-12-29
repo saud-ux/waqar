@@ -55,6 +55,12 @@ struct AdhkarScreen: View {
     @State private var pendingDhikr: (id: String, section: WaqarAdhkarSection, prayer: WaqarAfterPrayerContext?)?
     /// The dhikr that came in a link: «وصلك هذا الذكر» stays on its page until the user moves on.
     @State private var received: String?
+    /// D282: the published meaning under each dhikr in another language, and the person's switch for it.
+    @ObservedObject private var ownLanguage = WaqarOwnLanguageTexts.shared
+    @ObservedObject private var meaningsShown = WaqarMeanings.shared
+    @AppStorage(WaqarOwnLanguageTexts.showsKey) private var showsMeaning = true
+    /// The whole meaning of a dhikr whose page has no room for all of it.
+    @State private var wholeMeaning: WaqarWholeMeaning?
     /// D272: «التسبيح» is open.
     @State private var showsTasbih = false
     private var catalog: AdhkarCatalog? { WaqarContentCatalogs.sharedAdhkar }
@@ -91,6 +97,7 @@ struct AdhkarScreen: View {
                 sharing = nil
             }
         }
+        .sheet(item: $wholeMeaning) { WaqarWholeMeaningSheet(meaning: $0.meaning) }
         .fullScreenCover(isPresented: $showsTasbih) { WaqarTasbihScreen() }
         .onChange(of: router.dhikrShareRequest) { _, _ in openShare() }
         .onChange(of: router.tasbihRequest, initial: true) { _, asked in
@@ -491,6 +498,10 @@ struct AdhkarScreen: View {
                     Label(section.shownTitle, systemImage: symbol(section)).tag(section)
                 }
             }
+            if ownLanguage.adhkar != nil {
+                Toggle(tr("إظهار المعنى"), isOn: $showsMeaning)
+                    .accessibilityIdentifier("adhkar.showMeaning")
+            }
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: symbol(selected))
@@ -656,18 +667,33 @@ struct AdhkarScreen: View {
     private func page(_ item: AdhkarItem, index: Int, total: Int, height: CGFloat) -> some View {
         let available = max(height - clearance(for: item), 120)
         let chosen = WaqarDhikrTextSize.scale(forLevel: textSizeLevel)
+        let meaning = self.meaning(of: item)
         return Group {
             if WaqarDhikrTextSize.clamped(textSizeLevel) == WaqarDhikrTextSize.fitLevel {
                 // D182, not enlarged: the largest of these sizes at which the WHOLE dhikr fits the page, so
                 // nothing is cut off and nothing needs scrolling; a short dhikr keeps the normal size.
                 // Only a dhikr too long even at the smallest size scrolls (at that size).
+                // D282: with a meaning, both whole while the Arabic stays near its size; else the Arabic as without it,
+                // and the first lines of the meaning, which open the whole of it.
                 ViewThatFits(in: .vertical) {
+                    if meaning != nil {
+                        ForEach(WaqarDhikrTextSize.meaningScales, id: \.self) { scale in
+                            pageContent(item, index: index, meaning: meaning)
+                                .environment(\.waqarDhikrScale, scale)
+                        }
+                    }
                     ForEach(WaqarDhikrTextSize.fitScales, id: \.self) { scale in
-                        pageContent(item, index: index)
+                        pageContent(item, index: index, meaning: meaning, room: .lines)
                             .environment(\.waqarDhikrScale, scale)
                     }
+                    if meaning != nil {
+                        ForEach(WaqarDhikrTextSize.fitScales.suffix(3), id: \.self) { scale in
+                            pageContent(item, index: index, meaning: meaning, room: .button)
+                                .environment(\.waqarDhikrScale, scale)
+                        }
+                    }
                     ScrollView(.vertical, showsIndicators: false) {
-                        pageContent(item, index: index)
+                        pageContent(item, index: index, meaning: meaning)
                             .environment(\.waqarDhikrScale, WaqarDhikrTextSize.minimumScale)
                             .frame(maxWidth: .infinity)
                     }
@@ -677,7 +703,7 @@ struct AdhkarScreen: View {
             } else {
                 // D182 «أ+»: the reader's larger size, the same on every dhikr; a long one scrolls.
                 ScrollView(.vertical, showsIndicators: false) {
-                    pageContent(item, index: index)
+                    pageContent(item, index: index, meaning: meaning)
                         .environment(\.waqarDhikrScale, chosen)
                         .frame(maxWidth: .infinity, minHeight: available)
                 }
@@ -688,7 +714,7 @@ struct AdhkarScreen: View {
         // between the circle and the bar, so neither the page growing for the bar nor the fitting
         // feeds back into the choice. Measured on a hidden copy.
         .background(alignment: .top) {
-            pageContent(item, index: index)
+            pageContent(item, index: index, meaning: meaning)
                 .environment(\.waqarDhikrScale, chosen)
                 .fixedSize(horizontal: false, vertical: true)
                 .hidden()
@@ -707,8 +733,14 @@ struct AdhkarScreen: View {
         .frame(height: height, alignment: .top)
     }
 
+    /// Its published meaning in the app's language (D282); nil in Arabic, when there is none, and when it is switched off.
+    private func meaning(of item: AdhkarItem) -> WaqarDhikrMeanings.Shown? {
+        showsMeaning ? ownLanguage.adhkar?.shown(item.id, quran: meaningsShown.current) : nil
+    }
+
     /// One dhikr's words, notes and controls, drawn at the `waqarDhikrScale` in the environment.
-    private func pageContent(_ item: AdhkarItem, index: Int) -> some View {
+    private func pageContent(_ item: AdhkarItem, index: Int, meaning: WaqarDhikrMeanings.Shown? = nil,
+                             room: WaqarMeaningRoom = .whole) -> some View {
         WaqarDhikrScaled { dhikrScale in
             VStack(spacing: 16 * dhikrScale) {
                 // D230: this dhikr came in a link someone sent.
@@ -781,6 +813,9 @@ struct AdhkarScreen: View {
                         .foregroundStyle(P.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("adhkar.usageNote")
+                }
+                if let meaning {
+                    WaqarDhikrMeaningText(meaning: meaning, room: room) { wholeMeaning = WaqarWholeMeaning(id: item.id, meaning: meaning) }
                 }
                 // No «ثلاث مرات» line: the counter below already shows «من n» (owner, 2026-11-19).
             }
@@ -1119,6 +1154,85 @@ struct AdhkarScreen: View {
         case .ruqyah: return "book.closed.fill"
         case .sickness: return "cross.case.fill"
         }
+    }
+}
+
+/// How much of a dhikr's meaning its page has room for: all of it, its first lines, or only the button that opens it.
+private enum WaqarMeaningRoom { case whole, lines, button }
+
+/// D282: a dhikr's published meaning, small under the Arabic, with the book it is from.
+private struct WaqarDhikrMeaningText: View {
+    let meaning: WaqarDhikrMeanings.Shown
+    let room: WaqarMeaningRoom
+    let onWhole: () -> Void
+
+    var body: some View {
+        VStack(spacing: 4) {
+            if room != .button {
+                Text(verbatim: meaning.text)
+                    .dhikrFont(.footnote, 14)
+                    .lineSpacing(2)
+                    .foregroundStyle(WaqarHorizonPalette.muted)
+                    .lineLimit(room == .lines ? 2 : nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("adhkar.meaning")
+                Text(verbatim: meaning.credit)
+                    .font(.caption2)
+                    .foregroundStyle(WaqarHorizonPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if room != .whole {
+                Button(action: onWhole) {
+                    Text(tr("المعنى كاملًا"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WaqarHorizonPalette.accent)
+                        .frame(minHeight: 30)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("adhkar.meaning.whole")
+            }
+        }
+        .environment(\.layoutDirection, meaning.isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+}
+
+/// The dhikr whose whole meaning is open.
+private struct WaqarWholeMeaning: Identifiable {
+    let id: String
+    let meaning: WaqarDhikrMeanings.Shown
+}
+
+private struct WaqarWholeMeaningSheet: View {
+    let meaning: WaqarDhikrMeanings.Shown
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(tr("المعنى"))
+                    .font(.title3.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                    .environment(\.layoutDirection, .waqar)
+                Text(verbatim: meaning.text)
+                    .font(.body)
+                    .lineSpacing(4)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let link = meaning.link {
+                    Link(destination: link) { Text(verbatim: meaning.credit).font(.footnote).underline() }
+                        .foregroundStyle(WaqarHorizonPalette.accent)
+                } else {
+                    Text(verbatim: meaning.credit).font(.footnote).foregroundStyle(WaqarHorizonPalette.muted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(WaqarHorizonPalette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+            .environment(\.layoutDirection, meaning.isRightToLeft ? .rightToLeft : .leftToRight)
+        }
+        .background(WaqarHorizonPalette.page.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }
 

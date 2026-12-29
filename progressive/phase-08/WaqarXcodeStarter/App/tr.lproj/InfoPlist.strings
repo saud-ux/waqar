@@ -1,0 +1,6 @@
+/* D282: made by tools/build_language_strings.py from waqar_words_tr.json. Do not edit. */
+"CFBundleDisplayName" = "WAQAR";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "“Her Zaman” izni, başka bir şehre gittiğinizde WAQAR'ın namaz vakitlerini ayarlamasına yardımcı olur.";
+"NSLocationWhenInUseUsageDescription" = "WAQAR konumunuzu, uygulamayı açtığınızda ve kullanırken namaz vakitlerini güncellemek ve “Umrem” bölümünde tavaf ve sa'y şavtlarını saymak için kullanır.";
+"NSMotionUsageDescription" = "WAQAR adımlarınızı, “Umrem” bölümünde tavaf ve sa'y şavtlarını doğrulamak için kullanır.";
+"NSPhotoLibraryAddUsageDescription" = "“Resmi kaydet”e dokunduğunuzda WAQAR paylaşım kartını Fotoğraflar'a kaydeder.";

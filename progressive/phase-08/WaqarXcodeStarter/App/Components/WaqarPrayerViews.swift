@@ -53,8 +53,9 @@ enum WaqarDates {
         return tr("{} {} {} {} هـ", weekday, day, month, year)
     }
 
-    /// Clock time in Saudi Arabic with Arabic-Indic digits, e.g. "12:10 م".
+    /// Clock time in Saudi Arabic, e.g. "12:10 م"; in another language with its own word for the half of the day.
     static func time(_ date: Date, timeZone: TimeZone) -> String {
+        guard WaqarWords.isArabic else { return WaqarArabic.time(date, timeZone: timeZone) }
         let formatter = DateFormatter()
         formatter.locale = WaqarArabic.locale
         formatter.timeZone = timeZone

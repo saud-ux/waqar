@@ -24,7 +24,8 @@ enum WaqarLanguageStore {
         guard !language.isBuiltIn else { return WaqarWords.use(language, from: .main) }
         guard let data = try? Data(contentsOf: downloadedFile(language.code)),
               let table = WaqarWords.table(fromFile: data) else { WaqarWords.use(.arabic); return false }
-        WaqarWords.use(language, table: table)
+        // A word it lacks shows in English, as for the languages inside the app (D282).
+        WaqarWords.use(language, table: table, english: WaqarWords.table(of: .english, in: .main) ?? [:])
         return true
     }
 
