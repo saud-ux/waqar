@@ -71,7 +71,7 @@ enum WaqarMushafPrinter {
     /// reader, on the shelf and in the khatma. Needs a UIKit context, as in an image renderer. `colours` are the
     /// reader's for its look (D256); the small pages give none and stay cream paper.
     @MainActor static func draw(_ screen: WaqarMushaf.Screen, size: Double, focus: WaqarVerseKey?, width inside: CGFloat,
-                                library: WaqarQuranLibrary, colours: WaqarReaderInk = .paper, in context: CGContext) {
+                                library: WaqarQuranLibrary, colours: WaqarReaderInk = .paper, tajweedPage: Int? = nil, in context: CGContext) {
         let text = CGFloat(size)
         let ink = colours.ui(\.verse)
         let markGold = colours.ui(\.mark)
@@ -89,6 +89,16 @@ enum WaqarMushafPrinter {
         }
         for middle in screen.basmalas {
             centred(library.basmalaHeading ?? "", width: inside, middle: middle, size: text, room: inside, color: ink, in: context)
+        }
+        if let tajweedPage {
+            WaqarTajweedColours.each(screen, page: library.page(tajweedPage)) { piece, word in
+                if let word {
+                    put(piece.text, word, left: piece.left, middle: piece.middle, size: text, colours: colours, in: context)
+                } else {
+                    put(piece.text, left: piece.left, middle: piece.middle, size: text, color: piece.isMark ? markGold : ink, in: context)
+                }
+            }
+            return
         }
         for piece in screen.pieces {
             put(piece.text, left: piece.left, middle: piece.middle, size: text, color: piece.isMark ? markGold : ink, in: context)
@@ -120,6 +130,62 @@ enum WaqarMushafPrinter {
         context.textMatrix = .identity
         context.textPosition = .zero
         CTLineDraw(line(text, size: size, color: color), context)
+    }
+
+    /// D273: the same word with its tajweed colours. It is shaped once, whole, so the letters join and climb as they always
+    /// do, and each glyph is drawn in its own letter's colour, the ink first: a coloured mark may lie over its neighbour.
+    private static func put(_ text: String, _ word: WaqarTajweedColours.Word, left: CGFloat, middle: CGFloat, size: CGFloat,
+                            colours: WaqarReaderInk, in context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: left, y: middle + 0.267 * size)
+        context.scaleBy(x: 1, y: -1)
+        context.textMatrix = .identity
+        let shaped = glyphs(text, apart: word.apart, size: size)
+        for code in Set(word.letters).sorted(by: { ($0 == WaqarTajweedColours.none ? 0 : 1, $0) < ($1 == WaqarTajweedColours.none ? 0 : 1, $1) }) {
+            context.setFillColor(WaqarTajweedColours.color(code, colours: colours).cgColor)
+            for shape in shaped where word.letters[min(shape.letter, word.letters.count - 1)] == code {
+                var glyph = shape.glyph, place = shape.place
+                CTFontDrawGlyphs(shape.font, &glyph, &place, 1, context)
+            }
+        }
+    }
+
+    struct Shape {
+        let font: CTFont
+        let glyph: CGGlyph
+        let place: CGPoint
+        /// The UTF-16 unit it is drawn for.
+        let letter: Int
+    }
+
+    /// A word's glyphs in their places. `apart` turns the font's ligatures off, for the Name of Allah.
+    static func glyphs(_ text: String, apart: Bool, size: CGFloat) -> [Shape] {
+        var font = (UIFont(name: WaqarQuranLibrary.fontName, size: size) ?? UIFont.systemFont(ofSize: size)) as CTFont
+        if apart {
+            let off = ["liga", "clig", "calt"].map { [kCTFontOpenTypeFeatureTag: $0, kCTFontOpenTypeFeatureValue: 0] as [CFString: Any] }
+            let features = CTFontDescriptorCreateWithAttributes([kCTFontFeatureSettingsAttribute: off] as CFDictionary)
+            font = CTFontCreateCopyWithAttributes(font, size, nil, features)
+        }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.baseWritingDirection = .rightToLeft
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font, .paragraphStyle: paragraph,
+        ]))
+        var shapes: [Shape] = []
+        for run in (CTLineGetGlyphRuns(line) as? [CTRun]) ?? [] {
+            let count = CTRunGetGlyphCount(run)
+            var glyphs = [CGGlyph](repeating: 0, count: count)
+            var places = [CGPoint](repeating: .zero, count: count)
+            var letters = [CFIndex](repeating: 0, count: count)
+            CTRunGetGlyphs(run, CFRange(location: 0, length: 0), &glyphs)
+            CTRunGetPositions(run, CFRange(location: 0, length: 0), &places)
+            CTRunGetStringIndices(run, CFRange(location: 0, length: 0), &letters)
+            let attributes = CTRunGetAttributes(run) as NSDictionary
+            let used = attributes[kCTFontAttributeName as String].map { $0 as! CTFont } ?? font
+            for index in 0..<count { shapes.append(Shape(font: used, glyph: glyphs[index], place: places[index], letter: letters[index])) }
+        }
+        return shapes
     }
 
     /// In the middle of `width`, and smaller when it would be wider than `room`.

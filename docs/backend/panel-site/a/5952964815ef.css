@@ -112,3 +112,20 @@ body.wq #nav [data-page="notes"]{display:none}
   #hm .hr:active .ar{transform:translateX(-4px)}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover){#hm .hm button:hover{transform:translateY(-2px);box-shadow:0 1px 0 var(--rule),0 9px 22px var(--sh)}#hm .hr:hover .ar{transform:translateX(-4px)}}
+
+#hm .tj{margin-top:12px;padding:12px 14px;background:var(--card);border-radius:19px;box-shadow:0 1px 0 var(--rule),0 4px 14px var(--sh)}
+#hm .tj.busy{opacity:.6}
+#hm .tjr{display:flex;align-items:center;gap:13px;min-height:44px}
+#hm .tjr>span{flex:1;min-width:0}#hm .tjr b{display:block;font-size:16px}#hm .tjr small{font-size:14px;opacity:.75}
+#hm .tjd{flex:none;display:grid;grid-template-columns:repeat(2,9px);gap:4px;padding:9px;border-radius:50%;background:var(--soft)}
+#hm .tjd u{width:9px;height:9px;border-radius:50%;background:#D7262C}#hm .tjd u:nth-child(2){background:#14964A}#hm .tjd u:nth-child(3){background:#1B9AD8}#hm .tjd u:nth-child(4){background:#EB7A12}
+#hm .tjs{flex:none;position:relative;width:60px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+#hm .tjs:before{content:"";position:absolute;inset:6px 2px;border-radius:99px;background:color-mix(in srgb,var(--ink) 26%,var(--card));transition:background-color .2s}
+#hm .tjs s{position:absolute;top:9px;inset-inline-start:5px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:inset-inline-start .2s}
+#hm .tjs[aria-checked=true]:before{background:#2F8F5B}#hm .tjs[aria-checked=true] s{inset-inline-start:29px}
+#hm .tjs:disabled{cursor:default;opacity:.55}
+#hm .tjq{margin-top:10px;padding-top:11px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:9px}
+#hm .tjq p{flex:1 0 100%;margin:0;font-size:15px;line-height:1.7}
+#hm .tjq button,#hm .tja{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#hm .tjq .y{background:#2F6B4A;color:#fff}
+#hm .tjn{margin:9px 2px 2px;font-size:14.5px;line-height:1.7}

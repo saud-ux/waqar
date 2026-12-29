@@ -77,8 +77,6 @@ struct QuranReaderView: View {
     /// D261: the 1421 page fonts on the phone, and «تنزيل المصحف كاملًا».
     @ObservedObject private var fonts = WaqarPageFonts.shared
     @AppStorage(WaqarTajweed.storageKey) private var tajweedChosen = false
-    /// The ring round the button the first time, 0 to 1.
-    @State private var tajweedProgress: Double?
     @State private var tajweedToast: String?
     /// Each toast hides only itself: a quick second tap keeps the new one up for its own moment.
     @State private var tajweedToasts = 0
@@ -177,8 +175,8 @@ struct QuranReaderView: View {
     private func mushaf(size: CGSize) -> some View {
         let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
                                         scale: mushafKind.scale(fontScale: fontScale, systemScale: Self.systemScale(typeSize)))
-        // D261: the 1421 print, drawn for each page whose font is here.
-        let print = mushafKind == .madinah ? WaqarMadinahPrint.of(width: size.width, height: size.height) : nil
+        // D261: the 1421 print, drawn for each page whose font is here; never with the tajweed colours (D273).
+        let print = mushafKind == .madinah && !tajweedShows ? WaqarMadinahPrint.of(width: size.width, height: size.height) : nil
         let next = pages.beside(leaf, forward: true)
         let previous = pages.beside(leaf, forward: false)
         return ZStack {
@@ -218,18 +216,10 @@ struct QuranReaderView: View {
     private func leafView(_ shown: WaqarLeaf, pages: WaqarMushafPages, print: WaqarMadinahPrint?) -> some View {
         let isCurrent = shown == leaf
         return ZStack(alignment: .top) {
-            WaqarMushafPageView(pages: pages, print: print, leaf: shown, focus: isCurrent ? focus : nil,
+            WaqarMushafPageView(pages: pages, print: print, leaf: shown, focus: isCurrent ? focus : nil, tajweed: tajweedShows,
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
-        }
-        // HOOK: the tajweed colours go over the page here; nothing is drawn yet.
-        .overlay {
-            if tajweedShows {
-                WaqarTajweedLayer(leaf: shown)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
         }
         .frame(width: pages.width, height: pages.height)
         .onAppear {
@@ -559,7 +549,7 @@ struct QuranReaderView: View {
             .accessibilityLabel(isMarked ? tr("إزالة العلامة المرجعية من هذه الصفحة") : tr("إضافة علامة مرجعية لهذه الصفحة"))
             .accessibilityIdentifier("reader.bookmarkPage")
             if tajweedOffered {
-                WaqarTajweedButton(isOn: tajweedShows, progress: tajweedProgress) { toggleTajweed() }
+                WaqarTajweedButton(isOn: tajweedShows) { toggleTajweed() }
                     .accessibilityIdentifier("reader.tajweed")
             }
         }
@@ -573,31 +563,11 @@ struct QuranReaderView: View {
                                    startPoint: .top, endPoint: .bottom))
     }
 
-    /// One tap on, one tap off; the first time on, the ring fills while the colours are made ready.
+    /// One tap on, one tap off.
     private func toggleTajweed() {
         touchedControls = true
-        guard tajweedProgress == nil else { return }
-        if tajweedChosen {
-            tajweedChosen = false
-            showTajweedToast(tr("عاد المصحف العادي"))
-            return
-        }
-        let colours = WaqarTajweed.colours
-        guard !colours.isReady else {
-            tajweedChosen = true
-            showTajweedToast(tr("ألوان التجويد مفعّلة"))
-            return
-        }
-        tajweedProgress = 0
-        Task { @MainActor in
-            let ready = await colours.prepare { part in
-                withAnimation(reduceMotion ? nil : .linear(duration: 0.11)) { tajweedProgress = part }
-            }
-            tajweedProgress = nil
-            guard ready else { return }
-            tajweedChosen = true
-            showTajweedToast(tr("ألوان التجويد مفعّلة"))
-        }
+        tajweedChosen.toggle()
+        showTajweedToast(tajweedChosen ? tr("ألوان التجويد مفعّلة") : tr("عاد المصحف العادي"))
     }
 
     private func showTajweedToast(_ text: String) {

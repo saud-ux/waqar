@@ -139,7 +139,7 @@
   function draw() {
     if (q) return results();
     body.replaceChildren(); body.className = 'hb';
-    var app = el('button', 'ngo'), tw = el('span', 'two'), nm = el('span'); app.type = 'button'; tw.append(el('i'), el('i')); nm.append(el('b', '', 'التطبيق الحين'), el('small', '', 'وش عند الناس، ووش الجاي، بالآيفون والأندرويد')); app.append(tw, nm); app.insertAdjacentHTML('beforeend', ARROW); app.onclick = function () { T.set('v'); }; body.append(app);
+    var app = el('button', 'ngo'), tw = el('span', 'two'), nm = el('span'); app.type = 'button'; tw.append(el('i'), el('i')); nm.append(el('b', '', 'التطبيق الحين'), el('small', '', 'وش عند الناس، ووش الجاي، بالآيفون والأندرويد')); app.append(tw, nm); app.insertAdjacentHTML('beforeend', ARROW); app.onclick = function () { T.set('v'); }; body.append(app, tajweed());
     var most = el('div', 'hm');
     MOST.forEach(function (m) { var b = el('button'), t = el('span'); b.type = 'button'; t.append(el('b', '', m[1]), el('small', '', m[2])); b.append(icon(m[0]), t); b.onclick = function () { open(m[0]); }; most.append(b); });
     var g = el('section', 'hg wide'); g.append(el('h2', '', 'الأكثر استخدامًا'), most); body.append(g);
@@ -153,6 +153,37 @@
     var d = el('details', 'hl'); d.append(el('summary', '', 'أشياء ما تتغير من اللوحة مباشرة'));
     var c = el('div', 'hc'); LATER.forEach(function (id) { var s = sec(id); c.append(row(s.n, waqarWhy(id), function () { open(id); }, icon(id))); }); d.append(c); body.append(d);
   }
+  /* D273: the tajweed colours, shown or hidden for everyone from here at once (its own row `tajweed_button`). Showing asks first. */
+  var tj = { on: null, busy: false, asks: false, says: '' }, tjBox = el('section', 'tj'), tjRead = false;
+  function tajweed() { if (!tjRead) { tjRead = true; tjDraw(); tjLoad(); } return tjBox; }
+  function tjPanel() {
+    if (window.WaqarPanel) return Promise.resolve(window.WaqarPanel);
+    return new Promise(function (ok, no) { var x = document.createElement('script'); x.src = '/assistant/panel.js'; x.onload = function () { ok(window.WaqarPanel); }; x.onerror = function () { x.remove(); no(new Error('تعذّر الاتصال. حاول مرة أخرى')); }; document.head.append(x); });
+  }
+  function tjLoad() {
+    return tjPanel().then(function (W) { return W.rows(); }).then(function (all) { tj.on = all.tajweed_button === true; tj.says = ''; }).catch(function (e) { tj.says = e.message; }).then(tjDraw);
+  }
+  function tjSet(on) {
+    tj.asks = false; tj.busy = true; tj.says = ''; tjDraw();
+    var W, was;
+    tjPanel().then(function (x) { W = x; return W.rows(); }).then(function (all) { was = all.tajweed_button; return W.publish({ tajweed_button: on }, { tajweed_button: was }); })
+      .then(function (all) { tj.on = all.tajweed_button === true; tj.says = tj.on ? 'ظهر الزر. يصل إلى المستخدم عندما يفتح التطبيق' : 'اختفى الزر. يصل إلى المستخدم عندما يفتح التطبيق'; })
+      .catch(function (e) { tj.says = e.code === 'signin' ? 'سجّل دخولك من «الملاحظات» أولًا، ثم ارجع إلى هنا' : e.message; })
+      .then(function () { tj.busy = false; tjDraw(); });
+  }
+  function tjDraw() {
+    var d = el('div', 'tjr'), dots = el('i', 'tjd'), t = el('span'), b = el('button', 'tjs'); for (var i = 0; i < 4; i++) dots.append(el('u'));
+    t.append(el('b', '', 'ألوان التجويد'), el('small', '', tj.on === null ? (tj.says ? 'لم تُقرأ الحالة' : 'جارٍ القراءة…') : tj.on ? 'ظاهرة للجميع في المصحف' : 'مخفية عن الجميع'));
+    b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!tj.on)); b.setAttribute('aria-label', 'ألوان التجويد'); b.disabled = tj.busy || tj.on === null; b.append(el('s'));
+    b.onclick = function () { if (tj.on) tjSet(false); else { tj.asks = !tj.asks; tjDraw(); } };
+    d.append(dots, t, b); tjBox.replaceChildren(d); tjBox.classList.toggle('busy', tj.busy);
+    if (tj.asks) {
+      var q = el('div', 'tjq'), yes = el('button', 'y', 'أظهرها للجميع'), no = el('button', '', 'إلغاء'); yes.type = no.type = 'button';
+      yes.onclick = function () { tjSet(true); }; no.onclick = function () { tj.asks = false; tjDraw(); };
+      q.append(el('p', '', 'سيظهر زر التجويد في المصحف لكل من عنده النسخة التي فيها الألوان. تأكد أولًا أن الشيخ اعتمدها.'), yes, no); tjBox.append(q);
+    }
+    if (tj.says) { var n = el('p', 'tjn', tj.says); n.setAttribute('role', 'status'); tjBox.append(n); if (tj.on === null) { var a = el('button', 'tja', 'حاول مرة أخرى'); a.type = 'button'; a.onclick = function () { tj.says = ''; tjDraw(); tjLoad(); }; tjBox.append(a); } }
+  }
   function waqarWhy(id) { return id === 'store' ? 'يحتاج مراجعة من أبل وقوقل' : id === 'look' || id === 'fine' ? 'اطلبها من «المساعد» وتوصل' : 'يحتاج نسخة جديدة في المتجر'; }
 
   function results() {
@@ -160,6 +191,7 @@
     var n = norm(q), seen = {}, rows = [];
     var hit = SEC.filter(function (s) { return s.id !== 'notes' && s.id !== 'wish' && norm(s.n + ' ' + (s.kw || '')).indexOf(n) >= 0; });
     find(q).concat(hit).forEach(function (s) { if (seen[s.id] || s.id === 'notes' || s.id === 'wish') return; seen[s.id] = 1; rows.push(row(s.n, LATER.indexOf(s.id) >= 0 ? waqarWhy(s.id) : about(s), function () { open(s.id); }, icon(s.id))); });
+    if (norm('الوان التجويد زر التجويد المصحف').indexOf(n) >= 0) body.append(tajweed());
     if (norm('اسماء الله الحسنى اسم اليوم').indexOf(n) >= 0) rows.push(row('أسماء الله الحسنى', 'الأسماء وصورها وآياتها', function () { T.set('s'); }));
     if (rows.length) body.append(group('التعديلات', rows.slice(0, 6)));
     var pages = Object.keys(PN).filter(function (p) { return p !== 'notes' && p !== 'wish' && norm(PN[p]).indexOf(n) >= 0; }).slice(0, 5);

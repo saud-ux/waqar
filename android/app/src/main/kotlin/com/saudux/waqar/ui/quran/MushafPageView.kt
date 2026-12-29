@@ -2,6 +2,9 @@ package com.saudux.waqar.ui.quran
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.graphics.text.TextRunShaper
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.saudux.waqar.core.MushafFont
+import com.saudux.waqar.core.MushafPiece
 import com.saudux.waqar.core.MushafScreen
 import com.saudux.waqar.core.MushafSheet
 import com.saudux.waqar.core.PrintedLayout
@@ -60,7 +64,74 @@ class MushafInk(face: Typeface) {
         scope.drawContext.canvas.nativeCanvas.drawText(text, left, middle + RISE * size, paint)
     }
 
-    private companion object { const val RISE = 0.267f }
+    /**
+     * D273: the same word with its tajweed colours. It is shaped once, whole, so the letters join and climb as they always do,
+     * and each glyph is drawn in its own colour. Before Android 12 a letter cannot be drawn alone: the word is drawn in ink
+     * and each coloured stretch again over it.
+     */
+    internal fun draw(scope: DrawScope, text: String, left: Float, middle: Float, size: Float, ink: Color, word: Tajweed.Word, color: (Char) -> Color) {
+        paint.textSize = size
+        paint.fontFeatureSettings = if (word.apart) APART else null
+        val canvas = scope.drawContext.canvas.nativeCanvas
+        val y = middle + RISE * size
+        if (Build.VERSION.SDK_INT < 31 || !glyphs(canvas, text, left, y, ink, word, color)) {
+            paint.color = ink.toArgb()
+            canvas.drawText(text, left, y, paint)
+            val wide = paint.measureText(text)
+            fun edge(offset: Int) = left + wide - paint.getRunAdvance(text, 0, text.length, 0, text.length, true, offset)
+            var from = 0
+            while (from < text.length) {
+                var to = from + 1
+                while (to < text.length && word.letters[to] == word.letters[from]) to++
+                if (word.letters[from] != NONE) {
+                    // A mark alone has no width of its own: it is coloured with its letter.
+                    val right = edge(from)
+                    val end = (to..text.length).firstOrNull { edge(it) < right - 0.5f } ?: text.length
+                    canvas.save()
+                    canvas.clipRect(edge(end), y - 2 * size, right, y + 2 * size)
+                    paint.color = color(word.letters[from]).toArgb()
+                    canvas.drawText(text, left, y, paint)
+                    canvas.restore()
+                }
+                from = to
+            }
+        }
+        paint.fontFeatureSettings = null
+    }
+
+    /** False when the phone's shaper gives other glyphs than the ones the colours were laid on. */
+    @RequiresApi(31)
+    private fun glyphs(canvas: android.graphics.Canvas, text: String, left: Float, y: Float, ink: Color, word: Tajweed.Word, color: (Char) -> Color): Boolean {
+        val shaped = shape(text)
+        val count = shaped.glyphCount()
+        if (count != word.glyphs.length) return false
+        val ids = IntArray(count) { shaped.getGlyphId(it) }
+        val places = FloatArray(2 * count) { if (it % 2 == 0) left + shaped.getGlyphX(it / 2) else y + shaped.getGlyphY(it / 2) }
+        // The ink first: a coloured mark may lie over its neighbour's letter.
+        for (code in word.glyphs.toSet().sortedBy { it != NONE }) {
+            paint.color = (if (code == NONE) ink else color(code)).toArgb()
+            for (index in 0 until count) if (word.glyphs[index] == code) canvas.drawGlyphs(ids, index, places, 2 * index, 1, shaped.getFont(index), paint)
+        }
+        return true
+    }
+
+    @RequiresApi(31)
+    private fun shape(text: String) = TextRunShaper.shapeTextRun(text, 0, text.length, 0, text.length, 0f, 0f, true, paint)
+
+    /** For the tests: how many glyphs the phone's shaper gives. */
+    @RequiresApi(31)
+    internal fun glyphCount(text: String, apart: Boolean): Int {
+        paint.textSize = 100f
+        paint.fontFeatureSettings = if (apart) APART else null
+        return shape(text).glyphCount().also { paint.fontFeatureSettings = null }
+    }
+
+    private companion object {
+        const val RISE = 0.267f
+        const val NONE = '.'
+        /** The Name of Allah is one glyph in the font; apart, only its silent «ٱل» takes the colour. */
+        const val APART = "'liga' 0, 'clig' 0, 'calt' 0"
+    }
 }
 
 /**
@@ -154,7 +225,7 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
  */
 @Composable
 fun MushafPageView(
-    pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, colours: ReaderInk = ReaderInk.Paper,
+    pages: MushafPages, leaf: Leaf, focus: VerseKey?, modifier: Modifier = Modifier, colours: ReaderInk = ReaderInk.Paper, tajweed: Boolean = false,
     onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit,
 ) {
     // Read here so that a font that arrives lays the page out again (D261).
@@ -173,7 +244,7 @@ fun MushafPageView(
         },
     ) {
         // A font that arrives draws the page again (D261).
-        Canvas(Modifier.fillMaxSize()) { pages.print?.fonts?.revision; drawMushaf(pages, leaf, focus, size.width, colours) }
+        Canvas(Modifier.fillMaxSize()) { pages.print?.fonts?.revision; drawMushaf(pages, leaf, focus, size.width, colours, tajweed) }
         Spoken(quran, leaf.page, screen)
     }
 }
@@ -182,7 +253,7 @@ fun MushafPageView(
  * One screenful of a page, [full] wide with its margins: the same marks in the reader, on the shelf and in the khatma.
  * Only the reader gives [colours] (D256); the small pages stay on cream paper.
  */
-internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKey?, full: Float, colours: ReaderInk = ReaderInk.Paper) {
+internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKey?, full: Float, colours: ReaderInk = ReaderInk.Paper, tajweed: Boolean = false) {
     val sheet = pages.sheet(leaf.page)
     val screen = pages.screen(leaf)
     val quran = pages.quran
@@ -199,7 +270,25 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
         for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), hafs, width, colours.ink)
         // The print's ayah marks are in its one-colour glyphs, so they take the verses' ink.
         if (print != null) for (piece in screen.pieces) print.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, colours.ink)
+        else if (tajweed) coloured(pages, leaf.page, screen) { piece, word ->
+            val (left, middle) = piece.left.dp.toPx() to piece.middle.dp.toPx()
+            if (word == null) pages.ink.draw(this, piece.text, left, middle, text, if (piece.isMark) colours.mark else colours.ink)
+            else pages.ink.draw(this, piece.text, left, middle, text, colours.ink, word) { Tajweed.color(it, colours) }
+        }
         else for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
+    }
+}
+
+/** D273: each piece of the screen with its tajweed colours, or null when it has none. */
+internal inline fun coloured(pages: MushafPages, page: Int, screen: MushafScreen, draw: (MushafPiece, Tajweed.Word?) -> Unit) {
+    val verses = pages.quran.page(page)
+    var key: VerseKey? = null
+    var first = 0
+    var words = emptyMap<Int, Tajweed.Word>()
+    var index = screen.start
+    for (piece in screen.pieces) {
+        if (piece.key != key) { key = piece.key; first = MushafSheet.startOf(piece.key, verses); words = Tajweed.words(piece.key) }
+        if (piece.isMark) draw(piece, null) else draw(piece, words[index++ - first]?.takeIf { it.letters.length == piece.text.length })
     }
 }
 

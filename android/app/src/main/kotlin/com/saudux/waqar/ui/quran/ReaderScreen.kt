@@ -120,9 +120,11 @@ import com.saudux.waqar.ui.more.motionAllowed
 import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val deep = ownHex(0x1F4A35)
 private val cream = ownHex(0xFFF8EA)
@@ -185,8 +187,14 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     val mushaf = ReaderMushaf.of(app.prefs.readerMushaf.value)
     val scale = mushaf.scale(fontScale, phoneScale)
     val ink = remember { MushafInk(WaqarFonts.mushafFace()) }
-    // D261: «مصحف المدينة» is the 1421H print wherever a page has its font; the other mushaf never uses it.
-    val print = remember(mushaf) { app.library.printed?.takeIf { mushaf == ReaderMushaf.MADINAH }?.let { PrintedSource(it, app.mushafFonts) } }
+    /** File 104 ٣: the button shows only while the panel's `tajweed_button` is true; the colours draw only then. */
+    val tajweedOffered = Tajweed.isOffered(RemoteConfig.config)
+    var hasTajweed by remember { mutableStateOf(false) }
+    LaunchedEffect(tajweedOffered) { if (tajweedOffered) { withContext(Dispatchers.IO) { Tajweed.load(app) }; hasTajweed = true } }
+    val tajweedShows = tajweedOffered && hasTajweed && app.prefs.readerTajweed.value
+    // D261: «مصحف المدينة» is the 1421H print wherever a page has its font; the other mushaf never uses it, nor do the
+    // tajweed colours (D273): the print has one glyph for a whole word.
+    val print = remember(mushaf, tajweedShows) { app.library.printed?.takeIf { mushaf == ReaderMushaf.MADINAH && !tajweedShows }?.let { PrintedSource(it, app.mushafFonts) } }
     // A leaf is a page and a word on it, so the same words stay in view when the size or the mushaf changes.
     val pages = remember(width, height, scale, print) { MushafPages(quran, ink, width, height, scale, print) }
     val page = state.at.page
@@ -206,11 +214,6 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     var asksKhatma by remember { mutableStateOf(false) }
     /** D234: read as the mushaf opens, so the first verse touched already has its meaning. */
     val meanings = rememberMeanings()
-    /** File 104 ٣: the button shows only while the panel's `tajweed_button` is true; the colours draw only then. */
-    val tajweedOffered = Tajweed.isOffered(RemoteConfig.config)
-    val tajweedShows = tajweedOffered && app.prefs.readerTajweed.value
-    /** The ring round the button the first time, 0 to 1. */
-    var tajweedProgress by remember { mutableStateOf<Float?>(null) }
     var tajweedToast by remember { mutableStateOf("") }
     /** Each toast counts, so a quick second tap keeps the new one up for its own moment. */
     var tajweedToasts by remember { mutableIntStateOf(0) }
@@ -288,25 +291,18 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     }
 
     fun showTajweedToast(text: String) { tajweedToast = text; tajweedToasts++ }
-    /** One tap on, one tap off; the first time on, the ring fills while the colours are made ready. */
+    /** One tap on, one tap off. */
     fun toggleTajweed() {
-        if (tajweedProgress != null) return
         val chosen = app.prefs.readerTajweed
-        if (chosen.value) { chosen.value = false; showTajweedToast(tr("عاد المصحف العادي")); return }
-        val colours = Tajweed.colours
-        if (colours.isReady(app)) { chosen.value = true; showTajweedToast(tr("ألوان التجويد مفعّلة")); return }
-        tajweedProgress = 0f
-        scope.launch {
-            val ready = try { colours.prepare(app) { tajweedProgress = it } } finally { tajweedProgress = null }
-            if (ready) { chosen.value = true; showTajweedToast(tr("ألوان التجويد مفعّلة")) }
-        }
+        chosen.value = !chosen.value
+        showTajweedToast(if (chosen.value) tr("ألوان التجويد مفعّلة") else tr("عاد المصحف العادي"))
     }
 
     LaunchedEffect(Unit) {
         save(verses.firstOrNull { it.key == state.focus } ?: quran.verse(pages.screen(state.at).firstVerse)!!)
         // Seen once when the mushaf opens, then the page is alone.
         delay((PanelNumbers.of(PanelNumbers.Number.CONTROLS_SECONDS) * 1000).toLong())
-        if (!showsScrubber && !showsMenu && tajweedProgress == null) hideControls()
+        if (!showsScrubber && !showsMenu) hideControls()
     }
     LaunchedEffect(tajweedToasts) {
         if (tajweedToasts == 0) return@LaunchedEffect
@@ -341,9 +337,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                 Modifier.fillMaxSize().graphicsLayer { translationX = (turn?.placeOf(leaf) ?: 0f) * size.width }
                     .then(if (isCurrent) Modifier else Modifier.clearAndSetSemantics {}),
             ) {
-                MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, colours = ReaderInk.current, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
-                // HOOK: the tajweed colours go over the page here; nothing is drawn yet.
-                if (tajweedShows) TajweedLayer(leaf)
+                MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, colours = ReaderInk.current, tajweed = tajweedShows, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
                 PageHead(quran, leaf.page, fetchesFont && isCurrent, Modifier.then(if (areControlsShown) Modifier.clearAndSetSemantics {} else Modifier.clickable(
                     remember { MutableInteractionSource() }, indication = null, onClickLabel = tr("يُظهر الأدوات")) { tap(null, Offset.Zero) }))
             }
@@ -358,7 +352,7 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
             AnimatedVisibility(areControlsShown, enter = slideInVertically(tween(220)) { -it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { -it } + fadeOut(tween(220))) {
                 Bar(quran, page, verses, opened.isTabHome, session.isBookmarked(verses.first().key),
                     onTitle = { showsScrubber = !showsScrubber }, onBookmark = { bookmark(verses.first()) },
-                    tajweed = if (tajweedOffered) tajweedShows else null, tajweedProgress = tajweedProgress, onTajweed = { toggleTajweed() })
+                    tajweed = if (tajweedOffered) tajweedShows else null, onTajweed = { toggleTajweed() })
             }
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = (MushafPages.BAND + 4).dp), horizontalAlignment = Alignment.End) {
@@ -413,7 +407,7 @@ internal fun FittedText(text: String, style: TextStyle, color: Color, modifier: 
 private fun Bar(
     quran: QuranStore, page: Int, verses: List<Verse>, isTabHome: Boolean, isBookmarked: Boolean, onTitle: () -> Unit, onBookmark: () -> Unit,
     /** File 104 ٣: null hides the tajweed button; else whether the colours are on. */
-    tajweed: Boolean?, tajweedProgress: Float?, onTajweed: () -> Unit,
+    tajweed: Boolean?, onTajweed: () -> Unit,
 ) {
     val router = LocalRouter.current
     val names = quran.namesOn(verses)
@@ -438,7 +432,7 @@ private fun Bar(
             Icon(if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
                 if (isBookmarked) tr("إزالة العلامة المرجعية من هذه الصفحة") else tr("إضافة علامة مرجعية لهذه الصفحة"), tint = forest)
         }
-        if (tajweed != null) TajweedButton(tajweed, tajweedProgress, onTajweed)
+        if (tajweed != null) TajweedButton(tajweed, onTajweed)
     }
 }
 

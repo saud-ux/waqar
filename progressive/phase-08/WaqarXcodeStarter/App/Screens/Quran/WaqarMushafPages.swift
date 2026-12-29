@@ -93,14 +93,15 @@ final class WaqarMushafPages {
 
     /// The name a drawn leaf is kept under. The look is part of it (D256): a page drawn in one look is never shown
     /// in another.
-    static func imageKey(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk) -> String {
-        "\(leaf.page)-\(leaf.start)-\(focus?.anchorID ?? "")-\(displayScale)-\(colours.look.rawValue)"
+    static func imageKey(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk, tajweed: Bool = false) -> String {
+        "\(leaf.page)-\(leaf.start)-\(focus?.anchorID ?? "")-\(displayScale)-\(colours.look.rawValue)\(tajweed ? "-tajweed" : "")"
     }
 
     /// The leaf as the look's page with its words (D256), as large as the screen. The text is the official one,
     /// word by word.
-    func image(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk = .paper) -> UIImage {
-        let key = Self.imageKey(leaf, focus: focus, displayScale: displayScale, colours: colours) as NSString
+    func image(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk = .paper,
+               tajweed: Bool = false) -> UIImage {
+        let key = Self.imageKey(leaf, focus: focus, displayScale: displayScale, colours: colours, tajweed: tajweed) as NSString
         if let image = images.object(forKey: key) { return image }
         guard width >= 1, height >= 1 else { return UIImage() }
         let format = UIGraphicsImageRendererFormat()
@@ -116,7 +117,7 @@ final class WaqarMushafPages {
             guard let shown else { return }
             canvas.cgContext.translateBy(x: Self.margin, y: Self.band)
             WaqarMushafPrinter.draw(shown, size: size, focus: focus, width: inside, library: library,
-                                    colours: colours, in: canvas.cgContext)
+                                    colours: colours, tajweedPage: tajweed ? leaf.page : nil, in: canvas.cgContext)
         }
         if library.isAvailable { images.setObject(image, forKey: key) }
         return image

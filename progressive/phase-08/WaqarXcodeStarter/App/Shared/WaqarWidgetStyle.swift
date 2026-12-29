@@ -61,7 +61,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
 
     init() {}
 
-    private enum Key: String, CodingKey { case drawing = "base", bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
+    private enum Key: String, CodingKey { case drawing, bg, op, solid, radius, bw, border, acc, txt, font, size, dig, h24, cd, mk, mks, cg, parts, tsh }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)

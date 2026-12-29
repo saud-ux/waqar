@@ -81,7 +81,7 @@
       // The panel's own pictures look this one up by name; it follows «ويدجت من عندك».
       f.items.push({ t: 'ويدجت «من وقار»', s: 'يتغير من قسم «ويدجت من عندك»', on: 1, lk: 1, id: 'ويدجت من عندك' });
       // D248, file 104 ٣: its own row `tajweed_button`, off unless switched on (no fk, so «features» skips it).
-      f.items.push({ t: 'زر التجويد في المصحف', s: 'مخفي لين تشغّله. ألوان التجويد نفسها ما انضافت بعد', on: 0, tj: 1, id: 'زر التجويد' });
+      f.items.push({ t: 'زر التجويد في المصحف', s: 'مخفي حتى تشغّله، وتشغيله أيضًا من «البداية»', on: 0, tj: 1, id: 'زر التجويد' });
       both(function (S) { S.flag = { items: clone(f.items) }; });
     } });
 

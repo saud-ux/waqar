@@ -36,9 +36,9 @@ More), "recitations" (the listening side of the Quran tab; the mushaf stays). Th
 
 ### tajweed_button (file 104 ٣)
 A row of its own, `true` or `false`; unlike `features`, missing (or anything but a JSON `true`) = hidden. `true`
-shows the small coloured-dots button beside the bookmark in the mushaf's top bar. The tajweed colours are not in the
-app yet (source not chosen), so for now the button only turns its own state on and off with its toasts; the page is
-unchanged. iPhone `WaqarTajweed.isOffered`, Android `Tajweed.isOffered`.
+shows the small coloured-dots button beside the bookmark in the mushaf's top bar. The colours are in the
+apps from D273 (the King Fahd Complex's «QPC Hafs Tajweed»); before it the button only turned its own state on and off.
+The panel has it on «البداية» («ألوان التجويد»), published at once. iPhone `WaqarTajweed.isOffered`, Android `Tajweed.isOffered`.
 
 ### more_rows
 `[{"id","title"?,"subtitle"?,"hidden"?}]` in order. Ids: "prayer_times", "location", "notifications",

@@ -18,6 +18,8 @@ struct WaqarMushafPageView: View {
     var print: WaqarMadinahPrint? = nil
     let leaf: WaqarLeaf
     let focus: WaqarVerseKey?
+    /// D273: the letters in their tajweed colours.
+    var tajweed = false
     let onTap: (WaqarVerseKey?, CGPoint) -> Void
     let onLongPress: (WaqarVerseKey, CGPoint) -> Void
 
@@ -28,7 +30,7 @@ struct WaqarMushafPageView: View {
         let drawn: UIImage? = printed == nil ? nil
             : print?.image(leaf.page, focus: focus, displayScale: displayScale, colours: ink, library: library)
         ZStack(alignment: .topLeading) {
-            Image(uiImage: drawn ?? pages.image(leaf, focus: focus, displayScale: displayScale, colours: ink))
+            Image(uiImage: drawn ?? pages.image(leaf, focus: focus, displayScale: displayScale, colours: ink, tajweed: tajweed))
                 .resizable()
                 .frame(width: pages.width, height: pages.height)
                 .accessibilityHidden(true)

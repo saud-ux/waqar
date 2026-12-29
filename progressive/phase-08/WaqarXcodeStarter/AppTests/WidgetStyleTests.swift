@@ -554,7 +554,7 @@ final class WidgetStyleTests: XCTestCase {
             XCTAssertEqual(WaqarWidgetStyles.record(for: times.storeKey, in: defaults), record)
             XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), record)
         }
-        let odd = #"{"times":{"style":{"base":"waqar","bg":"glass","size":118},"content":{}},"list":{"style":{"bg":"waqar"},"content":{}}}"#
+        let odd = #"{"times":{"style":{"drawing":"waqar","bg":"glass","size":118},"content":{}},"list":{"style":{"bg":"waqar"},"content":{}}}"#
         let read = WaqarWidgetStyles.decode(Data(odd.utf8))
         XCTAssertEqual(read["times"]?.style.bg, .waqar)
         XCTAssertEqual(read["times"]?.style.size, 104)

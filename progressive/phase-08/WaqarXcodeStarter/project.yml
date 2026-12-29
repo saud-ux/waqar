@@ -254,6 +254,10 @@ targets:
     - path: App/Screens/Quran/WaqarMushafPages.swift
     # D256: the reader's colours for each look (the printer and the pages above draw with them).
     - path: App/Screens/Quran/WaqarReaderInk.swift
+    # D273: the tajweed colours and their file.
+    - path: App/Screens/Quran/WaqarTajweedColours.swift
+    - path: App/Resources/Quran/waqar_tajweed.txt
+      buildPhase: resources
     # D253: the reader's two mushafs, the size each is laid out at and the first choice (Foundation only).
     - path: App/Screens/Quran/WaqarReaderMushaf.swift
     # D261: «مصحف المدينة» as the 1421H print: its lines and words, their layout, the page fonts (fetched, checked
