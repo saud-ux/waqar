@@ -15,7 +15,7 @@ def ph(m,name,bg,tail):
     for k in'nhv':
         b=bg[k]
         if not b.startswith('linear'):
-            f,pos,a1,a2=b.split('|'); b=f'linear-gradient({VL[m]}{a1},{VL[m]}{a2}),url({f}) {pos}/cover'
+            f,pos,a1,a2=b.split('|'); b=f'linear-gradient({VL[m]}{a1},{VL[m]}{a2}),url({f}) {pos if "/" in pos else pos+"/cover"}'
         x+=home('z',k).replace('style="','',1).replace('<div class="k z',f'<div style="background:{b}" class="k z',1)
     return f'<div><h3>{name}</h3><div class="ph {m}"><h2>يومك</h2><div class=two><div><span class=sun><svg width=20 height=20 viewBox="0 0 20 20" stroke=#fff stroke-width=1.700 stroke-linecap=round fill=#fff><circle cx=10 cy=10 r=3.200 /><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.400 1.400M14.300 14.300l1.400 1.400M4.300 15.700l1.400-1.400M14.300 5.700l1.400-1.400"/></svg></span><p>أذكار الصباح<small>0 من 25</small></p></div><div><span class=ring>0%</span><p>الختمة<small>0 من 604</small></p></div></div><h2>زاد اليوم</h2>{x}</div></div>'
 A={'L':{'n':'waqar_name_06.webp|center 48%|4d|73','h':'20-wall-shadow.jpg|center 27%|66|66','v':'waqar_name_48.webp|center 40%|80|99'},
