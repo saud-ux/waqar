@@ -2,10 +2,35 @@
  "_": "What the page «التطبيق الحين» says. The App Store's version, date and pictures are read from Apple when it opens. Edit this file when a build is uploaded or a version is released: `built` 1 = in the last TestFlight build, 0 = written and not in any iPhone build yet. `now/*.webp` are the Android app's own pages, drawn by its tests.",
  "panelFrom": "1.0.5",
  "ios": {
-  "next": "1.0.5",
-  "build": "52.1",
-  "buildDate": "2026-12-29",
+  "next": "1.0.6",
+  "build": "53.2",
+  "buildDate": "2026-12-30",
   "changes": [
+   [
+    "reader",
+    "زر «التفسير» على الآية: الميسر والسعدي وبيان المعاني",
+    1
+   ],
+   [
+    "more",
+    "عشر لغات جديدة، ومعاني القرآن بأكثر من ثمانين لغة",
+    1
+   ],
+   [
+    "adhkar",
+    "معاني الأذكار بثلاث وثلاثين لغة",
+    1
+   ],
+   [
+    "",
+    "أسماء الله الحسنى بشرحها وأدلتها ومصدرها",
+    1
+   ],
+   [
+    "",
+    "«سماء الوقت» خلف تصميم وقار، والنزول في صفحة تعديل الويدجت",
+    1
+   ],
    [
     "home",
     "الرئيسية: صورة الحرم، وجرس زجاجي، وبطاقة «وقفت هنا» بصفحة المصحف",
@@ -73,7 +98,7 @@
    ],
    [
     "",
-    "ويدجت «اسم اليوم»، بعد مراجعة الشيخ للأسماء",
+    "ويدجت «اسم اليوم»",
     1
    ],
    [
@@ -105,8 +130,8 @@
  },
  "android": {
   "store": null,
-  "build": "22",
-  "buildDate": "2026-12-29",
+  "build": "24",
+  "buildDate": "2026-12-30",
   "screens": [
    [
     "home",
