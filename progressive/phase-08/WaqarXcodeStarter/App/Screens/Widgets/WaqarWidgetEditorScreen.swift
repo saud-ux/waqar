@@ -216,13 +216,13 @@ struct WaqarWidgetEditorScreen: View {
                             .padding(.bottom, 4)
                         panes
                     }
-                    .transition(reduceMotion ? .identity : .opacity.combined(with: .offset(y: 60)))
                 } else {
-                    looks.transition(reduceMotion ? .identity : .opacity)
+                    looks
                 }
             }
             // The list and the controls each start at their top.
             .id(model.editing)
+            .transition(reduceMotion ? .identity : model.editing ? .opacity.combined(with: .offset(y: 60)) : .opacity)
         }
         .background(T.page.ignoresSafeArea())
         .foregroundStyle(T.ink)
@@ -238,6 +238,7 @@ struct WaqarWidgetEditorScreen: View {
         .overlay(alignment: .bottom) {
             toastView.animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: model.toast)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("widgets.editor")
         .task {
             guard drawnLooks == 0 else { return }

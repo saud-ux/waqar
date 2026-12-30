@@ -93,7 +93,7 @@ struct PrayerListLargeView: View {
     }
 
     var body: some View {
-        let p = D238Palette(scheme)
+        let p = D238Palette(scheme, veiled: facts.own?.veiled ?? false)
         let h = WidgetHijriDate(date: facts.entry.date, zone: facts.zone ?? .current, offset: facts.snapshot?.hijriDayOffset ?? 0)
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -449,6 +449,8 @@ struct AdhkarCounterWidget: Widget {
 struct WaqarListeningEntry: TimelineEntry {
     var date: Date
     var state: WaqarWidgetListening?
+    /// The day, for «سماء الوقت»: read once for a whole timeline.
+    var snapshot: WaqarWidgetSnapshot? = nil
     var isSample = false
 }
 
@@ -462,7 +464,7 @@ struct WaqarListeningProvider: TimelineProvider {
                                          position: 600, duration: 1500, measuredAt: now,
                                          favorites: [18, 36, 67].map { WaqarWidgetListening.Surah(number: $0, name: names[$0] ?? "") },
                                          reciterNames: [:])
-        return WaqarListeningEntry(date: now, state: state, isSample: true)
+        return WaqarListeningEntry(date: now, state: state, snapshot: WaqarWidgetStorage.load(from: group), isSample: true)
     }
 
     func placeholder(in context: Context) -> WaqarListeningEntry {
@@ -473,11 +475,11 @@ struct WaqarListeningProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (WaqarListeningEntry) -> Void) {
         WaqarLanguageStore.loadForWidgets()
         if let state = WaqarWidgetListening.load(from: group) {
-            completion(WaqarListeningEntry(date: .now, state: state))
+            completion(WaqarListeningEntry(date: .now, state: state, snapshot: WaqarWidgetStorage.load(from: group)))
         } else if context.isPreview {
             completion(sample(.now))
         } else {
-            completion(WaqarListeningEntry(date: .now, state: nil))
+            completion(WaqarListeningEntry(date: .now, state: nil, snapshot: WaqarWidgetStorage.load(from: group)))
         }
     }
 
@@ -497,9 +499,11 @@ struct WaqarListeningProvider: TimelineProvider {
             }
         }
         // «سماء الوقت» changes at the prayers (D287).
-        let prayers = WaqarWidgetTimeline.entryDates(for: WaqarWidgetStorage.load(from: group), now: now)
-        dates = Array(Set(dates + prayers.filter { $0 > now && $0 < now.addingTimeInterval(6 * 3600) })).sorted()
-        let entries = dates.map { WaqarListeningEntry(date: $0, state: state) }
+        let snapshot = WaqarWidgetStorage.load(from: group)
+        let horizon = now.addingTimeInterval(state?.playing == true ? 30 * 60 : 6 * 3600)
+        let prayers = (snapshot?.days ?? []).flatMap(\.prayers).map(\.time).filter { $0 > now && $0 < horizon }
+        dates = Array(Set(dates + prayers)).sorted()
+        let entries = dates.map { WaqarListeningEntry(date: $0, state: state, snapshot: snapshot) }
         let again = state?.playing == true ? now.addingTimeInterval(30 * 60) : now.addingTimeInterval(6 * 3600)
         completion(Timeline(entries: entries, policy: .after(again)))
     }
@@ -562,9 +566,8 @@ struct ListeningWidgetView: View {
         let own = preview.map { WaqarOwnTweak($0) } ?? WaqarOwnTweak(styledLook)
         let p = D238Palette(own?.scheme ?? scheme, veiled: own?.veiled ?? false)
         // D260 phase 2: in the look saved on «الويدجت» for this size («الاستماع» or «— صغير»), else as before.
-        let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
         // The day's snapshot gives «سماء الوقت» its prayer.
-        let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: WaqarWidgetStorage.load(from: group),
+        let facts = WaqarWidgetFacts(entry: WaqarWidgetEntry(date: entry.date, snapshot: entry.snapshot,
                                                              isSample: entry.isSample))
         if let styled = styledLook, own == nil, preview == nil {
             WaqarStyledWidget(card: styled.0, record: styled.1, facts: facts, extras: WaqarStyledExtras(listening: entry.state))

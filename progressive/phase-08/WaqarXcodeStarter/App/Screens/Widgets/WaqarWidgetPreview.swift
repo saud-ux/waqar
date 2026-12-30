@@ -112,7 +112,7 @@ struct WaqarWidgetPreview: View {
             AdhkarCounterView(entry: WaqarAdhkarCounterEntry(date: entry.date, snapshot: entry.snapshot,
                                                              count: WaqarWidgetAdhkarCount.load(from: group), isSample: entry.isSample), preview: look)
         } else if card.kind == WaqarD238Kind.listening {
-            ListeningWidgetView(entry: WaqarListeningEntry(date: entry.date, state: WaqarWidgetListening.load(from: group)), preview: look)
+            ListeningWidgetView(entry: WaqarListeningEntry(date: entry.date, state: WaqarWidgetListening.load(from: group), snapshot: entry.snapshot), preview: look)
         } else if card.kind == WaqarPanelWidgetContent.kind {
             WaqarPanelWidgetView(entry: WaqarPanelWidgetEntry(date: entry.date, content: WaqarPanelWidgetContent.load(from: group),
                                                               snapshot: entry.snapshot, isSample: entry.isSample), preview: look)

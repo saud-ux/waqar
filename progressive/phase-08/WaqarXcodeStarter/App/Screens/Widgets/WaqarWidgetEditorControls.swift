@@ -90,6 +90,8 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var scrubbing = false
     @GestureState private var touching = false
+    /// Fixed once, as a drag starts: up and down is the page's until the finger lifts.
+    @State private var sideways: Bool?
     private typealias T = WaqarWidgetsPalette
 
     var body: some View {
@@ -141,6 +143,7 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
             .contentShape(Rectangle())
             .simultaneousGesture(scrub(width: width, inset: inset, shown: shown))
             .onChange(of: touching) { _, now in if !now { finish() } }
+            .onDisappear { finish() }
         }
         .frame(height: height)
         .environment(\.layoutDirection, .leftToRight)
@@ -152,10 +155,9 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
             .updating($touching) { _, state, _ in state = true }
             .onChanged { value in
                 guard enabled else { return }
-                if !scrubbing {
-                    guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                    scrubbing = true
-                }
+                if sideways == nil { sideways = abs(value.translation.width) > abs(value.translation.height) }
+                guard sideways == true else { return }
+                scrubbing = true
                 let raw = Int(((value.location.x - inset) / (width + spacing)).rounded(.down))
                 let index = min(shown.count - 1, max(0, raw))
                 let option = shown[index]
@@ -168,6 +170,7 @@ struct WaqarSlidingSegments<ID: Hashable, Label: View>: View {
     }
 
     private func finish() {
+        sideways = nil
         guard scrubbing else { return }
         scrubbing = false
         onScrubEnd()
@@ -275,6 +278,8 @@ struct WaqarEditorSlider: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragging = false
     @GestureState private var touching = false
+    /// Fixed once, as a drag starts: up and down is the page's until the finger lifts.
+    @State private var sideways: Bool?
     private typealias T = WaqarWidgetsPalette
 
     private func fraction(_ v: Int) -> Double {
@@ -341,6 +346,7 @@ struct WaqarEditorSlider: View {
             })
             // The page can take the finger over; the change is then kept as if it had been lifted.
             .onChange(of: touching) { _, now in if !now { finish() } }
+            .onDisappear { finish() }
         }
         .frame(height: 56)
         .environment(\.layoutDirection, .leftToRight)
@@ -383,10 +389,9 @@ struct WaqarEditorSlider: View {
             .updating($touching) { _, state, _ in state = true }
             .onChanged { gesture in
                 guard enabled, w > 0 else { return }
-                if !dragging {
-                    guard abs(gesture.translation.width) > abs(gesture.translation.height) else { return }
-                    dragging = true
-                }
+                if sideways == nil { sideways = abs(gesture.translation.width) > abs(gesture.translation.height) }
+                guard sideways == true else { return }
+                dragging = true
                 move(to: gesture.location.x, w)
             }
             .onEnded { _ in finish() }
@@ -404,6 +409,7 @@ struct WaqarEditorSlider: View {
     }
 
     private func finish() {
+        sideways = nil
         guard dragging else { return }
         dragging = false
         onEnd()
