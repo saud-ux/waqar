@@ -26,6 +26,11 @@ struct HomeScreen: View {
     @State private var showPrayerTimes = false
     /// D266: «اسم اليوم», from its square or its reminder.
     @State private var showName = false
+    /// D289: «حديث اليوم», its page and its card to share.
+    @State private var showHadith = false
+    @State private var showHadithShare = false
+    /// The card a page opens out of.
+    @Namespace private var zad
     @State private var selectedTimeID: String?
     /// True once the page has scrolled under the status bar; only then does the status bar get
     /// its own page-coloured backing. At rest the hero's sky runs up behind the clock.
@@ -41,6 +46,10 @@ struct HomeScreen: View {
     @ObservedObject private var live = WaqarLive.shared
     /// D267: «أسماء الله الحسنى» as the owner has it now.
     @ObservedObject private var names = WaqarNames.shared
+    /// D289: «حديث اليوم», when it shows.
+    @ObservedObject private var hadiths = WaqarHadiths.shared
+    /// Read so that the cards' photos change with «زيتوني», which the phone's own dark look does not tell.
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.standard.rawValue
     /// D237: «صارت المواقيت حسب …» for a moment after a city is chosen.
     @State private var cityToast: String?
 
@@ -77,8 +86,10 @@ struct HomeScreen: View {
                         let layout = panel.config.homeLayout
                         if let layout, layout.followsList {
                             // D243: the panel lists the top of Home too, so everything below the photo follows it.
+                            let hasVerse = layout.items.contains { $0.id == "verse" }
                             ForEach(layout.items) { item in
                                 homeItem(item, layout: layout)
+                                if !hasVerse, item.id == "progress" { zadSection(verse: false) }
                             }
                         } else {
                             prayerTimesStrip
@@ -87,6 +98,7 @@ struct HomeScreen: View {
                             quickActions
                             // D240: the cards in the control panel's order, without the hidden ones (D243: and the owner's cards).
                             let dayItems = layout?.items ?? panel.config.homeSections.map(WaqarHomeItem.section)
+                            let hasVerse = dayItems.contains { $0.id == "verse" }
                             if !dayItems.isEmpty || panel.announcement != nil {
                                 yourDayTitle
                             }
@@ -95,6 +107,8 @@ struct HomeScreen: View {
                             }
                             ForEach(dayItems) { item in
                                 homeItem(item, layout: nil)
+                                // The name and the hadith stay when the owner took the verse away.
+                                if !hasVerse, item.id == "progress" { zadSection(verse: false) }
                             }
                         }
                     }
@@ -135,7 +149,17 @@ struct HomeScreen: View {
                 PrayerTimesSettingsView().waqarPage(.prayer)
             }
             .navigationDestination(isPresented: $showName) {
-                if let list = names.shown { WaqarNameScreen(names: list, only: nil).waqarPage(.names) }
+                if let list = names.shown {
+                    WaqarNameScreen(names: list, only: nil).waqarPage(.names).waqarZoomTarget("name", in: zad, isOn: !reduceMotion)
+                }
+            }
+            .navigationDestination(isPresented: $showHadith) {
+                if let list = hadiths.shown {
+                    WaqarHadithScreen(list: list, only: nil).waqarPage(.names).waqarZoomTarget("hadith", in: zad, isOn: !reduceMotion)
+                }
+            }
+            .navigationDestination(isPresented: $showHadithShare) {
+                if let hadith = hadithOfDay { WaqarHadithShareScreen(hadith: hadith).waqarPage(.share) }
             }
             .onChange(of: router.nameRequest, initial: true) { _, wanted in
                 guard wanted else { return }
@@ -800,7 +824,7 @@ struct HomeScreen: View {
         case "progress":
             dailyProgress
         case "verse":
-            dailyVerseCard
+            zadSection(verse: true)
         default:
             EmptyView()
         }
@@ -1041,20 +1065,9 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder private var dailyProgress: some View {
-        // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
-        let name = names.panel.onHome ? names.shown?.ofDay(session.clock, timeZone: timeZone) : nil
-        if let name, !typeSize.isAccessibilitySize {
-            HStack(spacing: 12) {
-                WaqarNameTile(name: name) { showName = true }
-                VStack(spacing: 12) {
-                    adhkarProgressCard
-                    khatmaProgressCard
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        } else if typeSize.isAccessibilitySize {
+        // D289: «اسم اليوم» left this row for «زاد اليوم».
+        if typeSize.isAccessibilitySize {
             VStack(spacing: 12) {
-                if let name { WaqarNameTile(name: name) { showName = true } }
                 adhkarProgressCard
                 khatmaProgressCard
             }
@@ -1065,9 +1078,6 @@ struct HomeScreen: View {
             }
         }
     }
-
-    /// Taller beside the square of «اسم اليوم», so the two fill its side (D266).
-    private var progressCardHeight: CGFloat { names.panel.onHome && names.shown != nil ? 90 : 72 }
 
     private var showsEveningAdhkar: Bool {
         switch session.upcoming?.prayer {
@@ -1114,7 +1124,7 @@ struct HomeScreen: View {
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: progressCardHeight)
+            .frame(maxWidth: .infinity, minHeight: 72)
             .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
@@ -1147,13 +1157,47 @@ struct HomeScreen: View {
             }
             .foregroundStyle(C.ink)
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: progressCardHeight)
+            .frame(maxWidth: .infinity, minHeight: 72)
             .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tr("ختمة القرآن"))
         .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
+    }
+
+    // MARK: - «زاد اليوم»: the name, the hadith and the verse of the day (D289)
+
+    private var zadLook: WaqarZad.Look {
+        guard colorScheme == .dark else { return .light }
+        return appearance == WaqarAppearance.olive.rawValue ? .olive : .dark
+    }
+
+    private var hadithOfDay: WaqarDailyHadith.Hadith? { hadiths.shown?.ofDay(session.clock, timeZone: timeZone) }
+
+    /// What is hidden leaves its place to the others; with nothing to show there is no title either.
+    @ViewBuilder private func zadSection(verse: Bool) -> some View {
+        let name = names.panel.onHome ? names.shown?.ofDay(session.clock, timeZone: timeZone) : nil
+        let hadith = hadiths.onHome ? hadithOfDay : nil
+        if verse || name != nil || hadith != nil {
+            Text(tr("زاد اليوم"))
+                .font(.system(size: WaqarLook.text(17, .home), weight: .bold))
+                .foregroundStyle(C.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 6)
+                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
+        }
+        if let name {
+            WaqarZadNameCard(name: name, look: zadLook) { showName = true }
+                .waqarZoomSource("name", in: zad)
+        }
+        if let hadith {
+            WaqarZadHadithCard(hadith: hadith, look: zadLook,
+                               share: panel.config.allows(WaqarPanelSwitches.shareCards) ? { showHadithShare = true } : nil) { showHadith = true }
+                .waqarZoomSource("hadith", in: zad)
+        }
+        if verse { dailyVerseCard }
     }
 
     // MARK: - Daily verse from the official bundled Mushaf
@@ -1174,7 +1218,6 @@ struct HomeScreen: View {
                 VStack(alignment: .leading, spacing: 9) {
                     Text(tr("آية اليوم"))
                         .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
-                        .foregroundStyle(C.verseIvory.opacity(0.85))
 
                     if let verse = dailyVerse {
                         Text(WaqarQuranLibrary.displayText(verse.uthmaniText)).arabicContent()
@@ -1202,47 +1245,28 @@ struct HomeScreen: View {
             if let verse = dailyVerse {
                 HStack(spacing: 8) {
                     Text(verbatim: tr("{} • الآية {}", library.surahTitle(verse.surah), verse.ayah))
-                        .font(.system(size: WaqarLook.text(11, .home)))
+                        .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
+                        .foregroundStyle(zadLook.source)
                     Spacer(minLength: 4)
                     // D240: the control panel can hide «مشاركة»; «اقرأ في المصحف» stays.
                     if panel.config.isOn(WaqarAppConfig.verseShare), panel.config.allows(WaqarPanelSwitches.shareCards) {
                         Button { router.openShare(.ayah) } label: {
-                            verseCardPill(tr("مشاركة"), symbol: "square.and.arrow.up")
+                            WaqarZadPill(title: tr("مشاركة"), symbol: "square.and.arrow.up")
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("home.dailyVerse.share")
                     }
                     Button(action: openDailyVerse) {
-                        verseCardPill(tr("اقرأ في المصحف"), symbol: "book")
+                        WaqarZadPill(title: tr("اقرأ في المصحف"), symbol: "book")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("home.dailyVerse.read")
                 }
             }
         }
-        .foregroundStyle(C.verseIvory)
         .padding(17)
-        .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: WaqarLook.corner(22))
-                .fill(LinearGradient(colors: [C.verseTop, C.forestDeep],
-                                     startPoint: .top, endPoint: .bottom))
-                .overlay(WaqarApprovedDunes().clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22))))
-        }
-        .shadow(color: C.shadow.opacity(0.12), radius: 9, y: 5)
-    }
-
-    private func verseCardPill(_ title: String, symbol: String) -> some View {
-        // One line at its full width, so the icon and the words stay level and centred: a long surah
-        // name beside it wraps instead (as on Android).
-        Label(title, systemImage: symbol)
-            .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 12)
-            .frame(minHeight: 34)
-            .background(.white.opacity(0.13), in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.3)))
+        .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
+        .waqarZadCard(.verse, look: zadLook)
     }
 
     private func openDailyVerse() {
@@ -1333,14 +1357,11 @@ enum WaqarApprovedHomeColors {
     static let muted = Color(light: 0x766E63, dark: 0xC2B8A8)
     static let forest = Color(light: 0x254D32, dark: 0x9FC2A3)
     static let forestDeep = Color(hex: 0x183F29)
-    /// The top of «آية اليوم»: green in the dark looks too, so its cream words stay readable (D266).
-    static let verseTop = Color(light: 0x254D32, dark: 0x2B5A3C)
     static let sageSoft = Color(light: 0xE1E5D5, dark: 0x39463B)
     static let peach = Color(light: 0xEAD2B9, dark: 0x4D3D34)
     static let mist = Color(light: 0xB8D0CB, dark: 0x344945)
     static let sand = Color(light: 0xE4D4BD, dark: 0x494237)
     static let gold = Color(hex: 0xCEAA62)
-    static let verseIvory = Color(hex: 0xF8F0DF)
     static let shadow = Color(hex: 0x4B3620)
     /// D190 (owner, 2026-12-06: dark mode's top «مب حلو وظل»): the hero is a light photo under a
     /// cream veil in light mode, and the same photo under an evening-blue veil with cream text in
@@ -1404,32 +1425,6 @@ private struct WaqarBeadsGlyph: View {
         }
     }
 }
-
-/// Low contrast rolling landscape in the approved green verse banner.
-private struct WaqarApprovedDunes: View {
-    var body: some View {
-        Canvas { context, size in
-            var far = Path()
-            far.move(to: CGPoint(x: 0, y: size.height * 0.78))
-            far.addQuadCurve(to: CGPoint(x: size.width, y: size.height * 0.78),
-                             control: CGPoint(x: size.width * 0.42, y: size.height * 0.53))
-            far.addLine(to: CGPoint(x: size.width, y: size.height))
-            far.addLine(to: CGPoint(x: 0, y: size.height))
-            far.closeSubpath()
-            context.fill(far, with: .color(.white.opacity(0.06)))
-            var near = Path()
-            near.move(to: CGPoint(x: 0, y: size.height * 0.92))
-            near.addQuadCurve(to: CGPoint(x: size.width, y: size.height * 0.85),
-                              control: CGPoint(x: size.width * 0.60, y: size.height * 0.75))
-            near.addLine(to: CGPoint(x: size.width, y: size.height))
-            near.addLine(to: CGPoint(x: 0, y: size.height))
-            near.closeSubpath()
-            context.fill(near, with: .color(Color(hex: 0x092719).opacity(0.35)))
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 
 /// The time left to the next prayer as hours, minutes and seconds, each with its word under it,
 /// and a thin bar that fills from the previous prayer to this one (D79).

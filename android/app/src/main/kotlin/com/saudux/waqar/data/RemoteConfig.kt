@@ -63,6 +63,7 @@ object RemoteConfig {
         // D243: part C takes its values (the Umrah points); nothing is planned before the app starts.
         PanelSettings.applied(context, atStart = true)
         NamesStore.load(context)
+        HadithStore.load(context)
     }
 
     /** True when what the app shows has changed. Any failure keeps what it had. */

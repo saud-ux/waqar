@@ -165,24 +165,6 @@ private fun TextStyle.arabic(align: TextAlign = TextAlign.Right) = copy(fontFami
 
 internal fun placeText(key: VerseKey, quran: QuranStore?): String = tr("سورة {}، الآية {}", quran?.surah(key.surah)?.plainName, key.ayah)
 
-/** «اسم اليوم» on Home: a square beside the adhkar and the khatma. */
-@Composable
-internal fun NameTile(name: NameOfAllah, modifier: Modifier) {
-    val router = LocalRouter.current
-    val photo = rememberNamePhoto(name, small = true)
-    Box(
-        modifier.heightIn(min = 192.dp).softShadow(card, hex(0x4B3620).copy(alpha = 0.10f), 10.dp, 4.dp).clip(card).background(hex(name.tintRgb))
-            .clickable(role = Role.Button) { router.push(Screen.NameDay()) }.testTag("home.name"),
-    ) {
-        if (photo != null) Image(photo.asImageBitmap(), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(hex(0x081410).copy(alpha = 0.22f), hex(0x081410).copy(alpha = 0.64f)))))
-        Text(tr("اسم اليوم"), Modifier.align(Alignment.TopStart).padding(14.dp), style = text(13.0, FontWeight.SemiBold), color = cream)
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(name.name, style = nameStyle(44), color = cream, maxLines = 1, autoSize = shrinking(44))
-        }
-    }
-}
-
 /**
  * One name's page: its photo, the name, when it is the name of the day, its verse and its tafsir. With [only] it was
  * opened from the list; without it, it starts at today's name with the strip of all of them on top.

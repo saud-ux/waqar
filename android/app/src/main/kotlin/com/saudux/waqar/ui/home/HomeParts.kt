@@ -64,11 +64,7 @@ internal object HomeColors {
     val ink @Composable @ReadOnlyComposable get() = panelToken(PanelColors.INK, 0x25372B, 0xF2EBDF, lightOnly = true)
     val muted @Composable @ReadOnlyComposable get() = adaptive(0x766E63, 0xC2B8A8)
     val forest @Composable @ReadOnlyComposable get() = panelToken(PanelColors.ACCENT, 0x254D32, 0x9FC2A3, lightOnly = true)
-    val forestDeep = hex(0x183F29)
-    /** The top of «آية اليوم»: green in the dark looks too, so its cream words stay readable (D266). */
-    val verseTop @Composable @ReadOnlyComposable get() = if (LocalLook.current.isDark) hex(0x2B5A3C) else forest
     val gold = hex(0xCEAA62)
-    val verseIvory = hex(0xF8F0DF)
     /** D190: cream over the photo by day, evening blue (or olive) with cream text in the dark looks. */
     val heroVeil @Composable @ReadOnlyComposable get() = adaptive(0xF5E5D8, 0x0E1526)
     val heroInk @Composable @ReadOnlyComposable get() = adaptive(0x25372B, 0xF6EEDF)
@@ -211,18 +207,4 @@ internal fun KaabaGlyph(modifier: Modifier) = Canvas(modifier) {
             close()
         }, Color.White)
     }
-}
-
-/** The quiet dunes of the verse card. */
-@Composable
-internal fun Dunes(modifier: Modifier) = Canvas(modifier) {
-    fun dune(start: Float, bendX: Float, bendY: Float, end: Float) = Path().apply {
-        moveTo(0f, size.height * start)
-        quadraticTo(size.width * bendX, size.height * bendY, size.width, size.height * end)
-        lineTo(size.width, size.height)
-        lineTo(0f, size.height)
-        close()
-    }
-    drawPath(dune(0.78f, 0.42f, 0.53f, 0.78f), Color.White.copy(alpha = 0.06f))
-    drawPath(dune(0.92f, 0.60f, 0.75f, 0.85f), hex(0x092719).copy(alpha = 0.35f))
 }

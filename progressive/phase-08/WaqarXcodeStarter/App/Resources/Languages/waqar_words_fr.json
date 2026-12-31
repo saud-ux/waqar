@@ -1798,5 +1798,17 @@
 "الشرح مشترك مع: {}": "Expliqué avec : {}",
 "مصدر الأسماء": "Source des noms",
 "لا توجد مساحة كافية على الجوال.": "Il n’y a pas assez d’espace sur le téléphone.",
-"الملف تالف. نزّله مرة أخرى.": "Le fichier est endommagé. Téléchargez-le à nouveau."
+"الملف تالف. نزّله مرة أخرى.": "Le fichier est endommagé. Téléchargez-le à nouveau.",
+"زاد اليوم": "Pour aujourd’hui",
+"حديث اليوم": "Hadith du jour",
+"حديث اليوم · {}": "Hadith du jour · {}",
+"اقرأ الشرح": "Explication",
+"الحديث والشرح": "Hadith et explication",
+"من فوائد الحديث": "Enseignements du hadith",
+"كل الأحاديث": "Tous les hadiths",
+"ابحث عن حديث": "Chercher un hadith",
+"لا يوجد حديث بهذا البحث": "Aucun hadith pour cette recherche",
+"حديث طويل، اضغط لقراءته كاملًا مع شرحه": "Hadith long. Touchez pour le lire en entier avec son explication",
+"يفتح شرح الحديث وفوائده": "Ouvre l’explication et les enseignements du hadith",
+"نص البطاقة": "Texte de la carte"
 }

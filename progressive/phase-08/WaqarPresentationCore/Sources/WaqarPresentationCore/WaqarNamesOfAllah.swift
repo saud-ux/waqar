@@ -237,7 +237,7 @@ public struct WaqarNamesOfAllah: Decodable, Sendable {
     }
 
     /// «الاثنين 19 رجب», by the Umm al-Qura calendar like every Hijri date in the app (D72).
-    private static func hijriDay(_ date: Date, plus days: Int, timeZone: TimeZone) -> String {
+    static func hijriDay(_ date: Date, plus days: Int, timeZone: TimeZone) -> String {
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = timeZone
         let day = gregorian.date(byAdding: .day, value: days, to: date) ?? date

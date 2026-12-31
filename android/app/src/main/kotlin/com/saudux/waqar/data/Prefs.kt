@@ -101,6 +101,8 @@ class Prefs(context: Context) {
     val recentShares = string("waqar.share.recent", "[]")
     /** What a name's share card says under the name (D266): a `NameCardText` id. */
     val nameCardText = string("waqar.names.cardText", "")
+    /** D289: whether a hadith's card has its explanation. */
+    val hadithCardExplained = flag("waqar.hadith.cardExplanation", false)
     /** D271: the face of the name on its share card ("" is the names' own), and the sizes of the name and of the words under it. */
     val nameCardFont = string("waqar.names.cardFont", "")
     val nameCardNameSize = string("waqar.names.cardNameSize", "1")

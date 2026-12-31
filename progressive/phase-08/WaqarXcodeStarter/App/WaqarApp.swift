@@ -98,6 +98,7 @@ struct WaqarApp: App {
             }
             // D267: the owner's list of the names of Allah and its pages' choices.
             WaqarNames.shared.follow(panel.config)
+            WaqarHadiths.shared.follow(panel.config)
             Task { await WaqarNameWidgetPublisher.publish(quran) }
         }
         .onChange(of: scenePhase) { _, phase in

@@ -16,6 +16,9 @@ import com.saudux.waqar.ui.more.SourceDetailScreen
 import com.saudux.waqar.ui.more.SourcesScreen
 import com.saudux.waqar.ui.more.WidgetEditorScreen
 import com.saudux.waqar.ui.more.WidgetsScreen
+import com.saudux.waqar.ui.hadith.AllHadithsScreen
+import com.saudux.waqar.ui.hadith.HadithScreen
+import com.saudux.waqar.ui.hadith.HadithShareScreen
 import com.saudux.waqar.ui.names.AllNamesScreen
 import com.saudux.waqar.ui.names.NameScreen
 import com.saudux.waqar.ui.names.NameShareScreen
@@ -45,8 +48,8 @@ internal fun sizedPage(screen: Screen): String? = when (screen) {
     Screen.Ramadan -> "ramadan"
     Screen.Umrah -> "umrah"
     Screen.HijriCalendar -> "calendar"
-    is Screen.Share, is Screen.NameShare -> "share"
-    is Screen.NameDay, Screen.AllNames -> "names"
+    is Screen.Share, is Screen.NameShare, is Screen.HadithShare -> "share"
+    is Screen.NameDay, Screen.AllNames, is Screen.HadithDay, is Screen.AllHadiths -> "names"
     Screen.Widgets, is Screen.WidgetEditor -> "widgets"
     Screen.MeaningLanguages, Screen.MyFeedback, Screen.Sources, is Screen.SourceDetail, is Screen.PanelPage -> "more"
 }
@@ -88,6 +91,9 @@ private fun Page(screen: Screen) = when (screen) {
     is Screen.NameDay -> NameScreen(screen.id)
     Screen.AllNames -> AllNamesScreen()
     is Screen.NameShare -> NameShareScreen(screen.id, screen.verse)
+    is Screen.HadithDay -> HadithScreen(screen.id)
+    is Screen.AllHadiths -> AllHadithsScreen(screen.topic)
+    is Screen.HadithShare -> HadithShareScreen(screen.id)
     Screen.MeaningLanguages -> MeaningLanguagesScreen()
     Screen.MyFeedback -> MyFeedbackScreen()
     Screen.Sources -> SourcesScreen()

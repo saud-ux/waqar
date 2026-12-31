@@ -25,6 +25,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -131,7 +133,7 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
                 when (router.stack(router.tab).lastOrNull()) {
                     // So has the widgets' editor: its controls need the height (D286).
                     Screen.Umrah, is Screen.WidgetEditor -> Spacer(Modifier.navigationBarsPadding())
-                    is Screen.Share, is Screen.NameDay, Screen.AllNames, is Screen.NameShare -> {}
+                    is Screen.Share, is Screen.NameDay, Screen.AllNames, is Screen.NameShare, is Screen.HadithDay, is Screen.AllHadiths, is Screen.HadithShare -> {}
                     else -> BottomBar(router)
                 }
             },
@@ -164,7 +166,11 @@ private fun Pages(router: Router, modifier: Modifier) {
             transitionSpec = {
                 val push = targetState.size > initialState.size
                 val from = if (push) forward else -forward
-                (slideInHorizontally(tween(280)) { from * it / 4 } + fadeIn(tween(220))) togetherWith
+                // D289: a card of «زاد اليوم» grows into its page.
+                val card = router.zoom.takeIf { push }
+                router.zoom = null
+                if (card != null) (scaleIn(tween(340, easing = FastOutSlowInEasing), 0.6f, card) + fadeIn(tween(200))) togetherWith fadeOut(tween(240))
+                else (slideInHorizontally(tween(280)) { from * it / 4 } + fadeIn(tween(220))) togetherWith
                     (slideOutHorizontally(tween(280)) { -from * it / 8 } + fadeOut(tween(160)))
             },
         ) { pages ->

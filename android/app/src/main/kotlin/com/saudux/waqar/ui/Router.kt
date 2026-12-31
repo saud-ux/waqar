@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ReadingPosition
@@ -51,6 +52,11 @@ sealed interface Screen {
     data object AllNames : Screen
     /** D266: the share card of a name with the verse that was on screen. */
     data class NameShare(val id: Int, val verse: Int = 0) : Screen
+    /** D289: today's hadith with the topics, or [id] alone when it was opened from the list. */
+    data class HadithDay(val id: Int? = null) : Screen
+    /** D289: the hadiths of a topic, or all of them. */
+    data class AllHadiths(val topic: Int? = null) : Screen
+    data class HadithShare(val id: Int) : Screen
     /** D281: «لغة معاني القرآن», every translation there is. */
     data object MeaningLanguages : Screen
     data object MyFeedback : Screen
@@ -70,6 +76,8 @@ data class FlyingIcon(val frame: Rect, val icon: ImageVector)
 /** Where the user is: one tab, and a stack of pages on each tab. */
 class Router {
     var tab by mutableStateOf(WaqarTab.HOME); private set
+    /** D289: where on the screen the next page opens out of, when a card of «زاد اليوم» opened it. */
+    var zoom: TransformOrigin? = null
     private val stacks = WaqarTab.entries.associateWith { mutableStateListOf<Screen>() }
     fun stack(tab: WaqarTab): SnapshotStateList<Screen> = stacks.getValue(tab)
 

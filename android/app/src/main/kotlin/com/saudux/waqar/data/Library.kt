@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import com.saudux.waqar.core.AdhkarCatalog
 import com.saudux.waqar.core.AudioCatalog
 import com.saudux.waqar.core.AyahTimings
+import com.saudux.waqar.core.DailyHadith
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Meaning
 import com.saudux.waqar.core.NamesOfAllah
@@ -33,6 +34,8 @@ class Library(private val context: Context) {
 
     /** D266: «أسماء الله الحسنى», or null while it must stay hidden. */
     val names: NamesOfAllah? get() = NamesStore.shown(context)
+    /** D289: «حديث اليوم», or null while it must stay hidden. */
+    val hadiths: DailyHadith? get() = HadithStore.shown(context)
 
     private val meaningsByLanguage = mutableMapOf<Language, QuranMeanings?>()
 

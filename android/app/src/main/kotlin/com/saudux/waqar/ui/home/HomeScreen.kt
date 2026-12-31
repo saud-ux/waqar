@@ -99,6 +99,7 @@ import com.saudux.waqar.core.DailyPanel
 import com.saudux.waqar.core.HomeOwnerCard
 import com.saudux.waqar.core.HomePart
 import com.saudux.waqar.core.PanelAnnouncement
+import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.PanelHome
 import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.PanelOpens
@@ -113,6 +114,7 @@ import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.allows
 import com.saudux.waqar.core.canOpen
 import com.saudux.waqar.core.tr
+import com.saudux.waqar.data.HadithStore
 import com.saudux.waqar.data.NamesStore
 import com.saudux.waqar.data.PanelSettings
 import com.saudux.waqar.data.RemoteConfig
@@ -127,9 +129,17 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.corners
+import com.saudux.waqar.ui.hadith.Zad
+import com.saudux.waqar.ui.hadith.ZadCard
+import com.saudux.waqar.ui.hadith.ZadHadithCard
+import com.saudux.waqar.ui.hadith.ZadLabel
+import com.saudux.waqar.ui.hadith.ZadNameCard
+import com.saudux.waqar.ui.hadith.ZadPill
+import com.saudux.waqar.ui.hadith.onPhoto
+import com.saudux.waqar.ui.hadith.zadInk
+import com.saudux.waqar.ui.hadith.zadSource
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
-import com.saudux.waqar.ui.names.NameTile
 import com.saudux.waqar.ui.quran.MushafInk
 import com.saudux.waqar.ui.quran.MushafLeaf
 import com.saudux.waqar.ui.quran.smallPages
@@ -188,7 +198,11 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
                     Shortcuts()
                     if (panel.homeSections.isNotEmpty() || notice != null) DayTitle()
                     notice?.let { shown -> AnnouncementCard(shown) { closeNotice(shown) } }
-                    for (section in panel.homeSections) DaySection(section, session, local.hour, local.dayOfWeek, next?.prayer, at)
+                    for (section in panel.homeSections) {
+                        DaySection(section, session, local.hour, local.dayOfWeek, next?.prayer, at)
+                        // The name and the hadith stay when the owner took the verse away.
+                        if (section == "progress" && "verse" !in panel.homeSections) ZadSection(session, at, verse = false)
+                    }
                 } else for (part in layout.parts) when (part) {
                     is HomePart.Own -> key(part.id) {
                         when (part.id) {
@@ -198,6 +212,7 @@ internal fun Home(session: WaqarSession, days: List<PrayerDay>, now: () -> Insta
                             "title" -> DayTitle()
                             else -> DaySection(part.id, session, local.hour, local.dayOfWeek, next?.prayer, at)
                         }
+                        if (part.id == "progress" && layout.parts.none { it is HomePart.Own && it.id == "verse" }) ZadSection(session, at, verse = false)
                     }
                     HomePart.Announcement -> notice?.let { shown -> key("announcement") { AnnouncementCard(shown) { closeNotice(shown) } } }
                     is HomePart.Card -> key(part.card.id) { OwnerCard(part.card) }
@@ -237,16 +252,8 @@ private fun DaySection(id: String, session: WaqarSession, hour: Int, day: DayOfW
                 Prayer.FAJR -> hour >= 12
                 else -> false
             }
-            // D266: «اسم اليوم» beside the two cards, which then stand one over the other.
-            val name = LocalContext.current.waqar.library.names?.takeIf { NamesStore.panel.onHome }?.ofDay(at, session.zone)
-            if (name != null && !hasLargeText) Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
-                NameTile(name, Modifier.weight(1f).fillMaxHeight())
-                Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
-                    AdhkarCard(session, evening, Modifier.fillMaxWidth().heightIn(min = 90.dp))
-                    KhatmaCard(session, Modifier.fillMaxWidth().heightIn(min = 90.dp))
-                }
-            } else if (hasLargeText) {
-                if (name != null) NameTile(name, Modifier.fillMaxWidth())
+            // D289: «اسم اليوم» left this row for «زاد اليوم».
+            if (hasLargeText) {
                 AdhkarCard(session, evening, Modifier.fillMaxWidth())
                 KhatmaCard(session, Modifier.fillMaxWidth())
             } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,9 +261,23 @@ private fun DaySection(id: String, session: WaqarSession, hour: Int, day: DayOfW
                 KhatmaCard(session, Modifier.weight(1f))
             }
         }
-        // D243: "share_cards" off also takes the verse's «مشاركة» away.
-        "verse" -> if (session.cities != null) VerseCard(session, at, sharing = panel.allows(AppConfig.VERSE_SHARE))
+        "verse" -> if (session.cities != null) ZadSection(session, at, verse = true)
     }
+}
+
+/** «زاد اليوم» (D289): the name, the hadith and the verse of the day. What is hidden leaves its place to the others. */
+@Composable
+private fun ZadSection(session: WaqarSession, at: Instant, verse: Boolean) {
+    val panel = RemoteConfig.config
+    val library = LocalContext.current.waqar.library
+    val name = library.names?.takeIf { NamesStore.panel.onHome }?.ofDay(at, session.zone)
+    val hadith = library.hadiths?.takeIf { HadithStore.onHome }?.ofDay(at, session.zone)
+    if (!verse && name == null && hadith == null) return
+    Text(tr("زاد اليوم"), Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() }, style = text(17.0, FontWeight.Bold), color = HomeColors.ink)
+    if (name != null) ZadNameCard(name)
+    if (hadith != null) ZadHadithCard(hadith, sharing = panel.allows(PanelFeatures.SHARE_CARDS))
+    // D243: "share_cards" off also takes the verse's «مشاركة» away.
+    if (verse) VerseCard(session, at, sharing = panel.allows(AppConfig.VERSE_SHARE))
 }
 
 @Composable
@@ -469,47 +490,34 @@ private fun VerseCard(session: WaqarSession, at: Instant, sharing: Boolean = tru
     val router = LocalRouter.current
     val day = DailyContent.dayIndex(at, session.zone)
     val verse = remember(day, DailyPanel.now()) { quran?.let { DailyContent.verseOfDay(at, session.zone, it) } }
-    val ivory = HomeColors.verseIvory
     fun open() { verse?.let { router.openQuran(it.page, it.key) } }
-    Box(Modifier.fillMaxWidth().softShadow(card, Horizon.shadow.copy(alpha = 0.12f), 9.dp, 5.dp).clip(card)
-        .background(Brush.verticalGradient(listOf(HomeColors.verseTop, HomeColors.forestDeep)))) {
-        Dunes(Modifier.matchParentSize())
-        Column(Modifier.heightIn(min = 124.dp).fillMaxWidth().padding(17.dp), Arrangement.spacedBy(9.dp)) {
+    ZadCard(Zad.VERSE) {
+        Column(Modifier.heightIn(min = 172.dp).fillMaxWidth().padding(17.dp), Arrangement.spacedBy(9.dp)) {
             Column(
                 Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, verse != null, tr("يفتح الآية المعروضة نفسها في المصحف"), Role.Button) { open() },
                 Arrangement.spacedBy(9.dp),
             ) {
-                Text(tr("آية اليوم"), style = text(12.0, FontWeight.SemiBold), color = ivory.copy(alpha = 0.85f))
+                ZadLabel(tr("آية اليوم"))
                 if (verse != null) Text(QuranStore.displayText(verse.uthmani), Modifier.fillMaxWidth(),
-                    style = Type.mushaf(22).copy(lineHeight = 48.sp, textAlign = TextAlign.Center), color = ivory)
-                else Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."), style = Type.subheadline, color = ivory)
+                    style = Type.mushaf(22).copy(lineHeight = 48.sp, textAlign = TextAlign.Center).onPhoto, color = zadInk)
+                else Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."), style = Type.subheadline.onPhoto, color = zadInk)
             }
             if (verse != null) {
                 val place = tr("{} • الآية {}", quran?.surah(verse.key.surah)?.title, verse.key.ayah)
                 @Composable fun pills() {
-                    if (sharing) VersePill(tr("مشاركة"), Icons.Rounded.Share) { router.openShare(ShareKind.AYAH) }
-                    VersePill(tr("اقرأ في المصحف"), Icons.AutoMirrored.Rounded.MenuBook, ::open)
+                    if (sharing) ZadPill(tr("مشاركة"), Icons.Rounded.Share) { router.openShare(ShareKind.AYAH) }
+                    ZadPill(tr("اقرأ في المصحف"), Icons.AutoMirrored.Rounded.MenuBook, onTap = ::open)
                 }
                 if (hasLargeText) {
-                    Text(place, style = text(11.0), color = ivory)
+                    Text(place, style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
                     pills()
                 } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(place, Modifier.weight(1f), style = text(11.0), color = ivory)
+                    Text(place, Modifier.weight(1f), style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
                     pills()
                 }
             }
         }
     }
-}
-
-@Composable
-private fun VersePill(title: String, icon: ImageVector, onTap: () -> Unit) = Row(
-    Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.13f)).border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
-        .clickable(role = Role.Button, onClick = onTap).heightIn(min = 34.dp).padding(horizontal = 12.dp),
-    Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
-) {
-    Icon(icon, null, Modifier.size(14.dp), tint = HomeColors.verseIvory)
-    Text(title, style = text(11.0, FontWeight.SemiBold), color = HomeColors.verseIvory, maxLines = 1)
 }
 
 /**

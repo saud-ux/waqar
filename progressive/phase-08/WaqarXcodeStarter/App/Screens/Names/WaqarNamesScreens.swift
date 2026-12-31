@@ -51,64 +51,6 @@ struct WaqarNamePhoto: View {
     }
 }
 
-/// «اسم اليوم» on Home: a square beside the adhkar and the khatma.
-struct WaqarNameTile: View {
-    let name: WaqarNamesOfAllah.Name
-    let open: () -> Void
-    @ObservedObject private var store = WaqarNames.shared
-    @State private var image: UIImage?
-
-    var body: some View {
-        Button(action: open) {
-            ZStack {
-                VStack(spacing: 2) {
-                    Text(name.name)
-                        .font(N.name(44))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.55)
-                    if let meaning = name.meaning, store.panel.shows(.meaning) {
-                        Text(meaning)
-                            .font(.system(size: WaqarLook.text(12, .names), weight: .semibold))
-                            .lineSpacing(3)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.top, name.meaning == nil ? 0 : 14)
-                Text(tr("اسم اليوم"))
-                    .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(14)
-            }
-            .foregroundStyle(N.cream)
-            .frame(maxWidth: .infinity, minHeight: 192, maxHeight: .infinity)
-            .background { picture }
-            .clipShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
-            .shadow(color: WaqarHorizonPalette.shadow.opacity(0.10), radius: 8, y: 4)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("home.name")
-        .task(id: name) { image = await WaqarNames.photo(name) }
-    }
-
-    private var picture: some View {
-        Color(hex: name.tintRGB)
-            .overlay {
-                if let shown = image ?? WaqarNames.cachedPhoto(name) {
-                    Image(uiImage: shown).resizable().scaledToFill()
-                }
-            }
-            .overlay {
-                LinearGradient(colors: [Color(hex: 0x081410).opacity(0.22), Color(hex: 0x081410).opacity(0.64)],
-                               startPoint: .top, endPoint: .bottom)
-            }
-            .clipped()
-    }
-}
-
 /// One name's page: its photo, the name, when it is the name of the day, its verse and its tafsir. With `only` it was
 /// opened from the list; without it, it starts at today's name with the strip of all of them on top.
 struct WaqarNameScreen: View {

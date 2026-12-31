@@ -1563,5 +1563,16 @@
 "لا توجد مساحة كافية على الجوال.": "Telefonda yeterli yer yok.",
 "تنزيل المعاني": "Anlamları indir",
 "الملف تالف. نزّله مرة أخرى.": "Dosya bozuk. Tekrar indirin.",
-"جارٍ فتح النص…": "Metin açılıyor…"
+"جارٍ فتح النص…": "Metin açılıyor…",
+"زاد اليوم": "Günün azığı",
+"حديث اليوم": "Günün hadisi",
+"حديث اليوم · {}": "Günün hadisi · {}",
+"اقرأ الشرح": "Açıklamayı oku",
+"الحديث والشرح": "Hadis ve açıklama",
+"من فوائد الحديث": "Hadisten çıkan faydalar",
+"كل الأحاديث": "Tüm hadisler",
+"ابحث عن حديث": "Hadis ara",
+"لا يوجد حديث بهذا البحث": "Bu aramaya uyan hadis yok",
+"حديث طويل، اضغط لقراءته كاملًا مع شرحه": "Uzun bir hadis. Tamamını açıklamasıyla okumak için dokunun",
+"يفتح شرح الحديث وفوائده": "Hadisin açıklamasını ve faydalarını açar"
 }

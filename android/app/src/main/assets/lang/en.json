@@ -1563,5 +1563,16 @@
 "لا توجد مساحة كافية على الجوال.": "There is not enough space on this phone.",
 "تنزيل المعاني": "Download the meanings",
 "الملف تالف. نزّله مرة أخرى.": "The file is damaged. Download it again.",
-"جارٍ فتح النص…": "Opening the text…"
+"جارٍ فتح النص…": "Opening the text…",
+"زاد اليوم": "For today",
+"حديث اليوم": "Hadith of the day",
+"حديث اليوم · {}": "Hadith of the day · {}",
+"اقرأ الشرح": "Explanation",
+"الحديث والشرح": "Hadith and explanation",
+"من فوائد الحديث": "Benefits of the hadith",
+"كل الأحاديث": "All hadiths",
+"ابحث عن حديث": "Search for a hadith",
+"لا يوجد حديث بهذا البحث": "No hadith matches this search",
+"حديث طويل، اضغط لقراءته كاملًا مع شرحه": "A long hadith. Tap to read all of it with its explanation",
+"يفتح شرح الحديث وفوائده": "Opens the explanation and benefits of the hadith"
 }
