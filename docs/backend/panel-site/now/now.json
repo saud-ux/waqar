@@ -2,10 +2,30 @@
  "_": "What the page «التطبيق الحين» says. The App Store's version, date and pictures are read from Apple when it opens. Edit this file when a build is uploaded or a version is released: `built` 1 = in the last TestFlight build, 0 = written and not in any iPhone build yet. `now/*.webp` are the Android app's own pages, drawn by its tests.",
  "panelFrom": "1.0.5",
  "ios": {
-  "next": "1.0.6",
-  "build": "53.2",
-  "buildDate": "2026-12-30",
+  "next": "1.0.7",
+  "build": "54.1",
+  "buildDate": "2026-12-31",
   "changes": [
+   [
+    "home",
+    "«زاد اليوم» في الرئيسية: الآية واسم الله والحديث، بدون أزرار",
+    1
+   ],
+   [
+    "",
+    "صفحة «حديث اليوم»، ومصدره مقفل تفتحه بزر «المصدر»",
+    1
+   ],
+   [
+    "",
+    "ويدجت «حديث اليوم»، وصور خلف الحديث والآية واسم اليوم",
+    1
+   ],
+   [
+    "",
+    "حركات جديدة، وانتقال جديد عند فتح البطاقات",
+    1
+   ],
    [
     "reader",
     "زر «التفسير» على الآية: الميسر والسعدي وبيان المعاني",
@@ -130,8 +150,8 @@
  },
  "android": {
   "store": null,
-  "build": "24",
-  "buildDate": "2026-12-30",
+  "build": "26",
+  "buildDate": "2026-12-31",
   "screens": [
    [
     "home",
@@ -175,6 +195,10 @@
    ]
   ],
   "changes": [
+   [
+    "home",
+    "«زاد اليوم» وصفحة «حديث اليوم» وويدجته"
+   ],
    [
     "home",
     "الرئيسية ومواقيت الصلاة"
