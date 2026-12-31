@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -14,20 +13,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -69,7 +60,6 @@ import com.saudux.waqar.ui.Screen
 import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
-import com.saudux.waqar.ui.home.hasLargeText
 import com.saudux.waqar.ui.home.rememberReducedMotion
 import com.saudux.waqar.ui.home.softShadow
 import com.saudux.waqar.ui.home.text
@@ -150,16 +140,6 @@ internal fun rememberZadOpener(screen: Screen): Pair<Modifier, () -> Unit> {
 }
 
 @Composable
-internal fun ZadPill(title: String, icon: ImageVector, modifier: Modifier = Modifier, onTap: () -> Unit) = Row(
-    modifier.clip(CircleShape).background(hex(0x16324A).copy(alpha = 0.35f)).border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-        .clickable(role = Role.Button, onClick = onTap).heightIn(min = 34.dp).padding(horizontal = 12.dp),
-    Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
-) {
-    Icon(icon, null, Modifier.size(14.dp), tint = zadInk)
-    Text(title, style = text(11.0, FontWeight.SemiBold), color = zadInk, maxLines = 1)
-}
-
-@Composable
 internal fun ZadLabel(title: String, modifier: Modifier = Modifier) = Text(title, modifier, style = text(12.0, FontWeight.SemiBold).onPhoto, color = zadInk)
 
 @Composable
@@ -177,32 +157,29 @@ internal fun ZadNameCard(name: NameOfAllah) {
     }
 }
 
+/** No buttons on the cards of «زاد اليوم» (owner, 2026-12-31, D294): the whole card opens its page, which has the sharing. */
 @Composable
-internal fun ZadHadithCard(hadith: Hadith, sharing: Boolean) {
-    val router = LocalRouter.current
+internal fun ZadHadithCard(hadith: Hadith) {
     val (place, open) = rememberZadOpener(Screen.HadithDay())
+    ZadTextCard(Zad.HADITH, tr("حديث اليوم"), hadith.attribution, place.testTag("home.hadith"), tr("يفتح شرح الحديث وفوائده"), open) {
+        if (hadith.fitsCard) Text(hadith.quote, style = hadithStyle(hadith.cardSize).onPhoto, color = zadInk)
+        else Text(tr("حديث طويل، اضغط لقراءته كاملًا مع شرحه"), style = text(16.0, FontWeight.SemiBold).onPhoto, color = zadInk, textAlign = TextAlign.Center)
+    }
+}
+
+/** The hadith's and the verse's card: [title], the words in the middle, and where they are from. */
+@Composable
+internal fun ZadTextCard(kind: Zad, title: String, source: String?, modifier: Modifier, opens: String, open: (() -> Unit)?, words: @Composable () -> Unit) {
     val touch = remember { MutableInteractionSource() }
     val pressed by touch.collectIsPressedAsState()
-    ZadCard(Zad.HADITH, place, pressed = pressed) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 172.dp).padding(17.dp), Arrangement.spacedBy(9.dp)) {
-            Column(Modifier.fillMaxWidth().clickable(touch, null, onClickLabel = tr("يفتح شرح الحديث وفوائده"), role = Role.Button, onClick = open).testTag("home.hadith"), Arrangement.spacedBy(9.dp)) {
-                ZadLabel(tr("حديث اليوم"))
-                Box(Modifier.fillMaxWidth().heightIn(min = 74.dp), Alignment.Center) {
-                    if (hadith.fitsCard) Text(hadith.quote, style = hadithStyle(hadith.cardSize).onPhoto, color = zadInk)
-                    else Text(tr("حديث طويل، اضغط لقراءته كاملًا مع شرحه"), style = text(16.0, FontWeight.SemiBold).onPhoto, color = zadInk, textAlign = TextAlign.Center)
-                }
-            }
-            @Composable fun pills() {
-                if (sharing) ZadPill(tr("مشاركة"), Icons.Rounded.Share, Modifier.testTag("home.hadith.share")) { router.push(Screen.HadithShare(hadith.id)) }
-                ZadPill(tr("اقرأ الشرح"), Icons.AutoMirrored.Rounded.Notes, onTap = open)
-            }
-            if (hasLargeText) {
-                Text(hadith.attribution, style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
-                pills()
-            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(hadith.attribution, Modifier.weight(1f), style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
-                pills()
-            }
+    ZadCard(kind, modifier, pressed = pressed) {
+        Column(
+            Modifier.fillMaxWidth().clickable(touch, null, open != null, opens, Role.Button) { open?.invoke() }.heightIn(min = 158.dp).padding(17.dp),
+            Arrangement.spacedBy(9.dp, Alignment.CenterVertically),
+        ) {
+            ZadLabel(title)
+            Box(Modifier.fillMaxWidth().heightIn(min = 74.dp), Alignment.Center) { words() }
+            if (source != null) Text(source, style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
         }
     }
 }

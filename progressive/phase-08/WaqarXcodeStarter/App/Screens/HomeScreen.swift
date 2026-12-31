@@ -28,7 +28,6 @@ struct HomeScreen: View {
     @State private var showName = false
     /// D289: «حديث اليوم», its page and its card to share.
     @State private var showHadith = false
-    @State private var showHadithShare = false
     /// The next prayer's green in the strip of times.
     @Namespace private var strip
     /// The khatma's ring as it is drawn: it fills to the new pages when Home is seen again (D290).
@@ -161,9 +160,6 @@ struct HomeScreen: View {
                 if let list = hadiths.shown {
                     WaqarHadithScreen(list: list, only: nil).waqarPage(.names).waqarZoomTarget("hadith", in: zad, isOn: !reduceMotion)
                 }
-            }
-            .navigationDestination(isPresented: $showHadithShare) {
-                if let hadith = hadithOfDay { WaqarHadithShareScreen(hadith: hadith).waqarPage(.share) }
             }
             .onChange(of: router.nameRequest, initial: true) { _, wanted in
                 guard wanted else { return }
@@ -1216,8 +1212,7 @@ struct HomeScreen: View {
                 .waqarZoomSource("name", in: zad)
         }
         if let hadith {
-            WaqarZadHadithCard(hadith: hadith, look: zadLook,
-                               share: panel.config.allows(WaqarPanelSwitches.shareCards) ? { showHadithShare = true } : nil) { showHadith = true }
+            WaqarZadHadithCard(hadith: hadith, look: zadLook) { showHadith = true }
                 .waqarZoomSource("hadith", in: zad)
         }
         if verse { dailyVerseCard }
@@ -1232,64 +1227,41 @@ struct HomeScreen: View {
                                       timeZone: timeZone) % list.count])
     }
 
-    /// Tapping the daily verse (or «اقرأ في المصحف») opens the EXACT displayed ayah; «مشاركة» opens
-    /// the share page on the same ayah (owner, 2026-11-21, D112).
+    /// Tapping the daily verse opens the EXACT displayed ayah. No buttons on the cards of «زاد اليوم» (owner, 2026-12-31, D294).
     /// The same official Mushaf data backs the label and reader route.
     private var dailyVerseCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Button(action: openDailyVerse) {
-                VStack(alignment: .leading, spacing: 9) {
-                    Text(tr("آية اليوم"))
-                        .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
+        Button(action: openDailyVerse) {
+            VStack(alignment: .leading, spacing: 9) {
+                Text(tr("آية اليوم"))
+                    .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
 
-                    if let verse = dailyVerse {
-                        Text(WaqarQuranLibrary.displayText(verse.uthmaniText)).arabicContent()
-                            .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
-                            .lineSpacing(9)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."))
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(dailyVerse == nil)
-            .accessibilityIdentifier("home.dailyVerse")
-            .accessibilityHint(dailyVerse == nil
-                ? tr("نص آية اليوم غير متاح حتى استيراد المصحف الرسمي")
-                : tr("يفتح الآية المعروضة نفسها في المصحف"))
-
-            if let verse = dailyVerse {
-                HStack(spacing: 8) {
+                if let verse = dailyVerse {
+                    Text(WaqarQuranLibrary.displayText(verse.uthmaniText)).arabicContent()
+                        .font(.custom(WaqarQuranLibrary.fontName, size: 22, relativeTo: .title3))
+                        .lineSpacing(9)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: 74, maxHeight: .infinity)
                     Text(verbatim: tr("{} • الآية {}", library.surahTitle(verse.surah), verse.ayah))
                         .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
                         .foregroundStyle(zadLook.source)
-                    Spacer(minLength: 4)
-                    // D240: the control panel can hide «مشاركة»; «اقرأ في المصحف» stays.
-                    if panel.config.isOn(WaqarAppConfig.verseShare), panel.config.allows(WaqarPanelSwitches.shareCards) {
-                        Button { router.openShare(.ayah) } label: {
-                            WaqarZadPill(title: tr("مشاركة"), symbol: "square.and.arrow.up")
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("home.dailyVerse.share")
-                    }
-                    Button(action: openDailyVerse) {
-                        WaqarZadPill(title: tr("اقرأ في المصحف"), symbol: "book")
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("home.dailyVerse.read")
+                } else {
+                    Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."))
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .padding(17)
+            .frame(maxWidth: .infinity, minHeight: 158, alignment: .leading)
+            .waqarZadCard(.verse, look: zadLook)
         }
-        .padding(17)
-        .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
-        .waqarZadCard(.verse, look: zadLook)
+        .buttonStyle(WaqarZadPress())
+        .disabled(dailyVerse == nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.dailyVerse")
+        .accessibilityHint(dailyVerse == nil
+            ? tr("نص آية اليوم غير متاح حتى استيراد المصحف الرسمي")
+            : tr("يفتح الآية المعروضة نفسها في المصحف"))
     }
 
     private func openDailyVerse() {

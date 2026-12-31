@@ -16,16 +16,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,7 +37,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
@@ -48,7 +44,6 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.NorthWest
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,6 +73,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.vectorResource
@@ -103,7 +99,6 @@ import com.saudux.waqar.core.DailyPanel
 import com.saudux.waqar.core.HomeOwnerCard
 import com.saudux.waqar.core.HomePart
 import com.saudux.waqar.core.PanelAnnouncement
-import com.saudux.waqar.core.PanelFeatures
 import com.saudux.waqar.core.PanelHome
 import com.saudux.waqar.core.PanelLook
 import com.saudux.waqar.core.PanelOpens
@@ -112,7 +107,6 @@ import com.saudux.waqar.core.PrayerDay
 import com.saudux.waqar.core.PrayerTimeline
 import com.saudux.waqar.core.QuranStore
 import com.saudux.waqar.core.Ramadan
-import com.saudux.waqar.core.ShareKind
 import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.Words
 import com.saudux.waqar.core.allows
@@ -134,14 +128,11 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.aheadChevron
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hadith.Zad
-import com.saudux.waqar.ui.hadith.ZadCard
 import com.saudux.waqar.ui.hadith.ZadHadithCard
-import com.saudux.waqar.ui.hadith.ZadLabel
 import com.saudux.waqar.ui.hadith.ZadNameCard
-import com.saudux.waqar.ui.hadith.ZadPill
+import com.saudux.waqar.ui.hadith.ZadTextCard
 import com.saudux.waqar.ui.hadith.onPhoto
 import com.saudux.waqar.ui.hadith.zadInk
-import com.saudux.waqar.ui.hadith.zadSource
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.icon
 import com.saudux.waqar.ui.quran.MushafInk
@@ -279,9 +270,8 @@ private fun ZadSection(session: WaqarSession, at: Instant, verse: Boolean) {
     if (!verse && name == null && hadith == null) return
     Text(tr("زاد اليوم"), Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp).semantics { heading() }, style = text(17.0, FontWeight.Bold), color = HomeColors.ink)
     if (name != null) ZadNameCard(name)
-    if (hadith != null) ZadHadithCard(hadith, sharing = panel.allows(PanelFeatures.SHARE_CARDS))
-    // D243: "share_cards" off also takes the verse's «مشاركة» away.
-    if (verse) VerseCard(session, at, sharing = panel.allows(AppConfig.VERSE_SHARE))
+    if (hadith != null) ZadHadithCard(hadith)
+    if (verse) VerseCard(session, at)
 }
 
 @Composable
@@ -504,40 +494,18 @@ private fun ProgressCard(title: String, detail: String, modifier: Modifier, onTa
     }
 }
 
-/** «آية اليوم» from the official mushaf. A tap opens the same ayah; «مشاركة» opens its share page (D112). */
+/** «آية اليوم» from the official mushaf. A tap opens the same ayah. */
 @Composable
-private fun VerseCard(session: WaqarSession, at: Instant, sharing: Boolean = true) {
+private fun VerseCard(session: WaqarSession, at: Instant) {
     val quran = LocalContext.current.waqar.library.quran
     val router = LocalRouter.current
     val day = DailyContent.dayIndex(at, session.zone)
     val verse = remember(day, DailyPanel.now()) { quran?.let { DailyContent.verseOfDay(at, session.zone, it) } }
-    fun open() { verse?.let { router.openQuran(it.page, it.key) } }
-    ZadCard(Zad.VERSE) {
-        Column(Modifier.heightIn(min = 172.dp).fillMaxWidth().padding(17.dp), Arrangement.spacedBy(9.dp)) {
-            Column(
-                Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, null, verse != null, tr("يفتح الآية المعروضة نفسها في المصحف"), Role.Button) { open() },
-                Arrangement.spacedBy(9.dp),
-            ) {
-                ZadLabel(tr("آية اليوم"))
-                if (verse != null) Text(QuranStore.displayText(verse.uthmani), Modifier.fillMaxWidth(),
-                    style = Type.mushaf(22).copy(lineHeight = 48.sp, textAlign = TextAlign.Center).onPhoto, color = zadInk)
-                else Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."), style = Type.subheadline.onPhoto, color = zadInk)
-            }
-            if (verse != null) {
-                val place = tr("{} • الآية {}", quran?.surah(verse.key.surah)?.title, verse.key.ayah)
-                @Composable fun pills() {
-                    if (sharing) ZadPill(tr("مشاركة"), Icons.Rounded.Share) { router.openShare(ShareKind.AYAH) }
-                    ZadPill(tr("اقرأ في المصحف"), Icons.AutoMirrored.Rounded.MenuBook, onTap = ::open)
-                }
-                if (hasLargeText) {
-                    Text(place, style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
-                    pills()
-                } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(place, Modifier.weight(1f), style = text(11.0, FontWeight.SemiBold).onPhoto, color = zadSource)
-                    pills()
-                }
-            }
-        }
+    val place = verse?.let { tr("{} • الآية {}", quran?.surah(it.key.surah)?.title, it.key.ayah) }
+    ZadTextCard(Zad.VERSE, tr("آية اليوم"), place, Modifier.testTag("home.verse"), tr("يفتح الآية المعروضة نفسها في المصحف"), verse?.let { { router.openQuran(it.page, it.key) } }) {
+        if (verse != null) Text(QuranStore.displayText(verse.uthmani), Modifier.fillMaxWidth(),
+            style = Type.mushaf(22).copy(lineHeight = 48.sp, textAlign = TextAlign.Center).onPhoto, color = zadInk)
+        else Text(tr("ستظهر آية اليوم بعد استيراد النص الرسمي والتحقق منه."), style = Type.subheadline.onPhoto, color = zadInk)
     }
 }
 

@@ -23,7 +23,7 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -109,7 +109,7 @@ class HomeTest : Shots() {
 
     @Test fun day() {
         home("home-day", time(Prayer.DHUHR, 37))
-        compose.onNodeWithText("اقرأ في المصحف").performScrollTo()
+        compose.onNodeWithTag("home.verse").performScrollTo()
         again("home-day-end")
     }
 
@@ -119,7 +119,7 @@ class HomeTest : Shots() {
 
     @Test fun afterIsha() {
         home("home-after-isha", time(Prayer.ISHA, 80), Look.OLIVE)
-        compose.onNodeWithText("اقرأ في المصحف").performScrollTo()
+        compose.onNodeWithTag("home.verse").performScrollTo()
         again("home-after-isha-end")
     }
 
@@ -201,11 +201,10 @@ class HomeTest : Shots() {
         assertEquals(listOf(Screen.Reader(42, isTabHome = true)), router.stack(WaqarTab.QURAN).toList())
         assertNull("cards do not fly", router.flight)
         val verse = DailyContent.verseOfDay(at, session.zone, app.library.quran!!)!!
-        compose.onNodeWithText("اقرأ في المصحف").performScrollTo().performClick()
+        compose.onNodeWithTag("home.verse").performScrollTo().performClick()
         assertEquals(listOf(Screen.Reader(verse.page, verse.key)), router.stack(WaqarTab.QURAN).toList())
-        // The hadith's is the one before (D289).
-        compose.onAllNodesWithText("مشاركة").onLast().performScrollTo().performClick()
-        assertEquals(listOf(Screen.Share(ShareKind.AYAH)), router.stack(WaqarTab.MORE).toList())
+        // The cards have no buttons (D294).
+        for (gone in listOf("مشاركة", "اقرأ الشرح", "اقرأ في المصحف")) compose.onNodeWithText(gone).assertDoesNotExist()
     }
 
     @Test fun progressCountsFinishedAdhkarAndConfirmedPages() {
@@ -224,7 +223,7 @@ class HomeTest : Shots() {
         fun bell() = compose.onNodeWithContentDescription("إعدادات الإشعارات").fetchSemanticsNode().positionInRoot.y
         home("home-top", time(Prayer.DHUHR, 37))
         val atTop = bell()
-        compose.onNodeWithText("اقرأ في المصحف").performScrollTo()
+        compose.onNodeWithTag("home.verse").performScrollTo()
         assertTrue(bell() < atTop)
         compose.runOnIdle { router.select(WaqarTab.HOME) }
         compose.waitForIdle()

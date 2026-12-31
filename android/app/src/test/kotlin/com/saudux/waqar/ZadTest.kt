@@ -25,6 +25,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.annotation.Config
 
 /** D289: «زاد اليوم» on Home, and the hadiths' pages. */
 class ZadTest : Shots() {
@@ -47,6 +48,16 @@ class ZadTest : Shots() {
         assertNotNull(router.card)
     }
     @Test fun homeDark() = home("zad-home-dark", Look.CHARCOAL)
+    /** The three cards whole, at the foot of the page. */
+    @Test @Config(qualifiers = TALL) fun wholeLight() = whole("zad-whole-light", Look.LIGHT)
+    @Test @Config(qualifiers = TALL) fun wholeDark() = whole("zad-whole-dark", Look.CHARCOAL)
+    @Test @Config(qualifiers = TALL) fun wholeOlive() = whole("zad-whole-olive", Look.OLIVE)
+    private fun whole(name: String, look: Look) {
+        home(name, look)
+        compose.onNodeWithTag("home.verse").performScrollTo()
+        again(name)
+    }
+
     @Test fun homeOlive() = home("zad-home-olive", Look.OLIVE)
 
     @Test fun page() {
@@ -88,3 +99,5 @@ class ZadTest : Shots() {
         try { assertNull(Library(app).hadiths) } finally { info.flags = info.flags or ApplicationInfo.FLAG_DEBUGGABLE }
     }
 }
+
+private const val TALL = "ar-rSA-w390dp-h1280dp-port-xhdpi"

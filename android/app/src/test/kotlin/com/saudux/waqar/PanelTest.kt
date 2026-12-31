@@ -1,8 +1,6 @@
 package com.saudux.waqar
 
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -61,8 +59,7 @@ class PanelTest : Shots() {
         home("panel-none")
         compose.onNodeWithText("يومك").assertExists()
         compose.onNodeWithText("وقفت هنا").assertExists()
-        // The hadith's and the verse's (D289).
-        compose.onAllNodesWithText("مشاركة").assertCountEquals(2)
+        compose.onNodeWithTag("home.verse").assertExists()
         compose.onNodeWithContentDescription("إغلاق").assertDoesNotExist()
     }
 
@@ -76,10 +73,8 @@ class PanelTest : Shots() {
         compose.onNodeWithText("عيدكم مبارك").assertExists()
         compose.onNodeWithText("افتح الرابط").assertExists()
         compose.onNodeWithText("وقفت هنا").assertDoesNotExist()
-        // `verse_share` is the verse's alone; the hadith keeps its own.
-        compose.onAllNodesWithText("مشاركة").assertCountEquals(1)
-        compose.onNodeWithTag("home.hadith.share").assertExists()
-        compose.onNodeWithText("اقرأ في المصحف").assertExists()
+        compose.onNodeWithText("مشاركة").assertDoesNotExist()
+        compose.onNodeWithTag("home.verse").assertExists()
 
         compose.onNodeWithContentDescription("إغلاق").performScrollTo().performClick()
         compose.waitForIdle()

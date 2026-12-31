@@ -124,25 +124,6 @@ struct WaqarZadPress: ButtonStyle {
     }
 }
 
-/// «مشاركة» and «اقرأ …» at the foot of a card.
-struct WaqarZadPill: View {
-    let title: String
-    let symbol: String
-
-    var body: some View {
-        // One line at its full width: a long place beside it wraps instead.
-        Label(title, systemImage: symbol)
-            .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 12)
-            .frame(minHeight: 34)
-            .background(Color(hex: 0x16324A).opacity(0.35), in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.5)))
-            .contentShape(Capsule())
-    }
-}
-
 struct WaqarZadNameCard: View {
     let name: WaqarNamesOfAllah.Name
     let look: WaqarZad.Look
@@ -175,39 +156,25 @@ struct WaqarZadNameCard: View {
 struct WaqarZadHadithCard: View {
     let hadith: WaqarDailyHadith.Hadith
     let look: WaqarZad.Look
-    /// Nil when the panel took sharing away.
-    let share: (() -> Void)?
     let open: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Button(action: open) {
-                VStack(alignment: .leading, spacing: 9) {
-                    Text(tr("حديث اليوم"))
-                        .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
-                    words
-                        .frame(maxWidth: .infinity, minHeight: 74)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.hadith")
-            .accessibilityHint(tr("يفتح شرح الحديث وفوائده"))
-            if typeSize.isAccessibilitySize {
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 9) {
+                Text(tr("حديث اليوم"))
+                    .font(.system(size: WaqarLook.text(12, .home), weight: .semibold))
+                words
+                    .frame(maxWidth: .infinity, minHeight: 74, maxHeight: .infinity)
                 source
-                pills
-            } else {
-                HStack(spacing: 8) {
-                    source
-                    Spacer(minLength: 4)
-                    pills
-                }
             }
+            .padding(17)
+            .frame(maxWidth: .infinity, minHeight: 158, alignment: .leading)
+            .waqarZadCard(.hadith, look: look)
         }
-        .padding(17)
-        .frame(maxWidth: .infinity, minHeight: 172, alignment: .leading)
-        .waqarZadCard(.hadith, look: look)
+        .buttonStyle(WaqarZadPress())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.hadith")
+        .accessibilityHint(tr("يفتح شرح الحديث وفوائده"))
     }
 
     @ViewBuilder private var words: some View {
@@ -231,17 +198,6 @@ struct WaqarZadHadithCard: View {
             .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
             .foregroundStyle(look.source)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private var pills: some View {
-        if let share {
-            Button(action: share) { WaqarZadPill(title: tr("مشاركة"), symbol: "square.and.arrow.up") }
-                .buttonStyle(WaqarZadPress())
-                .accessibilityIdentifier("home.hadith.share")
-        }
-        Button(action: open) { WaqarZadPill(title: tr("اقرأ الشرح"), symbol: "text.alignright") }
-            .buttonStyle(WaqarZadPress())
-            .accessibilityIdentifier("home.hadith.read")
     }
 }
 
