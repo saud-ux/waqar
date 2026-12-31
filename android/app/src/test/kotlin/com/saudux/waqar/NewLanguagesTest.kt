@@ -229,6 +229,8 @@ class NewLanguagesTest : Shots() {
         shot("ur-name") { NamePage(app.library.names!!, LocalDate.of(2026, 12, 28), null) }
         waitFor { sees("[نمونہ وضاحت]") }
         compose.onNodeWithTag("names.explanation").performScrollTo()
+        // The sources are closed until they are asked for (D292).
+        compose.onNodeWithTag("page.sources").performScrollTo().performClick()
         compose.onNodeWithText("Source: TerminologyEnc.com").performScrollTo().assertIsDisplayed()
         again("ur-name")
     }

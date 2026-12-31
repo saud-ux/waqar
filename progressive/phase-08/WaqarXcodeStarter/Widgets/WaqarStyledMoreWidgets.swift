@@ -17,7 +17,8 @@ extension WaqarStyledLayout {
         switch card.id {
         case "resume": resume
         case "khatma": khatma
-        case "verse": verse
+        case WaqarWidgetCatalog.verseOfDay: verse
+        case WaqarWidgetCatalog.hadithOfDay: hadith
         case "wird": wird
         case "adhkar": adhkar
         case "acount", "acountm": counter
@@ -201,25 +202,90 @@ extension WaqarStyledLayout {
 
     private var verse: some View {
         let daily = facts.dailyText
-        return VStack(alignment: .leading, spacing: 4) {
-            titled(tr("آية اليوم")) {
-                if on("ref"), let reference = daily?.verseReference {
-                    aside(n(tr("سورة {}", WaqarPlainName.of(reference)))).modifier(part("ref"))
-                }
-            }
-            if let words = daily?.verse {
+        let size: CGFloat = family == .systemLarge ? 28 : family == .systemMedium ? 21 : 18
+        return said(tr("آية اليوم"), source: daily?.verseReference.map { n(tr("سورة {}", WaqarPlainName.of($0))) }, share: on("share")) { words, shadow in
+            if let verse = daily?.verse {
                 if on("text") {
-                    ayah(words, family == .systemLarge ? 24 : 21)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    Text(verse)
+                        .arabicContent()
+                        .font(.custom(ResumeQuranSmallView.mushafFont, size: size * ink.k))
+                        .foregroundStyle(words)
+                        .shadow(color: shadow, radius: 2.5, y: 1)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(3)
+                        .minimumScaleFactor(0.4)
                         .modifier(part("text"))
-                } else {
-                    Spacer(minLength: 0)
                 }
             } else {
-                message(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."))
+                hint(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), words, shadow)
             }
-            // The app's daily verse, with its share action, is on «الرئيسية» (what the widget opens).
-            if on("share") { linked(WaqarDeepLink.tab(.home).url, go(tr("شارك"))).modifier(part("share")) }
+        }
+    }
+
+    // MARK: «حديث اليوم»
+
+    /// D293: its words alone, whole. One too long to be read here says so, and its page has all of it.
+    @ViewBuilder private var hadith: some View {
+        if let hadith = extras.hadith {
+            said(tr("حديث اليوم"), source: nil, share: false) { words, shadow in
+                let largest: CGFloat = family == .systemLarge ? 29 : family == .systemMedium ? 23 : 19
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(stride(from: largest, through: 13, by: -1.5)), id: \.self) { size in
+                        Text(hadith)
+                            .arabicContent()
+                            .font(.custom(WaqarStyledFonts.amiri, fixedSize: size * ink.k))
+                            .lineSpacing(1)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(words)
+                            .shadow(color: shadow, radius: 2.5, y: 1)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    hint(tr("حديث طويل، اضغط لقراءته كاملًا مع شرحه"), words, shadow)
+                }
+            }
+        } else if extras.waits {
+            said(tr("حديث اليوم"), source: nil, share: false) { words, shadow in hint(tr("افتح وقار ليظهر حديث اليوم."), words, shadow) }
+        } else {
+            verse
+        }
+    }
+
+    private func hint(_ value: String, _ words: Color, _ shadow: Color) -> some View {
+        Text(value).font(ink.body(family == .systemLarge ? 17 : 14)).foregroundStyle(words).shadow(color: shadow, radius: 2.5, y: 1)
+            .multilineTextAlignment(.center).minimumScaleFactor(0.7)
+    }
+
+    /// What the verse and the hadith share: the title, the words in the middle, and `source` where there is room for it.
+    private func said<V: View>(_ title: String, source: String?, share: Bool, @ViewBuilder words: (Color, Color) -> V) -> some View {
+        let photo = on("photo"), framed = !photo && style.bg == .frame, large = family == .systemLarge
+        // «تلقائي» over a photo is the approved cream with its shadow.
+        let colour = photo && style.txt == .auto ? styledRGB(0xFFF9EC) : ink.t
+        let shadow = photo && style.tsh == .auto ? (style.txt == .d ? Color.white : .black).opacity(0.55) : ink.shadow ? ink.shadowColor : .clear
+        let quiet = framed && style.txt == .auto ? WidgetHero.goldInk : colour
+        return VStack(spacing: 3) {
+            if on("title") {
+                Text(title).font(ink.body(large ? 14 : 12, bold: true)).foregroundStyle(quiet).shadow(color: shadow, radius: 2.5, y: 1)
+                    .padding(.horizontal, framed ? 13 : 0)
+                    .background { if framed { Capsule().fill(WidgetHero.goldSoft).overlay(Capsule().stroke(WidgetColors.sand, lineWidth: 1)) } }
+                    .modifier(part("title"))
+                    .frame(maxWidth: .infinity, alignment: framed ? .center : .leading)
+            }
+            words(colour, shadow).frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The small size has room for the verse alone.
+            if share || (source != nil && on("ref") && family != .systemSmall) {
+                HStack(spacing: 6) {
+                    if let source, on("ref"), family != .systemSmall {
+                        Text(source).font(ink.body(large ? 12.5 : 11)).foregroundStyle(quiet).opacity(framed ? 1 : 0.9).shadow(color: shadow, radius: 2.5, y: 1)
+                            .lineLimit(1).minimumScaleFactor(0.7).modifier(part("ref"))
+                    }
+                    if share {
+                        if !framed { Spacer(minLength: 4) }
+                        // The app's daily verse, with its share action, is on «الرئيسية» (what the widget opens).
+                        linked(WaqarDeepLink.tab(.home).url, go(tr("شارك"))).modifier(part("share"))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: framed ? .center : .leading)
+            }
         }
     }
 

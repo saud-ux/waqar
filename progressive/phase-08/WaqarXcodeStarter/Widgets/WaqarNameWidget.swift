@@ -61,6 +61,8 @@ struct WaqarNameLook {
     func on(_ part: String) -> Bool { card.flatMap { card in record.map { $0.isOn(part, in: card) } } ?? true }
     func part(_ id: String) -> WaqarStyledPart { WaqarStyledPart(id: id, label: card?.part(id)?.label ?? "") }
     var k: CGFloat { ink?.k ?? 1 }
+    /// D293: in the middle of «إطار عاجي».
+    var framed: Bool { record?.style.bg == .frame && !on("photo") }
     private var approved: Bool { record.map { on("photo") && $0.style.txt == .auto } ?? true }
     /// «تلقائي» over a photo is the approved cream.
     var words: Color { approved ? Color(red: 1, green: 0.976, blue: 0.925) : ink?.t ?? .white }
@@ -132,8 +134,9 @@ struct WaqarNameWords: View {
             }
             lines(look, verse: nil)
         }
-        .frame(maxWidth: .infinity, maxHeight: large ? 215 : .infinity, alignment: .bottomLeading)
-        .frame(maxHeight: .infinity, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, maxHeight: large && !look.framed ? 215 : .infinity, alignment: look.framed ? .center : .bottomLeading)
+        .frame(maxHeight: .infinity, alignment: look.framed ? .center : .bottomLeading)
+        .multilineTextAlignment(look.framed ? .center : .leading)
         .foregroundStyle(look.words)
         .shadow(color: look.shadow, radius: 2.5, y: 1)
     }
@@ -142,7 +145,7 @@ struct WaqarNameWords: View {
     private var latin: String? { LayoutDirection.waqar == .leftToRight ? today.latin : nil }
 
     private func lines(_ look: WaqarNameLook, verse size: CGFloat?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: look.framed ? .center : .leading, spacing: 0) {
             if look.on("title") { Text(tr("اسم اليوم")).font(look.font(12, .semibold)).modifier(look.part("title")) }
             Text(today.name)
                 .font(WaqarNameWidgetFace.font((large ? 46 : family == .systemMedium ? 31 : 34) * self.size * look.k))

@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">اگلی نماز میں کتنا وقت باقی ہے، بڑے ہندسوں میں، اور چھ اوقات دو کالموں میں، وقار کے رنگوں میں۔</string>
     <string name="widget_name_day">آج کا اسم</string>
     <string name="widget_name_day_about">ہر روز اللہ کے اسمائے حسنیٰ میں سے ایک اسم اپنی تصویر پر، اپنی آیت کے ساتھ۔</string>
+    <string name="widget_hadith_day">آج کی حدیث</string>
+    <string name="widget_hadith_day_about">ہر روز ایک حدیثِ نبوی تصویر پر، مکمل جیسے روایت ہوئی۔</string>
 </resources>

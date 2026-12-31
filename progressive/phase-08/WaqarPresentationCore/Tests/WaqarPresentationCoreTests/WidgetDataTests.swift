@@ -44,7 +44,7 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertEqual(parse("WAQAR://Quran"), .tab(.quran), "scheme and host are case-insensitive")
         XCTAssertEqual(parse("waqar://more"), .tab(.more))
         for link in [WaqarDeepLink.quranPage(77), .tasbih, .quranResume, .qibla, .tab(.adhkar), .tab(.home),
-                     .prayerTimes, .dailyDua(day: "2026-11-06"), .nameOfDay] {
+                     .prayerTimes, .dailyDua(day: "2026-11-06"), .nameOfDay, .hadithOfDay] {
             XCTAssertEqual(WaqarDeepLink.parse(link.url), link, "round trip \(link)")
         }
     }

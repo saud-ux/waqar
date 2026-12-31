@@ -38,6 +38,8 @@ final class WaqarRouter: ObservableObject {
     @Published var showPrayerTimes = false
     /// D266: «اسم اليوم», asked for by its daily reminder; Home opens it once and clears it.
     @Published var nameRequest = false
+    /// D293: «حديث اليوم», asked for by its widget; Home opens it once and clears it.
+    @Published var hadithRequest = false
     /// D184: «ملاحظاتي» in More, opened by a reply notification.
     @Published var showMyFeedback = false
     /// D185: the adhkar section a Lock Screen circle, card or control opened; the adhkar page
@@ -142,6 +144,8 @@ final class WaqarRouter: ObservableObject {
             dailyDuaSelection = WaqarDuaSelection(day: day)
         case .nameOfDay:
             nameRequest = true
+        case .hadithOfDay:
+            hadithRequest = true
         case .adhkarSection(let section):
             adhkarSectionRequest = section
         case .tasbih:

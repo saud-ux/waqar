@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">अगली नमाज़ में कितना वक़्त बाकी है, बड़े अंकों में, और छह वक़्त दो कॉलम में, WAQAR के रंगों में।</string>
     <string name="widget_name_day">अल्लाह का नाम</string>
     <string name="widget_name_day_about">हर रोज़ अल्लाह के अस्मा-उल-हुस्ना में से एक नाम तस्वीर पर, अपनी आयत के साथ।</string>
+    <string name="widget_hadith_day">आज की हदीस</string>
+    <string name="widget_hadith_day_about">हर रोज़ तस्वीर पर एक हदीस, पूरी जैसी रिवायत हुई।</string>
 </resources>

@@ -22,7 +22,7 @@ data class WidgetStyle(
      * chosen; styled: the plainer drawing of D260, which every ready look and every look saved before D270 has.
      */
     val base: String = "styled",
-    /** «الخلفية»: waqar (only with base = waqar, the widget's own), sky «سماء الوقت» (also behind WAQAR's own drawing, D287), clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون». */
+    /** «الخلفية»: waqar (only with base = waqar, the widget's own), sky «سماء الوقت» (also behind WAQAR's own drawing, D287), clear «شفافة», tint «ظل خفيف», glass «زجاج», solid «لون», frame «إطار عاجي» (D293, the widgets on a photo only). */
     val bg: String = "sky",
     /** «قوة الخلفية», 0 to 100. */
     val op: Int = 92,
@@ -102,7 +102,7 @@ data class WidgetStyle(
     val markColor: String get() = mk.ifEmpty { acc }
 
     companion object {
-        val BACKGROUNDS = setOf("sky", "clear", "tint", "glass", "solid")
+        val BACKGROUNDS = setOf("sky", "clear", "tint", "glass", "solid", "frame")
         val RADIUS = 6..34
         /** «سمك الإطار», in points. */
         val BORDER = 0..6
@@ -160,15 +160,20 @@ enum class WidgetReady(val id: String, val label: String, val about: String, pri
     GREEN("green", "أخضر", "أخضر وقار", WidgetStyle(bg = "solid", solid = "#234F40", op = 100)),
     IVORY("ivory", "عاجي", "فاتح وهادئ", WidgetStyle(bg = "solid", solid = "#F8F6EF", op = 100, acc = "#234F40")),
     NIGHT("night", "ليلي", "داكن", WidgetStyle(bg = "solid", solid = "#10161F", op = 100)),
-    SAND("sand", "رملي", "بلون الرمل", WidgetStyle(bg = "solid", solid = "#D7C49E", op = 100, acc = "#234F40"));
+    SAND("sand", "رملي", "بلون الرمل", WidgetStyle(bg = "solid", solid = "#D7C49E", op = 100, acc = "#234F40")),
+    // D293: for the widgets on a photo. The iPhone has no «شفاف»: it does not let a widget show the wallpaper.
+    FRAME("frame", "إطار عاجي", "إطار مذهّب", WidgetStyle(bg = "frame", op = 100)),
+    CLEAR("clear", "شفافة", "تظهر خلفية جوالك", WidgetStyle(bg = "clear", op = 0, parts = "none"));
 
-    /** On [entry], with every part as it starts; «اسم اليوم» without its photo, which would cover the ground. */
-    fun look(entry: WidgetEntry): WidgetLook = WidgetLook(style, if (entry.id == WidgetCatalog.NAME) mapOf("photo" to false) else emptyMap())
+    /** On [entry], with every part as it starts; a widget on a photo without it, for it would cover the ground. */
+    fun look(entry: WidgetEntry): WidgetLook = WidgetLook(style, if (entry.id in WidgetCatalog.ON_PHOTO) mapOf("photo" to false) else emptyMap())
 
     companion object {
+        fun all(entry: WidgetEntry): List<WidgetReady> = if (entry.id in WidgetCatalog.ON_PHOTO) entries else entries - setOf(FRAME, CLEAR)
+
         /** The ready look [look] is, or null when the person made it. */
         fun of(entry: WidgetEntry, look: WidgetLook): WidgetReady? =
-            entries.firstOrNull { ready -> ready.look(entry).let { it.style == look.style && entry.parts.all { p -> it.shows(p) == look.shows(p) } } }
+            all(entry).firstOrNull { ready -> ready.look(entry).let { it.style == look.style && entry.parts.all { p -> it.shows(p) == look.shows(p) } } }
     }
 }
 
@@ -185,10 +190,17 @@ object WidgetStyles {
             for ((id, value) in all) {
                 if (WidgetCatalog.of(id) == null) continue
                 val look = runCatching { json.decodeFromJsonElement(WidgetLook.serializer(), withBorderWidth(value)) }.getOrNull() ?: continue
-                put(id, look.copy(style = look.style.checked()))
+                put(id, onPhoto(id, look).let { it.copy(style = it.style.checked()) })
             }
         }
     }
+
+    /**
+     * D293: «آية اليوم» is on a photo now. A look saved before that keeps the ground the person chose, and WAQAR's own drawing
+     * of then, which they had changed, is the frame.
+     */
+    private fun onPhoto(id: String, look: WidgetLook): WidgetLook = if (id != WidgetCatalog.VERSE || "photo" in look.content) look else
+        look.copy(style = if (look.isWaqars) look.style.copy(base = "styled", bg = if (look.style.bg == "waqar") "frame" else look.style.bg) else look.style, content = look.content + ("photo" to false))
 
     /**
      * «سمك الإطار» as a whole number of points: an old `"border": true` with no `bw` is 1, anything else that is
@@ -210,7 +222,7 @@ object WidgetStyles {
     fun encode(looks: Map<String, WidgetLook>): String = json.encodeToString(looks)
 
     /** The saved map with [id]'s look replaced. */
-    fun with(text: String, id: String, look: WidgetLook): String = encode(parse(text) + (id to look))
+    fun with(text: String, id: String, look: WidgetLook): String = encode(parse(text) + (id to if (id == WidgetCatalog.VERSE && "photo" !in look.content) look.with("photo", true) else look))
 
     /** The saved map without [id]: nothing saved for it. */
     fun without(text: String, id: String): String = parse(text).let { if (id in it) encode(it - id) else text }

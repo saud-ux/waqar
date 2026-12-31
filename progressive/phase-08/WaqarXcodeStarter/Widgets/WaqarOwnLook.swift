@@ -29,7 +29,7 @@ struct WaqarOwnTweak {
         switch style.bg {
         case .solid: return WaqarWidgetStyle.luminance(style.solid) > 0.55 ? .light : .dark
         case .sky: return .dark
-        case .waqar, .clear, .tint, .glass: return nil
+        case .waqar, .clear, .tint, .glass, .frame: return nil
         }
     }
 
@@ -148,7 +148,7 @@ struct WaqarOwnGround<Ground: View>: View {
                 case .solid: waqarStyledHex(own.style.solid)
                 // The coming prayer's sky, the same by day and by night.
                 case .sky: NextPrayerSkyBackground(facts: facts).environment(\.colorScheme, .light)
-                case .waqar, .clear, .tint, .glass: ground
+                case .waqar, .clear, .tint, .glass, .frame: ground
                 }
                 if own.style.drawsBorder {
                     ContainerRelativeShape().strokeBorder(edge(own), lineWidth: CGFloat(own.style.bw))

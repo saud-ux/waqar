@@ -93,7 +93,8 @@ enum WaqarWidgetType: String, CaseIterable {
         case .dailyDua: return [.systemSmall, .systemMedium, .accessoryRectangular]
         case .prayerRing, .hijriDate: return [.systemSmall, .accessoryCircular]
         case .khatma: return [.systemSmall, .accessoryRectangular]
-        case .dailyVerse: return [.systemMedium]
+        // D293: small and large too, on a photo.
+        case .dailyVerse: return [.systemSmall, .systemMedium, .systemLarge]
         case .lockPrayerTimes: return [.accessoryRectangular]
         case .approvedPrayer: return [.systemSmall, .systemMedium]
         case .prayerList, .prayerTidy, .prayerCount: return [.systemLarge]
@@ -136,7 +137,9 @@ struct WaqarWidgetView: View {
         // D260: a widget whose look was saved on «الويدجت» is drawn in that look; any other is drawn as before. The
         // Lock Screen families keep their own drawing.
         let group = UserDefaults(suiteName: WaqarWidgetStorage.appGroup)
+        // D293: «آية اليوم» with nothing saved is on its photo.
         let saved = family.isAccessory ? nil : WaqarWidgetStyles.styledRecord(kind: type.rawValue, size: family.waqarCardSize, in: group)
+            ?? WaqarDayGround.approved(kind: type.rawValue)
         // D270: a look that changes WAQAR's own drawing keeps that drawing.
         let own = WaqarOwnTweak(saved)
         let facts = WaqarWidgetFacts(entry: entry, own: own)
@@ -147,7 +150,7 @@ struct WaqarWidgetView: View {
                 .environment(\.locale, WaqarArabic.locale)
                 .widgetURL(destination(for: facts))
                 .waqarWidgetGround {
-                    WaqarStyledBackground(style: styled.1.style, facts: facts)
+                    WaqarDayGround(card: styled.0, record: styled.1, facts: facts, shape: .init(family) ?? .medium)
                 }
                 .waqarWidgetLook()
         } else {

@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Wie lange bis zum nächsten Gebet in großen Ziffern, dazu die sechs Zeiten in zwei Spalten, im WAQAR-Stil.</string>
     <string name="widget_name_day">Name des Tages</string>
     <string name="widget_name_day_about">Jeden Tag einer der schönsten Namen Allahs auf einem Foto, mit seinem Vers.</string>
+    <string name="widget_hadith_day">Hadith des Tages</string>
+    <string name="widget_hadith_day_about">Jeden Tag ein Hadith des Propheten auf einem Foto, vollständig wie überliefert.</string>
 </resources>

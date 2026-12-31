@@ -170,6 +170,11 @@ struct HomeScreen: View {
                 router.nameRequest = false
                 showName = names.shown != nil
             }
+            .onChange(of: router.hadithRequest, initial: true) { _, wanted in
+                guard wanted else { return }
+                router.hadithRequest = false
+                showHadith = hadiths.shown != nil
+            }
             // D243: the screens and pages the owner's cards and announcement open.
             .waqarPanelDestinations()
             // D237: the owner's «تنزلق بنعومة» sheet (design 93 «١»).

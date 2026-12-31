@@ -42,6 +42,7 @@ internal class StyledDrawing(
     private val entry: WidgetEntry, private val look: WidgetLook, private val snapshot: WidgetSnapshot?, private val now: Instant,
     private val dark: Boolean, private val wide: Boolean, private val p: WidgetPainter, private val fonts: WidgetFonts,
     private val extras: WidgetExtras = WidgetExtras(), private val name: NameOfDay? = null,
+    private val daily: DayWords? = null,
 ) {
     private val s = look.style
     private val next = snapshot?.next(now)
@@ -65,7 +66,7 @@ internal class StyledDrawing(
     private val darkText = when (s.txt) {
         "d" -> true
         "w" -> false
-        else -> s.bg == "solid" && s.op > 50 && WidgetStyle.luminance(s.solid) > 0.55
+        else -> s.bg == "frame" || s.bg == "solid" && s.op > 50 && WidgetStyle.luminance(s.solid) > 0.55
     }
     private val ink = if (darkText) rgb(0x1E2A25) else rgb(0xFFFFFF)
     private val quiet = if (darkText) rgb(0x1E2A25, 0.68f) else rgb(0xFFFFFF, 0.74f)
@@ -103,7 +104,8 @@ internal class StyledDrawing(
             "summary" -> summary()
             "resume" -> resumeQuran()
             "khatma" -> khatma()
-            "verse" -> dailyVerse()
+            WidgetCatalog.VERSE -> dailyVerse()
+            WidgetCatalog.HADITH -> dailyHadith()
             "wird" -> dailyWird()
             "adhkar" -> adhkar()
             "acount" -> adhkarCount(large = true)
@@ -127,6 +129,7 @@ internal class StyledDrawing(
         val alpha = s.op / 100f
         when (s.bg) {
             "clear" -> Unit
+            "frame" -> p.verseFrame()
             "sky" -> {
                 val layer = p.canvas.saveLayerAlpha(p.all, (alpha * 255).roundToInt())
                 if (entry.id == "ring") p.ringSky(if (zone != null) SkyClock.of(now, today, zone) else null, next?.prayer) else p.prayerSky(next?.prayer, dark)
@@ -780,23 +783,68 @@ internal class StyledDrawing(
 
     /** «آية اليوم» in the mushaf's face, its surah and number in the header, and «شارك» to the phone's share sheet. */
     private fun dailyVerse() {
-        val daily = snapshot?.dailyText(now)
-        val top = header(tr("آية اليوم"), hijri = false, extra = daily?.let { "ref" to digits(it.plainVerseReference) })
-        if (daily == null) return hint(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), top)
-        val source = tr("سورة {}", daily.plainVerseReference)
-        var floor = bottom
-        if (on("share")) {
-            val box = goRight(tr("شارك"), right, bottom)
+        val today = snapshot?.dailyText(now)
+        said(tr("آية اليوم"), today?.let { tr("سورة {}", it.plainVerseReference) }, share = true) { box, ink, glow, large ->
+            when {
+                today == null -> p.fitted(tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."), box, 13f * k, ink, bold = false, face = bodyFace, glow = glow)
+                on("text") -> { p.sacred(today.verse, box, (if (large) 28f else if (wide) 21f else 18f) * k, ink, glow); p.part("text", box) }
+            }
+            p.say(today?.verse ?: tr("افتح وقار لتظهر آية اليوم من المصحف الرسمي."))
+        }
+    }
+
+    /** «حديث اليوم» (D293): its words alone, whole. One too long to be read here says so, and its page has all of it. */
+    private fun dailyHadith() {
+        val hadith = daily?.hadith ?: return dailyVerse()
+        said(tr("حديث اليوم"), null, share = false) { box, ink, glow, large ->
+            val whole = p.hadith(hadith, box, (if (large) 29f else if (wide) 23f else 19f) * k, 13f, ink, glow)
+            val long = tr("حديث طويل، اضغط لقراءته كاملًا مع شرحه")
+            if (!whole) p.fitted(long, box, (if (large) 19f else 15f) * k, ink, bold = false, face = bodyFace, glow = glow)
+            p.say(if (whole) hadith else long)
+        }
+    }
+
+    /** What the verse and the hadith share: the photo or the ground, the title, the words in the middle, and [source] where there is room. */
+    private fun said(title: String, source: String?, share: Boolean, words: (RectF, Int, Int?, Boolean) -> Unit) {
+        val large = !wide && p.h > 240
+        val photo = on("photo")
+        val framed = !photo && s.bg == "frame"
+        if (photo) {
+            daily?.photo?.let { p.picture(it, p.all, 0f) }
+            p.canvas.drawRect(p.all, p.vertical(p.all, intArrayOf(rgb(0x0B1822, 0.32f), rgb(0x0B1822, 0.46f))))
+            p.part("photo", p.all, tappable = false)
+        }
+        // «تلقائي» over a photo is the approved cream with its shadow.
+        val ink = if (photo && s.txt == "auto") rgb(0xFFF9EC) else ink
+        val glow = if (photo && s.tsh == "auto") rgb(if (s.txt == "d") 0xFFFFFF else 0, 0.55f) else glow
+        val edge = if (large) 21f else if (framed) 20f else 15f
+        var top = if (large) 19f else if (framed) 15f else 12f
+        var floor = p.h - top
+        p.say(title)
+        if (on("title")) {
+            val size = if (large) 14f else 12f
+            val width = p.widthOf(title, size * k, bold = true, face = bodyFace) + 26f
+            if (framed) RectF((p.w - width) / 2, top - 1, (p.w + width) / 2, top + high(size) + 3).let { p.capsule(it, p.fill(Ink.goldSoft)); p.capsule(it, p.line(Ink.sand, 1f)) }
+            val color = if (framed && s.txt == "auto") Ink.goldInk else ink
+            p.part("title", p.line(title, edge, p.w - edge, top + (if (framed) 1f else 0f), size * k, color, bold = bodyFace == fonts.plex, align = if (framed) Align.CENTER else Align.RIGHT, face = bodyFace, glow = glow))
+            top += high(size) + 5
+        }
+        if (share && on("share") && source != null) {
+            val label = tr("شارك")
+            val box = go(label, edge, floor, 11f)
             p.part("share", box)
-            p.tap(DeepLink.Tab(WaqarTab.HOME), tr("شارك"), box, share = "${daily.verse}\n$source")
-            floor = box.top - 6
+            p.tap(DeepLink.Tab(WaqarTab.HOME), label, box, share = "${snapshot?.dailyText(now)?.verse}\n$source")
+            floor = box.top - 4
         }
-        if (on("text")) {
-            val box = RectF(left, top, right, floor)
-            p.sacred(daily.verse, box, 21f * k, ink, glow)
-            p.part("text", box)
+        // The small size has room for the verse alone.
+        if (source != null && on("ref") && (wide || large)) {
+            val size = if (large) 12.5f else 11f
+            val y = p.h - (if (large) 19f else if (framed) 15f else 12f) - high(size)
+            p.part("ref", p.line(digits(source), edge, p.w - edge, y, size * k, if (framed && s.txt == "auto") Ink.goldInk else ink.faded(0.9f), align = if (framed) Align.CENTER else Align.RIGHT, face = bodyFace, glow = glow))
+            floor = minOf(floor, y - 3)
         }
-        p.say(daily.verse); p.say(source)
+        words(RectF(edge, top, p.w - edge, floor), ink, glow, large)
+        if (source != null) p.say(source)
     }
 
     /** «ورد اليوم»: the Quran where reading stopped and the adhkar of the moment, each opening its own place. */
@@ -976,7 +1024,7 @@ internal class StyledDrawing(
             title = on("title"), photo = photo, verse = on("verse"), place = on("place"), k = k,
             ink = if (photo && s.txt == "auto") rgb(0xFFF9EC) else ink,
             glow = if (photo && s.tsh == "auto") rgb(if (s.txt == "d") 0xFFFFFF else 0, 0.5f) else glow,
-            face = when (s.font) { "waqar" -> null; else -> bodyFace },
+            face = when (s.font) { "waqar" -> null; else -> bodyFace }, framed = !photo && s.bg == "frame",
         ))
     }
 

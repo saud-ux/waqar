@@ -7,6 +7,8 @@ import com.saudux.waqar.core.AdhkarCatalog
 import com.saudux.waqar.core.AudioCatalog
 import com.saudux.waqar.core.AyahTimings
 import com.saudux.waqar.core.DailyHadith
+import com.saudux.waqar.core.DeepLink
+import com.saudux.waqar.core.WaqarTab
 import com.saudux.waqar.core.Language
 import com.saudux.waqar.core.Meaning
 import com.saudux.waqar.core.NamesOfAllah
@@ -36,6 +38,9 @@ class Library(private val context: Context) {
     val names: NamesOfAllah? get() = NamesStore.shown(context)
     /** D289: «حديث اليوم», or null while it must stay hidden. */
     val hadiths: DailyHadith? get() = HadithStore.shown(context)
+    /** [link], or Home where it opens a page that is hidden now. */
+    fun allowed(link: DeepLink): DeepLink =
+        if ((link == DeepLink.NameOfDay && names == null) || (link == DeepLink.HadithOfDay && hadiths == null)) DeepLink.Tab(WaqarTab.HOME) else link
 
     private val meaningsByLanguage = mutableMapOf<Language, QuranMeanings?>()
 

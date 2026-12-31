@@ -148,7 +148,8 @@ struct WaqarWidgetsHubScreen: View {
 
     @ViewBuilder private func categorySection(_ category: WaqarWidgetCard.Category, entry: WaqarWidgetEntry) -> some View {
         let cards = WaqarLook.arranged(.widgets, WaqarWidgetCatalog.cards) { $0.id }
-            .filter { $0.category == category && ($0.id != WaqarWidgetCatalog.nameOfDay || WaqarNames.listsWidget) }
+            .filter { $0.category == category && ($0.id != WaqarWidgetCatalog.nameOfDay || WaqarNames.listsWidget)
+                && ($0.id != WaqarWidgetCatalog.hadithOfDay || WaqarHadiths.shared.shown != nil) }
         section(tr(category.heading), small: "\(cards.count)")
         VStack(spacing: 10) {
             ForEach(Array(rows(cards).enumerated()), id: \.offset) { _, row in

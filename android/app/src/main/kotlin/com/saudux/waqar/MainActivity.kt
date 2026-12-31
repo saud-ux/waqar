@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
             }
             // D266: the name's daily reminder.
             ACTION_OPEN_NAME -> if (waqar.library.names != null) router.open(WaqarTab.HOME, Screen.NameDay()) else router.open(WaqarTab.HOME)
-            else -> intent.dataString?.let(DeepLink::parse)?.let { if (it == DeepLink.NameOfDay && waqar.library.names == null) DeepLink.Tab(WaqarTab.HOME) else it }?.let { router.open(it, waqar.session.readingPosition) }
+            else -> intent.dataString?.let(DeepLink::parse)?.let(waqar.library::allowed)?.let { router.open(it, waqar.session.readingPosition) }
         }
     }
 

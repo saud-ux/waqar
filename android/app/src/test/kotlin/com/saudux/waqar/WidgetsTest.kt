@@ -142,7 +142,7 @@ class WidgetsTest : Shots() {
     @Test fun eachKindOpensTheIPhonesLink() {
         val expected = mapOf("home" to "NEXT_PRAYER DAILY_SUMMARY PRAYER_RING DAILY_VERSE HIJRI_DATE PANEL", "quran/resume" to "RESUME_QURAN KHATMA DAILY_WIRD",
             "adhkar" to "ADHKAR", "qibla" to "QIBLA", "prayer/times" to "PRAYER_TIMES APPROVED_PRAYER PRAYER_LIST PRAYER_TIDY PRAYER_COUNT", "dua/2026-10-23" to "DAILY_DUA",
-            "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL", "name" to "NAME_DAY")
+            "adhkar/morning" to "ADHKAR_COUNT ADHKAR_COUNT_MEDIUM", "quran" to "LISTENING LISTENING_SMALL", "name" to "NAME_DAY", "hadith" to "HADITH_DAY")
         assertEquals(expected.mapValues { it.value.split(' ').toSet() },
             WidgetKind.entries.groupBy({ it.link(snapshot, at(9)).url.removePrefix("waqar://") }, { it.name }).mapValues { it.value.toSet() })
         for (kind in listOf(WidgetKind.DAILY_WIRD, WidgetKind.DAILY_SUMMARY)) {
@@ -356,10 +356,10 @@ class WidgetsTest : Shots() {
         File(path).apply { parentFile!!.mkdirs() }.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
     private fun sizes(kind: WidgetKind) = when (kind) {
-        WidgetKind.PRAYER_TIMES, WidgetKind.DAILY_WIRD, WidgetKind.DAILY_VERSE -> listOf(medium)
+        WidgetKind.PRAYER_TIMES, WidgetKind.DAILY_WIRD -> listOf(medium)
         WidgetKind.DAILY_SUMMARY, WidgetKind.PRAYER_LIST, WidgetKind.ADHKAR_COUNT, WidgetKind.LISTENING, WidgetKind.PRAYER_TIDY, WidgetKind.PRAYER_COUNT -> listOf(large)
         WidgetKind.ADHKAR_COUNT_MEDIUM -> listOf(medium)
-        WidgetKind.NAME_DAY -> listOf(small, medium, large)
+        WidgetKind.NAME_DAY, WidgetKind.HADITH_DAY, WidgetKind.DAILY_VERSE -> listOf(small, medium, large)
         WidgetKind.DAILY_DUA, WidgetKind.APPROVED_PRAYER, WidgetKind.PANEL -> listOf(small, medium)
         else -> listOf(small)
     }
@@ -398,6 +398,27 @@ class WidgetsTest : Shots() {
         for ((name, size) in listOf("small" to small, "medium" to medium, "large" to large)) save(nameOn(monday, size, 3f).bitmap, "build/shots/widgets/name-$name.png")
     }
 
+    /** D293: every hadith in every size, whole or not there at all, and without where it is from. */
+    @Test fun theHadithOfTheDay() {
+        val list = app.library.hadiths!!
+        val long = "حديث طويل، اضغط لقراءته كاملًا مع شرحه"
+        for ((label, size, across) in listOf(Triple("small", small, 12), Triple("medium", medium, 6), Triple("large", large, 10))) {
+            val (w, h) = size.width.value.toInt() to size.height.value.toInt()
+            val sheet = Bitmap.createBitmap((w + 6) * across, (h + 6) * 5, Bitmap.Config.ARGB_8888)
+            var tooLong = 0
+            for (i in 0 until 305) {
+                val at = monday.plusDays(i.toLong()).atTime(9, 0).atZone(riyadh).toInstant()
+                val picture = drawWidget(app, WidgetKind.HADITH_DAY, snapshot, at, size, i % 2 == 1, 1f)
+                val quote = list.ofDay(at, riyadh).quote
+                if (picture.description == "حديث اليوم، $long") tooLong++ else assertEquals("حديث اليوم، $quote", picture.description)
+                if (i < across * 5) Canvas(sheet).drawBitmap(picture.bitmap, (i % across) * (w + 6f), (i / across) * (h + 6f), null)
+            }
+            println("HADITHS too long for the $label size: $tooLong of 305")
+            save(sheet, "build/shots/widgets/hadiths-$label.png")
+        }
+        assertEquals(DeepLink.HadithOfDay, WidgetKind.HADITH_DAY.link(snapshot, at(9)))
+    }
+
     /** Every name in every size, to be looked at together. */
     @Test fun everyNameOnItsPhoto() {
         var without = 0
@@ -419,18 +440,18 @@ class WidgetsTest : Shots() {
     @Test fun theNameWidgetIsListedOnlyWithTheNames() {
         val part = ComponentName(app, com.saudux.waqar.widget.NameOfDayWidget::class.java)
         fun listed() = app.packageManager.getComponentEnabledSetting(part) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-        Widgets.nameOfDay(app, mayHide = true); assertTrue(listed())
+        Widgets.ofTheDay(app, mayHide = true); assertTrue(listed())
         val shown = app.library.names!!.ofDay(monday).name
         val info = app.applicationInfo
         info.flags = info.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE.inv()
         try {
-            Widgets.nameOfDay(app, mayHide = true); assertTrue("the app's own list is reviewed (D281)", listed())
+            Widgets.ofTheDay(app, mayHide = true); assertTrue("the app's own list is reviewed (D281)", listed())
             RemoteConfig.fetch = { _, _ -> """[{"key":"names_of_allah","value":{"visible":false}}]""".toByteArray() }
             await { RemoteConfig.refresh(app, force = true) }
             // Listed from before, as at a cold start.
             app.packageManager.setComponentEnabledSetting(part, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP)
-            Widgets.nameOfDay(app, mayHide = false); assertTrue("a start keeps it", listed())
-            Widgets.nameOfDay(app, mayHide = true); assertFalse(listed())
+            Widgets.ofTheDay(app, mayHide = false); assertTrue("a start keeps it", listed())
+            Widgets.ofTheDay(app, mayHide = true); assertFalse(listed())
             assertFalse("and one already placed says no name", shown in nameOn(monday, small).description)
         } finally { info.flags = info.flags or android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE }
     }
@@ -455,7 +476,7 @@ class WidgetsTest : Shots() {
     /** Source of `res/drawable-nodpi/widget_preview_*`, shown in Android's widget list. */
     @Test fun previewsForTheWidgetList() {
         for (kind in WidgetKind.entries) {
-            val picture = drawWidget(app, kind, snapshot, at(13, 10), if (kind == WidgetKind.PANEL) medium else sizes(kind).first(), dark = false, pixelsPerDp = 3f)
+            val picture = drawWidget(app, kind, snapshot, at(13, 10), if (kind in setOf(WidgetKind.PANEL, WidgetKind.HADITH_DAY, WidgetKind.DAILY_VERSE)) medium else sizes(kind).first(), dark = false, pixelsPerDp = 3f)
             val canvas = Canvas(picture.bitmap)
             for (time in picture.times) {
                 val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {

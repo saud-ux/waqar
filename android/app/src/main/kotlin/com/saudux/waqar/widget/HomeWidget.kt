@@ -80,8 +80,8 @@ internal fun WidgetContent(kind: WidgetKind, stored: String, now: Instant) {
     val picture = looks.first()
     // D243: the panel widget may open a web page.
     val web = snapshot?.panelWidget?.link?.takeIf { kind == WidgetKind.PANEL && it.startsWith("https://") && DeepLink.parse(it) == null }
-    // D268: the names may have been hidden since; Home then.
-    val link = kind.link(snapshot, now).let { if (it == DeepLink.NameOfDay && context.waqar.library.names == null) DeepLink.Tab(WaqarTab.HOME) else it }
+    // D268: the names or the hadiths may have been hidden since; Home then.
+    val link = context.waqar.library.allowed(kind.link(snapshot, now))
     val tap = web?.let { actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } ?: open(context, link)
     // A styled widget keeps its own corners («الزوايا») and its clear ground, so the launcher does not round it again.
     val root = GlanceModifier.fillMaxSize().let { if (style == null) it.appWidgetBackground() else it }
@@ -168,7 +168,10 @@ internal fun drawWidget(
         val picture = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
         return WidgetDrawing(kind, snapshot, now, night, wide, painter, extras, picture, olive && own.style.bg == "waqar", name, own).draw()
     }
-    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name).draw()
+    val daily = if (kind == WidgetKind.DAILY_VERSE || kind == WidgetKind.HADITH_DAY) DayWords.of(context, kind, snapshot, now, dark, olive) else null
+    if (styled != null) return StyledDrawing(styled.first, styled.second, snapshot, now, dark, wide, painter, faces, extras, name, daily).draw()
+    // D293: with nothing saved, on their photo.
+    if (daily != null) return StyledDrawing(WidgetLooks.entry(kind)!!, WidgetLook(), snapshot, now, dark, wide, painter, faces, extras, name, daily).draw()
     val photo = if (kind == WidgetKind.PANEL) panelPicture(context, snapshot?.panelWidget?.image) else null
     return WidgetDrawing(kind, snapshot, now, dark, wide, painter, extras, photo, olive, name).draw()
 }

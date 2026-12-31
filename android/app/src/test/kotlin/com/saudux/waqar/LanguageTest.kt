@@ -223,9 +223,12 @@ class LanguageTest : Shots() {
     private fun days() = (0L..2L).map { app.session.prayerDay(date.plusDays(it))!! }
     private fun after(prayer: Prayer, minutes: Long) = days().first().time(prayer).plusSeconds(minutes * 60)
 
-    @Test @Config(qualifiers = TALL) fun home() = english("home", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) }) { Home(app.session, days()) { after(Prayer.ASR, -40) } }
+    /** Who narrated the hadith is part of its published text (D289). */
+    private fun isAttribution(text: String) = app.library.hadiths!!.hadiths.any { it.attribution == text }
+
+    @Test @Config(qualifiers = TALL) fun home() = english("home", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) || isAttribution(it) }) { Home(app.session, days()) { after(Prayer.ASR, -40) } }
     @Test @Config(qualifiers = TALL) fun times() = english("times") { PrayerTimes(app.session, days()) { after(Prayer.ASR, -40) } }
-    @Test fun root() = english("root", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) }) { WaqarRoot(router) }
+    @Test fun root() = english("root", allowed = { it == "وقار" || verse(it) || isNameOfAllah(it) || isAttribution(it) }) { WaqarRoot(router) }
     @Test @Config(qualifiers = TALL) fun more() = english("more", allowed = { "اللغة" in it || it == "العربية" || verse(it) }) { MoreScreen() }
     @Test @Config(qualifiers = TALL) fun moreOlive() = english("more-olive", Look.OLIVE, { "اللغة" in it || it == "العربية" || verse(it) }) { MoreScreen() }
     @Test fun adhkar() = english("adhkar", allowed = verse) { AdhkarScreen() }
@@ -322,7 +325,7 @@ class LanguageTest : Shots() {
             val drawn = drawWidget(app, kind, snapshot, java.time.Instant.now(), size, false, 2f)
             File("build/shots").mkdirs()
             File("build/shots/en-widget-${kind.name.lowercase()}-$name.png").outputStream().use { drawn.bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-            if (arabic in drawn.description && kind !in setOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM, WidgetKind.PANEL, WidgetKind.NAME_DAY)) left += "$kind: ${drawn.description}"
+            if (arabic in drawn.description && kind !in setOf(WidgetKind.DAILY_DUA, WidgetKind.DAILY_VERSE, WidgetKind.ADHKAR_COUNT, WidgetKind.ADHKAR_COUNT_MEDIUM, WidgetKind.PANEL, WidgetKind.NAME_DAY, WidgetKind.HADITH_DAY)) left += "$kind: ${drawn.description}"
         }
         assertEquals(emptyList<String>(), left)
         // D268: every name with how it is said.

@@ -63,6 +63,8 @@ internal class WidgetFonts(context: Context) {
     val plex: Typeface get() = if (Language.fitsPlex(Words.language.code)) arabic else Typeface.DEFAULT
     /** Adhkar and other Arabic words keep Plex in every language. */
     fun of(text: String): Typeface = if (text.any { it in '\u0621'..'\u064A' }) arabic else plex
+    /** The hadiths' face, so that a hadith is never taken for the Quran. */
+    val amiri: Typeface by lazy { Typeface.createFromAsset(app.assets, "ShareFonts/Amiri-Regular.ttf") }
     val mushaf: Typeface = Typeface.createFromAsset(context.assets, "Quran/kfgqpc_hafs_v30.ttf")
     /** D260: «كوفي» and the headings of «وقار» on a styled widget; read only when one is drawn. */
     val kufi: Typeface get() = if (Language.fitsKufi(Words.language.code)) kufiFile else Typeface.DEFAULT_BOLD
@@ -233,6 +235,16 @@ internal class WidgetPainter(
         return generateSequence(size) { it - 0.5f }.takeWhile { it >= least }.map { at ->
             layout(text, paint(at, 0, false, fonts.mushaf).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }, right - left, if (mirrored) Align.LEFT else Align.RIGHT, 1f)
         }.firstOrNull { it.height <= height }?.let(::Verse)
+    }
+
+    /** D293: a whole hadith in [box], in the largest size from [size] down to [least]; false, and nothing drawn, when it cannot be whole. */
+    fun hadith(text: String, box: RectF, size: Float, least: Float, color: Int, glow: Int?): Boolean {
+        val built = generateSequence(size) { it - 0.5f }.takeWhile { it >= least }.map { at ->
+            val paint = paint(at, color, false, fonts.amiri).apply { if (glow != null) setShadowLayer(2.5f, 0f, 1f, glow) }
+            layout(text, paint, box.width(), Align.CENTER, at * 1.62f - paint.fontSpacing)
+        }.firstOrNull { it.height <= box.height() } ?: return false
+        upright(box.left, box.centerY() - built.height / 2f, built.width.toFloat()) { built.draw(canvas) }
+        return true
     }
 
     /** A whole dua or verse in the mushaf font, made smaller until all of it fits. It is never cut. D260: [glow] as in [line]. */

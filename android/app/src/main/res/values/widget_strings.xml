@@ -47,4 +47,6 @@
     <string name="widget_prayer_count_about">كم بقي على الصلاة القادمة بخط كبير، والمواقيت الست في عمودين، بألوان مظهر وقار.</string>
     <string name="widget_name_day">اسم اليوم</string>
     <string name="widget_name_day_about">اسم من أسماء الله الحسنى كل يوم على صورته، ومعه آيته.</string>
+    <string name="widget_hadith_day">حديث اليوم</string>
+    <string name="widget_hadith_day_about">حديث نبوي كل يوم على صورة، كاملًا كما ورد.</string>
 </resources>

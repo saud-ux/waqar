@@ -200,6 +200,23 @@ struct MoonGlyph: View {
     }
 }
 
+/// «إطار عاجي» (D293): what «آية اليوم» stood on before its photo.
+struct WaqarFrameGround: View {
+    var body: some View {
+        ZStack {
+            WidgetHero.paper
+            RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WidgetColors.sand, lineWidth: 1.5).padding(7)
+            RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(WidgetColors.sand.opacity(0.55), lineWidth: 1).padding(11)
+            VStack {
+                HStack { Rosette(); Spacer(); Rosette() }
+                Spacer()
+                HStack { Rosette(); Spacer(); Rosette() }
+            }
+            .padding(3)
+        }
+    }
+}
+
 /// Full-bleed backgrounds of the 2026-11-03 widgets, drawn behind the content margins.
 @ViewBuilder
 func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: WaqarWidgetFacts) -> some View {
@@ -255,17 +272,7 @@ func waqarDailyBackground(_ type: WaqarWidgetType, family: WidgetFamily, facts: 
     case (.qibla, _):
         QiblaMihrabBackground()
     case (.dailyVerse, _):
-        ZStack {
-            WidgetHero.paper
-            RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(WidgetColors.sand, lineWidth: 1.5).padding(7)
-            RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(WidgetColors.sand.opacity(0.55), lineWidth: 1).padding(11)
-            VStack {
-                HStack { Rosette(); Spacer(); Rosette() }
-                Spacer()
-                HStack { Rosette(); Spacer(); Rosette() }
-            }
-            .padding(3)
-        }
+        WaqarFrameGround()
     default:
         WidgetColors.ivory
     }

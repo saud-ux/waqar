@@ -22,6 +22,8 @@ internal class NameOfDay(val name: String, val latin: String?, val verse: String
     class Style(
         val title: Boolean = true, val photo: Boolean = true, val verse: Boolean = true, val place: Boolean = true, val k: Float = 1f,
         val ink: Int = rgb(0xFFF9EC), val glow: Int? = rgb(0, 0.5f), val face: Typeface? = null,
+        /** D293: in the middle of «إطار عاجي». */
+        val framed: Boolean = false,
     )
 
     /**
@@ -30,6 +32,7 @@ internal class NameOfDay(val name: String, val latin: String?, val verse: String
      */
     fun draw(p: WidgetPainter, wide: Boolean, style: Style = Style()) {
         val large = !wide && p.h > 240
+        if (style.framed) return framed(p, wide, large, style)
         val k = style.k
         val ink = style.ink
         val edge = 15f
@@ -64,6 +67,37 @@ internal class NameOfDay(val name: String, val latin: String?, val verse: String
         if (style.title) p.part("title", p.line(tr("اسم اليوم"), edge, p.w - edge, (top - (if (large) 21f else 19f)).coerceAtLeast(4f), 12f * k, ink, face = style.face, glow = style.glow))
         p.say(tr("اسم اليوم")); p.say(this.name); p.say(latin)
         if (verse != null) { p.say(this.verse); if (style.place) p.say(place) }
+    }
+
+    /** The name in the middle of the frame, with its verse under it where it can be whole. */
+    private fun framed(p: WidgetPainter, wide: Boolean, large: Boolean, style: Style) {
+        val k = style.k
+        val edge = 21f
+        val gold = if (style.ink == rgb(0x1E2A25)) Ink.goldInk else style.ink
+        var top = if (large) 20f else 15f
+        if (style.title) {
+            val title = tr("اسم اليوم")
+            val size = 11.5f * k
+            val width = p.widthOf(title, size, face = style.face) + 26f
+            RectF((p.w - width) / 2, top - 1, (p.w + width) / 2, top + size * 1.2f + 3).let { p.capsule(it, p.fill(Ink.goldSoft)); p.capsule(it, p.line(Ink.sand, 1f)) }
+            p.part("title", p.line(title, edge, p.w - edge, top + 1, size, gold, align = Align.CENTER, face = style.face, glow = style.glow))
+            top += size * 1.2f + 5
+        }
+        val foot = p.h - (if (large) 20f else 15f)
+        val said = if (latin != null) (if (large) 16f else 12.5f) * k else 0f
+        val text = verse?.takeIf { style.verse && (wide || large) }
+        val room = if (text == null) 0f else (foot - top) * (if (large) 0.5f else 0.46f)
+        val name = minOf((if (large) 50f else if (wide) 31f else 36f) * size * k, (foot - top - room - said * 1.3f) / 1.45f)
+        val y = top + (foot - top - room - said * 1.3f - name * 1.42f) / 2
+        p.line(this.name, edge, p.w - edge, y + name * 0.2f, name, style.ink, align = Align.CENTER, face = face, min = 0.5f, glow = style.glow)
+        if (latin != null) p.line(latin, edge, p.w - edge, y + name * 1.42f, said, style.ink, align = Align.CENTER, face = style.face, glow = style.glow)
+        p.say(tr("اسم اليوم")); p.say(this.name); p.say(latin)
+        if (text == null) return
+        val source = place?.takeIf { style.place }
+        val box = RectF(edge, foot - room, p.w - edge, foot - (if (source != null) 15f * k else 0f))
+        p.sacred(text, box, (if (large) 21f else 17f) * k, style.ink, style.glow)
+        p.part("verse", box); p.say(text)
+        if (source != null) { p.part("place", p.line(source, edge, p.w - edge, foot - 12.5f * k, 10.5f * k, gold, align = Align.CENTER, face = style.face, glow = style.glow)); p.say(source) }
     }
 
     companion object {

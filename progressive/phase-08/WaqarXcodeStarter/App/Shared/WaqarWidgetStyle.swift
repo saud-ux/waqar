@@ -9,7 +9,7 @@ import WaqarWords
 
 /// A widget's look: the 17 keys of the approved editor (SPEC «BASE»). Unknown or bad values read as the default.
 struct WaqarWidgetStyle: Codable, Equatable {
-    enum Background: String, Codable, CaseIterable { case waqar, sky, clear, tint, glass, solid }
+    enum Background: String, Codable, CaseIterable { case waqar, sky, clear, tint, glass, solid, frame }
     /// D270: what is changed. waqar: the widget as WAQAR draws it; styled: the plainer drawing of D260, which every ready
     /// look and every look saved before D270 has.
     enum Drawing: String, Codable, CaseIterable { case waqar, styled }
@@ -24,7 +24,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
     enum Shadow: String, Codable, CaseIterable { case auto, on, off }
 
     var drawing: Drawing = .styled
-    /// waqar («خلفية وقار») only with `drawing` waqar.
+    /// waqar («خلفية وقار») only with `drawing` waqar; frame («إطار عاجي», D293) only for the widgets on a photo.
     var bg: Background = .sky
     var op: Int = 92
     var solid: String = "#234F40"
@@ -145,6 +145,7 @@ struct WaqarWidgetStyle: Codable, Equatable {
         case .d: return true
         case .w: return false
         case .auto:
+            if bg == .frame { return true }
             if bg == .solid && op > 50 { return Self.luminance(solid) > 0.55 }
             if bg == .sky && op > 50 { return false }
             return lightSurroundings
@@ -220,7 +221,7 @@ struct WaqarWidgetStyleRecord: Codable, Equatable {
     func isDefault(for card: WaqarWidgetCard) -> Bool { normalized(for: card) == Self.standard(for: card) }
 }
 
-// MARK: - The page's 22 widgets
+// MARK: - The page's 23 widgets
 
 struct WaqarWidgetPart: Equatable, Identifiable {
     let id: String
@@ -257,7 +258,7 @@ struct WaqarWidgetCard: Equatable, Identifiable {
 
     var title: String { tr(name) }
 
-    /// D270: this widget as WAQAR draws it, with the parts that drawing has; nil where `parts` are those (the name's).
+    /// D270: this widget as WAQAR draws it, with the parts that drawing has; nil where `parts` are those (the widgets on a photo).
     var own: WaqarWidgetCard? {
         WaqarWidgetCatalog.ownParts[id].map { WaqarWidgetCard(id: id, kind: kind, size: size, category: category, name: name, parts: $0) }
     }
@@ -295,6 +296,12 @@ extension WaqarWidgetCard.Size {
 enum WaqarWidgetCatalog {
     /// «اسم اليوم»: listed only while the names of Allah are shown.
     static let nameOfDay = "name"
+    /// «حديث اليوم» (D293): listed only while the hadiths are shown.
+    static let hadithOfDay = "hadith"
+    static let verseOfDay = "verse"
+    static let verseKind = "waqar.widget.dailyVerse"
+    /// D293 (owner: «الاساسي دائما الصور»): the widgets that WAQAR draws on a photo.
+    static let onPhoto: Set<String> = [nameOfDay, hadithOfDay, verseOfDay]
     private typealias P = WaqarWidgetPart
     private static let title = P(id: "title", label: "عنوان الويدجت")
     private static let city = P(id: "city", label: "المدينة")
@@ -315,17 +322,25 @@ enum WaqarWidgetCatalog {
 
     /// The approved catalogue in its order (SPEC-ALL §3).
     static let cards: [WaqarWidgetCard] = [
+        // D293 (owner: «هذي الاشكال الرئيسيه لوقار»): the main three first.
+        card("summary", "waqar.widget.dailySummary", .large, .prayer, "يومك كاملًا",
+             [title, city, hijri, P(id: "label", label: "كلمة «الصلاة القادمة»"), name, time, cd, P(id: "bar", label: "شريط الوقت"),
+              P(id: "mini", label: "الصلوات الصغيرة"), P(id: "sun", label: "الشروق", needs: "mini", tappable: false),
+              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "mini", tappable: false),
+              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "mini", tappable: false),
+              P(id: "verse", label: "آخر آية وقفت عندها"), P(id: "dhikr", label: "الأذكار"),
+              P(id: "btn", label: "زر «ابدأ»", needs: "dhikr")]),
+        card("list", "waqar.widget.prayerList", .large, .prayer, "المواقيت: قائمة",
+             [title, city, hijri, pnames, ptimes, sun, cd, mark, fade]),
+        card("ring", "waqar.widget.prayerRing", .small, .prayer, "الصلاة القادمة: حلقة",
+             [P(id: "ring", label: "الحلقة"), P(id: "label", label: "كلمة «القادمة»"), name, cd]),
         card("next", "waqar.widget.nextPrayer", .small, .prayer, "الصلاة القادمة",
              [title, city, P(id: "icon", label: "الأيقونة"), name, time, cd,
               P(id: "left", label: "كلمة «بقي»", needs: "cd", tappable: false)]),
-        card("ring", "waqar.widget.prayerRing", .small, .prayer, "الصلاة القادمة: حلقة",
-             [P(id: "ring", label: "الحلقة"), P(id: "label", label: "كلمة «القادمة»"), name, cd]),
         card("approved", "waqar.widget.approvedPrayer", .small, .prayer, "الصلاة القادمة: كلاسيكي",
              [P(id: "title", label: "كلمة «القادمة»"), city, name, time, cd, P(id: "rest", label: "بقية الصلوات")]),
         card("times", "waqar.widget.prayerTimes", .medium, .prayer, "المواقيت: شريط",
              [title, city, hijri, P(id: "icons", label: "الأيقونات"), pnames, ptimes, sun, cd, mark, fade]),
-        card("list", "waqar.widget.prayerList", .large, .prayer, "المواقيت: قائمة",
-             [title, city, hijri, pnames, ptimes, sun, cd, mark, fade]),
         card("tidy", "waqar.widget.prayerTidy", .large, .prayer, "المواقيت: بطاقة",
              [title, city, hijri, P(id: "box", label: "مربع الصلاة القادمة", tappable: false), P(id: "label", label: "كلمة «القادمة»"),
               name, time, cd, P(id: "bar", label: "شريط الوقت"), P(id: "others", label: "بقية المواقيت"),
@@ -338,20 +353,14 @@ enum WaqarWidgetCatalog {
               P(id: "sun", label: "الشروق", needs: "table", tappable: false),
               P(id: "mark", label: "تمييز الصلاة القادمة", needs: "table", tappable: false),
               P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "table", tappable: false)]),
-        card("summary", "waqar.widget.dailySummary", .large, .prayer, "يومك كاملًا",
-             [title, city, hijri, P(id: "label", label: "كلمة «الصلاة القادمة»"), name, time, cd, P(id: "bar", label: "شريط الوقت"),
-              P(id: "mini", label: "الصلوات الصغيرة"), P(id: "sun", label: "الشروق", needs: "mini", tappable: false),
-              P(id: "mark", label: "تمييز الصلاة القادمة", needs: "mini", tappable: false),
-              P(id: "fade", label: "الصلوات التي مضت باهتة", needs: "mini", tappable: false),
-              P(id: "verse", label: "آخر آية وقفت عندها"), P(id: "dhikr", label: "الأذكار"),
-              P(id: "btn", label: "زر «ابدأ»", needs: "dhikr")]),
         card("resume", "waqar.widget.resumeQuran", .small, .quran, "تابع القراءة",
              [title, P(id: "surah", label: "اسم السورة"), P(id: "page", label: "الصفحة والجزء"), P(id: "bar", label: "شريط الختمة"),
               P(id: "btn", label: "زر «تابع»")]),
         card("khatma", "waqar.widget.khatma", .small, .quran, "الختمة",
              [title, P(id: "pct", label: "النسبة"), P(id: "juz", label: "الأجزاء الثلاثون"), P(id: "left", label: "كم بقي")]),
-        card("verse", "waqar.widget.dailyVerse", .medium, .quran, "آية اليوم",
-             [title, P(id: "ref", label: "اسم السورة ورقم الآية"), P(id: "text", label: "نص الآية"),
+        // D293: its three sizes share this look, as the name's and the hadith's do.
+        card(verseOfDay, verseKind, .medium, .quran, "آية اليوم",
+             [title, P(id: "photo", label: "صورة الويدجت", tappable: false), P(id: "ref", label: "اسم السورة ورقم الآية"), P(id: "text", label: "نص الآية"),
               P(id: "share", label: "زر المشاركة", standard: false)]),
         card("wird", "waqar.widget.dailyWird", .medium, .quran, "ورد اليوم",
              [title, P(id: "date", label: "التاريخ"), P(id: "quran", label: "ورد القرآن"), P(id: "adhkar", label: "ورد الأذكار"),
@@ -371,6 +380,8 @@ enum WaqarWidgetCatalog {
         card(nameOfDay, "waqar.widget.nameOfDay", .medium, .adhkar, "اسم اليوم",
              [title, P(id: "photo", label: "صورة الاسم", tappable: false), P(id: "verse", label: "الآية"),
               P(id: "place", label: "مكان الآية", needs: "verse")]),
+        card(hadithOfDay, "waqar.widget.hadithOfDay", .medium, .adhkar, "حديث اليوم",
+             [title, P(id: "photo", label: "صورة الويدجت", tappable: false)]),
         card("listen", "waqar.widget.listening", .large, .listening, "قرّاؤك",
              [title, P(id: "status", label: "كلمة «يُتلى الآن»"), P(id: "photo", label: "صورة القارئ"), P(id: "surah", label: "اسم السورة"),
               P(id: "reciter", label: "اسم القارئ"), P(id: "bar", label: "تقدّم السورة"), P(id: "times", label: "الدقائق"),
@@ -411,7 +422,6 @@ enum WaqarWidgetCatalog {
             "resume": [title, P(id: "surah", label: "اسم السورة"), P(id: "btn", label: "زر «تابع»")],
             "khatma": [title, P(id: "pct", label: "النسبة"), P(id: "surah", label: "اسم السورة"), P(id: "page", label: "الصفحة والجزء"),
                        P(id: "juz", label: "الأجزاء الثلاثون"), P(id: "left", label: "كم بقي")],
-            "verse": [title, P(id: "ref", label: "اسم السورة ورقم الآية")],
             "wird": [title, P(id: "pct", label: "النسبة"), P(id: "quran", label: "ورد القرآن"), P(id: "adhkar", label: "ورد الأذكار")],
             "adhkar": [title, P(id: "btn", label: "زر «ابدأ»")],
             "acount": [title, P(id: "step", label: "رقم الذكر"), P(id: "bar", label: "شريط التقدّم"), P(id: "arrows", label: "الأسهم")],
@@ -544,7 +554,7 @@ enum WaqarWidgetRelevance {
         if d.clock { shown.insert(.h24) }
         if d.accent { shown.insert(.acc) }
         if d.parts { shown.insert(.parts) }
-        if s.bg != .clear { shown.insert(.op) }
+        if s.bg != .clear, s.bg != .frame { shown.insert(.op) }
         if s.bg == .solid { shown.insert(.solid) }
         // «سمك الإطار» changes every widget, so it is always shown. On iOS the line follows the system's own corners,
         // so a line alone does not bring «الزوايا» (it shows only where it changes the inner boxes).
@@ -555,8 +565,8 @@ enum WaqarWidgetRelevance {
             if s.parts != .none { shown.insert(.mks) }
         }
         if d.columns && s.parts == .fill { shown.insert(.cg) }
-        // The name's own photo is over the ground, so nothing of the ground can be seen.
-        if card.id == WaqarWidgetCatalog.nameOfDay, record.isOn("photo", in: card) { shown.subtract([.bg, .op, .solid]) }
+        // The photo is over the ground, so nothing of the ground can be seen.
+        if WaqarWidgetCatalog.onPhoto.contains(card.id), record.isOn("photo", in: card) { shown.subtract([.bg, .op, .solid]) }
         return shown
     }
 
@@ -567,14 +577,23 @@ enum WaqarWidgetRelevance {
 
     /// iOS offers «سماء الوقت» and «لون» only: transparency comes from the phone itself.
     static let iOSBackgrounds: [WaqarWidgetStyle.Background] = [.sky, .solid]
+    static func backgrounds(for card: WaqarWidgetCard) -> [WaqarWidgetStyle.Background] {
+        WaqarWidgetCatalog.onPhoto.contains(card.id) ? [.frame] + iOSBackgrounds : iOSBackgrounds
+    }
 }
 
 // MARK: - Storage
 
 /// D269: the ready looks of the editor, after «تصميم وقار» (nothing saved, the widget as WAQAR draws it). The same list and
-/// ids as Android's `WidgetReady`.
+/// ids as Android's `WidgetReady`, but «شفافة»: iOS does not let a widget show the wallpaper.
 enum WaqarWidgetReady: String, CaseIterable, Identifiable {
     case sky, green, ivory, night, sand
+    /// D293: for the widgets on a photo.
+    case frame
+
+    static func all(for card: WaqarWidgetCard) -> [WaqarWidgetReady] {
+        WaqarWidgetCatalog.onPhoto.contains(card.id) ? allCases : allCases.filter { $0 != .frame }
+    }
 
     var id: String { rawValue }
     /// The Arabic key of tr().
@@ -585,6 +604,7 @@ enum WaqarWidgetReady: String, CaseIterable, Identifiable {
         case .ivory: return "عاجي"
         case .night: return "ليلي"
         case .sand: return "رملي"
+        case .frame: return "إطار عاجي"
         }
     }
 
@@ -596,6 +616,7 @@ enum WaqarWidgetReady: String, CaseIterable, Identifiable {
         case .ivory: return "فاتح وهادئ"
         case .night: return "داكن"
         case .sand: return "بلون الرمل"
+        case .frame: return "إطار مذهّب"
         }
     }
 
@@ -605,6 +626,9 @@ enum WaqarWidgetReady: String, CaseIterable, Identifiable {
         let ground: String?
         switch self {
         case .sky: ground = nil
+        case .frame:
+            ground = nil
+            style.bg = .frame
         case .green: ground = "#234F40"
         case .ivory: ground = "#F8F6EF"
         case .night: ground = "#10161F"
@@ -618,18 +642,18 @@ enum WaqarWidgetReady: String, CaseIterable, Identifiable {
         return style
     }
 
-    /// On `card`, with every part as it starts; «اسم اليوم» without its photo, which would cover the ground.
+    /// On `card`, with every part as it starts; a widget on a photo without it, for it would cover the ground.
     func record(for card: WaqarWidgetCard) -> WaqarWidgetStyleRecord {
         var record = WaqarWidgetStyleRecord.standard(for: card)
         record.style = style
-        if card.id == WaqarWidgetCatalog.nameOfDay { record.content["photo"] = false }
+        if WaqarWidgetCatalog.onPhoto.contains(card.id) { record.content["photo"] = false }
         return record
     }
 
     /// The ready look `record` is, or nil when the person made it.
     static func of(_ record: WaqarWidgetStyleRecord, in card: WaqarWidgetCard) -> WaqarWidgetReady? {
         let record = record.normalized(for: card)
-        return allCases.first { $0.record(for: card) == record }
+        return all(for: card).first { $0.record(for: card) == record }
     }
 }
 
@@ -650,9 +674,22 @@ enum WaqarWidgetStyles {
         for (kind, value) in raw {
             guard value is [String: Any], let one = try? JSONSerialization.data(withJSONObject: value),
                   let record = try? JSONDecoder().decode(WaqarWidgetStyleRecord.self, from: one) else { continue }
-            out[kind] = record
+            out[kind] = onPhoto(kind, record)
         }
         return out
+    }
+
+    /// D293: «آية اليوم» is on a photo now. A look saved before that keeps the ground the person chose, and WAQAR's own
+    /// drawing of then, which they had changed, is the frame.
+    private static func onPhoto(_ kind: String, _ record: WaqarWidgetStyleRecord) -> WaqarWidgetStyleRecord {
+        guard kind == WaqarWidgetCatalog.verseKind, record.content["photo"] == nil else { return record }
+        var record = record
+        record.content["photo"] = false
+        if record.isOwn {
+            record.style.drawing = .styled
+            if record.style.bg == .waqar { record.style.bg = .frame }
+        }
+        return record
     }
 
     /// The saved look under `key` (a card's `storeKey`: its kind, or its kind and size).

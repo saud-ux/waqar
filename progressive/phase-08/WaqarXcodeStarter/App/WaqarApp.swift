@@ -100,12 +100,15 @@ struct WaqarApp: App {
             WaqarNames.shared.follow(panel.config)
             WaqarHadiths.shared.follow(panel.config)
             Task { await WaqarNameWidgetPublisher.publish(quran) }
+            WaqarHadithWidgetPublisher.publish()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 session.refreshWhenOpened()
                 // D268: the coming days' names for «اسم اليوم».
                 Task { await WaqarNameWidgetPublisher.publish(quran) }
+                // D293: and their hadiths.
+                WaqarHadithWidgetPublisher.publish()
                 // D240: at most every 15 seconds (D242).
                 Task { await panel.refresh() }
                 live.start()

@@ -294,7 +294,7 @@ private fun Looks(entry: WidgetEntry, kind: WidgetKind, current: WidgetLook?, mi
     }
     choice(tr("تصميم وقار"), tr("التصميم الأصلي"), null, current == null)
     if (mine != null) choice(tr("تصميمي"), tr("آخر تعديل أجريته"), mine, current != null && ready == null)
-    for (one in WidgetReady.entries) choice(tr(one.label), tr(one.about), one.look(entry), ready == one)
+    for (one in WidgetReady.all(entry)) choice(tr(one.label), tr(one.about), one.look(entry), ready == one)
 }
 
 private enum class Pane(val arabic: String) { SHAPE("الشكل"), COLORS("الألوان"), DIGITS("الخط والأرقام"), CONTENT("المحتوى") }
@@ -362,7 +362,8 @@ private class Editor(
             Card(has(WidgetControl.BG)) {
                 EditorCard(tr("الخلفية")) {
                     if (look.isWaqars) Segments(tr("الخلفية"), listOf(Choice("waqar", tr("خلفية وقار")), Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("solid", tr("لون"))), s.bg, true) { style { withBackground(it) } }
-                    else Segments(tr("الخلفية"), listOf(
+                    else Segments(tr("الخلفية"), listOfNotNull(
+                        if (entry.id in WidgetCatalog.ON_PHOTO) Choice("frame", tr("إطار عاجي")) else null,
                         Choice("sky", tr("سماء الوقت"), chip = Chips.sky), Choice("clear", tr("شفافة"), chip = Chips.clear),
                         Choice("tint", tr("ظل خفيف"), chip = Chips.tint), Choice("glass", tr("زجاج"), chip = Chips.glass),
                         Choice("solid", tr("لون"), chip = Chips.solid(solid)),

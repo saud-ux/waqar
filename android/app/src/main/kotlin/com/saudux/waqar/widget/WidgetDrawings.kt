@@ -59,7 +59,7 @@ internal fun nearestOccasion(date: java.time.LocalDate): String {
 /** The iPhone's Home Screen widgets. [base] is the iPhone's size in points; [wide] is the medium size of a kind that has two. */
 enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: Pair<Float, Float>? = null, internal val large: Pair<Float, Float>? = null) {
     NEXT_PRAYER(SMALL), RESUME_QURAN(SMALL), ADHKAR(SMALL), QIBLA(SMALL), PRAYER_TIMES(MEDIUM), DAILY_WIRD(MEDIUM), DAILY_SUMMARY(LARGE),
-    DAILY_DUA(SMALL, MEDIUM), PRAYER_RING(SMALL), HIJRI_DATE(SMALL), KHATMA(SMALL), DAILY_VERSE(MEDIUM), APPROVED_PRAYER(SMALL, MEDIUM),
+    DAILY_DUA(SMALL, MEDIUM), PRAYER_RING(SMALL), HIJRI_DATE(SMALL), KHATMA(SMALL), DAILY_VERSE(SMALL, MEDIUM, LARGE), APPROVED_PRAYER(SMALL, MEDIUM),
     // D238
     PRAYER_LIST(LARGE), ADHKAR_COUNT(LARGE), ADHKAR_COUNT_MEDIUM(MEDIUM), LISTENING(LARGE), LISTENING_SMALL(SMALL),
     // D243: «من وقار», what the owner writes on the panel
@@ -67,7 +67,9 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
     // Design 96 «١» and «٤» (owner, 2026-12-23), in the app's own look
     PRAYER_TIDY(LARGE), PRAYER_COUNT(LARGE),
     // D268: «اسم اليوم», the name of the day over its whole photo, in all three sizes
-    NAME_DAY(SMALL, MEDIUM, LARGE);
+    NAME_DAY(SMALL, MEDIUM, LARGE),
+    // D293: «حديث اليوم», on a photo as the name and the verse are
+    HADITH_DAY(SMALL, MEDIUM, LARGE);
 
     internal fun isWide(width: Float, height: Float) = wide != null && width >= height * 1.5f
 
@@ -84,6 +86,7 @@ enum class WidgetKind(internal val base: Pair<Float, Float>, internal val wide: 
         DAILY_DUA -> snapshot?.dailyText(now)?.let { DeepLink.DailyDua(it.localDay) } ?: DeepLink.Tab(WaqarTab.HOME)
         NEXT_PRAYER, DAILY_SUMMARY, PRAYER_RING, DAILY_VERSE, HIJRI_DATE -> DeepLink.Tab(WaqarTab.HOME)
         NAME_DAY -> DeepLink.NameOfDay
+        HADITH_DAY -> DeepLink.HadithOfDay
         // An https page is opened by the widget itself (HomeWidget); here it is Home.
         PANEL -> snapshot?.panelWidget?.let { DeepLink.parse(it.link) } ?: DeepLink.Tab(WaqarTab.HOME)
     }
@@ -162,7 +165,8 @@ internal class WidgetDrawing(
             WidgetKind.PRAYER_RING -> prayerRing()
             WidgetKind.HIJRI_DATE -> hijriDate()
             WidgetKind.KHATMA -> khatma()
-            WidgetKind.DAILY_VERSE -> dailyVerse()
+            // drawWidget has these two drawn by StyledDrawing, on their photo.
+            WidgetKind.DAILY_VERSE, WidgetKind.HADITH_DAY -> dailyVerse()
             WidgetKind.APPROVED_PRAYER -> approvedPrayer()
             WidgetKind.PRAYER_LIST -> prayerList()
             WidgetKind.ADHKAR_COUNT -> adhkarCount(large = true)

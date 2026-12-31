@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Le temps avant la prochaine prière en grand, et les six horaires sur deux colonnes, dans le style de WAQAR.</string>
     <string name="widget_name_day">Nom du jour</string>
     <string name="widget_name_day_about">Chaque jour, l’un des beaux noms d’Allah sur fond de photo, avec son verset.</string>
+    <string name="widget_hadith_day">Hadith du jour</string>
+    <string name="widget_hadith_day_about">Chaque jour un hadith du Prophète sur une photo, entier tel qu’il a été rapporté.</string>
 </resources>

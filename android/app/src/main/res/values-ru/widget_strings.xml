@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Сколько до следующего намаза крупными цифрами и расписание намазов в двух столбцах, в стиле WAQAR.</string>
     <string name="widget_name_day">Имя дня</string>
     <string name="widget_name_day_about">Каждый день одно из прекрасных имён Аллаха на фоне фотографии, вместе с аятом.</string>
+    <string name="widget_hadith_day">Хадис дня</string>
+    <string name="widget_hadith_day_about">Каждый день хадис Пророка на фотографии, целиком, как он передан.</string>
 </resources>

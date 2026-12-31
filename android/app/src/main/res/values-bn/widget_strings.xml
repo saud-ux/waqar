@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">পরবর্তী সালাতের বাকি সময় বড় অক্ষরে, আর দুই কলামে ছয়টি সময়, WAQAR-এর রঙে।</string>
     <string name="widget_name_day">আজকের আসমাউল হুসনা</string>
     <string name="widget_name_day_about">প্রতিদিন আল্লাহর সুন্দর নামসমূহের একটি, ছবির ওপর, সঙ্গে তার আয়াত।</string>
+    <string name="widget_hadith_day">আজকের হাদীস</string>
+    <string name="widget_hadith_day_about">প্রতিদিন ছবির ওপর একটি হাদীস, যেভাবে বর্ণিত সেভাবে সম্পূর্ণ।</string>
 </resources>

@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Cuánto falta para la próxima oración en grande, y los seis horarios en dos columnas, con el estilo de WAQAR.</string>
     <string name="widget_name_day">Nombre del día</string>
     <string name="widget_name_day_about">Cada día, uno de los bellos nombres de Allah sobre una foto, con su aleya.</string>
+    <string name="widget_hadith_day">Hadiz del día</string>
+    <string name="widget_hadith_day_about">Cada día un hadiz del Profeta sobre una foto, íntegro tal como fue transmitido.</string>
 </resources>

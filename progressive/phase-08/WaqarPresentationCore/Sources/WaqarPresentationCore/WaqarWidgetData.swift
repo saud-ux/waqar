@@ -24,6 +24,8 @@ public enum WaqarDeepLink: Equatable, Sendable {
     case dailyDua(day: String)
     /// D268: «اسم اليوم», for the name of the day's widget; Home itself while the names are hidden.
     case nameOfDay
+    /// D293: «حديث اليوم», for its widget; Home itself while the hadiths are hidden.
+    case hadithOfDay
     /// D185: the adhkar section the Lock Screen circle, card or control showed.
     case adhkarSection(WaqarLockAdhkarSection)
     /// D272: «التسبيح», the quick counter, from its control.
@@ -58,6 +60,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
             guard parts.count == 1, isLocalDay(parts[0]) else { return .tab(.home) }
             return .dailyDua(day: parts[0])
         case "name": return parts.isEmpty ? .nameOfDay : .tab(.home)
+        case "hadith": return parts.isEmpty ? .hadithOfDay : .tab(.home)
         case "qibla": return .qibla
         case "more": return .tab(.more)
         default: return .tab(.home)
@@ -103,7 +106,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .qibla: return .qibla
         case .quranResume, .quranPage: return .quran
         case .prayerTimes: return .more
-        case .dailyDua, .nameOfDay: return .home
+        case .dailyDua, .nameOfDay, .hadithOfDay: return .home
         case .adhkarSection, .dhikr, .tasbih: return .adhkar
         }
     }
@@ -113,6 +116,7 @@ public enum WaqarDeepLink: Equatable, Sendable {
         case .tab(let tab): return URL(string: "waqar://\(tab.rawValue)")!
         case .qibla: return URL(string: "waqar://qibla")!
         case .nameOfDay: return URL(string: "waqar://name")!
+        case .hadithOfDay: return URL(string: "waqar://hadith")!
         case .quranResume: return URL(string: "waqar://quran/resume")!
         case .quranPage(let page): return URL(string: "waqar://quran/page/\(page)")!
         case .prayerTimes: return URL(string: "waqar://prayer/times")!

@@ -6,6 +6,10 @@ import WaqarWords
 // D260: the kinds, their entry and their view are in WaqarWidgetKinds.swift (compiled in the app too).
 
 struct WaqarWidgetProvider: TimelineProvider {
+    /// D293: a widget on a photo changes at midnight only. A picture for every prayer and every step of the sky would be
+    /// more than the memory a widget has.
+    var daily = false
+
     private func stored() -> WaqarWidgetSnapshot? {
         WaqarLanguageStore.loadForWidgets()
         return WaqarWidgetStorage.load(from: UserDefaults(suiteName: WaqarWidgetStorage.appGroup))
@@ -34,6 +38,13 @@ struct WaqarWidgetProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaqarWidgetEntry>) -> Void) {
         let now = Date()
         let snapshot = stored()
+        if daily {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = snapshot.flatMap { $0.timeZoneIdentifier }.flatMap(TimeZone.init(identifier:)) ?? .current
+            let nights = (1...2).compactMap { calendar.date(byAdding: .day, value: $0, to: calendar.startOfDay(for: now)) }
+            completion(Timeline(entries: ([now] + nights).map { WaqarWidgetEntry(date: $0, snapshot: snapshot) }, policy: .after(now.addingTimeInterval(6 * 3600))))
+            return
+        }
         let dates = WaqarWidgetTimeline.entryDates(for: snapshot, now: now)
         let entries = dates.map { date in
             WaqarWidgetEntry(date: date, snapshot: snapshot,
@@ -46,7 +57,7 @@ struct WaqarWidgetProvider: TimelineProvider {
 /// Builds the configuration shared by all the widgets. WidgetKit requires every `Widget`
 /// to have a no-argument `init()`, so each approved configuration is its own small type below.
 func waqarWidgetConfiguration(_ type: WaqarWidgetType) -> some WidgetConfiguration {
-    StaticConfiguration(kind: type.rawValue, provider: WaqarWidgetProvider()) { entry in
+    StaticConfiguration(kind: type.rawValue, provider: WaqarWidgetProvider(daily: type == .dailyVerse && WaqarDayGround.showsPhoto)) { entry in
         WaqarWidgetView(entry: entry, type: type)
     }
     .configurationDisplayName(type.arabicTitle)
@@ -81,18 +92,20 @@ struct WaqarWidgetBundle: WidgetBundle {
     init() { WaqarLanguageStore.loadForWidgets() }
 
     var body: some Widget {
+        // D293 (owner: «هذي الاشكال الرئيسيه لوقار»): the main three first.
+        DailySummaryWidget()
+        PrayerListWidget()
+        PrayerRingWidget()
         NextPrayerWidget()
         ResumeQuranWidget()
         AdhkarWidget()
         QiblaWidget()
         PrayerTimesWidget()
         DailyWirdWidget()
-        DailySummaryWidget()
         LockPrayerWidget()
         LockQuranWidget()
         LockQiblaWidget()
         DailyDuaWidget()
-        PrayerRingWidget()
         HijriDateWidget()
         KhatmaWidget()
         DailyVerseWidget()
@@ -102,7 +115,6 @@ struct WaqarWidgetBundle: WidgetBundle {
         LockAdhkarCircleWidget()
         LockAdhkarCardWidget()
         // D238: three NEW kinds (WaqarD238Widgets.swift) and the Umrah Live Activity.
-        PrayerListWidget()
         PrayerTidyWidget()
         PrayerCountWidget()
         AdhkarCounterWidget()
@@ -117,6 +129,8 @@ struct WaqarWidgetBundle: WidgetBundle {
         #if WAQAR_NAMES_WIDGET
         NameOfDayWidget()
         #endif
+        // D293: «حديث اليوم» (WaqarHadithWidget.swift); with the hadiths hidden it shows the day's verse too.
+        HadithOfDayWidget()
         if #available(iOS 18.0, *) {
             WaqarAdhkarControl()
             WaqarTasbihControl()

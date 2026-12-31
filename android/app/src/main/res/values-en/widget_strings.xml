@@ -47,4 +47,6 @@
     <string name="widget_prayer_count_about">How long until the next prayer in large digits, and the six times in two columns, in Waqar\'s look.</string>
     <string name="widget_name_day">Name of the day</string>
     <string name="widget_name_day_about">One of the names of Allah each day over its photo, with its verse.</string>
+    <string name="widget_hadith_day">Hadith of the day</string>
+    <string name="widget_hadith_day_about">A hadith of the Prophet each day on a photo, whole as it was narrated.</string>
 </resources>

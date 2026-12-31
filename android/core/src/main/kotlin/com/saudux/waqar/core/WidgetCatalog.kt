@@ -28,7 +28,7 @@ enum class WidgetCategory(private val arabic: String) {
 enum class WidgetControl { BG, PARTS, OP, SOLID, RADIUS, BW, ACC, CG, MK, MKS, TXT, TSH, FONT, SIZE, DIG, H24 }
 
 /**
- * D260: one of the 22 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled]: its
+ * D260: one of the 23 widgets of «الويدجت» (SPEC-ALL §3), with Android's `WidgetKind` name in [kind]. [styled]: its
  * saved look draws it; all of them since phase 2. [optional] is the design's own table of the controls that change it,
  * worked out from its render (§4.8).
  */
@@ -45,7 +45,7 @@ class WidgetEntry internal constructor(
 ) {
     val name: String get() = tr(arabic)
 
-    /** D270: this widget as WAQAR draws it, with the parts and controls that drawing has; null where [parts] are those (the name's). */
+    /** D270: this widget as WAQAR draws it, with the parts and controls that drawing has; null where [parts] are those (those on a photo). */
     val waqar: WidgetEntry? by lazy {
         WidgetCatalog.WAQAR[id]?.let { WidgetEntry(id, kind, arabic, category, size, it, optional, styled, isWaqar = true) }
     }
@@ -69,11 +69,11 @@ class WidgetEntry internal constructor(
         fun table(c: WidgetControl) = c in optional
         val boxes = table(WidgetControl.PARTS)
         val marked = table(WidgetControl.MK) && (part("mark") == null || look.drawn(this, "mark"))
-        // The name's own photo is over the ground, so nothing of the ground can be seen.
-        if (id == WidgetCatalog.NAME && look.drawn(this, "photo") && control in setOf(WidgetControl.BG, WidgetControl.OP, WidgetControl.SOLID)) return false
+        // The photo is over the ground, so nothing of the ground can be seen.
+        if (id in WidgetCatalog.ON_PHOTO && look.drawn(this, "photo") && control in setOf(WidgetControl.BG, WidgetControl.OP, WidgetControl.SOLID)) return false
         return when (control) {
             WidgetControl.BG, WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE -> true
-            WidgetControl.OP -> s.bg != "clear"
+            WidgetControl.OP -> s.bg != "clear" && s.bg != "frame"
             WidgetControl.SOLID -> s.bg == "solid"
             WidgetControl.BW -> true
             WidgetControl.RADIUS -> s.bg != "clear" || s.bw > 0 || (boxes && s.parts != "none")
@@ -91,6 +91,11 @@ class WidgetEntry internal constructor(
 object WidgetCatalog {
     /** «اسم اليوم»: listed only while the names of Allah are shown. */
     const val NAME = "name"
+    /** «حديث اليوم» (D293): listed only while the hadiths are shown. */
+    const val HADITH = "hadith"
+    const val VERSE = "verse"
+    /** D293 (owner: «الاساسي دائما الصور»): the widgets that WAQAR draws on a photo. */
+    val ON_PHOTO = setOf(NAME, HADITH, VERSE)
     private fun p(id: String, arabic: String, on: Boolean = true, needs: String? = null, tappable: Boolean = true) = WidgetPart(id, arabic, on, needs, tappable)
     private val title = p("title", "عنوان الويدجت")
     private val city = p("city", "المدينة|ويدجت")
@@ -127,7 +132,6 @@ object WidgetCatalog {
             "summary" to listOf(title, city, countdown, bar, p("mini", "الصلوات الصغيرة"), sun("mini"), p("verse", "آخر آية وقفت عندها"), p("dhikr", "الأذكار")),
             "resume" to listOf(title, p("surah", "اسم السورة"), p("btn", "زر «تابع»")),
             "khatma" to listOf(title, p("pct", "النسبة"), p("surah", "اسم السورة"), p("page", "الصفحة والجزء"), p("juz", "الأجزاء الثلاثون"), p("left", "كم بقي")),
-            "verse" to listOf(title, p("ref", "اسم السورة ورقم الآية")),
             "wird" to listOf(title, p("pct", "النسبة"), p("quran", "ورد القرآن"), p("adhkar", "ورد الأذكار")),
             "adhkar" to listOf(title, p("btn", "زر «ابدأ»")),
             "acount" to listOf(title, p("step", "رقم الذكر"), p("bar", "شريط التقدّم"), p("arrows", "الأسهم")),
@@ -143,21 +147,27 @@ object WidgetCatalog {
 
     val ALL: List<WidgetEntry> = listOf(
         // «الصلاة»: the eight of phase 1; the other thirteen came in phase 2.
-        WidgetEntry("next", "NEXT_PRAYER", "الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
-            listOf(title, city, p("icon", "الأيقونة"), name, time, countdown, p("left", "كلمة «متبقٍّ»", needs = "cd", tappable = false)),
-            controls("dig", "h24", "parts", "op", "radius"), styled = true),
+        // D293 (owner: «هذي الاشكال الرئيسيه لوقار»): the main three first.
+        WidgetEntry("summary", "DAILY_SUMMARY", "يومك كاملًا", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, p("label", "كلمة «الصلاة القادمة»"), name, time, countdown, p("bar", "شريط الوقت"),
+                p("mini", "الصلوات الصغيرة"), sun("mini"), mark("mini"), fade("mini"), p("verse", "آخر آية وقفت عندها"),
+                p("dhikr", "الأذكار"), p("btn", "زر «ابدأ»", needs = "dhikr")),
+            controls("dig", "h24", "acc", "parts", "op", "radius", "mk", "mks"), styled = true),
+        WidgetEntry("list", "PRAYER_LIST", "المواقيت: قائمة", WidgetCategory.PRAYER, WidgetSize.LARGE,
+            listOf(title, city, hijri, names, times, sun(), countdown, mark(), fade()),
+            controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
         WidgetEntry("ring", "PRAYER_RING", "الصلاة القادمة: حلقة", WidgetCategory.PRAYER, WidgetSize.SMALL,
             listOf(p("ring", "الحلقة"), p("label", "كلمة «القادمة»"), name, countdown),
             controls("acc", "op", "radius"), styled = true),
+        WidgetEntry("next", "NEXT_PRAYER", "الصلاة القادمة", WidgetCategory.PRAYER, WidgetSize.SMALL,
+            listOf(title, city, p("icon", "الأيقونة"), name, time, countdown, p("left", "كلمة «متبقٍّ»", needs = "cd", tappable = false)),
+            controls("dig", "h24", "parts", "op", "radius"), styled = true),
         WidgetEntry("approved", "APPROVED_PRAYER", "الصلاة القادمة: كلاسيكي", WidgetCategory.PRAYER, WidgetSize.SMALL,
             listOf(p("title", "كلمة «القادمة»"), city, name, time, countdown, p("rest", "بقية الصلوات")),
             controls("dig", "h24", "parts", "op", "radius"), styled = true),
         WidgetEntry("times", "PRAYER_TIMES", "المواقيت: شريط", WidgetCategory.PRAYER, WidgetSize.MEDIUM,
             listOf(title, city, hijri, p("icons", "الأيقونات"), names, times, sun(), countdown, mark(), fade()),
             controls("dig", "h24", "parts", "op", "radius", "mk", "mks", "cg"), styled = true),
-        WidgetEntry("list", "PRAYER_LIST", "المواقيت: قائمة", WidgetCategory.PRAYER, WidgetSize.LARGE,
-            listOf(title, city, hijri, names, times, sun(), countdown, mark(), fade()),
-            controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
         WidgetEntry("tidy", "PRAYER_TIDY", "المواقيت: بطاقة", WidgetCategory.PRAYER, WidgetSize.LARGE,
             listOf(title, city, hijri, p("box", "مربع الصلاة القادمة", tappable = false), p("label", "كلمة «القادمة»"), name, time, countdown,
                 p("bar", "شريط الوقت"), p("others", "بقية المواقيت"), p("icons", "الأيقونات", needs = "others"),
@@ -167,18 +177,14 @@ object WidgetCatalog {
             listOf(title, city, hijri, p("label", "كلمة «بقي على»"), name, countdown, p("table", "المواقيت الست"),
                 names.copy(needs = "table"), times.copy(needs = "table"), sun("table"), mark("table"), fade("table")),
             controls("dig", "h24", "parts", "op", "radius", "mk", "mks"), styled = true),
-        WidgetEntry("summary", "DAILY_SUMMARY", "يومك كاملًا", WidgetCategory.PRAYER, WidgetSize.LARGE,
-            listOf(title, city, hijri, p("label", "كلمة «الصلاة القادمة»"), name, time, countdown, p("bar", "شريط الوقت"),
-                p("mini", "الصلوات الصغيرة"), sun("mini"), mark("mini"), fade("mini"), p("verse", "آخر آية وقفت عندها"),
-                p("dhikr", "الأذكار"), p("btn", "زر «ابدأ»", needs = "dhikr")),
-            controls("dig", "h24", "acc", "parts", "op", "radius", "mk", "mks"), styled = true),
         // «القرآن»
         WidgetEntry("resume", "RESUME_QURAN", "تابع القراءة", WidgetCategory.QURAN, WidgetSize.SMALL,
             listOf(title, p("surah", "اسم السورة"), p("page", "الصفحة والجزء"), p("bar", "شريط الختمة"), p("btn", "زر «تابع»")), numbers, styled = true),
         WidgetEntry("khatma", "KHATMA", "الختمة", WidgetCategory.QURAN, WidgetSize.SMALL,
             listOf(title, p("pct", "النسبة"), p("juz", "الأجزاء الثلاثون"), p("left", "كم بقي")), numbers, styled = true),
-        WidgetEntry("verse", "DAILY_VERSE", "آية اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
-            listOf(title, p("ref", "اسم السورة ورقم الآية"), p("text", "نص الآية"), p("share", "زر المشاركة", on = false)),
+        // D293: small, medium and large share its look.
+        WidgetEntry(VERSE, "DAILY_VERSE", "آية اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
+            listOf(title, p("photo", "صورة الويدجت", tappable = false), p("ref", "اسم السورة ورقم الآية"), p("text", "نص الآية"), p("share", "زر المشاركة", on = false)),
             controls("dig", "op", "radius"), styled = true),
         WidgetEntry("wird", "DAILY_WIRD", "ورد اليوم", WidgetCategory.QURAN, WidgetSize.MEDIUM,
             listOf(title, p("date", "التاريخ"), p("quran", "ورد القرآن"), p("adhkar", "ورد الأذكار"), p("check", "علامة «تم»", needs = "quran"),
@@ -197,6 +203,8 @@ object WidgetCatalog {
         // D268: small, medium and large share this look; the page shows it medium, where the verse is.
         WidgetEntry(NAME, "NAME_DAY", "اسم اليوم", WidgetCategory.ADHKAR, WidgetSize.MEDIUM,
             listOf(title, p("photo", "صورة الاسم"), p("verse", "الآية"), p("place", "مكان الآية", needs = "verse")), controls("op", "radius"), styled = true),
+        WidgetEntry(HADITH, "HADITH_DAY", "حديث اليوم", WidgetCategory.ADHKAR, WidgetSize.MEDIUM,
+            listOf(title, p("photo", "صورة الويدجت", tappable = false)), controls("op", "radius"), styled = true),
         // «الاستماع»
         WidgetEntry("listen", "LISTENING", "قرّاؤك", WidgetCategory.LISTENING, WidgetSize.LARGE,
             listOf(title, p("status", "كلمة «يتلو الآن»"), p("photo", "صورة القارئ"), p("surah", "اسم السورة"), p("reciter", "اسم القارئ"),

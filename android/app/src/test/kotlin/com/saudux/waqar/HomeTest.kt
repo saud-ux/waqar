@@ -22,6 +22,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -201,7 +203,8 @@ class HomeTest : Shots() {
         val verse = DailyContent.verseOfDay(at, session.zone, app.library.quran!!)!!
         compose.onNodeWithText("اقرأ في المصحف").performScrollTo().performClick()
         assertEquals(listOf(Screen.Reader(verse.page, verse.key)), router.stack(WaqarTab.QURAN).toList())
-        compose.onNodeWithText("مشاركة").performScrollTo().performClick()
+        // The hadith's is the one before (D289).
+        compose.onAllNodesWithText("مشاركة").onLast().performScrollTo().performClick()
         assertEquals(listOf(Screen.Share(ShareKind.AYAH)), router.stack(WaqarTab.MORE).toList())
     }
 

@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Sisa waktu ke salat berikutnya dengan angka besar, dan enam waktu dalam dua kolom, dalam gaya WAQAR.</string>
     <string name="widget_name_day">Asmaul Husna hari ini</string>
     <string name="widget_name_day_about">Satu dari Asmaul Husna setiap hari di atas fotonya, beserta ayatnya.</string>
+    <string name="widget_hadith_day">Hadis hari ini</string>
+    <string name="widget_hadith_day_about">Satu hadis Nabi setiap hari di atas foto, utuh sebagaimana diriwayatkan.</string>
 </resources>

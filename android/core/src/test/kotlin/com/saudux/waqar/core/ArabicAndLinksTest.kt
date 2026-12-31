@@ -51,7 +51,7 @@ class ArabicAndLinksTest {
 
     @Test fun links() {
         fun tab(t: WaqarTab) = DeepLink.Tab(t)
-        val links = listOf(DeepLink.QuranPage(77), DeepLink.QuranResume, DeepLink.PrayerTimes, DeepLink.DailyDua("2026-11-06"), DeepLink.NameOfDay) +
+        val links = listOf(DeepLink.QuranPage(77), DeepLink.QuranResume, DeepLink.PrayerTimes, DeepLink.DailyDua("2026-11-06"), DeepLink.NameOfDay, DeepLink.HadithOfDay) +
             WaqarTab.entries.map(::tab) + TimedAdhkar.entries.map { DeepLink.Adhkar(it) }
         links.forEach { assertEquals(it, DeepLink.parse(it.url)) }
         val expected = mapOf(

@@ -385,7 +385,7 @@ struct WaqarWidgetEditorScreen: View {
             if let mine = model.mine {
                 choice(tr("تصميمي"), about: tr("آخر تعديل أجريته"), id: "mine", at: 1, record: mine, chosen: model.saved && model.ready == nil) { model.choose(mine) }
             }
-            ForEach(WaqarWidgetReady.allCases) { ready in
+            ForEach(WaqarWidgetReady.all(for: card)) { ready in
                 let record = ready.record(for: card)
                 choice(tr(ready.label), about: tr(ready.about), id: ready.rawValue, at: 2 + (WaqarWidgetReady.allCases.firstIndex(of: ready) ?? 0), record: record, chosen: model.ready == ready) { model.choose(record) }
             }
@@ -499,7 +499,7 @@ struct WaqarWidgetEditorScreen: View {
         if shown.contains(.bg) {
             WaqarEditorCard(title: tr("الخلفية"),
                             note: tr("الشفافية من إعداد الجوال: اضغط مطوّلًا على الشاشة ← تعديل ← «شفاف».")) {
-                WaqarSlidingSegments(options: model.record.isOwn ? [.waqar, .sky, .solid] : WaqarWidgetRelevance.iOSBackgrounds, selection: style.bg, height: 72,
+                WaqarSlidingSegments(options: model.record.isOwn ? [.waqar, .sky, .solid] : WaqarWidgetRelevance.backgrounds(for: card), selection: style.bg, height: 72,
                                      identifier: { "widgets.editor.bg.\($0.rawValue)" },
                                      onSelect: { value, scrubbing in pick(scrubbing) { $0.style.choose(background: value) } },
                                      onScrubEnd: { model.endLive() }) { value, selected in
@@ -774,6 +774,7 @@ struct WaqarWidgetEditorScreen: View {
         case .tint: return tr("ظل خفيف")
         case .glass: return tr("زجاج")
         case .solid: return tr("لون")
+        case .frame: return tr("إطار عاجي")
         }
     }
 
@@ -812,6 +813,8 @@ struct WaqarWidgetEditorScreen: View {
             chip.fill(Color(hex: 0xF4F8FB)).overlay(chip.strokeBorder(Color(hex: 0xB4C1CD), lineWidth: 1.5))
         case .solid:
             chip.fill(waqarStyledHex(model.style.solid))
+        case .frame:
+            chip.fill(Color(hex: 0xFFF9EE)).overlay(chip.strokeBorder(Color(hex: 0xCDB78A), lineWidth: 2))
         }
     }
 

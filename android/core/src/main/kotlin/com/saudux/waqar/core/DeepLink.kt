@@ -31,6 +31,8 @@ sealed interface DeepLink {
     data class DailyDua(val day: String) : DeepLink { override val tab get() = WaqarTab.HOME; override val url get() = "waqar://dua/$day" }
     /** «اسم اليوم» (D268), for the name of the day's widget; Home while the names are hidden. */
     data object NameOfDay : DeepLink { override val tab get() = WaqarTab.HOME; override val url get() = "waqar://name" }
+    /** «حديث اليوم» (D293), for its widget; Home while the hadiths are hidden. */
+    data object HadithOfDay : DeepLink { override val tab get() = WaqarTab.HOME; override val url get() = "waqar://hadith" }
     data class Adhkar(val section: TimedAdhkar) : DeepLink { override val tab get() = WaqarTab.ADHKAR; override val url get() = "waqar://adhkar/${section.id}" }
     /** `https://waqarapp.com/d/<id>`, a dhikr someone shared (D230). An id the app does not know opens the adhkar tab. */
     data class Dhikr(val id: String) : DeepLink { override val tab get() = WaqarTab.ADHKAR; override val url get() = DhikrLinks.url(id) }
@@ -58,6 +60,7 @@ sealed interface DeepLink {
                 "prayer" -> if (parts == listOf("times")) PrayerTimes else home
                 "dua" -> parts.singleOrNull()?.takeIf { dayKey.matches(it) && runCatching { LocalDate.parse(it) }.isSuccess }?.let(::DailyDua) ?: home
                 "name" -> if (parts.isEmpty()) NameOfDay else home
+                "hadith" -> if (parts.isEmpty()) HadithOfDay else home
                 "qibla" -> Tab(WaqarTab.QIBLA)
                 "more" -> Tab(WaqarTab.MORE)
                 else -> home

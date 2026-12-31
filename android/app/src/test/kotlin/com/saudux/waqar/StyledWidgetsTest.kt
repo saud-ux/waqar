@@ -123,13 +123,22 @@ class StyledWidgetsTest : Shots() {
         }
     }
 
+    /** D293: every ready look of the three widgets on a photo, in every size. */
+    @Test fun theWidgetsOnAPhotoInEveryLook() {
+        for (id in WidgetCatalog.ON_PHOTO) for ((name, at) in listOf("small" to small, "medium" to medium, "large" to large)) {
+            val entry = WidgetCatalog.of(id)!!
+            save(draw(entry, null, at = at, scale = 2f).bitmap, "build/shots/widgets/photo-$id-waqar-$name.png")
+            for (ready in com.saudux.waqar.core.WidgetReady.all(entry)) save(draw(entry, ready.look(entry), at = at, scale = 2f).bitmap, "build/shots/widgets/photo-$id-${ready.id}-$name.png")
+        }
+    }
+
     /** D270 (owner: «يدخلني التعديل على ثيم وقار نفسه»): «تعديل» on «تصميم وقار» starts from the very same picture. */
     @Test fun editingStartsFromWaqarsOwnPicture() {
         for (entry in WidgetCatalog.ALL) for (dark in listOf(false, true)) {
             val own = draw(entry, entry.waqarLook(), dark)
             // The name's edited look keeps the same corners as every styled one.
             val before = draw(entry, null, dark)
-            if (entry.id != WidgetCatalog.NAME) assertTrue("${entry.id} $dark", same(before, own))
+            if (entry.id !in WidgetCatalog.ON_PHOTO) assertTrue("${entry.id} $dark", same(before, own))
             for (part in own.parts) assertTrue("${entry.id}.${part.id}", entry.of(entry.waqarLook()).part(part.id) != null)
         }
     }
@@ -155,7 +164,7 @@ class StyledWidgetsTest : Shots() {
 
     @Test fun aKindWithNothingSavedIsDrawnAsBefore() {
         // Phase 2: all 21 are styled.
-        assertEquals(22, styled.size)
+        assertEquals(23, styled.size)
         assertEquals(WidgetKind.entries.size, WidgetCatalog.ALL.mapNotNull { WidgetLooks.kind(it) }.toSet().size)
         // Another kind's look changes nothing for the others: every one of them, at every size it has, in both looks,
         // is the very picture drawn without the page.
@@ -167,8 +176,8 @@ class StyledWidgetsTest : Shots() {
         }
         // A look saved for one of the thirteen of phase 2 draws it styled now, and only it.
         val verse = WidgetCatalog.of("verse")!!
-        WidgetLooks.save(app, verse, WidgetLook(WidgetStyle(bg = "glass")))
-        assertEquals(WidgetLook(WidgetStyle(bg = "glass")), WidgetLooks.of(app, WidgetKind.DAILY_VERSE))
+        WidgetLooks.save(app, verse, WidgetLook(WidgetStyle(bg = "glass"), mapOf("photo" to false)))
+        assertEquals(WidgetLook(WidgetStyle(bg = "glass"), mapOf("photo" to false)), WidgetLooks.of(app, WidgetKind.DAILY_VERSE))
         assertFalse(same(draw(verse, null), draw(verse, WidgetLooks.of(app, WidgetKind.DAILY_VERSE))))
         assertEquals(WidgetLook(WidgetStyle(bg = "solid")), WidgetLooks.of(app, WidgetKind.PRAYER_TIMES))
         assertNull(WidgetLooks.of(app, WidgetKind.KHATMA))

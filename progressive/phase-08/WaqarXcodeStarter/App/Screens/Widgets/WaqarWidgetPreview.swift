@@ -56,7 +56,7 @@ struct WaqarWidgetPreview: View {
     }
 
     /// The styled widgets that read more than the day's snapshot; the others spare the page that work on every drag.
-    private static let withData: Set<String> = ["acount", "acountm", "listen", "listens", "panel", "qibla"]
+    private static let withData: Set<String> = ["acount", "acountm", "listen", "listens", "panel", "qibla", WaqarWidgetCatalog.hadithOfDay]
 
     private var widget: some View {
         let facts = WaqarWidgetFacts(entry: entry, own: own)
@@ -79,11 +79,17 @@ struct WaqarWidgetPreview: View {
             WaqarOwnGround(own: own, facts: facts) { original(facts) }
         } else if let today = name?.on(entry.date) {
             WaqarNameGround(today: today, record: record, facts: facts, shape: .init(card.size.family) ?? .medium)
-        } else if let record {
-            WaqarStyledBackground(style: record.style, facts: facts)
+        } else if let shown {
+            WaqarDayGround(card: card, record: shown, facts: facts, hadith: hadith, shape: .init(card.size.family) ?? .medium)
         } else {
             original(facts)
         }
+    }
+
+    /// D293: with nothing saved, the verse and the hadith are on their photo.
+    private var shown: WaqarWidgetStyleRecord? { record ?? WaqarDayGround.approved(card) }
+    private var hadith: Bool {
+        card.id == WaqarWidgetCatalog.hadithOfDay && WaqarHadithWidgetContent.load(from: WaqarWidgetPreviewData.group)?.on(entry.date) != nil
     }
 
     /// The ground WAQAR draws.
@@ -104,8 +110,8 @@ struct WaqarWidgetPreview: View {
         let group = WaqarWidgetPreviewData.group
         if let content = name, let today = content.on(entry.date) {
             WaqarNameWords(today: today, record: record, size: CGFloat(content.size), family: card.size.family)
-        } else if let record, own == nil {
-            WaqarStyledWidget(card: card, record: record, facts: facts, extras: Self.withData.contains(card.id) ? .stored(in: group) : WaqarStyledExtras())
+        } else if let shown, own == nil {
+            WaqarStyledWidget(card: card, record: shown, facts: facts, extras: Self.withData.contains(card.id) ? .stored(in: group) : WaqarStyledExtras())
         } else if let type = WaqarWidgetType(rawValue: card.kind) {
             WaqarWidgetContentView(type: type, facts: facts).waqarOwn(own)
         } else if card.kind == WaqarD238Kind.adhkarCounter {

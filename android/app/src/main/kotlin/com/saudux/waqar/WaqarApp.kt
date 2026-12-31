@@ -44,8 +44,8 @@ class WaqarApp : Application() {
         // D242: the panel's adhan sounds already on the phone, before their channels are made.
         AdhanSounds.load(this)
         NoticeChannel.createAll(this)
-        // D268: «اسم اليوم» in the phone's list of widgets, while the names are shown.
-        Widgets.nameOfDay(this, mayHide = false)
+        // D268, D293: «اسم اليوم» and «حديث اليوم» in the phone's list of widgets, while they are shown.
+        Widgets.ofTheDay(this, mayHide = false)
     }
 
     fun choose(language: Language) {

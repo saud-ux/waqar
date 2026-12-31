@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">Sıradaki namaza kalan süre büyük rakamlarla, altı vakit iki sütunda; WAQAR görünümünde.</string>
     <string name="widget_name_day">Günün ismi</string>
     <string name="widget_name_day_about">Her gün Esmâ-i Hüsnâ\'dan bir isim, bir fotoğraf üzerinde ve ayetiyle birlikte.</string>
+    <string name="widget_hadith_day">Günün hadisi</string>
+    <string name="widget_hadith_day_about">Her gün bir fotoğraf üzerinde, rivayet edildiği gibi eksiksiz bir hadis.</string>
 </resources>

@@ -93,9 +93,11 @@ func styledRGB(_ value: UInt32, _ alpha: Double = 1) -> Color {
 enum WaqarStyledFonts {
     static let plex = "IBMPlexSansArabic-Medium"
     static let kufi = "NotoKufiArabic-Bold"
+    /// The hadiths' face, so that a hadith is never taken for the Quran.
+    static let amiri = "Amiri-Regular"
 
     private static let registered: Bool = {
-        for (file, name) in [("IBMPlexSansArabic-Medium", plex), ("NotoKufiArabic-Bold", kufi), ("ArefRuqaa-Bold", "ArefRuqaa-Bold")] where UIFont(name: name, size: 12) == nil {
+        for (file, name) in [("IBMPlexSansArabic-Medium", plex), ("NotoKufiArabic-Bold", kufi), ("ArefRuqaa-Bold", "ArefRuqaa-Bold"), (amiri, amiri)] where UIFont(name: name, size: 12) == nil {
             if let url = Bundle.main.url(forResource: file, withExtension: "ttf") {
                 CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
             }
@@ -185,6 +187,8 @@ struct WaqarStyledBackground: View {
                 Color.white.opacity(o * 0.55)
             case .solid:
                 waqarStyledHex(style.solid).opacity(o)
+            case .frame:
+                WaqarFrameGround()
             }
             if style.drawsBorder {
                 ContainerRelativeShape().strokeBorder(ink.t.opacity(0.7), lineWidth: CGFloat(style.bw))
@@ -217,19 +221,25 @@ struct WaqarStyledExtras {
     var listening: WaqarWidgetListening?
     var panel: WaqarPanelWidgetContent?
     var qibla: Double?
+    /// D293: today's hadith; nil, and the widget has the verse.
+    var hadith: String?
+    /// The app has not been opened yet: what «حديث اليوم» says until then.
+    var waits = false
 
     init(count: WaqarWidgetAdhkarCount? = nil, listening: WaqarWidgetListening? = nil,
-         panel: WaqarPanelWidgetContent? = nil, qibla: Double? = nil) {
+         panel: WaqarPanelWidgetContent? = nil, qibla: Double? = nil, hadith: String? = nil, waits: Bool = false) {
         self.count = count
         self.listening = listening
         self.panel = panel
         self.qibla = qibla
+        self.hadith = hadith
+        self.waits = waits
     }
 
     /// Everything, from the App Group (the app's previews).
     static func stored(in group: UserDefaults?) -> WaqarStyledExtras {
         WaqarStyledExtras(count: WaqarWidgetAdhkarCount.load(from: group), listening: WaqarWidgetListening.load(from: group),
-                          panel: WaqarPanelWidgetContent.load(from: group), qibla: WaqarWidgetQibla.load(from: group))
+                          panel: WaqarPanelWidgetContent.load(from: group), qibla: WaqarWidgetQibla.load(from: group), hadith: WaqarHadithWidgetContent.load(from: group)?.on(.now)?.text)
     }
 }
 

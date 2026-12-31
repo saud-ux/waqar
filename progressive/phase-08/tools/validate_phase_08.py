@@ -27,11 +27,13 @@ widgets=(STARTER/'Widgets/WaqarWidgets.swift').read_text(encoding='utf-8')
 # in their own file; the seventeen earlier kinds are untouched.
 # D238 (2026-12-22): three NEW kinds (prayer list, adhkar counter, listening); one more shared configuration.
 # D241 (2026-12-23): two NEW prayer kinds (tidy, countdown) with the shared configuration; D243: «من وقار» (own file).
-check(widgets.count('{ waqarWidgetConfiguration(.')==20 and widgets.count('Widget()\n')==26,'expected 20 widget configs plus the two Lock Screen adhkar widgets, the three D238 kinds «من وقار» and «اسم اليوم»')
+check(widgets.count('{ waqarWidgetConfiguration(.')==20 and widgets.count('Widget()\n')==27,'expected 20 widget configs plus the two Lock Screen adhkar widgets, the three D238 kinds «من وقار», «اسم اليوم» and «حديث اليوم»')
 # D268: «اسم اليوم» stays out of Release builds until the names are reviewed.
 check('#if WAQAR_NAMES_WIDGET\n        NameOfDayWidget()\n        #endif' in widgets,'the name of the day must stay behind WAQAR_NAMES_WIDGET')
 # The widget list's sample says its verse as the mushaf has it.
 check(subprocess.run([sys.executable,str(ROOT/'progressive/phase-08/tools/build_name_sample.py'),'--check']).returncode==0,'NameSample differs from the mushaf')
+# D293: the photos of the verse and the hadith cut for the widget, and the widget list's sample hadith as the bundled list has it.
+check(subprocess.run([sys.executable,str(ROOT/'progressive/phase-08/tools/build_day_photos.py'),'--check']).returncode==0,'DayPhotos is missing a photo or differs from the hadiths')
 lock_adhkar=(STARTER/'Widgets/WaqarLockAdhkarWidgets.swift').read_text(encoding='utf-8')
 check('"waqar.widget.lockAdhkar"' in lock_adhkar and '"waqar.widget.lockAdhkarCard"' in lock_adhkar,'Lock Screen adhkar kinds changed')
 # D274 (2026-12-29): the system draws a container background in the phone's own light or dark, so every Home Screen ground goes

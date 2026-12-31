@@ -79,6 +79,7 @@ targets:
     - path: Widgets/WaqarD238Widgets.swift
     - path: Widgets/WaqarPanelWidget.swift
     - path: Widgets/WaqarNameWidget.swift
+    - path: Widgets/WaqarHadithWidget.swift
     - path: Widgets/WaqarOwnLook.swift
     - path: Widgets/WaqarLockTextScale.swift
     settings:
@@ -137,6 +138,10 @@ targets:
     - path: App/Shared/WaqarPanelWidgetContent.swift
     # D268: the coming days' names for «اسم اليوم», and the names' own face.
     - path: App/Shared/WaqarNameWidgetContent.swift
+    # D293: the coming days' hadiths for «حديث اليوم», and the hadiths' own face.
+    - path: App/Shared/WaqarHadithWidgetContent.swift
+    - path: App/Resources/ShareFonts/Amiri-Regular.ttf
+      buildPhase: resources
     - path: App/Resources/ShareFonts/ArefRuqaa-Bold.ttf
       buildPhase: resources
     # D260: each widget kind's look saved on «الويدجت» (App Group "waqar.widget.styles.v1"), read by the widgets.

@@ -95,12 +95,12 @@ class WidgetStyleTest {
 
     // The catalogue
 
-    @Test fun theCatalogueHasItsTwentyTwoWidgets() {
-        assertEquals(22, WidgetCatalog.ALL.size)
-        assertEquals(22, WidgetCatalog.ALL.map { it.kind }.toSet().size)
+    @Test fun theCatalogueHasItsTwentyThreeWidgets() {
+        assertEquals(23, WidgetCatalog.ALL.size)
+        assertEquals(23, WidgetCatalog.ALL.map { it.kind }.toSet().size)
         // Phase 2: every one of them is styled; none says «قريبًا».
         assertEquals(WidgetCatalog.ALL, WidgetCatalog.ALL.filter { it.styled })
-        assertEquals(listOf(8, 4, 5, 2, 3), WidgetCategory.entries.map { c -> WidgetCatalog.ALL.count { it.category == c } })
+        assertEquals(listOf(8, 4, 6, 2, 3), WidgetCategory.entries.map { c -> WidgetCatalog.ALL.count { it.category == c } })
         for (entry in WidgetCatalog.ALL) for (part in entry.parts) part.needs?.let { assertTrue(entry.part(it) != null, "${entry.id}.${part.id}") }
         assertEquals("DAILY_SUMMARY", WidgetCatalog.of("summary")!!.kind); assertEquals("summary", WidgetCatalog.ofKind("DAILY_SUMMARY")!!.id)
     }
@@ -113,14 +113,14 @@ class WidgetStyleTest {
             "next" to "110111000", "ring" to "001011000", "approved" to "110111000", "times" to "110111111", "list" to "110111110",
             "tidy" to "111111001", "count" to "110111110", "summary" to "111111110",
             "resume" to "101111000", "khatma" to "101111000", "wird" to "101111000", "acount" to "101111000", "acountm" to "101111000",
-            "listen" to "101111000", "hijri" to "101111000", "verse" to "100011000",
-            "adhkar" to "001111000", "listens" to "001111000", "qibla" to "001111000", "panel" to "001111000", "dua" to "000011000", "name" to "000001000",
+            "listen" to "101111000", "hijri" to "101111000", "verse" to "100001000",
+            "adhkar" to "001111000", "listens" to "001111000", "qibla" to "001111000", "panel" to "001111000", "dua" to "000011000", "name" to "000001000", "hadith" to "000001000",
         )
         assertEquals(WidgetCatalog.ALL.map { it.id }.toSet(), table.keys)
         for (entry in WidgetCatalog.ALL) {
             val shown = optional.joinToString("") { if (entry.shows(it, WidgetLook())) "1" else "0" }
             assertEquals(table[entry.id], shown, entry.id)
-            assertEquals(entry.id != "name", entry.shows(WidgetControl.BG, WidgetLook()), "the name's photo is over the ground")
+            assertEquals(entry.id !in WidgetCatalog.ON_PHOTO, entry.shows(WidgetControl.BG, WidgetLook()), "a photo is over the ground")
             for (always in listOf(WidgetControl.TXT, WidgetControl.TSH, WidgetControl.FONT, WidgetControl.SIZE)) assertTrue(entry.shows(always, WidgetLook()))
             assertFalse(entry.shows(WidgetControl.SOLID, WidgetLook())); assertTrue(entry.shows(WidgetControl.BW, WidgetLook()), "«سمك الإطار» always shows")
         }
@@ -166,7 +166,8 @@ class WidgetStyleTest {
         }
         assertEquals("title surah page bar btn", parts("resume"))
         assertEquals("title pct juz left", parts("khatma"))
-        assertEquals("title ref text share-", parts("verse"))
+        assertEquals("title photo ref text share-", parts("verse"))
+        assertEquals("title photo", parts("hadith"))
         assertEquals("title date quran adhkar check<quran btn<adhkar", parts("wird"))
         assertEquals("title name time btn", parts("adhkar"))
         assertEquals("title step text arrows count goal<count", parts("acount"))
@@ -204,6 +205,29 @@ class WidgetStyleTest {
         }
         assertTrue(WidgetCatalog.of("verse")!!.shows(WidgetControl.DIG, WidgetLook()), "the verse's number")
         assertFalse(WidgetCatalog.of("dua")!!.shows(WidgetControl.DIG, WidgetLook()))
+    }
+
+    /** D293: a look of «آية اليوم» from before its photo keeps its ground; what was changed of WAQAR's own is the frame. */
+    @Test fun theVerseSavedBeforeItsPhoto() {
+        val verse = WidgetCatalog.of(WidgetCatalog.VERSE)!!
+        fun saved(json: String) = WidgetStyles.parse("""{"verse":$json}""").getValue("verse")
+        assertTrue(WidgetLook().drawn(verse, "photo"), "the photo is what WAQAR draws")
+        saved("""{"style":{"bg":"solid","solid":"#234F40"}}""").let { assertEquals("solid", it.style.bg); assertFalse(it.drawn(verse, "photo")) }
+        saved("""{"style":{"base":"waqar","bg":"waqar","font":"kufi"},"content":{"ref":false}}""").let {
+            assertEquals("frame", it.style.bg); assertEquals("kufi", it.style.font); assertFalse(it.isWaqars)
+            assertFalse(it.drawn(verse, "photo")); assertFalse(it.drawn(verse, "ref"))
+        }
+        val kept = WidgetStyles.with("", "verse", WidgetLook(WidgetStyle(size = 110)))
+        assertTrue(WidgetStyles.parse(kept).getValue("verse").drawn(verse, "photo"), "a photo look saved now stays one")
+    }
+
+    @Test fun theLooksOfTheWidgetsOnAPhoto() {
+        for (entry in WidgetCatalog.ALL) {
+            val all = WidgetReady.all(entry)
+            assertEquals(entry.id in WidgetCatalog.ON_PHOTO, WidgetReady.FRAME in all && WidgetReady.CLEAR in all, entry.id)
+            for (ready in all) assertEquals(ready, WidgetReady.of(entry, WidgetStyles.parse(WidgetStyles.with("", entry.id, ready.look(entry))).getValue(entry.id)), entry.id)
+        }
+        assertEquals(listOf("summary", "list", "ring"), WidgetCatalog.ALL.take(3).map { it.id }, "the owner's main three")
     }
 
     // Undo

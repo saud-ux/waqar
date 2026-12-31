@@ -45,4 +45,6 @@
     <string name="widget_prayer_count_about">زمان مانده تا نماز بعدی با خط درشت، و اوقات شش‌گانه در دو ستون، با رنگ‌های وقار.</string>
     <string name="widget_name_day">نام الهی روز</string>
     <string name="widget_name_day_about">هر روز یکی از نام‌های نیکوی الله روی تصویرش، همراه با آیه آن.</string>
+    <string name="widget_hadith_day">حدیث روز</string>
+    <string name="widget_hadith_day_about">هر روز یک حدیث نبوی روی تصویر، کامل همان‌گونه که روایت شده.</string>
 </resources>

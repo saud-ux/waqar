@@ -233,7 +233,7 @@ final class WidgetStyleTests: XCTestCase {
         XCTAssertEqual(listen.storeKey, "waqar.widget.listening|large")
         XCTAssertEqual(listens.storeKey, "waqar.widget.listening|small")
         XCTAssertEqual(try card("khatma").storeKey, "waqar.widget.khatma", "one card: keyed by its kind, as phase 1 saved it")
-        XCTAssertEqual(Set(WaqarWidgetCatalog.cards.map(\.storeKey)).count, 22)
+        XCTAssertEqual(Set(WaqarWidgetCatalog.cards.map(\.storeKey)).count, 23)
 
         XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .large)?.id, "acount")
         XCTAssertEqual(WaqarWidgetCatalog.styledCard(kind: acount.kind, size: .medium)?.id, "acountm")
@@ -291,15 +291,16 @@ final class WidgetStyleTests: XCTestCase {
 
     // MARK: - The catalogue
 
-    func testCatalogueHasTwentyTwoWidgetsInTheirCategories() {
+    func testCatalogueHasTwentyThreeWidgetsInTheirCategories() {
         let cards = WaqarWidgetCatalog.cards
-        XCTAssertEqual(cards.count, 22)
-        XCTAssertEqual(Set(cards.map(\.id)).count, 22)
+        XCTAssertEqual(cards.count, 23)
+        XCTAssertEqual(Set(cards.map(\.id)).count, 23)
         let counts = WaqarWidgetCard.Category.allCases.map { category in cards.filter { $0.category == category }.count }
-        XCTAssertEqual(counts, [8, 4, 5, 2, 3])
+        XCTAssertEqual(counts, [8, 4, 6, 2, 3])
+        XCTAssertEqual(cards.prefix(3).map(\.id), ["summary", "list", "ring"], "the owner's main three")
         XCTAssertEqual(WaqarWidgetCard.Category.allCases.map(\.heading),
                        ["الصلاة", "القرآن", "الأذكار والدعاء", "الاستماع", "التقويم والقبلة"])
-        XCTAssertEqual(cards.filter(\.styled).count, 22)
+        XCTAssertEqual(cards.filter(\.styled).count, 23)
         XCTAssertEqual(WaqarWidgetCatalog.kindsWithSizes, ["waqar.widget.adhkarCounter", "waqar.widget.listening"])
         for card in cards {
             XCTAssertEqual(Set(card.parts.map(\.id)).count, card.parts.count, "\(card.id): unique parts")
@@ -335,7 +336,7 @@ final class WidgetStyleTests: XCTestCase {
         for card in WaqarWidgetCatalog.cards where card.styled {
             let shown = WaqarWidgetRelevance.controls(card, .standard(for: card))
             XCTAssertTrue(shown.isSuperset(of: [.txt, .tsh, .font, .size]), card.id)
-            XCTAssertEqual(shown.isSuperset(of: [.bg, .op]), card.id != "name", "\(card.id): the name's photo is over its ground")
+            XCTAssertEqual(shown.isSuperset(of: [.bg, .op]), !WaqarWidgetCatalog.onPhoto.contains(card.id), "\(card.id): a photo is over its ground")
             XCTAssertFalse(shown.contains(.solid), "\(card.id): «لون الخلفية» only with «لون»")
             XCTAssertTrue(shown.contains(.bw), "\(card.id): «سمك الإطار» on every widget")
             let lined = WaqarWidgetRelevance.controls(card, { var r = R.standard(for: card); r.style.bw = 1; return r }())
@@ -439,7 +440,10 @@ final class WidgetStyleTests: XCTestCase {
     func testVerseWidget() throws {
         let card = try card("verse")
         XCTAssertFalse(R.standard(for: card).isOn("share", in: card), "the share button is off by default")
-        XCTAssertEqual(try controls("verse"), [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig])
+        XCTAssertEqual(try controls("verse"), [.txt, .tsh, .font, .size, .bw, .dig])
+        XCTAssertEqual(try controls("verse") { $0.content["photo"] = false }, [.bg, .op, .txt, .tsh, .font, .size, .bw, .dig])
+        XCTAssertEqual(try controls("hadith"), [.txt, .tsh, .font, .size, .bw])
+        XCTAssertEqual(try controls("hadith") { $0.content["photo"] = false; $0.style.bg = .frame }, [.bg, .txt, .tsh, .font, .size, .bw])
         let shared = try controls("verse") { $0.content["share"] = true }
         XCTAssertTrue(shared.isSuperset(of: [.acc, .parts]))
         XCTAssertFalse(try controls("verse") { $0.content["ref"] = false }.contains(.dig))
@@ -533,7 +537,7 @@ final class WidgetStyleTests: XCTestCase {
         for card in WaqarWidgetCatalog.cards {
             let start = R.waqar(for: card)
             XCTAssertNil(WaqarWidgetReady.of(start, in: card), card.id)
-            guard let own = card.own else { XCTAssertEqual(card.id, "name"); XCTAssertEqual(start, .standard(for: card)); continue }
+            guard let own = card.own else { XCTAssertTrue(WaqarWidgetCatalog.onPhoto.contains(card.id)); XCTAssertEqual(start, .standard(for: card)); continue }
             XCTAssertTrue(start.isOwn && start.style.bg == .waqar && start.style.size == 100, card.id)
             XCTAssertEqual(start.normalized(for: card), start, card.id)
             XCTAssertTrue(own.parts.allSatisfy { start.isOn($0.id, in: card) }, card.id)
@@ -567,7 +571,8 @@ final class WidgetStyleTests: XCTestCase {
     /// D269: a ready look never takes the place of one's own, and each is known again.
     func testReadyLooksKeepOnesOwn() throws {
         for card in WaqarWidgetCatalog.cards {
-            for ready in WaqarWidgetReady.allCases { XCTAssertEqual(WaqarWidgetReady.of(ready.record(for: card), in: card), ready, card.id) }
+            XCTAssertEqual(WaqarWidgetReady.all(for: card).contains(.frame), WaqarWidgetCatalog.onPhoto.contains(card.id), card.id)
+            for ready in WaqarWidgetReady.all(for: card) { XCTAssertEqual(WaqarWidgetReady.of(ready.record(for: card), in: card), ready, card.id) }
             XCTAssertNil(WaqarWidgetReady.of(.standard(for: card), in: card), card.id)
         }
         try withDefaults { defaults in
@@ -582,6 +587,27 @@ final class WidgetStyleTests: XCTestCase {
             XCTAssertEqual(WaqarWidgetStyles.mine(for: times, in: defaults), own.normalized(for: times), "«تصميم وقار» keeps it too")
             WaqarWidgetStyles.keepMine(nil, for: times, in: defaults)
             XCTAssertNil(WaqarWidgetStyles.mine(for: times, in: defaults))
+        }
+    }
+
+    /// D293: a look of «آية اليوم» from before its photo keeps its ground; what was changed of WAQAR's own is the frame.
+    func testTheVerseSavedBeforeItsPhoto() throws {
+        let verse = try card("verse")
+        XCTAssertTrue(R.standard(for: verse).isOn("photo", in: verse), "the photo is what WAQAR draws")
+        func saved(_ json: String) -> R? { WaqarWidgetStyles.decode(Data(#"{"\#(WaqarWidgetCatalog.verseKind)":\#(json)}"#.utf8))[WaqarWidgetCatalog.verseKind] }
+        let solid = try XCTUnwrap(saved(#"{"style":{"bg":"solid"},"content":{"title":true}}"#))
+        XCTAssertEqual(solid.style.bg, .solid)
+        XCTAssertFalse(solid.isOn("photo", in: verse))
+        let own = try XCTUnwrap(saved(#"{"style":{"drawing":"waqar","bg":"waqar","font":"kufi"},"content":{"ref":false}}"#))
+        XCTAssertFalse(own.isOwn)
+        XCTAssertEqual(own.style.bg, .frame)
+        XCTAssertEqual(own.style.font, .kufi)
+        XCTAssertFalse(own.isOn("photo", in: verse) || own.isOn("ref", in: verse))
+        try withDefaults { defaults in
+            var record = R.standard(for: verse)
+            record.style.size = 110
+            XCTAssertTrue(WaqarWidgetStyles.save(record, for: verse, to: defaults))
+            XCTAssertEqual(WaqarWidgetStyles.styledRecord(kind: verse.kind, in: defaults)?.1.isOn("photo", in: verse), true, "a photo look saved now stays one")
         }
     }
 

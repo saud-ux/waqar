@@ -74,7 +74,7 @@ object RemoteConfig {
         // D243: part B downloads its language files and reciter photos, and draws the widgets again when its keys changed.
         fresh?.let { PanelContentSync.sync(context) }
         // D267: the owner's list of the names, when it changed.
-        fresh?.let { NamesStore.sync(context); Widgets.nameOfDay(context, mayHide = true) }
+        fresh?.let { NamesStore.sync(context); Widgets.ofTheDay(context, mayHide = true) }
         // D243: reminders, prayer offsets, cities, colours and the widget follow the new answer.
         fresh?.let { PanelSettings.applied(context) }
         return changed
