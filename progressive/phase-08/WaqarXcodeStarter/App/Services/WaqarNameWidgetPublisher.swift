@@ -10,6 +10,9 @@ import WaqarQuranCore
 enum WaqarNameWidgetPublisher {
     /// Two weeks: someone who does not open the app for longer sees the verse of the day until they do.
     static let days = 14
+    /// Raise it when one of the app's own photos changes under the same name, so the small ones already made are made again
+    /// (2: the green sky of «المتكبر» made night blue, D288).
+    private static let photosRevision = 2
     private static var generation = 0
 
     static func publish(_ quran: WaqarQuranLibrary, now: Date = Date()) async {
@@ -26,7 +29,9 @@ enum WaqarNameWidgetPublisher {
         calendar.timeZone = zone
         let coming = (0..<days).compactMap { calendar.date(byAdding: .day, value: $0, to: now) }
             .map { ($0, list.ofDay($0, timeZone: zone)) }
-        func file(_ name: WaqarNamesOfAllah.Name) -> String { (name.image ?? name.photo).replacingOccurrences(of: "/", with: "~") }
+        func file(_ name: WaqarNamesOfAllah.Name) -> String {
+            (name.image ?? "\(name.photo)-r\(photosRevision)").replacingOccurrences(of: "/", with: "~")
+        }
         typealias Shape = WaqarNameWidgetContent.Shape
         func has(_ name: WaqarNamesOfAllah.Name) -> Bool {
             Shape.allCases.allSatisfy { FileManager.default.fileExists(atPath: folder.appendingPathComponent($0.file(file(name))).path) }
