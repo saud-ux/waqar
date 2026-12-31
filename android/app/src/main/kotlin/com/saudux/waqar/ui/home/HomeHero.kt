@@ -1,5 +1,9 @@
 package com.saudux.waqar.ui.home
 
+import androidx.compose.runtime.key
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.SizeTransform
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
@@ -349,7 +353,18 @@ private fun Colon() = Text(":", style = Type.time(34).tight(), color = HomeColor
 
 @Composable
 private fun TimeUnit(value: Long, word: String, strong: Boolean) = Column(Modifier.widthIn(min = 46.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(two(value), style = Type.time(38).tight(), color = HomeColors.heroForest.copy(alpha = if (strong) 1f else 0.6f), maxLines = 1)
+    // D290: each digit rolls to the next one; with the phone's animations off it only changes.
+    Row {
+        two(value).forEachIndexed { place, digit ->
+            key(place) {
+                AnimatedContent(digit, transitionSpec = {
+                    (slideInVertically(tween(320)) { it / 2 } + fadeIn(tween(220))) togetherWith (slideOutVertically(tween(320)) { -it / 2 } + fadeOut(tween(180))) using SizeTransform(clip = false)
+                }, label = "digit") {
+                    Text(it.toString(), style = Type.time(38).tight(), color = HomeColors.heroForest.copy(alpha = if (strong) 1f else 0.6f), maxLines = 1)
+                }
+            }
+        }
+    }
     Text(word, style = text(11.0, FontWeight.SemiBold), color = HomeColors.heroInk.copy(alpha = if (strong) 0.75f else 0.55f), maxLines = 1)
 }
 

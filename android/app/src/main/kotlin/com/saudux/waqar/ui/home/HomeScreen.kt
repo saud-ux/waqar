@@ -1,5 +1,9 @@
 package com.saudux.waqar.ui.home
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import com.saudux.waqar.ui.WholeWords
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -303,8 +307,21 @@ private fun TimesStrip(times: List<DayTime>, zone: ZoneId, at: Instant) {
                 entry.time?.let { Box(Modifier.fillMaxWidth().padding(top = 13.dp, bottom = 4.dp), Alignment.Center) { TimeBubble(entry.name, it, at) } }
             }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                for (entry in times) TimeCell(entry, zone, at, entry.id == selected, Modifier.weight(1f)) { tap(entry.id) }
+            // D290: the green of the next prayer slides to it when a time comes in.
+            val next = times.indexOfFirst { it.isNext }
+            val place = animateFloatAsState(next.coerceAtLeast(0).toFloat(), tween(500), label = "next")
+            val green = HomeColors.forest
+            Row(
+                Modifier.drawBehind {
+                    if (next < 0) return@drawBehind
+                    val gap = 2.dp.toPx()
+                    val cell = (size.width - gap * (times.size - 1)) / times.size
+                    val from = place.value * (cell + gap)
+                    drawRoundRect(green, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - from - cell else from, 0f), Size(cell, size.height), CornerRadius(14.dp.toPx()))
+                },
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (entry in times) TimeCell(entry, zone, at, entry.id == selected, Modifier.weight(1f), isGreen = false) { tap(entry.id) }
             }
             // Each bubble hangs under its own time and may be wider than it (D131).
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -322,7 +339,7 @@ private fun TimesStrip(times: List<DayTime>, zone: ZoneId, at: Instant) {
 }
 
 @Composable
-private fun TimeCell(entry: DayTime, zone: ZoneId, at: Instant, isSelected: Boolean, modifier: Modifier, onTap: () -> Unit) {
+private fun TimeCell(entry: DayTime, zone: ZoneId, at: Instant, isSelected: Boolean, modifier: Modifier, isGreen: Boolean = true, onTap: () -> Unit) {
     val shape = corners(14.dp)
     val color = when {
         entry.isNext -> HomeColors.ivory
@@ -332,7 +349,7 @@ private fun TimeCell(entry: DayTime, zone: ZoneId, at: Instant, isSelected: Bool
     val spoken = listOfNotNull(entry.time?.let { Arabic.time(it, zone) } ?: tr("الوقت غير متاح"), tr("الصلاة القادمة").takeIf { entry.isNext }).joinToString(tr("، "))
     Column(
         modifier.heightIn(min = 60.dp)
-            .then(if (entry.isNext) Modifier.background(HomeColors.forest, shape) else Modifier)
+            .then(if (entry.isNext && isGreen) Modifier.background(HomeColors.forest, shape) else Modifier)
             .then(if (isSelected) Modifier.border(if (entry.isNext) 2.dp else 1.5.dp, HomeColors.gold, shape) else Modifier)
             .clip(shape).clickable(entry.time != null, role = Role.Button, onClick = onTap)
             .semantics { contentDescription = entry.name; stateDescription = spoken }
@@ -462,9 +479,13 @@ private fun KhatmaCard(session: WaqarSession, modifier: Modifier) {
     val router = LocalRouter.current
     val fraction = session.saved.khatmaFraction
     val percent = Arabic.progressPercent(fraction)
+    // D290: the ring fills from what was last seen to the new pages.
+    var seen by rememberSaveable { mutableFloatStateOf(0f) }
+    LaunchedEffect(fraction) { seen = fraction.toFloat() }
+    val drawn by animateFloatAsState(seen, tween(900), label = "khatma")
     ProgressCard(tr("الختمة"), tr("{} من 604", session.confirmedPages),
         modifier.semantics { contentDescription = tr("ختمة القرآن"); stateDescription = percent }, { router.select(WaqarTab.QURAN) }) {
-        ProgressRing(fraction, Modifier.size(44.dp)) {
+        ProgressRing(drawn.toDouble(), Modifier.size(44.dp)) {
             Text(percent, Modifier.padding(6.dp).clearAndSetSemantics {}, style = text(11.0, FontWeight.Bold), color = HomeColors.forest, maxLines = 1,
                 autoSize = TextAutoSize.StepBased(5.sp, 11.sp, 0.5.sp))
         }

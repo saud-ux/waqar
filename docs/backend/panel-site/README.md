@@ -139,3 +139,8 @@ Only the tab: `/tajweed-notes/` (the reviews received) and `/tajweed/` (the shei
 - Turned on 2026-12-29, in this order: deploy `docs/backend/functions/feedback-notify` with verify_jwt off, run `docs/backend/2026-12-29-feedback-notify-D278.sql`,
   then upload this folder. No key is typed anywhere: the function makes the panel's signing key the first time.
 - Files: `a/dd1f2bcc6874.js`, `a/588b4e73addc.css`, `sw.js`.
+
+## 2026-12-31: rows give their place smoothly (D290)
+
+- Dragging a row by its grip: the row it passes slides to its new place in 260 ms, and does not with «تقليل الحركة».
+  File: `a/0473344dcd44.js` (was `4f6d688011bd.js`).

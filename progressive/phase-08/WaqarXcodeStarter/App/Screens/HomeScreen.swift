@@ -29,6 +29,10 @@ struct HomeScreen: View {
     /// D289: «حديث اليوم», its page and its card to share.
     @State private var showHadith = false
     @State private var showHadithShare = false
+    /// The next prayer's green in the strip of times.
+    @Namespace private var strip
+    /// The khatma's ring as it is drawn: it fills to the new pages when Home is seen again (D290).
+    @State private var khatmaShown = 0.0
     /// The card a page opens out of.
     @Namespace private var zad
     @State private var selectedTimeID: String?
@@ -595,8 +599,14 @@ struct HomeScreen: View {
                         }
                         .foregroundStyle(entry.isNext ? C.ivory : (passed ? C.muted : C.ink))
                         .frame(maxWidth: .infinity, minHeight: 60)
-                        .background(entry.isNext ? C.forest : Color.clear,
-                                    in: RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous))
+                        // D290: the green slides to the next prayer when a time comes in.
+                        .background {
+                            if entry.isNext {
+                                RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
+                                    .fill(C.forest)
+                                    .matchedGeometryEffect(id: "next", in: strip)
+                            }
+                        }
                         .overlay {
                             if selectedTimeID == entry.id {
                                 RoundedRectangle(cornerRadius: WaqarLook.corner(14), style: .continuous)
@@ -633,6 +643,7 @@ struct HomeScreen: View {
             }
         }
         .padding(8)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: session.dayTimeEntries().first { $0.isNext }?.id)
         .background(C.card, in: RoundedRectangle(cornerRadius: WaqarLook.corner(22), style: .continuous))
         .shadow(color: C.shadow.opacity(0.12), radius: 10, y: 5)
     }
@@ -1132,11 +1143,16 @@ struct HomeScreen: View {
         .accessibilityIdentifier("home.adhkarCard")
     }
 
+    private func fillKhatma() {
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.9)) { khatmaShown = session.khatmaFraction }
+    }
+
     private var khatmaProgressCard: some View {
         Button { open(.quran) } label: {
             HStack(spacing: 10) {
-                WaqarHorizonRing(fraction: session.khatmaFraction) {
-                    Text(Self.western(WaqarArabic.progressPercent(session.khatmaFraction)))
+                WaqarHorizonRing(fraction: khatmaShown) {
+                    Text(Self.western(WaqarArabic.progressPercent(khatmaShown)))
+                        .contentTransition(.numericText(value: khatmaShown))
                         .font(.system(size: WaqarLook.text(11, .home), weight: .bold))
                         .foregroundStyle(C.forest)
                         .minimumScaleFactor(0.5)
@@ -1162,6 +1178,8 @@ struct HomeScreen: View {
             .shadow(color: C.shadow.opacity(0.10), radius: 8, y: 4)
         }
         .buttonStyle(.plain)
+        .onAppear { fillKhatma() }
+        .onChange(of: session.khatmaFraction) { fillKhatma() }
         .accessibilityLabel(tr("ختمة القرآن"))
         .accessibilityValue(WaqarArabic.progressPercent(session.khatmaFraction))
     }
@@ -1429,6 +1447,7 @@ private struct WaqarBeadsGlyph: View {
 /// The time left to the next prayer as hours, minutes and seconds, each with its word under it,
 /// and a thin bar that fills from the previous prayer to this one (D79).
 private struct WaqarNextPrayerCountdown: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let target: Date
     let from: Date?
     private typealias C = WaqarApprovedHomeColors
@@ -1485,7 +1504,9 @@ private struct WaqarNextPrayerCountdown: View {
                                           fallback: .system(size: WaqarLook.text(38, .home), weight: .medium).monospacedDigit()))
                 .monospacedDigit()
                 .foregroundStyle(strong ? C.heroForest : C.heroForest.opacity(0.6))
-                .contentTransition(.numericText(countsDown: true))
+                .contentTransition(reduceMotion ? .identity : .numericText(countsDown: true))
+                // D290: each digit rolls to the next one.
+                .animation(reduceMotion ? nil : .snappy(duration: 0.4), value: value)
                 .lineLimit(1)
             Text(word)
                 .font(.system(size: WaqarLook.text(11, .home), weight: .semibold))
