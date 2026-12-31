@@ -7,6 +7,7 @@ D260/D269/D270/D286/D287 widgets, D278 panel, D281-D284 texts from the IslamHous
 ## The owner
 - Not a programmer; reads on an iPhone; writes Saudi Arabic. **Answer, and write every text in the app, in simple short Modern Standard Arabic.** Show pictures.
   Ask one clear question at a time. When you need approval, end with the question in its own paragraph.
+- Show every design in an artifact that can be tried by hand, not as pictures («ورني التصاميم دايما بارتفاكت», 2026-12-31). A video only when asked.
 - Never: pull requests, App Store review submission, paid tools. **No push to `main`, no Supabase change, no upload anywhere, no GitHub Actions run without a yes each time.**
   The repository is private and macOS minutes are paid (about 2.5 USD for a full iPhone check): test everything here first, then ask once.
 - Never publish the owner's email or phone, never ask for secrets in chat, no model names in commits or code.
