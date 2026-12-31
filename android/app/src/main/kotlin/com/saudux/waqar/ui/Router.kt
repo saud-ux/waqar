@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.saudux.waqar.core.DeepLink
 import com.saudux.waqar.core.ReadingPosition
@@ -76,8 +75,8 @@ data class FlyingIcon(val frame: Rect, val icon: ImageVector)
 /** Where the user is: one tab, and a stack of pages on each tab. */
 class Router {
     var tab by mutableStateOf(WaqarTab.HOME); private set
-    /** D289: where on the screen the next page opens out of, when a card of «زاد اليوم» opened it. */
-    var zoom: TransformOrigin? = null
+    /** D291: where on the screen the card of «زاد اليوم» stands that opened the page over Home; null for any other way in. */
+    var card: Rect? = null
     private val stacks = WaqarTab.entries.associateWith { mutableStateListOf<Screen>() }
     fun stack(tab: WaqarTab): SnapshotStateList<Screen> = stacks.getValue(tab)
 

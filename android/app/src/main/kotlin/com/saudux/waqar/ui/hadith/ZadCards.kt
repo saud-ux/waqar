@@ -36,16 +36,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.saudux.waqar.core.Hadith
 import com.saudux.waqar.core.NameOfAllah
 import com.saudux.waqar.core.tr
@@ -138,14 +140,11 @@ internal fun ZadCard(kind: Zad, modifier: Modifier = Modifier, name: NameOfAllah
 internal fun rememberZadOpener(screen: Screen): Pair<Modifier, () -> Unit> {
     val router = LocalRouter.current
     val view = LocalView.current
-    var origin by remember { mutableStateOf(TransformOrigin.Center) }
-    val place = Modifier.onGloballyPositioned {
-        val box = it.boundsInWindow()
-        if (view.width > 0 && view.height > 0) origin = TransformOrigin(box.center.x / view.width, box.center.y / view.height)
-    }
+    var card by remember { mutableStateOf<Rect?>(null) }
+    val place = Modifier.onGloballyPositioned { card = Rect(it.positionInWindow(), it.size.toSize()) }
     return place to {
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        router.zoom = origin
+        router.card = card
         router.push(screen)
     }
 }

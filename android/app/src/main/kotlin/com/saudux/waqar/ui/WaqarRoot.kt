@@ -25,8 +25,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.scaleIn
+import com.saudux.waqar.ui.hadith.ZadOpened
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -147,6 +149,13 @@ fun WaqarRoot(router: Router) = CompositionLocalProvider(LocalRouter provides ro
     router.dailyDuaDay?.let { DailyDuaSheet(it) { router.dailyDuaDay = null } }
 }
 
+/** The pages the cards of «زاد اليوم» open. */
+private val Screen.isOfTheDay: Boolean get() = this == Screen.HadithDay() || this == Screen.NameDay()
+
+/** Between Home itself and one of those pages, either way. */
+private fun isCardPage(from: List<Screen>, to: List<Screen>): Boolean =
+    minOf(from.size, to.size) == 0 && (from + to).singleOrNull()?.isOfTheDay == true
+
 private fun pageKey(tab: WaqarTab, pages: List<Screen>) = "${tab.id}/${pages.size}/${pages.lastOrNull()}"
 
 @Composable
@@ -166,17 +175,18 @@ private fun Pages(router: Router, modifier: Modifier) {
             transitionSpec = {
                 val push = targetState.size > initialState.size
                 val from = if (push) forward else -forward
-                // D289: a card of «زاد اليوم» grows into its page.
-                val card = router.zoom.takeIf { push }
-                router.zoom = null
-                if (card != null) (scaleIn(tween(340, easing = FastOutSlowInEasing), 0.6f, card) + fadeIn(tween(200))) togetherWith fadeOut(tween(240))
-                else (slideInHorizontally(tween(280)) { from * it / 4 } + fadeIn(tween(220))) togetherWith
+                // D291: a card of «زاد اليوم» opens into its page and closes back; Home stays under it until then.
+                if (router.card != null && isCardPage(initialState, targetState)) ContentTransform(
+                    EnterTransition.None, ExitTransition.KeepUntilTransitionsFinished, targetContentZIndex = targetState.size.toFloat(), sizeTransform = null,
+                ) else (slideInHorizontally(tween(280)) { from * it / 4 } + fadeIn(tween(220))) togetherWith
                     (slideOutHorizontally(tween(280)) { -from * it / 8 } + fadeOut(tween(160)))
             },
         ) { pages ->
             // A page keeps its scroll place while another page is open above it.
             states.SaveableStateProvider(pageKey(tab, pages)) {
-                Box(Modifier.fillMaxSize().background(Horizon.page)) { pages.lastOrNull()?.let { ScreenContent(it) } ?: TabContent(tab) }
+                val card = router.card.takeIf { tab == WaqarTab.HOME && pages.size == 1 && pages[0].isOfTheDay }
+                if (card != null) ZadOpened(card) { ScreenContent(pages[0]) }
+                else Box(Modifier.fillMaxSize().background(Horizon.page)) { pages.lastOrNull()?.let { ScreenContent(it) } ?: TabContent(tab) }
             }
         }
     }

@@ -44,6 +44,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.saudux.waqar.ui.Look
+import com.saudux.waqar.ui.LocalLook
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -101,14 +109,20 @@ private val glass = cream.copy(alpha = 0.09f)
 private val edge = cream.copy(alpha = 0.16f)
 private val card get() = corners(22.dp)
 private val chip get() = corners(16.dp)
+/** The share card's photo. */
 internal const val HADITH_PHOTO = "Zad/zad_page.webp"
 
 private fun TextStyle.arabic(align: TextAlign = TextAlign.Right) = copy(fontFamily = WaqarFonts.plex, textDirection = TextDirection.Rtl, textAlign = align)
 
-/** At the page's width; its end melts into the page. */
+/** The photo of the card on Home, whole and at the page's width, so that it stays when the card opens (D291); its end melts into the page. */
 @Composable
-private fun HadithPhoto() = Box(Modifier.fillMaxWidth().aspectRatio(7f / 11f)) {
-    Image(rememberAssetImage(HADITH_PHOTO), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+private fun HadithPhoto(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().aspectRatio(7f / 11f)) {
+    val photo = when (LocalLook.current) {
+        Look.LIGHT -> "Names/waqar_name_17.webp"
+        Look.CHARCOAL -> "ShareBackground-18-dunes-stars.imageset/18-dunes-stars.jpg"
+        Look.OLIVE -> "Names/waqar_name_87.webp"
+    }
+    Image(rememberAssetImage(photo), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to night.copy(alpha = 0.65f), 0.3f to night.copy(alpha = 0.5f), 0.52f to night.copy(alpha = 0.6f), 0.98f to page)))
 }
 
@@ -136,30 +150,36 @@ fun HadithScreen(only: Int?) {
 internal fun HadithPage(list: DailyHadith, today: LocalDate, only: Int?) {
     LightStatusBar()
     val router = LocalRouter.current
+    val density = LocalDensity.current
     val hadith = only?.let(list::hadith) ?: list.ofDay(today)
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val opening = LocalZadOpening.current
+    var wordsAt by remember { mutableFloatStateOf(0f) }
+    // The words, and the photo with them, start where the card had them.
+    fun GraphicsLayerScope.fromCard() { opening.card?.let { translationY = (it.top - wordsAt) * (1 - opening.at) } }
+    val after = Modifier.graphicsLayer { alpha = opening.rest }
     BoxWithConstraints(Modifier.fillMaxSize().background(page)) {
         val hero = max(260.dp, maxHeight * 0.46f)
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            HadithPhoto()
+            HadithPhoto(Modifier.graphicsLayer { fromCard() })
             Column(Modifier.fillMaxWidth().padding(top = top)) {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), Arrangement.SpaceBetween) {
+                Row(after.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), Arrangement.SpaceBetween) {
                     RoundIcon(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع")) { router.back() }
                     if (RemoteConfig.config.allows(PanelFeatures.SHARE_CARDS)) RoundIcon(Icons.Rounded.Share, tr("مشاركة")) { router.push(Screen.HadithShare(hadith.id)) }
                 }
                 if (only == null) {
-                    Topics(list)
+                    Box(after) { Topics(list) }
                     val day = HijriDay(today).let { "${it.weekday} ${it.day} ${it.monthName}" }
-                    Text(tr("حديث اليوم · {}", day), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), style = text(13.0, FontWeight.SemiBold), color = cream, textAlign = TextAlign.Center)
+                    Text(tr("حديث اليوم · {}", day), after.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), style = text(13.0, FontWeight.SemiBold), color = cream, textAlign = TextAlign.Center)
                 }
                 SelectionContainer {
-                    Column(Modifier.fillMaxWidth().heightIn(min = hero).padding(horizontal = 20.dp, vertical = 24.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+                    Column(Modifier.onPlaced { if (wordsAt == 0f) wordsAt = it.positionInRoot().y + with(density) { 40.dp.toPx() } }.graphicsLayer { fromCard() }.fillMaxWidth().heightIn(min = hero).padding(horizontal = 20.dp, vertical = 24.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                         if (hadith.intro.isNotBlank()) Text(hadith.intro.trim(), style = hadithStyle(18f).onPhoto, color = cream.copy(alpha = 0.85f))
                         Text(hadith.quote + hadith.after.trim(), style = hadithStyle(if (hadith.quote.length > 330) 21f else 29f).onPhoto, color = cream)
                         Text("${hadith.attribution} · ${hadith.grade}", style = Type.footnote.semibold().arabic(TextAlign.Center).onPhoto, color = gold)
                     }
                 }
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 28.dp), Arrangement.spacedBy(12.dp)) {
+                Column(after.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 28.dp), Arrangement.spacedBy(12.dp)) {
                     Glass {
                         Heading(tr("الشرح"))
                         Text(hadith.explanation, Modifier.fillMaxWidth(), style = Type.body.copy(lineHeight = 30.sp).arabic(), color = cream)

@@ -112,7 +112,8 @@ import com.saudux.waqar.ui.Type
 import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
-import com.saudux.waqar.ui.home.softShadow
+import com.saudux.waqar.ui.hadith.LocalZadOpening
+import androidx.compose.ui.graphics.graphicsLayer
 import com.saudux.waqar.ui.home.text
 import com.saudux.waqar.ui.listening.plainName
 import com.saudux.waqar.ui.ramadan.LightStatusBar
@@ -186,6 +187,8 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
     val name = names.names.firstOrNull { it.id == chosen } ?: names.ofDay(today)
     val scroll = rememberScrollState()
     val translated = rememberNamesMeanings()
+    // D291: opened from its card on Home, the texts come after the name.
+    val opening = LocalZadOpening.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     BoxWithConstraints(Modifier.fillMaxSize().background(hex(name.tintRgb))) {
         // The verse starts where the photo ends.
@@ -212,7 +215,7 @@ internal fun NamePage(names: NamesOfAllah, today: LocalDate, only: Int?) {
                         Text(meaningSource(names, name), Modifier.padding(top = 6.dp), style = Type.footnote, color = cream, textAlign = TextAlign.Center)
                     }
                 }
-                NameTexts(names, name, translated, verse, { verse = it }, showsReminder = only == null)
+                Box(Modifier.graphicsLayer { alpha = opening.rest }) { NameTexts(names, name, translated, verse, { verse = it }, showsReminder = only == null) }
             }
         }
     }

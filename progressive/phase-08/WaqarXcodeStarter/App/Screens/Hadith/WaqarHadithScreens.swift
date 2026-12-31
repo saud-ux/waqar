@@ -13,23 +13,39 @@ private enum H {
     static let page = Color(hex: 0x151614)
     static let glass = Color(hex: 0xFFF9EC).opacity(0.09)
     static let edge = Color(hex: 0xFFF9EC).opacity(0.16)
-
-    static let photo: UIImage? = Bundle.main.path(forResource: "zad_page", ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
 }
 
-/// The photo at the page's width; its end melts into the page.
+/// The photo of the card on Home, whole and at the page's width, so that the card's own photo stays when it opens (D291); its
+/// end melts into the page.
 private struct WaqarHadithPhoto: View {
     let width: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(WaqarAppearance.key) private var appearance = WaqarAppearance.standard.rawValue
+    private static let kept = NSCache<NSString, UIImage>()
+
+    private var photo: UIImage? {
+        let look: WaqarZad.Look = scheme != .dark ? .light : appearance == WaqarAppearance.olive.rawValue ? .olive : .dark
+        if let known = Self.kept.object(forKey: look.rawValue as NSString) { return known }
+        let image: UIImage?
+        switch look {
+        case .dark: image = UIImage(named: "ShareBackground-18-dunes-stars")
+        case .light, .olive:
+            image = Bundle.main.path(forResource: look == .light ? "waqar_name_17" : "waqar_name_87", ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
+        }
+        if let image { Self.kept.setObject(image, forKey: look.rawValue as NSString) }
+        return image
+    }
 
     var body: some View {
         ZStack {
             H.page
-            if let photo = H.photo { Image(uiImage: photo).resizable() }
+            if let photo { Image(uiImage: photo).resizable().scaledToFill() }
             LinearGradient(stops: [.init(color: Color(hex: 0x0D1216).opacity(0.65), location: 0), .init(color: Color(hex: 0x0D1216).opacity(0.5), location: 0.3),
                                    .init(color: Color(hex: 0x0D1216).opacity(0.6), location: 0.52), .init(color: H.page, location: 0.98)],
                            startPoint: .top, endPoint: .bottom)
         }
         .frame(width: width, height: width / WaqarNames.photoShape)
+        .clipped()
         .accessibilityHidden(true)
     }
 }
@@ -67,6 +83,9 @@ struct WaqarHadithScreen: View {
     @EnvironmentObject private var session: WaqarSession
     @State private var topic: WaqarHadithTopic?
     @State private var showShare = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// D291: the hadith is there from the first moment; what is around it comes once the card has opened.
+    @State private var isOpen = false
 
     private var hadith: WaqarDailyHadith.Hadith { only ?? list.ofDay(session.clock, timeZone: session.currentTimeZone) }
 
@@ -78,15 +97,16 @@ struct WaqarHadithScreen: View {
                     WaqarHadithPhoto(width: geo.size.width)
                     VStack(spacing: 0) {
                         if only == nil {
-                            strip
+                            strip.opacity(isOpen ? 1 : 0)
                             Text(WaqarDailyHadith.dayText(session.clock, timeZone: session.currentTimeZone))
                                 .font(.system(size: WaqarLook.text(13, .names), weight: .semibold))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 16)
                                 .padding(.top, 14)
+                                .opacity(isOpen ? 1 : 0)
                         }
                         words.frame(minHeight: max(260, geo.size.height * 0.46))
-                        cards
+                        cards.opacity(isOpen ? 1 : 0)
                     }
                     .padding(.top, top + 4)
                     .padding(.bottom, geo.safeAreaInsets.bottom + 28)
@@ -109,6 +129,10 @@ struct WaqarHadithScreen: View {
         }
         .navigationDestination(item: $topic) { WaqarAllHadithsScreen(list: list, topic: $0.index).waqarPage(.names) }
         .navigationDestination(isPresented: $showShare) { WaqarHadithShareScreen(hadith: hadith).waqarPage(.share) }
+        .onAppear {
+            guard !isOpen else { return }
+            if only != nil || reduceMotion { isOpen = true } else { withAnimation(.easeOut(duration: 0.35).delay(0.3)) { isOpen = true } }
+        }
         .accessibilityIdentifier("hadith.day")
     }
 

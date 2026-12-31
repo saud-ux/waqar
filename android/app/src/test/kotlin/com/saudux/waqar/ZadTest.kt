@@ -44,7 +44,7 @@ class ZadTest : Shots() {
         home("zad-home-light", Look.LIGHT)
         compose.onNodeWithTag("home.hadith").performClick()
         assertEquals(Screen.HadithDay(), router.stack(router.tab).last())
-        assertNotNull(router.zoom)
+        assertNotNull(router.card)
     }
     @Test fun homeDark() = home("zad-home-dark", Look.CHARCOAL)
     @Test fun homeOlive() = home("zad-home-olive", Look.OLIVE)

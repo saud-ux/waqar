@@ -67,6 +67,9 @@ struct WaqarNameScreen: View {
     @State private var verseIndex = 0
     @State private var showAll = false
     @State private var showShare = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// D291: as in the hadith's page, the texts come once the card on Home has opened.
+    @State private var isOpen = false
 
     private var zone: TimeZone { session.currentTimeZone }
     private var panel: WaqarPanelNames { store.panel }
@@ -91,7 +94,7 @@ struct WaqarNameScreen: View {
                         if showsStrip { strip }
                         if panel.shows(.date) { dayLine }
                         title(height: hero)
-                        texts
+                        texts.opacity(isOpen ? 1 : 0)
                     }
                     .padding(.top, top + 4)
                     .padding(.bottom, geo.safeAreaInsets.bottom + 28)
@@ -122,6 +125,10 @@ struct WaqarNameScreen: View {
         .navigationDestination(isPresented: $showAll) { WaqarAllNamesScreen(names: names).waqarPage(.names) }
         .navigationDestination(isPresented: $showShare) {
             WaqarNameShareScreen(names: names, name: name, verseIndex: verseIndex).waqarPage(.share)
+        }
+        .onAppear {
+            guard !isOpen else { return }
+            if only != nil || reduceMotion { isOpen = true } else { withAnimation(.easeOut(duration: 0.35).delay(0.3)) { isOpen = true } }
         }
         .accessibilityIdentifier("names.day")
     }
