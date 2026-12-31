@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -68,7 +67,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -188,13 +186,7 @@ internal fun HadithPage(list: DailyHadith, today: LocalDate, only: Int?) {
                         Heading(tr("من فوائد الحديث"))
                         hadith.hints.forEachIndexed { index, hint -> Text("${index + 1}. $hint", Modifier.fillMaxWidth(), style = Type.body.copy(lineHeight = 29.sp).arabic(), color = cream) }
                     }
-                    Glass {
-                        val browser = LocalUriHandler.current
-                        Heading(tr("المصدر"))
-                        Text("HadeethEnc.com", Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { browser.openUri(hadith.link) } }.padding(vertical = 6.dp).testTag("hadith.source"),
-                            style = Type.body.semibold().arabic().copy(textDecoration = TextDecoration.Underline), color = cream)
-                        Text(hadith.reference, Modifier.fillMaxWidth(), style = Type.footnote.copy(lineHeight = 22.sp).arabic(), color = soft)
-                    }
+                    SourcesCard(listOf(Source("HadeethEnc.com", "HadeethEnc.com", hadith.link)) + hadith.reference.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { Source(it) })
                 }
             }
         }

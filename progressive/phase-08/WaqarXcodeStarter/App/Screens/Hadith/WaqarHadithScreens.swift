@@ -216,16 +216,9 @@ struct WaqarHadithScreen: View {
                 }
                 .modifier(WaqarHadithGlass())
             }
-            VStack(alignment: .leading, spacing: 8) {
-                heading(tr("المصدر"))
-                if let link = hadith.link {
-                    Link(destination: link) { Text(verbatim: "HadeethEnc.com").font(.body.weight(.semibold)).underline() }
-                        .frame(minHeight: 32)
-                        .accessibilityIdentifier("hadith.source")
-                }
-                Text(verbatim: hadith.reference).font(.footnote).lineSpacing(4).foregroundStyle(H.soft)
-            }
-            .modifier(WaqarHadithGlass())
+            WaqarSourcesCard(entries: [.init(short: "HadeethEnc.com", text: "HadeethEnc.com", link: hadith.link)]
+                + hadith.reference.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }.map { .init(text: $0) })
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

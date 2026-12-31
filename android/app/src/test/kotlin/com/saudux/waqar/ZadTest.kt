@@ -53,7 +53,11 @@ class ZadTest : Shots() {
         shot("zad-page", Look.LIGHT) { HadithPage(list, saturday, null) }
         compose.onNodeWithTag("hadith.all").performClick()
         assertEquals(Screen.AllHadiths(), router.stack(router.tab).last())
-        compose.onNodeWithTag("hadith.source").performScrollTo()
+        // D292: the sources are closed, with the site's name in sight, until they are asked for.
+        val book = list.ofDay(saturday).reference.lines().first { it.isNotBlank() }.trim()
+        compose.onNodeWithText(book).assertDoesNotExist()
+        compose.onNodeWithTag("page.sources").performScrollTo().performClick()
+        compose.onNodeWithText(book).performScrollTo().assertIsDisplayed()
         again("zad-page-foot")
     }
 

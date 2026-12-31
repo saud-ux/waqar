@@ -113,6 +113,8 @@ import com.saudux.waqar.ui.bold
 import com.saudux.waqar.ui.corners
 import com.saudux.waqar.ui.hex
 import com.saudux.waqar.ui.hadith.LocalZadOpening
+import com.saudux.waqar.ui.hadith.Source
+import com.saudux.waqar.ui.hadith.SourcesCard
 import androidx.compose.ui.graphics.graphicsLayer
 import com.saudux.waqar.ui.home.text
 import com.saudux.waqar.ui.listening.plainName
@@ -305,9 +307,9 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, translated: NamesM
                 Text(tr("الشرح"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
                 Text(verse.tafsir, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.arabic(), color = cream)
             }
-            if (showsTafsir || shows(Part.READ)) Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(if (showsTafsir) names.tafsirCredit else "", Modifier.weight(1f).padding(end = 8.dp), style = Type.footnote.arabic(), color = soft)
-                if (words != null && shows(Part.READ)) Row(
+            if (words != null && shows(Part.READ)) Row(Modifier.fillMaxWidth().padding(top = 14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                Row(
                     Modifier.heightIn(min = 44.dp).clip(CircleShape).background(cream).clickable(role = Role.Button) { router.openQuran(words.page, verse.key) }.padding(horizontal = 14.dp),
                     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
                 ) {
@@ -331,6 +333,8 @@ private fun NameTexts(names: NamesOfAllah, name: NameOfAllah, translated: NamesM
                 }
             }
         }
+        val sources = nameSources(names, name, translated, showsTafsir)
+        if (sources.isNotEmpty()) SourcesCard(sources)
         if (showsReminder && shows(Part.REMINDER)) ReminderCard()
     }
 }
@@ -347,21 +351,30 @@ internal fun rememberNamesMeanings(): NamesMeanings? {
 private fun TextStyle.of(meanings: NamesMeanings, text: String) =
     copy(fontFamily = WaqarFonts.wordsOf(meanings.language, text), textDirection = if (meanings.isRtl) TextDirection.Rtl else TextDirection.Ltr)
 
-/** The published explanation of the name, in the language on screen when there is one, else in Arabic; its source and its page under it. */
+/** D292: where the page's texts are from, in one closed card at its end. A hadith keeps its own attribution under it. */
+private fun nameSources(names: NamesOfAllah, name: NameOfAllah, translated: NamesMeanings?, tafsir: Boolean): List<Source> = buildList {
+    val own = translated?.of(name.id)?.takeIf { it.meaning.isNotBlank() }
+    if (shows(Part.MEANING)) {
+        if (own != null) {
+            val credit = listOfNotNull(own.credit.text, "English".takeIf { translated.language == "en" && Words.language != Language.ENGLISH }).joinToString(" · ")
+            add(Source(credit, credit, own.credit.url))
+        } else if (name.explanation != null) name.source?.let { add(Source(it, it, name.url)) }
+    }
+    if (tafsir) add(Source(names.tafsirCredit, names.tafsirName))
+    if (isNotEmpty()) names.listSource?.let { add(Source(it.text, url = it.page)) }
+}
+
+/** The published explanation of the name, in the language on screen when there is one, else in Arabic. */
 @Composable
 private fun Explanation(name: NameOfAllah, translated: NamesMeanings?) {
-    val browser = LocalUriHandler.current
     val own = translated?.of(name.id)?.takeIf { it.meaning.isNotBlank() }
     val text = own?.meaning ?: name.explanation ?: return
-    val (source, url) = if (own != null) listOfNotNull(own.credit.text, "English".takeIf { translated.language == "en" && Words.language != Language.ENGLISH }).joinToString(" · ") to own.credit.url else "المصدر: ${name.source}" to name.url
     fun TextStyle.side() = if (own != null) of(translated, text).copy(textAlign = if (translated.isRtl) TextAlign.Right else TextAlign.Left) else arabic()
     val shared = if (own != null) own.sharedWith.ifEmpty { name.meaningSharedWith } else name.meaningSharedWith
     Glass(Modifier.testTag("names.explanation")) {
         Text(tr("المعنى"), Modifier.semantics { heading() }, style = Type.footnote.semibold(), color = sand)
         if (shared.isNotEmpty()) Text(tr("الشرح مشترك مع: {}", shared.joinToString(tr("، "))), Modifier.fillMaxWidth().padding(top = 4.dp), style = Type.caption, color = soft)
         Text(text, Modifier.fillMaxWidth().padding(top = 6.dp), style = Type.subheadline.copy(lineHeight = 27.sp).sized.side(), color = cream)
-        Text(source, (if (url == null) Modifier else Modifier.clickable(role = Role.Button) { runCatching { browser.openUri(url) } }).fillMaxWidth().padding(vertical = 10.dp),
-            style = Type.footnote.side().copy(textDecoration = if (url == null) null else TextDecoration.Underline), color = soft)
     }
 }
 

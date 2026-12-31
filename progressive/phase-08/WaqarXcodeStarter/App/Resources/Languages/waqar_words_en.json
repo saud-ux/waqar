@@ -1653,5 +1653,7 @@
  "لا يوجد حديث بهذا البحث": "No hadith matches this search",
  "حديث طويل، اضغط لقراءته كاملًا مع شرحه": "A long hadith. Tap to read all of it with its explanation",
  "يفتح شرح الحديث وفوائده": "Opens the explanation and benefits of the hadith",
- "نص البطاقة": "Card text"
+ "نص البطاقة": "Card text",
+ "مفتوح": "Open",
+ "مغلق": "Closed"
 }

@@ -241,9 +241,26 @@ struct WaqarNameScreen: View {
             if name.verses.count > 1, panel.shows(.verse) { verses }
             if let verse, panel.shows(.verse) || showsTafsir(verse) { verseCard(verse) }
             if let hadith = name.hadith { sunnahCard(hadith) }
+            if !sources.isEmpty { WaqarSourcesCard(entries: sources) }
             if only == nil, panel.shows(.reminder) { reminderCard }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// D292: where the page's texts are from, in one closed card at its end. A hadith keeps its own attribution under it.
+    private var sources: [WaqarSourcesCard.Entry] {
+        var list: [WaqarSourcesCard.Entry] = []
+        if panel.shows(.meaning) {
+            if let file = ownLanguage.names, ownMeaning != nil {
+                list.append(.init(short: file.credit(name.id), text: file.credit(name.id), link: file.link(name.id)))
+            }
+            if name.explanation != nil, let from = name.source, !list.contains(where: { $0.text.contains(from) && $0.link == name.link }) {
+                list.append(.init(short: from, text: from, link: name.link))
+            }
+        }
+        if let verse, showsTafsir(verse) { list.append(.init(short: names.tafsirName, text: names.tafsirCredit)) }
+        if !list.isEmpty, let book = names.listSource { list.append(.init(text: book.line, link: book.link)) }
+        return list
     }
 
     /// The name's meaning in the app's language, with the language it is in when that is another one.
@@ -267,7 +284,6 @@ struct WaqarNameScreen: View {
                         .font(sized(15, relativeTo: .subheadline))
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
-                    source(file.credit(name.id), file.link(name.id))
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -282,7 +298,6 @@ struct WaqarNameScreen: View {
                         .font(sized(17, relativeTo: .body))
                         .lineSpacing(8)
                         .fixedSize(horizontal: false, vertical: true)
-                    source("المصدر: " + (name.source ?? ""), name.link)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -387,13 +402,6 @@ struct WaqarNameScreen: View {
                     .padding(.top, 6)
             }
             HStack {
-                if tafsir {
-                    Text(names.tafsirCredit)
-                        .font(.footnote)
-                        .foregroundStyle(N.soft)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
                 Spacer(minLength: 8)
                 if let words, panel.shows(.read) {
                     Button { router.openQuran(.reader(page: words.page, focus: words.key)) } label: {
