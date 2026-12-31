@@ -1,0 +1,36 @@
+exec(open('light.py').read().split("for i in(0,1):")[0])
+S3=S[2][2]
+css=css.replace('width:794px;padding:26px 22px 30px;background:#8b9188','width:393px;padding:0;background:var(--p)')
+css+='''
+@font-face{font-family:Rub;src:url(Rubik-Medium.ttf)}@font-face{font-family:Kuf;src:url(NotoKufiArabic-Bold.ttf)}
+body{color:var(--i)}.hero{height:362px;position:relative;overflow:hidden}.hero>*{position:absolute}.sk{inset:0;background-size:cover}.im{left:0;width:393px;bottom:-8px;-webkit-mask-image:linear-gradient(transparent,#000 24%)}
+.ve{inset:0}.L .ve{background:linear-gradient(#f5e5d847,#f5e5d826 50%,#f5e5d800 80%,#F5F0E8 97%)}.D .ve{background:linear-gradient(#0e1526c7,#0e1526a8 42%,#0e152666 70%,#0e152640 88%,#121110)}.O .ve{background:linear-gradient(#121b15c7,#121b15a8 42%,#121b1566 70%,#121b1540 88%,#1C2620)}
+.L{--g:#254D32}.D,.O{--g:#D9E8D0}.st0{top:17px;left:30px;right:30px;display:flex;justify-content:space-between;font:15px Rub}
+.loc{top:73px;right:16px;text-align:right;font-size:14px;line-height:1.5}.loc small{display:block;font-size:10.500px}.lg{top:66px;left:0;right:0;text-align:center;color:var(--g);font:24px/1.35 Kuf}.lg small{display:block;font:600 8px/1 serif;letter-spacing:1.5px}
+.bell{top:74px;left:16px;width:42px;height:42px;border-radius:50%;background:#ffffff2e;border:1px solid #ffffff59;display:grid;place-items:center;color:var(--g)}
+.nx{top:145px;right:46px;text-align:center;font-size:12.500px}.nx b{display:block;font:500 36px/1.25 Plex;color:var(--g);-webkit-text-stroke:.8px}.ln{top:146px;right:153px;width:1px;height:62px;background:linear-gradient(transparent,var(--g),transparent);opacity:.5}
+.cd{top:132px;left:50px;width:170px;text-align:center;font-size:12.500px}.cd b{display:block;direction:ltr;font:35px/1.2 Rub;color:var(--g);letter-spacing:-.5px}.cd b i{font-style:normal;opacity:.6}.cd span{display:flex;direction:ltr;justify-content:space-around;font-size:11px}.cd em{display:block;height:3px;border-radius:2px;margin:5px 22px 0;background:linear-gradient(90deg,#ffffff66 28%,#CEAA62 28%,var(--g))}
+.main{padding:0 12px 18px;display:flex;flex-direction:column;gap:12px;margin-top:-1px}.main h2{font-size:17.5px;margin:4px 6px -2px;-webkit-text-stroke:.3px}
+.tm{display:flex;background:var(--c);border-radius:22px;padding:8px 7px;margin-top:-6px;position:relative;box-shadow:0 5px 14px #3b2f1c1a}.tm div{flex:1;text-align:center;font-size:11px;padding:8px 0;border-radius:14px;line-height:1.5}.tm b{display:block;font:13.500px/1.5 Rub}.tm .on{background:#254D32;color:#FFF9EE}.tm .off{color:var(--m)}
+.sc{display:flex;gap:9px}.sc div{flex:1;height:95px;border-radius:22px;color:#fff;text-align:center;font-size:13px;position:relative;overflow:hidden;padding-top:16px}.sc svg{display:block;margin:0 auto 6px}.sc div:before,.sc div:after{content:"";position:absolute;border-radius:50%;background:#ffffff1f;width:70px;height:70px;top:-26px;right:-18px}.sc div:after{width:44px;height:44px;top:auto;right:auto;bottom:-20px;left:-14px}
+.rd{background:var(--c);border-radius:24px;height:189px;position:relative;box-shadow:0 4px 12px #3b2f1c14}.rd img{position:absolute;right:8px;top:9px;width:122px;clip-path:polygon(9.900% 4.200%,96.500% 7.100%,90.400% 97.500%,3.500% 94.700%)}.rd p{position:absolute;right:139px;top:64px;font-size:12px;color:var(--m);line-height:1.5}.rd p b{display:block;font:500 19px/1.6 Plex;color:var(--i)}.pl{position:absolute;left:29px;top:67px;width:55px;height:55px;border-radius:50%;background:linear-gradient(135deg,#3F8A63,#1F4A35);display:grid;place-items:center}
+.main .home{width:369px!important}.main .n .N{position:relative;top:-6px}.two div{padding:22px 12px}
+.bar{display:flex;margin:0 9px;background:var(--c);border-radius:32px;padding:6px;box-shadow:0 3px 14px #0002;border:1px solid #ffffff1f}.bar div{flex:1;text-align:center;font-size:10px;padding:6px 0 4px;border-radius:26px}.bar .on{background:#8883;color:var(--g)}.bar svg{display:block;margin:0 auto 2px}'''
+sv=lambda n,b:f'<svg width={n} height={n} viewBox="0 0 24 24" fill=currentColor stroke=none>{b}</svg>'
+book='<path d="M11.300 5.500C9 4 5.500 3.800 2 4.500v14.500c3.500-.7 7-.5 9.300 1zM12.700 5.500C15 4 18.500 3.800 22 4.500v14.500c-3.500-.7-7-.5-9.300 1z"/>'
+import math
+beads=''.join(f'<circle cx={12+8*math.sin(a):.1f} cy={10.500-8*math.cos(a):.1f} r=1.700 />' for a in[math.pi*2*i/12 for i in range(12)])+'<path d="M11.300 19h1.400v4.500h-1.400z"/>'
+cube='<circle cx=12 cy=12 r=10.800 fill=none stroke=#fff9 stroke-width=1.500 /><path d="M12 6l5 2.700-5 2.700-5-2.700zM6.700 9.700l4.700 2.500v5.300l-4.700-2.600zM17.300 9.700l-4.700 2.500v5.300l4.700-2.600z"/>'
+def full(m,bg):
+    night=m!='L'; h='night' if night else 'day'
+    z=ph(m,'',bg,''); two=z[z.index('<div class=two>'):z.index('<h2>زاد')]; cards=z[z.index('زاد اليوم</h2>')+len('زاد اليوم</h2>'):].rsplit('</div></div>',1)[0]
+    tm=[('الفجر','5:24','off'),('الشروق','6:47','off'),('الظهر','12:04','on'),('العصر','3:00',''),('المغرب','5:19',''),('العشاء','6:49','')]
+    return f'''<div class=hero><div class=sk style="background-image:url(waqar-home-hero-haram-{h}-sky.jpg)"></div><img class=im src="waqar-home-hero-haram-{h}.jpg"><div class=ve></div>
+<div class=st0 dir=ltr><span>10:05</span><span>5G</span></div><div class=loc>الزلفي ⌄<small>الأربعاء 21 رجب 1448 هـ</small></div><div class=lg>وقار<small>WAQAR</small></div><div class=bell>{sv(20,'<path d="M12 3a6 6 0 0 0-6 6v4.500L4 17h16l-2-3.500V9a6 6 0 0 0-6-6z" fill=none stroke=currentColor stroke-width=1.800 stroke-linejoin=round /><path d="M10 19.500h4a2 2 0 0 1-4 0z" fill=#CEAA62 />')}</div>
+<div class=nx>الصلاة القادمة<b>الظهر</b></div><div class=ln></div><div class=cd>متبقٍّ<b>01<i>:</i>58<i>:14</i></b><span><u style="all:unset">ساعة</u><u style="all:unset">دقيقة</u><u style="all:unset">ثانية</u></span><em></em></div></div>
+<div class=main><div class=tm>{''.join(f'<div class="{c}">{a}<b>{b}</b></div>' for a,b,c in tm)}</div>
+<div class=sc><div style="background:linear-gradient(135deg,#3F8A63,#1F4A35)">{sv(36,book)}القرآن</div><div style="background:linear-gradient(135deg,#D6A954,#A5742C)">{sv(36,beads)}الأذكار</div><div style="background:linear-gradient(135deg,#8EA372,#587446)">{sv(38,cube)}القبلة</div></div>
+<h2>يومك</h2><div class=rd><img src=pagecrop.png><p>وقفت هنا<b>سورة آل عمران</b>الصفحة 67 من 604</p><div class=pl>{sv(22,'<path d="M7 4.500v15l13-7.500z" fill=#fff />')}</div></div>{two}<h2>زاد اليوم</h2>{cards}</div>
+<div class=bar><div class=on>{sv(22,'<path d="M12 3L2 11.500h3V21h5v-6h4v6h5v-9.500h3z"/>')}الرئيسية</div><div>{sv(22,'<path d="M6 2h13v15H7a1.500 1.500 0 0 0 0 3h12v2H6.500A3.500 3.500 0 0 1 4 18.500V4a2 2 0 0 1 2-2z"/>')}القرآن</div><div>{sv(22,beads)}الأذكار</div><div>{sv(22,'<path fill-rule=evenodd d="M12 1.500a10.500 10.500 0 1 0 0 21 10.500 10.500 0 0 0 0-21zM12 6l4.500 11L12 14.800 7.500 17z"/>')}القبلة</div><div>{sv(22,'<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>')}المزيد</div></div><div style="height:14px"></div>'''
+for i,(m,bg) in enumerate([('L',S3),('D',A['D']),('O',A['O'])],1):
+    open(f't{i}.html','w').write(f'<!DOCTYPE html><html dir=rtl lang=ar><meta charset=utf-8><style>{css}</style><body class={m}>{full(m,bg)}<script>{js}</script>')
