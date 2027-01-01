@@ -252,7 +252,7 @@ targets:
     - path: App/Screens/WaqarDhikrTextSize.swift
     # D206: the Lock Screen widget text size choice (no SwiftUI).
     - path: App/Shared/WaqarLockWidgetTextSize.swift
-    # D211: turning a page at its edge (no SwiftUI). Where a verse's tools stand (D214) is in WaqarPresentationCore.
+    # D296: turning the mushaf's pages (no SwiftUI). Where a verse's tools stand (D214) is in WaqarPresentationCore.
     - path: App/Screens/Quran/WaqarEdgePull.swift
     # The small mushaf pages and the surah names (D217): the whole official text, drawn with its own font.
     - path: App/Screens/Quran/WaqarMushafPrinter.swift

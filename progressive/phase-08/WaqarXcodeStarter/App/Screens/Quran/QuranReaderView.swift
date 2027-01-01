@@ -19,12 +19,12 @@ enum QuranRoute: Hashable {
 
 /// The mushaf, page by page, from the official KFGQPC Hafs text (D53, D123). Look «أ — الصفحة كاملة» (owner,
 /// 2026-12-19, D212): the whole page is on the screen without scrolling, the surah and the juz above it, and the
-/// controls come with a tap and go again. Tap a page's edge or pull it a fifth of the screen: the next page comes from
-/// the left (D211). The page's number sits between two gold arrows under it and changes with a gold wipe (D213), and a
-/// verse's tools come out around the finger (D214). D261: «مصحف المدينة» is the 1421H print's page, its fifteen lines
+/// controls come with a tap and go again. Pages turn with the system's own paging, or a tap on a page's edge: the next
+/// one comes from the left, and the lines above and below a page move with it (D296). A verse's tools come out around
+/// the finger (D214). D261: «مصحف المدينة» is the 1421H print's page, its fifteen lines
 /// with their printed words in the page's own QPC V2 font, fetched when the page is first shown; until the font is on
 /// the phone the page is drawn as before, its lines following the screen. «مصحف بخط متغيّر» always follows the screen.
-/// Android's `ReaderScreen` is the same.
+/// Android's `ReaderScreen` is the same but for the turning, which is still D211 and D213 there.
 struct QuranReaderView: View {
     @EnvironmentObject private var session: WaqarSession
     @EnvironmentObject private var library: WaqarQuranLibrary
@@ -34,6 +34,8 @@ struct QuranReaderView: View {
     @Environment(\.dismiss) private var dismiss
     /// D256: the page and everything on it take the colours of the app's look.
     @Environment(\.waqarReaderInk) private var ink
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.waqarOlive) private var isOlive
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
@@ -65,13 +67,8 @@ struct QuranReaderView: View {
     @State private var scrub: Double
     /// The page slider above the capsule, opened by tapping the page number.
     @State private var showScrubber = false
-    @GestureState private var isDragging = false
-    /// The page that is turning, and how far it has come.
-    @State private var turn: WaqarPageTurn?
-    @State private var pull = WaqarPagePull()
-    @State private var number = WaqarPageNumber()
-    /// The number going back to its place after a turn.
-    @State private var numberTask: Task<Void, Never>?
+    /// Turns a page for a tap on its edge.
+    @State private var pager = WaqarPager()
     @AppStorage(WaqarReaderMushaf.fontScaleKey) private var fontScale = 1.0
     /// D253: «مصحف المدينة» or «مصحف بخط متغيّر». `init` settles it before it is first read.
     @AppStorage(WaqarReaderMushaf.storageKey) private var mushafKind = WaqarReaderMushaf.madinah
@@ -142,10 +139,6 @@ struct QuranReaderView: View {
         // The reader's own bar comes and goes over the page, so the page never moves for it (D212).
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $opensRecitations) { RecitationsView().waqarPage(.listening) }
-        .onChange(of: isDragging) { _, isDragging in
-            // The system took the touch away without a last word: the page goes back.
-            if !isDragging { release(turns: false) }
-        }
         .onAppear { opened() }
         .task {
             // Seen once when the mushaf opens, then the page is alone.
@@ -176,37 +169,20 @@ struct QuranReaderView: View {
 
     // MARK: - The page
 
-    /// The pages, the edges that turn them, the number under them, and what floats over them.
+    /// The pages, and what floats over them.
     private func mushaf(size: CGSize) -> some View {
         let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
                                         scale: mushafKind.scale(fontScale: fontScale, systemScale: Self.systemScale(typeSize)))
         // D261: the 1421 print, drawn for each page whose font is here; never with the tajweed colours (D273).
         let print = mushafKind == .madinah && !tajweedShows ? WaqarMadinahPrint.of(width: size.width, height: size.height) : nil
-        let next = pages.beside(leaf, forward: true)
-        let previous = pages.beside(leaf, forward: false)
         return ZStack {
-            ZStack {
-                // Known by its place, the page that comes in stays as it is once it has arrived.
-                ForEach(turn?.leaves ?? [leaf], id: \.self) { shown in
-                    leafView(shown, pages: pages, print: print)
-                        .modifier(WaqarTurningPage(pull: pull, turn: turn, leaf: shown, width: size.width))
-                        .accessibilityHidden(shown != leaf)
-                }
-                // A tap at the edge turns the page; the edges show nothing (D213).
-                // While a tafsir is open they rest: a tap beside its card closes it (D282).
-                HStack(spacing: 0) {
-                    if next != nil, tafsirVerse == nil { edge(forward: true, pages: pages) }
-                    Spacer(minLength: 0)
-                    if previous != nil, tafsirVerse == nil { edge(forward: false, pages: pages) }
-                }
-                WaqarPageFoot(label: pages.label(leaf), number: number, hasNext: next != nil, hasPrevious: previous != nil) { forward in
-                    flip(forward: forward, pages: pages)
-                }
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            .clipped()
-            // A pull at the edge turns the page too.
-            .simultaneousGesture(pagePull(width: size.width, pages: pages))
+            WaqarPageTurner(pager: pager, leaf: leaf, pages: pages, animates: !reduceMotion,
+                            content: { shown in hosted(leafView(shown, pages: pages, print: print)) },
+                            onStart: { hideControls() },
+                            onTurn: { target in
+                                go(target)
+                                hideControls()
+                            })
             controls
             tajweedMessage
             verseTools(size: size)
@@ -219,7 +195,17 @@ struct QuranReaderView: View {
         }
     }
 
-    /// One screenful with the line above it, which moves with it.
+    /// A page stands in its own controller, so it is given what it reads from the reader around it.
+    private func hosted(_ page: some View) -> AnyView {
+        AnyView(page
+            .environmentObject(library)
+            .environment(\.colorScheme, colorScheme)
+            .environment(\.waqarOlive, isOlive)
+            .environment(\.dynamicTypeSize, typeSize)
+            .environment(\.layoutDirection, .leftToRight))
+    }
+
+    /// One screenful with the line above it, its number and its edges, which all move with it.
     private func leafView(_ shown: WaqarLeaf, pages: WaqarMushafPages, print: WaqarMadinahPrint?) -> some View {
         let isCurrent = shown == leaf
         return ZStack(alignment: .top) {
@@ -227,12 +213,18 @@ struct QuranReaderView: View {
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
+            WaqarPageFoot(label: pages.label(shown), page: shown.page)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            // A tap at the edge turns the page; the edges show nothing (D213).
+            // While a tafsir is open they rest: a tap beside its card closes it (D282).
+            HStack(spacing: 0) {
+                if tafsirVerse == nil, pages.beside(shown, forward: true) != nil { edge(forward: true, current: isCurrent) }
+                Spacer(minLength: 0)
+                if tafsirVerse == nil, pages.beside(shown, forward: false) != nil { edge(forward: false, current: isCurrent) }
+            }
         }
         .frame(width: pages.width, height: pages.height)
-        .onAppear {
-            // A tapped page starts to move once it is there.
-            if let turn = turn, turn.isTap, turn.to == shown { settle(turn, turns: true) }
-        }
+        .accessibilityHidden(!isCurrent)
     }
 
     private func surahNames(_ verses: [WaqarVerse]) -> [String] {
@@ -271,122 +263,19 @@ struct QuranReaderView: View {
         .environment(\.layoutDirection, layoutDirection)
     }
 
-    private func edge(forward: Bool, pages: WaqarMushafPages) -> some View {
-        Button { flip(forward: forward, pages: pages) } label: {
+    private func edge(forward: Bool, current: Bool) -> some View {
+        Button { pager.turn(forward: forward) } label: {
             Color.clear.contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .frame(width: WaqarEdgePull.edgeWidth)
         .frame(maxHeight: .infinity)
         .accessibilityLabel(forward ? tr("الصفحة التالية") : tr("الصفحة السابقة"))
-        .accessibilityIdentifier(forward ? "reader.edge.next" : "reader.edge.previous")
+        // Only the page being read carries the names: the pages beside it are ready too.
+        .accessibilityIdentifier((forward ? "reader.edge.next" : "reader.edge.previous") + (current ? "" : ".leaving"))
     }
 
-    // MARK: - Turning (D211, D213)
-
-    /// Like turning a mushaf's leaf: pull to the right for the next page, to the left for the previous.
-    /// The page resists, and the new number fills in under it; let go before it is full and the page returns.
-    private func pagePull(width: CGFloat, pages: WaqarMushafPages) -> some Gesture {
-        DragGesture(minimumDistance: WaqarEdgePull.slop)
-            .updating($isDragging) { _, dragging, _ in dragging = true }
-            .onChanged { value in
-                guard pull.ignoredTouch != value.startLocation else { return }
-                if !pull.isHeld {
-                    guard turn == nil, WaqarEdgePull.isSideways(value.translation),
-                          beginTurn(forward: value.translation.width > 0, isTap: false, pages: pages) != nil else {
-                        pull.ignoredTouch = value.startLocation
-                        return
-                    }
-                    pull.isHeld = true
-                }
-                guard let turn = turn else { return }
-                pull.filled = WaqarEdgePull.filled(by: value.translation.width, forward: turn.forward, width: width)
-                if turn.to != nil { number.follow(pull.filled) }
-                guard !reduceMotion else { return }
-                pull.shift = turn.to == nil ? WaqarEdgePull.give(filled: pull.filled, width: width)
-                                            : WaqarEdgePull.shift(filled: pull.filled)
-            }
-            .onEnded { _ in
-                pull.ignoredTouch = nil
-                release(turns: pull.filled >= 1)
-            }
-    }
-
-    /// A turn begins, unless one is under way. The number under the page gets ready to change.
-    private func beginTurn(forward: Bool, isTap: Bool, pages: WaqarMushafPages) -> WaqarPageTurn? {
-        guard turn == nil else { return nil }
-        let next = WaqarPageTurn(from: leaf, to: pages.beside(leaf, forward: forward), forward: forward, isTap: isTap)
-        numberTask?.cancel()
-        if let target = next.to { number.begin(from: pages.label(leaf), to: pages.label(target), forward: forward) }
-        turn = next
-        return next
-    }
-
-    /// Turns one page by itself: a tap on its edge or an arrow. The new page's arrival starts the movement.
-    private func flip(forward: Bool, pages: WaqarMushafPages) {
-        guard let next = beginTurn(forward: forward, isTap: true, pages: pages) else { return }
-        guard next.to != nil else { return endTurn() }
-        if reduceMotion { settle(next, turns: true) }
-    }
-
-    /// The page moves the rest of the way, or goes back to its place.
-    private func settle(_ settling: WaqarPageTurn, turns: Bool) {
-        pull.isHeld = false
-        let turning = turns && settling.to != nil
-        if turning, let target = settling.to {
-            go(target)
-            hideControls()
-        }
-        if settling.to != nil { finishNumber(turns: turning) }
-        guard !reduceMotion else { return endTurn() }
-        withAnimation(.easeOut(duration: WaqarEdgePull.settling)) {
-            pull.shift = turning ? 1 : 0
-        } completion: {
-            if turn == settling { endTurn() }
-        }
-    }
-
-    private func endTurn() {
-        turn = nil
-        pull.shift = 0
-        pull.filled = 0
-    }
-
-    private func release(turns: Bool) {
-        guard let turn = turn, pull.isHeld else { return }
-        settle(turn, turns: turns)
-    }
-
-    /// After the finger lifts or an edge is tapped (D213): the new number fills and grows while the page settles, then
-    /// goes straight back to its place. A page that goes back takes its number back too. A new turn stops it at any point.
-    private func finishNumber(turns: Bool) {
-        numberTask?.cancel()
-        let figure = number
-        guard let mine = figure.change else { return }
-        let animated = !reduceMotion
-        func move(_ seconds: Double, shown: CGFloat, grown: CGFloat) {
-            let curve: Animation? = animated ? Animation.timingCurve(0, 0, 0.2, 1, duration: seconds) : nil
-            withAnimation(curve) {
-                figure.shown = shown
-                figure.grown = grown
-            }
-        }
-        numberTask = Task { @MainActor in
-            if turns {
-                // It grows while the page settles and goes back as soon as the page is still (owner, 2026-12-23).
-                move(WaqarEdgePull.settling, shown: 1, grown: 1)
-                try? await Task.sleep(for: .seconds(WaqarEdgePull.settling))
-                guard !Task.isCancelled else { return }
-                move(0.26, shown: 1, grown: 0)
-                try? await Task.sleep(for: .seconds(0.26))
-            } else {
-                move(0.22, shown: 0, grown: 0)
-                try? await Task.sleep(for: .seconds(0.22))
-            }
-            guard !Task.isCancelled, figure.change == mine else { return }
-            figure.change = nil
-        }
-    }
+    // MARK: - Turning (D296)
 
     /// Opening a screenful says where the reader is; it never counts for the khatma.
     private func go(_ target: WaqarLeaf) {
@@ -942,7 +831,6 @@ struct QuranReaderView: View {
         HStack(spacing: 10) {
             Slider(value: $scrub, in: 1...604, step: 1, onEditingChanged: { editing in
                 if !editing {
-                    endTurn()
                     go(WaqarLeaf(page: Int(scrub)))
                 }
             })

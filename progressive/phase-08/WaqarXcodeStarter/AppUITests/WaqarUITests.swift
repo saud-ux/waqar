@@ -919,11 +919,18 @@ final class WaqarUITests: XCTestCase {
         app.buttons["reader.edge.previous"].tap()
         if !waitForPage("2", timeout: 4) { app.buttons["reader.edge.previous"].tap() }
         XCTAssertTrue(waitForPage("2"), "previous page shown: \(pageLabel())")
-        // D211: a pull turns the page only past a fifth of the screen width, so pull across the page
-        // itself (a swipe over the small page label is too short to fill the ring).
+        // D296: a pull to the right brings the next page, a flick is enough, and the other way goes back. Across the
+        // page itself, away from its edges.
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
-        from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: to)
         XCTAssertTrue(waitForPage("3"), "one page for one pull: \(pageLabel())")
+        app.swipeRight(velocity: .fast)
+        XCTAssertTrue(waitForPage("4"), "one page for one flick: \(pageLabel())")
+        snapshot("11b-quran-reader-page-4")
+        to.press(forDuration: 0.05, thenDragTo: from)
+        XCTAssertTrue(waitForPage("3"), "back one page: \(pageLabel())")
         back()
         let resume = app.staticTexts["quran.resumeLine"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
