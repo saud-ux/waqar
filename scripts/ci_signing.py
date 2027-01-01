@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEAM_ID = 'N2KXQ7MVY3'
 APP_GROUP = 'group.com.saudux.waqar'
 BUNDLE_IDS = {'app': 'com.saudux.waqar', 'widget': 'com.saudux.waqar.widgets'}
-MARKETING_VERSION = '1.0.7'
+MARKETING_VERSION = '1.0.8'
 PROFILE_DIRS = (Path.home() / 'Library/MobileDevice/Provisioning Profiles',
                 Path.home() / 'Library/Developer/Xcode/UserData/Provisioning Profiles')
 
