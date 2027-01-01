@@ -196,7 +196,9 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     // tajweed colours (D273): the print has one glyph for a whole word.
     val print = remember(mushaf, tajweedShows) { app.library.printed?.takeIf { mushaf == ReaderMushaf.MADINAH && !tajweedShows }?.let { PrintedSource(it, app.mushafFonts) } }
     // A leaf is a page and a word on it, so the same words stay in view when the size or the mushaf changes.
-    val pages = remember(width, height, scale, print) { MushafPages(quran, ink, width, height, scale, print) }
+    // D299: with the colours the page keeps the print's lines and size.
+    val lines = app.library.printed.takeIf { mushaf == ReaderMushaf.MADINAH && tajweedShows }
+    val pages = remember(width, height, scale, print, lines) { MushafPages(quran, ink, width, height, scale, print, lines) }
     val page = state.at.page
     LaunchedEffect(page, print) { print?.fonts?.want(page) }
     /** A quiet word while the open page's font is on its way; a failure says nothing, and the Hafs page stays. */

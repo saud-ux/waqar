@@ -70,8 +70,10 @@ enum WaqarMushafPrinter {
     /// One screenful of a page, `width` wide without its margins, from the context's origin: the same marks in the
     /// reader, on the shelf and in the khatma. Needs a UIKit context, as in an image renderer. `colours` are the
     /// reader's for its look (D256); the small pages give none and stay cream paper.
+    /// With `isPrinted` (D299) the surah's name and the basmala fit the print's line, as `WaqarMadinahPrint` draws them.
     @MainActor static func draw(_ screen: WaqarMushaf.Screen, size: Double, focus: WaqarVerseKey?, width inside: CGFloat,
-                                library: WaqarQuranLibrary, colours: WaqarReaderInk = .paper, tajweedPage: Int? = nil, in context: CGContext) {
+                                library: WaqarQuranLibrary, colours: WaqarReaderInk = .paper, tajweedPage: Int? = nil, isPrinted: Bool = false,
+                                in context: CGContext) {
         let text = CGFloat(size)
         let ink = colours.ui(\.verse)
         let markGold = colours.ui(\.mark)
@@ -84,18 +86,21 @@ enum WaqarMushafPrinter {
             }, radius: text * 0.35).fill()
         }
         for heading in screen.headings {
-            surahPlaque(library.mushafTitle(heading.surah), middle: heading.middle, width: inside, height: heading.height, text: text * 0.98,
+            surahPlaque(library.mushafTitle(heading.surah), middle: heading.middle, width: inside, height: heading.height,
+                        text: isPrinted ? CGFloat(heading.height) * 0.47 : text * 0.98,
                         colours: colours, in: context)
         }
         for middle in screen.basmalas {
-            centred(library.basmalaHeading ?? "", width: inside, middle: middle, size: text, room: inside, color: ink, in: context)
+            centred(library.basmalaHeading ?? "", width: inside, middle: middle, size: isPrinted ? min(CGFloat(screen.pitch) / 1.95, text * 1.1) : text,
+                    room: isPrinted ? inside * 0.8 : inside, color: ink, in: context)
         }
         if let tajweedPage {
             WaqarTajweedColours.each(screen, page: library.page(tajweedPage)) { piece, word in
+                let squeeze = CGFloat(piece.squeeze)
                 if let word {
-                    put(piece.text, word, left: piece.left, middle: piece.middle, size: text, colours: colours, in: context)
+                    put(piece.text, word, left: piece.left, middle: piece.middle, size: text, squeeze: squeeze, colours: colours, in: context)
                 } else {
-                    put(piece.text, left: piece.left, middle: piece.middle, size: text, color: piece.isMark ? markGold : ink, in: context)
+                    put(piece.text, left: piece.left, middle: piece.middle, size: text, squeeze: squeeze, color: piece.isMark ? markGold : ink, in: context)
                 }
             }
             return
@@ -122,11 +127,12 @@ enum WaqarMushafPrinter {
     /// UIKit draws text (owner, 2026-12-23, page 282: words at different heights). With a flipped text matrix the
     /// font's joined letters, which climb from the last one, were placed off their line; the older reader, a text
     /// view, never flipped it and was right.
-    private static func put(_ text: String, left: CGFloat, middle: CGFloat, size: CGFloat, color: UIColor, in context: CGContext) {
+    private static func put(_ text: String, left: CGFloat, middle: CGFloat, size: CGFloat, squeeze: CGFloat = 1, color: UIColor,
+                            in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: left, y: middle + 0.267 * size)
-        context.scaleBy(x: 1, y: -1)
+        context.scaleBy(x: squeeze, y: -1)
         context.textMatrix = .identity
         context.textPosition = .zero
         CTLineDraw(line(text, size: size, color: color), context)
@@ -134,12 +140,12 @@ enum WaqarMushafPrinter {
 
     /// D273: the same word with its tajweed colours. It is shaped once, whole, so the letters join and climb as they always
     /// do, and each glyph is drawn in its own letter's colour, the ink first: a coloured mark may lie over its neighbour.
-    private static func put(_ text: String, _ word: WaqarTajweedColours.Word, left: CGFloat, middle: CGFloat, size: CGFloat,
+    private static func put(_ text: String, _ word: WaqarTajweedColours.Word, left: CGFloat, middle: CGFloat, size: CGFloat, squeeze: CGFloat = 1,
                             colours: WaqarReaderInk, in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: left, y: middle + 0.267 * size)
-        context.scaleBy(x: 1, y: -1)
+        context.scaleBy(x: squeeze, y: -1)
         context.textMatrix = .identity
         let shaped = glyphs(text, apart: word.apart, size: size)
         for code in Set(word.letters).sorted(by: { ($0 == WaqarTajweedColours.none ? 0 : 1, $0) < ($1 == WaqarTajweedColours.none ? 0 : 1, $1) }) {

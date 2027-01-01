@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -169,13 +170,14 @@ data class Leaf(val page: Int, val start: Int = 0)
 
 /**
  * The pages laid out for one size of screen. [width] and [height] are in dp and include the margins. With [print]
- * (D261) a page whose font is on the phone is the 1421H print's fifteen lines; any other page is the Hafs page.
+ * (D261) a page whose font is on the phone is the 1421H print's fifteen lines; any other page is the Hafs page. With
+ * [lines] (D299) the Hafs page keeps the print's lines and size, for the tajweed colours.
  */
-class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float, val print: PrintedSource? = null) {
+class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float, val print: PrintedSource? = null, private val lines: PrintedMushaf? = null) {
     private val inside = Size(width - 2 * MARGIN, height - 2 * BAND)
 
     /** A page as it was laid out, and with which font: it is laid out again once its font arrives or goes. */
-    private class Laid(val sheet: MushafSheet, val face: Typeface?, val ink: PrintInk?)
+    private class Laid(val sheet: MushafSheet, val face: Typeface?, val ink: PrintInk?, val isPrinted: Boolean)
     private val laid = HashMap<Int, Laid>()
 
     private fun laid(page: Int): Laid {
@@ -187,14 +189,19 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
         val printed = if (print != null && printInk != null) runCatching {
             PrintedLayout.sheet(print.mushaf.page(page), printInk::advance, inside.width, inside.height)
         }.getOrNull() else null
-        val sheet = printed ?: MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
-        return Laid(sheet, face, printInk.takeIf { printed != null }).also { laid[page] = it }
+        val lined = lines?.let { runCatching { PrintedLayout.hafs(it.page(page), quran.page(page), ink.font, inside.width, inside.height) }.getOrNull() }
+        val sheet = printed ?: lined ?: MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
+        return Laid(sheet, face, printInk.takeIf { printed != null }, printed != null || lined != null).also { laid[page] = it }
     }
 
     fun sheet(page: Int): MushafSheet = laid(page).sheet
 
     /** The page's print font when the page is drawn from the print; null when it is the Hafs page. */
     fun printInk(page: Int): PrintInk? = laid(page).ink
+
+    /** Whether the page has the print's lines, in its own font or in the Hafs one (D299). */
+    fun isPrinted(page: Int): Boolean = laid(page).isPrinted
+
     fun screen(leaf: Leaf): MushafScreen = sheet(leaf.page).let { it.screens[it.screenAt(leaf.start)] }
 
     /** Where [key] is on the screen of [leaf], from its first line to its last; null when it is on another one. */
@@ -268,7 +275,7 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
         val width = full - 2 * MushafPages.MARGIN.dp.toPx()
         val text = sheet.size.dp.toPx()
         // D261: the print's surah names and basmalas are the Hafs ones, each inside its one line slot.
-        val hafs = if (print == null) text else minOf(text, screen.pitch.dp.toPx() / 1.9f)
+        val hafs = if (!pages.isPrinted(leaf.page)) text else minOf(text, screen.pitch.dp.toPx() / 1.9f)
         if (focus != null) drawPath(marked(screen.boxes(focus, screen.pitch).map {
             Rect(it.left.dp.toPx() - text * 0.13f, it.top.dp.toPx(), it.right.dp.toPx() + text * 0.13f, it.bottom.dp.toPx())
         }, CornerRadius(text * 0.35f)), colours.highlight)
@@ -278,8 +285,10 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
         if (print != null) for (piece in screen.pieces) print.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, colours.ink)
         else if (tajweed) coloured(pages, leaf.page, screen) { piece, word ->
             val (left, middle) = piece.left.dp.toPx() to piece.middle.dp.toPx()
-            if (word == null) pages.ink.draw(this, piece.text, left, middle, text, if (piece.isMark) colours.mark else colours.ink)
-            else pages.ink.draw(this, piece.text, left, middle, text, colours.ink, word) { Tajweed.color(it, colours) }
+            scale(piece.squeeze, 1f, Offset(left, middle)) {
+                if (word == null) pages.ink.draw(this, piece.text, left, middle, text, if (piece.isMark) colours.mark else colours.ink)
+                else pages.ink.draw(this, piece.text, left, middle, text, colours.ink, word) { Tajweed.color(it, colours) }
+            }
         }
         else for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
     }

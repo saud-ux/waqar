@@ -59,6 +59,38 @@ final class TajweedTests: XCTestCase {
         }
     }
 
+    /// D299: with the colours each line holds the print's own words, at the print's size, and stays between the edges.
+    func testTheColouredPageKeepsThePrintsLines() throws {
+        let library = try library()
+        let book = WaqarMadinah1421(bundle: Bundle(for: TajweedTests.self))
+        XCTAssertTrue(book.isAvailable)
+        let pages = WaqarMushafPages(library: library, width: 390, height: 700, scale: 1, book: book)
+        let inside = Double(390 - 2 * WaqarMushafPages.margin), tall = Double(700 - 2 * WaqarMushafPages.band)
+        for page in 1...604 {
+            let sheet = pages.sheet(page)
+            XCTAssertTrue(sheet.isPrinted, "page \(page)")
+            XCTAssertEqual(sheet.size, WaqarMadinahLayout.size(width: inside, height: tall), accuracy: 0.001)
+            let screen = try XCTUnwrap(sheet.screens.first)
+            XCTAssertEqual(screen.pieces.map(\.text).joined(separator: " "), library.page(page).map(\.uthmaniText).joined(separator: " "), "page \(page)")
+            let lines = Dictionary(grouping: screen.pieces, by: \.middle).sorted { $0.key < $1.key }.map(\.value)
+            let printed = book.page(page).filter { $0.kind == .ayah }
+            XCTAssertEqual(lines.count, printed.count, "page \(page)")
+            for (line, paper) in zip(lines, printed) {
+                XCTAssertEqual(Set(line.map { "\($0.key.surah):\($0.key.ayah)" }), Set(paper.words.map { "\($0.key.surah):\($0.key.ayah)" }), "page \(page)")
+                XCTAssertLessThanOrEqual(line[0].right, inside + 0.01)
+                XCTAssertGreaterThanOrEqual(line[line.count - 1].left, -0.01)
+                XCTAssertTrue(zip(line, line.dropFirst()).allSatisfy { $1.right < $0.left }, "page \(page)")
+                XCTAssertTrue(line.allSatisfy { (0.75...1).contains($0.squeeze) }, "page \(page)")
+            }
+        }
+        for page in [3, 50, 565] {
+            let shot = XCTAttachment(image: pages.image(WaqarLeaf(page: page), focus: nil, displayScale: 2, tajweed: true))
+            shot.name = "tajweed-print-lines-\(page)"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+    }
+
     func testThePageIsDrawnInColour() throws {
         let library = try library()
         let pages = WaqarMushafPages(library: library, width: 390, height: 700, scale: 1)

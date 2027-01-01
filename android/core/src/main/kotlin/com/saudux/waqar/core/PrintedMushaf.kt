@@ -137,4 +137,53 @@ object PrintedLayout {
         }
         return MushafSheet(size, listOf(MushafScreen(0, pieces, headings, basmalas, pitch)))
     }
+
+    /**
+     * D299: the same page in the Hafs font, for the tajweed colours: the print's own lines with the words of each, at the
+     * print's size, so turning the colours on or off moves nothing. A line the Hafs font makes wider than the page is
+     * drawn narrower, never smaller. Null when the lines do not hold exactly the page's verses.
+     */
+    fun hafs(lines: List<PrintedLine>, verses: List<Verse>, font: MushafFont, width: Float, height: Float): MushafSheet? {
+        val pitch = height / LINES
+        val size = min(width / WIDEST, pitch / TALL)
+        val lineOf = HashMap<VerseKey, MutableList<Int>>()
+        lines.forEachIndexed { index, line -> line.words.forEach { lineOf.getOrPut(it.key) { mutableListOf() } += index } }
+        if (lineOf.keys != verses.map { it.key }.toSet()) return null
+        class Part(val key: VerseKey, val text: String, val isMark: Boolean, val isStart: Boolean)
+        val parts = List(lines.size) { mutableListOf<Part>() }
+        for (verse in verses) {
+            val cut = MushafSheet.parts(verse)
+            val places = lineOf.getValue(verse.key)
+            // Two verses (15:7 and 37:130) have a space more or less than the print: counted from their end.
+            cut.forEachIndexed { at, text -> parts[places[max(0, at + places.size - cut.size)]] += Part(verse.key, text, at == cut.size - 1, at == 0) }
+        }
+        val pieces = mutableListOf<MushafPiece>()
+        val headings = mutableListOf<MushafScreen.Heading>()
+        val basmalas = mutableListOf<Float>()
+        val top = max(0, LINES - lines.size) / 2f * pitch
+        lines.forEachIndexed { index, line ->
+            val middle = top + (index + 0.5f) * pitch
+            when (line.kind) {
+                PrintedLine.Kind.SURAH_NAME -> headings += MushafScreen.Heading(line.surah, middle, max(pitch * 0.6f, min(pitch - 6f, size * 2.1f)))
+                PrintedLine.Kind.BASMALA -> basmalas += middle
+                PrintedLine.Kind.AYAH -> {
+                    val words = parts[index]
+                    val widths = words.map { font.width(it.text) * size }
+                    val gaps = words.size - 1
+                    val room = width - gaps * GAP * size
+                    val squeeze = if (widths.sum() > room) room / widths.sum() else 1f
+                    val slack = width - widths.sum() * squeeze
+                    val centred = gaps == 0 || line.isCentred && slack >= gaps * font.space * size
+                    val gap = if (centred) font.space * size else slack / gaps
+                    var right = if (centred) width - (slack - gaps * gap) / 2 else width
+                    words.forEachIndexed { at, word ->
+                        val wide = widths[at] * squeeze
+                        pieces += MushafPiece(word.key, word.text, word.isMark, word.isStart, right - wide, right, middle, squeeze)
+                        right -= wide + gap
+                    }
+                }
+            }
+        }
+        return MushafSheet(size, listOf(MushafScreen(0, pieces, headings, basmalas, pitch)))
+    }
 }

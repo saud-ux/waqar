@@ -16,6 +16,8 @@ final class WaqarMushafPages {
     let height: CGFloat
     /// The reader's text size, 1 when the page is as large as one screen allows.
     let scale: Double
+    /// D299: the 1421 print whose lines and size the pages keep, for «مصحف المدينة» with the tajweed colours.
+    let book: WaqarMadinah1421?
     private var sheets: [Int: WaqarMushaf.Sheet] = [:]
     private let images: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
@@ -26,32 +28,48 @@ final class WaqarMushafPages {
     private static var kept: WaqarMushafPages?
 
     /// The layout for this size, made once while the size stays.
-    static func of(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double) -> WaqarMushafPages {
-        if let pages = kept, pages.library === library, pages.width == width, pages.height == height, pages.scale == scale {
+    static func of(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double, book: WaqarMadinah1421? = nil) -> WaqarMushafPages {
+        if let pages = kept, pages.library === library, pages.width == width, pages.height == height, pages.scale == scale, pages.book === book {
             return pages
         }
-        let pages = WaqarMushafPages(library: library, width: width, height: height, scale: scale)
+        let pages = WaqarMushafPages(library: library, width: width, height: height, scale: scale, book: book)
         kept = pages
         return pages
     }
 
-    init(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double) {
+    init(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double, book: WaqarMadinah1421? = nil) {
         self.library = library
         self.width = width
         self.height = height
         self.scale = scale
+        self.book = book
     }
 
     func sheet(_ page: Int) -> WaqarMushaf.Sheet {
         if let laidOut = sheets[page] { return laidOut }
         if sheets.count > 12 { sheets.removeAll() }
         let library = self.library
-        let laidOut = WaqarMushaf.sheet(library.page(page), font: WaqarMushafPrinter.font,
+        let laidOut = printed(page) ?? WaqarMushaf.sheet(library.page(page), font: WaqarMushafPrinter.font,
                                         hasBasmala: { library.shouldShowBasmalaHeading(beforeSurah: $0) },
                                         width: Double(max(width - 2 * Self.margin, 1)),
                                         height: Double(max(height - 2 * Self.band, 1)), scale: scale)
         sheets[page] = laidOut
         return laidOut
+    }
+
+    private func printed(_ page: Int) -> WaqarMushaf.Sheet? {
+        guard let lines = book?.page(page), !lines.isEmpty else { return nil }
+        let inside = Double(max(width - 2 * Self.margin, 1)), tall = Double(max(height - 2 * Self.band, 1))
+        return WaqarMushaf.printed(library.page(page), lines: lines.map { line in
+            let kind: WaqarMushaf.PrintedLine.Kind
+            switch line.kind {
+            case .ayah: kind = .ayah
+            case .surahName(let surah): kind = .heading(surah)
+            case .basmala: kind = .basmala
+            }
+            return WaqarMushaf.PrintedLine(kind: kind, isCentred: line.isCentred,
+                                           words: line.words.map { WaqarMushaf.Key(surah: $0.key.surah, ayah: $0.key.ayah) })
+        }, font: WaqarMushafPrinter.font, width: inside, height: tall, size: WaqarMadinahLayout.size(width: inside, height: tall))
     }
 
     /// The screen a leaf shows; nil only when the mushaf could not be read.
@@ -107,7 +125,7 @@ final class WaqarMushafPages {
         let format = UIGraphicsImageRendererFormat()
         format.scale = max(displayScale, 1)
         format.opaque = true
-        let size = sheet(leaf.page).size
+        let size = sheet(leaf.page).size, isPrinted = sheet(leaf.page).isPrinted
         let shown = screen(leaf)
         let inside = width - 2 * Self.margin
         let library = self.library
@@ -117,7 +135,7 @@ final class WaqarMushafPages {
             guard let shown else { return }
             canvas.cgContext.translateBy(x: Self.margin, y: Self.band)
             WaqarMushafPrinter.draw(shown, size: size, focus: focus, width: inside, library: library,
-                                    colours: colours, tajweedPage: tajweed ? leaf.page : nil, in: canvas.cgContext)
+                                    colours: colours, tajweedPage: tajweed ? leaf.page : nil, isPrinted: isPrinted, in: canvas.cgContext)
         }
         if library.isAvailable { images.setObject(image, forKey: key) }
         return image

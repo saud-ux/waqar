@@ -26,6 +26,8 @@ public enum WaqarMushaf {
         public let left: Double
         public let right: Double
         public let middle: Double
+        /// How much of its width it keeps (D299).
+        public var squeeze: Double = 1
     }
 
     public struct Box: Equatable, Sendable {
@@ -66,6 +68,17 @@ public enum WaqarMushaf {
     public struct Sheet: Equatable, Sendable {
         public let size: Double
         public let screens: [Screen]
+        /// Has the 1421 print's lines (D299).
+        public var isPrinted = false
+    }
+
+    /// A line of the 1421 print: what it is, and the verse of each of its words.
+    public struct PrintedLine: Equatable, Sendable {
+        public enum Kind: Equatable, Sendable { case ayah, heading(Int), basmala }
+        public let kind: Kind
+        public let isCentred: Bool
+        public let words: [Key]
+        public init(kind: Kind, isCentred: Bool, words: [Key]) { self.kind = kind; self.isCentred = isCentred; self.words = words }
     }
 
     /// From one line's middle to the next, in sizes of the text. The font's tallest marks never meet.
@@ -163,6 +176,55 @@ public enum WaqarMushaf {
         let spread = screens.map { height / (tall($0) * line) }.min() ?? 1
         let stretched = line * min(max(spread, 1), 1.2)
         return Sheet(size: size, screens: screens.map { place($0, size: size, pitch: stretched, width: width, height: height, space: font.space) })
+    }
+
+    /// D299: the 1421 print's page in the Hafs font, for the tajweed colours: the print's own lines with the words of each,
+    /// at `size`, the print's, so turning the colours on or off moves nothing. A line the Hafs font makes wider than the
+    /// page is drawn narrower, never smaller. Nil when the lines do not hold exactly the page's verses. Android's
+    /// `PrintedLayout.hafs` does the same sums.
+    public static func printed(_ verses: [WaqarVerse], lines: [PrintedLine], font: Font, width: Double, height: Double, size: Double) -> Sheet? {
+        struct Part { let key: Key; let text: String; let isMark: Bool; let isStart: Bool }
+        let slots = 15.0, least = 0.075
+        let pitch = height / slots
+        var places: [Key: [Int]] = [:]
+        for (index, line) in lines.enumerated() { for key in line.words { places[key, default: []].append(index) } }
+        guard !verses.isEmpty, Set(places.keys) == Set(verses.map { Key(surah: $0.surah, ayah: $0.ayah) }) else { return nil }
+        var parts = [[Part]](repeating: [], count: lines.count)
+        for verse in verses {
+            let key = Key(surah: verse.surah, ayah: verse.ayah)
+            let cut = Self.parts(of: verse.uthmaniText), lineOf = places[key] ?? []
+            // Two verses (15:7 and 37:130) have a space more or less than the print: counted from their end.
+            for (at, text) in cut.enumerated() {
+                parts[lineOf[max(0, at + lineOf.count - cut.count)]].append(Part(key: key, text: text, isMark: at == cut.count - 1, isStart: at == 0))
+            }
+        }
+        var pieces: [Piece] = []
+        var headings: [Heading] = []
+        var basmalas: [Double] = []
+        let top = max(0, slots - Double(lines.count)) / 2 * pitch
+        for (index, line) in lines.enumerated() {
+            let middle = top + (Double(index) + 0.5) * pitch
+            switch line.kind {
+            case .heading(let surah): headings.append(Heading(surah: surah, middle: middle, height: pitch * 0.86))
+            case .basmala: basmalas.append(middle)
+            case .ayah:
+                let words = parts[index]
+                let widths = words.map { font.width($0.text) * size }
+                let natural = widths.reduce(0, +), gaps = Double(words.count - 1)
+                guard natural > 0 else { continue }
+                let squeeze = min(1, (width - gaps * least * size) / natural)
+                let slack = width - natural * squeeze
+                let isCentred = gaps == 0 || (line.isCentred && slack >= gaps * font.space * size)
+                let gap = isCentred ? font.space * size : slack / gaps
+                var right = isCentred ? width - (slack - gaps * gap) / 2 : width
+                for (word, wide) in zip(words, widths) {
+                    pieces.append(Piece(key: word.key, text: word.text, isMark: word.isMark, isVerseStart: word.isStart,
+                                        left: right - wide * squeeze, right: right, middle: middle, squeeze: squeeze))
+                    right -= wide * squeeze + gap
+                }
+            }
+        }
+        return Sheet(size: size, screens: [Screen(start: 0, pieces: pieces, headings: headings, basmalas: basmalas, pitch: pitch)], isPrinted: true)
     }
 
     /// In lines.

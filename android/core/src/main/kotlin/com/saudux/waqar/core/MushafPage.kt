@@ -16,8 +16,8 @@ class MushafWord(val key: VerseKey, val index: Int, val isVerseStart: Boolean, v
 /** What the font says, at size 1: the width of a word or of a verse's mark, and of the space between words. */
 class MushafFont(val space: Float, val width: (String) -> Float)
 
-/** A word or a verse's end mark in its place. [middle] is the middle of its line. */
-data class MushafPiece(val key: VerseKey, val text: String, val isMark: Boolean, val isVerseStart: Boolean, val left: Float, val right: Float, val middle: Float)
+/** A word or a verse's end mark in its place. [middle] is the middle of its line; [squeeze] is how much of its width it keeps (D299). */
+data class MushafPiece(val key: VerseKey, val text: String, val isMark: Boolean, val isVerseStart: Boolean, val left: Float, val right: Float, val middle: Float, val squeeze: Float = 1f)
 
 data class MushafBox(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
@@ -58,7 +58,7 @@ class MushafSheet(val size: Float, val screens: List<MushafScreen>) {
         private const val RUB = "\u06DE "
 
         /** The text as stored, cut only at its spaces: «۞» stays with the word it comes before. The last part is the end mark. */
-        private fun parts(verse: Verse): List<String> =
+        internal fun parts(verse: Verse): List<String> =
             if (verse.uthmani.startsWith(RUB)) verse.uthmani.drop(RUB.length).split(' ').let { listOf(RUB + it.first()) + it.drop(1) } else verse.uthmani.split(' ')
 
         /** The number the first word of [key] has on its page. */
