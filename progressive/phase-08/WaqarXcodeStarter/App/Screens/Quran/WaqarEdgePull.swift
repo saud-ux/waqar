@@ -16,7 +16,4 @@ enum WaqarEdgePull {
     static let edgeWidth: CGFloat = 44
     /// The space between two pages while they move.
     static let gap: CGFloat = 32
-
-    /// Where a page's number stands: an odd page has it on the right and an even page on the left.
-    static func isNumberOnTheRight(page: Int) -> Bool { !page.isMultiple(of: 2) }
 }

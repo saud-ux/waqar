@@ -53,7 +53,7 @@ struct QuranReaderView: View {
     @State private var finger: CGPoint = .zero
     @State private var done: WaqarVerseTool?
     @State private var uses = 0
-    /// The bar above and the capsule below. Seen as the mushaf opens, then the page is alone.
+    /// The bar above and the buttons below. Seen as the mushaf opens, then the page is alone.
     @State private var showsControls = true
     /// A control was used before they went by themselves: they stay until the page is tapped.
     @State private var touchedControls = false
@@ -65,7 +65,7 @@ struct QuranReaderView: View {
     /// The height the shown meaning needs; a long one scrolls between its title and credit.
     @State private var meaningHeight: CGFloat = 0
     @State private var scrub: Double
-    /// The page slider above the capsule, opened by tapping the page number.
+    /// The page slider above the buttons, opened by tapping the page number.
     @State private var showScrubber = false
     /// Turns a page for a tap on its edge.
     @State private var pager = WaqarPager()
@@ -213,7 +213,7 @@ struct QuranReaderView: View {
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
-            WaqarPageFoot(label: pages.label(shown), page: shown.page)
+            WaqarPageFoot(label: pages.label(shown), isShown: !areControlsShown)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             // A tap at the edge turns the page; the edges show nothing (D213).
             // While a tafsir is open they rest: a tap beside its card closes it (D282).
@@ -441,7 +441,7 @@ struct QuranReaderView: View {
         }
     }
 
-    // MARK: - The controls (D123, D212): the bar above and the capsule below come and go together.
+    // MARK: - The controls (D123, D212): the bar above and the buttons below come and go together.
 
     private var controls: some View {
         let verses = library.page(leaf.page)
@@ -460,14 +460,13 @@ struct QuranReaderView: View {
                 if shown {
                     // On iOS 26.1+ the player is the tab bar's accessory (D78); earlier systems keep the pill.
                     if listening.currentTrack != nil && !WaqarTabAccessory.isAvailable { listeningPill }
-                    capsule
+                    buttons
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.horizontal, 12)
             .padding(.top, 8)
-            .padding(.bottom, WaqarMushafPages.band + 4)
         }
         .environment(\.layoutDirection, layoutDirection)
         .animation(.easeInOut(duration: 0.22), value: shown)
@@ -532,7 +531,7 @@ struct QuranReaderView: View {
         }
     }
 
-    /// The tajweed toast, above the capsule.
+    /// The tajweed toast, above the buttons.
     @ViewBuilder private var tajweedMessage: some View {
         if let tajweedToast {
             WaqarTajweedToast(text: tajweedToast)
@@ -579,16 +578,20 @@ struct QuranReaderView: View {
         .accessibilityIdentifier("reader.pageJump")
     }
 
-    /// Listen, «أتممت», and «⋯» for search, the mushaf (D253) and the text size (D123); pages turn at their edges.
-    private var capsule: some View {
+    /// The height of the buttons: they stand in the page number's place, clear of the last line (D297).
+    private static let buttonHeight: CGFloat = 36
+
+    /// Listen and «أتممت» by their names, and «⋯» for search, the mushaf (D253) and the text size (D123), across the page
+    /// in the number's place (D297).
+    private var buttons: some View {
         let confirmed = session.isKhatmaConfirmed(page: leaf.page)
-        return HStack(spacing: 2) {
+        return HStack(spacing: 8) {
             // «التلاوات» off on the panel takes the mushaf's listening buttons with it (D267).
             if WaqarPanel.shared.config.allows(WaqarPanelSwitches.recitations), WaqarLook.shows(.readerListen) {
                 Button {
                     touchedControls = true
                     listen()
-                } label: { capsuleIcon("headphones") }
+                } label: { named(tr("استماع"), "headphones", text: ink[\.card], fill: ink[\.accent]) }
                     .accessibilityLabel(tr("استماع لسورة هذه الصفحة"))
                     .accessibilityIdentifier("reader.tool.listen")
             }
@@ -596,20 +599,8 @@ struct QuranReaderView: View {
                 touchedControls = true
                 if confirmed { undoing = true } else { confirming = true }
             } label: {
-                Image(systemName: "checkmark")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(confirmed ? Color.white : ink[\.accent])
-                    .frame(width: 28, height: 28)
-                    .background {
-                        if confirmed {
-                            Circle().fill(LinearGradient(colors: [Color(hex: 0x3F8A63), Self.deep],
-                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                        } else {
-                            Circle().stroke(ink[\.accent], lineWidth: 1.8)
-                        }
-                    }
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                named(tr("أتممت"), confirmed ? "checkmark.circle.fill" : "checkmark.circle", text: ink[\.accent], fill: ink[\.plaque])
+                    .overlay(Capsule().strokeBorder(ink[\.gold], lineWidth: confirmed ? 1.5 : 0))
             }
             .accessibilityLabel(confirmed ? tr("الصفحة مؤكدة في الختمة") : tr("تأكيد إتمام قراءة هذه الصفحة"))
             .accessibilityHint(confirmed ? tr("اضغط للتراجع عن التأكيد") : "")
@@ -652,20 +643,37 @@ struct QuranReaderView: View {
                     .accessibilityIdentifier("reader.tool.fontSize")
                 }
             } label: {
-                capsuleIcon("ellipsis")
-                    .background(ink[\.track], in: Circle())
-                    .padding(2)
+                Image(systemName: "ellipsis")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(ink[\.accent])
+                    .frame(width: 48, height: Self.buttonHeight)
+                    .background(ink[\.plaque], in: Capsule())
+                    .contentShape(Rectangle().inset(by: -4))
             }
             .accessibilityLabel(tr("أدوات أخرى"))
             .accessibilityIdentifier("reader.tool.more")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(ink[\.accent])
-        .padding(4)
-        .background(.ultraThinMaterial, in: Capsule())
-        .background(ink[\.card].opacity(0.82), in: Capsule())
-        .overlay(Capsule().stroke(ink[\.edge], lineWidth: 1))
-        .shadow(color: Color(hex: 0x4B3620).opacity(0.18), radius: 12, y: 6)
+        .padding(.horizontal, 8)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// A button with its picture and its name.
+    private func named(_ title: String, _ symbol: String, text: Color, fill: Color) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.body.weight(.medium))
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(text)
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.buttonHeight)
+        .background(fill, in: Capsule())
+        .contentShape(Rectangle().inset(by: -4))
     }
 
     /// D261: «تنزيل المصحف كاملًا» with how many have come and a way to stop, then «المصحف كامل على الجوال» and
@@ -700,13 +708,6 @@ struct QuranReaderView: View {
                 .accessibilityIdentifier("reader.tool.mushafDelete")
             }
         }
-    }
-
-    private func capsuleIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
-            .font(.body.weight(.medium))
-            .frame(width: 40, height: 40)
-            .contentShape(Rectangle())
     }
 
     /// The recitation that is playing, as a small dark pill over the page; on the dark pages it has their edge.

@@ -1,18 +1,11 @@
 import WaqarPresentationCore
 import XCTest
 
-/// D296: two pages have a space between them as they move, and a page's number stands on its outer side.
+/// D296: two pages have a space between them as they move.
 final class EdgePullTests: XCTestCase {
     func testTheSpaceBetweenPagesIsTheApprovedOne() {
         XCTAssertEqual(WaqarEdgePull.gap, 32)
         XCTAssertEqual(WaqarEdgePull.edgeWidth, 44)
-    }
-
-    func testTheNumberStandsOnTheRightOfAnOddPage() {
-        XCTAssertTrue(WaqarEdgePull.isNumberOnTheRight(page: 1))
-        XCTAssertFalse(WaqarEdgePull.isNumberOnTheRight(page: 2))
-        XCTAssertTrue(WaqarEdgePull.isNumberOnTheRight(page: 417))
-        XCTAssertFalse(WaqarEdgePull.isNumberOnTheRight(page: 604))
     }
 }
 

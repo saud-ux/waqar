@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Under the page and moving with it (D296, in place of D213): the page's number in its gold border, on the right of an
-/// odd page and on the left of an even one. Its colours are the reader's for the look (D256).
+/// Under the page and moving with it (D296, in place of D213): the page's number in its gold border, in the middle. The
+/// reader's buttons take its place while they show (D297). Its colours are the reader's for the look (D256).
 struct WaqarPageFoot: View {
     @Environment(\.waqarReaderInk) private var ink
     let label: String
-    let page: Int
+    let isShown: Bool
 
     var body: some View {
         Text(verbatim: label)
@@ -16,11 +16,10 @@ struct WaqarPageFoot: View {
             .frame(minWidth: 54, minHeight: 26)
             .background(ink[\.card], in: Capsule())
             .overlay(Capsule().strokeBorder(ink[\.gold], lineWidth: 1.5))
-            .frame(maxWidth: .infinity, alignment: WaqarEdgePull.isNumberOnTheRight(page: page) ? .trailing : .leading)
-            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity)
             .frame(height: WaqarMushafPages.band)
-            // Screen directions, whatever the language.
-            .environment(\.layoutDirection, .leftToRight)
+            .opacity(isShown ? 1 : 0)
+            .animation(.easeInOut(duration: 0.22), value: isShown)
             .dynamicTypeSize(.large)
             .allowsHitTesting(false)
             // A screen reader has the page's number in the line above the page.
