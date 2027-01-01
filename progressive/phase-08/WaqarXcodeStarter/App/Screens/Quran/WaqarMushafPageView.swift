@@ -20,6 +20,8 @@ struct WaqarMushafPageView: View {
     let focus: WaqarVerseKey?
     /// D273: the letters in their tajweed colours.
     var tajweed = false
+    /// Only the open page has something to say to a screen reader; the ones beside it are just drawn.
+    var isSpoken = true
     let onTap: (WaqarVerseKey?, CGPoint) -> Void
     let onLongPress: (WaqarVerseKey, CGPoint) -> Void
 
@@ -41,7 +43,9 @@ struct WaqarMushafPageView: View {
                 })
                 .frame(width: pages.width, height: pages.height)
                 .accessibilityHidden(true)
-            if let printed {
+            if !isSpoken {
+                EmptyView()
+            } else if let printed {
                 ForEach(spoken(printed)) { part in
                     spokenView(part)
                 }

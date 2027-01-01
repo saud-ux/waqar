@@ -240,6 +240,7 @@ struct QuranReaderView: View {
         let isCurrent = shown == leaf
         return ZStack(alignment: .top) {
             WaqarMushafPageView(pages: pages, print: print, leaf: shown, focus: isCurrent ? focus : nil, tajweed: tajweedShows,
+                                isSpoken: isCurrent,
                                 onTap: { key, point in tapped(key, at: point) },
                                 onLongPress: { key, point in select(key, at: point) })
             pageHead(shown.page, current: isCurrent)
@@ -247,6 +248,8 @@ struct QuranReaderView: View {
                 .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(width: pages.width, height: pages.height)
+        // A page beside it is moved only as it is drawn: a touch would still find it over the open page, and take it.
+        .allowsHitTesting(isCurrent)
         .accessibilityHidden(!isCurrent)
     }
 

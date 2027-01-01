@@ -961,6 +961,9 @@ final class WaqarUITests: XCTestCase {
         app.buttons["surah.1"].tap()
         let add = readerControl("reader.bookmarkPage")
         add.tap()
+        // The bar can fade by itself just before the tap lands, and then the page is not marked: once more if so.
+        let marked = app.buttons.matching(identifier: "reader.bookmarkPage").matching(NSPredicate(format: "label BEGINSWITH %@", "إزالة")).firstMatch
+        if !marked.waitForExistence(timeout: 4) { readerControl("reader.bookmarkPage").tap() }
         // The same button takes the bookmark away again (owner, 2026-12-19), then adds it back.
         let removing = NSPredicate(format: "label BEGINSWITH %@", "إزالة"), adding = NSPredicate(format: "label BEGINSWITH %@", "إضافة")
         for state in [removing, adding] {
