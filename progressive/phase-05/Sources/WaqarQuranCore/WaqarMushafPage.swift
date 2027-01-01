@@ -179,10 +179,12 @@ public enum WaqarMushaf {
     }
 
     /// D299: the 1421 print's page in the Hafs font, for the tajweed colours: the print's own lines with the words of each,
-    /// at `size`, the print's, so turning the colours on or off moves nothing. A line the Hafs font makes wider than the
-    /// page is drawn narrower, never smaller. Nil when the lines do not hold exactly the page's verses. Android's
+    /// at `size`, the print's. With `paper`, the width of each printed word of each line at size 1, a word stands where the
+    /// print has it, or as near as its neighbours let it; without it the words of a line are evenly spaced. A line the Hafs
+    /// font makes wider than the page is drawn narrower, never smaller. Nil when the lines do not hold exactly the page's verses. Android's
     /// `PrintedLayout.hafs` does the same sums.
-    public static func printed(_ verses: [WaqarVerse], lines: [PrintedLine], font: Font, width: Double, height: Double, size: Double) -> Sheet? {
+    public static func printed(_ verses: [WaqarVerse], lines: [PrintedLine], font: Font, width: Double, height: Double, size: Double,
+                               paper: [[Double]]? = nil) -> Sheet? {
         struct Part { let key: Key; let text: String; let isMark: Bool; let isStart: Bool }
         let slots = 15.0, least = 0.075
         let pitch = height / slots
@@ -217,7 +219,11 @@ public enum WaqarMushaf {
                 let isCentred = gaps == 0 || (line.isCentred && slack >= gaps * font.space * size)
                 let gap = isCentred ? font.space * size : slack / gaps
                 var right = isCentred ? width - (slack - gaps * gap) / 2 : width
-                for (word, wide) in zip(words, widths) {
+                // The two verses cut differently have no word for word places in the print.
+                let printed = paper.flatMap { $0.indices.contains(index) && $0[index].count == words.count ? $0[index] : nil }
+                let places = printed.map { near($0, widths.map { $0 * squeeze }, isCentred: line.isCentred, width: width, size: size) }
+                for (at, (word, wide)) in zip(words, widths).enumerated() {
+                    if let places { right = places[at] + wide * squeeze / 2 }
                     pieces.append(Piece(key: word.key, text: word.text, isMark: word.isMark, isVerseStart: word.isStart,
                                         left: right - wide * squeeze, right: right, middle: middle, squeeze: squeeze))
                     right -= wide * squeeze + gap
@@ -225,6 +231,38 @@ public enum WaqarMushaf {
             }
         }
         return Sheet(size: size, screens: [Screen(start: 0, pieces: pieces, headings: headings, basmalas: basmalas, pitch: pitch)], isPrinted: true)
+    }
+
+    /// The middle of each word as near as it can be to where the print has it: the line's first and last words keep to its
+    /// edges, the others move only where two would touch. Least squares with a smallest gap (pool adjacent violators).
+    private static func near(_ paper: [Double], _ widths: [Double], isCentred: Bool, width: Double, size: Double) -> [Double] {
+        let least = 0.075 * size
+        let printed = paper.map { $0 * size }, last = printed.count - 1
+        let slack = width - printed.reduce(0, +)
+        let centred = last == 0 || (isCentred && slack >= Double(last) * least)
+        let gap = centred ? least : slack / Double(last)
+        var right = centred ? width - (slack - Double(last) * gap) / 2 : width
+        var goal = printed.map { wide -> Double in
+            defer { right -= wide + gap }
+            return right - wide / 2
+        }
+        if !centred { goal[0] = width - widths[0] / 2; goal[last] = widths[last] / 2 }
+        // In the words' own order, from the right: what each must stay away from the first one.
+        var away = [0.0]
+        for at in widths.indices.dropFirst() { away.append(away[at - 1] + (widths[at - 1] + widths[at]) / 2 + least) }
+        var blocks: [(sum: Double, weight: Double, count: Int)] = []
+        for (at, place) in goal.enumerated() {
+            let pull = !centred && (at == 0 || at == last) ? 1e5 : 1
+            blocks.append((sum: (-place - away[at]) * pull, weight: pull, count: 1))
+            while blocks.count > 1, blocks[blocks.count - 2].sum / blocks[blocks.count - 2].weight > blocks[blocks.count - 1].sum / blocks[blocks.count - 1].weight {
+                let top = blocks.removeLast()
+                blocks[blocks.count - 1].sum += top.sum
+                blocks[blocks.count - 1].weight += top.weight
+                blocks[blocks.count - 1].count += top.count
+            }
+        }
+        let means = blocks.flatMap { [Double](repeating: $0.sum / $0.weight, count: $0.count) }
+        return zip(means, away).map { -($0 + $1) }
     }
 
     /// In lines.

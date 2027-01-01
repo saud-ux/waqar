@@ -10,6 +10,7 @@ import com.saudux.waqar.ui.WaqarFonts
 import com.saudux.waqar.ui.quran.Leaf
 import com.saudux.waqar.ui.quran.MushafInk
 import com.saudux.waqar.ui.quran.MushafPages
+import com.saudux.waqar.ui.quran.PrintedSource
 import com.saudux.waqar.ui.quran.ReaderScreen
 import com.saudux.waqar.ui.quran.Tajweed
 import com.saudux.waqar.ui.quran.coloured
@@ -66,7 +67,7 @@ class TajweedTest : Shots() {
     /** D299: with the colours each line holds the print's own words, at the print's size, and stays between the edges. */
     @Test fun theColouredPageKeepsThePrintsLines() {
         val print = app.library.printed!!
-        val pages = MushafPages(quran, MushafInk(WaqarFonts.mushafFace()), 390f, 700f, 1f, lines = print)
+        val pages = MushafPages(quran, MushafInk(WaqarFonts.mushafFace()), 390f, 700f, 1f, lines = PrintedSource(print, app.mushafFonts))
         val (width, height) = 390f - 2 * MushafPages.MARGIN to 700f - 2 * MushafPages.BAND
         for (page in 1..604) {
             assertTrue("$page", pages.isPrinted(page))

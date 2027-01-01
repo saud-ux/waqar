@@ -71,7 +71,7 @@ struct WaqarMushafPageView: View {
             }
         }
         .task(id: print == nil ? -leaf.page : leaf.page) {
-            if print != nil { fonts.want(leaf.page) }
+            if print != nil || pages.book != nil { fonts.want(leaf.page) }
         }
     }
 

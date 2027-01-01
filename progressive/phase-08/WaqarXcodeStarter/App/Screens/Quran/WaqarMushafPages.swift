@@ -16,8 +16,12 @@ final class WaqarMushafPages {
     let height: CGFloat
     /// The reader's text size, 1 when the page is as large as one screen allows.
     let scale: Double
-    /// D299: the 1421 print whose lines and size the pages keep, for «مصحف المدينة» with the tajweed colours.
+    /// D299: the 1421 print whose lines and size the pages keep, for «مصحف المدينة» with the tajweed colours, and its words'
+    /// places on each page whose font is here.
     let book: WaqarMadinah1421?
+    private let fonts: WaqarPageFonts
+    /// The fonts' revision the pages were laid out with.
+    private var revision: Int
     private var sheets: [Int: WaqarMushaf.Sheet] = [:]
     private let images: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
@@ -37,15 +41,25 @@ final class WaqarMushafPages {
         return pages
     }
 
-    init(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double, book: WaqarMadinah1421? = nil) {
+    init(library: WaqarQuranLibrary, width: CGFloat, height: CGFloat, scale: Double, book: WaqarMadinah1421? = nil,
+         fonts: WaqarPageFonts? = nil) {
         self.library = library
         self.width = width
         self.height = height
         self.scale = scale
         self.book = book
+        // Not a default value: those are made outside the main actor.
+        let fonts = fonts ?? WaqarPageFonts.shared
+        self.fonts = fonts
+        revision = fonts.revision
     }
 
     func sheet(_ page: Int) -> WaqarMushaf.Sheet {
+        if book != nil, revision != fonts.revision {
+            revision = fonts.revision
+            sheets.removeAll()
+            images.removeAllObjects()
+        }
         if let laidOut = sheets[page] { return laidOut }
         if sheets.count > 12 { sheets.removeAll() }
         let library = self.library
@@ -59,6 +73,9 @@ final class WaqarMushafPages {
 
     private func printed(_ page: Int) -> WaqarMushaf.Sheet? {
         guard let lines = book?.page(page), !lines.isEmpty else { return nil }
+        let paper = fonts.font(page: page, size: 100).map { font in
+            lines.map { $0.words.map { Double(WaqarMadinahPrint.wide($0.glyphs, font: font)) / 100 } }
+        }
         let inside = Double(max(width - 2 * Self.margin, 1)), tall = Double(max(height - 2 * Self.band, 1))
         return WaqarMushaf.printed(library.page(page), lines: lines.map { line in
             let kind: WaqarMushaf.PrintedLine.Kind
@@ -69,7 +86,7 @@ final class WaqarMushafPages {
             }
             return WaqarMushaf.PrintedLine(kind: kind, isCentred: line.isCentred,
                                            words: line.words.map { WaqarMushaf.Key(surah: $0.key.surah, ayah: $0.key.ayah) })
-        }, font: WaqarMushafPrinter.font, width: inside, height: tall, size: WaqarMadinahLayout.size(width: inside, height: tall))
+        }, font: WaqarMushafPrinter.font, width: inside, height: tall, size: WaqarMadinahLayout.size(width: inside, height: tall), paper: paper)
     }
 
     /// The screen a leaf shows; nil only when the mushaf could not be read.
@@ -119,13 +136,15 @@ final class WaqarMushafPages {
     /// word by word.
     func image(_ leaf: WaqarLeaf, focus: WaqarVerseKey?, displayScale: CGFloat, colours: WaqarReaderInk = .paper,
                tajweed: Bool = false) -> UIImage {
+        // First, since a font that arrived lays the page out again.
+        let laidOut = sheet(leaf.page)
         let key = Self.imageKey(leaf, focus: focus, displayScale: displayScale, colours: colours, tajweed: tajweed) as NSString
         if let image = images.object(forKey: key) { return image }
         guard width >= 1, height >= 1 else { return UIImage() }
         let format = UIGraphicsImageRendererFormat()
         format.scale = max(displayScale, 1)
         format.opaque = true
-        let size = sheet(leaf.page).size, isPrinted = sheet(leaf.page).isPrinted
+        let size = laidOut.size, isPrinted = laidOut.isPrinted
         let shown = screen(leaf)
         let inside = width - 2 * Self.margin
         let library = self.library

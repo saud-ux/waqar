@@ -120,4 +120,33 @@ class PrintedMushafTest {
         assertNull(screen.verseAt(160f, -100f, reach = 10f))
         for (key in screen.keys) assertTrue(screen.boxes(key, screen.pitch).all { abs(it.bottom - it.top - screen.pitch) < 0.01f })
     }
+
+    /** D299: with the page's font each word of the Hafs page is nearer to its printed place, and none touches the next. */
+    @Test fun theColouredPageKeepsTheWordsPlaces() {
+        val font = MushafFont(0.22f) { text -> 0.5f + text.count { it in '\u0621'..'\u064A' } * 0.24f }
+        var (even, near) = 0.0 to 0.0
+        for (page in listOf(1, 2, 3, 42, 172, 262, 451, 565, 604)) {
+            val lines = print.page(page)
+            val verses = quran.page(page)
+            val paper = PrintedLayout.sheet(lines, advance, 356f, 632f).screens.single().pieces.groupBy { it.middle }
+            val sheets = listOf(null, advance).map { PrintedLayout.hafs(lines, verses, font, 356f, 632f, it)!!.screens.single().pieces.groupBy { piece -> piece.middle } }
+            for (line in lines.filter { it.words.isNotEmpty() }) {
+                val middle = sheets[0].keys.sorted()[lines.filter { it.words.isNotEmpty() }.indexOf(line)]
+                val (plain, close) = sheets.map { it.getValue(middle) }
+                assertEquals(plain.map { it.text }, close.map { it.text })
+                assertTrue(close.zipWithNext().all { (word, next) -> next.right < word.left }, "page $page")
+                assertTrue(close.first().right <= 356.01f && close.last().left >= -0.01f, "page $page")
+                if (line.words.size != plain.size) continue
+                var at = 0
+                line.words.forEachIndexed { index, word ->
+                    val glyphs = paper.getValue(middle).subList(at, at + word.glyphs.length)
+                    at += word.glyphs.length
+                    val goal = (glyphs.first().right + glyphs.last().left) / 2
+                    even += abs((plain[index].left + plain[index].right) / 2 - goal)
+                    near += abs((close[index].left + close[index].right) / 2 - goal)
+                }
+            }
+        }
+        assertTrue(near < even * 0.75, "$near of $even")
+    }
 }

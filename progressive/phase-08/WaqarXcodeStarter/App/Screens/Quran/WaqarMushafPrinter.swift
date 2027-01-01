@@ -76,7 +76,8 @@ enum WaqarMushafPrinter {
                                 in context: CGContext) {
         let text = CGFloat(size)
         let ink = colours.ui(\.verse)
-        let markGold = colours.ui(\.mark)
+        // On the print's lines the marks have the verses' ink, as in the print (D299).
+        let markGold = isPrinted ? ink : colours.ui(\.mark)
         if let focus {
             colours.ui(\.highlight).withAlphaComponent(colours.highlightAlpha).setFill()
             let key = WaqarMushaf.Key(surah: focus.surah, ayah: focus.ayah)

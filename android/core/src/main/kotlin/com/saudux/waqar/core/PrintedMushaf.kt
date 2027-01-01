@@ -139,11 +139,38 @@ object PrintedLayout {
     }
 
     /**
-     * D299: the same page in the Hafs font, for the tajweed colours: the print's own lines with the words of each, at the
-     * print's size, so turning the colours on or off moves nothing. A line the Hafs font makes wider than the page is
-     * drawn narrower, never smaller. Null when the lines do not hold exactly the page's verses.
+     * The middle of each word as near as it can be to where the print has it: the line's first and last words keep to its
+     * edges, the others move only where two would touch. Least squares with a smallest gap (pool adjacent violators).
      */
-    fun hafs(lines: List<PrintedLine>, verses: List<Verse>, font: MushafFont, width: Float, height: Float): MushafSheet? {
+    private fun near(line: PrintedLine, advance: (Char) -> Float, widths: List<Float>, width: Float, size: Float): List<Float> {
+        val paper = line.words.map { word -> word.glyphs.sumOf { advance(it).toDouble() }.toFloat() * size }
+        val gaps = paper.size - 1
+        val slack = width - paper.sum()
+        val centred = gaps == 0 || line.isCentred && slack >= gaps * GAP * size
+        val gap = if (centred) GAP * size else slack / gaps
+        var right = if (centred) width - (slack - gaps * gap) / 2 else width
+        val goal = paper.map { wide -> (right - wide / 2).also { right -= wide + gap } }.toMutableList()
+        if (!centred) { goal[0] = width - widths.first() / 2; goal[gaps] = widths.last() / 2 }
+        // In the words' own order, from the right: what each must stay away from the one before it.
+        val away = FloatArray(widths.size)
+        for (at in 1 until widths.size) away[at] = away[at - 1] + (widths[at - 1] + widths[at]) / 2 + GAP * size
+        class Block(var sum: Double, var weight: Double, var count: Int) { val mean get() = sum / weight }
+        val blocks = ArrayList<Block>()
+        goal.forEachIndexed { at, x ->
+            val pull = if (!centred && (at == 0 || at == gaps)) 1e5 else 1.0
+            blocks += Block((-x.toDouble() - away[at]) * pull, pull, 1)
+            while (blocks.size > 1 && blocks[blocks.size - 2].mean > blocks.last().mean) { val last = blocks.removeAt(blocks.size - 1); blocks.last().apply { sum += last.sum; weight += last.weight; count += last.count } }
+        }
+        return blocks.flatMap { block -> List(block.count) { block.mean } }.mapIndexed { at, mean -> -(mean + away[at]).toFloat() }
+    }
+
+    /**
+     * D299: the same page in the Hafs font, for the tajweed colours: the print's own lines with the words of each, at the
+     * print's size. With [advance], the page's print font, each word stands where the print has it, or as near as its
+     * neighbours let it; without it the words of a line are evenly spaced. A line the Hafs font makes wider than the page
+     * is drawn narrower, never smaller. Null when the lines do not hold exactly the page's verses.
+     */
+    fun hafs(lines: List<PrintedLine>, verses: List<Verse>, font: MushafFont, width: Float, height: Float, advance: ((Char) -> Float)? = null): MushafSheet? {
         val pitch = height / LINES
         val size = min(width / WIDEST, pitch / TALL)
         val lineOf = HashMap<VerseKey, MutableList<Int>>()
@@ -176,8 +203,11 @@ object PrintedLayout {
                     val centred = gaps == 0 || line.isCentred && slack >= gaps * font.space * size
                     val gap = if (centred) font.space * size else slack / gaps
                     var right = if (centred) width - (slack - gaps * gap) / 2 else width
+                    // The two verses cut differently have no word for word places in the print.
+                    val near = advance?.takeIf { words.size == line.words.size }?.let { near(line, it, widths.map { wide -> wide * squeeze }, width, size) }
                     words.forEachIndexed { at, word ->
                         val wide = widths[at] * squeeze
+                        if (near != null) right = near[at] + wide / 2
                         pieces += MushafPiece(word.key, word.text, word.isMark, word.isStart, right - wide, right, middle, squeeze)
                         right -= wide + gap
                     }

@@ -56,4 +56,41 @@ final class MushafPageTests: XCTestCase {
         XCTAssertNil(screen.verse(atX: word.left, y: word.middle + screen.pitch * 40, reach: 10), "nothing far below the words")
         XCTAssertEqual(sheet.screens.first?.firstVerse, WaqarMushaf.Key(surah: 8, ayah: 90))
     }
+
+    /// D299: on the print's lines each line has its own words and stays between the edges; with the print's widths each word
+    /// is where the print has it, or as near as its neighbours let it.
+    func testThePrintsLinesKeepTheWordsPlaces() throws {
+        let verses = [(1, "aaaa bb cccccc 1"), (2, "dd eeeeeeee f gg 2")].map {
+            WaqarVerse(surah: 9, ayah: $0.0, page: 1, juz: 1, uthmaniText: $0.1, imlaeiText: $0.1)
+        }
+        let first = WaqarMushaf.Key(surah: 9, ayah: 1), second = WaqarMushaf.Key(surah: 9, ayah: 2)
+        let lines = [WaqarMushaf.PrintedLine(kind: .heading(9), isCentred: true, words: []),
+                     WaqarMushaf.PrintedLine(kind: .ayah, isCentred: false, words: [first, first, first, first, second]),
+                     WaqarMushaf.PrintedLine(kind: .ayah, isCentred: true, words: [second, second, second, second])]
+        let font = WaqarMushaf.Font(space: 0.25) { Double($0.count) * 0.5 }
+        let paper = [[], [3.0, 1.5, 2.0, 1.0, 1.2], [3.0, 1.0, 1.2, 1.0]]
+        func page(_ paper: [[Double]]?) throws -> [[WaqarMushaf.Piece]] {
+            let sheet = try XCTUnwrap(WaqarMushaf.printed(verses, lines: lines, font: font, width: 200, height: 600, size: 20, paper: paper))
+            XCTAssertTrue(sheet.isPrinted)
+            XCTAssertEqual(sheet.screens.count, 1)
+            XCTAssertEqual(sheet.screens[0].headings.map(\.surah), [9])
+            return Dictionary(grouping: sheet.screens[0].pieces, by: \.middle).sorted { $0.key < $1.key }.map(\.value)
+        }
+        let even = try page(nil), near = try page(paper)
+        XCTAssertEqual(near.map { $0.map(\.text) }, [["aaaa", "bb", "cccccc", "1", "dd"], ["eeeeeeee", "f", "gg", "2"]])
+        XCTAssertEqual(near.map { $0.map(\.text) }, even.map { $0.map(\.text) })
+        // The printed middles of the first line: words of 60, 30, 40, 20 and 24 with 6.5 between them, from the right edge.
+        let goal = [170, 118.5, 77, 40.5, 12]
+        func away(_ line: [WaqarMushaf.Piece]) -> Double { zip(line, goal).reduce(0) { $0 + abs(($1.0.left + $1.0.right) / 2 - $1.1) } }
+        XCTAssertLessThan(away(near[0]), away(even[0]))
+        for line in near + even {
+            XCTAssertLessThanOrEqual(line[0].right, 200.01)
+            XCTAssertGreaterThanOrEqual(line[line.count - 1].left, -0.01)
+            XCTAssertTrue(zip(line, line.dropFirst()).allSatisfy { $1.right < $0.left })
+        }
+        XCTAssertEqual(near[0][0].right, 200, accuracy: 0.01)
+        XCTAssertEqual(near[0][4].left, 0, accuracy: 0.01)
+        // Lines of other verses are refused.
+        XCTAssertNil(WaqarMushaf.printed([verses[0]], lines: lines, font: font, width: 200, height: 600, size: 20))
+    }
 }

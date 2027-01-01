@@ -183,7 +183,7 @@ struct QuranReaderView: View {
         let pages = WaqarMushafPages.of(library: library, width: size.width, height: size.height,
                                         scale: mushafKind.scale(fontScale: fontScale, systemScale: Self.systemScale(typeSize)),
                                         // With the tajweed colours the page keeps the print's lines and size (D299).
-                                        book: mushafKind == .madinah && tajweedShows ? .shared : nil)
+                                        book: mushafKind == .madinah && tajweedShows ? WaqarMadinah1421.shared : nil)
         // D261: the 1421 print, drawn for each page whose font is here; its own fonts take no tajweed colours (D273).
         let print = mushafKind == .madinah && !tajweedShows ? WaqarMadinahPrint.of(width: size.width, height: size.height) : nil
         return ZStack {

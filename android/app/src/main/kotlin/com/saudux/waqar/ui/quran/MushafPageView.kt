@@ -171,9 +171,10 @@ data class Leaf(val page: Int, val start: Int = 0)
 /**
  * The pages laid out for one size of screen. [width] and [height] are in dp and include the margins. With [print]
  * (D261) a page whose font is on the phone is the 1421H print's fifteen lines; any other page is the Hafs page. With
- * [lines] (D299) the Hafs page keeps the print's lines and size, for the tajweed colours.
+ * [lines] (D299) the Hafs page keeps the print's lines and size, and its words' places once the page's font is here, for
+ * the tajweed colours.
  */
-class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float, val print: PrintedSource? = null, private val lines: PrintedMushaf? = null) {
+class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, height: Float, private val scale: Float, val print: PrintedSource? = null, val lines: PrintedSource? = null) {
     private val inside = Size(width - 2 * MARGIN, height - 2 * BAND)
 
     /** A page as it was laid out, and with which font: it is laid out again once its font arrives or goes. */
@@ -182,14 +183,14 @@ class MushafPages(val quran: QuranStore, val ink: MushafInk, width: Float, heigh
 
     private fun laid(page: Int): Laid {
         val print = print
-        val face = print?.fonts?.face(page)
+        val face = (print ?: lines)?.fonts?.face(page)
         laid[page]?.let { if (it.face === face) return it }
         if (laid.size > 12) laid.clear()
         val printInk = face?.let(::PrintInk)
         val printed = if (print != null && printInk != null) runCatching {
             PrintedLayout.sheet(print.mushaf.page(page), printInk::advance, inside.width, inside.height)
         }.getOrNull() else null
-        val lined = lines?.let { runCatching { PrintedLayout.hafs(it.page(page), quran.page(page), ink.font, inside.width, inside.height) }.getOrNull() }
+        val lined = lines?.let { runCatching { PrintedLayout.hafs(it.mushaf.page(page), quran.page(page), ink.font, inside.width, inside.height, printInk?.let { ink -> ink::advance }) }.getOrNull() }
         val sheet = printed ?: lined ?: MushafSheet.of(quran.page(page), ink.font, quran::showsBasmalaBefore, inside.width, inside.height, scale)
         return Laid(sheet, face, printInk.takeIf { printed != null }, printed != null || lined != null).also { laid[page] = it }
     }
@@ -242,7 +243,7 @@ fun MushafPageView(
     onTap: (VerseKey?, Offset) -> Unit, onLongPress: (VerseKey, Offset) -> Unit,
 ) {
     // Read here so that a font that arrives lays the page out again (D261).
-    pages.print?.fonts?.revision
+    (pages.print ?: pages.lines)?.fonts?.revision
     val sheet = pages.sheet(leaf.page)
     val index = sheet.screenAt(leaf.start)
     val screen = sheet.screens[index]
@@ -257,7 +258,7 @@ fun MushafPageView(
         },
     ) {
         // A font that arrives draws the page again (D261).
-        Canvas(Modifier.fillMaxSize()) { pages.print?.fonts?.revision; drawMushaf(pages, leaf, focus, size.width, colours, tajweed) }
+        Canvas(Modifier.fillMaxSize()) { (pages.print ?: pages.lines)?.fonts?.revision; drawMushaf(pages, leaf, focus, size.width, colours, tajweed) }
         Spoken(quran, leaf.page, screen)
     }
 }
@@ -283,11 +284,15 @@ internal fun DrawScope.drawMushaf(pages: MushafPages, leaf: Leaf, focus: VerseKe
         for (middle in screen.basmalas) centred(pages.ink, quran.basmala, width, middle.dp.toPx(), hafs, width, colours.ink)
         // The print's ayah marks are in its one-colour glyphs, so they take the verses' ink.
         if (print != null) for (piece in screen.pieces) print.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, colours.ink)
-        else if (tajweed) coloured(pages, leaf.page, screen) { piece, word ->
-            val (left, middle) = piece.left.dp.toPx() to piece.middle.dp.toPx()
-            scale(piece.squeeze, 1f, Offset(left, middle)) {
-                if (word == null) pages.ink.draw(this, piece.text, left, middle, text, if (piece.isMark) colours.mark else colours.ink)
-                else pages.ink.draw(this, piece.text, left, middle, text, colours.ink, word) { Tajweed.color(it, colours) }
+        else if (tajweed) {
+            // On the print's lines the marks have the verses' ink, as in the print (D299).
+            val mark = if (pages.isPrinted(leaf.page)) colours.ink else colours.mark
+            coloured(pages, leaf.page, screen) { piece, word ->
+                val (left, middle) = piece.left.dp.toPx() to piece.middle.dp.toPx()
+                scale(piece.squeeze, 1f, Offset(left, middle)) {
+                    if (word == null) pages.ink.draw(this, piece.text, left, middle, text, if (piece.isMark) mark else colours.ink)
+                    else pages.ink.draw(this, piece.text, left, middle, text, colours.ink, word) { Tajweed.color(it, colours) }
+                }
             }
         }
         else for (piece in screen.pieces) pages.ink.draw(this, piece.text, piece.left.dp.toPx(), piece.middle.dp.toPx(), text, if (piece.isMark) colours.mark else colours.ink)
