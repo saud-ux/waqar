@@ -19,7 +19,7 @@ final class WaqarMushafPages {
     private var sheets: [Int: WaqarMushaf.Sheet] = [:]
     private let images: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 4
+        cache.countLimit = 6
         return cache
     }()
 

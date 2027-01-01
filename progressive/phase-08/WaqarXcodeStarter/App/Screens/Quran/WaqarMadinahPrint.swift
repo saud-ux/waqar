@@ -17,7 +17,7 @@ final class WaqarMadinahPrint {
     private var revision: Int
     private let images: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 4
+        cache.countLimit = 6
         return cache
     }()
 

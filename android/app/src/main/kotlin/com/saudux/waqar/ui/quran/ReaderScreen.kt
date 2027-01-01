@@ -6,7 +6,6 @@ import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
@@ -24,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Headphones
@@ -82,9 +83,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -123,13 +126,10 @@ import com.saudux.waqar.ui.semibold
 import com.saudux.waqar.waqar
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val deep = ownHex(0x1F4A35)
-private val cream = ownHex(0xFFF8EA)
 private val shade = ownHex(0x4B3620).copy(alpha = 0.45f)
 /** D253: the two mushafs, in the menu's order. */
 private val mushafs get() = listOf(ReaderMushaf.MADINAH to tr("مصحف المدينة"), ReaderMushaf.ADJUSTABLE to tr("مصحف بخط متغيّر"))
@@ -139,16 +139,14 @@ private val sizes get() = listOf(tr("صغير") to 0.88f, tr("متوسط") to 1f
 private class Reading(at: Leaf, focus: VerseKey?) {
     var at by mutableStateOf(at)
     var focus by mutableStateOf(focus)
-    /** The page that is turning, if one is. */
-    var turn by mutableStateOf<PageTurn?>(null)
-    val number = PageNumber()
-    /** The number going back to its place after a turn. */
-    var settling: Job? = null
+    /** How the pages are moving (D296). */
+    val roll = PageRoll()
 }
 
 /**
  * The mushaf, page by page, from the official KFGQPC Hafs text (D53, D123, D212). The whole page is on the screen and
- * the controls come with a tap. Tap a page's edge or pull it: the next page comes from the left. In «مصحف بخط متغيّر»
+ * the controls come with a tap. The page follows the finger, or a tap on its edge turns it: the next page comes from the left, and
+ * the lines above and below a page move with it (D296). In «مصحف بخط متغيّر»
  * the lines follow the screen. In «مصحف المدينة» (D261) a page is the 1421H print's fifteen lines once its font is on
  * the phone, and until then the Hafs page as before.
  */
@@ -234,26 +232,18 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
         quran.verse(pages.screen(target).firstVerse)?.let(::save)
     }
     fun hideControls() { showsControls = false; showsScrubber = false }
-    /** The page moves the rest of the way, or goes back to its place. */
-    fun settle(turn: PageTurn, turns: Boolean) {
-        if (turns && turn.to != null) { go(turn.to); hideControls() }
-        if (turn.to != null) state.settling = scope.launch { state.number.finish(turns) }
-        scope.launch {
-            if (motionAllowed) animate(turn.shift, if (turns && turn.to != null) 1f else 0f, animationSpec = tween(EdgePull.SETTLING, easing = LinearOutSlowInEasing)) { value, _ -> turn.shift = value }
-            if (state.turn === turn) state.turn = null
-        }
-    }
-    fun beginTurn(forward: Boolean): PageTurn? {
-        if (state.turn != null) return null
-        val turn = PageTurn(state.at, pages.beside(state.at, forward), forward)
-        state.settling?.cancel()
-        if (turn.to != null) state.number.begin(pages.label(turn.from), pages.label(turn.to), forward)
-        state.turn = turn
-        return turn
+    /** Opens the page on that side, when there is one: from where the finger left it, it comes to rest in its place. */
+    fun settle(step: Int, speed: Float) {
+        val roll = state.roll
+        val target = if (step == 0) null else pages.beside(state.at, forward = step > 0)
+        if (target != null) { roll.moved -= step; go(target); hideControls() }
+        roll.settling?.cancel()
+        if (!motionAllowed) { roll.moved = 0f; return }
+        roll.settling = scope.launch { animate(roll.moved, 0f, speed, PageTurning.settling) { value, _ -> roll.moved = value } }
     }
     fun putAway() { actionVerse = null; tafsirVerse = null; state.focus = null }
     /** A tap on an edge turns one page by itself; with the tafsir open, it is a tap beside the card. */
-    fun flip(forward: Boolean) { if (tafsirVerse != null) putAway() else beginTurn(forward)?.let { settle(it, turns = true) } }
+    fun flip(forward: Boolean) { if (tafsirVerse != null) putAway() else if (!state.roll.isMoving) settle(if (forward) 1 else -1, 0f) }
     fun select(key: VerseKey, at: Offset) {
         val verse = verses.firstOrNull { it.key == key } ?: return
         done = null
@@ -326,33 +316,47 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
     val explores = remember { context.getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled }
     val areControlsShown = showsControls || explores
 
-    // A tap or a pull at the edge turns the page.
+    val roll = state.roll
+    val gap = with(LocalDensity.current) { PageTurning.GAP.dp.toPx() }
+    /** Where the pages were when the finger took them. */
+    var held by remember { mutableFloatStateOf(0f) }
+    // The gesture outlives the pages it began with: another size or mushaf lays them out again.
+    val settles by rememberUpdatedState<(Int, Float) -> Unit> { step, speed -> settle(step, speed) }
+    val beside by rememberUpdatedState<(Boolean) -> Leaf?> { forward -> pages.beside(state.at, forward) }
     Box(Modifier.fillMaxSize().clipToBounds().pagePull(
-        onStart = { forward -> beginTurn(forward) },
-        onPull = { turn, filled, wide ->
-            turn.filled = filled
-            if (turn.to != null) state.number.follow(filled)
-            if (motionAllowed) turn.shift = if (turn.to == null) EdgePull.give(filled, wide) else EdgePull.shift(filled)
+        onTouch = {
+            val caught = roll.isMoving
+            roll.settling?.cancel()
+            held = if (roll.moved != 0f && beside(roll.moved > 0) == null) PageTurning.taken(roll.moved) else roll.moved
+            caught
         },
-        onEnd = { turn, isCancelled -> settle(turn, turns = !isCancelled && turn.filled >= 1f) },
+        onStart = { hideControls() },
+        onDrag = { way, wide ->
+            val moved = held + way / (wide + gap)
+            roll.moved = if (moved != 0f && beside(moved > 0) == null) PageTurning.give(moved) else moved
+        },
+        onEnd = { speed, wide -> settles(PageTurning.target(roll.moved, speed / wide), speed / (wide + gap)) },
     )) {
-        val turn = state.turn
+        // The pages on each side are ready before they are needed; the two beyond them are for a quick second pull.
+        val near = remember(pages, state.at) {
+            fun side(forward: Boolean) = generateSequence(state.at) { pages.beside(it, forward) }.drop(1).take(2).toList()
+            side(true).mapIndexed { index, leaf -> leaf to index + 1 } + (state.at to 0) + side(false).mapIndexed { index, leaf -> leaf to -index - 1 }
+        }
         // Known by its place, the page that comes in stays as it is once it has arrived.
-        for (leaf in turn?.leaves ?: listOf(state.at)) key(leaf) {
-            val isCurrent = leaf == state.at
+        for ((leaf, place) in near) key(leaf) {
+            val isCurrent = place == 0
             Box(
-                Modifier.fillMaxSize().graphicsLayer { translationX = (turn?.placeOf(leaf) ?: 0f) * size.width }
+                Modifier.fillMaxSize().graphicsLayer { translationX = (roll.moved - place) * (size.width + gap) }
                     .then(if (isCurrent) Modifier else Modifier.clearAndSetSemantics {}),
             ) {
                 MushafPageView(pages, leaf, state.focus.takeIf { isCurrent }, colours = ReaderInk.current, tajweed = tajweedShows, onTap = { key, at -> tap(key, at) }, onLongPress = { key, at -> select(key, at) })
                 PageHead(quran, leaf.page, fetchesFont && isCurrent, Modifier.then(if (areControlsShown) Modifier.clearAndSetSemantics {} else Modifier.clickable(
                     remember { MutableInteractionSource() }, indication = null, onClickLabel = tr("يُظهر الأدوات")) { tap(null, Offset.Zero) }))
+                PageFoot(pages.label(leaf), isShown = !areControlsShown)
             }
         }
-        val (next, previous) = remember(pages, state.at) { pages.beside(state.at, true) to pages.beside(state.at, false) }
-        if (next != null) EdgeArea(true, Modifier.matchParentSize()) { flip(true) }
-        if (previous != null) EdgeArea(false, Modifier.matchParentSize()) { flip(false) }
-        PageFoot(pages.label(state.at), state.number, next != null, previous != null) { flip(it) }
+        if (near.any { it.second > 0 }) EdgeArea(true, Modifier.matchParentSize()) { flip(true) }
+        if (near.any { it.second < 0 }) EdgeArea(false, Modifier.matchParentSize()) { flip(false) }
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth()) {
@@ -362,16 +366,16 @@ private fun Mushaf(quran: QuranStore, opened: Screen.Reader, width: Float, heigh
                     tajweed = if (tajweedOffered) tajweedShows else null, onTajweed = { toggleTajweed() })
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = (MushafPages.BAND + 4).dp), horizontalAlignment = Alignment.End) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp), horizontalAlignment = Alignment.End) {
             AnimatedVisibility(showsScrubber, enter = slideInVertically(tween(200)) { it } + fadeIn(tween(200)), exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200))) {
-                Scrubber(page) { go(Leaf(it)) }
+                Scrubber(page) { roll.settling?.cancel(); roll.moved = 0f; go(Leaf(it)) }
             }
             AnimatedVisibility(areControlsShown, Modifier.padding(top = 10.dp), enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)), exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(220))) {
                 Capsule(session.isKhatmaConfirmed(page), mushaf, print?.fonts, fontScale, showsMenu, { showsMenu = it }, onListen = { listen() }, onConfirm = { asksKhatma = true },
                     onSearch = { router.push(Screen.QuranSearch) }, onMeanings = { router.push(Screen.MeaningLanguages) }, onMushaf = { app.prefs.readerMushaf.value = it.key }, onSize = { app.prefs.readerFontScale.value = it.toString() })
             }
         }
-        // The tajweed toast, above the capsule.
+        // The tajweed toast, above the buttons.
         AnimatedVisibility(showsTajweedToast, Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = (MushafPages.BAND + 72).dp),
             enter = slideInVertically(tween(300)) { it } + fadeIn(tween(250)), exit = slideOutVertically(tween(300)) { it } + fadeOut(tween(250))) {
             TajweedToast(tajweedToast)
@@ -461,21 +465,14 @@ private fun Capsule(
     val forest = colours.accent
     // «التلاوات» off on the panel takes the listening buttons of the mushaf with it (D267).
     val listens = RemoteConfig.config.allows(PanelFeatures.RECITATIONS) && PanelSettings.shows(PanelLook.Part.READER_LISTEN)
-    Row(
-        Modifier.shadow(10.dp, CircleShape, ambientColor = shade, spotColor = shade)
-            .background(colours.card, CircleShape).border(1.dp, colours.edge, CircleShape).padding(2.dp),
-        Arrangement.spacedBy(2.dp), Alignment.CenterVertically,
-    ) {
-        if (listens) IconButton(onListen) { Icon(Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), tint = forest) }
-        IconButton(onConfirm, Modifier.semantics { if (isConfirmed) stateDescription = tr("اضغط للتراجع عن التأكيد") }) {
-            val mark = Modifier.size(28.dp)
-            Box(if (isConfirmed) mark.background(Brush.linearGradient(listOf(ownHex(0x3F8A63), deep)), CircleShape) else mark.border(1.8.dp, forest, CircleShape), Alignment.Center) {
-                Icon(Icons.Rounded.Check, if (isConfirmed) tr("الصفحة مؤكدة في الختمة") else tr("تأكيد إتمام قراءة هذه الصفحة"), Modifier.size(18.dp), tint = if (isConfirmed) Color.White else forest)
-            }
-        }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        if (listens) NamedButton(tr("استماع"), Icons.Rounded.Headphones, tr("استماع لسورة هذه الصفحة"), colours.card, forest, onClick = onListen)
+        NamedButton(tr("أتممت"), if (isConfirmed) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
+            if (isConfirmed) tr("الصفحة مؤكدة في الختمة") else tr("تأكيد إتمام قراءة هذه الصفحة"), forest, colours.plaque,
+            Modifier.then(if (isConfirmed) Modifier.border(1.5.dp, colours.gold, CircleShape).semantics { stateDescription = tr("اضغط للتراجع عن التأكيد") } else Modifier), onConfirm)
         Box {
-            IconButton({ onMenu(true) }) {
-                Box(Modifier.size(40.dp).background(colours.track, CircleShape), Alignment.Center) { Icon(Icons.Rounded.MoreHoriz, tr("أدوات أخرى"), tint = forest) }
+            Box(Modifier.size(48.dp, BUTTON.dp).clip(CircleShape).background(colours.plaque).clickable(role = Role.Button) { onMenu(true) }, Alignment.Center) {
+                Icon(Icons.Rounded.MoreHoriz, tr("أدوات أخرى"), tint = forest)
             }
             DropdownMenu(isOpen, { onMenu(false) }, containerColor = colours.card) {
                 if (PanelSettings.shows(PanelLook.Part.READER_SEARCH)) {
@@ -501,6 +498,20 @@ private fun Capsule(
             }
         }
     }
+}
+
+/** In dp: the buttons stand in the page number's place, clear of the last line (D297). */
+private const val BUTTON = 36f
+
+/** A button with its picture and its name; [spoken] is what a screen reader says. */
+@Composable
+private fun RowScope.NamedButton(title: String, icon: ImageVector, spoken: String, text: Color, fill: Color, modifier: Modifier = Modifier, onClick: () -> Unit) = Row(
+    Modifier.weight(1f).height(BUTTON.dp).clip(CircleShape).background(fill).then(modifier).clickable(role = Role.Button, onClick = onClick)
+        .semantics(mergeDescendants = true) { contentDescription = spoken }.padding(horizontal = 10.dp),
+    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+) {
+    Icon(icon, null, Modifier.size(22.dp), tint = text)
+    FittedText(title, Type.subheadline.semibold(), text, Modifier.clearAndSetSemantics {})
 }
 
 /** D261: the whole print on the phone at once, with its progress and a way to stop; then a way to free the room. */

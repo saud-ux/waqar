@@ -1,11 +1,35 @@
 import WaqarPresentationCore
 import XCTest
 
-/// D296: two pages have a space between them as they move.
+/// D296: the page follows the finger; a flick or half the way turns it, and it comes to rest without a bounce.
 final class EdgePullTests: XCTestCase {
-    func testTheSpaceBetweenPagesIsTheApprovedOne() {
-        XCTAssertEqual(WaqarEdgePull.gap, 32)
-        XCTAssertEqual(WaqarEdgePull.edgeWidth, 44)
+    func testAFlickOrHalfTheWayTurnsOnePage() {
+        XCTAssertEqual(WaqarEdgePull.target(moved: 0.1, speed: 2), 1)
+        XCTAssertEqual(WaqarEdgePull.target(moved: 0.1, speed: -2), -1)
+        XCTAssertEqual(WaqarEdgePull.target(moved: 0.4, speed: 0), 0)
+        XCTAssertEqual(WaqarEdgePull.target(moved: 0.6, speed: 0), 1)
+        XCTAssertEqual(WaqarEdgePull.target(moved: -1.8, speed: 0.1), -1, "one page for one pull")
+    }
+
+    func testOnlyASidewaysDragPulls() {
+        XCTAssertTrue(WaqarEdgePull.isSideways(CGSize(width: 12, height: 5)))
+        XCTAssertFalse(WaqarEdgePull.isSideways(CGSize(width: 12, height: 10)))
+        XCTAssertFalse(WaqarEdgePull.isSideways(CGSize(width: 3, height: -40)))
+    }
+
+    func testTheFirstAndLastPagesOnlyGive() {
+        XCTAssertEqual(WaqarEdgePull.give(0), 0)
+        XCTAssertLessThan(WaqarEdgePull.give(1), 0.4)
+        XCTAssertEqual(WaqarEdgePull.give(-0.5), -WaqarEdgePull.give(0.5), accuracy: 0.0001)
+        XCTAssertEqual(WaqarEdgePull.taken(WaqarEdgePull.give(-0.5)), -0.5, accuracy: 0.0001)
+    }
+
+    func testAPageComesToRestWithoutABounce() {
+        XCTAssertEqual(WaqarEdgePull.resting(from: -0.7, speed: 6, time: 0), -0.7, accuracy: 0.0001)
+        let way = stride(from: 0.0, through: 0.6, by: 1.0 / 60).map { WaqarEdgePull.resting(from: -0.7, speed: 6, time: $0) }
+        XCTAssertEqual(way, way.sorted(), "always nearer")
+        XCTAssertEqual(way.last ?? 1, 0, accuracy: 0.001)
+        XCTAssertEqual([WaqarEdgePull.gap, WaqarEdgePull.edgeWidth], [32, 44])
     }
 }
 

@@ -50,6 +50,7 @@ import com.saudux.waqar.ui.WaqarRoot
 import com.saudux.waqar.ui.quran.Leaf
 import com.saudux.waqar.ui.quran.MushafInk
 import com.saudux.waqar.ui.quran.MushafPages
+import com.saudux.waqar.ui.quran.PageTurning
 import com.saudux.waqar.ui.quran.KhatmaBook
 import com.saudux.waqar.ui.quran.MarksList
 import com.saudux.waqar.ui.quran.QuranFinder
@@ -144,32 +145,65 @@ class QuranScreensTest : Shots() {
         assertEquals(VerseKey(2, 255), position()); assertEquals(42, app.session.readingPosition!!.page)
         drag(0.2f, 0.8f); assertPage(43); assertEquals(quran.page(43).first().key, position())
         drag(0.8f, 0.2f); drag(0.8f, 0.2f); assertPage(41); assertEquals(quran.page(41).first().key, position())
-        drag(0.5f, 0.58f); assertPage(41)
+        // A slow nudge is not a flick.
+        compose.onRoot().performTouchInput { swipe(Offset(width * 0.5f, height * 0.4f), Offset(width * 0.6f, height * 0.4f), 1200) }
+        compose.waitForIdle(); assertPage(41)
         compose.onRoot().performTouchInput { swipe(Offset(centerX, height * 0.7f), Offset(centerX + 100f, height * 0.3f)) }
         compose.waitForIdle(); assertPage(41)
         assertEquals("turning pages never counts one", 0, app.session.confirmedPages)
     }
 
-    @Test fun aTapOnAnEdgeTurnsOnePageAndAPullMustGoAllTheWay() {
+    @Test fun aTapOnAnEdgeTurnsOnePageAndAFlickIsEnough() {
         openReader(Screen.Reader(42))
         fun tapEdge(label: String) { compose.onNodeWithContentDescription(label).performTouchInput { click(Offset(centerX, 300f)) }; compose.waitForIdle() }
         tapEdge("الصفحة التالية"); assertPage(43)
         tapEdge("الصفحة السابقة"); assertPage(42)
         again("quran-reader-edges")
-        // Halfway the page only leans, and goes back when the finger lifts.
         val root = compose.onRoot()
-        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(8) { moveBy(Offset(width * 0.02f, 0f)) } }
-        compose.waitForIdle(); again("quran-reader-pulling")
-        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(42)
-        // All the way, then back again before lifting: the page stays.
-        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(20) { moveBy(Offset(width * 0.02f, 0f)) } }
-        compose.waitForIdle(); again("quran-reader-pulled")
-        root.performTouchInput { repeat(20) { moveBy(Offset(width * -0.02f, 0f)) }; up() }; compose.waitForIdle(); assertPage(42)
-        // However fast, a short flick turns nothing and a long one turns a single page.
-        root.performTouchInput { swipe(Offset(width * 0.4f, height * 0.4f), Offset(width * 0.52f, height * 0.4f), 40) }
+        // D296: a finger that stops before half the way leaves the page where it was, and one past it turns the page.
+        fun pull(steps: Int) {
+            root.performTouchInput { down(Offset(width * 0.2f, height * 0.4f)); repeat(steps) { moveBy(Offset(width * 0.02f, 0f)) } }
+            compose.waitForIdle(); again("quran-reader-pulled-$steps")
+            root.performTouchInput { advanceEventTime(500); move(); up() }; compose.waitForIdle()
+        }
+        pull(15); assertPage(42)
+        pull(36); assertPage(43)
+        // A short flick turns a single page, and so does a long one.
+        root.performTouchInput { swipe(Offset(width * 0.6f, height * 0.4f), Offset(width * 0.42f, height * 0.4f), 60) }
         compose.waitForIdle(); assertPage(42)
         root.performTouchInput { swipe(Offset(width * 0.1f, height * 0.4f), Offset(width * 0.9f, height * 0.4f), 60) }
         compose.waitForIdle(); assertPage(43)
+    }
+
+    @Test fun quickPullsEachTurnAPageBeforeTheLastOneSettles() {
+        openReader(Screen.Reader(42))
+        compose.mainClock.autoAdvance = false
+        repeat(5) {
+            compose.onRoot().performTouchInput { swipe(Offset(width * 0.3f, height * 0.4f), Offset(width * 0.6f, height * 0.4f), 80) }
+            compose.mainClock.advanceTimeBy(48)
+        }
+        compose.onRoot().captureRoboImage("build/shots/quran-reader-rolling.png")
+        compose.mainClock.autoAdvance = true; compose.waitForIdle()
+        assertPage(47)
+    }
+
+    /** The phone's own back gesture takes the finger away from the app, and a second finger may rest on an edge. */
+    @Test fun aDragThatIsTakenAwayAndASecondFingerTurnNothing() {
+        openReader(Screen.Reader(42)); readAlone()
+        val root = compose.onRoot()
+        root.performTouchInput { down(Offset(width * 0.1f, height * 0.4f)); repeat(8) { moveBy(Offset(width * 0.02f, 0f)) }; cancel() }
+        compose.waitForIdle(); assertPage(42)
+        root.performTouchInput {
+            down(0, Offset(width * 0.4f, height * 0.4f)); repeat(8) { moveBy(0, Offset(width * 0.02f, 0f)) }
+            down(1, Offset(width * 0.02f, height * 0.6f)); up(1)
+            advanceEventTime(500); move(); up(0)
+        }
+        compose.waitForIdle(); assertPage(42)
+    }
+
+    /** At the mushaf's end, a page caught while it comes back stays under the finger. */
+    @Test fun aPageThatGivesIsTakenWhereItIs() {
+        for (moved in listOf(-0.8f, 0.1f, 0.5f)) assertEquals(moved, PageTurning.taken(PageTurning.give(moved)), 0.001f)
     }
 
     @Test fun largerTextTurnsThroughThePagesScreens() {
@@ -211,24 +245,10 @@ class QuranScreensTest : Shots() {
         tapVerse(verses.first()); again("quran-ring-first"); compose.onNodeWithContentDescription("حفظ الموضع").assertIsDisplayed()
     }
 
-    @Test fun theArrowsUnderThePageTurnItAndTheNumberChanges() {
-        openReader(Screen.Reader(42))
-        fun tapArrow(x: Float) {
-            val bottom = compose.onNodeWithContentDescription("الصفحة التالية").fetchSemanticsNode().boundsInRoot.bottom
-            compose.onRoot().performTouchInput { click(Offset(centerX + x.dp.toPx(), bottom - 17.dp.toPx())) }
-        }
-        readAlone()
-        tapArrow(-80f); compose.waitForIdle(); assertPage(43); again("quran-foot-changed")
-        // Taps that come before the number has gone back to its place still turn one page each.
-        tapArrow(-80f); compose.waitForIdle(); assertPage(44); tapArrow(80f); compose.waitForIdle(); assertPage(43)
-        compose.mainClock.advanceTimeBy(1500); compose.waitForIdle(); again("quran-foot")
-        val root = compose.onRoot()
-        root.performTouchInput { down(Offset(width * 0.3f, height * 0.4f)); repeat(8) { moveBy(Offset(width * 0.02f, 0f)) } }
-        compose.waitForIdle(); again("quran-foot-pulling")
-        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(43)
-        root.performTouchInput { down(Offset(width * 0.7f, height * 0.4f)); repeat(8) { moveBy(Offset(width * -0.02f, 0f)) } }
-        compose.waitForIdle(); again("quran-foot-pulling-back")
-        root.performTouchInput { up() }; compose.waitForIdle(); assertPage(43)
+    @Test fun aPageTurnsForAFlickOrHalfTheWay() {
+        assertEquals(listOf(1, -1, 0, 1, 0), listOf(0.1f to 2f, 0.1f to -2f, 0.4f to 0f, 0.6f to 0f, -0.4f to 0.1f).map { (moved, speed) -> PageTurning.target(moved, speed) })
+        openReader(Screen.Reader(42)); again("quran-foot-buttons")
+        readAlone(); again("quran-foot-number")
     }
 
     @Test fun theMushafEndsAtItsFirstAndLastPages() {

@@ -922,8 +922,8 @@ final class WaqarUITests: XCTestCase {
         // D296: a pull to the right brings the next page, a flick is enough, and the other way goes back. Across the
         // page itself, away from its edges.
         RunLoop.current.run(until: Date().addingTimeInterval(1))
-        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5))
-        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.16, dy: 0.5))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.5))
         from.press(forDuration: 0.05, thenDragTo: to)
         XCTAssertTrue(waitForPage("3"), "one page for one pull: \(pageLabel())")
         app.swipeRight(velocity: .fast)
